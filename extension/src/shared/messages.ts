@@ -25,23 +25,32 @@ export type ExtensionMessage =
   /** Panneau → service worker : les comptes du trader, et le choix de l'un d'eux. */
   | { type: "accounts" }
   | { type: "set_account"; accountId: string }
+  /** Revue du trader (fenêtre dans la page ou panneau) : gardée localement, puis envoyée. */
   | {
-      type: "review";
-      review: {
-        id: string;
-        strategy: string;
-        mistakes: string[];
-        setupQuality: number;
-        confidence: number;
-        notes: string;
-        planRespected: string | null;
-        reason: string | null;
-        /** Saisi seulement quand le stop n'a pas été lu sur la page. */
-        risk?: number | null;
-      };
+      type: "review_submit";
+      /** Clé de la position (trade de l'extension)… */
+      key?: string;
+      /** …ou trade de TradeVault (panneau : trade d'un autre appareil). */
+      trade?: { platform: string; sessionId: string; externalId: string; pending: boolean };
+      quality: number;
+      plan: "yes" | "no";
+      notes: string;
     }
+  /** Fenêtre dans la page → service worker : les trades à valider de CE site. */
+  | { type: "pending_reviews" }
+  | { type: "review_dismiss"; key: string }
+  /** Panneau → service worker : trades ouverts et revues locales ; suppression. */
+  | { type: "local_trades" }
+  | { type: "delete_trade"; id: string }
+  /** Détecteur → service worker : santé de l'adaptateur de la page. */
+  | { type: "adapter_health"; health: unknown }
   /** Détecteur générique → service worker. */
-  | { type: "order_event"; event: OrderEvent; clockAt: string | null }
+  | {
+      type: "order_event";
+      event: OrderEvent;
+      clockAt: string | null;
+      timeframe?: string | null;
+    }
   | { type: "site_config" }
   /** Fenêtre → service worker : sites de backtest activés. */
   | { type: "activate_site"; origin: string; timeZone: string; tabId: number | null }

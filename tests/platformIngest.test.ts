@@ -281,3 +281,64 @@ describe("calendrier de l'extension : un mois", () => {
     }
   });
 });
+
+import { parseReview } from "../src/backend/platform-ingest.server";
+
+describe("revue depuis l'extension : seuls les champs du trader, rien d'effacé", () => {
+  const position = {
+    platform: "app.example.com",
+    sessionId: "app.example.com:2023-03-14",
+    externalId: "A1",
+  };
+
+  test("fenêtre de revue : qualité, plan, notes — setup, erreurs et confiance ne sont PAS écrits", () => {
+    const r = parseReview({
+      position,
+      setupQuality: 4,
+      planRespected: "no",
+      notes: "Early.",
+      expectPending: true,
+    });
+    expect(r).toMatchObject({
+      id: null,
+      position,
+      setupQuality: 4,
+      planRespected: "no",
+      notes: "Early.",
+      strategy: null,
+      mistakes: null,
+      confidence: null,
+      expectPending: true,
+    });
+  });
+
+  test("un trade OU une position, jamais les deux ni aucun", () => {
+    expect(parseReview({ setupQuality: 3 })).toBeNull();
+    expect(parseReview({ id: "t1", position, setupQuality: 3 })).toBeNull();
+    expect(parseReview({ id: "t1", setupQuality: 3 })?.id).toBe("t1");
+  });
+
+  test("valeurs hors contrat : refusées", () => {
+    for (const bad of [
+      { position, setupQuality: 0 },
+      { position, setupQuality: 6 },
+      { position, setupQuality: 3, planRespected: "maybe" },
+      { position: { ...position, platform: "not a host" }, setupQuality: 3 },
+      { position: { ...position, externalId: "x/../y" }, setupQuality: 3 },
+      { position, setupQuality: 3, notes: "x".repeat(5001) },
+      { position, setupQuality: 3, strategy: "x".repeat(51) },
+      { position, setupQuality: 3, mistakes: Array(13).fill("m") },
+    ]) {
+      expect(parseReview(bad as never)).toBeNull();
+    }
+  });
+
+  test("une raison n'accompagne qu'un plan non respecté", () => {
+    expect(
+      parseReview({ position, setupQuality: 3, planRespected: "yes", reason: "fomo" })?.reason,
+    ).toBeNull();
+    expect(
+      parseReview({ position, setupQuality: 3, planRespected: "no", reason: "fomo" })?.reason,
+    ).toBe("fomo");
+  });
+});

@@ -11,18 +11,23 @@ export function pointValueOf(s: Pick<PositionSnapshot, "pointValue" | "contract"
 }
 
 /**
- * Le RISQUE INITIAL d'une position : |première entrée − stop initial| ×
- * contrats de cette première entrée × valeur du point.
+ * Le RISQUE INITIAL d'un trade : |entrée − stop initial| × contrats × valeur
+ * du point.
  *
- * « Initial » au sens strict : le risque pris À L'OUVERTURE. Un ajout ultérieur
- * n'y entre pas (il est un risque nouveau, pas celui que le R mesure), un stop
- * déplacé ensuite non plus — c'est pourquoi le stop INITIAL est conservé à
- * part. Un stop du mauvais côté de l'entrée ne mesure pas un risque : `null`.
+ * Trade = ORDRE D'ENTRÉE (`model: entry_order`) : tous ses fills, au prix
+ * moyen — les fills partiels d'un même ordre sont un seul risque. Position
+ * complète (historique) : la PREMIÈRE entrée seule ; un ajout ultérieur est un
+ * risque nouveau, pas celui que le R mesure. Un stop déplacé n'y entre jamais
+ * (le stop INITIAL est gardé à part) ; du mauvais côté de l'entrée : `null`.
  */
 export function initialRiskOf(s: PositionSnapshot): number | null {
   const pv = pointValueOf(s);
   if (pv === null || s.initialStopLoss == null) return null;
-  const first = positionFigures(s.direction, s.legs).firstEntry;
+  const figures = positionFigures(s.direction, s.legs);
+  const first =
+    s.model === "entry_order"
+      ? { price: figures.avgEntryPrice as number, quantity: figures.maxQuantity }
+      : figures.firstEntry;
   const distance =
     s.direction === "long" ? first.price - s.initialStopLoss : s.initialStopLoss - first.price;
   return distance > 0 ? round2(distance * first.quantity * pv) : null;
@@ -156,5 +161,11 @@ export function positionColumns(s: PositionSnapshot): Record<string, unknown> {
     replay_at: s.replayAt ?? null,
     observed_at: s.observedAt,
     legs: s.legs,
+    // Hors colonnes de `platform_positions` : gardés dans le fait brut
+    // (`raw_ingest_events.payload`), ignorés par `jsonb_populate_record`.
+    model: s.model ?? "position",
+    entry_order_id: s.entryOrderId ?? null,
+    provenance: s.provenance ?? null,
+    discrepancies: s.discrepancies ?? null,
   };
 }

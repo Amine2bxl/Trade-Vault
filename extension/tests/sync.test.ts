@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { flush, type SyncDeps } from "../src/synchronization/sync";
 import { observe, type LedgerEntry } from "../src/storage/ledger";
-import type { LogEvent, PendingShot } from "../src/storage/db";
+import type { LogEvent, PendingReview, PendingShot } from "../src/storage/db";
 import type { PairingInfo } from "../src/shared/messages";
 
 /**
@@ -46,6 +46,7 @@ function harness(
 ) {
   const positions = new Map<string, LedgerEntry>();
   const shots = new Map<string, PendingShot>();
+  const reviews = new Map<string, PendingReview>();
   const logs: LogEvent[] = [];
   const requests: { url: string; init: RequestInit }[] = [];
   let authError: string | null = null;
@@ -72,12 +73,16 @@ function harness(
       put: async (s) => shots.set(s.key, s),
       delete: async (k) => shots.delete(k),
     },
+    reviews: {
+      all: async () => [...reviews.values()],
+      put: async (r) => reviews.set(r.key, r),
+    },
     log: async (e) => {
       logs.push(e);
     },
     extensionVersion: "0.1.0",
   };
-  return { deps, positions, shots, logs, requests, authError: () => authError };
+  return { deps, positions, shots, reviews, logs, requests, authError: () => authError };
 }
 
 const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
@@ -151,7 +156,7 @@ describe("synchronisation", () => {
     expect(byId).toEqual({ "t-1": "synced", "t-2": "pending" });
   });
 
-  test("capture : envoyée après l'accusé de sa position, en JPEG brut ; 409 → nouvel essai, 413 → abandonnée", async () => {
+  test("capture : envoyée après l'accusé de sa position, en JPEG brut ; 409 → nouvel essai, 413 → GARDÉE en attente d'un geste", async () => {
     let shotStatus = 409;
     const h = harness((url) =>
       url.includes("/screenshot")
@@ -180,7 +185,95 @@ describe("synchronisation", () => {
     shotStatus = 413;
     h.shots.set("k", { ...h.shots.get("k")!, nextAttemptAt: null });
     await flush(h.deps);
-    expect(h.shots.has("k")).toBe(false);
+    // L'image n'est jamais jetée : refusée, elle reste là, marquée.
+    expect(h.shots.get("k")?.held).toBe(true);
+    expect(h.shots.get("k")?.blob).not.toBeNull();
     expect(h.logs.some((l) => l.kind === "screenshot_entry_failed")).toBe(true);
+    // … et n'est plus réessayée toute seule.
+    const before = h.requests.length;
+    await flush(h.deps);
+    expect(h.requests.filter((r) => r.url.includes("/screenshot")).length).toBe(
+      h.requests.slice(0, before).filter((r) => r.url.includes("/screenshot")).length,
+    );
+
+    shotStatus = 200;
+    h.shots.set("k", { ...h.shots.get("k")!, held: false, nextAttemptAt: null });
+    await flush(h.deps);
+    // Envoyée : gardée pour la fenêtre de revue, plus à envoyer.
+    expect(h.shots.get("k")?.uploadedAt).toBe(T0);
+  });
+});
+
+describe("revues du trader : file locale, hors ligne d'abord", () => {
+  const review = (over: Partial<PendingReview> = {}): PendingReview => ({
+    key: "s-1\u0000t-1",
+    platform: "app.example.com",
+    sessionId: "s-1",
+    externalId: "t-1",
+    quality: 4,
+    plan: "no",
+    notes: "Early entry.",
+    expectPending: true,
+    editedAt: T0 - 1000,
+    sync: "pending",
+    attempts: 0,
+    nextAttemptAt: T0,
+    error: null,
+    ...over,
+  });
+  const reply = (status: number, body: object) => () =>
+    new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+
+  test("envoyée par identité de position, avec les SEULS champs du trader", async () => {
+    const h = harness(reply(200, { ok: true }));
+    h.reviews.set(review().key, review());
+    const r = await flush(h.deps);
+    const req = h.requests.find((x) => x.url.endsWith("/api/platforms/review"));
+    expect(JSON.parse(String(req?.init.body))).toEqual({
+      position: { platform: "app.example.com", sessionId: "s-1", externalId: "t-1" },
+      setupQuality: 4,
+      planRespected: "no",
+      notes: "Early entry.",
+      expectPending: true,
+    });
+    expect(r.reviewsSynced).toBe(1);
+    expect(h.reviews.get(review().key)?.sync).toBe("synced");
+  });
+
+  test("hors ligne, ou trade pas encore écrit (409) : gardée, réessayée plus tard, sans fin", async () => {
+    for (const responder of [
+      () => Promise.reject(new Error("offline")),
+      reply(409, { error: "trade_not_ready" }),
+      reply(503, {}),
+      reply(429, {}),
+    ]) {
+      const h = harness(responder as never);
+      h.reviews.set(review().key, review({ attempts: 30 }));
+      const r = await flush(h.deps);
+      const kept = h.reviews.get(review().key)!;
+      expect(kept.sync).toBe("pending");
+      expect(kept.nextAttemptAt).toBe(T0 + 30 * 60_000);
+      expect(r.nextWakeAt).toBe(T0 + 30 * 60_000);
+    }
+  });
+
+  test("relue entre-temps dans TradeVault (409 conflict) : la version de TradeVault fait foi", async () => {
+    const h = harness(reply(409, { error: "conflict" }));
+    h.reviews.set(review().key, review());
+    await flush(h.deps);
+    expect(h.reviews.get(review().key)).toMatchObject({ sync: "conflict", nextAttemptAt: null });
+  });
+
+  test("refus net (400) : gardée, en attente d'un geste ; 401 : tout s'arrête", async () => {
+    const bad = harness(reply(400, { error: "invalid_body" }));
+    bad.reviews.set(review().key, review());
+    await flush(bad.deps);
+    expect(bad.reviews.get(review().key)).toMatchObject({ sync: "error", nextAttemptAt: null });
+
+    const expired = harness(reply(401, { error: "token_expired" }));
+    expired.reviews.set(review().key, review());
+    const r = await flush(expired.deps);
+    expect(r.authError).toBe("token_expired");
+    expect(expired.reviews.get(review().key)?.sync).toBe("pending");
   });
 });

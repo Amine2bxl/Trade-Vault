@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Order-table platform — test fixture (not TradingView, not a real platform)</title>
+    <!--
+      Page de TEST : un gestionnaire d'ordres au format courant (colonnes du
+      Paper Trading de TradingView, documentées publiquement) et un tableau de
+      résultats de stratégie, qui ne sont PAS des exécutions. Ce n'est pas une
+      capture du vrai site : elle prouve la lecture par colonnes, pas la
+      compatibilité avec TradingView.
+    -->
+    <style>
+      body { margin: 0; background: #0e1116; color: #d1d5db; font: 13px system-ui, sans-serif; }
+      canvas { display: block; margin: 10px auto; background: #11151b; border: 1px solid #1f2937; }
+      table { width: 1100px; margin: 8px auto; border-collapse: collapse; }
+      th, td { padding: 4px 6px; border-bottom: 1px solid #1f2937; text-align: left; }
+      /* Une page qui pose des styles agressifs : la revue doit y rester intacte. */
+      * { font-family: Georgia, serif !important; }
+      button { color: red !important; }
+    </style>
+  </head>
+  <body>
+    <canvas id="chart" width="1100" height="300"></canvas>
+    <table id="history">
+      <thead>
+        <tr>
+          <th>Symbol</th><th>Side</th><th>Type</th><th>Qty</th><th>Filled Qty</th><th>Limit Price</th>
+          <th>Stop Price</th><th>Avg Fill Price</th><th>Status</th><th>Placing Time</th><th>Order ID</th>
+        </tr>
+      </thead>
+      <tbody id="orders"></tbody>
+    </table>
+    <table id="strategy">
+      <thead>
+        <tr><th>Trade #</th><th>Type</th><th>Signal</th><th>Date/Time</th><th>Price</th><th>Contracts</th><th>Profit</th></tr>
+      </thead>
+      <tbody id="trades"></tbody>
+    </table>
+    <script>
+      const ctx = document.getElementById("chart").getContext("2d");
+      ctx.fillStyle = "#16a34a";
+      for (let i = 0; i < 70; i++) ctx.fillRect(20 + i * 15, 120 + Math.sin(i / 5) * 60, 9, 30);
+      const cells = (tr, values) => {
+        tr.replaceChildren();
+        for (const v of values) {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.append(td);
+        }
+      };
+      // Une ligne d'ordre mise à jour EN PLACE, comme un gestionnaire d'ordres vivant.
+      window.upsert = (orderId, values) => {
+        let tr = document.querySelector(`tr[data-order="${orderId}"]`);
+        if (!tr) {
+          tr = document.createElement("tr");
+          tr.dataset.order = orderId;
+          document.getElementById("orders").prepend(tr);
+        }
+        cells(tr, [...values, orderId]);
+      };
+      window.strategyRow = (values) => {
+        const tr = document.createElement("tr");
+        cells(tr, values);
+        document.getElementById("trades").prepend(tr);
+      };
+    </script>
+  </body>
+</html>

@@ -99,7 +99,7 @@ describe("lecture d'un événement d'ordre, sur n'importe quel site", () => {
   });
 });
 
-describe("des exécutions aux positions", () => {
+describe("des exécutions aux trades — un trade par ordre d'entrée", () => {
   let now = Date.parse("2026-11-29T15:00:00Z");
   const ctx = (): TrackContext => ({
     site: "app.example.com",
@@ -113,32 +113,41 @@ describe("des exécutions aux positions", () => {
     now += 1000;
     return track(state, ev, ctx());
   };
+  const byId = (r: ReturnType<typeof feed>, id: string) =>
+    r.observations.find((o) => o.externalId === id);
 
-  test("long avec bracket, ajout, sortie partielle, stop déplacé, clôture : UNE position", () => {
+  test("bracket, deux ordres d'entrée, sorties FIFO, stop déplacé : DEUX trades indépendants", () => {
     let s = emptyTracker();
     s = feed(s, "Stop Loss 11990 NQ working").state;
     s = feed(s, "Take Profit 12040 NQ working").state;
     let r = feed(s, "Buy 1 NQ filled @ 12000");
     expect(r.observations).toHaveLength(1);
-    expect(r.observations[0]).toMatchObject({
+    const a = r.observations[0];
+    expect(a).toMatchObject({
       status: "open",
       direction: "long",
+      model: "entry_order",
       initialStopLoss: 11990,
       initialTakeProfit: 12040,
     });
-    const id = r.observations[0].externalId;
     r = feed(r.state, "Buy 1 NQ filled @ 12004");
-    r = feed(r.state, "Sell 1 NQ filled @ 12020");
-    expect(r.observations[0].status).toBe("open");
-    r = feed(r.state, "Sell Stop 12002 NQ working");
-    expect(r.observations[0]).toMatchObject({ initialStopLoss: 11990, currentStopLoss: 12002 });
-    r = feed(r.state, "Sell 1 NQ filled @ 12030 — P&L +$46.00");
     expect(r.observations).toHaveLength(1);
-    expect(r.observations[0]).toMatchObject({ status: "closed", externalId: id, netPnl: 46 });
-    expect(r.state.open).toEqual({});
+    const b = r.observations[0];
+    expect(b.externalId).not.toBe(a.externalId);
+    // Le bracket appartient à l'entrée A, pas à B.
+    expect(b.initialStopLoss).toBeNull();
+    r = feed(r.state, "Sell 1 NQ filled @ 12020");
+    expect(byId(r, a.externalId)).toMatchObject({ status: "closed" });
+    expect(r.closed).toEqual([a.externalId]);
+    r = feed(r.state, "Sell Stop 12002 NQ working");
+    expect(byId(r, b.externalId)).toMatchObject({ initialStopLoss: 12002, currentStopLoss: 12002 });
+    r = feed(r.state, "Sell 1 NQ filled @ 12030 — P&L +$46.00");
+    expect(byId(r, b.externalId)).toMatchObject({ status: "closed", netPnl: 46 });
+    expect(r.closed).toEqual([b.externalId]);
+    expect(r.state.executions).toHaveLength(4);
   });
 
-  test("retournement : clôture et position inverse au même instant", () => {
+  test("retournement : le trade long se clôt, un trade court s'ouvre, sans mélange", () => {
     let r = feed(emptyTracker(), "Buy 1 ES filled @ 4000");
     r = feed(r.state, "Sell 3 ES filled @ 4010");
     expect(r.observations.map((o) => [o.status, o.direction])).toEqual([
@@ -148,15 +157,44 @@ describe("des exécutions aux positions", () => {
     expect(r.observations[1].legs[0].quantity).toBe(2);
   });
 
-  test("P&L annoncé après l'exécution : la clôture est complétée", () => {
+  test("P&L annoncé après la sortie : appliqué au seul trade clos, sinon calculé et l'écart dit", () => {
     let r = feed(emptyTracker(), "Sell 2 MES filled @ 4000");
     r = feed(r.state, "Buy 2 MES filled @ 4004");
-    expect(r.observations[0].netPnl).toBeNull();
+    expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: null });
+    expect(r.observations[0].provenance?.netPnl).toBe("calculated");
     r = feed(r.state, "Position closed — P&L: -$41.24");
     expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: -41.24 });
+    // MES : 5 $ le point, 4 pts × 2 = −40 $ calculé ; la plateforme dit −41,24 $.
+    expect(r.observations[0].discrepancies).toEqual([
+      { field: "netPnl", kept: -41.24, keptSource: "dom", other: -40, otherSource: "calculated" },
+    ]);
   });
 
-  test("refusé, annulé, en attente d'entrée : aucune position", () => {
+  test("fills partiels sans identifiant : UN ordre, UN trade ; le total annoncé n'est pas compté deux fois", () => {
+    let r = feed(emptyTracker(), "Buy 1 NQ partially filled @ 12000");
+    r = feed(r.state, "Buy 3 NQ filled @ 12001");
+    expect(r.state.executions.map((e) => e.quantity)).toEqual([1, 2]);
+    expect(new Set(r.state.executions.map((e) => e.orderId)).size).toBe(1);
+    r = feed(r.state, "Sell 3 NQ filled @ 12010");
+    expect(r.closed).toHaveLength(1);
+    expect(r.observations[0].legs.filter((l) => l.side === "buy").length).toBe(2);
+  });
+
+  test("identifiants de la plateforme : un fill reçu deux fois ne compte qu'une fois", () => {
+    let r = feed(emptyTracker(), "Order #A1 Buy 1 NQ filled @ 12000 fill id 9001");
+    r = feed(r.state, "Order #A1 Buy 1 NQ filled @ 12000 fill id 9001");
+    r = feed(r.state, "Order #X1 Sell 1 NQ filled @ 12005 fill id 9002");
+    expect(r.observations[0]).toMatchObject({ status: "closed", entryOrderId: "A1" });
+    expect(r.observations[0].legs).toHaveLength(2);
+  });
+
+  test("sans heure dans le texte ni horloge du rejeu : heure d'observation, provenance « unknown »", () => {
+    const r = feed(emptyTracker(), "Buy 1 NQ filled @ 12000");
+    expect(r.observations[0].provenance?.entryTime).toBe("unknown");
+    expect(r.observations[0].replayAt).toBeNull();
+  });
+
+  test("refusé, annulé, en attente d'entrée : aucun trade", () => {
     let s = emptyTracker();
     for (const t of [
       "Order rejected: Buy 5 ES",
@@ -167,7 +205,7 @@ describe("des exécutions aux positions", () => {
       expect(r.observations).toEqual([]);
       s = r.state;
     }
-    expect(s.open).toEqual({});
+    expect(s.executions).toEqual([]);
   });
 
   test("bout en bout : le relevé passe la validation et devient une ligne de journal gagnante", () => {
@@ -211,5 +249,42 @@ describe("horloge du rejeu", () => {
     expect(parseClock("03/04/2023 09:31", ny)).toBeNull();
     expect(parseClock("09:31:05", ny)).toBeNull();
     expect(parseClock("Loading…", ny)).toBeNull();
+  });
+});
+
+describe("vocabulaire des plateformes de rejeu", () => {
+  let now = Date.parse("2026-11-29T15:00:00Z");
+  const feed = (state: TrackerState, text: string) => {
+    const ev = parseOrderText(text);
+    if (!ev) throw new Error(`illisible : ${text}`);
+    now += 1000;
+    return track(state, ev, { site: "app.example.com", timeZone: "UTC", now, clockAt: null });
+  };
+
+  test("« Position opened » / « Entered long » : des entrées exécutées", () => {
+    expect(parseOrderText("Long position opened: 2 NQ @ 12,000.25")).toMatchObject({
+      status: "filled",
+      side: "buy",
+      quantity: 2,
+      symbol: "NQ",
+      price: 12000.25,
+    });
+    expect(parseOrderText("Entered short 1 ES at 4000")).toMatchObject({
+      status: "filled",
+      side: "sell",
+    });
+    // Un ordre simplement « ouvert » (en attente) n'est PAS une exécution.
+    expect(parseOrderText("Buy limit order open 1 NQ @ 11950")?.status).not.toBe("filled");
+  });
+
+  test("« Position closed @ prix » : la sortie de TOUTE la position, avec son P&L", () => {
+    let r = feed(emptyTracker(), "Long position opened: 2 NQ @ 12,000.00");
+    r = feed(r.state, "Long position closed NQ @ 12,010.00 — P&L +$400.00");
+    expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: 400 });
+    expect(r.observations[0].legs.map((l) => [l.side, l.quantity])).toEqual([
+      ["buy", 2],
+      ["sell", 2],
+    ]);
+    expect(r.closed).toHaveLength(1);
   });
 });

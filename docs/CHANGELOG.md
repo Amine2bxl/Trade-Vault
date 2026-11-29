@@ -5,6 +5,15 @@ qui vivent dans l'historique git et les PR).
 
 ## 2026-11-29 — Synchro des backtests (fondations), extension Chrome
 
+- **Un trade par ordre d'entrée** (`modules/platforms/executions.ts`, D-008) :
+  l'extension ne fusionne plus les entrées d'un instrument ; relevés
+  `model: entry_order`, provenance par champ, écarts entre sources.
+- **Adaptateurs** (`extension/src/adapters/`) : lecture des tableaux par
+  colonnes nommées ; Alltra et TradingView non vérifiés sur les vrais sites.
+- **Revue dans la page** (Shadow DOM) à la place de la fenêtre popup (D-009) ;
+  file de revues hors ligne ; plus d'abandon après N échecs ;
+  `POST /api/platforms/delete`.
+
 - **Backtest, provenance à part** : `source = backtest`, `platform`,
   `risk_source = platform_stop`, stop / objectif initial et courant sur
   `trades` ; type de compte `backtest`, exclu des transferts et des agrégats

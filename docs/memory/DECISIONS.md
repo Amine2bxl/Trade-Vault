@@ -48,3 +48,17 @@
 - Décision : liste et choix de n'importe lequel de ses comptes (`/api/platforms/accounts`, `/api/platforms/account`) ; le jeton lit les trades du compte choisi ; il n'écrit (validation) que les trades `source = backtest`.
 - Écartée : comptes de type backtest seulement (recommandée, refusée par le propriétaire).
 - Conséquences : des backtests peuvent entrer dans les stats d'un compte réel ou prop ; jeton d'extension plus large en lecture (tous les comptes du trader).
+
+## D-008 — Un trade par ORDRE D'ENTRÉE
+- Date : 2026-11-29 · Statut : acceptée (mission du propriétaire)
+- Contexte : le suivi fusionnait toutes les entrées d'un instrument en une position ; le propriétaire exige un trade indépendant par ordre d'entrée.
+- Décision : moteur pur `src/modules/platforms/executions.ts` recalculé depuis le journal des exécutions : fills d'un ordre groupés, sorties liées puis FIFO, retournements séparés, sorties orphelines gardées. Relevé `model: entry_order` (même contrat serveur, aucune migration) ; risque sur l'ordre entier ; provenance et écarts dans le fait brut.
+- Écartées : migration d'une table « exécutions » côté serveur (le relevé par trade suffit) ; allocation par moyenne pondérée (non demandée, moins traçable que FIFO).
+- Conséquences : un ordre entré par la plateforme sans identifiant ni heure reste regroupé par heuristique (§5 de `BACKTEST_SYNC.md`).
+
+## D-009 — Revue dans la page, adaptateurs déclarés non vérifiés
+- Date : 2026-11-29 · Statut : acceptée
+- Contexte : la fenêtre popup de validation n'était pas l'expérience demandée ; aucune plateforme réelle n'est accessible depuis l'environnement de développement.
+- Décision : revue injectée dans la page (racine fantôme fermée en production, masquée pendant les captures, sans focus) ; trois réponses seulement (qualité 1–5, plan oui/non, notes), aucune saisie de risque. Adaptateurs Alltra / TradingView = lecture générique (colonnes nommées, texte) sur leur domaine, `verified: false` affiché ; Strategy Tester ignoré partout.
+- Écartées : pont MAIN world / état interne des applications et OCR (impossible à concevoir sans inspecter les vrais sites) ; présenter les adaptateurs comme finis.
+- Conséquences : vérification réelle à faire avec des pages enregistrées par le propriétaire.

@@ -27,10 +27,42 @@ export function isPlatformId(v: unknown): v is PlatformId {
 
 /** Libellé lisible d'une plateforme. */
 export function platformLabel(p: string | null | undefined): string {
-  return p === "alltra_optimizer" ? "Alltra Optimizer" : (p ?? "");
+  if (p === "alltra_optimizer") return "Alltra Optimizer";
+  if (p && /(^|\.)alltra\.app$/.test(p)) return "Alltra";
+  if (p && /(^|\.)tradingview\.com$/.test(p)) return "TradingView";
+  return p ?? "";
 }
 
 export type PositionStatus = "open" | "closed" | "deleted";
+
+/** D'où vient une valeur (même liste que `executions.PROVENANCES`). */
+export type FieldProvenance = "native" | "dom" | "ocr" | "calculated" | "unknown";
+/** Les champs dont l'extension dit la provenance. */
+export const PROVENANCE_FIELDS = [
+  "symbol",
+  "direction",
+  "quantity",
+  "entryPrice",
+  "exitPrice",
+  "entryTime",
+  "exitTime",
+  "netPnl",
+  "fees",
+  "stopLoss",
+  "takeProfit",
+  "timeframe",
+  "replayTime",
+] as const;
+export type ProvenanceField = (typeof PROVENANCE_FIELDS)[number];
+
+/** Deux sources en désaccord : la valeur gardée et l'autre, jamais tue. */
+export interface Discrepancy {
+  field: ProvenanceField;
+  kept: number;
+  keptSource: FieldProvenance;
+  other: number;
+  otherSource: FieldProvenance;
+}
 export type PositionDirection = "long" | "short";
 
 /** Une exécution de la position (entrée, ajout, sortie partielle ou finale). */
@@ -89,6 +121,18 @@ export interface PositionSnapshot {
   replayAt?: string | null;
   /** Horloge MURALE du relevé. */
   observedAt: string;
+  /**
+   * `entry_order` : le relevé est UN trade = UN ordre d'entrée (ses fills,
+   * puis les sorties qui lui sont allouées) — le modèle de l'extension.
+   * Absent / `position` : une position complète (adaptateur historique).
+   */
+  model?: "position" | "entry_order" | null;
+  /** Identité de l'ordre d'entrée chez la plateforme. */
+  entryOrderId?: string | null;
+  /** Provenance de chaque champ renseigné. */
+  provenance?: Partial<Record<ProvenanceField, FieldProvenance>> | null;
+  /** Désaccords entre sources (la plus fiable gardée). */
+  discrepancies?: Discrepancy[] | null;
 }
 
 /** Ce que l'extension envoie au serveur, par lots. */

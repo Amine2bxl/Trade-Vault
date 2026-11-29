@@ -1,13 +1,12 @@
 import type { IngestResult } from "../../../src/modules/platforms/types";
 import { LIMITS } from "../../../src/modules/platforms/types";
 import type { PairingInfo } from "../shared/messages";
-import type { LogEvent, PendingShot } from "../storage/db";
+import type { LogEvent, PendingReview, PendingShot } from "../storage/db";
 import {
   applyResult,
   applyTransportFailure,
   backoffMs,
   dueEntries,
-  MAX_ATTEMPTS,
   nextWakeAt,
   type LedgerEntry,
 } from "../storage/ledger";
@@ -17,9 +16,11 @@ import {
  *
  * Déclenchée par un événement (observation, démarrage, alarme de nouvel
  * essai, « Réessayer ») : aucune boucle ne tourne en permanence. Chaque échec
- * recule l'essai suivant (`backoffMs`) et un nombre d'essais plafonné
- * (`MAX_ATTEMPTS`) interdit toute boucle infinie. Un 401 arrête tout : le
- * jeton est expiré ou révoqué, il faut réappairer depuis TradeVault.
+ * recule l'essai suivant (`backoffMs`, plafonné à 30 min) : aucune boucle
+ * serrée, et aucun abandon — un trade, une capture ou une revue reste dans
+ * la file jusqu'à l'accusé de TradeVault. Seul un REFUS définitif (relevé
+ * invalide, image refusée) attend un geste du trader (« Retry »). Un 401
+ * arrête tout : le jeton est expiré ou révoqué, il faut réappairer.
  *
  * Dépendances injectées : la même fonction tourne dans le service worker et
  * dans les tests, sans Chrome ni réseau.
@@ -42,6 +43,10 @@ export interface SyncDeps {
     put(s: PendingShot): Promise<unknown>;
     delete(key: string): Promise<unknown>;
   };
+  reviews?: {
+    all(): Promise<PendingReview[]>;
+    put(r: PendingReview): Promise<unknown>;
+  };
   log(e: LogEvent): Promise<void>;
   /** Un trade clos vient d'entrer au journal (confirmation à l'écran). */
   onTradeLogged?(e: LedgerEntry): void;
@@ -52,6 +57,7 @@ export interface FlushReport {
   sent: number;
   synced: number;
   shotsUploaded: number;
+  reviewsSynced: number;
   authError: string | null;
   /** Prochain réveil utile (ms), `null` si rien n'attend. */
   nextWakeAt: number | null;
@@ -77,6 +83,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
     sent: 0,
     synced: 0,
     shotsUploaded: 0,
+    reviewsSynced: 0,
     authError: null,
     nextWakeAt: null,
   };
@@ -149,10 +156,14 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
   // 2. Les captures — seulement pour une position que le serveur connaît.
   const entries = await deps.positions.all();
   const known = new Map(entries.map((e) => [e.key, e]));
-  let shotWake: number | null = null;
-  for (const shot of await deps.shots.all()) {
+  let wake: number | null = null;
+  const later = (at: number) => (wake = wake === null ? at : Math.min(wake, at));
+  const shots = await deps.shots.all();
+  for (const shot of shots) {
+    // Déjà envoyée, impossible à l'événement, ou refusée en attente d'un geste.
+    if (!shot.blob || shot.uploadedAt || shot.held) continue;
     if (shot.nextAttemptAt !== null && shot.nextAttemptAt > deps.now()) {
-      shotWake = shotWake === null ? shot.nextAttemptAt : Math.min(shotWake, shot.nextAttemptAt);
+      later(shot.nextAttemptAt);
       continue;
     }
     const entry = known.get(`${shot.sessionId}\u0000${shot.externalId}`);
@@ -177,7 +188,8 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
       return report;
     }
     if (res?.ok) {
-      await deps.shots.delete(shot.key);
+      // L'image reste ici (la fenêtre de revue la montre) ; elle n'est plus à envoyer.
+      await deps.shots.put({ ...shot, uploadedAt: deps.now(), attempts: 0, error: null });
       report.shotsUploaded++;
       await deps.log({
         at: deps.now(),
@@ -186,31 +198,105 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
       });
       continue;
     }
-    // 413 / 415 : l'image elle-même est refusée, réessayer ne changera rien.
+    // 413 / 415 : l'image elle-même est refusée — gardée, en attente d'un geste.
     const permanent = res !== null && (res.status === 413 || res.status === 415);
     const attempts = shot.attempts + 1;
-    if (permanent || attempts >= MAX_ATTEMPTS) {
-      await deps.shots.delete(shot.key);
-      await deps.log({
-        at: deps.now(),
-        symbol: entry.snapshot.symbol,
-        kind: `screenshot_${shot.kind}_failed`,
-        detail: res ? String(res.status) : "network",
-      });
-      continue;
-    }
-    const at = deps.now() + backoffMs(attempts);
+    const at = permanent ? null : deps.now() + backoffMs(attempts);
     await deps.shots.put({
       ...shot,
       attempts,
       nextAttemptAt: at,
+      held: permanent,
       error: res ? String(res.status) : "network",
     });
-    shotWake = shotWake === null ? at : Math.min(shotWake, at);
+    if (permanent) {
+      await deps.log({
+        at: deps.now(),
+        symbol: entry.snapshot.symbol,
+        kind: `screenshot_${shot.kind}_failed`,
+        detail: String(res?.status),
+      });
+    } else if (at !== null) later(at);
   }
 
-  const wake = nextWakeAt(await deps.positions.all());
-  report.nextWakeAt =
-    wake === null ? shotWake : shotWake === null ? wake : Math.min(wake, shotWake);
+  // 3. Les revues du trader — une fois le trade connu du serveur.
+  for (const review of (await deps.reviews?.all()) ?? []) {
+    if (review.sync !== "pending" || review.nextAttemptAt === null) continue;
+    if (review.nextAttemptAt > deps.now()) {
+      later(review.nextAttemptAt);
+      continue;
+    }
+    let res: Response | null = null;
+    try {
+      res = await deps.fetch(`${pairing.apiBase}/api/platforms/review`, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${pairing.token}` },
+        body: JSON.stringify({
+          position: {
+            platform: review.platform,
+            sessionId: review.sessionId,
+            externalId: review.externalId,
+          },
+          setupQuality: review.quality,
+          planRespected: review.plan,
+          notes: review.notes,
+          expectPending: review.expectPending,
+        }),
+      });
+    } catch {
+      res = null;
+    }
+    if (res?.status === 401) {
+      report.authError = await authFailure(deps, res);
+      return report;
+    }
+    const body = res ? ((await res.json().catch(() => null)) as { error?: string } | null) : null;
+    if (res?.ok) {
+      await deps.reviews?.put({
+        ...review,
+        sync: "synced",
+        attempts: 0,
+        nextAttemptAt: null,
+        error: null,
+      });
+      report.reviewsSynced++;
+      continue;
+    }
+    if (res?.status === 409 && body?.error === "conflict") {
+      // Relu entre-temps dans TradeVault : sa version fait foi, la nôtre est gardée.
+      await deps.reviews?.put({
+        ...review,
+        sync: "conflict",
+        nextAttemptAt: null,
+        error: "conflict",
+      });
+      continue;
+    }
+    // 409 « trade pas encore écrit », réseau, 5xx, 429 : on réessaie, sans fin.
+    // 400 / 404 : refus net — gardé, en attente d'un geste.
+    const permanent = res !== null && (res.status === 400 || res.status === 404);
+    const attempts = review.attempts + 1;
+    const at = permanent ? null : deps.now() + backoffMs(attempts);
+    await deps.reviews?.put({
+      ...review,
+      sync: permanent ? "error" : "pending",
+      attempts,
+      nextAttemptAt: at,
+      error: body?.error ?? (res ? String(res.status) : "network"),
+    });
+    if (at !== null) later(at);
+  }
+
+  // Les images déjà envoyées : on garde les 40 plus récentes, 3 jours au plus.
+  const uploaded = (await deps.shots.all())
+    .filter((x) => x.uploadedAt)
+    .sort((a, b) => (b.uploadedAt as number) - (a.uploadedAt as number));
+  for (const [i, x] of uploaded.entries()) {
+    if (i >= 40 || deps.now() - (x.uploadedAt as number) > 3 * 86_400_000)
+      await deps.shots.delete(x.key);
+  }
+
+  const next = nextWakeAt(await deps.positions.all());
+  report.nextWakeAt = next === null ? wake : wake === null ? next : Math.min(next, wake);
   return report;
 }

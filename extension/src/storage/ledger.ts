@@ -39,7 +39,11 @@ export interface LedgerEntry {
 export const entryKey = (sessionId: string, externalId: string) =>
   `${sessionId}\u0000${externalId}`;
 
-/** Après autant d'échecs transitoires, plus de nouvel essai automatique. */
+/**
+ * Au-delà de ce nombre d'échecs TRANSITOIRES, le panneau dit « toujours en
+ * attente » — mais les essais CONTINUENT (recul plafonné à 30 min) : un trade
+ * capturé ne disparaît jamais parce que TradeVault était injoignable.
+ */
 export const MAX_ATTEMPTS = 8;
 
 /** 30 s, 1 min, 2 min… plafonné à 30 min. Déterministe : testable. */
@@ -153,14 +157,12 @@ export function applyResult(entry: LedgerEntry, r: IngestResult, now: number): L
         : entry;
     default: {
       const attempts = entry.attempts + 1;
-      return attempts >= MAX_ATTEMPTS
-        ? { ...entry, sync: "error", attempts, nextAttemptAt: null, error: "retry_exhausted" }
-        : {
-            ...entry,
-            attempts,
-            nextAttemptAt: now + backoffMs(attempts),
-            error: r.error ?? "error",
-          };
+      return {
+        ...entry,
+        attempts,
+        nextAttemptAt: now + backoffMs(attempts),
+        error: r.error ?? "error",
+      };
     }
   }
 }
@@ -172,9 +174,6 @@ export function applyTransportFailure(
   retryAfterMs?: number,
 ): LedgerEntry {
   const attempts = entry.attempts + 1;
-  if (attempts >= MAX_ATTEMPTS) {
-    return { ...entry, sync: "error", attempts, nextAttemptAt: null, error: "retry_exhausted" };
-  }
   return {
     ...entry,
     attempts,
