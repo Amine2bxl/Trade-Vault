@@ -13,7 +13,14 @@ describe("manifeste publié", () => {
   test("MV3, permissions minimales, aucune origine hors TradeVault", () => {
     const m = finalManifest(SOURCE, { dev: false, testAdapterOrigin: null });
     expect(validateManifest(m, all, { production: true })).toEqual([]);
-    expect(m.permissions.sort()).toEqual(["activeTab", "alarms", "scripting", "storage"]);
+    expect(m.permissions.sort()).toEqual([
+      "activeTab",
+      "alarms",
+      "scripting",
+      "sidePanel",
+      "storage",
+    ]);
+    expect(m.side_panel?.default_path).toBe("popup.html");
     // Aucun site de backtest n'est accordé à l'installation : chacun est
     // demandé au trader quand il l'active.
     expect(m.optional_host_permissions).toEqual(["<all_urls>"]);

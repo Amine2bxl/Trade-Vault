@@ -15,7 +15,7 @@
 - Conséquences : Journal/Analytics/Calendrier inchangés ; positions ouvertes visibles dans Réglages → Plateformes connectées.
 
 ## D-003 — Captures par `activeTab`
-- Date : 2026-11-29 · Statut : acceptée
+- Date : 2026-11-29 · Statut : remplacée par D-006
 - Contexte : Chromium refuse `captureVisibleTab` avec une permission d'hôte ciblée (« Either the '<all_urls>' or 'activeTab' permission is required »), constaté par le test E2E.
 - Décision : `activeTab` + raccourci `Alt+Shift+K` ; un geste par onglet de backtest.
 - Écartée : `<all_urls>` (accès à tous les sites).
@@ -34,3 +34,17 @@
 - Décision : détecteur générique par texte (notifications, lignes d'ordres), activé site par site (permission optionnelle par origine), état des positions dans le service worker, horloge du rejeu désignée par un clic ; plateforme = nom d'hôte.
 - Écartées : adaptateurs par plateforme (sélecteurs dédiés, fragiles et non vérifiables sans accès) ; attente de la permission d'Alltra.
 - Conséquences : risque CGU Alltra §4 accepté par le propriétaire ; aucune vraie plateforme vérifiée ; détection probabiliste, limites dans `docs/BACKTEST_SYNC.md` §10.
+
+## D-006 — Capture forcée : `<all_urls>` demandé à l'activation d'un site
+- Date : 2026-11-29 · Statut : acceptée (demande du propriétaire, remplace D-003)
+- Contexte : le propriétaire veut deux captures automatiques par trade, sans geste ; `activeTab` exige un clic par onglet et rien ne garantit qu'ouvrir le panneau latéral l'accorde.
+- Décision : « Track trades on this site » demande `<all_urls>` (une fois) ; le détecteur reste enregistré sur les seuls sites activés. Fenêtre de validation ouverte sans focus (la fenêtre du graphique reste au premier plan, condition de la capture suivante).
+- Écartées : `activeTab` seul (geste par onglet) ; capture par un outil externe (Claude in Chrome) : hors de l'extension, rien à installer chez le trader.
+- Conséquences : avertissement Chrome « lire et modifier toutes vos données » à l'activation ; à justifier pour le Chrome Web Store.
+
+## D-007 — Compte de la connexion : au choix, parmi TOUS les comptes du trader
+- Date : 2026-11-29 · Statut : acceptée (choix du propriétaire)
+- Contexte : le propriétaire veut choisir dans l'extension le sous-compte où arrivent ses trades.
+- Décision : liste et choix de n'importe lequel de ses comptes (`/api/platforms/accounts`, `/api/platforms/account`) ; le jeton lit les trades du compte choisi ; il n'écrit (validation) que les trades `source = backtest`.
+- Écartée : comptes de type backtest seulement (recommandée, refusée par le propriétaire).
+- Conséquences : des backtests peuvent entrer dans les stats d'un compte réel ou prop ; jeton d'extension plus large en lecture (tous les comptes du trader).

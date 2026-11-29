@@ -20,6 +20,26 @@ export type ExtensionMessage =
   | { type: "status" }
   /** Fenêtre → service worker. */
   | { type: "popup_state" }
+  /** Panneau → service worker : journal (50 derniers, un trade, ou un mois). */
+  | { type: "journal"; id?: string; month?: string }
+  /** Panneau → service worker : les comptes du trader, et le choix de l'un d'eux. */
+  | { type: "accounts" }
+  | { type: "set_account"; accountId: string }
+  | {
+      type: "review";
+      review: {
+        id: string;
+        strategy: string;
+        mistakes: string[];
+        setupQuality: number;
+        confidence: number;
+        notes: string;
+        planRespected: string | null;
+        reason: string | null;
+        /** Saisi seulement quand le stop n'a pas été lu sur la page. */
+        risk?: number | null;
+      };
+    }
   /** Détecteur générique → service worker. */
   | { type: "order_event"; event: OrderEvent; clockAt: string | null }
   | { type: "site_config" }

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { filterParam, readFilterParam, insightDeepLink } from "../deepLink";
+import { filterParam, readFilterParam, insightDeepLink, readTradeLink } from "../deepLink";
 import { encodeFilter } from "@/app/trading/tradeFilter";
 
 describe("deepLink — filtre en query param", () => {
@@ -25,5 +25,21 @@ describe("deepLink — filtre en query param", () => {
 
   it("sans trades → chemin nu", () => {
     expect(insightDeepLink([], "analytics")).toBe("/analytics");
+  });
+});
+
+describe("deepLink — un trade précis (lien de l'extension)", () => {
+  it("lit le trade et le compte", () => {
+    expect(readTradeLink("?account=acc-bt&trade=tr-1")).toEqual({
+      trade: "tr-1",
+      account: "acc-bt",
+    });
+    expect(readTradeLink("?trade=tr-1")).toEqual({ trade: "tr-1", account: null });
+  });
+  it("rien sans identifiant, ou démesuré", () => {
+    expect(readTradeLink("?account=acc-bt")).toBeNull();
+    expect(readTradeLink("?trade=")).toBeNull();
+    expect(readTradeLink(`?trade=${"x".repeat(65)}`)).toBeNull();
+    expect(readTradeLink(`?trade=t&account=${"y".repeat(65)}`)?.account).toBeNull();
   });
 });

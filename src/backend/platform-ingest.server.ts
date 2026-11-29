@@ -25,6 +25,8 @@ import { sha256Hex } from "@/domain/importKey";
 import {
   isPlatformId,
   LIMITS,
+  PLAN_REASONS,
+  PLAN_RESPECTED,
   positionColumns,
   positionToTradeRows,
   validateSnapshot,
@@ -432,11 +434,255 @@ export async function handlePlatformStatus(request: Request): Promise<Response> 
   });
 }
 
+// ── Le compte où arrivent les trades : choisi dans l'extension ───────────
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Les comptes du trader, et celui de la connexion. */
+export async function handlePlatformAccounts(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const { data, error } = await sb
+    .from("accounts")
+    .select("id, name, type")
+    .eq("user_id", caller.userId)
+    .order("created_at", { ascending: true });
+  if (error) return fail("unavailable", 503);
+  return json({ accounts: data ?? [], current: caller.accountId });
+}
+
+/**
+ * Change le compte de la connexion — un des comptes DU TRADER seulement (choix
+ * du propriétaire : tous ses comptes, réels compris). Les trades clos ensuite
+ * y arrivent ; ceux déjà au journal ne bougent pas.
+ */
+export async function handlePlatformAccount(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const body = (await readJson(request)) as { accountId?: unknown } | undefined;
+  const id = body?.accountId;
+  if (typeof id !== "string" || !UUID_RE.test(id)) return fail("invalid_body", 400);
+  const { data: account } = await sb
+    .from("accounts")
+    .select("id, name, type")
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .maybeSingle();
+  if (!account) return fail("not_found", 404);
+  const { error } = await sb
+    .from("platform_connections")
+    .update({ account_id: id })
+    .eq("id", caller.connectionId)
+    .eq("user_id", caller.userId);
+  if (error) return fail("write_failed", 502);
+  return json({ account });
+}
+
 export async function handlePlatformDisconnect(request: Request): Promise<Response> {
   const sb = service();
   if (sb instanceof Response) return sb;
   const caller = await platformFromRequest(request, sb);
   if (caller instanceof Response) return caller;
   await sb.from("platform_connections").delete().eq("id", caller.connectionId);
+  return json({ ok: true });
+}
+
+// ── Journal et relecture depuis l'extension ──────────────────────────────
+
+const JOURNAL_COLS =
+  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price, source, broker";
+
+/** `YYYY-MM` → premier et dernier jour du mois ; `null` si mal formé. */
+export function monthRange(month: string): { from: string; to: string } | null {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
+  if (!m) return null;
+  const last = new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` };
+}
+
+/**
+ * Le journal du compte CHOISI dans l'extension (n'importe lequel des comptes du
+ * trader, choix du propriétaire) : les 50 derniers trades ENREGISTRÉS, un seul
+ * (`?id=`) ou tout un mois (`?month=YYYY-MM`, pour le calendrier). Liens signés
+ * (1 h) vers les captures, en UNE requête de signature. Ordre d'enregistrement :
+ * un rejeu de 2023 enregistré aujourd'hui est en tête.
+ */
+export async function handlePlatformTrades(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const params = new URL(request.url).searchParams;
+  const one = params.get("id");
+  const month = params.get("month");
+  const range = month === null ? null : monthRange(month);
+  if (one !== null && (one.length === 0 || one.length > 64)) return fail("invalid_body", 400);
+  if (month !== null && !range) return fail("invalid_body", 400);
+  let query = sb
+    .from("trades")
+    .select(JOURNAL_COLS)
+    .eq("user_id", caller.userId)
+    .eq("account_id", caller.accountId);
+  if (one) query = query.eq("id", one);
+  if (range) query = query.gte("trade_date", range.from).lte("trade_date", range.to);
+  // shortcut: 1 000 trades par mois au plus — paginer si un compte y arrive.
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .limit(range ? 1000 : 50);
+  if (error) return fail("unavailable", 503);
+  const rows = (data ?? []) as { screenshots: string[] | null }[];
+  // Le calendrier n'affiche pas d'images : rien à signer pour un mois entier.
+  const paths = range
+    ? []
+    : rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
+  const urls: Record<string, string> = {};
+  if (paths.length > 0) {
+    const { data: signed } = await sb.storage
+      .from("trade-screenshots")
+      .createSignedUrls(paths, 3600);
+    for (const s of (signed ?? []) as { path: string | null; signedUrl: string | null }[]) {
+      if (s.path && s.signedUrl) urls[s.path] = s.signedUrl;
+    }
+  }
+  // Le contrôle du plan (`trade_reflection`) en une lecture pour tout le lot.
+  const ids = (rows as unknown as { id: string }[]).map((r) => r.id);
+  const plans: Record<string, { plan_respected: string | null; reason: string | null }> = {};
+  if (ids.length > 0) {
+    const { data: refl } = await sb
+      .from("trade_reflection")
+      .select("trade_id, plan_respected, reason")
+      .eq("user_id", caller.userId)
+      .in("trade_id", ids);
+    for (const r of (refl ?? []) as {
+      trade_id: string;
+      plan_respected: string | null;
+      reason: string | null;
+    }[]) {
+      plans[r.trade_id] = r;
+    }
+  }
+  return json({
+    trades: (rows as unknown as Record<string, unknown>[]).map((r) => ({
+      ...r,
+      screenshots: ((r.screenshots as string[] | null) ?? []).map((p) => urls[p]).filter(Boolean),
+      plan_respected: plans[r.id as string]?.plan_respected ?? null,
+      reason: plans[r.id as string]?.reason ?? null,
+    })),
+  });
+}
+
+const PLAN_VALUES: readonly string[] = PLAN_RESPECTED;
+const REASONS: readonly string[] = PLAN_REASONS;
+
+const text = (v: unknown, max: number) =>
+  typeof v === "string" && v.length <= max ? v.trim() : null;
+
+/** Plafond d'un risque saisi à la relecture ($) — au-delà, une faute de frappe. */
+export const MAX_REVIEW_RISK = 10_000_000;
+
+/**
+ * Le risque saisi par le trader quand le stop n'a pas été lu sur la page :
+ * il devient la mesure du trade (`risk_source = user`) et fixe son R.
+ * `null` : montant refusé (absent, nul, négatif, démesuré).
+ */
+export function reviewRiskColumns(risk: unknown, pnl: number) {
+  if (typeof risk !== "number" || !Number.isFinite(risk) || !Number.isFinite(pnl)) return null;
+  const amount = Math.round(risk * 100) / 100;
+  if (amount < 0.01 || amount > MAX_REVIEW_RISK) return null;
+  return {
+    risk_amount: amount,
+    r_multiple: Math.round((pnl / amount) * 10000) / 10000,
+    risk_source: "user",
+  };
+}
+
+/**
+ * La relecture d'un backtest depuis l'extension : le JUGEMENT du trader
+ * (setup, erreurs, qualité, confiance, notes, risque s'il manquait), jamais
+ * l'exécution. Le trade doit être un backtest du compte de la connexion ; il
+ * devient « relu ».
+ */
+export async function handlePlatformReview(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const body = (await readJson(request)) as Record<string, unknown> | undefined;
+  const id = text(body?.id, 64);
+  const risk = body?.risk ?? null;
+  const strategy = text(body?.strategy, 50); // contrainte `trades_strategy_len`
+  const notes = text(body?.notes ?? "", 5000);
+  const quality = body?.setupQuality;
+  const confidence = body?.confidence;
+  const plan = body?.planRespected ?? null;
+  const reason = body?.reason ?? null;
+  const mistakes = Array.isArray(body?.mistakes)
+    ? body.mistakes.map((m) => text(m, 60)).filter((m): m is string => Boolean(m))
+    : null;
+  if (
+    !id ||
+    strategy === null ||
+    notes === null ||
+    !mistakes ||
+    mistakes.length > 12 ||
+    !Number.isInteger(quality) ||
+    (quality as number) < 1 ||
+    (quality as number) > 5 ||
+    !Number.isInteger(confidence) ||
+    (confidence as number) < 0 ||
+    (confidence as number) > 100 ||
+    (plan !== null && !PLAN_VALUES.includes(plan as string)) ||
+    (reason !== null && !REASONS.includes(reason as string)) ||
+    (risk !== null && reviewRiskColumns(risk, 0) === null)
+  ) {
+    return fail("invalid_body", 400);
+  }
+  let riskCols = {};
+  if (risk !== null) {
+    // Le R se calcule sur le P&L ENREGISTRÉ, jamais sur un chiffre du client.
+    const { data: row } = await sb
+      .from("trades")
+      .select("pnl")
+      .eq("id", id)
+      .eq("user_id", caller.userId)
+      .eq("account_id", caller.accountId)
+      .eq("source", "backtest")
+      .maybeSingle();
+    if (!row) return fail("not_found", 404);
+    riskCols = reviewRiskColumns(risk, Number((row as { pnl: number }).pnl)) ?? {};
+  }
+  const { data, error } = await sb
+    .from("trades")
+    .update({
+      strategy: strategy || "Other",
+      mistakes,
+      setup_quality: quality,
+      confidence,
+      notes,
+      review_pending: false,
+      ...riskCols,
+    })
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .eq("account_id", caller.accountId)
+    .eq("source", "backtest")
+    .select("id");
+  if (error) return fail("write_failed", 502);
+  if (!data || data.length !== 1) return fail("not_found", 404);
+  // Le contrôle du plan : la MÊME table que le formulaire de l'app
+  // (`trade_reflection`), lue par Jarvis et le coaching d'après-trade.
+  if (plan !== null) {
+    const { error: reflError } = await sb
+      .from("trade_reflection")
+      .upsert(
+        { user_id: caller.userId, trade_id: id, plan_respected: plan, reason },
+        { onConflict: "trade_id" },
+      );
+    if (reflError) return fail("write_failed", 502);
+  }
   return json({ ok: true });
 }

@@ -9,7 +9,8 @@ backtest** séparé de la performance réelle.
 | Élément | État |
 | --- | --- |
 | Domaine, base, ingestion serveur, appairage, extension MV3 (registre, synchro, captures, fenêtre), écran Réglages → Plateformes connectées | **Livré et testé** |
-| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`, 33 vérifications) |
+| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`) |
+| **Fenêtre de validation** ouverte seule à chaque trade clos (2 captures, risque, entrée, sortie, R ; plan, qualité /5, note), panneau latéral (Review / Journal / Settings), lien vers le trade dans l'app (§4 ter) | **Livré**, mêmes tests E2E (44 vérifications) |
 | Validation sur une VRAIE plateforme (Alltra, TradingView, FX Replay…) | **Non faite** — pas d'accès connecté depuis l'environnement de développement |
 
 **Décision D-005 (2026-11-29, propriétaire)** : l'extension lit les sites de
@@ -31,7 +32,9 @@ adaptateur (content script) ──▶  service worker                        POS
                                   │   → file d'images                    → platform_positions (miroir)
                                   ├ synchro (sync.ts) : file, recul,     → trades (une ligne, à la clôture)
                                   │   arrêt sur 401                      → raw_ingest_events (fait brut)
-                                  └ fenêtre (popup)                    POST /api/platforms/screenshot
+                                  └ panneau latéral (popup.html)       POST /api/platforms/screenshot
+                                      relecture, journal, réglages     GET /api/platforms/trades
+                                                                       POST /api/platforms/review
 tradevault.be ── pont (content script pairing.ts) ── code d'appairage ▶ POST /api/platforms/pair
 ```
 
@@ -83,25 +86,24 @@ de captures. Aucune clé de service ne quitte le serveur.
 
 ## 4. Permissions de l'extension
 
-À l'installation : `storage`, `alarms`, `activeTab`, `scripting` ; hôtes
+À l'installation : `storage`, `alarms`, `activeTab`, `scripting`, `sidePanel` ; hôtes
 `https://tradevault.be/*` et `https://www.tradevault.be/*`. Optionnel
-(`optional_host_permissions: <all_urls>`) : chaque site de backtest est demandé
-au trader UN PAR UN quand il l'active ; « Allow instant screenshots on every
-tab » demande `<all_urls>` d'un coup. Vérifié au build (`scripts/manifest.ts`)
-et par `extension/tests/manifest.test.ts`.
+(`optional_host_permissions: <all_urls>`) : demandé UNE fois, quand le trader
+active son premier site (« Track trades on this site ») — c'est ce qui rend les
+captures automatiques (D-006). Le détecteur ne tourne QUE sur les sites
+activés. Vérifié au build (`scripts/manifest.ts`) et par
+`extension/tests/manifest.test.ts`.
 
 **Captures** — constat dans Chromium : une permission d'hôte ciblée ne suffit
 PAS à `captureVisibleTab` (« Either the '<all_urls>' or 'activeTab' permission
-is required »). Deux modes :
-- par défaut, `activeTab` : ouvrir la fenêtre de l'extension (ou `Alt+Shift+K`)
-  dans l'onglet du backtest autorise les captures automatiques de cet onglet
-  jusqu'à ce qu'il change de page — un clic par séance ;
-- « Allow instant screenshots on every tab » (`<all_urls>`) : aucun clic.
+is required »). D'où `<all_urls>` à l'activation : aucun clic par onglet.
+Une installation qui ne l'a pas (site activé avec une version antérieure) le
+voit dans Settings → « Allow automatic screenshots ».
 
 ## 4 bis. Détecteur générique (tout site de backtest)
 
-1. Dans l'onglet du site, la fenêtre de l'extension → « Track trades on this
-   site » : Chrome demande l'accès à CE site seulement (permission optionnelle) ;
+1. Dans l'onglet du site, le panneau de l'extension → Settings → « Track trades
+   on this site » : Chrome demande l'accès (`<all_urls>`, une fois, pour les captures — §4) ;
    le content script `detector.js` est enregistré pour ce site et démarre.
 2. Il observe les nœuds AJOUTÉS à la page (`MutationObserver`, regroupé par
    image, 60 candidats et 300 caractères au plus) : notifications et nouvelles
@@ -122,10 +124,64 @@ is required »). Deux modes :
    affichée par le site. `detector/clock.ts` la lit dans le fuseau du site
    (réglable). Sans elle, un trade est daté du jour réel.
 6. Chaque ordre (y compris refusé, annulé, en attente) apparaît dans l'activité
-   de la fenêtre ; seules les exécutions construisent des trades.
+   du panneau ; seules les exécutions construisent des trades.
 
 Plateforme d'un trade = nom d'hôte du site (`platform = app.example.com`) ;
 connexion de l'extension = `web` (migration `20261129150000_backtest_any_site`).
+TradingView : même chemin (activer `tradingview.com`), rien de spécifique — non
+vérifié sur le vrai site (§0).
+
+## 4 ter. Panneau latéral, confirmation, contrôle du plan
+
+- **Fenêtre de validation** : dès que le trade clos est au journal ET ses
+  captures envoyées, le service worker ouvre une petite fenêtre
+  (`popup.html?trade=<id>`) à droite du navigateur, SANS prendre le focus (la
+  fenêtre du graphique reste au premier plan : la capture du trade suivant
+  n'est pas perdue). Elle montre « Logged in your journal », le sens, le P&L,
+  le R, le risque, l'heure d'entrée et de sortie, les captures avant / après ;
+  le trader répond « Plan respected? » (yes / partly / no + raison : mêmes
+  valeurs que la réflexion de l'app, dans `trade_reflection`), qualité /5
+  (`setup_quality`), note facultative, puis **Validate**. Stop non lu sur la
+  page : un champ « Risk ($) » apparaît, le R suit (`risk_source = user`).
+  Après validation : le trade suivant à valider, sinon la fenêtre se ferme.
+  Un trade qui se clôt pendant que le trader écrit dans la fenêtre ne la
+  remplace pas ; sinon elle laisse place au dernier trade clos.
+- **Panneau = mini TradeVault** (`side_panel` → même page, ouvert par
+  l'icône) :
+  - **Account** : le compte où arrivent les trades, n'importe lequel des
+    comptes du trader (D-007) ; le changer bascule la connexion
+    (`POST /api/platforms/account`) et recharge journal et calendrier. Les
+    trades déjà enregistrés ne bougent pas.
+  - **Journal** : les 50 derniers trades ENREGISTRÉS du compte (tous, pas
+    seulement ceux de l'extension), net, heures, statut du plan ; « To
+    validate » sur ceux de l'extension pas encore validés. Un clic ouvre le
+    trade : captures, risque, entrée, sortie, R ; formulaire de validation
+    pour un trade de l'extension, « Open in TradeVault » pour tous.
+  - **Calendar** : le mois du dernier trade, mêmes sommes que le calendrier
+    de l'app (grille `monthGrid`, `isBreakEven`, P&L additionné par date de
+    marché) : net et nombre de trades par case, total du mois, jours verts.
+    Un clic sur une case filtre le journal sur ce jour.
+  - **Confirmation visuelle** : un trade qui arrive pendant que le panneau
+    est ouvert marque sa ligne ET sa case (liseré menthe 4 s, entrée en
+    fondu une seule fois) ; le calendrier saute sur son mois.
+  - **Réglages** (roue) : site suivi, captures ; « Advanced » replié :
+    fuseau du graphique, horloge du rejeu, synchro, déconnexion.
+- **Open in TradeVault** : `/journal?account=<compte>&trade=<id>` ouvre CE
+  trade dans le `TradeModal` de l'app (compte basculé, un des siens
+  seulement — `readTradeLink`, `App.tsx`), pour le setup, les erreurs, le reste.
+- **Serveur** : `GET /api/platforms/trades` (trades du compte de la
+  connexion : 50 derniers par ordre d'enregistrement, un seul par `?id=`, ou
+  un mois par `?month=YYYY-MM` sans signature d'images ; URL signées 1 h,
+  réflexion jointe), `GET /api/platforms/accounts` (comptes du trader),
+  `POST /api/platforms/account` (un des SIENS seulement, UUID vérifié) et
+  `POST /api/platforms/review` (validation stricte, risque saisi ≤ 10 M$, R
+  calculé sur le P&L ENREGISTRÉ ; écriture limitée au trader, au compte de la
+  connexion et à `source = backtest`). Même jeton `tvx_`.
+- Dans l'app, un backtest qui arrive avec `review_pending` bascule sur son
+  compte et ouvre le `TradeModal` (8 s après l'insertion, pour laisser la
+  capture de sortie arriver).
+- Le `TradeModal` complet n'est pas intégré à la fenêtre : l'app refuse
+  d'être affichée dans un cadre (protection anti-clickjacking, gardée).
 
 ## 5. Cycle de vie d'une position
 
@@ -170,7 +226,7 @@ en deux positions (la validation refuse sinon).
 | Stratégie, confluences, erreurs, qualité, confiance, émotion, raisonnement, plan, réflexion, notes | **non disponibles** | jamais inventés : valeurs de compatibilité + `review_pending` → le formulaire s'ouvre pour que le trader les renseigne |
 | Captures | extension | entrée et sortie (≤ 3 au formulaire) |
 
-Provenance : `source = backtest`, `platform = alltra_optimizer`,
+Provenance : `source = backtest`, `platform = <nom d'hôte du site>`,
 `risk_source = platform_stop`, `broker` vide. Contrainte en base : une
 plateforme implique `source = backtest`.
 
@@ -182,7 +238,7 @@ du rejeu est à moins d'une minute rejouée de l'exécution
 (`CAPTURE_MAX_REPLAY_DRIFT_MS`). Sinon : aucune capture, l'événement le dit
 (« onglet masqué », « permission »). JPEG ≤ 1920 px, ≤ 1,5 Mo, envoyé après
 l'accusé de la position, chemin déterministe
-`<uid>/platforms/alltra_optimizer/<empreinte>-entry|exit.jpg` dans le bucket
+`<uid>/platforms/<empreinte>-entry|exit.jpg` dans le bucket
 `trade-screenshots` (URL signées existantes). Une capture ratée ne bloque jamais
 le trade.
 
@@ -203,8 +259,10 @@ le trade.
 | --- | --- |
 | « Extension non détectée » | extension absente ou désactivée ; recharger la page après l'installation |
 | « Le code a expiré » | plus de 10 min ou déjà utilisé : relancer « Connecter » |
-| Captures « permission » | cliquer l'icône (ou `Alt+Shift+K`) dans l'onglet de backtest |
-| Rien n'arrive | site non activé ; ou la plateforme n'affiche pas ses exécutions en texte — vérifier l'activité de la fenêtre |
+| Captures « permission » | Settings → « Allow automatic screenshots » |
+| Capture « onglet masqué » | l'onglet du graphique n'était pas au premier plan au moment de l'exécution |
+| Pas de fenêtre de validation | l'ouverture de fenêtres est bloquée, ou le trade n'est pas encore au journal (voir l'activité) ; le panneau → Review le montre aussi |
+| Rien n'arrive | site non activé ; ou la plateforme n'affiche pas ses exécutions en texte — vérifier l'activité (panneau → Settings) |
 | Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |
 
@@ -220,9 +278,13 @@ le trade.
   `domain/futuresContracts`) ET sans P&L affiché, le trade reste au miroir,
   pas au journal (`pnl_unknown`).
 - Sans horloge du rejeu désignée, le trade est daté du jour réel.
+- Compte choisi = n'importe lequel (D-007) : des trades de backtest envoyés
+  dans un compte réel ou prop entrent dans ses statistiques.
 - Le compte de backtest compte dans la limite de comptes de l'offre gratuite
   (1 compte) et les trades dans sa limite mensuelle.
-- Fenêtre de l'extension en anglais seulement.
+- Panneau et fenêtre de l'extension en anglais seulement.
+- « Plan respected » reste oui / en partie / non (comme l'app) ; la note /5 est
+  la qualité. Une note de plan sur 5 demanderait une colonne en base.
 - CGU d'Alltra : voir §0 (D-005).
 
 ### Écrire l'adaptateur (après permission écrite)

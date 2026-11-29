@@ -98,8 +98,30 @@ declare namespace chrome {
       files: string[];
     }): Promise<unknown[]>;
   }
+  namespace sidePanel {
+    function setPanelBehavior(b: { openPanelOnActionClick: boolean }): Promise<void>;
+  }
   namespace windows {
-    function get(windowId: number): Promise<{ id?: number; focused: boolean }>;
+    interface Window {
+      id?: number;
+      focused: boolean;
+      left?: number;
+      top?: number;
+      width?: number;
+      tabs?: { id?: number }[];
+    }
+    function get(windowId: number): Promise<Window>;
+    function getLastFocused(): Promise<Window>;
+    function create(o: {
+      url: string;
+      type: "popup";
+      width: number;
+      height: number;
+      left?: number;
+      top?: number;
+      focused: boolean;
+    }): Promise<Window>;
+    function remove(windowId: number): Promise<void>;
   }
   namespace action {
     function setBadgeText(details: { text: string }): Promise<void>;

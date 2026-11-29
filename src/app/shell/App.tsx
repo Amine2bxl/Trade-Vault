@@ -78,6 +78,7 @@ import {
   loadMonthlyReports,
   loadCurrency,
   attachTradeToSession,
+  rowToTrade,
   saveTradeIntent,
   saveTradeReflection,
   type TradeJournalMeta,
@@ -100,6 +101,7 @@ import { useBrokerSync } from "../features/brokers/useBrokerSync";
 import { useSubscription } from "../hooks/useSubscription";
 import { generateMyMonthlyReport } from "@/backend/reports.functions";
 import { missingReportMonths } from "../features/reports/reportMonths";
+import { readTradeLink } from "../features/journal/deepLink";
 import { withPnlFromRiskAndR } from "@/domain/tradeCalcs";
 import { useTradeStats } from "../trading/useTradeStats";
 import { loadTradingRules, type TradingRule } from "../trading/tradingRules";
@@ -192,7 +194,7 @@ interface PublicSlots {
 
 function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const { user, isAuthenticated, loading } = useAuth();
-  const { activeId, ready: accountsReady } = useAccounts();
+  const { activeId, accounts, ready: accountsReady, switchAccount } = useAccounts();
   const { t, lang } = useT();
   const { toast } = useToast();
   const confirm = useConfirm();
@@ -1022,6 +1024,25 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setEditingTrade(null);
   }, []);
 
+  // BACKTEST SYNCHRONISÉ PAR L'EXTENSION : dès que le trade clos arrive (temps
+  // réel), le journal bascule sur son compte de backtest et son formulaire
+  // s'ouvre, déjà rempli. 8 s d'attente : la capture de SORTIE arrive juste
+  // après la ligne — ouvrir avant la ferait perdre à l'enregistrement.
+  useEffect(
+    () =>
+      onTable("trades", (c) => {
+        const row = c.new as { source?: string; review_pending?: boolean } | null;
+        if (c.eventType !== "INSERT" || row?.source !== "backtest" || !row.review_pending) return;
+        const trade = rowToTrade(row as never);
+        if (trade.accountId) switchAccount(trade.accountId);
+        setTimeout(
+          () => setReviewQueue((q) => (q.some((x) => x.id === trade.id) ? q : [...q, trade])),
+          8000,
+        );
+      }),
+    [switchAccount],
+  );
+
   // La file de relecture se vide UN formulaire à la fois, et seulement quand
   // aucun n'est ouvert. On relit la version COURANTE du trade (le cache a pu
   // être corrigé entre-temps, par le temps réel ou un autre appareil) et on
@@ -1035,6 +1056,27 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setEditingTrade(current);
     setModalOpen(true);
   }, [modalOpen, reviewQueue, trades]);
+
+  // LIEN DE L'EXTENSION : `/journal?account=…&trade=…` ouvre CE trade dans son
+  // formulaire, captures comprises. Le compte (un des siens seulement) est
+  // basculé d'abord ; l'adresse est nettoyée dès l'ouverture.
+  const [linked, setLinked] = useState(() =>
+    typeof window === "undefined" ? null : readTradeLink(window.location.search),
+  );
+  useEffect(() => {
+    if (!linked?.account || !accountsReady) return;
+    if (accounts.some((a) => a.id === linked.account)) switchAccount(linked.account);
+    setLinked((l) => l && { ...l, account: null });
+  }, [linked?.account, accountsReady, accounts, switchAccount]);
+  useEffect(() => {
+    if (!linked || linked.account || modalOpen) return;
+    const trade = trades.find((t) => t.id === linked.trade);
+    if (!trade) return;
+    setLinked(null);
+    window.history.replaceState(null, "", window.location.pathname);
+    setEditingTrade(trade);
+    setModalOpen(true);
+  }, [linked, trades, modalOpen]);
   // Stable — évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
   const handleOpenMissed = useCallback(() => setPage("missed"), []);
 

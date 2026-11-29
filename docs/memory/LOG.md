@@ -14,3 +14,25 @@
 - Erreur (E2E) : `textContent` colle les cellules d'un tableau → texte lu nœud par nœud avec espaces.
 - Erreur (E2E, intermittente) : la synchro réécrivait sa copie périmée d'une position → mise à jour IndexedDB atomique (`positions.update`).
 - Leçon : `\b` JavaScript est ASCII seulement — « exécuté », « à » demandent des bornes Unicode (`\p{L}`).
+
+## 2026-11-29 — Mise en production
+- Migrations appliquées en production via l'outil Supabase (accord du propriétaire) : `backtest_platforms`, `backtest_any_site`. Contrôle préalable en lecture seule des dépendances (colonnes de provenance, noms de contraintes, aucune valeur hors liste).
+- PR #257 fusionnée (commit de fusion « Merge #257 : … », convention du dépôt).
+- Leçon : sans migration appliquée ni code en ligne, l'extension n'a rien à joindre — l'aperçu Vercel est protégé par SSO et l'extension n'accepte que tradevault.be.
+
+## 2026-11-29 — Ouverture auto + panneau latéral de l'extension
+- Livré : dans l'app, un backtest `review_pending` inséré ouvre le `TradeModal` (8 s, compte basculé) ; extension v0.3.0 en panneau latéral (Review / Journal / Settings), bandeau « Logged in TradeVault » dans la page, plan respecté → `trade_reflection` via `POST /api/platforms/review`.
+- Choix : pas de `TradeModal` en iframe dans le panneau — l'app interdit l'affichage en cadre (anti-clickjacking), protection gardée ; le panneau reprend les champs de relecture.
+- Erreur (E2E) : profil Chromium rangé dans `E2E_OUT` → une 2e exécution héritait de l'appairage (28/37) → profil neuf `mkdtemp` à chaque exécution.
+- Erreur : `strategy` limitée à 50 caractères en base (`trades_strategy_len`) → même borne côté serveur.
+
+## 2026-11-29 — Fenêtre de validation, capture forcée (extension v0.4.0)
+- Livré : à chaque trade clos, fenêtre `popup.html?trade=<id>` ouverte seule, sans focus (2 captures, risque, entrée, sortie, R ; plan, qualité /5, note, Validate) ; risque saisi si le stop n'a pas été lu ; `<all_urls>` à l'activation (D-006) ; lien `/journal?account=&trade=` → `TradeModal`. Bandeau dans la page supprimé (remplacé par la fenêtre).
+- Erreur (E2E) : `windows.create` refusé quand la position sort de l'écran → repli sans position.
+- Erreur (E2E) : après une 1re validation, la fenêtre ne se fermait plus (indicateur « fenêtre » remis à zéro avec le trade affiché) → `isWindow` constant.
+- Leçon : liste du panneau triée par date d'enregistrement, pas de marché — un rejeu de 2023 enregistré aujourd'hui doit être en tête.
+
+## 2026-11-29 — Panneau mini TradeVault (extension v0.5.0)
+- Livré : compte au choix (D-007), onglets Journal + Calendar (sommes de l'app : `monthGrid`, `isBreakEven`), clic sur une case → journal du jour, ligne et case marquées à l'arrivée d'un trade, réglages derrière la roue (mécanique repliée dans Advanced). Serveur : `/api/platforms/accounts`, `/api/platforms/account`, `?month=`.
+- Constat : « Connected » mais rien à contrôler = routes Journal/Review absentes de la production (PR non fusionnée). Fusion autorisée par le propriétaire quand tout est vert.
+- Erreur (E2E) : case marquée invisible sur la capture → page du panneau à l'arrière-plan (Chromium y suspend les animations) ; le fondu ne joue qu'une fois (`entered`).

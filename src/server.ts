@@ -356,6 +356,22 @@ export default {
         const { handlePlatformStatus } = await import("./backend/platform-ingest.server");
         return await handlePlatformStatus(request);
       }
+      if (pathname === "/api/platforms/trades" && request.method === "GET") {
+        const { handlePlatformTrades } = await import("./backend/platform-ingest.server");
+        return await handlePlatformTrades(request);
+      }
+      if (pathname === "/api/platforms/review" && request.method === "POST") {
+        const { handlePlatformReview } = await import("./backend/platform-ingest.server");
+        return await handlePlatformReview(request);
+      }
+      if (pathname === "/api/platforms/accounts" && request.method === "GET") {
+        const { handlePlatformAccounts } = await import("./backend/platform-ingest.server");
+        return await handlePlatformAccounts(request);
+      }
+      if (pathname === "/api/platforms/account" && request.method === "POST") {
+        const { handlePlatformAccount } = await import("./backend/platform-ingest.server");
+        return await handlePlatformAccount(request);
+      }
       if (pathname === "/api/platforms/disconnect" && request.method === "POST") {
         const { handlePlatformDisconnect } = await import("./backend/platform-ingest.server");
         return await handlePlatformDisconnect(request);

@@ -13,7 +13,8 @@ export interface Manifest {
   version: string;
   description: string;
   icons: Record<string, string>;
-  action: { default_popup: string; default_icon: Record<string, string>; default_title?: string };
+  action: { default_popup?: string; default_icon: Record<string, string>; default_title?: string };
+  side_panel?: { default_path: string };
   background: { service_worker: string; type?: string };
   permissions: string[];
   host_permissions: string[];
@@ -52,7 +53,8 @@ export function finalManifest(source: Manifest, flavor: BuildFlavor): Manifest {
 // permission d'hôte ciblée ne suffit pas (vérifié dans Chromium par le test de
 // pipeline : « Either the '<all_urls>' or 'activeTab' permission is required »).
 // `scripting` : enregistrer le détecteur générique pour les seuls sites activés.
-const ALLOWED_PERMISSIONS = new Set(["storage", "alarms", "activeTab", "scripting"]);
+// `sidePanel` : le journal et la relecture restent ouverts à côté du graphique.
+const ALLOWED_PERMISSIONS = new Set(["storage", "alarms", "activeTab", "scripting", "sidePanel"]);
 const PROD_HOSTS = new Set(["https://tradevault.be/*", "https://www.tradevault.be/*"]);
 
 /**
@@ -96,7 +98,7 @@ export function validateManifest(
   }
   const files = [
     m.background.service_worker,
-    m.action.default_popup,
+    m.side_panel?.default_path ?? m.action.default_popup ?? "missing-panel",
     ...Object.values(m.icons),
     ...Object.values(m.action.default_icon),
     ...m.content_scripts.flatMap((c) => c.js),

@@ -16,6 +16,12 @@ qui vivent dans l'historique git et les PR).
   activé par le trader (texte des notifications et lignes d'ordres, horloge du
   rejeu) ; plateforme = nom d'hôte (`backtest_any_site`) —
   [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).
+- **Fenêtre de validation** ouverte seule à chaque trade clos, panneau
+  latéral (Review / Journal / Settings), lien `/journal?trade=` vers le
+  `TradeModal` ; `/api/platforms/trades` et `/api/platforms/review`. Captures
+  forcées : `<all_urls>` à l'activation d'un site (D-006). Panneau en mini
+  TradeVault : compte au choix (D-007), journal, calendrier, confirmation
+  visuelle ; `/api/platforms/accounts`, `/api/platforms/account`, `?month=`.
 
 ## 2026-11-15 — Pages en un temps, pleine largeur, onboarding épuré
 

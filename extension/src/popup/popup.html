@@ -3,100 +3,158 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>TradeVault Backtest Sync</title>
+    <title>TradeVault</title>
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
-    <main class="tv-pop" aria-live="polite">
-      <header class="tv-pop-head">
+    <main class="tv-pop">
+      <header class="tv-head">
         <img src="icons/icon-32.png" width="22" height="22" alt="" />
-        <div>
-          <h1>Backtest Sync</h1>
-          <p class="tv-pop-meta" id="version"></p>
-        </div>
+        <strong>TradeVault</strong>
         <span class="tv-chip" id="state-chip">…</span>
+        <button type="button" class="tv-icon" id="open-settings" aria-label="Settings" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+          </svg>
+        </button>
       </header>
 
-      <!-- Ce site : le détecteur ne tourne que là où le trader l'a activé. -->
-      <section class="tv-card" aria-label="This site" id="site-card">
-        <h2>This site</h2>
-        <p class="tv-site-name" id="site-name">—</p>
-        <p class="tv-note" id="site-status"></p>
-        <div class="tv-site-fields" id="site-fields" hidden>
-          <label class="tv-field">
-            <span class="tv-label">Chart time zone</span>
-            <select id="site-tz"></select>
-          </label>
-          <p class="tv-note" id="site-clock">Replay clock: not set — trades use today's date.</p>
-        </div>
-        <div class="tv-actions">
-          <button type="button" class="tv-btn tv-btn-primary" id="site-activate" hidden>
-            Track trades on this site
-          </button>
-          <button type="button" class="tv-btn tv-btn-subtle" id="site-clock-pick" hidden>
-            Pick replay clock
-          </button>
-          <button type="button" class="tv-btn tv-btn-danger" id="site-off" hidden>Stop</button>
-        </div>
+      <!-- Non connecté : une seule chose à faire. -->
+      <section class="tv-card tv-connect" id="connect-card" hidden>
+        <p>Connect this extension to your TradeVault account to log your backtests automatically.</p>
+        <button type="button" class="tv-btn tv-btn-primary" id="connect">Connect TradeVault</button>
       </section>
 
-      <!-- Le chemin du signal : chaque nœud et chaque lien reflète un état RÉEL. -->
-      <section class="tv-card" aria-label="Connection path">
-        <ol class="tv-path" id="path">
-          <li class="tv-node" data-node="platform" data-state="idle">
-            <span class="tv-node-dot" aria-hidden="true"></span>
-            <span class="tv-node-name" id="node-platform-name">Backtest site</span>
-            <span class="tv-node-sub" id="node-platform">Not tracked</span>
-          </li>
-          <li class="tv-link" data-link="platform" data-state="idle" aria-hidden="true">
-            <svg viewBox="0 0 40 2" preserveAspectRatio="none"><line x1="0" y1="1" x2="40" y2="1" /></svg>
-          </li>
-          <li class="tv-node" data-node="extension" data-state="on">
-            <span class="tv-node-dot" aria-hidden="true"></span>
-            <span class="tv-node-name">Extension</span>
-            <span class="tv-node-sub" id="node-extension">Running</span>
-          </li>
-          <li class="tv-link" data-link="app" data-state="idle" aria-hidden="true">
-            <svg viewBox="0 0 40 2" preserveAspectRatio="none"><line x1="0" y1="1" x2="40" y2="1" /></svg>
-          </li>
-          <li class="tv-node" data-node="app" data-state="idle">
-            <span class="tv-node-dot" aria-hidden="true"></span>
-            <span class="tv-node-name">TradeVault</span>
-            <span class="tv-node-sub" id="node-app">Not connected</span>
-          </li>
-        </ol>
-        <p class="tv-note" id="capture-mode"></p>
-        <button type="button" class="tv-btn tv-btn-subtle tv-btn-block" id="capture-all" hidden>
-          Allow instant screenshots on every tab
+      <!-- Le compte où arrivent les trades : n'importe lequel des siens. -->
+      <label class="tv-account" id="account-row" hidden>
+        <span class="tv-label">Account</span>
+        <select id="account" aria-label="Account where trades are logged"></select>
+      </label>
+
+      <nav class="tv-tabs" role="tablist" id="tabs" hidden>
+        <button type="button" role="tab" data-tab="journal" aria-selected="true">
+          Journal <span class="tv-count" id="review-count" hidden></span>
         </button>
+        <button type="button" role="tab" data-tab="calendar" aria-selected="false">Calendar</button>
+      </nav>
+
+      <!-- ── Journal ────────────────────────────────────────────────────── -->
+      <section data-view="journal" hidden>
+        <div class="tv-row">
+          <p class="tv-meta" id="j-summary"></p>
+          <button type="button" class="tv-filter" id="j-day" hidden></button>
+        </div>
+        <ul class="tv-journal" id="journal"></ul>
+        <p class="tv-empty" id="journal-empty">
+          No trade yet. Take a trade on a tracked site: it appears here by itself.
+        </p>
       </section>
 
-      <section class="tv-grid" aria-label="Sync figures">
-        <div class="tv-metric"><span class="tv-label">Open</span><strong id="m-open">0</strong></div>
-        <div class="tv-metric"><span class="tv-label">Queued</span><strong id="m-pending">0</strong></div>
-        <div class="tv-metric"><span class="tv-label">Synced</span><strong id="m-synced">0</strong></div>
-        <div class="tv-metric"><span class="tv-label">Uploads</span><strong id="m-shots">0</strong></div>
-      </section>
-      <p class="tv-pop-meta" id="last-sync">Never synced</p>
-
-      <section class="tv-card" aria-label="Positions" id="positions-card" hidden>
-        <h2>Positions</h2>
-        <ul class="tv-list" id="positions"></ul>
+      <!-- ── Calendrier ─────────────────────────────────────────────────── -->
+      <section data-view="calendar" hidden>
+        <div class="tv-cal-head">
+          <button type="button" class="tv-icon" id="cal-prev" aria-label="Previous month">‹</button>
+          <b id="cal-title"></b>
+          <button type="button" class="tv-icon" id="cal-next" aria-label="Next month">›</button>
+        </div>
+        <p class="tv-meta tv-num" id="cal-sum"></p>
+        <div class="tv-cal" id="cal" role="grid" aria-labelledby="cal-title"></div>
       </section>
 
-      <section class="tv-card" aria-label="Recent activity">
-        <h2>Recent activity</h2>
-        <ul class="tv-list" id="events"></ul>
-        <p class="tv-empty" id="events-empty">No activity yet.</p>
+      <!-- ── Un trade : vérifier, valider ───────────────────────────────── -->
+      <section data-view="trade" hidden>
+        <button type="button" class="tv-back" id="back">‹ Back</button>
+        <p class="tv-empty" id="review-empty" hidden>Nothing to validate.</p>
+        <form class="tv-card tv-review" id="review" hidden>
+          <p class="tv-logged" id="r-logged" hidden>
+            <span class="tv-dot" aria-hidden="true"></span>Logged in your journal. Check it, then validate.
+          </p>
+          <div class="tv-trade-head">
+            <div>
+              <b id="r-title"></b>
+              <span class="tv-meta" id="r-meta"></span>
+            </div>
+            <div class="tv-right">
+              <b class="tv-num" id="r-pnl"></b>
+              <span class="tv-meta tv-num" id="r-r"></span>
+            </div>
+          </div>
+          <dl class="tv-stats">
+            <div><dt>Risk</dt><dd class="tv-num" id="r-risk"></dd></div>
+            <div><dt>Entry</dt><dd class="tv-num" id="r-entry"></dd></div>
+            <div><dt>Exit</dt><dd class="tv-num" id="r-exit"></dd></div>
+          </dl>
+          <div class="tv-shots" id="r-shots"></div>
+          <div class="tv-judge" id="r-judge">
+            <label class="tv-field" id="r-risk-field" hidden>
+              <span class="tv-label">Risk ($) — stop not read on the page</span>
+              <input id="r-risk-input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 200" />
+            </label>
+            <fieldset>
+              <legend>Plan respected?</legend>
+              <div class="tv-seg" id="r-plan">
+                <button type="button" data-v="yes">Yes</button>
+                <button type="button" data-v="partial">Partly</button>
+                <button type="button" data-v="no">No</button>
+              </div>
+              <div class="tv-chips" id="r-reason" hidden></div>
+            </fieldset>
+            <fieldset>
+              <legend>Quality /5</legend>
+              <div class="tv-seg" id="r-quality"></div>
+            </fieldset>
+            <label class="tv-field">
+              <span class="tv-label">Note (optional)</span>
+              <textarea id="r-notes" rows="2" maxlength="5000" placeholder="What did you see, what would you repeat?"></textarea>
+            </label>
+          </div>
+          <p class="tv-error" id="r-error" role="alert" hidden></p>
+          <div class="tv-actions">
+            <button type="submit" class="tv-btn tv-btn-primary" id="r-save">Validate</button>
+            <a class="tv-btn tv-btn-subtle" id="r-open" target="_blank" rel="noopener">Open in TradeVault</a>
+          </div>
+        </form>
       </section>
 
-      <p class="tv-error" id="error" role="alert" hidden></p>
-
-      <footer class="tv-actions">
-        <button type="button" class="tv-btn tv-btn-primary" id="connect">Connect in TradeVault</button>
-        <button type="button" class="tv-btn tv-btn-subtle" id="retry" hidden>Retry now</button>
-        <button type="button" class="tv-btn tv-btn-danger" id="disconnect" hidden>Disconnect</button>
-      </footer>
+      <!-- ── Réglages : l'essentiel, la mécanique repliée ───────────────── -->
+      <section data-view="settings" hidden>
+        <button type="button" class="tv-back" id="settings-back">‹ Back</button>
+        <div class="tv-card">
+          <h2>This site</h2>
+          <p class="tv-site-name" id="site-name">—</p>
+          <p class="tv-note" id="site-status"></p>
+          <div class="tv-actions">
+            <button type="button" class="tv-btn tv-btn-primary" id="site-activate" hidden>Track trades on this site</button>
+            <button type="button" class="tv-btn tv-btn-danger" id="site-off" hidden>Stop</button>
+          </div>
+        </div>
+        <div class="tv-card">
+          <h2>Screenshots</h2>
+          <p class="tv-note" id="capture-mode"></p>
+          <button type="button" class="tv-btn tv-btn-subtle tv-btn-block" id="capture-all" hidden>
+            Allow automatic screenshots
+          </button>
+        </div>
+        <details class="tv-card tv-advanced">
+          <summary>Advanced</summary>
+          <div class="tv-site-fields" id="site-fields" hidden>
+            <label class="tv-field">
+              <span class="tv-label">Chart time zone</span>
+              <select id="site-tz"></select>
+            </label>
+            <p class="tv-note" id="site-clock"></p>
+            <button type="button" class="tv-btn tv-btn-subtle" id="site-clock-pick" hidden>Pick replay clock</button>
+          </div>
+          <p class="tv-note" id="sync-line"></p>
+          <p class="tv-error" id="error" role="alert" hidden></p>
+          <ul class="tv-list" id="events"></ul>
+          <div class="tv-actions">
+            <button type="button" class="tv-btn tv-btn-subtle" id="retry" hidden>Retry now</button>
+            <button type="button" class="tv-btn tv-btn-danger" id="disconnect" hidden>Disconnect</button>
+          </div>
+        </details>
+      </section>
     </main>
     <script type="module" src="popup.js"></script>
   </body>

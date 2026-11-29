@@ -67,6 +67,7 @@ function syncNow(): Promise<FlushReport> {
   }
   running = (async () => {
     let report: FlushReport;
+    const logged: string[] = [];
     do {
       again = false;
       report = await flush({
@@ -80,12 +81,17 @@ function syncNow(): Promise<FlushReport> {
         positions: db.positions,
         shots: db.shots,
         log: db.events.add,
+        onTradeLogged: (e) => {
+          if (e.tradeId) logged.push(e.tradeId);
+        },
         extensionVersion: VERSION,
       });
       if (report.sent > 0 || report.shotsUploaded > 0) {
         await chrome.storage.local.set({ [LAST_SYNC_KEY]: Date.now() });
       }
     } while (again);
+    // Après l'envoi des captures : la fenêtre montre le trade avec ses deux images.
+    if (logged.length > 0) await openReviewWindow(logged[logged.length - 1]);
     await chrome.alarms.clear(ALARM);
     if (report.nextWakeAt !== null) {
       // Chrome arrondit les alarmes à 30 s au minimum : c'est le pas des nouveaux essais.
@@ -394,6 +400,80 @@ async function popupState() {
   };
 }
 
+// ── Fenêtre de validation : elle s'ouvre seule à chaque trade clos ───────
+const REVIEW_WINDOW_KEY = "review_window";
+const REVIEW_W = 420;
+const REVIEW_H = 780;
+
+/**
+ * Le trade vient d'entrer au journal : une petite fenêtre s'ouvre à droite du
+ * navigateur, SANS prendre le focus — la fenêtre du graphique reste au premier
+ * plan, donc la capture d'entrée du trade suivant n'est pas perdue. Si le
+ * trader est en train d'y valider un trade, on ne la touche pas : elle passe
+ * d'elle-même au trade suivant après validation.
+ */
+async function openReviewWindow(tradeId: string) {
+  const saved = (await chrome.storage.local.get(REVIEW_WINDOW_KEY))[REVIEW_WINDOW_KEY] as
+    | number
+    | undefined;
+  if (saved != null) {
+    const win = await chrome.windows.get(saved).catch(() => null);
+    if (win?.focused) return;
+    if (win) await chrome.windows.remove(saved).catch(() => undefined);
+  }
+  const host = await chrome.windows.getLastFocused().catch(() => null);
+  const at =
+    host?.left != null && host.width
+      ? { left: Math.max(0, host.left + host.width - REVIEW_W - 16), top: (host.top ?? 0) + 72 }
+      : {};
+  const props = {
+    url: chrome.runtime.getURL(`popup.html?trade=${encodeURIComponent(tradeId)}`),
+    type: "popup" as const,
+    width: REVIEW_W,
+    height: REVIEW_H,
+    focused: false,
+  };
+  // Chrome refuse une position à moitié hors de l'écran : on retombe alors
+  // sur sa position par défaut plutôt que de ne rien montrer.
+  const win = await chrome.windows
+    .create({ ...props, ...at })
+    .catch(() => chrome.windows.create(props))
+    .catch(() => null);
+  if (win?.id != null) await chrome.storage.local.set({ [REVIEW_WINDOW_KEY]: win.id });
+}
+
+// ── Journal et relecture (le jeton reste ici) ────────────────────────────
+
+/** Le compte choisi devient celui de la connexion, côté serveur PUIS ici. */
+async function onSetAccount(accountId: string) {
+  const res = (await callApi("/api/platforms/account", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ accountId }),
+  })) as { ok: boolean; account?: PairingInfo["account"] };
+  if (!res.ok || !res.account) return res;
+  const p = await pairing();
+  if (p) await chrome.storage.local.set({ [PAIRING_KEY]: { ...p, account: res.account } });
+  return { ok: true, account: res.account };
+}
+async function callApi(path: string, init: RequestInit = {}) {
+  const p = await pairing();
+  if (!p) return { ok: false, error: "not_paired" };
+  try {
+    const res = await fetch(`${p.apiBase}${path}`, {
+      ...init,
+      headers: { ...(init.headers ?? {}), authorization: `Bearer ${p.token}` },
+    });
+    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.status === 401) await chrome.storage.local.set({ [AUTH_ERROR_KEY]: "token_expired" });
+    return res.ok
+      ? { ok: true, ...body }
+      : { ok: false, error: (body.error as string) ?? `http_${res.status}` };
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
 // ── Routage des messages, avec contrôle de l'expéditeur ──────────────────
 chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   const msg = raw as ExtensionMessage;
@@ -448,6 +528,32 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       if (!fromExtension && !isAppOrigin(origin))
         return sendResponse({ ok: false, error: "forbidden" });
       return reply(status());
+    case "journal": {
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      const q = new URLSearchParams();
+      if (typeof msg.id === "string" && msg.id.length > 0 && msg.id.length <= 64)
+        q.set("id", msg.id);
+      if (typeof msg.month === "string" && /^\d{4}-\d{2}$/.test(msg.month))
+        q.set("month", msg.month);
+      return reply(callApi(`/api/platforms/trades${q.size ? `?${q}` : ""}`));
+    }
+    case "accounts":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(callApi("/api/platforms/accounts"));
+    case "set_account":
+      if (!fromExtension || typeof msg.accountId !== "string") {
+        return sendResponse({ ok: false, error: "forbidden" });
+      }
+      return reply(onSetAccount(msg.accountId));
+    case "review":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(
+        callApi("/api/platforms/review", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(msg.review),
+        }),
+      );
     case "popup_state":
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
       return reply(popupState());
@@ -473,6 +579,15 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) void syncNow();
 });
-// Reprise après un redémarrage du navigateur ou une mise à jour.
-chrome.runtime.onStartup.addListener(() => void syncNow());
-chrome.runtime.onInstalled.addListener(() => void syncNow());
+// Reprise après un redémarrage du navigateur ou une mise à jour. Le clic sur
+// l'icône ouvre le panneau latéral (et accorde `activeTab` à l'onglet).
+const panelOnClick = () =>
+  chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
+chrome.runtime.onStartup.addListener(() => {
+  void panelOnClick();
+  void syncNow();
+});
+chrome.runtime.onInstalled.addListener(() => {
+  void panelOnClick();
+  void syncNow();
+});
