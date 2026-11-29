@@ -251,3 +251,40 @@ describe("horloge du rejeu", () => {
     expect(parseClock("Loading…", ny)).toBeNull();
   });
 });
+
+describe("vocabulaire des plateformes de rejeu", () => {
+  let now = Date.parse("2026-11-29T15:00:00Z");
+  const feed = (state: TrackerState, text: string) => {
+    const ev = parseOrderText(text);
+    if (!ev) throw new Error(`illisible : ${text}`);
+    now += 1000;
+    return track(state, ev, { site: "app.example.com", timeZone: "UTC", now, clockAt: null });
+  };
+
+  test("« Position opened » / « Entered long » : des entrées exécutées", () => {
+    expect(parseOrderText("Long position opened: 2 NQ @ 12,000.25")).toMatchObject({
+      status: "filled",
+      side: "buy",
+      quantity: 2,
+      symbol: "NQ",
+      price: 12000.25,
+    });
+    expect(parseOrderText("Entered short 1 ES at 4000")).toMatchObject({
+      status: "filled",
+      side: "sell",
+    });
+    // Un ordre simplement « ouvert » (en attente) n'est PAS une exécution.
+    expect(parseOrderText("Buy limit order open 1 NQ @ 11950")?.status).not.toBe("filled");
+  });
+
+  test("« Position closed @ prix » : la sortie de TOUTE la position, avec son P&L", () => {
+    let r = feed(emptyTracker(), "Long position opened: 2 NQ @ 12,000.00");
+    r = feed(r.state, "Long position closed NQ @ 12,010.00 — P&L +$400.00");
+    expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: 400 });
+    expect(r.observations[0].legs.map((l) => [l.side, l.quantity])).toEqual([
+      ["buy", 2],
+      ["sell", 2],
+    ]);
+    expect(r.closed).toHaveLength(1);
+  });
+});

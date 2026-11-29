@@ -49,6 +49,12 @@ export interface AdapterHealth {
   textEvents: number;
   lastEventAt: number | null;
   clock: "set" | "unreadable" | "unset";
+  /** Page principale ou iframe (le graphique d'une plateforme y vit souvent). */
+  frame: "top" | "child";
+  /** Racines fantômes ouvertes suivies (notifications rendues dans un Shadow DOM). */
+  shadowRoots: number;
+  /** Derniers textes VUS mais non reconnus : ce que la page affiche vraiment. */
+  samples: string[];
 }
 
 export type AdapterEvent = OrderEvent;

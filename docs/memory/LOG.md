@@ -47,3 +47,7 @@
 - Erreur : contrat continu « NQ1! » lu comme contrat daté « NQ1 » → contrat = racine + lettre de mois + chiffres.
 - Leçon : une page à l'arrière-plan suspend ses animations CSS (Chromium) — mettre la page au premier plan avant de vérifier un rendu animé.
 - Interruption : session relancée (limite d'usage) ; travail non commité retrouvé intact, sauvegarde poussée (`e2ffc23`) avant la suite.
+
+## 2026-11-29 — « Rien n'est détecté sur Alltra » (v0.6.1)
+- Pas d'accès à Alltra (aucun compte, aucune doc publique trouvée) : correctifs des points aveugles génériques, prouvés par E2E (64/64) : détecteur dans les iframes du site (`allFrames`, `matchOriginAsFallback`, enregistrement refait à la mise à jour), Shadow DOM ouverts observés, « Position opened / closed @ prix » compris, horloge lue depuis la page principale, revue masquée aussi pour une capture venue d'une iframe.
+- Diagnostic : « What the page shows » (textes vus mais non reconnus) dans Overview, à copier — la voie pour régler Alltra sur ses textes réels.

@@ -126,12 +126,21 @@ voit dans Settings → « Allow automatic screenshots ».
    - Pas d'état interne des applications (MAIN world) ni d'OCR : non
      disponibles sans inspection des vraies plateformes.
 3. Ce qui était affiché au chargement est de l'histoire, jamais rejoué.
-   `MutationObserver` regroupé par image, aucun sondage.
+   `MutationObserver` regroupé par image, aucun sondage. Lu PARTOUT où la
+   plateforme peut afficher ses ordres : la page, ses iframes du même site
+   (about:blank, blob, srcdoc compris — `allFrames`, `matchOriginAsFallback`)
+   et les Shadow DOM OUVERTS. Restent invisibles : une iframe d'un AUTRE
+   domaine, un Shadow DOM fermé, un texte dessiné dans un canvas.
+   Vocabulaire des plateformes de rejeu : « Position opened » / « Entered
+   long » = entrée exécutée ; « Position closed @ prix » = sortie de toute la
+   position.
 4. **Horloge du rejeu** : « Pick replay clock » puis un clic sur la date du
    site (`detector/clock.ts`, fuseau réglable). Sinon l'heure du tableau, sinon
    l'heure réelle (provenance `unknown`).
-5. Santé remontée au panneau : tableaux reconnus / ignorés, événements lus,
-   horloge lisible, sorties orphelines.
+5. Santé remontée au panneau, cadre par cadre : tableaux reconnus /
+   ignorés, événements lus, horloge lisible, sorties orphelines, et « What
+   the page shows » — les derniers textes VUS mais non reconnus, à copier :
+   c'est ce qu'il faut pour régler la lecture d'une plateforme réelle.
 
 Plateforme d'un trade = nom d'hôte du site ; connexion = `web`.
 
@@ -263,7 +272,7 @@ plateforme implique `source = backtest`.
 | Captures « permission » | Settings → « Allow automatic screenshots » |
 | Capture « onglet masqué » | l'onglet du graphique n'était pas au premier plan au moment de l'exécution |
 | Pas de revue dans la page | le trade n'est pas entièrement clos, ou la revue a été fermée (×) : le panneau → Journal la montre « To validate » |
-| Rien n'arrive | site non activé ; ou la plateforme n'affiche ses exécutions ni en tableau à colonnes nommées ni en texte — Overview → santé de la plateforme, roue → Diagnostics |
+| Rien n'arrive | Overview → la plateforme : « Not reading yet » = recharger l'onglet une fois ; « Reading… 0 event » = la page affiche ses ordres autrement → ouvrir « What the page shows », copier, envoyer ; rien du tout = iframe d'un autre domaine ou texte dessiné (canvas) |
 | Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |
 

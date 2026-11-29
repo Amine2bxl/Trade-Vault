@@ -912,6 +912,39 @@ try {
   await ov('button[aria-label^="Close"]').click();
   await until(async () => (await host.count()) === 0);
 
+  // ══ IFRAME ET SHADOW DOM : là où les vraies plateformes rendent souvent leurs ordres ══
+  await js(`setClock("2023-03-14 14:00:00"); frameToast("Long position opened: 1 ES @ 4,010.00")`);
+  await sleep(700);
+  await js(
+    `setClock("2023-03-14 14:05:00"); shadowToast("Long position closed ES @ 4,012.00 — P&L +$100.00")`,
+  );
+  const esLate = () =>
+    [...stub.trades.values()].find((t) => t.symbol === "ES" && t.entry_time === "14:00");
+  check(
+    "entrée lue dans une IFRAME du site, sortie dans un Shadow DOM : un trade, daté par l'horloge de la page",
+    (await until(() => Boolean(esLate()))) &&
+      esLate()?.pnl === 100 &&
+      esLate()?.entry_price === 4010 &&
+      esLate()?.exit_time === "14:05",
+    esLate(),
+  );
+  await js(`shadowToast("Margin used 1,234 USD")`);
+  check(
+    "texte vu mais non reconnu : montré au trader, pour régler la lecture",
+    await until(async () => {
+      const st = (await extMsg({ type: "popup_state" })) as {
+        platforms: { health: Record<string, { samples?: string[] }> | null }[];
+      };
+      return Object.values(st.platforms[0]?.health ?? {}).some((h) =>
+        (h.samples ?? []).includes("Margin used 1,234 USD"),
+      );
+    }, 6000),
+  );
+  await ov('button[aria-label^="Close"]')
+    .click()
+    .catch(() => undefined);
+  await until(async () => (await host.count()) === 0);
+
   // ══ TABLEAU PAR COLONNES (format courant d'un gestionnaire d'ordres) ══
   await site.goto(`${SITE}/tv.html`);
   await site.bringToFront();
@@ -941,13 +974,15 @@ try {
   );
   await sleep(2000);
   const health = (await extMsg({ type: "popup_state" })) as {
-    platforms: { health: { tables: number; ignoredTables: number } | null }[];
+    platforms: { health: Record<string, { tables: number; ignoredTables: number }> | null }[];
   };
+  const frames = Object.values(health.platforms[0]?.health ?? {});
+  const total = (k: "tables" | "ignoredTables") => frames.reduce((a, h) => a + h[k], 0);
   check(
     "résultats de stratégie ignorés (pas des fills), signalés au diagnostic",
     ![...stub.trades.values()].some((t) => t.trade_date === "2023-03-15" && t.pnl === 1000) &&
-      (health.platforms[0]?.health?.ignoredTables ?? 0) >= 1 &&
-      (health.platforms[0]?.health?.tables ?? 0) >= 1,
+      total("ignoredTables") >= 1 &&
+      total("tables") >= 1,
     health.platforms,
   );
   await ov(".panel")

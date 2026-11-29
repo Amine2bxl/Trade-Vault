@@ -225,6 +225,18 @@ export function track(input: TrackerState, ev: OrderEvent, ctx: TrackContext): T
   if (!symbol) return { state: input, observations: [], closed: [] };
   const openOn = before.trades.filter((t) => t.status === "open" && t.symbol === symbol);
   const exitSide = openOn[0] ? (openOn[0].direction === "long" ? "sell" : "buy") : null;
+  // « Position closed @ 12 020 » : une SORTIE de toute la position ouverte. Le
+  // sens lu (« Long position closed ») est celui de la position, pas de la sortie.
+  if (ev.status === "closed" && ev.price && exitSide) {
+    const open = openOn.reduce((q, t) => q + t.openQuantity, 0);
+    ev = {
+      ...ev,
+      status: "filled",
+      side: exitSide,
+      quantity: ev.quantity ?? open,
+      intent: "close",
+    };
+  }
 
   if (
     (ev.status === "filled" || ev.status === "partially_filled") &&

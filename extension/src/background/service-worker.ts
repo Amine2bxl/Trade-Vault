@@ -267,6 +267,25 @@ async function onDisconnect() {
 const SITES_KEY = "sites";
 const DETECTOR_ID = "tv-detector";
 
+/**
+ * Le site ACTIVÉ au nom duquel parle un content script : son origine, sinon —
+ * iframe about:blank / blob / srcdoc du site — celle de la page de l'onglet.
+ */
+async function siteFor(
+  origin: string | undefined,
+  sender: { frameId?: number; tab?: { url?: string } },
+): Promise<string | null> {
+  const all = await sites();
+  if (origin && all[origin]) return origin;
+  if (!sender.frameId || !sender.tab?.url) return null;
+  try {
+    const top = new URL(sender.tab.url).origin;
+    return all[top] ? top : null;
+  } catch {
+    return null;
+  }
+}
+
 async function sites(): Promise<Record<string, SiteConfig>> {
   return (
     ((await chrome.storage.local.get(SITES_KEY))[SITES_KEY] as Record<string, SiteConfig>) ?? {}
@@ -290,6 +309,10 @@ async function syncDetectorRegistration(all: Record<string, SiteConfig>) {
     js: ["detector.js"],
     runAt: "document_idle" as const,
     persistAcrossSessions: true,
+    // Le graphique et le gestionnaire d'ordres d'une plateforme vivent souvent
+    // dans une iframe du site (about:blank et blob compris).
+    allFrames: true,
+    matchOriginAsFallback: true,
   };
   if (existing.length) await chrome.scripting.updateContentScripts([script]);
   else await chrome.scripting.registerContentScripts([script]);
@@ -308,7 +331,7 @@ async function onActivateSite(origin: string, timeZone: string, tabId: number | 
   // Sans recharger la page : le détecteur démarre tout de suite dans l'onglet.
   if (tabId != null) {
     await chrome.scripting
-      .executeScript({ target: { tabId }, files: ["detector.js"] })
+      .executeScript({ target: { tabId, allFrames: true }, files: ["detector.js"] })
       .catch(() => undefined);
   }
   await db.events.add({
@@ -333,6 +356,8 @@ async function onPickClock(origin: string, tabId: number) {
   const picked = await chrome.tabs
     .sendMessage<{ selector: string; sample: string } | null>(tabId, { type: "pick_clock" })
     .catch(() => null);
+  // Un seul cadre a reçu le clic : les autres cessent d'attendre.
+  void chrome.tabs.sendMessage(tabId, { type: "pick_clock_cancel" }).catch(() => undefined);
   if (!picked) return { ok: false };
   const all = await sites();
   if (!all[origin]) return { ok: false };
@@ -356,8 +381,11 @@ function onOrderEvent(
   origin: string,
   tab?: chrome.tabs.Tab,
   timeframe?: string | null,
+  frameId?: number,
 ) {
-  const next = orderQueue.then(() => applyOrderEvent(event, clockAt, origin, tab, timeframe));
+  const next = orderQueue.then(() =>
+    applyOrderEvent(event, clockAt, origin, tab, timeframe, frameId),
+  );
   orderQueue = next.catch(() => undefined);
   return next;
 }
@@ -368,6 +396,7 @@ async function applyOrderEvent(
   origin: string,
   tab?: chrome.tabs.Tab,
   timeframe?: string | null,
+  frameId?: number,
 ) {
   const site = new URL(origin).hostname;
   const config = (await sites())[origin];
@@ -394,8 +423,20 @@ async function applyOrderEvent(
   });
   await chrome.storage.local.set({ [key]: result.state });
   const shotCache: ShotCache = new Map();
-  for (const observation of result.observations) {
-    await onObservation({ type: "observation", observation }, tab, shotCache);
+  // Événement lu dans une iframe : la revue de la page principale se masque
+  // aussi le temps de la capture (jamais sur l'image).
+  const fromFrame = Boolean(frameId) && tab?.id != null && result.observations.length > 0;
+  const overlay = (hidden: boolean) =>
+    chrome.tabs
+      .sendMessage(tab?.id as number, { type: "overlay_visibility", hidden }, { frameId: 0 })
+      .catch(() => undefined);
+  if (fromFrame) await overlay(true);
+  try {
+    for (const observation of result.observations) {
+      await onObservation({ type: "observation", observation }, tab, shotCache);
+    }
+  } finally {
+    if (fromFrame) void overlay(false);
   }
   // Trade entièrement clos ET capturé : il entre dans la file de revue de la page.
   const closedKeys = result.observations
@@ -661,9 +702,20 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   };
   switch (msg?.type) {
     case "site_config":
-      return reply(sites().then((all) => (origin && all[origin]) || null));
+      return reply(siteFor(origin, sender).then(async (o) => (o ? (await sites())[o] : null)));
     case "order_event":
-      return reply(onOrderEvent(msg.event, msg.clockAt, origin ?? "", sender.tab, msg.timeframe));
+      return reply(
+        siteFor(origin, sender).then((o) =>
+          onOrderEvent(
+            msg.event,
+            msg.clockAt,
+            o ?? origin ?? "",
+            sender.tab,
+            msg.timeframe,
+            sender.frameId,
+          ),
+        ),
+      );
     case "activate_site":
       if (!fromExtension || !/^https?:\/\/[^/]+$/.test(msg.origin)) {
         return sendResponse({ ok: false, error: "forbidden" });
@@ -722,10 +774,8 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       // Depuis une page : un site ACTIVÉ seulement.
       if (!fromExtension) {
         return reply(
-          sites().then((all) =>
-            origin && all[origin]
-              ? onReviewSubmit(msg, origin, false)
-              : { ok: false, error: "forbidden" },
+          siteFor(origin, sender).then((o) =>
+            o ? onReviewSubmit(msg, o, false) : { ok: false, error: "forbidden" },
           ),
         );
       }
@@ -733,10 +783,10 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
     }
     case "pending_reviews":
       return reply(
-        sites().then(async (all) => {
-          if (!origin || !all[origin]) return { cards: [], paired: false };
+        siteFor(origin, sender).then(async (o) => {
+          if (!o) return { cards: [], paired: false };
           const st = await status();
-          return { cards: await pendingCards(origin), paired: st.paired && !st.authError };
+          return { cards: await pendingCards(o), paired: st.paired && !st.authError };
         }),
       );
     case "review_dismiss":
@@ -764,9 +814,20 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       );
     case "adapter_health":
       return reply(
-        sites().then(async (all) => {
-          if (!origin || !all[origin]) return { ok: false };
-          await chrome.storage.local.set({ [`health:${origin}`]: msg.health });
+        siteFor(origin, sender).then(async (o) => {
+          if (!o) return { ok: false };
+          // Un relevé par cadre (page + iframes) ; ceux de plus de 30 min s'effacent.
+          const key = `health:${o}`;
+          const prev = ((await chrome.storage.local.get(key))[key] ?? {}) as Record<
+            string,
+            { at: number }
+          >;
+          const now = Date.now();
+          const next = Object.fromEntries(
+            Object.entries(prev).filter(([, h]) => h && now - h.at < 30 * 60_000),
+          );
+          next[String(sender.frameId ?? 0)] = { ...(msg.health as object), at: now };
+          await chrome.storage.local.set({ [key]: next });
           return { ok: true };
         }),
       );
@@ -814,11 +875,19 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 // l'icône ouvre le panneau latéral (et accorde `activeTab` à l'onglet).
 const panelOnClick = () =>
   chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
+// Mise à jour de l'extension : l'enregistrement du détecteur suit la version
+// (iframes comprises) sans réactiver les sites.
+const resyncDetector = () =>
+  sites()
+    .then(syncDetectorRegistration)
+    .catch(() => undefined);
 chrome.runtime.onStartup.addListener(() => {
   void panelOnClick();
+  void resyncDetector();
   void syncNow();
 });
 chrome.runtime.onInstalled.addListener(() => {
   void panelOnClick();
+  void resyncDetector();
   void syncNow();
 });

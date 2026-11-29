@@ -70,7 +70,13 @@ const STATUS_RULES: [OrderStatus, RegExp][] = [
     "partially_filled",
     word(String.raw`partial(?:ly)?[\s-]*fill(?:ed)?|partiellement\s+ex[ée]cut[ée]e?`),
   ],
-  ["filled", word("filled|executed|ex[ée]cut[ée]e?s?|ejecutad[ao]|ausgef[üu]hrt|fill")],
+  [
+    "filled",
+    word(
+      // « Position opened », « Entered long » : une entrée EXÉCUTÉE, dite autrement.
+      String.raw`filled|executed|ex[ée]cut[ée]e?s?|ejecutad[ao]|ausgef[üu]hrt|fill|(?:position|trade)\s+(?:opened|entered)|entered\s+(?:long|short)|opened\s+(?:a\s+)?(?:long|short)|position\s+ouverte|trade\s+ouvert`,
+    ),
+  ],
   [
     "closed",
     word(String.raw`position\s+closed|closed|cl[ôo]tur[ée]e?|ferm[ée]e?|cerrad[ao]|geschlossen`),

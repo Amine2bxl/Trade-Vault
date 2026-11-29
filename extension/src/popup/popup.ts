@@ -27,7 +27,8 @@ interface Platform {
   label: string;
   verified: boolean;
   reads: string;
-  health: AdapterHealth | null;
+  /** Un relevé par cadre de la page (page principale, iframes). */
+  health: Record<string, AdapterHealth & { at: number }> | null;
   unmatched: number;
 }
 
@@ -710,21 +711,46 @@ function platformRow(label: string, host: string, p: Platform | null, on: boolea
   const badge = el("span", on ? "Tracking" : "Off", "tv-badge");
   badge.dataset.tone = on ? "ok" : "";
   li.append(name, badge);
-  const h = p?.health;
+  // Tous les cadres de la page (le graphique vit souvent dans une iframe).
+  const hs = p?.health ? Object.values(p.health) : [];
+  const sum = (k: "tables" | "ignoredTables" | "rowEvents" | "textEvents" | "shadowRoots") =>
+    hs.reduce((a, h) => a + (h[k] ?? 0), 0);
+  const events = sum("rowEvents") + sum("textEvents");
+  const last = Math.max(0, ...hs.map((h) => h.lastEventAt ?? 0));
+  const frames = hs.filter((h) => h.frame === "child").length;
   const lines = [
     on ? host : `Open ${host}, then Settings → Track trades on this site.`,
     p && !p.verified ? "Adapter not yet verified on the live platform." : "",
-    h
-      ? `${h.tables} order table${h.tables === 1 ? "" : "s"} read · ${h.rowEvents + h.textEvents} event${h.rowEvents + h.textEvents === 1 ? "" : "s"}${h.lastEventAt ? ` · last ${time(h.lastEventAt)}` : ""}${h.ignoredTables ? ` · ${h.ignoredTables} ignored (strategy results)` : ""}`
+    hs.length
+      ? `Reading the page${frames ? ` and ${frames} frame${frames > 1 ? "s" : ""}` : ""} · ${sum("tables")} order table${sum("tables") === 1 ? "" : "s"} · ${events} event${events === 1 ? "" : "s"}${last ? ` · last ${time(last)}` : ""}${sum("ignoredTables") ? ` · ${sum("ignoredTables")} ignored (strategy results)` : ""}`
       : on
-        ? "Waiting for the page to report."
+        ? "Not reading yet: reload the platform tab once."
         : "",
-    h && h.clock === "unreadable" ? "Replay clock unreadable: pick it again in Settings." : "",
+    hs.some((h) => h.clock === "unreadable") && !hs.some((h) => h.clock === "set")
+      ? "Replay clock unreadable: pick it again in Settings."
+      : "",
     p && p.unmatched > 0
       ? `${p.unmatched} exit fill(s) without an open trade — kept, not logged.`
       : "",
   ].filter(Boolean);
   for (const line of lines) li.append(el("span", line, "tv-meta"));
+  // Ce que la page affiche sans que rien n'ait été reconnu : de quoi régler la lecture.
+  const samples = [...new Set(hs.flatMap((h) => h.samples ?? []))].slice(0, 12);
+  if (on && samples.length) {
+    const d = el("details", undefined, "tv-samples");
+    d.append(el("summary", `What the page shows (${samples.length} unrecognized)`));
+    const ul = el("ul");
+    for (const t of samples) ul.append(el("li", t));
+    const copy = el("button", "Copy", "tv-btn tv-btn-subtle");
+    copy.type = "button";
+    copy.addEventListener("click", () => {
+      void navigator.clipboard
+        .writeText(samples.join("\n"))
+        .then(() => (copy.textContent = "Copied"));
+    });
+    d.append(ul, copy);
+    li.append(d);
+  }
   return li;
 }
 

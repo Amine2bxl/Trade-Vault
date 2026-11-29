@@ -39,7 +39,9 @@ const MAX_TEXT = 300;
 const MAX_CANDIDATES = 60;
 
 const adapter = adapterForHost(location.hostname);
-const overlay = new ReviewOverlay();
+/** La revue ne vit que dans la page principale ; les iframes ne font que lire. */
+const TOP = window.top === window;
+const overlay = TOP ? new ReviewOverlay() : null;
 
 const normalize = (t: string) => t.replace(/\s+/g, " ").trim();
 
@@ -109,7 +111,17 @@ const health: AdapterHealth = {
   textEvents: 0,
   lastEventAt: null,
   clock: "unset",
+  frame: TOP ? "top" : "child",
+  shadowRoots: 0,
+  samples: [],
 };
+/** Un texte qui a l'air d'un ordre (lettres ET chiffres) mais que rien n'a lu. */
+function sample(text: string) {
+  if (text.length < 6 || text.length > 160 || !/\d/.test(text) || !/[A-Za-z]/.test(text)) return;
+  if (health.samples.includes(text)) return;
+  health.samples = [text, ...health.samples].slice(0, 12);
+  reportHealth();
+}
 const seenTables = new WeakSet<Element>();
 let healthTimer: ReturnType<typeof setTimeout> | null = null;
 function reportHealth() {
@@ -151,7 +163,15 @@ function start(config: SiteConfig) {
 
   const clockAt = () => {
     if (!config.clockSelector) return null;
-    const el = document.querySelector(config.clockSelector);
+    // L'horloge peut être dans la page principale et les ordres dans une iframe.
+    let el = document.querySelector(config.clockSelector);
+    if (!el && !TOP) {
+      try {
+        el = window.top?.document.querySelector(config.clockSelector) ?? null;
+      } catch {
+        el = null; // iframe d'une autre origine : pas d'accès, horloge inconnue
+      }
+    }
     const at = el ? parseClock(el.textContent ?? "", config.timeZone) : null;
     health.clock = at ? "set" : "unreadable";
     return at;
@@ -161,7 +181,7 @@ function start(config: SiteConfig) {
   let chain: Promise<unknown> = Promise.resolve();
   const send = (event: OrderEvent) => {
     chain = chain.then(async () => {
-      overlay.hideForCapture();
+      overlay?.hideForCapture();
       try {
         await chrome.runtime.sendMessage({
           type: "order_event",
@@ -172,7 +192,7 @@ function start(config: SiteConfig) {
       } catch {
         /* service worker relancé : l'événement suivant repassera */
       } finally {
-        overlay.restore();
+        overlay?.restore();
       }
     });
   };
@@ -198,7 +218,10 @@ function start(config: SiteConfig) {
           continue;
         }
         const event = fromRow ?? parseOrderText(text);
-        if (!event) continue;
+        if (!event) {
+          sample(text);
+          continue;
+        }
         seen.set(text, isRow(el) ? Infinity : Date.now() + TOAST_MEMORY_MS);
         if (fromRow) health.rowEvents++;
         else health.textEvents++;
@@ -209,21 +232,50 @@ function start(config: SiteConfig) {
     }
   };
 
-  new MutationObserver((mutations) => {
+  const observer = new MutationObserver((mutations) => {
     for (const m of mutations) {
       if (m.type === "characterData") pending.push(m.target);
-      else for (const n of m.addedNodes) pending.push(n);
+      else
+        for (const n of m.addedNodes) {
+          pending.push(n);
+          if (n.nodeType === Node.ELEMENT_NODE) findShadows(n as Element, 400);
+        }
     }
     if (!scheduled && pending.length > 0) {
       scheduled = true;
       requestAnimationFrame(flush);
     }
-  }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  });
+  const OPTIONS = { childList: true, subtree: true, characterData: true };
+  // Les notifications rendues dans un Shadow DOM OUVERT : observées elles aussi
+  // (un Shadow DOM fermé reste invisible à toute extension).
+  const watched = new WeakSet<Node>();
+  function findShadows(root: Element, budget: number) {
+    const stack: Element[] = [root];
+    for (let n = 0; stack.length && n < budget; n++) {
+      const el = stack.pop() as Element;
+      const shadow = el.shadowRoot;
+      if (shadow && !watched.has(shadow)) {
+        watched.add(shadow);
+        observer.observe(shadow, OPTIONS);
+        health.shadowRoots++;
+        for (const row of shadow.querySelectorAll(ROW_SELECTOR)) {
+          const t = textOf(row);
+          if (t) seen.set(t, isRow(row) ? Infinity : Date.now() + TOAST_MEMORY_MS);
+        }
+        stack.push(...shadow.children);
+      }
+      stack.push(...el.children);
+    }
+  }
+  observer.observe(document.body, OPTIONS);
+  findShadows(document.body, 20_000);
   reportHealth();
 }
 
 // ── File de revue : les trades clos de CE site ───────────────────────────
 async function refreshReviews() {
+  if (!overlay) return;
   const res = (await chrome.runtime.sendMessage({ type: "pending_reviews" }).catch(() => null)) as {
     cards: ReviewCard[];
     paired: boolean;
@@ -246,6 +298,9 @@ function cssPath(el: Element): string {
   return `body > ${parts.join(" > ")}`;
 }
 
+/** Plusieurs cadres attendent le clic : celui qui l'a reçu fait abandonner les autres. */
+let cancelPick: (() => void) | null = null;
+
 function pickClock(): Promise<{ selector: string; sample: string } | null> {
   return new Promise((resolve) => {
     let last: HTMLElement | null = null;
@@ -255,6 +310,7 @@ function pickClock(): Promise<{ selector: string; sample: string } | null> {
       last.style.outline = "2px solid #31d68a";
     };
     const finish = (result: { selector: string; sample: string } | null) => {
+      cancelPick = null;
       if (last) last.style.outline = "";
       document.removeEventListener("mouseover", over, true);
       document.removeEventListener("click", click, true);
@@ -268,6 +324,7 @@ function pickClock(): Promise<{ selector: string; sample: string } | null> {
       finish({ selector: cssPath(el), sample: normalize(el.textContent ?? "").slice(0, 80) });
     };
     const key = (e: KeyboardEvent) => e.key === "Escape" && finish(null);
+    cancelPick = () => finish(null);
     document.addEventListener("mouseover", over, true);
     document.addEventListener("click", click, true);
     document.addEventListener("keydown", key, true);
@@ -280,6 +337,15 @@ if (!window.__tvDetector) {
     const type = (msg as { type?: string })?.type;
     if (type === "reviews_changed") {
       void refreshReviews();
+      return;
+    }
+    if (type === "overlay_visibility") {
+      if ((msg as { hidden?: boolean }).hidden) overlay?.hideForCapture();
+      else overlay?.restore();
+      return;
+    }
+    if (type === "pick_clock_cancel") {
+      cancelPick?.();
       return;
     }
     if (type !== "pick_clock") return;
