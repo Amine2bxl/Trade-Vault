@@ -146,18 +146,37 @@ vérifié sur le vrai site (§0).
   Après validation : le trade suivant à valider, sinon la fenêtre se ferme.
   Un trade qui se clôt pendant que le trader écrit dans la fenêtre ne la
   remplace pas ; sinon elle laisse place au dernier trade clos.
-- **Panneau** (`side_panel` → même page, ouvert par l'icône) : *Review* (même
-  formulaire), *Journal* (50 derniers backtests ENREGISTRÉS, net, statut du
-  plan ; un clic ouvre le trade et ses captures), *Settings* (site, horloge,
-  captures, synchro).
+- **Panneau = mini TradeVault** (`side_panel` → même page, ouvert par
+  l'icône) :
+  - **Account** : le compte où arrivent les trades, n'importe lequel des
+    comptes du trader (D-007) ; le changer bascule la connexion
+    (`POST /api/platforms/account`) et recharge journal et calendrier. Les
+    trades déjà enregistrés ne bougent pas.
+  - **Journal** : les 50 derniers trades ENREGISTRÉS du compte (tous, pas
+    seulement ceux de l'extension), net, heures, statut du plan ; « To
+    validate » sur ceux de l'extension pas encore validés. Un clic ouvre le
+    trade : captures, risque, entrée, sortie, R ; formulaire de validation
+    pour un trade de l'extension, « Open in TradeVault » pour tous.
+  - **Calendar** : le mois du dernier trade, mêmes sommes que le calendrier
+    de l'app (grille `monthGrid`, `isBreakEven`, P&L additionné par date de
+    marché) : net et nombre de trades par case, total du mois, jours verts.
+    Un clic sur une case filtre le journal sur ce jour.
+  - **Confirmation visuelle** : un trade qui arrive pendant que le panneau
+    est ouvert marque sa ligne ET sa case (liseré menthe 4 s, entrée en
+    fondu une seule fois) ; le calendrier saute sur son mois.
+  - **Réglages** (roue) : site suivi, captures ; « Advanced » replié :
+    fuseau du graphique, horloge du rejeu, synchro, déconnexion.
 - **Open in TradeVault** : `/journal?account=<compte>&trade=<id>` ouvre CE
   trade dans le `TradeModal` de l'app (compte basculé, un des siens
   seulement — `readTradeLink`, `App.tsx`), pour le setup, les erreurs, le reste.
-- **Serveur** : `GET /api/platforms/trades` (50 trades du compte de backtest,
-  ordre d'enregistrement, ou un seul par `?id=` ; URL signées 1 h, réflexion
-  jointe) et `POST /api/platforms/review` (validation stricte, risque saisi
-  ≤ 10 M$, R calculé sur le P&L ENREGISTRÉ ; écriture limitée au trader, au
-  compte de la connexion et à `source = backtest`). Même jeton `tvx_`.
+- **Serveur** : `GET /api/platforms/trades` (trades du compte de la
+  connexion : 50 derniers par ordre d'enregistrement, un seul par `?id=`, ou
+  un mois par `?month=YYYY-MM` sans signature d'images ; URL signées 1 h,
+  réflexion jointe), `GET /api/platforms/accounts` (comptes du trader),
+  `POST /api/platforms/account` (un des SIENS seulement, UUID vérifié) et
+  `POST /api/platforms/review` (validation stricte, risque saisi ≤ 10 M$, R
+  calculé sur le P&L ENREGISTRÉ ; écriture limitée au trader, au compte de la
+  connexion et à `source = backtest`). Même jeton `tvx_`.
 - Dans l'app, un backtest qui arrive avec `review_pending` bascule sur son
   compte et ouvre le `TradeModal` (8 s après l'insertion, pour laisser la
   capture de sortie arriver).
@@ -259,6 +278,8 @@ le trade.
   `domain/futuresContracts`) ET sans P&L affiché, le trade reste au miroir,
   pas au journal (`pnl_unknown`).
 - Sans horloge du rejeu désignée, le trade est daté du jour réel.
+- Compte choisi = n'importe lequel (D-007) : des trades de backtest envoyés
+  dans un compte réel ou prop entrent dans ses statistiques.
 - Le compte de backtest compte dans la limite de comptes de l'offre gratuite
   (1 compte) et les trades dans sa limite mensuelle.
 - Panneau et fenêtre de l'extension en anglais seulement.

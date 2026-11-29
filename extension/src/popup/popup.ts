@@ -1,20 +1,22 @@
+import { monthGrid } from "../../../src/app/features/calendar/calendarGrid";
+import { isBreakEven } from "../../../src/domain/trade";
 import { PLAN_REASONS } from "../../../src/modules/platforms/types";
 import { APP_ORIGINS, isAppOrigin } from "../shared/config";
 import type { PairingStatus, SiteConfig } from "../shared/messages";
 import type { LogEvent } from "../storage/db";
 
 /**
- * LE PANNEAU — trois onglets, rien d'autre :
- *   À relire  le dernier trade enregistré tout seul, ses captures avant/après,
- *             risque, entrée, sortie, R ; « plan respecté ? », qualité /5,
- *             note, Valider ;
- *   Journal   les backtests du compte ;
- *   Réglages  le site suivi, les captures, la synchro.
+ * LE PANNEAU — un mini TradeVault : le compte choisi, son JOURNAL et son
+ * CALENDRIER, rien d'autre. Un trade qui arrive s'y voit (ligne et case
+ * marquées) ; un clic l'ouvre : captures, risque, entrée, sortie, R, puis
+ * plan respecté, qualité /5, note, Valider. Les réglages (site suivi,
+ * captures) sont derrière la roue ; la mécanique (fuseau, horloge du rejeu,
+ * synchro) est repliée dans « Advanced ».
  * La même page sert de FENÊTRE DE VALIDATION (`popup.html?trade=<id>`),
  * ouverte seule par le service worker à chaque trade clos : le trade, sans
- * onglets ; elle se ferme quand il ne reste rien à valider.
- * Tout ce qu'il affiche vient du service worker ou de TradeVault ; il se
- * redessine quand le stockage de l'extension change (pas de minuterie).
+ * navigation ; elle se ferme quand il ne reste rien à valider.
+ * Les chiffres viennent de TradeVault ; le calendrier additionne comme
+ * celui de l'app (même grille `monthGrid`, même `isBreakEven`).
  */
 
 interface PopupState {
@@ -46,9 +48,19 @@ interface JournalTrade {
   entry_time: string;
   exit_time: string;
   screenshots: string[];
+  source: string | null;
   plan_respected: string | null;
   reason: string | null;
 }
+
+interface Account {
+  id: string;
+  name: string;
+  type: string;
+}
+
+type Tab = "journal" | "calendar";
+type View = Tab | "trade" | "settings";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) => {
@@ -58,8 +70,26 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: 
   return e;
 };
 const money = (n: number) => `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(2)}`;
+const compact = (n: number) => {
+  const a = Math.abs(n);
+  return `${n >= 0 ? "+" : "−"}$${a >= 1000 ? `${(a / 1000).toFixed(1)}k` : Math.round(a)}`;
+};
 const time = (ms: number) =>
   new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const pad = (n: number) => String(n).padStart(2, "0");
+const localMonth = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+};
+const shiftMonth = (m: string, by: number) => {
+  const [y, mo] = m.split("-").map(Number);
+  const d = new Date(y, mo - 1 + by, 1);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+};
+const longDay = (date: string) =>
+  new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const fromExtension = (t: JournalTrade) => t.source === "backtest";
+const toValidate = (t: JournalTrade) => t.review_pending && fromExtension(t);
 
 const REASON_LABEL: Record<string, string> = {
   fomo: "FOMO",
@@ -70,6 +100,13 @@ const REASON_LABEL: Record<string, string> = {
   wrong_timing: "Wrong timing",
   wrong_risk: "Wrong risk",
   other: "Other",
+};
+const TYPE_LABEL: Record<string, string> = {
+  personal: "Personal",
+  prop: "Prop",
+  demo: "Demo",
+  live: "Live",
+  backtest: "Backtest",
 };
 const EVENT_LABEL: Record<string, string> = {
   order_filled: "Order filled",
@@ -95,30 +132,53 @@ const EVENT_LABEL: Record<string, string> = {
 let state: PopupState | null = null;
 let trades: JournalTrade[] = [];
 let current: JournalTrade | null = null;
-type Tab = "review" | "journal" | "settings";
-let chosenTab = false;
+let tab: Tab = "journal";
+let view: View = "journal";
 /** Fenêtre de validation : le trade qu'elle a été ouverte pour montrer. */
 let solo = new URLSearchParams(location.search).get("trade");
 const isWindow = Boolean(solo);
 if (isWindow) document.body.classList.add("tv-solo");
+/** Trades déjà vus : ceux qui apparaissent ensuite sont marqués « nouveau ». */
+let known: Set<string> | null = null;
+const fresh = new Set<string>();
+/** Déjà apparus en fondu : un nouveau rendu ne rejoue pas l'entrée (pas de clignotement). */
+const entered = new Set<string>();
+const mark = (node: HTMLElement, key: string) => {
+  node.classList.add("tv-new");
+  if (!entered.has(key)) node.classList.add("tv-in");
+  entered.add(key);
+};
+let calMonth: string | null = null;
+const months = new Map<string, JournalTrade[]>();
+let dayFilter: string | null = null;
+let accountsLoaded = false;
 
-// ── Onglets ───────────────────────────────────────────────────────────────
-function show(next: Tab) {
+// ── Navigation ────────────────────────────────────────────────────────────
+function show(next: View) {
+  view = next;
+  if (next === "journal" || next === "calendar") tab = next;
+  const paired = Boolean(state?.status.paired && !state.status.authError);
+  const list = next === "journal" || next === "calendar";
+  $("tabs").hidden = !paired || !list;
+  $("account-row").hidden = !paired || !list;
   for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
-    b.setAttribute("aria-selected", String(b.dataset.tab === next));
+    b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   }
   for (const v of document.querySelectorAll<HTMLElement>("[data-view]")) {
-    v.hidden = v.dataset.view !== next;
+    v.hidden = v.dataset.view !== next || (!paired && next !== "settings");
   }
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
   b.addEventListener("click", () => {
-    chosenTab = true;
     show(b.dataset.tab as Tab);
+    if (b.dataset.tab === "calendar") void loadCalendar();
   });
 }
+$("back").addEventListener("click", () => show(tab));
+$("settings-back").addEventListener("click", () => show(tab));
+$("open-settings").addEventListener("click", () => show("settings"));
 
-// ── Choix uniques / multiples (boutons pressés) ─────────────────────────────
+// ── Choix uniques (boutons pressés) ─────────────────────────────────────────
 function pressGroup(
   container: HTMLElement,
   values: readonly (string | number)[],
@@ -152,6 +212,7 @@ function single(c: HTMLElement, onChange?: () => void) {
     onChange?.();
   });
 }
+
 pressGroup($("r-quality"), [1, 2, 3, 4, 5]);
 pressGroup($("r-reason"), PLAN_REASONS, (v) => REASON_LABEL[v] ?? v);
 single($("r-plan"), () => {
@@ -162,19 +223,35 @@ single($("r-plan"), () => {
 single($("r-quality"));
 single($("r-reason"));
 
-// ── Relecture ─────────────────────────────────────────────────────────────
-// R relu : le même calcul que le journal (P&L / risque du stop initial).
+// ── Un trade : vérifier, valider ──────────────────────────────────────────
+// R : le même calcul que le journal (P&L / risque du stop initial).
 const rOf = (t: JournalTrade, risk: number) =>
   risk > 0 ? `${(Number(t.pnl) / risk).toFixed(2)}R` : "R unknown";
 const hhmm = (s: string | null | undefined) => (s ? s.slice(0, 5) : "—");
+/** Avant / après, par le nom du fichier (`…-entry.jpg`, `…-exit.jpg`). */
+function shotOf(t: JournalTrade, kind: "entry" | "exit", i: number) {
+  const named = (u: string) => {
+    try {
+      return new URL(u).pathname.match(/-(entry|exit)\.jpg$/)?.[1] ?? null;
+    } catch {
+      return null;
+    }
+  };
+  return (
+    t.screenshots.find((u) => named(u) === kind) ??
+    (t.screenshots.some((u) => named(u)) ? undefined : t.screenshots[i])
+  );
+}
 
-function openReview(t: JournalTrade | null) {
+function openTrade(t: JournalTrade | null) {
   current = t;
   $("review").hidden = !t;
   $("review-empty").hidden = Boolean(t);
   $("r-error").hidden = true;
   if (!t) return;
-  $("r-logged").hidden = !t.review_pending;
+  $("r-logged").hidden = !toValidate(t);
+  $("r-judge").hidden = !fromExtension(t);
+  $("r-save").hidden = !fromExtension(t);
   $("r-title").textContent = `${t.symbol} ${t.direction === "short" ? "Short" : "Long"}`;
   $("r-meta").textContent = t.trade_date;
   const pnl = $("r-pnl");
@@ -188,11 +265,11 @@ function openReview(t: JournalTrade | null) {
   // Stop non lu sur la page : le trader donne son risque, le R suit.
   $("r-risk-field").hidden = risk > 0;
   $<HTMLInputElement>("r-risk-input").value = "";
-  const shots = $("r-shots");
-  shots.replaceChildren(
-    ...["Before", "After"].map((label, i) => {
+  $("r-shots").replaceChildren(
+    ...(["entry", "exit"] as const).map((kind, i) => {
+      const label = kind === "entry" ? "Before" : "After";
       const f = el("figure");
-      const url = t.screenshots[i];
+      const url = shotOf(t, kind, i);
       if (url) {
         const a = Object.assign(el("a"), { href: url, target: "_blank", rel: "noopener" });
         a.append(Object.assign(el("img"), { src: url, alt: `${label} screenshot` }));
@@ -249,27 +326,47 @@ $("review").addEventListener("submit", async (e) => {
     return;
   }
   solo = null;
+  months.clear();
   await loadJournal();
-  const next = trades.find((t) => t.review_pending) ?? null;
-  // Fenêtre de validation : le suivant s'il y en a, sinon elle se ferme.
-  if (isWindow && !next) return window.close();
-  openReview(next);
+  const next = trades.find(toValidate) ?? null;
+  if (isWindow) {
+    // Fenêtre de validation : le suivant s'il y en a, sinon elle se ferme.
+    if (!next) return window.close();
+    return openTrade(next);
+  }
+  show(tab);
+  if (tab === "calendar") void loadCalendar();
 });
 
 // ── Journal ───────────────────────────────────────────────────────────────
+const planText = (t: JournalTrade) =>
+  t.plan_respected === "yes"
+    ? "plan respected"
+    : t.plan_respected === "no"
+      ? "plan broken"
+      : t.plan_respected === "partial"
+        ? "plan partly"
+        : "";
+
 function renderJournal() {
-  const pending = trades.filter((t) => t.review_pending).length;
+  const pending = trades.filter(toValidate).length;
   $("review-count").hidden = pending === 0;
   $("review-count").textContent = String(pending);
-  $("journal-empty").hidden = trades.length > 0;
-  const net = trades.reduce((s, t) => s + Number(t.pnl), 0);
-  $("j-summary").textContent = trades.length
-    ? `${trades.length} trade${trades.length > 1 ? "s" : ""} · net ${money(net)}`
+  const list = dayFilter
+    ? (months.get(dayFilter.slice(0, 7)) ?? []).filter((t) => t.trade_date === dayFilter)
+    : trades;
+  $("j-day").hidden = !dayFilter;
+  $("j-day").textContent = dayFilter ? `${longDay(dayFilter)} ×` : "";
+  $("journal-empty").hidden = list.length > 0;
+  const net = list.reduce((s, t) => s + Number(t.pnl), 0);
+  $("j-summary").textContent = list.length
+    ? `${list.length} trade${list.length > 1 ? "s" : ""} · net ${money(net)}`
     : "";
   $("journal").replaceChildren(
-    ...trades.map((t) => {
+    ...list.map((t) => {
       const b = el("button");
       b.type = "button";
+      if (fresh.has(t.id)) mark(b, t.id);
       const left = el("span");
       left.append(
         el("b", `${t.symbol} ${t.direction}`),
@@ -280,17 +377,19 @@ function renderJournal() {
         money(Number(t.pnl)),
         `tv-num ${Number(t.pnl) >= 0 ? "tv-pos" : "tv-neg"}`,
       );
-      const sub = el(
-        "span",
-        t.review_pending
-          ? "To review"
-          : `${t.strategy} · plan ${t.plan_respected === "yes" ? "respected" : t.plan_respected === "no" ? "broken" : t.plan_respected === "partial" ? "partly" : "—"}`,
-        t.review_pending ? "tv-tag" : "tv-meta",
-      );
+      const sub = toValidate(t)
+        ? el("span", "To validate", "tv-tag")
+        : el(
+            "span",
+            [hhmm(t.entry_time) + " → " + hhmm(t.exit_time), planText(t)]
+              .filter(Boolean)
+              .join(" · "),
+            "tv-meta",
+          );
       b.append(left, right, sub);
       b.addEventListener("click", () => {
-        openReview(t);
-        show("review");
+        openTrade(t);
+        show("trade");
       });
       const li = el("li");
       li.append(b);
@@ -298,6 +397,10 @@ function renderJournal() {
     }),
   );
 }
+$("j-day").addEventListener("click", () => {
+  dayFilter = null;
+  renderJournal();
+});
 
 async function loadJournal() {
   if (!state?.status.paired || state.status.authError) return;
@@ -315,15 +418,151 @@ async function loadJournal() {
     };
     if (one?.ok && one.trades?.[0]) trades = [one.trades[0], ...trades];
   }
-  renderJournal();
-  // Le trade à relire s'ouvre seul ; une relecture en cours n'est pas écrasée.
-  if (!current || !trades.some((t) => t.id === current?.id)) {
-    openReview(trades.find((t) => t.id === solo) ?? trades.find((t) => t.review_pending) ?? null);
+  // Confirmation visuelle : ce qui vient d'arriver est marqué quelques secondes.
+  const arrived = known ? trades.filter((t) => !known!.has(t.id)) : [];
+  known = new Set(trades.map((t) => t.id));
+  if (arrived.length > 0) {
+    for (const t of arrived) fresh.add(t.id);
+    calMonth = arrived[0].trade_date.slice(0, 7);
+    months.delete(calMonth);
+    setTimeout(() => {
+      for (const t of arrived) fresh.delete(t.id);
+      renderJournal();
+      if (calMonth) renderCalendar(calMonth);
+    }, 4000);
   }
-  if (isWindow) show("review");
-  else if (!chosenTab)
-    show(trades.some((t) => t.review_pending) || trades.length === 0 ? "review" : "journal");
+  calMonth ??= trades[0]?.trade_date.slice(0, 7) ?? localMonth();
+  renderJournal();
+  if (isWindow) {
+    if (!current || !trades.some((t) => t.id === current?.id)) {
+      openTrade(trades.find((t) => t.id === solo) ?? trades.find(toValidate) ?? null);
+    }
+    show("trade");
+  } else if (view === "calendar" || arrived.length > 0) {
+    await loadCalendar();
+  }
 }
+
+// ── Calendrier : la grille et les sommes de l'app ───────────────────────
+async function loadCalendar() {
+  const m = calMonth ?? localMonth();
+  if (!months.has(m)) {
+    const res = (await chrome.runtime.sendMessage({ type: "journal", month: m })) as {
+      ok: boolean;
+      trades?: JournalTrade[];
+    };
+    if (!res?.ok) return;
+    months.set(m, res.trades ?? []);
+  }
+  if (m === (calMonth ?? localMonth())) renderCalendar(m);
+}
+
+function renderCalendar(m: string) {
+  const [y, mo] = m.split("-").map(Number);
+  $("cal-title").textContent = new Date(y, mo - 1, 1).toLocaleDateString("en-US", {
+    month: "long",
+    year: "numeric",
+  });
+  const byDate: Record<string, { pnl: number; count: number; be: number; fresh: boolean }> = {};
+  for (const t of months.get(m) ?? []) {
+    const d = (byDate[t.trade_date] ??= { pnl: 0, count: 0, be: 0, fresh: false });
+    d.pnl += Number(t.pnl);
+    d.count++;
+    if (isBreakEven({ pnl: Number(t.pnl) })) d.be++;
+    if (fresh.has(t.id)) d.fresh = true;
+  }
+  let net = 0;
+  let count = 0;
+  let days = 0;
+  let green = 0;
+  const cells: HTMLElement[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) =>
+    el("span", d, "tv-wd"),
+  );
+  for (const row of monthGrid(y, mo - 1)) {
+    for (const cell of row) {
+      const data = byDate[cell.date];
+      const c = el("button", undefined, "tv-day");
+      c.type = "button";
+      c.setAttribute("role", "gridcell");
+      c.append(el("span", String(cell.day)));
+      if (!cell.inMonth) c.dataset.out = "1";
+      if (data && cell.inMonth) {
+        net += data.pnl;
+        count += data.count;
+        days++;
+        if (data.pnl > 0) green++;
+      }
+      if (data) {
+        const allBE = data.count === data.be;
+        c.dataset.tone = allBE || data.pnl === 0 ? "flat" : data.pnl > 0 ? "win" : "loss";
+        c.append(el("b", compact(data.pnl)), el("span", `${data.count} tr`));
+        c.setAttribute(
+          "aria-label",
+          `${longDay(cell.date)}: ${money(data.pnl)}, ${data.count} trade${data.count > 1 ? "s" : ""}`,
+        );
+        if (data.fresh) mark(c, `day:${cell.date}`);
+        c.addEventListener("click", () => {
+          dayFilter = cell.date;
+          show("journal");
+          renderJournal();
+        });
+      } else c.disabled = true;
+      cells.push(c);
+    }
+  }
+  $("cal").replaceChildren(...cells);
+  $("cal-sum").textContent = count
+    ? `${money(net)} · ${count} trade${count > 1 ? "s" : ""} · ${green}/${days} green day${days > 1 ? "s" : ""}`
+    : "No trade this month.";
+}
+$("cal-prev").addEventListener("click", () => {
+  calMonth = shiftMonth(calMonth ?? localMonth(), -1);
+  void loadCalendar();
+});
+$("cal-next").addEventListener("click", () => {
+  calMonth = shiftMonth(calMonth ?? localMonth(), 1);
+  void loadCalendar();
+});
+
+// ── Compte : n'importe lequel des comptes du trader ─────────────────────
+async function loadAccounts() {
+  const res = (await chrome.runtime.sendMessage({ type: "accounts" })) as {
+    ok: boolean;
+    accounts?: Account[];
+    current?: string;
+  };
+  if (!res?.ok) return;
+  const select = $<HTMLSelectElement>("account");
+  select.replaceChildren(
+    ...(res.accounts ?? []).map((a) =>
+      Object.assign(el("option", `${a.name} · ${TYPE_LABEL[a.type] ?? a.type}`), { value: a.id }),
+    ),
+  );
+  if (res.current) select.value = res.current;
+  accountsLoaded = true;
+}
+$("account").addEventListener("change", async (e) => {
+  const select = e.target as HTMLSelectElement;
+  select.disabled = true;
+  const res = (await chrome.runtime.sendMessage({
+    type: "set_account",
+    accountId: select.value,
+  })) as { ok: boolean };
+  select.disabled = false;
+  if (!res?.ok) {
+    accountsLoaded = false;
+    return void refresh();
+  }
+  // Un autre compte : un autre journal, un autre calendrier.
+  trades = [];
+  known = null;
+  fresh.clear();
+  months.clear();
+  dayFilter = null;
+  calMonth = null;
+  current = null;
+  await refresh();
+});
 
 // ── Ce site ─────────────────────────────────────────────────────────────
 interface CurrentSite {
@@ -365,7 +604,7 @@ function renderSite(s: PopupState) {
   $("site-status").textContent = !site
     ? "The extension tracks only the sites you enable."
     : config
-      ? "Tracked: orders and fills shown on this page are logged."
+      ? "Tracked: every trade you take here is logged with its screenshots."
       : "Not tracked. Enable it once: Chrome asks for access so before/after screenshots are automatic. Only the sites you enable are read.";
   $("site-activate").hidden = !site || Boolean(config);
   $("site-clock-pick").hidden = !config;
@@ -456,11 +695,14 @@ function render(s: PopupState) {
   );
   $("retry").hidden = !status.paired || (s.pending === 0 && s.errors === 0 && !status.authError);
   $("disconnect").hidden = !status.paired;
+  show(view);
 }
 
 async function refresh() {
   const s = await chrome.runtime.sendMessage<PopupState>({ type: "popup_state" });
   if (s && "status" in s) render(s);
+  if (!state?.status.paired || state.status.authError) return;
+  if (!accountsLoaded && !isWindow) await loadAccounts();
   await loadJournal();
 }
 
@@ -476,6 +718,7 @@ $("retry").addEventListener("click", async () => {
 $("disconnect").addEventListener("click", async () => {
   if (!confirm("Disconnect this extension from TradeVault?")) return;
   await chrome.runtime.sendMessage({ type: "disconnect" });
+  accountsLoaded = false;
   void refresh();
 });
 

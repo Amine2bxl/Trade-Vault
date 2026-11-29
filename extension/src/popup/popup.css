@@ -75,7 +75,7 @@ body {
 /* ── Onglets : trois, pas plus ─────────────────────────────────────────── */
 .tv-tabs {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -301,9 +301,158 @@ textarea {
 }
 /* Fenêtre ouverte à la clôture : le trade, rien d'autre. */
 .tv-solo #tabs,
+.tv-solo #account-row,
+.tv-solo #open-settings,
+.tv-solo #back,
 .tv-solo [data-view="journal"],
+.tv-solo [data-view="calendar"],
 .tv-solo [data-view="settings"] {
   display: none !important;
+}
+
+/* ── En-tête, compte, navigation ───────────────────────────────────────── */
+.tv-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--tv-border);
+  border-radius: 10px;
+  background: var(--tv-plate-1);
+  color: var(--tv-text-secondary);
+  font: 600 16px/1 var(--font-lucid);
+  cursor: pointer;
+  transition: color 120ms var(--tv-ease);
+}
+.tv-icon:hover {
+  color: var(--tv-text-primary);
+}
+.tv-account {
+  display: grid;
+  gap: 4px;
+}
+.tv-account select {
+  min-height: 40px;
+  font-weight: 600;
+}
+.tv-back {
+  justify-self: start;
+  border: 0;
+  background: none;
+  color: var(--tv-text-secondary);
+  font: 600 12.5px/1 var(--font-lucid);
+  padding: 6px 0;
+  cursor: pointer;
+}
+.tv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 24px;
+}
+.tv-filter {
+  border: 1px solid rgb(49 214 138 / 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tv-text-primary);
+  font: 600 11.5px/1 var(--font-lucid);
+  padding: 5px 9px;
+  cursor: pointer;
+}
+[data-view] {
+  display: grid;
+  gap: 8px;
+}
+[data-view][hidden] {
+  display: none !important;
+}
+
+/* ── Calendrier : la même grille que l'app (lundi → dimanche) ─────────── */
+.tv-cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.tv-cal-head b {
+  font-size: 14px;
+}
+.tv-cal {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.tv-cal .tv-wd {
+  text-align: center;
+  font-size: 10px;
+  color: var(--tv-text-muted);
+  padding-bottom: 2px;
+}
+.tv-day {
+  display: grid;
+  align-content: space-between;
+  min-height: 52px;
+  padding: 4px 5px;
+  border-radius: 9px;
+  border: 1px solid var(--tv-border);
+  background: var(--tv-plate-1);
+  color: var(--tv-text-muted);
+  font: 500 10.5px/1.2 var(--font-lucid);
+  text-align: left;
+  cursor: default;
+  transition: border-color 600ms var(--tv-ease);
+}
+.tv-day[data-out] {
+  opacity: 0.35;
+}
+.tv-day[data-tone] {
+  cursor: pointer;
+  color: var(--tv-text-secondary);
+}
+.tv-day[data-tone="win"] {
+  background: rgb(97 248 171 / 0.08);
+}
+.tv-day[data-tone="loss"] {
+  background: rgb(248 113 113 / 0.08);
+}
+.tv-day b {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tv-day[data-tone="win"] b {
+  color: var(--tv-profit);
+}
+.tv-day[data-tone="loss"] b {
+  color: var(--tv-loss);
+}
+.tv-day[data-tone="flat"] b {
+  color: var(--tv-text-secondary);
+}
+
+/* Confirmation visuelle : la ligne ou la case qui vient de se remplir. */
+.tv-new {
+  border-color: rgb(49 214 138 / 0.7) !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tv-in {
+    animation: tv-in 220ms var(--tv-ease);
+  }
+}
+@keyframes tv-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.tv-judge {
+  display: grid;
+  gap: 10px;
+}
+.tv-advanced summary {
+  cursor: pointer;
+  color: var(--tv-text-secondary);
+  font-weight: 600;
 }
 
 /* ── Journal ───────────────────────────────────────────────────────────── */

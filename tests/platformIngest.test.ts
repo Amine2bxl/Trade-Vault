@@ -266,3 +266,18 @@ describe("risque saisi à la relecture (stop non lu sur la page)", () => {
     }
   });
 });
+
+import { monthRange } from "../src/backend/platform-ingest.server";
+
+describe("calendrier de l'extension : un mois", () => {
+  test("premier et dernier jour, années bissextiles comprises", () => {
+    expect(monthRange("2023-03")).toEqual({ from: "2023-03-01", to: "2023-03-31" });
+    expect(monthRange("2024-02")).toEqual({ from: "2024-02-01", to: "2024-02-29" });
+    expect(monthRange("2023-02")).toEqual({ from: "2023-02-01", to: "2023-02-28" });
+  });
+  test("mois mal formé : refusé", () => {
+    for (const bad of ["2023-13", "2023-3", "23-03", "2023-03-01", "", "2023-00"]) {
+      expect(monthRange(bad)).toBeNull();
+    }
+  });
+});

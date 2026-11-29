@@ -20,8 +20,11 @@ export type ExtensionMessage =
   | { type: "status" }
   /** Fenêtre → service worker. */
   | { type: "popup_state" }
-  /** Panneau → service worker : journal des backtests (ou un trade), relecture. */
-  | { type: "journal"; id?: string }
+  /** Panneau → service worker : journal (50 derniers, un trade, ou un mois). */
+  | { type: "journal"; id?: string; month?: string }
+  /** Panneau → service worker : les comptes du trader, et le choix de l'un d'eux. */
+  | { type: "accounts" }
+  | { type: "set_account"; accountId: string }
   | {
       type: "review";
       review: {

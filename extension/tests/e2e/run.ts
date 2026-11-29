@@ -51,8 +51,14 @@ const stub = {
   eventRequests: 0,
   /** Trade → position, et captures reçues par position (servies sous /shots/). */
   tradeKeys: new Map<string, string>(),
+  /** Compte de la connexion (choisi dans l'extension). */
+  account: "acc-bt",
   shotFiles: new Map<string, string[]>(),
 };
+const STUB_ACCOUNTS = [
+  { id: "acc-bt", name: "Backtests", type: "backtest" },
+  { id: "acc-prop", name: "Apex 50K", type: "prop" },
+];
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
 const authed = (req: Request) => {
@@ -110,7 +116,11 @@ const server = Bun.serve({
           if (rows.ok) {
             const id = tradeExternalId(s);
             if (!stub.trades.has(id)) stub.tradeWrites++;
-            stub.trades.set(id, { ...(stub.trades.get(id) ?? rows.insert), ...rows.update });
+            stub.trades.set(id, {
+              account: stub.account,
+              ...(stub.trades.get(id) ?? rows.insert),
+              ...rows.update,
+            });
             stub.tradeKeys.set(id, key);
             return {
               externalId: s.externalId,
@@ -144,9 +154,12 @@ const server = Bun.serve({
     if (url.pathname === "/api/platforms/trades") {
       if (!authed(req)) return json({ error: "unauthorized" }, 401);
       const one = url.searchParams.get("id");
+      const month = url.searchParams.get("month");
       return json({
         trades: [...stub.trades.entries()]
           .filter(([id]) => !one || id === one)
+          .filter(([, t]) => (t.account ?? "acc-bt") === stub.account)
+          .filter(([, t]) => !month || String(t.trade_date).startsWith(month))
           .reverse()
           .map(([id, t]) => ({
             ...t,
@@ -172,6 +185,18 @@ const server = Bun.serve({
         });
       }
       return json({ ok: true });
+    }
+    if (url.pathname === "/api/platforms/accounts") {
+      if (!authed(req)) return json({ error: "unauthorized" }, 401);
+      return json({ accounts: STUB_ACCOUNTS, current: stub.account });
+    }
+    if (url.pathname === "/api/platforms/account") {
+      if (!authed(req)) return json({ error: "unauthorized" }, 401);
+      const { accountId } = (await req.json()) as { accountId: string };
+      const account = STUB_ACCOUNTS.find((a) => a.id === accountId);
+      if (!account) return json({ error: "not_found" }, 404);
+      stub.account = account.id;
+      return json({ account });
     }
     if (url.pathname === "/api/platforms/disconnect") return json({ ok: true });
     return new Response("not found", { status: 404 });
@@ -469,7 +494,8 @@ try {
   await popup.setViewportSize({ width: 360, height: 640 });
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.waitForTimeout(500);
-  await popup.locator('#tabs button[data-tab="settings"]').click();
+  await popup.locator("#open-settings").click();
+  await popup.locator(".tv-advanced summary").click();
   await popup.locator("#retry").click();
   check(
     "« Réessayer » vide la file après la panne",
@@ -793,6 +819,87 @@ try {
     href,
   );
   await panel.screenshot({ path: join(OUT, "panel-review.png"), fullPage: true });
+
+  // ══ CALENDRIER : les mêmes sommes que le journal ══
+  const ariaLabels = () =>
+    panel
+      .locator(".tv-day[aria-label]")
+      .evaluateAll((n) => n.map((x) => x.getAttribute("aria-label")));
+  await panel.locator("#back").click();
+  await panel.locator('#tabs button[data-tab="calendar"]').click();
+  await panel.waitForSelector(".tv-day[data-tone]", { timeout: 6000 }).catch(() => null);
+  const day14 = [...stub.trades.values()].filter(
+    (t) => t.trade_date === "2023-03-14" && (t.account ?? "acc-bt") === "acc-bt",
+  );
+  const net14 = day14.reduce((a, t) => a + Number(t.pnl), 0);
+  const money = (n: number) => `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(2)}`;
+  const label14 = `Mar 14: ${money(net14)}, ${day14.length} trade${day14.length > 1 ? "s" : ""}`;
+  check(
+    "calendrier : mois du dernier trade, case du 14 = net et nombre de trades du journal",
+    (await panel.locator("#cal-title").textContent()) === "March 2023" &&
+      (await panel.locator(`.tv-day[aria-label="${label14}"]`).count()) === 1,
+    { label14, cells: await ariaLabels() },
+  );
+  await panel.locator(`.tv-day[aria-label="${label14}"]`).click();
+  check(
+    "clic sur une case : le journal de ce jour",
+    !(await panel.locator('[data-view="journal"]').isHidden()) &&
+      (await panel.locator("#j-day").textContent()) === "Mar 14 ×" &&
+      (await panel.locator("#journal li").count()) === day14.length,
+  );
+  await panel.locator("#j-day").click();
+
+  // ══ NOUVEAU TRADE PENDANT QUE LE PANNEAU EST OUVERT : la case se remplit ══
+  await panel.locator('#tabs button[data-tab="calendar"]').click();
+  await site.bringToFront();
+  await js(`setClock("2023-03-15 09:30:00"); toast("Buy 1 NQ filled @ 12,000.00")`);
+  await sleep(400);
+  await js(`setClock("2023-03-15 09:40:00"); toast("Sell 1 NQ filled @ 12,010.00 — P&L +$200.00")`);
+  check(
+    "nouveau trade : sa case du calendrier se remplit, marquée",
+    await panel
+      .waitForSelector('.tv-day.tv-new[aria-label^="Mar 15: +$200.00"]', { timeout: 10_000 })
+      .then(() => true)
+      .catch(() => false),
+    await ariaLabels(),
+  );
+  // Un panneau latéral est visible à côté du graphique : idem ici (une page
+  // à l'arrière-plan suspend ses animations).
+  await panel.bringToFront();
+  await sleep(1200);
+  check(
+    "la case marquée reste affichée (le fondu ne se rejoue pas à chaque rafraîchissement)",
+    (await panel
+      .locator('.tv-day.tv-new[aria-label^="Mar 15"]')
+      .evaluate((n) => getComputedStyle(n).opacity)
+      .catch(() => "absent")) === "1",
+  );
+  await panel.screenshot({ path: join(OUT, "panel-calendar.png"), fullPage: true });
+  await panel.locator('#tabs button[data-tab="journal"]').click();
+  check(
+    "… et sa ligne du journal, marquée et à valider",
+    (await panel.locator("#journal li button.tv-new", { hasText: "To validate" }).count()) === 1,
+  );
+
+  // ══ COMPTE : n'importe lequel des comptes du trader ══
+  await panel.locator("#account").selectOption("acc-prop");
+  check(
+    "changer de compte : la connexion pointe sur lui, son journal (vide) s'affiche",
+    (await until(() => stub.account === "acc-prop")) &&
+      (await panel
+        .waitForSelector("#journal-empty:not([hidden])", { timeout: 6000 })
+        .then(() => true)
+        .catch(() => false)),
+  );
+  await panel.locator("#account").selectOption("acc-bt");
+  check(
+    "revenir au compte de backtest : ses trades reviennent",
+    (await until(() => stub.account === "acc-bt")) &&
+      (await panel
+        .waitForSelector("#journal li", { timeout: 6000 })
+        .then(() => true)
+        .catch(() => false)),
+  );
 } finally {
   await context.close();
   server.stop(true);

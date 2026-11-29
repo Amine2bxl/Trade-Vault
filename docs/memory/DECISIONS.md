@@ -41,3 +41,10 @@
 - Décision : « Track trades on this site » demande `<all_urls>` (une fois) ; le détecteur reste enregistré sur les seuls sites activés. Fenêtre de validation ouverte sans focus (la fenêtre du graphique reste au premier plan, condition de la capture suivante).
 - Écartées : `activeTab` seul (geste par onglet) ; capture par un outil externe (Claude in Chrome) : hors de l'extension, rien à installer chez le trader.
 - Conséquences : avertissement Chrome « lire et modifier toutes vos données » à l'activation ; à justifier pour le Chrome Web Store.
+
+## D-007 — Compte de la connexion : au choix, parmi TOUS les comptes du trader
+- Date : 2026-11-29 · Statut : acceptée (choix du propriétaire)
+- Contexte : le propriétaire veut choisir dans l'extension le sous-compte où arrivent ses trades.
+- Décision : liste et choix de n'importe lequel de ses comptes (`/api/platforms/accounts`, `/api/platforms/account`) ; le jeton lit les trades du compte choisi ; il n'écrit (validation) que les trades `source = backtest`.
+- Écartée : comptes de type backtest seulement (recommandée, refusée par le propriétaire).
+- Conséquences : des backtests peuvent entrer dans les stats d'un compte réel ou prop ; jeton d'extension plus large en lecture (tous les comptes du trader).

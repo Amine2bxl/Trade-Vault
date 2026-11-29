@@ -31,3 +31,8 @@
 - Erreur (E2E) : `windows.create` refusé quand la position sort de l'écran → repli sans position.
 - Erreur (E2E) : après une 1re validation, la fenêtre ne se fermait plus (indicateur « fenêtre » remis à zéro avec le trade affiché) → `isWindow` constant.
 - Leçon : liste du panneau triée par date d'enregistrement, pas de marché — un rejeu de 2023 enregistré aujourd'hui doit être en tête.
+
+## 2026-11-29 — Panneau mini TradeVault (extension v0.5.0)
+- Livré : compte au choix (D-007), onglets Journal + Calendar (sommes de l'app : `monthGrid`, `isBreakEven`), clic sur une case → journal du jour, ligne et case marquées à l'arrivée d'un trade, réglages derrière la roue (mécanique repliée dans Advanced). Serveur : `/api/platforms/accounts`, `/api/platforms/account`, `?month=`.
+- Constat : « Connected » mais rien à contrôler = routes Journal/Review absentes de la production (PR non fusionnée). Fusion autorisée par le propriétaire quand tout est vert.
+- Erreur (E2E) : case marquée invisible sur la capture → page du panneau à l'arrière-plan (Chromium y suspend les animations) ; le fondu ne joue qu'une fois (`entered`).

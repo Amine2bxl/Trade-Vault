@@ -434,6 +434,54 @@ export async function handlePlatformStatus(request: Request): Promise<Response> 
   });
 }
 
+// ── Le compte où arrivent les trades : choisi dans l'extension ───────────
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Les comptes du trader, et celui de la connexion. */
+export async function handlePlatformAccounts(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const { data, error } = await sb
+    .from("accounts")
+    .select("id, name, type")
+    .eq("user_id", caller.userId)
+    .order("created_at", { ascending: true });
+  if (error) return fail("unavailable", 503);
+  return json({ accounts: data ?? [], current: caller.accountId });
+}
+
+/**
+ * Change le compte de la connexion — un des comptes DU TRADER seulement (choix
+ * du propriétaire : tous ses comptes, réels compris). Les trades clos ensuite
+ * y arrivent ; ceux déjà au journal ne bougent pas.
+ */
+export async function handlePlatformAccount(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const body = (await readJson(request)) as { accountId?: unknown } | undefined;
+  const id = body?.accountId;
+  if (typeof id !== "string" || !UUID_RE.test(id)) return fail("invalid_body", 400);
+  const { data: account } = await sb
+    .from("accounts")
+    .select("id, name, type")
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .maybeSingle();
+  if (!account) return fail("not_found", 404);
+  const { error } = await sb
+    .from("platform_connections")
+    .update({ account_id: id })
+    .eq("id", caller.connectionId)
+    .eq("user_id", caller.userId);
+  if (error) return fail("write_failed", 502);
+  return json({ account });
+}
+
 export async function handlePlatformDisconnect(request: Request): Promise<Response> {
   const sb = service();
   if (sb instanceof Response) return sb;
@@ -446,32 +494,51 @@ export async function handlePlatformDisconnect(request: Request): Promise<Respon
 // ── Journal et relecture depuis l'extension ──────────────────────────────
 
 const JOURNAL_COLS =
-  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price";
+  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price, source, broker";
+
+/** `YYYY-MM` → premier et dernier jour du mois ; `null` si mal formé. */
+export function monthRange(month: string): { from: string; to: string } | null {
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month);
+  if (!m) return null;
+  const last = new Date(Date.UTC(Number(m[1]), Number(m[2]), 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(last).padStart(2, "0")}` };
+}
 
 /**
- * Les 50 derniers backtests ENREGISTRÉS du compte de la connexion (ou un seul,
- * `?id=`), avec des liens signés (1 h) vers leurs captures — en UNE requête de
- * signature. Ordre d'enregistrement, pas date de marché : un rejeu de 2023
- * relu aujourd'hui est en tête. Le jeton ne voit que SON compte de backtest.
+ * Le journal du compte CHOISI dans l'extension (n'importe lequel des comptes du
+ * trader, choix du propriétaire) : les 50 derniers trades ENREGISTRÉS, un seul
+ * (`?id=`) ou tout un mois (`?month=YYYY-MM`, pour le calendrier). Liens signés
+ * (1 h) vers les captures, en UNE requête de signature. Ordre d'enregistrement :
+ * un rejeu de 2023 enregistré aujourd'hui est en tête.
  */
 export async function handlePlatformTrades(request: Request): Promise<Response> {
   const sb = service();
   if (sb instanceof Response) return sb;
   const caller = await platformFromRequest(request, sb);
   if (caller instanceof Response) return caller;
-  const one = new URL(request.url).searchParams.get("id");
+  const params = new URL(request.url).searchParams;
+  const one = params.get("id");
+  const month = params.get("month");
+  const range = month === null ? null : monthRange(month);
   if (one !== null && (one.length === 0 || one.length > 64)) return fail("invalid_body", 400);
+  if (month !== null && !range) return fail("invalid_body", 400);
   let query = sb
     .from("trades")
     .select(JOURNAL_COLS)
     .eq("user_id", caller.userId)
-    .eq("account_id", caller.accountId)
-    .eq("source", "backtest");
+    .eq("account_id", caller.accountId);
   if (one) query = query.eq("id", one);
-  const { data, error } = await query.order("created_at", { ascending: false }).limit(50);
+  if (range) query = query.gte("trade_date", range.from).lte("trade_date", range.to);
+  // shortcut: 1 000 trades par mois au plus — paginer si un compte y arrive.
+  const { data, error } = await query
+    .order("created_at", { ascending: false })
+    .limit(range ? 1000 : 50);
   if (error) return fail("unavailable", 503);
   const rows = (data ?? []) as { screenshots: string[] | null }[];
-  const paths = rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
+  // Le calendrier n'affiche pas d'images : rien à signer pour un mois entier.
+  const paths = range
+    ? []
+    : rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
   const urls: Record<string, string> = {};
   if (paths.length > 0) {
     const { data: signed } = await sb.storage

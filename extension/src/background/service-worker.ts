@@ -443,6 +443,19 @@ async function openReviewWindow(tradeId: string) {
 }
 
 // ── Journal et relecture (le jeton reste ici) ────────────────────────────
+
+/** Le compte choisi devient celui de la connexion, côté serveur PUIS ici. */
+async function onSetAccount(accountId: string) {
+  const res = (await callApi("/api/platforms/account", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ accountId }),
+  })) as { ok: boolean; account?: PairingInfo["account"] };
+  if (!res.ok || !res.account) return res;
+  const p = await pairing();
+  if (p) await chrome.storage.local.set({ [PAIRING_KEY]: { ...p, account: res.account } });
+  return { ok: true, account: res.account };
+}
 async function callApi(path: string, init: RequestInit = {}) {
   const p = await pairing();
   if (!p) return { ok: false, error: "not_paired" };
@@ -515,15 +528,23 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       if (!fromExtension && !isAppOrigin(origin))
         return sendResponse({ ok: false, error: "forbidden" });
       return reply(status());
-    case "journal":
+    case "journal": {
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
-      return reply(
-        callApi(
-          typeof msg.id === "string" && msg.id.length > 0 && msg.id.length <= 64
-            ? `/api/platforms/trades?id=${encodeURIComponent(msg.id)}`
-            : "/api/platforms/trades",
-        ),
-      );
+      const q = new URLSearchParams();
+      if (typeof msg.id === "string" && msg.id.length > 0 && msg.id.length <= 64)
+        q.set("id", msg.id);
+      if (typeof msg.month === "string" && /^\d{4}-\d{2}$/.test(msg.month))
+        q.set("month", msg.month);
+      return reply(callApi(`/api/platforms/trades${q.size ? `?${q}` : ""}`));
+    }
+    case "accounts":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(callApi("/api/platforms/accounts"));
+    case "set_account":
+      if (!fromExtension || typeof msg.accountId !== "string") {
+        return sendResponse({ ok: false, error: "forbidden" });
+      }
+      return reply(onSetAccount(msg.accountId));
     case "review":
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
       return reply(
