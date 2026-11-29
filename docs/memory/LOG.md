@@ -14,3 +14,8 @@
 - Erreur (E2E) : `textContent` colle les cellules d'un tableau → texte lu nœud par nœud avec espaces.
 - Erreur (E2E, intermittente) : la synchro réécrivait sa copie périmée d'une position → mise à jour IndexedDB atomique (`positions.update`).
 - Leçon : `\b` JavaScript est ASCII seulement — « exécuté », « à » demandent des bornes Unicode (`\p{L}`).
+
+## 2026-11-29 — Mise en production
+- Migrations appliquées en production via l'outil Supabase (accord du propriétaire) : `backtest_platforms`, `backtest_any_site`. Contrôle préalable en lecture seule des dépendances (colonnes de provenance, noms de contraintes, aucune valeur hors liste).
+- PR #257 fusionnée (commit de fusion « Merge #257 : … », convention du dépôt).
+- Leçon : sans migration appliquée ni code en ligne, l'extension n'a rien à joindre — l'aperçu Vercel est protégé par SSO et l'extension n'accepte que tradevault.be.
