@@ -102,6 +102,9 @@ export function planTransfer(
   let skipped = 0;
 
   for (const t of tradesInRange(source, opts.from, opts.to)) {
+    // Un backtest ne quitte jamais son compte (la base refuse aussi qu'une
+    // copie de plateforme devienne autre chose qu'un backtest).
+    if (t.source === "backtest") continue;
     if (opts.mode === "copy" && opts.skipAlreadyCopied && existingCopies.has(t.id)) {
       skipped++;
       continue;

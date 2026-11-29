@@ -64,6 +64,8 @@ n'est jamais évalué sur une requête de page. Rate-limit par IP
 | `/api/stripe/webhook` | POST | Webhook Stripe (signature vérifiée, idempotent) |
 | `/api/crypto/checkout` · `/api/crypto/webhook` | POST | Coinbase Commerce |
 | `/api/admin/*` (`me`, `grants`, `promos`…) | GET/POST | Accès offerts et codes promo, réservé à `ADMIN_EMAILS` |
+| `/api/platforms/pair` · `events` · `screenshot` · `disconnect` | POST | Extension de synchro des backtests : code d'appairage à usage unique, puis jeton d'extension `tvx_…` (empreinte en base, `platformFromRequest`) — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
+| `/api/platforms/status` | GET | État de l'appairage pour la fenêtre de l'extension |
 | `/robots.txt`, `/sitemap.xml` | GET | Générés depuis `PUBLIC_ROUTES` — voir [`SEO.md`](SEO.md) |
 
 `src/server.ts` normalise aussi les erreurs SSR catastrophiques en page HTML
@@ -128,6 +130,10 @@ Le contrat est [`.env.example`](../.env.example) : toute variable serveur lue
 par le code doit y être documentée (`tests/envExample.test.ts`). Seules les
 variables `VITE_*` atteignent le client. `SUPABASE_SERVICE_ROLE_KEY` est
 réservée aux crons et webhooks, jamais à une server function utilisateur.
+Même statut pour l'ingestion des plateformes de backtest
+(`platform-ingest.server.ts`) : un appelant machine, authentifié par un jeton
+d'extension dont seule l'empreinte est en base, dont chaque écriture passe par
+une fonction SQL qui revérifie la propriété.
 
 ## 8. Authentification Google
 

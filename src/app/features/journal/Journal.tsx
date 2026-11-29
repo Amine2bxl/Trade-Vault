@@ -35,6 +35,7 @@ import {
   PageContainer,
   Button,
   EmptyState,
+  Badge,
   Card,
   PageControls,
   FilterControls,
@@ -653,6 +654,11 @@ export default function Journal({
                             {t("journal.exampleBadge")}
                           </span>
                         )}
+                        {trade.source === "backtest" && (
+                          <span className="tv-label shrink-0 text-[var(--tv-highlight)]">
+                            {t("journal.backtestBadge")}
+                          </span>
+                        )}
                       </span>
                       <span className="tv-prose block truncate text-slate-500">
                         <span className="tv-num">{formatShortDate(trade.date)}</span>
@@ -787,6 +793,11 @@ export default function Journal({
                             <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 align-middle">
                               {t("journal.exampleBadge")}
                             </span>
+                          )}
+                          {trade.source === "backtest" && (
+                            <Badge variant="accent" className="ml-2 align-middle">
+                              {t("journal.backtestBadge")}
+                            </Badge>
                           )}
                         </td>
                         <td className="px-4 py-1.5 text-sm text-slate-400">{trade.strategy}</td>

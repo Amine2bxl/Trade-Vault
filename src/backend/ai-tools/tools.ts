@@ -177,7 +177,8 @@ export const getTrades: ToolDefinition = {
   description:
     "Read the trader's own logged trades, most recent first. Use it whenever a question " +
     "concerns specific trades, a symbol, a period or a mistake — do not guess from the " +
-    "summary blocks. Filters: since/until (YYYY-MM-DD market dates), symbol, outcome " +
+    "summary blocks. A trade flagged backtest:true is a simulated replay trade, never live " +
+    "performance. Filters: since/until (YYYY-MM-DD market dates), symbol, outcome " +
     "(win/loss/be), mistake (exact mistake label). Returns at most 50 trades.",
   inputSchema: {
     type: "object",
@@ -240,6 +241,9 @@ export const getTrades: ToolDefinition = {
         // Les notes du trader : sans elles, « qu'est-ce que j'avais écrit sur ce
         // trade ? » restait sans réponse. Tronquées — la sortie revient au prompt.
         notes: notes.get(t.id)?.slice(0, LIMITES.note) ?? null,
+        // Un backtest rejoué n'est pas une performance réelle : le modèle doit
+        // pouvoir le dire (seul le compte de backtest en contient).
+        ...(t.source === "backtest" ? { backtest: true } : {}),
       })),
     };
   },

@@ -1,0 +1,25 @@
+{
+  // Typecheck de l'extension, séparé de l'app : environnement de service
+  // worker et de content script, API Chrome déclarées dans `src/shared/chrome.d.ts`.
+  // `scripts/build.ts` et `tests/e2e/run.ts` tournent sous Bun (API Bun et Node) :
+  // exécutés, pas typés ici, faute de `@types/bun` (voir `types/bun-test.d.ts`).
+  "include": [
+    "src/**/*.ts",
+    "scripts/manifest.ts",
+    "tests/*.ts",
+    "tests/e2e/test-adapter.ts",
+    "../types/**/*.d.ts"
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "WebWorker.ImportScripts"],
+    "types": ["node"],
+    "moduleResolution": "Bundler",
+    "noEmit": true,
+    "strict": true,
+    "skipLibCheck": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": { "@/*": ["../src/*"] }
+  }
+}

@@ -121,6 +121,8 @@ const GUARDS = [
   "verifyStripeSignature", // HMAC de Stripe
   "verifyCommerceSignature", // HMAC de Coinbase Commerce
   "CRON_SECRET", // secret partagé des crons
+  "platformFromRequest", // jeton de l'extension de backtest (empreinte en base)
+  "pairing_code_hash", // code d'appairage à usage unique, 10 minutes
 ];
 
 /** Route → pourquoi elle répond sans garde. */

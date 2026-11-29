@@ -3,6 +3,20 @@
 Journal des changements **structurels** (pas des features ni des correctifs,
 qui vivent dans l'historique git et les PR).
 
+## 2026-11-29 — Synchro des backtests (fondations), extension Chrome
+
+- **Backtest, provenance à part** : `source = backtest`, `platform`,
+  `risk_source = platform_stop`, stop / objectif initial et courant sur
+  `trades` ; type de compte `backtest`, exclu des transferts et des agrégats
+  tous comptes (rapport mensuel, Jarvis sans compte actif, motifs).
+- **Positions ouvertes hors du journal** : `platform_positions` ; la ligne de
+  journal naît à la clôture, une seule fois (`platform_ingest_position`).
+- **Extension MV3** `extension/` + ingestion `/api/platforms/*` + Réglages →
+  Plateformes connectées. **Détecteur générique** : tout site de backtest
+  activé par le trader (texte des notifications et lignes d'ordres, horloge du
+  rejeu) ; plateforme = nom d'hôte (`backtest_any_site`) —
+  [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).
+
 ## 2026-11-15 — Pages en un temps, pleine largeur, onboarding épuré
 
 - **Chargement en un temps** : plus de squelettes de page (`PageLoader` :

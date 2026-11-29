@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Generic backtest site — test fixture (not a real platform)</title>
+    <style>
+      body { margin: 0; background: #0e1116; color: #d1d5db; font: 14px system-ui, sans-serif; }
+      header { display: flex; justify-content: space-between; padding: 10px 16px; border-bottom: 1px solid #1f2937; }
+      canvas { display: block; margin: 10px auto; background: #11151b; border: 1px solid #1f2937; }
+      table { width: 900px; margin: 0 auto; border-collapse: collapse; font-size: 13px; }
+      td { padding: 4px 8px; border-bottom: 1px solid #1f2937; }
+      .toasts { position: fixed; right: 16px; bottom: 16px; display: grid; gap: 6px; }
+      .toast { background: #1f2937; padding: 8px 12px; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Replay</strong>
+      <span>Session · <span id="replay-clock">2023-03-14 09:30:00</span></span>
+    </header>
+    <canvas id="chart" width="900" height="320"></canvas>
+    <table>
+      <tbody id="orders">
+        <!-- Historique déjà affiché au chargement : jamais rejoué comme un événement. -->
+        <tr><td>NQH3</td><td>Buy</td><td>1</td><td>Market</td><td>11800.00</td><td>Filled</td></tr>
+      </tbody>
+    </table>
+    <div class="toasts" id="toasts"></div>
+    <script>
+      const ctx = document.getElementById("chart").getContext("2d");
+      window.drawChart = (label) => {
+        ctx.clearRect(0, 0, 900, 320);
+        let p = 160;
+        for (let i = 0; i < 60; i++) {
+          const o = p, c = p + Math.cos(i / 4) * 14;
+          ctx.fillStyle = c >= o ? "#16a34a" : "#dc2626";
+          ctx.fillRect(20 + i * 14, Math.min(o, c), 9, Math.max(2, Math.abs(c - o)));
+          p = c;
+        }
+        ctx.fillStyle = "#e5e7eb";
+        ctx.font = "16px system-ui";
+        ctx.fillText(label, 24, 28);
+      };
+      drawChart("NQ · 1m");
+      window.setClock = (text) => (document.getElementById("replay-clock").textContent = text);
+      window.toast = (text) => {
+        const el = document.createElement("div");
+        el.className = "toast";
+        el.textContent = text;
+        document.getElementById("toasts").append(el);
+        setTimeout(() => el.remove(), 4000);
+      };
+      window.row = (cells) => {
+        const tr = document.createElement("tr");
+        for (const c of cells) {
+          const td = document.createElement("td");
+          td.textContent = c;
+          tr.append(td);
+        }
+        document.getElementById("orders").prepend(tr);
+      };
+    </script>
+  </body>
+</html>

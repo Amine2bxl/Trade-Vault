@@ -3,7 +3,9 @@ import { planLimitFromDbError } from "../utils/planLimits";
 import { loadProfileRow, updateProfile } from "./profileRow";
 
 // ── Sub-accounts ──
-export const ACCOUNT_TYPES = ["personal", "prop", "demo", "live"] as const;
+// `backtest` : compte des trades rejoués (plateformes de backtest), tenu à
+// l'écart de la performance réelle (`modules/platforms`).
+export const ACCOUNT_TYPES = ["personal", "prop", "demo", "live", "backtest"] as const;
 export type AccountType = (typeof ACCOUNT_TYPES)[number];
 
 /**

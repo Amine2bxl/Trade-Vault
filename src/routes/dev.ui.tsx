@@ -50,6 +50,7 @@ const TradeModal = lazy(() => import("@/app/features/journal/TradeModal"));
 const CalendarPage = lazy(() => import("@/app/features/calendar/CalendarPage"));
 const Dashboard = lazy(() => import("@/app/features/dashboard/Dashboard"));
 const Journal = lazy(() => import("@/app/features/journal/Journal"));
+const ConnectedPlatforms = lazy(() => import("@/app/features/settings/ConnectedPlatforms"));
 const Onboarding = lazy(() => import("@/app/features/onboarding/Onboarding"));
 const Checklist = lazy(() => import("@/app/features/checklist/Checklist"));
 const LotSizeCalculator = lazy(() => import("@/app/features/calculator/LotSizeCalculator"));
@@ -107,6 +108,7 @@ const IDS = [
   "goalsplan",
   "tradingplan",
   "subscription",
+  "platforms",
   "inbox",
   "onboarding",
 ] as const;
@@ -276,6 +278,7 @@ function DevUiBody({
             {ecran === "goalsplan" && <PlanHarness trades={trades} />}
             {ecran === "tradingplan" && <TradingPlan setPage={noop} />}
             {ecran === "subscription" && <Subscription trades={trades} preview={apercu} />}
+            {ecran === "platforms" && <PlatformsHarness />}
             {ecran === "inbox" && <Inbox />}
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
           </Suspense>
@@ -526,5 +529,88 @@ function MissedHarness() {
         />
       )}
     </PageContainer>
+  );
+}
+
+/* Plateformes connectées : `&state=connected` montre un appairage actif avec
+   positions et relevés d'EXEMPLE (banc uniquement), sinon l'état initial. */
+function PlatformsHarness() {
+  const connected = new URLSearchParams(location.search).get("state") === "connected";
+  const now = Date.now();
+  const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
+  return (
+    <div className="mx-auto max-w-3xl p-4">
+      <ConnectedPlatforms
+        preview={{
+          extension: {
+            installed: connected,
+            version: "0.2.0",
+            paired: connected,
+            accountId: "bt",
+            sites: connected ? ["app.example-replay.com"] : [],
+          },
+          accounts: connected ? [{ id: "bt", name: "Backtests", type: "backtest" }] : [],
+          summary: {
+            connections: connected
+              ? [
+                  {
+                    id: "c1",
+                    accountId: "bt",
+                    pairedAt: iso(3_600_000),
+                    lastSeenAt: iso(40_000),
+                    tokenExpiresAt: new Date(now + 30 * 864e5).toISOString(),
+                    extensionVersion: "0.1.0",
+                    createdAt: iso(3_600_000),
+                  },
+                ]
+              : [],
+            open: connected
+              ? [
+                  {
+                    id: "p1",
+                    platform: "app.example-replay.com",
+                    symbol: "NQ",
+                    direction: "long",
+                    openQuantity: 2,
+                    avgEntryPrice: 12002,
+                    openedAt: "2023-03-14T13:31:00.000Z",
+                    sourceTimezone: "America/New_York",
+                    updatedAt: iso(40_000),
+                  },
+                ]
+              : [],
+            importedTrades: connected ? 12 : 0,
+            events: connected
+              ? [
+                  {
+                    id: "e1",
+                    receivedAt: iso(40_000),
+                    status: "accepted",
+                    symbol: "NQ",
+                    positionStatus: "open",
+                    revision: 3,
+                  },
+                  {
+                    id: "e2",
+                    receivedAt: iso(300_000),
+                    status: "accepted",
+                    symbol: "MES",
+                    positionStatus: "closed",
+                    revision: 5,
+                  },
+                  {
+                    id: "e3",
+                    receivedAt: iso(320_000),
+                    status: "duplicate",
+                    symbol: "MES",
+                    positionStatus: "closed",
+                    revision: 5,
+                  },
+                ]
+              : [],
+          },
+        }}
+      />
+    </div>
   );
 }

@@ -51,6 +51,12 @@ interface TradeRow {
   import_key?: string | null;
   review_pending?: boolean | null;
   copied_from?: string | null;
+  // Colonnes de la migration `backtest_platforms` : absentes avant elle.
+  platform?: string | null;
+  initial_stop_loss?: number | null;
+  current_stop_loss?: number | null;
+  initial_take_profit?: number | null;
+  current_take_profit?: number | null;
 }
 
 const numOrNull = (v: unknown): number | null =>
@@ -93,6 +99,11 @@ export function rowToTrade(r: TradeRow): Trade {
     brokerAccount: r.broker_account ?? null,
     reviewPending: !!r.review_pending,
     copiedFrom: r.copied_from ?? null,
+    platform: r.platform ?? null,
+    initialStopLoss: numOrNull(r.initial_stop_loss),
+    currentStopLoss: numOrNull(r.current_stop_loss),
+    initialTakeProfit: numOrNull(r.initial_take_profit),
+    currentTakeProfit: numOrNull(r.current_take_profit),
     ...provenanceFromRow(r),
   };
 }
@@ -188,6 +199,13 @@ function executionColumns(t: Trade): Partial<TradeRow> {
   // enregistré depuis le formulaire porte `false` explicite : c'est l'avoir relu.
   if (t.broker || t.reviewPending !== undefined) row.review_pending = !!t.reviewPending;
   if (t.copiedFrom) row.copied_from = t.copiedFrom;
+  // Backtest : nommées seulement quand le trade en porte, pour rester
+  // valable sur une base où `backtest_platforms` n'a pas encore tourné.
+  if (t.platform) row.platform = t.platform;
+  if (t.initialStopLoss != null) row.initial_stop_loss = t.initialStopLoss;
+  if (t.currentStopLoss != null) row.current_stop_loss = t.currentStopLoss;
+  if (t.initialTakeProfit != null) row.initial_take_profit = t.initialTakeProfit;
+  if (t.currentTakeProfit != null) row.current_take_profit = t.currentTakeProfit;
   return row;
 }
 

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pipeline fixture — synthetic source (not Alltra)</title>
+    <style>
+      body { margin: 0; background: #0b0d10; color: #e5e7eb; font: 14px system-ui, sans-serif; }
+      header { padding: 10px 16px; border-bottom: 1px solid #1f2937; }
+      canvas { display: block; margin: 12px auto; background: #0f1215; border: 1px solid #1f2937; }
+    </style>
+  </head>
+  <body>
+    <header>Synthetic replay source — pipeline test only. <span id="clock"></span></header>
+    <canvas id="chart" width="900" height="420"></canvas>
+    <script>
+      // Un « graphique » dessiné, pour que la capture ait un contenu vérifiable.
+      const ctx = document.getElementById("chart").getContext("2d");
+      function draw(label, entry, stop) {
+        ctx.clearRect(0, 0, 900, 420);
+        let p = 210;
+        for (let i = 0; i < 60; i++) {
+          const o = p, c = p + Math.sin(i / 3) * 18 + (i % 5) - 2;
+          ctx.fillStyle = c >= o ? "#22c55e" : "#ef4444";
+          ctx.fillRect(20 + i * 14, Math.min(o, c), 9, Math.max(2, Math.abs(c - o)));
+          p = c;
+        }
+        if (entry) { ctx.strokeStyle = "#60a5fa"; ctx.beginPath(); ctx.moveTo(0, entry); ctx.lineTo(900, entry); ctx.stroke(); }
+        if (stop) { ctx.strokeStyle = "#f87171"; ctx.beginPath(); ctx.moveTo(0, stop); ctx.lineTo(900, stop); ctx.stroke(); }
+        ctx.fillStyle = "#e5e7eb"; ctx.font = "16px system-ui"; ctx.fillText(label, 24, 28);
+        document.getElementById("clock").textContent = label;
+      }
+      draw("09:31 NQ", 200, 260);
+      window.drawChart = draw;
+
+      let next = 1;
+      const pending = new Map();
+      window.addEventListener("message", (e) => {
+        if (e.source !== window || e.data?.source === undefined) return;
+        if (e.data.source === "tv-fixture-result" && pending.has(e.data.id)) {
+          pending.get(e.data.id)(e.data.result);
+          pending.delete(e.data.id);
+        }
+        if (e.data.source === "tradevault-extension") window.lastExtensionMessage = e.data;
+      });
+      window.sendToExtension = (message) =>
+        new Promise((resolve) => {
+          const id = next++;
+          pending.set(id, resolve);
+          window.postMessage({ source: "tv-fixture", id, message }, location.origin);
+        });
+      window.appMessage = (payload) =>
+        new Promise((resolve) => {
+          const handler = (e) => {
+            if (e.source !== window || e.data?.source !== "tradevault-extension") return;
+            if (e.data.type === "tv-ext-ready") return;
+            window.removeEventListener("message", handler);
+            resolve(e.data);
+          };
+          window.addEventListener("message", handler);
+          window.postMessage({ source: "tradevault-app", ...payload }, location.origin);
+        });
+    </script>
+  </body>
+</html>

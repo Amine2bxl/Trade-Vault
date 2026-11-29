@@ -112,7 +112,7 @@ describe("liveSync — abonnement", () => {
     expect(ch.name).toBe("db:u1");
     const pg = ch.bindings.filter((b) => b.type === "postgres_changes");
     expect(pg.length).toBe(live.LIVE_TABLES.length);
-    expect(live.LIVE_TABLES.length).toBe(15);
+    expect(live.LIVE_TABLES.length).toBe(17);
     for (const table of live.LIVE_TABLES) {
       const b = pg.find((x) => x.filter.table === table);
       expect(b, `table non écoutée : ${table}`).toBeDefined();

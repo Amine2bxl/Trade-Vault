@@ -11,6 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "bun test",
     "test:sql": "bash scripts/test-sql.sh",
+    "ext:typecheck": "tsc -p extension",
+    "ext:build": "bun run extension/scripts/build.ts",
+    "ext:zip": "bun run extension/scripts/build.ts --zip",
+    "ext:e2e": "bun run extension/tests/e2e/run.ts",
     "voices": "bun run scripts/voices/generate.ts",
     "lint": "eslint .",
     "format": "prettier --write ."

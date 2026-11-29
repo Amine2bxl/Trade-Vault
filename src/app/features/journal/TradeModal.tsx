@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { platformLabel } from "@/modules/platforms/types";
 import {
   X,
   Plus,
@@ -389,7 +390,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   // du fichier). Le recalculer « risque × R » au moment de la relecture
   // écrivait un P&L nul quand le fichier n'avait pas de risque (R à 0), et
   // arrondissait le P&L réel au R près sinon.
-  const pnlLocked = !!trade?.broker || !!trade?.reviewPending;
+  // Backtest d'une plateforme : son P&L est celui de la plateforme, qui fait
+  // foi sur l'exécution — même règle qu'un trade broker.
+  const pnlLocked = !!trade?.broker || !!trade?.platform || !!trade?.reviewPending;
   const pnlLabelKey = trade?.broker ? "trade.brokerPnl" : "trade.importedPnl";
   const brokerPnl = pnlLocked ? parseFloat(form.brokerPnl) || 0 : null;
   const derivedR = pnlLocked && riskDollar > 0 ? (brokerPnl as number) / riskDollar : 0;
@@ -672,6 +675,13 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
           exitPrice: pnlLocked ? optionalNumber(form.exitPrice) : trade?.exitPrice,
           fees: pnlLocked ? optionalNumber(form.fees) : trade?.fees,
           broker: trade?.broker,
+          // Backtest : la plateforme et ses niveaux voyagent avec le trade
+          // (le formulaire ne les édite pas).
+          platform: trade?.platform,
+          initialStopLoss: trade?.initialStopLoss,
+          currentStopLoss: trade?.currentStopLoss,
+          initialTakeProfit: trade?.initialTakeProfit,
+          currentTakeProfit: trade?.currentTakeProfit,
           externalId: trade?.externalId,
           brokerAccount: trade?.brokerAccount,
           copiedFrom: trade?.copiedFrom,
@@ -831,11 +841,13 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
         >
           {/* TRADE IMPORTÉ — ce que le broker a exécuté, prérempli et
               corrigeable. Il ne reste au trader que son jugement. */}
-          {trade?.broker && (
+          {(trade?.broker || trade?.platform) && (
             <div className="tv-trade-imported mb-3">
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="tv-label text-[var(--tv-highlight)]">
-                  {t("trade.importedFrom").replace("{broker}", "Tradovate")}
+                  {trade.platform
+                    ? t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))
+                    : t("trade.importedFrom").replace("{broker}", "Tradovate")}
                 </span>
                 {trade.brokerAccount && (
                   <span className="text-[12px] font-semibold text-slate-300">

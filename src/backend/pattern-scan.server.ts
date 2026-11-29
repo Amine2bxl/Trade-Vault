@@ -129,7 +129,10 @@ async function scanUser(
 
   const knownRows: KnownPatternRow[] = known.data ?? [];
   const output = scan({
-    trades: toTradeLikes(trades.data ?? []),
+    // Les motifs décrivent le trading RÉEL : un backtest n'y entre pas.
+    trades: toTradeLikes(
+      (trades.data ?? []).filter((r) => (r as { source?: string | null }).source !== "backtest"),
+    ),
     sessions: toSessionLikes(sessions.data ?? []),
     known: knownRows.map((k) => ({
       kind: k.kind,

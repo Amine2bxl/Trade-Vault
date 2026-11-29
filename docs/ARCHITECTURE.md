@@ -39,6 +39,7 @@ tests/             Tests transverses bun:test (+ tests co-localisés dans src/**
 scripts/           Preview, captures produit, image OG, voix, test SQL
 public/            Fichiers statiques (voix de Jarvis, llms.txt, service worker push)
 video/             Sous-projet Remotion indépendant (vidéos marketing)
+extension/         Extension Chrome MV3 « TradeVault Backtest Sync » (importe src/modules/platforms)
 content/           Contenus marketing (TikTok, hooks)
 ```
 
@@ -135,6 +136,7 @@ moteur pour en brancher un autre.
 | `coaching` | Observations d'après-trade et sécurité statistique |
 | `economic-calendar` | Source Forex Factory (fournisseur interchangeable) |
 | `brokers` | Synchro broker : exécutions → allers-retours plat → plat (déterministe), stop initial → risque, ligne de journal ; adaptateur pur par broker (`tradovate.ts`) |
+| `platforms` | Plateformes de backtest : contrat du relevé de position (validation, grandeurs déduites des exécutions), cycle de vie et captures, position close → ligne de journal. Partagé avec l'extension Chrome — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
 | `voice` | Voix unique de Jarvis (clips, voix locale, prosodie) |
 | `ai`, `ai-provider` | Plateforme IA — [`AI.md`](AI.md) |
 

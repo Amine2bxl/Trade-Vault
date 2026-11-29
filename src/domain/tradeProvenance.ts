@@ -38,8 +38,14 @@ export type TradeProvenance = Pick<
   "source" | "riskSource" | "sourceTimezone" | "entryAt" | "exitAt" | "importKey"
 >;
 
-const TRADE_SOURCES: readonly TradeSource[] = ["manual", "csv", "broker", "copy"];
-const RISK_SOURCES: readonly RiskSource[] = ["user", "csv", "broker_stop", "broker_default"];
+const TRADE_SOURCES: readonly TradeSource[] = ["manual", "csv", "broker", "copy", "backtest"];
+const RISK_SOURCES: readonly RiskSource[] = [
+  "user",
+  "csv",
+  "broker_stop",
+  "broker_default",
+  "platform_stop",
+];
 
 /** Une valeur connue de la liste, sinon `null` (inconnue) — jamais devinée. */
 function oneOf<T extends string>(v: string | null | undefined, allowed: readonly T[]): T | null {

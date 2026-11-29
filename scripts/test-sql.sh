@@ -220,6 +220,32 @@ echo "→ migration supabase/migrations/20261101120000_lifetime_license.sql"
 psql_run -f supabase/migrations/20261101120000_lifetime_license.sql
 psql_run -f tests/sql/lifetime.sql
 echo "LIFETIME OK — licence à vie posée, jamais rétrogradée, conversion des abonnés"
+PLATFORM_MIGRATION="supabase/migrations/20261129120000_backtest_platforms.sql"
+echo "→ migration $PLATFORM_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$PLATFORM_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration backtest_platforms ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+ANY_SITE_MIGRATION="supabase/migrations/20261129150000_backtest_any_site.sql"
+echo "→ migration $ANY_SITE_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$ANY_SITE_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration backtest_any_site ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions plateformes de backtest (RLS A/B, révisions, clôture unique, jugement intact)"
+psql_run -f tests/sql/platforms.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

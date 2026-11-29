@@ -173,11 +173,15 @@ export default function TransferTradesModal({
     [eligible, range.from, range.to, factor],
   );
 
-  const accountOptions = accounts.map((a) => ({
-    value: a.id,
-    label: a.name,
-    hint: `${formatMoney(a.startingBalance, { whole: true })}${a.id === mainAccount?.id ? ` · ${t("account.mainBadge")}` : ""}`,
-  }));
+  // Un compte de BACKTEST ne participe pas aux transferts : ses trades rejoués
+  // ne doivent jamais rejoindre la performance réelle.
+  const accountOptions = accounts
+    .filter((a) => a.type !== "backtest")
+    .map((a) => ({
+      value: a.id,
+      label: a.name,
+      hint: `${formatMoney(a.startingBalance, { whole: true })}${a.id === mainAccount?.id ? ` · ${t("account.mainBadge")}` : ""}`,
+    }));
 
   const sameAccount = !!sourceId && sourceId === targetId;
   const badRange = !allDates && !!from && !!to && from > to;

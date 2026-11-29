@@ -48,3 +48,8 @@ scripts/voices/.venv
 scripts/voices/.venv-f5
 scripts/voices/.gen-tmp
 package-lock.json
+
+# Extension Chrome : sorties de build (reproductibles par `bun run ext:build` / `ext:zip`)
+extension/dist/
+extension/dist-dev/
+extension/release/

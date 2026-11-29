@@ -188,7 +188,8 @@ Deno.serve(async (req) => {
     // 2. Storage: remove every screenshot the user uploaded.
     const bucket = "trade-screenshots";
     const toRemove: string[] = [];
-    for (const prefix of [uid, `${uid}/missed`]) {
+    // `list()` n'est pas récursif : chaque dossier de captures est nommé.
+    for (const prefix of [uid, `${uid}/missed`, `${uid}/platforms`]) {
       toRemove.push(...(await listAllFiles(admin, bucket, prefix)));
     }
     // `remove()` accepte un lot limité : on découpe.
@@ -229,6 +230,10 @@ Deno.serve(async (req) => {
       "email_log",
       "promo_redemptions",
       "subscriptions",
+      // Plateformes de backtest : miroir des positions et jetons d'extension
+      // (empreintes). Avant `accounts`, qu'elles référencent.
+      "platform_positions",
+      "platform_connections",
       // Connexions broker : identifiants chiffrés, jetons, comptes rattachés.
       // Avant `accounts`, qu'elles référencent.
       "broker_accounts",

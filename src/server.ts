@@ -338,6 +338,28 @@ export default {
         const { handleRevokePromoRedemption } = await import("./backend/promo.server");
         return await handleRevokePromoRedemption(request);
       }
+      // Extension de synchro des backtests — jeton d'extension, voir
+      // `backend/platform-ingest.server.ts` et `docs/BACKTEST_SYNC.md`.
+      if (pathname === "/api/platforms/pair" && request.method === "POST") {
+        const { handlePlatformPair } = await import("./backend/platform-ingest.server");
+        return await handlePlatformPair(request);
+      }
+      if (pathname === "/api/platforms/events" && request.method === "POST") {
+        const { handlePlatformEvents } = await import("./backend/platform-ingest.server");
+        return await handlePlatformEvents(request);
+      }
+      if (pathname === "/api/platforms/screenshot" && request.method === "POST") {
+        const { handlePlatformScreenshot } = await import("./backend/platform-ingest.server");
+        return await handlePlatformScreenshot(request);
+      }
+      if (pathname === "/api/platforms/status" && request.method === "GET") {
+        const { handlePlatformStatus } = await import("./backend/platform-ingest.server");
+        return await handlePlatformStatus(request);
+      }
+      if (pathname === "/api/platforms/disconnect" && request.method === "POST") {
+        const { handlePlatformDisconnect } = await import("./backend/platform-ingest.server");
+        return await handlePlatformDisconnect(request);
+      }
       if (pathname === "/api/crypto/webhook" && request.method === "POST") {
         const { handleCryptoWebhook } = await import("./backend/crypto-pay.server");
         return await handleCryptoWebhook(request);

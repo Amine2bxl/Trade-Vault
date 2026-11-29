@@ -9777,6 +9777,66 @@ body.tv-app-type svg.lucide {
   color: var(--tv-chart-red);
 }
 
+/* Plateformes connectées — LE CHEMIN DU SIGNAL. Trois nœuds (plateforme,
+   extension, TradeVault) et deux liens ; chaque état vient d'un fait réel
+   (extension détectée, appairage, dernier relevé reçu). Le lien vers
+   TradeVault se TRACE (`draw`) quand un relevé vient d'arriver par le temps
+   réel ; rien ne bouge en boucle hors de la pastille « en direct ». */
+.tv-platform-path {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(24px, 64px) minmax(0, 1fr) minmax(24px, 64px) minmax(
+      0,
+      1fr
+    );
+  align-items: start;
+  gap: 0;
+}
+.tv-platform-node {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  text-align: center;
+}
+.tv-platform-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--tv-text-muted);
+  background: var(--tv-plate-0);
+  transition-property: background-color, border-color;
+  transition-duration: var(--tv-dur-2);
+  transition-timing-function: var(--tv-ease);
+}
+.tv-platform-node[data-state="on"] .tv-platform-dot {
+  border: 1.5px solid var(--tv-accent);
+  background: var(--tv-accent);
+}
+.tv-platform-node[data-state="warn"] .tv-platform-dot {
+  border: 1.5px solid var(--tv-warning);
+  background: transparent;
+}
+.tv-platform-link {
+  margin-top: 6px;
+  height: 2px;
+  border-top: 2px dashed var(--tv-border-strong);
+}
+.tv-platform-link[data-state="on"] {
+  border-top-style: solid;
+  border-top-color: var(--tv-accent);
+}
+.tv-platform-link[data-pulse="1"] {
+  animation: draw var(--tv-dur-3) var(--tv-ease) both;
+}
+.tv-platform-live {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--tv-accent);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
 /* Monte-Carlo : la courbe porte l'explication, les détails se dévoilent à la
    demande. Le nuage est un canevas statique, sans 10 000 éléments React. */
 .strategy-lab {
