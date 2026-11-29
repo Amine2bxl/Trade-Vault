@@ -78,6 +78,7 @@ import {
   loadMonthlyReports,
   loadCurrency,
   attachTradeToSession,
+  rowToTrade,
   saveTradeIntent,
   saveTradeReflection,
   type TradeJournalMeta,
@@ -192,7 +193,7 @@ interface PublicSlots {
 
 function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const { user, isAuthenticated, loading } = useAuth();
-  const { activeId, ready: accountsReady } = useAccounts();
+  const { activeId, ready: accountsReady, switchAccount } = useAccounts();
   const { t, lang } = useT();
   const { toast } = useToast();
   const confirm = useConfirm();
@@ -1021,6 +1022,25 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setModalOpen(false);
     setEditingTrade(null);
   }, []);
+
+  // BACKTEST SYNCHRONISÉ PAR L'EXTENSION : dès que le trade clos arrive (temps
+  // réel), le journal bascule sur son compte de backtest et son formulaire
+  // s'ouvre, déjà rempli. 8 s d'attente : la capture de SORTIE arrive juste
+  // après la ligne — ouvrir avant la ferait perdre à l'enregistrement.
+  useEffect(
+    () =>
+      onTable("trades", (c) => {
+        const row = c.new as { source?: string; review_pending?: boolean } | null;
+        if (c.eventType !== "INSERT" || row?.source !== "backtest" || !row.review_pending) return;
+        const trade = rowToTrade(row as never);
+        if (trade.accountId) switchAccount(trade.accountId);
+        setTimeout(
+          () => setReviewQueue((q) => (q.some((x) => x.id === trade.id) ? q : [...q, trade])),
+          8000,
+        );
+      }),
+    [switchAccount],
+  );
 
   // La file de relecture se vide UN formulaire à la fois, et seulement quand
   // aucun n'est ouvert. On relit la version COURANTE du trade (le cache a pu
