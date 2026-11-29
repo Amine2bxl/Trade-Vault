@@ -8,10 +8,10 @@ Chantier en cours : synchro automatique des backtests (Alltra Optimizer) par ext
 - Synchro des backtests EN PRODUCTION : PR #257 fusionnée dans `main` (`ea13b05`), migrations
   `backtest_platforms` et `backtest_any_site` appliquées sur Supabase le 2026-11-29 (vérifiées :
   tables, contraintes, fonctions service_role seulement, RLS, temps réel ; trades existants intacts).
-- PR #258 (branche `claude/awesome-allen-lrb678`) : fusion autorisée par le propriétaire dès que
-  tout est vert. Contenu : ouverture auto du `TradeModal` ; extension v0.5.0 = mini TradeVault
-  (compte au choix D-007, journal, calendrier, confirmation visuelle), fenêtre de validation à chaque
-  trade clos, captures forcées (D-006), lien `/journal?trade=`. Aucune migration.
+- PR #258 FUSIONNÉE dans `main` (`e2f8629`) et DÉPLOYÉE le 2026-11-29 (routes `/api/platforms/*`
+  vérifiées en production : 401 sans jeton). Contenu : ouverture auto du `TradeModal` ; extension
+  v0.5.0 = mini TradeVault (compte au choix D-007, journal, calendrier, confirmation visuelle),
+  fenêtre de validation à chaque trade clos, captures forcées (D-006), lien `/journal?trade=`.
 - Extension : détecteur générique, tout site activé (D-005), TradingView compris. Aucune vraie
   plateforme encore vérifiée.
 - Portes vertes : typecheck, lint (0 erreur), build, 2 267 tests (UTC, New York, Auckland),
@@ -26,7 +26,7 @@ Chantier en cours : synchro automatique des backtests (Alltra Optimizer) par ext
 - D-004 : ingestion en rôle de service derrière un jeton d'extension (empreinte), écritures par fonctions SQL.
 
 ## Prochaines étapes
-1. Fusionner PR #258 (sur demande du propriétaire), puis tester v0.5.0 sur sa vraie plateforme et
+1. Tester v0.5.0 sur sa vraie plateforme et
    sur TradingView ; ajuster le parseur sur leurs textes réels.
 2. Publication Chrome Web Store (fiche, politique de confidentialité, justification des permissions).
 3. Régénérer `src/integrations/supabase/types.ts` (tables `platform_*` absentes des types générés).
