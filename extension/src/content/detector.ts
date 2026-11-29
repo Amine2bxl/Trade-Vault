@@ -1,14 +1,22 @@
-import { parseOrderText } from "../detector/parse";
+import { adapterForHost } from "../adapters/registry";
+import { isOrderTable, mapColumns, rowToEvent } from "../adapters/shared/columns";
+import type { AdapterHealth } from "../adapters/types";
 import { parseClock } from "../detector/clock";
+import { parseOrderText, type OrderEvent } from "../detector/parse";
+import type { ReviewCard } from "../review/card";
+import { ReviewOverlay } from "./overlay";
 
 /**
- * DÉTECTEUR GÉNÉRIQUE — content script injecté UNIQUEMENT sur les sites que le
- * trader a activés depuis la fenêtre de l'extension.
+ * LE DÉTECTEUR DE LA PAGE — content script injecté UNIQUEMENT sur les sites que
+ * le trader a activés depuis le panneau de l'extension.
  *
- * Il ne lit aucun sélecteur propre à une plateforme : il observe les nœuds
- * AJOUTÉS à la page (notifications, nouvelles lignes d'ordres) et passe leur
- * texte au parseur. Ce qui était déjà affiché au chargement est noté comme vu
- * et jamais rejoué : réactiver un site ne recrée pas l'historique.
+ * Sources, de la plus sûre à la moins sûre :
+ *   1. les tableaux d'ordres et d'exécutions, lus par COLONNES NOMMÉES
+ *      (identifiant d'ordre, quantité exécutée, prix moyen, heure, statut) ;
+ *   2. le texte des notifications (« Buy 1 NQ filled @ 12,000.25 »).
+ * Un tableau que l'adaptateur refuse (résultats d'une stratégie testée) n'est
+ * lu ni par colonnes ni par texte. Ce qui était déjà affiché au chargement est
+ * de l'HISTOIRE : noté comme vu, jamais rejoué.
  *
  * Coût borné : pas de sondage, un `MutationObserver` regroupé par image, des
  * textes de 300 caractères au plus, 60 candidats par lot.
@@ -29,6 +37,9 @@ const ROW_SELECTOR =
   'tr,[role="row"],li,[role="alert"],[role="status"],[class*="toast" i],[class*="notif" i],[class*="snackbar" i]';
 const MAX_TEXT = 300;
 const MAX_CANDIDATES = 60;
+
+const adapter = adapterForHost(location.hostname);
+const overlay = new ReviewOverlay();
 
 const normalize = (t: string) => t.replace(/\s+/g, " ").trim();
 
@@ -59,13 +70,73 @@ function candidates(node: Node): Element[] {
   return [...el.querySelectorAll(ROW_SELECTOR)].slice(0, MAX_CANDIDATES);
 }
 
-/**
- * Déjà lu ? Une LIGNE de tableau reste lue pour toute la page (une liste
- * virtualisée la remet au DOM en défilant) ; une notification, 20 s — deux
- * exécutions identiques plus rapprochées se confondent (limite assumée).
- */
+// ── Tableaux : en-têtes et cellules ───────────────────────────────────────
+const headerCache = new WeakMap<Element, string[] | null>();
+
+/** Les en-têtes du tableau (ou de la grille ARIA) qui porte cette ligne. */
+function headersOf(row: Element): string[] | null {
+  const table = row.closest('table,[role="grid"],[role="table"],[role="treegrid"]');
+  if (!table) return null;
+  if (headerCache.has(table)) return headerCache.get(table) ?? null;
+  let cells = [...table.querySelectorAll('thead th,[role="columnheader"]')];
+  if (cells.length === 0) {
+    const first = table.querySelector("tr");
+    if (first && first.querySelector("th")) cells = [...first.querySelectorAll("th")];
+  }
+  const headers = cells.length ? cells.map((c) => normalize(c.textContent ?? "")) : null;
+  headerCache.set(table, headers);
+  return headers;
+}
+
+function cellsOf(row: Element): string[] {
+  const cells = row.matches("tr")
+    ? [...row.children].filter((c) => c.matches("td,th"))
+    : [...row.querySelectorAll('[role="gridcell"],[role="cell"]')];
+  return cells.map((c) => textOf(c));
+}
+
+/** Déjà lu ? Une ligne : pour toute la page ; une notification : 20 s. */
 const TOAST_MEMORY_MS = 20_000;
 const isRow = (el: Element) => el.matches('tr,[role="row"]');
+
+const health: AdapterHealth = {
+  adapter: adapter.id,
+  label: adapter.label,
+  verified: adapter.verified,
+  tables: 0,
+  ignoredTables: 0,
+  rowEvents: 0,
+  textEvents: 0,
+  lastEventAt: null,
+  clock: "unset",
+};
+const seenTables = new WeakSet<Element>();
+let healthTimer: ReturnType<typeof setTimeout> | null = null;
+function reportHealth() {
+  if (healthTimer) return;
+  healthTimer = setTimeout(() => {
+    healthTimer = null;
+    void chrome.runtime.sendMessage({ type: "adapter_health", health }).catch(() => undefined);
+  }, 1500);
+}
+
+/** Une ligne de tableau : l'événement par colonnes, `null` si non lisible, `"skip"` si refusée. */
+function readRow(row: Element, timeZone: string): OrderEvent | null | "skip" {
+  const headers = headersOf(row);
+  if (!headers) return null;
+  const map = mapColumns(headers);
+  if (!isOrderTable(map)) return null;
+  const table = row.closest('table,[role="grid"],[role="table"],[role="treegrid"]') as Element;
+  const accepted = adapter.acceptsTable(headers);
+  if (!seenTables.has(table)) {
+    seenTables.add(table);
+    if (accepted) health.tables++;
+    else health.ignoredTables++;
+    reportHealth();
+  }
+  if (!accepted) return "skip";
+  return rowToEvent(headers, cellsOf(row), timeZone) ?? "skip";
+}
 
 function start(config: SiteConfig) {
   const seen = new Map<string, number>();
@@ -74,12 +145,35 @@ function start(config: SiteConfig) {
   for (const el of document.querySelectorAll(ROW_SELECTOR)) {
     const t = textOf(el);
     if (t && t.length <= MAX_TEXT) seen.set(t, isRow(el) ? Infinity : Date.now() + TOAST_MEMORY_MS);
+    if (isRow(el)) readRow(el, config.timeZone); // inventaire des tableaux, pour le diagnostic
   }
 
   const clockAt = () => {
     if (!config.clockSelector) return null;
     const el = document.querySelector(config.clockSelector);
-    return el ? parseClock(el.textContent ?? "", config.timeZone) : null;
+    const at = el ? parseClock(el.textContent ?? "", config.timeZone) : null;
+    health.clock = at ? "set" : "unreadable";
+    return at;
+  };
+
+  // Un événement à la fois : la fenêtre de revue se masque le temps de la capture.
+  let chain: Promise<unknown> = Promise.resolve();
+  const send = (event: OrderEvent) => {
+    chain = chain.then(async () => {
+      overlay.hideForCapture();
+      try {
+        await chrome.runtime.sendMessage({
+          type: "order_event",
+          event,
+          clockAt: clockAt(),
+          timeframe: adapter.timeframe?.(document) ?? null,
+        });
+      } catch {
+        /* service worker relancé : l'événement suivant repassera */
+      } finally {
+        overlay.restore();
+      }
+    });
   };
 
   let pending: Node[] = [];
@@ -97,12 +191,19 @@ function start(config: SiteConfig) {
         done.add(el);
         const text = textOf(el);
         if (!text || text.length > MAX_TEXT || known(text)) continue;
-        const event = parseOrderText(text);
+        const fromRow = isRow(el) ? readRow(el, config.timeZone) : null;
+        if (fromRow === "skip") {
+          seen.set(text, Infinity);
+          continue;
+        }
+        const event = fromRow ?? parseOrderText(text);
         if (!event) continue;
         seen.set(text, isRow(el) ? Infinity : Date.now() + TOAST_MEMORY_MS);
-        void chrome.runtime
-          .sendMessage({ type: "order_event", event, clockAt: clockAt() })
-          .catch(() => undefined);
+        if (fromRow) health.rowEvents++;
+        else health.textEvents++;
+        health.lastEventAt = Date.now();
+        reportHealth();
+        send(event);
       }
     }
   };
@@ -117,6 +218,16 @@ function start(config: SiteConfig) {
       requestAnimationFrame(flush);
     }
   }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  reportHealth();
+}
+
+// ── File de revue : les trades clos de CE site ───────────────────────────
+async function refreshReviews() {
+  const res = (await chrome.runtime.sendMessage({ type: "pending_reviews" }).catch(() => null)) as {
+    cards: ReviewCard[];
+    paired: boolean;
+  } | null;
+  if (res) overlay.update(res.cards, res.paired);
 }
 
 // ── Désigner l'horloge du rejeu : survol surligné, clic = choix ──────────────
@@ -165,14 +276,22 @@ function pickClock(): Promise<{ selector: string; sample: string } | null> {
 if (!window.__tvDetector) {
   window.__tvDetector = true;
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if ((msg as { type?: string })?.type !== "pick_clock") return;
+    const type = (msg as { type?: string })?.type;
+    if (type === "reviews_changed") {
+      void refreshReviews();
+      return;
+    }
+    if (type !== "pick_clock") return;
     void pickClock().then(sendResponse);
     return true;
   });
   void chrome.runtime
     .sendMessage<SiteConfig | null>({ type: "site_config" })
     .then((config) => {
-      if (config && document.body) start(config);
+      if (!config || !document.body) return;
+      start(config);
+      // Des trades clos pendant que la page était fermée ? Ils attendent ici.
+      void refreshReviews();
     })
     .catch(() => undefined);
 }

@@ -35,6 +35,20 @@ export interface OrderEvent {
   at: string | null;
   /** Texte source, tronqué : pour le journal de la fenêtre. */
   text: string;
+  /** Identité de l'ordre chez la plateforme (« Order #12345 »), si dite. */
+  orderId?: string | null;
+  /** Identité du fill chez la plateforme, si dite. */
+  fillId?: string | null;
+  /** Ordre d'entrée que ce fill ferme, ou que ce stop protège, si dit. */
+  linkedOrderId?: string | null;
+  /** « to open » / « to close » quand la plateforme le dit. */
+  intent?: "open" | "close" | null;
+  /** Contrat exact (« NQH3 »), si lu. */
+  contract?: string | null;
+  /** Quantité DÉJÀ exécutée de l'ordre quand la plateforme la donne (cumul). */
+  filledQuantity?: number | null;
+  /** D'où vient l'événement : tableau structuré, texte, état de l'app. */
+  source?: "native" | "dom" | "ocr";
 }
 
 /**
@@ -169,7 +183,7 @@ export function parseNumber(raw: string): number | null {
 
 const NUM = String.raw`[-+\u2212]?\(?\$?\s?[0-9][0-9.,\u00a0\u202f ]*[0-9]\)?|[-+\u2212]?\$?[0-9]`;
 
-function findSymbol(text: string): string | null {
+export function findSymbol(text: string): string | null {
   const fx = FOREX_RE.exec(text.toUpperCase());
   if (fx && CURRENCIES.has(fx[1]) && CURRENCIES.has(fx[2]) && fx[1] !== fx[2])
     return `${fx[1]}${fx[2]}`;
@@ -251,6 +265,16 @@ function findInstant(text: string): string | null {
   return Number.isFinite(ms) ? new Date(ms).toISOString() : null;
 }
 
+/** Un identifiant porte au moins un chiffre : « placed » n'en est pas un. */
+const ORDER_ID_RE =
+  /(?:\border|ordre|orden|auftrag)\s*(?:id|#|no\.?|n°|nr\.?)?\s*[:#]?\s*([A-Za-z]{0,6}\d[A-Za-z0-9_-]{0,40})/i;
+const FILL_ID_RE =
+  /\b(?:fill|execution|exec|trade)\s*(?:id|#)\s*[:#]?\s*([A-Za-z]{0,6}\d[A-Za-z0-9_-]{0,40})/i;
+const CLOSE_INTENT_RE = word(
+  String.raw`to\s+close|close\s+position|closing|flatten|exit|fermeture|cl[ôo]ture\s+de\s+position`,
+);
+const OPEN_INTENT_RE = word(String.raw`to\s+open|opening|open\s+(?:long|short)|ouverture`);
+
 /** Un texte → un événement d'ordre, ou `null` s'il ne dit rien d'assez clair. */
 export function parseOrderText(input: string): OrderEvent | null {
   const text = input.replace(/\s+/g, " ").trim().slice(0, 300);
@@ -276,5 +300,9 @@ export function parseOrderText(input: string): OrderEvent | null {
     pnl,
     at: findInstant(text),
     text,
+    orderId: ORDER_ID_RE.exec(text)?.[1] ?? null,
+    fillId: FILL_ID_RE.exec(text)?.[1] ?? null,
+    intent: CLOSE_INTENT_RE.test(text) ? "close" : OPEN_INTENT_RE.test(text) ? "open" : null,
+    source: "dom",
   };
 }

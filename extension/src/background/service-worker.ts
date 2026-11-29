@@ -2,8 +2,10 @@ import { adapterFor, isAppOrigin } from "../shared/config";
 import type { ExtensionMessage, PairingInfo, PairingStatus, SiteConfig } from "../shared/messages";
 import type { OrderEvent } from "../detector/parse";
 import { emptyTracker, track, type TrackerState } from "../detector/tracker";
-import { captureTab } from "../screenshots/capture";
-import { db } from "../storage/db";
+import { adapterForHost } from "../adapters/registry";
+import { buildCard, blobToDataUrl, type ReviewCard } from "../review/card";
+import { captureTab, type CaptureFailure } from "../screenshots/capture";
+import { db, type PendingReview, type PendingShot } from "../storage/db";
 import {
   deletionsFor,
   entryKey,
@@ -67,7 +69,6 @@ function syncNow(): Promise<FlushReport> {
   }
   running = (async () => {
     let report: FlushReport;
-    const logged: string[] = [];
     do {
       again = false;
       report = await flush({
@@ -80,18 +81,14 @@ function syncNow(): Promise<FlushReport> {
         },
         positions: db.positions,
         shots: db.shots,
+        reviews: db.reviews,
         log: db.events.add,
-        onTradeLogged: (e) => {
-          if (e.tradeId) logged.push(e.tradeId);
-        },
         extensionVersion: VERSION,
       });
-      if (report.sent > 0 || report.shotsUploaded > 0) {
+      if (report.sent > 0 || report.shotsUploaded > 0 || report.reviewsSynced > 0) {
         await chrome.storage.local.set({ [LAST_SYNC_KEY]: Date.now() });
       }
     } while (again);
-    // Après l'envoi des captures : la fenêtre montre le trade avec ses deux images.
-    if (logged.length > 0) await openReviewWindow(logged[logged.length - 1]);
     await chrome.alarms.clear(ALARM);
     if (report.nextWakeAt !== null) {
       // Chrome arrondit les alarmes à 30 s au minimum : c'est le pas des nouveaux essais.
@@ -107,9 +104,16 @@ function syncNow(): Promise<FlushReport> {
 }
 
 // ── Observations d'un adaptateur ─────────────────────────────────────────
+/**
+ * UNE capture par événement et par onglet : deux trades clos par la même
+ * sortie partagent la même image (jamais deux photos d'un même instant).
+ */
+type ShotCache = Map<number, Promise<Blob | CaptureFailure>>;
+
 async function onObservation(
   msg: Extract<ExtensionMessage, { type: "observation" }>,
   tab: chrome.tabs.Tab | undefined,
+  shotCache: ShotCache = new Map(),
 ): Promise<{ ok: boolean; error?: string; events?: string[] }> {
   const obs = msg.observation;
   const key = entryKey(obs.sessionId, obs.externalId);
@@ -133,8 +137,26 @@ async function onObservation(
   // La capture tout de suite : c'est l'état du graphique À L'ÉVÉNEMENT qui
   // compte (la transaction ci-dessus ne coûte que quelques millisecondes).
   const shots = outcome.captures.map(async (kind) => {
-    const result = tab?.id != null ? await captureTab(tab.id, tab.windowId) : "tab_hidden";
+    let pending: Promise<Blob | CaptureFailure> = Promise.resolve("tab_hidden");
+    if (tab?.id != null) {
+      pending = shotCache.get(tab.id) ?? captureTab(tab.id, tab.windowId);
+      shotCache.set(tab.id, pending);
+    }
+    const result = await pending;
     if (typeof result === "string") {
+      // Dit honnêtement, gardé pour la fenêtre de revue : jamais une autre image.
+      await db.shots.put({
+        key: `${key}\u0000${kind}`,
+        sessionId: obs.sessionId,
+        externalId: obs.externalId,
+        kind,
+        blob: null,
+        capturedAt: Date.now(),
+        attempts: 0,
+        nextAttemptAt: null,
+        error: null,
+        skipped: result.startsWith("capture_failed") ? "capture_failed" : result,
+      });
       await db.events.add({
         at: Date.now(),
         symbol: obs.symbol,
@@ -333,8 +355,9 @@ function onOrderEvent(
   clockAt: string | null,
   origin: string,
   tab?: chrome.tabs.Tab,
+  timeframe?: string | null,
 ) {
-  const next = orderQueue.then(() => applyOrderEvent(event, clockAt, origin, tab));
+  const next = orderQueue.then(() => applyOrderEvent(event, clockAt, origin, tab, timeframe));
   orderQueue = next.catch(() => undefined);
   return next;
 }
@@ -344,6 +367,7 @@ async function applyOrderEvent(
   clockAt: string | null,
   origin: string,
   tab?: chrome.tabs.Tab,
+  timeframe?: string | null,
 ) {
   const site = new URL(origin).hostname;
   const config = (await sites())[origin];
@@ -358,35 +382,83 @@ async function applyOrderEvent(
     detail: summary,
   });
   const key = `tracker:${site}`;
-  const state =
-    ((await chrome.storage.local.get(key))[key] as TrackerState | undefined) ?? emptyTracker();
-  const result = track(state, event, { site, timeZone: config.timeZone, now: Date.now(), clockAt });
+  const stored = (await chrome.storage.local.get(key))[key] as TrackerState | undefined;
+  // État d'une version précédente (une position par instrument) : repartir à neuf.
+  const state = stored && Array.isArray(stored.executions) ? stored : emptyTracker();
+  const result = track(state, event, {
+    site,
+    timeZone: config.timeZone,
+    now: Date.now(),
+    clockAt,
+    timeframe: timeframe ?? null,
+  });
   await chrome.storage.local.set({ [key]: result.state });
+  const shotCache: ShotCache = new Map();
   for (const observation of result.observations) {
-    await onObservation({ type: "observation", observation }, tab);
+    await onObservation({ type: "observation", observation }, tab, shotCache);
+  }
+  // Trade entièrement clos ET capturé : il entre dans la file de revue de la page.
+  const closedKeys = result.observations
+    .filter((o) => result.closed.includes(o.externalId))
+    .map((o) => entryKey(o.sessionId, o.externalId));
+  if (closedKeys.length > 0) {
+    const queue = await reviewQueue();
+    for (const k of closedKeys) {
+      if (!queue.some((q) => q.key === k)) queue.push({ key: k, origin, at: Date.now() });
+    }
+    await chrome.storage.local.set({ [REVIEW_QUEUE_KEY]: queue.slice(-20) });
+    if (tab?.id != null) {
+      void chrome.tabs.sendMessage(tab.id, { type: "reviews_changed" }).catch(() => undefined);
+    }
   }
   if (result.observations.length === 0) await chrome.storage.local.set({ tick: Date.now() });
   return { ok: true, observations: result.observations.length };
 }
 
 async function popupState() {
-  const [s, entries, shots, events, stored] = await Promise.all([
+  const [s, entries, shots, events, stored, reviews, allSites] = await Promise.all([
     status(),
     db.positions.all(),
     db.shots.all(),
     db.events.recent(10),
     chrome.storage.local.get(LAST_SYNC_KEY),
+    db.reviews.all(),
+    sites(),
   ]);
+  // Par site activé : son adaptateur, sa santé lue sur la page, ses sorties orphelines.
+  const platforms = await Promise.all(
+    Object.keys(allSites).map(async (origin) => {
+      const host = new URL(origin).hostname;
+      const adapter = adapterForHost(host);
+      const keys = [`health:${origin}`, `tracker:${host}`];
+      const got = await chrome.storage.local.get(keys);
+      const tracker = got[keys[1]] as TrackerState | undefined;
+      return {
+        origin,
+        host,
+        adapter: adapter.id,
+        label: adapter.label,
+        verified: adapter.verified,
+        reads: adapter.reads,
+        health: got[keys[0]] ?? null,
+        unmatched: tracker && Array.isArray(tracker.executions) ? tracker.unmatched : 0,
+      };
+    }),
+  );
   return {
     status: s,
-    sites: await sites(),
+    sites: allSites,
+    platforms,
+    reviewsPending: reviews.filter((r) => r.sync === "pending").length,
+    reviewsFailed: reviews.filter((r) => r.sync === "error" || r.sync === "conflict").length,
+    shotsHeld: shots.filter((x) => x.held).length,
     lastSyncAt: (stored[LAST_SYNC_KEY] as number | undefined) ?? null,
     open: entries.filter((e) => e.snapshot.status === "open").length,
     pending: entries.filter((e) => e.sync === "pending").length,
     errors: entries.filter((e) => e.sync === "error").length,
     closedSynced: entries.filter((e) => e.snapshot.status === "closed" && e.sync === "synced")
       .length,
-    shotsPending: shots.length,
+    shotsPending: shots.filter((x) => x.blob && !x.uploadedAt).length,
     positions: entries
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, 5)
@@ -400,46 +472,147 @@ async function popupState() {
   };
 }
 
-// ── Fenêtre de validation : elle s'ouvre seule à chaque trade clos ───────
-const REVIEW_WINDOW_KEY = "review_window";
-const REVIEW_W = 420;
-const REVIEW_H = 780;
+// ── Revues : file de la page, cartes, envoi différé ─────────────────────
+const REVIEW_QUEUE_KEY = "reviewQueue";
+interface QueuedReview {
+  key: string;
+  origin: string;
+  at: number;
+  dismissed?: boolean;
+}
 
-/**
- * Le trade vient d'entrer au journal : une petite fenêtre s'ouvre à droite du
- * navigateur, SANS prendre le focus — la fenêtre du graphique reste au premier
- * plan, donc la capture d'entrée du trade suivant n'est pas perdue. Si le
- * trader est en train d'y valider un trade, on ne la touche pas : elle passe
- * d'elle-même au trade suivant après validation.
- */
-async function openReviewWindow(tradeId: string) {
-  const saved = (await chrome.storage.local.get(REVIEW_WINDOW_KEY))[REVIEW_WINDOW_KEY] as
-    | number
-    | undefined;
-  if (saved != null) {
-    const win = await chrome.windows.get(saved).catch(() => null);
-    if (win?.focused) return;
-    if (win) await chrome.windows.remove(saved).catch(() => undefined);
+async function reviewQueue(): Promise<QueuedReview[]> {
+  return (
+    ((await chrome.storage.local.get(REVIEW_QUEUE_KEY))[REVIEW_QUEUE_KEY] as
+      | QueuedReview[]
+      | undefined) ?? []
+  );
+}
+
+async function cardFor(key: string): Promise<ReviewCard | null> {
+  const entry = await db.positions.get(key);
+  if (!entry) return null;
+  const all = await db.shots.all();
+  const shot = (kind: string) => all.find((x) => x.key === `${key}\u0000${kind}`);
+  const encoded = new Map<string, string>();
+  for (const x of [shot("entry"), shot("exit")]) {
+    if (x?.blob) encoded.set(x.key, await blobToDataUrl(x.blob));
   }
-  const host = await chrome.windows.getLastFocused().catch(() => null);
-  const at =
-    host?.left != null && host.width
-      ? { left: Math.max(0, host.left + host.width - REVIEW_W - 16), top: (host.top ?? 0) + 72 }
-      : {};
-  const props = {
-    url: chrome.runtime.getURL(`popup.html?trade=${encodeURIComponent(tradeId)}`),
-    type: "popup" as const,
-    width: REVIEW_W,
-    height: REVIEW_H,
-    focused: false,
+  return buildCard(
+    entry,
+    { entry: shot("entry"), exit: shot("exit") },
+    await db.reviews.get(key),
+    (x: PendingShot | undefined) => (x ? (encoded.get(x.key) ?? null) : null),
+  );
+}
+
+/** Les trades à valider d'un site, dans l'ordre de clôture. */
+async function pendingCards(origin: string): Promise<ReviewCard[]> {
+  const queue = (await reviewQueue()).filter((q) => q.origin === origin && !q.dismissed);
+  const cards: ReviewCard[] = [];
+  for (const q of queue) {
+    if (await db.reviews.get(q.key)) continue;
+    const card = await cardFor(q.key);
+    if (card) cards.push(card);
+  }
+  return cards;
+}
+
+const QUALITY_OK = (q: unknown) => Number.isInteger(q) && (q as number) >= 1 && (q as number) <= 5;
+
+async function onReviewSubmit(
+  msg: Extract<ExtensionMessage, { type: "review_submit" }>,
+  origin: string | undefined,
+  fromExtension: boolean,
+) {
+  if (!QUALITY_OK(msg.quality) || (msg.plan !== "yes" && msg.plan !== "no")) {
+    return { ok: false, error: "invalid" };
+  }
+  const notes = typeof msg.notes === "string" ? msg.notes.slice(0, 5000) : "";
+  let target: Omit<
+    PendingReview,
+    "quality" | "plan" | "notes" | "editedAt" | "sync" | "attempts" | "nextAttemptAt" | "error"
+  > | null = null;
+  if (msg.key) {
+    const entry = await db.positions.get(msg.key);
+    // Une page ne valide que les trades de SON site.
+    if (
+      !entry ||
+      (!fromExtension && origin && new URL(origin).hostname !== entry.snapshot.platform)
+    ) {
+      return { ok: false, error: "forbidden" };
+    }
+    target = {
+      key: msg.key,
+      platform: entry.snapshot.platform,
+      sessionId: entry.snapshot.sessionId,
+      externalId: entry.snapshot.externalId,
+      expectPending: !(await db.reviews.get(msg.key)),
+    };
+  } else if (msg.trade && fromExtension) {
+    const t = msg.trade;
+    target = {
+      key: entryKey(t.sessionId, t.externalId),
+      platform: t.platform,
+      sessionId: t.sessionId,
+      externalId: t.externalId,
+      expectPending: t.pending,
+    };
+  }
+  if (!target) return { ok: false, error: "invalid" };
+  await db.reviews.put({
+    ...target,
+    quality: msg.quality,
+    plan: msg.plan,
+    notes,
+    editedAt: Date.now(),
+    sync: "pending",
+    attempts: 0,
+    nextAttemptAt: Date.now(),
+    error: null,
+  });
+  const queue = (await reviewQueue()).filter((q) => q.key !== target!.key);
+  await chrome.storage.local.set({ [REVIEW_QUEUE_KEY]: queue });
+  void syncNow();
+  return { ok: true };
+}
+
+/** Le panneau : trades encore ouverts et revues locales (hors ligne compris). */
+async function localTrades() {
+  const [entries, reviews, queue] = await Promise.all([
+    db.positions.all(),
+    db.reviews.all(),
+    reviewQueue(),
+  ]);
+  const open: ReviewCard[] = [];
+  const unsynced: ReviewCard[] = [];
+  const recent = entries.sort((a, b) => b.updatedAt - a.updatedAt);
+  for (const e of recent.filter((x) => x.snapshot.status === "open").slice(0, 20)) {
+    const card = await cardFor(e.key);
+    if (card) open.push(card);
+  }
+  // Clos mais pas encore chez TradeVault (hors ligne) : visibles quand même.
+  for (const e of recent
+    .filter((x) => x.snapshot.status === "closed" && (x.sync !== "synced" || !x.tradeId))
+    .slice(0, 50)) {
+    const card = await cardFor(e.key);
+    if (card) unsynced.push(card);
+  }
+  return {
+    ok: true,
+    open,
+    unsynced,
+    toValidate: queue.filter((q) => !reviews.some((r) => r.key === q.key)).map((q) => q.key),
+    reviews: reviews.map((r) => ({
+      key: r.key,
+      externalId: `${r.platform}:${r.sessionId}:${r.externalId}`,
+      quality: r.quality,
+      plan: r.plan,
+      notes: r.notes,
+      sync: r.sync,
+      error: r.error,
+    })),
   };
-  // Chrome refuse une position à moitié hors de l'écran : on retombe alors
-  // sur sa position par défaut plutôt que de ne rien montrer.
-  const win = await chrome.windows
-    .create({ ...props, ...at })
-    .catch(() => chrome.windows.create(props))
-    .catch(() => null);
-  if (win?.id != null) await chrome.storage.local.set({ [REVIEW_WINDOW_KEY]: win.id });
 }
 
 // ── Journal et relecture (le jeton reste ici) ────────────────────────────
@@ -490,7 +663,7 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
     case "site_config":
       return reply(sites().then((all) => (origin && all[origin]) || null));
     case "order_event":
-      return reply(onOrderEvent(msg.event, msg.clockAt, origin ?? "", sender.tab));
+      return reply(onOrderEvent(msg.event, msg.clockAt, origin ?? "", sender.tab, msg.timeframe));
     case "activate_site":
       if (!fromExtension || !/^https?:\/\/[^/]+$/.test(msg.origin)) {
         return sendResponse({ ok: false, error: "forbidden" });
@@ -545,13 +718,56 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
         return sendResponse({ ok: false, error: "forbidden" });
       }
       return reply(onSetAccount(msg.accountId));
-    case "review":
-      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+    case "review_submit": {
+      // Depuis une page : un site ACTIVÉ seulement.
+      if (!fromExtension) {
+        return reply(
+          sites().then((all) =>
+            origin && all[origin]
+              ? onReviewSubmit(msg, origin, false)
+              : { ok: false, error: "forbidden" },
+          ),
+        );
+      }
+      return reply(onReviewSubmit(msg, origin, true));
+    }
+    case "pending_reviews":
       return reply(
-        callApi("/api/platforms/review", {
+        sites().then(async (all) => {
+          if (!origin || !all[origin]) return { cards: [], paired: false };
+          const st = await status();
+          return { cards: await pendingCards(origin), paired: st.paired && !st.authError };
+        }),
+      );
+    case "review_dismiss":
+      return reply(
+        reviewQueue().then(async (queue) => {
+          const q = queue.find((x) => x.key === msg.key && (fromExtension || x.origin === origin));
+          if (q) q.dismissed = true;
+          await chrome.storage.local.set({ [REVIEW_QUEUE_KEY]: queue });
+          return { ok: Boolean(q) };
+        }),
+      );
+    case "local_trades":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(localTrades());
+    case "delete_trade":
+      if (!fromExtension || typeof msg.id !== "string" || msg.id.length > 64) {
+        return sendResponse({ ok: false, error: "forbidden" });
+      }
+      return reply(
+        callApi("/api/platforms/delete", {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify(msg.review),
+          body: JSON.stringify({ id: msg.id }),
+        }),
+      );
+    case "adapter_health":
+      return reply(
+        sites().then(async (all) => {
+          if (!origin || !all[origin]) return { ok: false };
+          await chrome.storage.local.set({ [`health:${origin}`]: msg.health });
+          return { ok: true };
         }),
       );
     case "popup_state":
@@ -564,6 +780,20 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
           await chrome.storage.local.remove(AUTH_ERROR_KEY);
           for (const e of await db.positions.all()) {
             await db.positions.update(e.key, (cur) => cur && rearm(cur, Date.now()));
+          }
+          // Images refusées et revues en erreur : un nouvel essai, à la demande.
+          for (const x of await db.shots.all()) {
+            if (x.held) await db.shots.put({ ...x, held: false, nextAttemptAt: null, attempts: 0 });
+          }
+          for (const r of await db.reviews.all()) {
+            if (r.sync === "error") {
+              await db.reviews.put({
+                ...r,
+                sync: "pending",
+                nextAttemptAt: Date.now(),
+                attempts: 0,
+              });
+            }
           }
           return syncNow();
         })(),

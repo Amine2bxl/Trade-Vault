@@ -105,6 +105,7 @@ declare namespace chrome {
     interface Window {
       id?: number;
       focused: boolean;
+      state?: "normal" | "minimized" | "maximized" | "fullscreen";
       left?: number;
       top?: number;
       width?: number;

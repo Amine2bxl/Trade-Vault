@@ -13,8 +13,36 @@ export interface PendingShot {
   sessionId: string;
   externalId: string;
   kind: "entry" | "exit";
-  blob: Blob;
+  /** `null` : capture IMPOSSIBLE à l'événement (la raison est dans `skipped`). */
+  blob: Blob | null;
   capturedAt: number;
+  attempts: number;
+  nextAttemptAt: number | null;
+  error: string | null;
+  /** Accusé du serveur : l'image reste ici, pour la fenêtre de revue. */
+  uploadedAt?: number | null;
+  /** Pourquoi aucune image : onglet masqué, fenêtre réduite, permission… */
+  skipped?: string | null;
+  /** Refusée par le serveur (413, 415) : gardée, en attente de « Retry ». */
+  held?: boolean;
+}
+
+/** La revue du trader : gardée ici jusqu'à l'accusé de TradeVault. */
+export interface PendingReview {
+  /** Clé de la position (`entryKey`). */
+  key: string;
+  platform: string;
+  sessionId: string;
+  externalId: string;
+  /** Qualité du setup, 1 à 5 étoiles. */
+  quality: number;
+  /** Plan respecté ? */
+  plan: "yes" | "no";
+  notes: string;
+  /** Le trade était-il encore « à relire » quand le trader a commencé ? */
+  expectPending: boolean;
+  editedAt: number;
+  sync: "pending" | "synced" | "conflict" | "error";
   attempts: number;
   nextAttemptAt: number | null;
   error: string | null;
@@ -29,7 +57,7 @@ export interface LogEvent {
 }
 
 const DB_NAME = "tv-backtest-sync";
-const VERSION = 1;
+const VERSION = 2;
 export const EVENTS_KEPT = 50;
 
 let opening: Promise<IDBDatabase> | null = null;
@@ -44,6 +72,9 @@ function open(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains("shots")) db.createObjectStore("shots", { keyPath: "key" });
       if (!db.objectStoreNames.contains("events")) {
         db.createObjectStore("events", { keyPath: "id", autoIncrement: true });
+      }
+      if (!db.objectStoreNames.contains("reviews")) {
+        db.createObjectStore("reviews", { keyPath: "key" });
       }
     };
     req.onsuccess = () => resolve(req.result);
@@ -106,6 +137,12 @@ export const db = {
     put: (shot: PendingShot) => run<IDBValidKey>("shots", "readwrite", (s) => s.put(shot)),
     delete: (key: string) => run<undefined>("shots", "readwrite", (s) => s.delete(key)),
     clear: () => run<undefined>("shots", "readwrite", (s) => s.clear()),
+  },
+  reviews: {
+    all: () => run<PendingReview[]>("reviews", "readonly", (s) => s.getAll()),
+    get: (key: string) => run<PendingReview | undefined>("reviews", "readonly", (s) => s.get(key)),
+    put: (r: PendingReview) => run<IDBValidKey>("reviews", "readwrite", (s) => s.put(r)),
+    clear: () => run<undefined>("reviews", "readwrite", (s) => s.clear()),
   },
   events: {
     recent: async (n = 10): Promise<LogEvent[]> => {
