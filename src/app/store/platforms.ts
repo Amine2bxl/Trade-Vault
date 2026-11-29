@@ -11,7 +11,8 @@ import { sha256Hex } from "@/domain/importKey";
  * pas tourné, la lecture échoue et l'écran le dit (`PlatformsUnavailable`).
  */
 
-export const PLATFORM_ID = "alltra_optimizer" as const;
+/** Connexion de l'extension générique : elle écrit pour tout site activé. */
+export const PLATFORM_ID = "web" as const;
 const PLATFORM_TABLES = ["platform_connections", "platform_positions"] as const;
 
 export class PlatformsUnavailable extends Error {}
@@ -32,6 +33,8 @@ export interface PlatformConnection {
 
 export interface OpenPosition {
   id: string;
+  /** Site (nom d'hôte) ou plateforme nommée. */
+  platform: string;
   symbol: string;
   direction: "long" | "short";
   openQuantity: number | null;
@@ -84,10 +87,9 @@ export async function loadPlatformSummary(userId: string): Promise<PlatformSumma
     db
       .from("platform_positions")
       .select(
-        "id, symbol, direction, open_quantity, avg_entry_price, opened_at, source_timezone, updated_at",
+        "id, platform, symbol, direction, open_quantity, avg_entry_price, opened_at, source_timezone, updated_at",
       )
       .eq("user_id", userId)
-      .eq("platform", PLATFORM_ID)
       .eq("status", "open")
       .order("updated_at", { ascending: false })
       .limit(20),
@@ -95,7 +97,8 @@ export async function loadPlatformSummary(userId: string): Promise<PlatformSumma
       .from("trades")
       .select("id", { count: "exact", head: true })
       .eq("user_id", userId)
-      .eq("platform", PLATFORM_ID),
+      .eq("source", "backtest")
+      .not("platform", "is", null),
     db
       .from("raw_ingest_events")
       .select("id, received_at, status, payload")
@@ -120,6 +123,7 @@ export async function loadPlatformSummary(userId: string): Promise<PlatformSumma
     open: (open.data ?? []).map(
       (r: Record<string, unknown>): OpenPosition => ({
         id: r.id as string,
+        platform: r.platform as string,
         symbol: r.symbol as string,
         direction: r.direction as "long" | "short",
         openQuantity: r.open_quantity == null ? null : Number(r.open_quantity),

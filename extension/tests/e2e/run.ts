@@ -57,6 +57,15 @@ const authed = (req: Request) => {
   return rec && !rec.revoked;
 };
 
+const SITE_PORT = 5179; // une AUTRE origine : le « site de backtest » de test
+const siteServer = Bun.serve({
+  port: SITE_PORT,
+  fetch: () =>
+    new Response(readFileSync(join(import.meta.dir, "site.html")), {
+      headers: { "content-type": "text/html" },
+    }),
+});
+
 const server = Bun.serve({
   port: PORT,
   async fetch(req) {
@@ -194,7 +203,8 @@ try {
   const installed = await page.evaluate(
     () => document.documentElement.dataset.tvBacktestSync ?? null,
   );
-  check("le pont TradeVault signale l'extension installée", installed === "0.1.0", installed);
+  const version = JSON.parse(readFileSync(join(ROOT, "manifest.json"), "utf8")).version;
+  check("le pont TradeVault signale l'extension installée", installed === version, installed);
 
   const ping = await page.evaluate(() =>
     (window as never as { appMessage: (p: unknown) => Promise<unknown> }).appMessage({
@@ -484,9 +494,147 @@ try {
   await shotPage.reload();
   await shotPage.waitForTimeout(400);
   check("fenêtre sans erreur console", consoleErrors.length === 0, consoleErrors);
+
+  // ══ DÉTECTEUR GÉNÉRIQUE — un site de backtest quelconque ═══════════════
+  // Page de test : notifications, tableau d'ordres, horloge du rejeu. Aucun
+  // sélecteur propre à elle dans l'extension : seul son TEXTE est lu.
+  const SITE = `http://localhost:${SITE_PORT}`;
+  const ext = await context.newPage();
+  await ext.goto(`chrome-extension://${extensionId}/popup.html`);
+  const extMsg = (m: unknown) => ext.evaluate((x) => chrome.runtime.sendMessage(x), m);
+  const site = await context.newPage();
+  await site.goto(`${SITE}/site.html`);
+  await site.bringToFront();
+  const notDetected = await extMsg({ type: "site_config" });
+  check(
+    "site non activé : le détecteur ne tourne pas",
+    notDetected === null || (notDetected as { ok?: boolean }).ok === false,
+    notDetected,
+  );
+
+  await extMsg({ type: "activate_site", origin: SITE, timeZone: "America/New_York", tabId: null });
+  await site.reload();
+  await site.bringToFront();
+  const tabs = (await ext.evaluate(() => chrome.tabs.query({}))) as { id: number; url?: string }[];
+  const siteTab = tabs.find((t) => t.url?.startsWith(SITE));
+  // Désigner l'horloge du rejeu : un clic sur l'élément dans la page.
+  const picking = extMsg({ type: "pick_clock", origin: SITE, tabId: siteTab?.id });
+  await sleep(300);
+  await site.click("#replay-clock");
+  const picked = (await picking) as { ok: boolean; sample?: string };
+  check(
+    "horloge du rejeu désignée par un clic",
+    picked.ok === true && picked.sample?.includes("2023-03-14") === true,
+    picked,
+  );
+  // Le détecteur relit sa configuration au chargement.
+  await site.reload();
+  await site.bringToFront();
+  await sleep(400);
+
+  const js = (code: string) => site.evaluate(code);
+  const writesBefore = stub.tradeWrites;
+  check(
+    "l'historique déjà affiché n'est pas rejoué",
+    stub.positions.size >= 0 &&
+      !(await until(() => [...stub.positions.keys()].some((k) => k.startsWith("localhost:")), 800)),
+  );
+
+  // Long NQ avec bracket, par notifications.
+  await js(
+    `setClock("2023-03-14 09:31:05"); toast("Stop Loss 11990 NQ working"); toast("Take Profit 12040 NQ working")`,
+  );
+  await sleep(300);
+  await js(`toast("Buy 1 NQ filled @ 12,000.25")`);
+  const nqKey = () =>
+    [...stub.positions.keys()].find((k) => k.startsWith("localhost:2023-03-14:NQ-"));
+  check(
+    "entrée détectée sur le site : position ouverte, datée du REJEU",
+    await until(() => Boolean(nqKey())),
+    [...stub.positions.keys()],
+  );
+  check(
+    "capture d'entrée prise à l'ouverture",
+    await until(() => stub.shots.some((x) => x.key === nqKey() && x.kind === "entry" && x.jpeg)),
+    stub.shots.slice(-3),
+  );
+
+  // Refus et ordre en attente : journalisés, aucune position.
+  await js(
+    `toast("Order rejected: Buy 5 ES — insufficient margin"); row(["NQH3","Buy","1","Limit","11950.00","Working"])`,
+  );
+  await sleep(500);
+  const log = (await extMsg({ type: "popup_state" })) as { events: { kind: string }[] };
+  check(
+    "ordre refusé et ordre en attente captés, sans position",
+    log.events.some((e) => e.kind === "order_rejected") &&
+      log.events.some((e) => e.kind === "order_working") &&
+      ![...stub.positions.keys()].some((k) => k.includes(":ES-")),
+    log.events.map((e) => e.kind),
+  );
+
+  // Sortie : capture instantanée, trade gagnant au journal.
+  await js(
+    `setClock("2023-03-14 09:45:10"); drawChart("NQ · exit 09:45"); toast("Sell 1 NQ filled @ 12,020.25 — P&L +$400.00")`,
+  );
+  const nqTrade = () =>
+    [...stub.trades.values()].find((t) => t.platform === "localhost" && t.symbol === "NQ");
+  check("sortie détectée : trade clos au journal", await until(() => Boolean(nqTrade())), [
+    ...stub.trades.keys(),
+  ]);
+  check(
+    "trade gagnant prérempli : date et heures du rejeu, P&L, risque du stop initial",
+    nqTrade()?.trade_date === "2023-03-14" &&
+      nqTrade()?.entry_time === "09:31" &&
+      nqTrade()?.exit_time === "09:45" &&
+      nqTrade()?.pnl === 400 &&
+      nqTrade()?.risk_amount === 205 &&
+      nqTrade()?.source === "backtest",
+    nqTrade(),
+  );
+  check(
+    "capture de sortie instantanée",
+    await until(() => stub.shots.some((x) => x.key === nqKey() && x.kind === "exit" && x.jpeg)),
+    stub.shots.slice(-3),
+  );
+
+  // Short ES perdant, uniquement par lignes de tableau (aucune notification).
+  await js(`setClock("2023-03-14 10:02:00"); row(["ESH3","Sell","2","Market","4000.00","Filled"])`);
+  await sleep(400);
+  await js(`setClock("2023-03-14 10:07:00"); row(["ESH3","Buy","2","Market","4004.00","Filled"])`);
+  const esTrade = () =>
+    [...stub.trades.values()].find((t) => t.platform === "localhost" && t.symbol === "ES");
+  check(
+    "trade perdant lu dans un tableau : P&L calculé (valeur du point), short",
+    (await until(() => Boolean(esTrade()))) &&
+      esTrade()?.pnl === -400 &&
+      esTrade()?.direction === "short",
+    esTrade(),
+  );
+
+  // Rechargement de la page EN PLEINE POSITION : la clôture rejoint la même position.
+  await js(`setClock("2023-03-14 11:00:00"); toast("Buy 2 MNQ filled @ 12,100.00")`);
+  await until(() => [...stub.positions.keys()].some((k) => k.includes(":MNQ-")));
+  await site.reload();
+  await site.bringToFront();
+  await sleep(400);
+  await js(`setClock("2023-03-14 11:20:00"); toast("Sell 2 MNQ filled @ 12,090.00")`);
+  const mnq = () =>
+    [...stub.trades.values()].filter((t) => t.platform === "localhost" && t.symbol === "MNQ");
+  check(
+    "rechargement en pleine position : UNE seule position, close, P&L −40 $",
+    (await until(() => mnq().length === 1)) && mnq()[0].pnl === -40 && mnq()[0].quantity === 2,
+    mnq(),
+  );
+  check(
+    "trois trades du site, aucun doublon",
+    stub.tradeWrites - writesBefore === 3,
+    stub.tradeWrites - writesBefore,
+  );
 } finally {
   await context.close();
   server.stop(true);
+  siteServer.stop(true);
 }
 
 writeFileSync(

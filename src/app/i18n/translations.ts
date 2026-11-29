@@ -2858,17 +2858,20 @@ const en = {
   "trade.backtestFrom": "Backtest · {platform}",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Take profit",
+  "platforms.heroTitle": "TradeVault Backtest Sync",
+  "platforms.heroSub":
+    "Your backtest trades are logged automatically, with entry and exit screenshots, in a dedicated backtest account — never mixed with your real performance.",
+  "platforms.sites": "Backtest sites",
+  "platforms.sitesNone": "None enabled yet",
+  "platforms.howItWorks":
+    "Open your backtest site, click the extension icon and choose “Track trades on this site”. The extension then reads the orders and fills the page shows, takes a screenshot the moment you enter and the moment you exit, and logs the closed trade here with its result. Pick the replay clock in the extension so each trade keeps its market date. Detection reads what the site displays: if a platform shows no fill notification or order row, nothing is logged.",
   "platforms.title": "Connected platforms",
   "platforms.unavailable":
     "Connected platforms are not available on this server yet (database update pending).",
-  "platforms.eyebrow": "Backtesting platform",
-  "platforms.alltraTitle": "Alltra Optimizer",
-  "platforms.alltraSub":
-    "Backtest trades go to a dedicated backtest account, never mixed with your real performance.",
+  "platforms.eyebrow": "Backtest sync",
   "platforms.stateConnected": "Connected",
   "platforms.stateNotConnected": "Not connected",
   "platforms.pathLabel": "Connection path",
-  "platforms.adapterPending": "Awaiting Alltra's permission",
   "platforms.extension": "Extension",
   "platforms.extensionVersion": "Installed · v{v}",
   "platforms.extensionMissing": "Not detected",
@@ -2877,8 +2880,6 @@ const en = {
   "platforms.factOpen": "Open positions",
   "platforms.factLastSync": "Last sync",
   "platforms.factAccount": "Account",
-  "platforms.permissionNotice":
-    "Automatic reading of Alltra Optimizer trades is not active. Alltra's terms of service require its written permission for automated tools, and TradeVault does not read Alltra without it. Pairing, sync, screenshots and this backtest account are ready for when permission is granted.",
   "platforms.connection": "Connection",
   "platforms.account": "Backtest account",
   "platforms.accountHint":

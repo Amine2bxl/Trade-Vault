@@ -1,8 +1,7 @@
 import {
+  isPlatformId,
   LIMITS,
-  PLATFORMS,
   type ExecutionLeg,
-  type PlatformId,
   type PositionDirection,
   type PositionSnapshot,
   type PositionStatus,
@@ -131,7 +130,7 @@ export function validateSnapshot(input: unknown): SnapshotResult {
   if (!input || typeof input !== "object" || Array.isArray(input)) return fail("not_an_object");
   const x = input as Record<string, unknown>;
 
-  if (!PLATFORMS.includes(x.platform as PlatformId)) return fail("platform");
+  if (!isPlatformId(x.platform)) return fail("platform");
   if (typeof x.externalId !== "string" || !ID_RE.test(x.externalId)) return fail("externalId");
   if (typeof x.sessionId !== "string" || !ID_RE.test(x.sessionId)) return fail("sessionId");
   const revision = num(x.revision, 0, Number.MAX_SAFE_INTEGER);
@@ -216,7 +215,7 @@ export function validateSnapshot(input: unknown): SnapshotResult {
   return {
     ok: true,
     value: {
-      platform: x.platform as PlatformId,
+      platform: x.platform,
       externalId: x.externalId,
       sessionId: x.sessionId,
       revision,

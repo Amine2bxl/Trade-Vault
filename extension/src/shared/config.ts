@@ -19,21 +19,13 @@ export function isAppOrigin(origin: string | undefined | null): boolean {
 }
 
 /**
- * LES ADAPTATEURS DE PLATEFORME — le seul code qui lit une page tierce.
- *
- * Alltra Optimizer : AUCUN adaptateur n'est livré. Ses conditions
- * d'utilisation (§4, 17 mars 2026) interdisent les outils automatisés et la
- * rétro-ingénierie sans permission écrite ; le propriétaire du produit a
- * choisi d'attendre cette permission (`docs/BACKTEST_SYNC.md`). Le manifeste
- * ne demande donc aucun accès à alltra.app, et ce registre est vide.
- *
- * Un adaptateur est un content script déclaré dans le manifeste pour SA
- * plateforme ; il envoie au service worker des messages `observation` et
- * `session_listing` (`shared/messages.ts`). Le service worker n'accepte ces
- * messages QUE d'une page dont l'origine figure ici.
+ * ADAPTATEURS DÉDIÉS — un content script écrit pour UNE plateforme, qui
+ * envoie des `observation` déjà structurées. Aucun n'est livré : les sites de
+ * backtest passent par le DÉTECTEUR GÉNÉRIQUE (`content/detector.ts`), activé
+ * site par site par le trader. Le registre ne sert plus qu'au test de pipeline.
  */
 export interface AdapterDescriptor {
-  platform: "alltra_optimizer";
+  platform: string;
   /** Origines dont les observations sont acceptées. */
   origins: readonly string[];
 }

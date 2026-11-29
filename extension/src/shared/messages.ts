@@ -1,4 +1,5 @@
 import type { PositionSnapshot } from "../../../src/modules/platforms/types";
+import type { OrderEvent } from "../detector/parse";
 
 /** Ce qu'un adaptateur observe : un relevé SANS révision (le registre la pose). */
 export type Observation = Omit<PositionSnapshot, "revision">;
@@ -19,6 +20,14 @@ export type ExtensionMessage =
   | { type: "status" }
   /** Fenêtre → service worker. */
   | { type: "popup_state" }
+  /** Détecteur générique → service worker. */
+  | { type: "order_event"; event: OrderEvent; clockAt: string | null }
+  | { type: "site_config" }
+  /** Fenêtre → service worker : sites de backtest activés. */
+  | { type: "activate_site"; origin: string; timeZone: string; tabId: number | null }
+  | { type: "deactivate_site"; origin: string }
+  | { type: "set_site_timezone"; origin: string; timeZone: string }
+  | { type: "pick_clock"; origin: string; tabId: number }
   | { type: "retry" }
   | { type: "disconnect" };
 
@@ -39,4 +48,14 @@ export interface PairingStatus {
   accountName: string | null;
   apiBase: string | null;
   authError: string | null;
+  /** Sites de backtest activés (noms d'hôte) — jamais le jeton. */
+  sites: string[];
+}
+
+/** Un site de backtest activé par le trader. */
+export interface SiteConfig {
+  timeZone: string;
+  clockSelector: string | null;
+  clockSample: string | null;
+  activatedAt: string;
 }

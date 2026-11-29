@@ -58,8 +58,9 @@ Provenance (lot 1, colonnes **inconnues = NULL**, jamais rétro-remplies) :
 `broker_stop`/`broker_default`/`platform_stop` — le forfait ne mesure pas de R), `source_timezone`
 (fuseau d'écriture des heures), `entry_at`/`exit_at` (instants UTC **prouvés**),
 `import_key` (idempotence d'un import, **unique par compte** ; un index partiel
-couvre les trades sans compte). Backtest (`backtest_platforms`) : `platform`
-(`alltra_optimizer` ; contrainte : une plateforme implique `source = backtest`),
+couvre les trades sans compte). Backtest (`backtest_platforms`,
+`backtest_any_site`) : `platform` (`alltra_optimizer` ou nom d'hôte du site de
+backtest ; contrainte : une plateforme implique `source = backtest`),
 `initial_stop_loss`, `current_stop_loss`, `initial_take_profit`,
 `current_take_profit` (prix de marché ; l'initial mesure le risque). Lecture et écriture : `domain/tradeProvenance`
 (repli sans ces colonnes tant que la migration n'est pas passée). `fees` NULL

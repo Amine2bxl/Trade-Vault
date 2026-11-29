@@ -7,3 +7,10 @@
 - Commandes utiles : `bun run ext:build|ext:zip|ext:typecheck|ext:e2e`, `bash scripts/test-sql.sh`.
 - Dev local : `npx vite dev --host 127.0.0.1` (IPv6 indisponible dans le conteneur) ; banc `/dev/ui?screen=platforms&state=connected`.
 - Leçon : les tests de mutation sur le SQL (stop initial, risque ressaisi) ont confirmé que les assertions mordent.
+
+## 2026-11-29 — Détecteur générique (tout site de backtest)
+- Livré : `extension/src/detector/{parse,tracker,clock}.ts`, `content/detector.ts`, activation par site, horloge du rejeu, migration `backtest_any_site`.
+- Erreur (E2E) : deux notifications dans la même image → état du suivi écrasé (stop initial perdu) → file d'événements par service worker.
+- Erreur (E2E) : `textContent` colle les cellules d'un tableau → texte lu nœud par nœud avec espaces.
+- Erreur (E2E, intermittente) : la synchro réécrivait sa copie périmée d'une position → mise à jour IndexedDB atomique (`positions.update`).
+- Leçon : `\b` JavaScript est ASCII seulement — « exécuté », « à » demandent des bornes Unicode (`\p{L}`).

@@ -187,8 +187,54 @@ describe("secrets et chemins", () => {
   test("chemin de capture déterministe, dans le dossier du trader, sans l'identifiant en clair", async () => {
     const p = await screenshotPath("u1", "alltra_optimizer", "s-1", "t-1", "entry");
     expect(p).toBe(await screenshotPath("u1", "alltra_optimizer", "s-1", "t-1", "entry"));
-    expect(p).toMatch(/^u1\/platforms\/alltra_optimizer\/[0-9a-f]{32}-entry\.jpg$/);
+    expect(p).toMatch(/^u1\/platforms\/[0-9a-f]{32}-entry\.jpg$/);
     expect(p).not.toContain("t-1");
     expect(p).not.toBe(await screenshotPath("u1", "alltra_optimizer", "s-2", "t-1", "entry"));
+  });
+});
+
+import { platformAllowed } from "../src/backend/platform-ingest.server";
+import { isPlatformId } from "../src/modules/platforms/types";
+
+describe("n'importe quel site de backtest", () => {
+  test("un nom d'hôte est une plateforme ; un nom arbitraire non", () => {
+    for (const ok of [
+      "app.example.com",
+      "replay.trading-site.io",
+      "localhost",
+      "alltra_optimizer",
+    ]) {
+      expect(isPlatformId(ok)).toBe(true);
+    }
+    for (const bad of [
+      "web",
+      "tradovate",
+      "Bad Site",
+      "evil.com/../x",
+      "a..b",
+      "x".repeat(70) + ".com",
+      "",
+    ]) {
+      expect(isPlatformId(bad)).toBe(false);
+    }
+  });
+
+  test("connexion générique : tout site valide ; connexion nommée : sa seule plateforme", () => {
+    expect(platformAllowed({ platform: "web" }, "app.example.com")).toBe(true);
+    expect(platformAllowed({ platform: "web" }, "not a host")).toBe(false);
+    expect(platformAllowed({ platform: "alltra_optimizer" }, "app.example.com")).toBe(false);
+    expect(platformAllowed({ platform: "alltra_optimizer" }, "alltra_optimizer")).toBe(true);
+  });
+
+  test("relevé d'un site : écrit sous le nom du site, compte de la connexion", async () => {
+    const sb = fakeClient(null);
+    await ingestOne(sb, { ...caller, platform: "web" }, { ...closed, platform: "app.example.com" });
+    const args = sb.calls.find((c) => c.rpc === "platform_ingest_position")?.args[0] as Record<
+      string,
+      unknown
+    >;
+    expect(args.p_platform).toBe("app.example.com");
+    expect(args.p_account).toBe("a1");
+    expect((args.p_trade_insert as Record<string, unknown>).platform).toBe("app.example.com");
   });
 });

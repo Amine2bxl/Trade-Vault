@@ -2790,17 +2790,20 @@ const fr: Dict = {
   "trade.backtestFrom": "Backtest · {platform}",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Objectif",
+  "platforms.heroTitle": "TradeVault Backtest Sync",
+  "platforms.heroSub":
+    "Tes trades de backtest sont enregistrés automatiquement, avec captures d'entrée et de sortie, dans un compte de backtest dédié — jamais mêlés à ta performance réelle.",
+  "platforms.sites": "Sites de backtest",
+  "platforms.sitesNone": "Aucun activé",
+  "platforms.howItWorks":
+    "Ouvre ton site de backtest, clique l'icône de l'extension et choisis « Track trades on this site ». L'extension lit alors les ordres et exécutions que la page affiche, prend une capture à l'instant où tu entres et à l'instant où tu sors, et enregistre ici le trade clôturé avec son résultat. Désigne l'horloge du rejeu dans l'extension pour que chaque trade garde sa date de marché. La détection lit ce que le site affiche : une plateforme qui ne montre ni notification d'exécution ni ligne d'ordre n'enregistre rien.",
   "platforms.title": "Plateformes connectées",
   "platforms.unavailable":
     "Les plateformes connectées ne sont pas encore disponibles sur ce serveur (mise à jour de la base en attente).",
-  "platforms.eyebrow": "Plateforme de backtest",
-  "platforms.alltraTitle": "Alltra Optimizer",
-  "platforms.alltraSub":
-    "Les trades de backtest vont dans un compte de backtest dédié, jamais mêlés à ta performance réelle.",
+  "platforms.eyebrow": "Synchro des backtests",
   "platforms.stateConnected": "Connectée",
   "platforms.stateNotConnected": "Non connectée",
   "platforms.pathLabel": "Chemin de la connexion",
-  "platforms.adapterPending": "En attente de l'accord d'Alltra",
   "platforms.extension": "Extension",
   "platforms.extensionVersion": "Installée · v{v}",
   "platforms.extensionMissing": "Non détectée",
@@ -2809,8 +2812,6 @@ const fr: Dict = {
   "platforms.factOpen": "Positions ouvertes",
   "platforms.factLastSync": "Dernière synchro",
   "platforms.factAccount": "Compte",
-  "platforms.permissionNotice":
-    "La lecture automatique des trades d'Alltra Optimizer n'est pas active. Les conditions d'utilisation d'Alltra exigent son accord écrit pour un outil automatisé, et TradeVault ne lit pas Alltra sans lui. L'appairage, la synchro, les captures et ce compte de backtest sont prêts pour le jour où l'accord est donné.",
   "platforms.connection": "Connexion",
   "platforms.account": "Compte de backtest",
   "platforms.accountHint":

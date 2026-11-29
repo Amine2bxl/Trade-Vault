@@ -13,11 +13,14 @@ describe("manifeste publié", () => {
   test("MV3, permissions minimales, aucune origine hors TradeVault", () => {
     const m = finalManifest(SOURCE, { dev: false, testAdapterOrigin: null });
     expect(validateManifest(m, all, { production: true })).toEqual([]);
-    expect(m.permissions.sort()).toEqual(["activeTab", "alarms", "storage"]);
+    expect(m.permissions.sort()).toEqual(["activeTab", "alarms", "scripting", "storage"]);
+    // Aucun site de backtest n'est accordé à l'installation : chacun est
+    // demandé au trader quand il l'active.
+    expect(m.optional_host_permissions).toEqual(["<all_urls>"]);
     expect(m.host_permissions).toEqual(["https://tradevault.be/*", "https://www.tradevault.be/*"]);
   });
 
-  test("aucun accès à Alltra tant que sa permission écrite n'existe pas", () => {
+  test("aucun site tiers nommé dans le manifeste : tout passe par l'activation", () => {
     const text = JSON.stringify(SOURCE);
     expect(text).not.toContain("alltra");
     expect(ADAPTERS).toEqual([]);

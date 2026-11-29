@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { platformLabel } from "@/modules/platforms/types";
 import {
   X,
   Plus,
@@ -845,7 +846,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="tv-label text-[var(--tv-highlight)]">
                   {trade.platform
-                    ? t("trade.backtestFrom").replace("{platform}", "Alltra Optimizer")
+                    ? t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))
                     : t("trade.importedFrom").replace("{broker}", "Tradovate")}
                 </span>
                 {trade.brokerAccount && (

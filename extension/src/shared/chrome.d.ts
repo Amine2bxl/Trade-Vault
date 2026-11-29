@@ -61,11 +61,42 @@ declare namespace chrome {
       url?: string;
     }
     function get(tabId: number): Promise<Tab>;
+    function query(q: { active?: boolean; currentWindow?: boolean }): Promise<Tab[]>;
+    function sendMessage<T = unknown>(tabId: number, message: unknown): Promise<T>;
     function create(props: { url: string }): Promise<Tab>;
     function captureVisibleTab(
       windowId: number,
       options: { format: "jpeg" | "png"; quality?: number },
     ): Promise<string>;
+  }
+  namespace permissions {
+    interface Permissions {
+      origins?: string[];
+      permissions?: string[];
+    }
+    function request(p: Permissions): Promise<boolean>;
+    function contains(p: Permissions): Promise<boolean>;
+    function remove(p: Permissions): Promise<boolean>;
+  }
+  namespace scripting {
+    interface RegisteredContentScript {
+      id: string;
+      matches?: string[];
+      js?: string[];
+      runAt?: "document_start" | "document_end" | "document_idle";
+      persistAcrossSessions?: boolean;
+      allFrames?: boolean;
+    }
+    function registerContentScripts(scripts: RegisteredContentScript[]): Promise<void>;
+    function updateContentScripts(scripts: RegisteredContentScript[]): Promise<void>;
+    function unregisterContentScripts(filter?: { ids?: string[] }): Promise<void>;
+    function getRegisteredContentScripts(filter?: {
+      ids?: string[];
+    }): Promise<RegisteredContentScript[]>;
+    function executeScript(injection: {
+      target: { tabId: number };
+      files: string[];
+    }): Promise<unknown[]>;
   }
   namespace windows {
     function get(windowId: number): Promise<{ id?: number; focused: boolean }>;

@@ -12,8 +12,10 @@ qui vivent dans l'historique git et les PR).
 - **Positions ouvertes hors du journal** : `platform_positions` ; la ligne de
   journal naît à la clôture, une seule fois (`platform_ingest_position`).
 - **Extension MV3** `extension/` + ingestion `/api/platforms/*` + Réglages →
-  Plateformes connectées. **Adaptateur Alltra non livré** (CGU d'Alltra §4 :
-  permission écrite requise) — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).
+  Plateformes connectées. **Détecteur générique** : tout site de backtest
+  activé par le trader (texte des notifications et lignes d'ordres, horloge du
+  rejeu) ; plateforme = nom d'hôte (`backtest_any_site`) —
+  [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).
 
 ## 2026-11-15 — Pages en un temps, pleine largeur, onboarding épuré
 

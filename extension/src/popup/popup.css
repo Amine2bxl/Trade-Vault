@@ -339,3 +339,41 @@ body {
   opacity: 0.55;
   cursor: default;
 }
+
+/* ── Ce site ──────────────────────────────────────────────────────────── */
+.tv-site-name {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.tv-site-fields {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.tv-field {
+  display: grid;
+  gap: 4px;
+}
+.tv-field select {
+  min-height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--tv-border-strong);
+  background: var(--tv-plate-0);
+  color: var(--tv-text-primary);
+  padding: 0 8px;
+  font: 500 12.5px/1 var(--font-lucid);
+}
+.tv-field select:focus-visible {
+  outline: 2px solid var(--tv-accent);
+  outline-offset: 1px;
+}
+.tv-card .tv-actions {
+  margin-top: 10px;
+}
+.tv-btn-block {
+  width: 100%;
+  margin-top: 10px;
+  flex: none;
+}

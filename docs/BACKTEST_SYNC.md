@@ -9,19 +9,15 @@ backtest** séparé de la performance réelle.
 | Élément | État |
 | --- | --- |
 | Domaine, base, ingestion serveur, appairage, extension MV3 (registre, synchro, captures, fenêtre), écran Réglages → Plateformes connectées | **Livré et testé** |
-| **Adaptateur Alltra Optimizer** (le code qui lit la page Optimizer) | **Non livré, volontairement** |
-| Test de bout en bout sur Alltra réel | **Non fait** (pas d'adaptateur, pas d'accès à l'Optimizer connecté) |
+| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`, 33 vérifications) |
+| Validation sur une VRAIE plateforme (Alltra, TradingView, FX Replay…) | **Non faite** — pas d'accès connecté depuis l'environnement de développement |
 
-**Pourquoi pas d'adaptateur.** Les conditions d'utilisation d'Alltra
-(§4 « Permitted Use », mise à jour du 17 mars 2026) interdisent :
-« Copy, distribute, or reverse-engineer any part of the Services » et « Use
-automated tools (bots, scrapers, crawlers) without written permission ». Lire
-les trades dans la page Optimizer (DOM ou appels réseau internes) tombe dans ces
-deux clauses ; Alltra édite aussi son propre journal (concurrent). Décision du
-propriétaire du produit (2026-11-29) : construire tout ce qui ne dépend pas
-d'Alltra, et n'écrire l'adaptateur qu'avec une **permission écrite** d'Alltra
-(modèle de demande au §11). Aucun accès à `alltra.app` n'est demandé par le
-manifeste ; le registre `ADAPTERS` est vide.
+**Décision D-005 (2026-11-29, propriétaire)** : l'extension lit les sites de
+backtest sans attendre de permission d'Alltra (remplace D-001). Risque connu et
+accepté par le propriétaire : les conditions d'utilisation d'Alltra (§4, « no
+automated tools (bots, scrapers, crawlers) without written permission »)
+exposent le compte Alltra de l'utilisateur à une suspension. Le détecteur ne
+contient aucun code propre à Alltra ni à une autre plateforme.
 
 ## 1. Architecture
 
@@ -45,7 +41,7 @@ tradevault.be ── pont (content script pairing.ts) ── code d'appairage �
 | Serveur | `src/backend/platform-ingest.server.ts`, routes dans `src/server.ts` |
 | Base | `supabase/migrations/20261129120000_backtest_platforms.sql`, tests `tests/sql/platforms.sql` |
 | Interface | `src/app/features/settings/ConnectedPlatforms.tsx`, `src/app/store/platforms.ts` |
-| Extension | `extension/` (`src/background`, `src/content`, `src/storage`, `src/synchronization`, `src/screenshots`, `src/popup`, `scripts/`, `tests/`) |
+| Extension | `extension/` (`src/background`, `src/content` — `detector.ts` générique et `pairing.ts`, `src/detector` — `parse.ts`, `tracker.ts`, `clock.ts`, purs, `src/storage`, `src/synchronization`, `src/screenshots`, `src/popup`, `scripts/`, `tests/`) |
 
 **Une position ouverte n'entre jamais dans `trades`.** Elle vit dans
 `platform_positions` ; la ligne de journal naît à la clôture, une seule fois.
@@ -87,18 +83,49 @@ de captures. Aucune clé de service ne quitte le serveur.
 
 ## 4. Permissions de l'extension
 
-`storage`, `alarms`, `activeTab` ; hôtes `https://tradevault.be/*` et
-`https://www.tradevault.be/*`. Rien d'autre (vérifié au build par
-`scripts/manifest.ts`, et par `extension/tests/manifest.test.ts`).
+À l'installation : `storage`, `alarms`, `activeTab`, `scripting` ; hôtes
+`https://tradevault.be/*` et `https://www.tradevault.be/*`. Optionnel
+(`optional_host_permissions: <all_urls>`) : chaque site de backtest est demandé
+au trader UN PAR UN quand il l'active ; « Allow instant screenshots on every
+tab » demande `<all_urls>` d'un coup. Vérifié au build (`scripts/manifest.ts`)
+et par `extension/tests/manifest.test.ts`.
 
-**Captures et `activeTab`** — constat dans Chromium (test de pipeline) : une
-permission d'hôte ciblée ne suffit PAS à `captureVisibleTab`
-(« Either the '<all_urls>' or 'activeTab' permission is required »). Plutôt que
-`<all_urls>` (accès à tous les sites), l'extension demande `activeTab` : un
-clic sur son icône — ou `Alt+Shift+K` — dans l'onglet de backtest autorise les
-captures automatiques de cet onglet jusqu'à ce qu'il change de page. Ce geste
-n'a pas pu être automatisé dans le test (Chrome ne le permet pas) : **à vérifier
-à la main** quand l'adaptateur existera.
+**Captures** — constat dans Chromium : une permission d'hôte ciblée ne suffit
+PAS à `captureVisibleTab` (« Either the '<all_urls>' or 'activeTab' permission
+is required »). Deux modes :
+- par défaut, `activeTab` : ouvrir la fenêtre de l'extension (ou `Alt+Shift+K`)
+  dans l'onglet du backtest autorise les captures automatiques de cet onglet
+  jusqu'à ce qu'il change de page — un clic par séance ;
+- « Allow instant screenshots on every tab » (`<all_urls>`) : aucun clic.
+
+## 4 bis. Détecteur générique (tout site de backtest)
+
+1. Dans l'onglet du site, la fenêtre de l'extension → « Track trades on this
+   site » : Chrome demande l'accès à CE site seulement (permission optionnelle) ;
+   le content script `detector.js` est enregistré pour ce site et démarre.
+2. Il observe les nœuds AJOUTÉS à la page (`MutationObserver`, regroupé par
+   image, 60 candidats et 300 caractères au plus) : notifications et nouvelles
+   lignes d'ordres. Ce qui était déjà affiché au chargement n'est jamais rejoué.
+3. `detector/parse.ts` lit le texte : statut (placé, en attente, exécuté,
+   partiellement exécuté, refusé, annulé, clôturé), sens, quantité,
+   instrument (contrats connus, forex), prix, type (stop / objectif / limite),
+   P&L annoncé ; anglais, français, espagnol, allemand ; nombres à l'anglaise
+   et à la française. Un texte sans statut ET sens ou instrument n'est pas un
+   ordre.
+4. Le service worker tient l'état par site (`detector/tracker.ts`, durable) :
+   exécutions → position plate → plate ; même sens = ajout, sens inverse =
+   sortie, sortie plus grande = clôture + retournement ; un stop / objectif en
+   attente côté sortie devient le niveau de la position (le premier = INITIAL) ;
+   un bracket lu avant l'exécution s'y rattache (10 s) ; un P&L annoncé après la
+   clôture la complète. Les événements d'un site sont traités l'un après l'autre.
+5. **Horloge du rejeu** : « Pick replay clock », puis un clic sur la date
+   affichée par le site. `detector/clock.ts` la lit dans le fuseau du site
+   (réglable). Sans elle, un trade est daté du jour réel.
+6. Chaque ordre (y compris refusé, annulé, en attente) apparaît dans l'activité
+   de la fenêtre ; seules les exécutions construisent des trades.
+
+Plateforme d'un trade = nom d'hôte du site (`platform = app.example.com`) ;
+connexion de l'extension = `web` (migration `20261129150000_backtest_any_site`).
 
 ## 5. Cycle de vie d'une position
 
@@ -177,17 +204,26 @@ le trade.
 | « Extension non détectée » | extension absente ou désactivée ; recharger la page après l'installation |
 | « Le code a expiré » | plus de 10 min ou déjà utilisé : relancer « Connecter » |
 | Captures « permission » | cliquer l'icône (ou `Alt+Shift+K`) dans l'onglet de backtest |
-| Rien n'arrive | adaptateur Alltra non livré (§0) |
+| Rien n'arrive | site non activé ; ou la plateforme n'affiche pas ses exécutions en texte — vérifier l'activité de la fenêtre |
+| Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |
 
 ## 10. Limites connues
 
-- Pas d'adaptateur Alltra (§0) : en l'état, aucun trade Alltra n'est lu.
+- Détection par le TEXTE affiché : une plateforme qui ne montre ni
+  notification d'exécution ni ligne d'ordre lisible n'enregistre rien ; un
+  libellé exotique peut échapper au parseur. Aucune vraie plateforme n'a encore
+  été vérifiée (§0).
+- Deux exécutions au texte identique à moins de 20 s (même sens, même
+  quantité, même prix, sans heure ni identifiant) se confondent.
+- Sans valeur du point connue (forex, CFD, contrat absent de
+  `domain/futuresContracts`) ET sans P&L affiché, le trade reste au miroir,
+  pas au journal (`pnl_unknown`).
+- Sans horloge du rejeu désignée, le trade est daté du jour réel.
 - Le compte de backtest compte dans la limite de comptes de l'offre gratuite
-  (1 compte) et les trades dans sa limite mensuelle : un utilisateur gratuit
-  doit passer à l'offre payante pour synchroniser des backtests.
+  (1 compte) et les trades dans sa limite mensuelle.
 - Fenêtre de l'extension en anglais seulement.
-- `activeTab` exige un geste par onglet (§4).
+- CGU d'Alltra : voir §0 (D-005).
 
 ### Écrire l'adaptateur (après permission écrite)
 
@@ -201,7 +237,7 @@ le trade.
 3. Capturer de vraies pages (positions ouvertes, partielles, closes, éditées,
    supprimées) en fixtures et les tester ; valider à la main sur Alltra.
 
-## 11. Demande d'autorisation à Alltra (modèle)
+## 11. Demande d'autorisation à Alltra (modèle — facultative depuis D-005)
 
 > Subject: Written permission request — read-only browser extension for Alltra Optimizer users
 >

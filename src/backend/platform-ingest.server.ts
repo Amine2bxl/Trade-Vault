@@ -23,6 +23,7 @@
 
 import { sha256Hex } from "@/domain/importKey";
 import {
+  isPlatformId,
   LIMITS,
   positionColumns,
   positionToTradeRows,
@@ -205,6 +206,18 @@ export async function handlePlatformPair(request: Request): Promise<Response> {
 
 // ── Relevés ───────────────────────────────────────────────────────────────
 
+/**
+ * Une connexion `web` (extension générique) écrit pour le site où le trade a
+ * été lu ; une connexion nommée n'écrit que pour SA plateforme. Le compte, lui,
+ * reste toujours celui de la connexion.
+ */
+export function platformAllowed(
+  caller: Pick<PlatformCaller, "platform">,
+  platform: string,
+): boolean {
+  return caller.platform === "web" ? isPlatformId(platform) : platform === caller.platform;
+}
+
 const KNOWN_STATUSES: IngestStatus[] = ["synced", "stale", "plan_limit", "trade_dismissed"];
 
 /**
@@ -220,9 +233,8 @@ async function withKnownInitialLevels(
   if (snapshots.length === 0) return snapshots;
   const { data } = await sb
     .from("platform_positions")
-    .select("session_id, external_id, initial_stop_loss, initial_take_profit")
+    .select("platform, session_id, external_id, initial_stop_loss, initial_take_profit")
     .eq("user_id", caller.userId)
-    .eq("platform", caller.platform)
     .in(
       "external_id",
       snapshots.map((s) => s.externalId),
@@ -232,15 +244,16 @@ async function withKnownInitialLevels(
     { initial_stop_loss: number | null; initial_take_profit: number | null }
   >();
   for (const r of (data ?? []) as {
+    platform: string;
     session_id: string;
     external_id: string;
     initial_stop_loss: number | null;
     initial_take_profit: number | null;
   }[]) {
-    known.set(`${r.session_id}\u0000${r.external_id}`, r);
+    known.set(`${r.platform}\u0000${r.session_id}\u0000${r.external_id}`, r);
   }
   return snapshots.map((s) => {
-    const k = known.get(`${s.sessionId}\u0000${s.externalId}`);
+    const k = known.get(`${s.platform}\u0000${s.sessionId}\u0000${s.externalId}`);
     if (!k) return s;
     return {
       ...s,
@@ -277,7 +290,7 @@ export async function ingestOne(
   const { data, error } = await sb.rpc("platform_ingest_position", {
     p_user: caller.userId,
     p_account: caller.accountId,
-    p_platform: caller.platform,
+    p_platform: s.platform,
     p_position: position,
     p_trade_insert: insert,
     p_trade_update: update,
@@ -309,7 +322,7 @@ export async function handlePlatformEvents(request: Request): Promise<Response> 
   const valid: PositionSnapshot[] = [];
   for (const raw of body.positions) {
     const v = validateSnapshot(raw);
-    if (v.ok && v.value.platform === caller.platform) {
+    if (v.ok && platformAllowed(caller, v.value.platform)) {
       valid.push(v.value);
     } else {
       const r = raw as { externalId?: unknown; revision?: unknown } | null;
@@ -333,7 +346,11 @@ export async function handlePlatformEvents(request: Request): Promise<Response> 
 
 // ── Captures ──────────────────────────────────────────────────────────────
 
-/** Le chemin d'une capture : déterministe, donc un renvoi la remplace. */
+/**
+ * Le chemin d'une capture : déterministe (un renvoi la remplace), dans UN seul
+ * dossier par utilisateur — `list()` n'est pas récursif, et la suppression de
+ * compte doit pouvoir le vider sans connaître chaque site.
+ */
 export async function screenshotPath(
   userId: string,
   platform: PlatformId,
@@ -341,8 +358,8 @@ export async function screenshotPath(
   externalId: string,
   kind: "entry" | "exit",
 ): Promise<string> {
-  const key = (await sha256Hex(`${sessionId}\u0000${externalId}`)).slice(0, 32);
-  return `${userId}/platforms/${platform}/${key}-${kind}.jpg`;
+  const key = (await sha256Hex(`${platform}\u0000${sessionId}\u0000${externalId}`)).slice(0, 32);
+  return `${userId}/platforms/${key}-${kind}.jpg`;
 }
 
 const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
@@ -360,6 +377,10 @@ export async function handlePlatformScreenshot(request: Request): Promise<Respon
     return fail("invalid_body", 400);
   }
   if (kind !== "entry" && kind !== "exit") return fail("invalid_body", 400);
+  const platform = url.searchParams.get("platform") ?? caller.platform;
+  if (!isPlatformId(platform) || !platformAllowed(caller, platform)) {
+    return fail("invalid_body", 400);
+  }
   if ((request.headers.get("content-type") ?? "").split(";")[0].trim() !== "image/jpeg") {
     return fail("unsupported_media", 415);
   }
@@ -369,7 +390,7 @@ export async function handlePlatformScreenshot(request: Request): Promise<Respon
   if (bytes.length > LIMITS.maxScreenshotBytes) return fail("too_large", 413);
   if (!isJpeg(bytes)) return fail("unsupported_media", 415);
 
-  const path = await screenshotPath(caller.userId, caller.platform, sessionId, externalId, kind);
+  const path = await screenshotPath(caller.userId, platform, sessionId, externalId, kind);
   const { error: uploadError } = await sb.storage
     .from("trade-screenshots")
     .upload(path, bytes, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
@@ -379,7 +400,7 @@ export async function handlePlatformScreenshot(request: Request): Promise<Respon
   }
   const { data, error } = await sb.rpc("platform_attach_screenshot", {
     p_user: caller.userId,
-    p_platform: caller.platform,
+    p_platform: platform,
     p_session_id: sessionId,
     p_external_id: externalId,
     p_path: path,

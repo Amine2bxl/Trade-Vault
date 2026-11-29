@@ -232,6 +232,18 @@ for passe in 1 2; do
   fi
   rm -f "$MIGRATION_LOG"
 done
+ANY_SITE_MIGRATION="supabase/migrations/20261129150000_backtest_any_site.sql"
+echo "→ migration $ANY_SITE_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$ANY_SITE_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration backtest_any_site ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
 echo "→ assertions plateformes de backtest (RLS A/B, révisions, clôture unique, jugement intact)"
 psql_run -f tests/sql/platforms.sql
 echo "→ concurrence (deux sessions simultanées)"

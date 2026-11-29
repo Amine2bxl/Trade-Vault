@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
     const bucket = "trade-screenshots";
     const toRemove: string[] = [];
     // `list()` n'est pas récursif : chaque dossier de captures est nommé.
-    for (const prefix of [uid, `${uid}/missed`, `${uid}/platforms/alltra_optimizer`]) {
+    for (const prefix of [uid, `${uid}/missed`, `${uid}/platforms`]) {
       toRemove.push(...(await listAllFiles(admin, bucket, prefix)));
     }
     // `remove()` accepte un lot limité : on découpe.

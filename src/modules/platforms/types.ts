@@ -9,10 +9,26 @@
  * journal (`positionToTradeRows`). La plateforme fait foi sur l'exécution.
  */
 
-/** Les plateformes connues. Ajouter une plateforme = l'ajouter ici ET à la
- *  contrainte `platform_known` de la migration `backtest_platforms`. */
+/** Plateformes nommées (adaptateur dédié). */
 export const PLATFORMS = ["alltra_optimizer"] as const;
-export type PlatformId = (typeof PLATFORMS)[number];
+/**
+ * Une plateforme est soit nommée (`PLATFORMS`), soit le NOM D'HÔTE du site de
+ * backtest sur lequel le détecteur générique de l'extension a lu le trade
+ * (« app.example.com »). Même règle que la contrainte `platform_known` de la
+ * migration `backtest_any_site`.
+ */
+export type PlatformId = string;
+export const HOST_RE =
+  /^(?=.{1,64}$)(localhost|[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+)$/;
+
+export function isPlatformId(v: unknown): v is PlatformId {
+  return typeof v === "string" && ((PLATFORMS as readonly string[]).includes(v) || HOST_RE.test(v));
+}
+
+/** Libellé lisible d'une plateforme. */
+export function platformLabel(p: string | null | undefined): string {
+  return p === "alltra_optimizer" ? "Alltra Optimizer" : (p ?? "");
+}
 
 export type PositionStatus = "open" | "closed" | "deleted";
 export type PositionDirection = "long" | "short";

@@ -51,7 +51,8 @@ export function finalManifest(source: Manifest, flavor: BuildFlavor): Manifest {
 // `activeTab` : seule voie, sans avertissement, vers `captureVisibleTab` — une
 // permission d'hôte ciblée ne suffit pas (vérifié dans Chromium par le test de
 // pipeline : « Either the '<all_urls>' or 'activeTab' permission is required »).
-const ALLOWED_PERMISSIONS = new Set(["storage", "alarms", "activeTab"]);
+// `scripting` : enregistrer le détecteur générique pour les seuls sites activés.
+const ALLOWED_PERMISSIONS = new Set(["storage", "alarms", "activeTab", "scripting"]);
 const PROD_HOSTS = new Set(["https://tradevault.be/*", "https://www.tradevault.be/*"]);
 
 /**
@@ -71,8 +72,13 @@ export function validateManifest(
     errors.push("description missing or longer than 132 characters");
   for (const p of m.permissions)
     if (!ALLOWED_PERMISSIONS.has(p)) errors.push(`permission not allowed: ${p}`);
-  if ("optional_permissions" in m || "externally_connectable" in m)
+  if ("optional_permissions" in m || "externally_connectable" in m) {
     errors.push("unexpected permission surface");
+  }
+  // Les sites de backtest sont demandés UN PAR UN, au moment où le trader les
+  // active (`chrome.permissions.request`) : rien n'est accordé à l'installation.
+  const optionalHosts = (m.optional_host_permissions as string[] | undefined) ?? [];
+  if (optionalHosts.some((h) => h !== "<all_urls>")) errors.push("unexpected optional host");
   if (opts.production) {
     if (
       m.host_permissions.some(

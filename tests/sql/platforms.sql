@@ -303,7 +303,38 @@ begin
   if n <> 2 then raise exception 'ASSERT: A sees % positions, expected 2', n; end if;
 end $$;
 
--- 6. Publication temps réel.
+-- 6. N'importe quel site : un nom d'hôte est une plateforme, une connexion
+--    générique porte `web` ; un nom arbitraire ou dangereux est refusé.
+set role service_role;
+do $$
+declare
+  r jsonb;
+  a constant uuid := 'e0000000-0000-4000-8000-0000000000a1';
+  acc constant uuid := 'e0000000-0000-4000-8000-00000000aa01';
+begin
+  r := public.platform_ingest_position(a, acc, 'app.example-replay.com',
+    pg_temp.pos(1, 'closed', 'site-1'),
+    pg_temp.trade(50, 'site-1') || '{"platform":"app.example-replay.com","external_id":"app.example-replay.com:s-1:site-1"}',
+    null, repeat('9', 64));
+  if r->>'status' <> 'synced' or r->>'trade_id' is null then raise exception 'ASSERT: any-site ingest %', r; end if;
+  perform 1 from public.trades where id = r->>'trade_id' and platform = 'app.example-replay.com' and source = 'backtest';
+  if not found then raise exception 'ASSERT: any-site trade not written'; end if;
+  begin
+    insert into public.trades (user_id, trade_date, symbol, source, platform)
+    values (a, '2023-03-14', 'NQ', 'backtest', 'Bad Site; drop');
+    raise exception 'ASSERT: an invalid platform name was accepted';
+  exception when check_violation then null;
+  end;
+  insert into public.platform_connections (user_id, platform, account_id) values (a, 'web', acc);
+  begin
+    insert into public.platform_connections (user_id, platform, account_id) values (a, 'tradovate', acc);
+    raise exception 'ASSERT: unknown connection platform accepted';
+  exception when check_violation then null;
+  end;
+end $$;
+reset role;
+
+-- 7. Publication temps réel.
 do $$
 begin
   if (select count(*) from pg_publication_tables

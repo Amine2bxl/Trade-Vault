@@ -34,7 +34,9 @@ import { Skeleton } from "@/app/components/Skeleton";
  * BACKTEST, séparé des comptes réels. Tout ce que l'écran montre est lu en
  * base (RLS) ou rapporté par l'extension elle-même ; rien n'est simulé.
  *
- * L'adaptateur Alltra Optimizer n'est pas livré : les conditions d'Alltra
+ * L'extension lit les trades sur les sites de backtest que le trader active
+ * (détecteur générique) ; elle rapporte ici la liste de ces sites.
+ * (Historique : l'adaptateur Alltra n'était pas livré, les conditions d'Alltra
  * exigent sa permission écrite pour un outil automatisé. L'écran le dit au
  * lieu de promettre une synchro qui n'a pas lieu (`docs/BACKTEST_SYNC.md`).
  */
@@ -44,6 +46,8 @@ export interface ExtensionStatus {
   version: string | null;
   paired: boolean;
   accountId: string | null;
+  /** Sites de backtest activés dans l'extension (noms d'hôte). */
+  sites: string[];
 }
 
 /** Parle à l'extension par son pont (content script sur tradevault.be). */
@@ -53,6 +57,7 @@ function useExtension() {
     version: null,
     paired: false,
     accountId: null,
+    sites: [],
   });
   const ping = useCallback(() => {
     window.postMessage({ source: "tradevault-app", type: "tv-ext-ping" }, location.origin);
@@ -73,12 +78,16 @@ function useExtension() {
           paired?: boolean;
           version?: string;
           accountId?: string | null;
+          sites?: unknown;
         } | null;
         setStatus({
           installed: true,
           version: s?.version ?? null,
           paired: Boolean(s?.paired),
           accountId: s?.accountId ?? null,
+          sites: Array.isArray(s?.sites)
+            ? s.sites.filter((x): x is string => typeof x === "string").slice(0, 20)
+            : [],
         });
       }
     };
@@ -261,8 +270,8 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
         media={<History className="h-5 w-5" />}
         mediaTone="accent"
         eyebrow={t("platforms.eyebrow")}
-        title={t("platforms.alltraTitle")}
-        subtitle={t("platforms.alltraSub")}
+        title={t("platforms.heroTitle")}
+        subtitle={t("platforms.heroSub")}
         aside={
           <Badge variant={connection ? "accent" : "neutral"}>
             {connection ? t("platforms.stateConnected") : t("platforms.stateNotConnected")}
@@ -271,12 +280,21 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
       >
         {/* Le chemin du signal : un fait réel par nœud et par lien. */}
         <ol className="tv-platform-path mt-4" aria-label={t("platforms.pathLabel")}>
-          <li className="tv-platform-node" data-state="idle">
+          <li className="tv-platform-node" data-state={ext.status.sites.length ? "on" : "idle"}>
             <span className="tv-platform-dot" aria-hidden />
-            <span className="text-[13px] font-semibold text-white">Alltra Optimizer</span>
-            <span className="tv-hint">{t("platforms.adapterPending")}</span>
+            <span className="text-[13px] font-semibold text-white">{t("platforms.sites")}</span>
+            <span className="tv-hint">
+              {ext.status.sites.length
+                ? ext.status.sites.slice(0, 2).join(", ") +
+                  (ext.status.sites.length > 2 ? ` +${ext.status.sites.length - 2}` : "")
+                : t("platforms.sitesNone")}
+            </span>
           </li>
-          <li className="tv-platform-link" aria-hidden />
+          <li
+            className="tv-platform-link"
+            data-state={ext.status.sites.length && ext.status.installed ? "on" : "idle"}
+            aria-hidden
+          />
           <li className="tv-platform-node" data-state={ext.status.installed ? "on" : "idle"}>
             <span className="tv-platform-dot" aria-hidden />
             <span className="text-[13px] font-semibold text-white">{t("platforms.extension")}</span>
@@ -324,7 +342,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
       </SettingsHero>
 
       <p className="rounded-2xl border border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-4 py-3 text-[13px] leading-relaxed text-slate-400">
-        {t("platforms.permissionNotice")}
+        {t("platforms.howItWorks")}
       </p>
 
       <SettingsGroup title={t("platforms.connection")}>

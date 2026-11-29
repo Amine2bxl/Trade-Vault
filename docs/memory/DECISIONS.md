@@ -1,7 +1,7 @@
 # Décisions (ajout seulement)
 
 ## D-001 — Pas d'adaptateur Alltra sans permission écrite
-- Date : 2026-11-29 · Statut : acceptée (choix du propriétaire)
+- Date : 2026-11-29 · Statut : REMPLACÉE par D-005
 - Contexte : CGU d'Alltra §4 (17 mars 2026) interdisent outils automatisés sans permission écrite et reverse-engineering ; Alltra est aussi un concurrent (journal).
 - Décision : construire tout ce qui ne dépend pas d'Alltra ; manifeste sans accès à alltra.app ; registre d'adaptateurs vide.
 - Écartées : adaptateur DOM malgré les CGU ; alternative manuelle (capture + saisie).
@@ -27,3 +27,10 @@
 - Décision : code d'appairage 256 bits (10 min, usage unique) → jeton `tvx_…` (empreinte SHA-256, 30 j glissants, révocable) ; écritures par `platform_ingest_position` / `platform_attach_screenshot` (`service_role` seul).
 - Écartées : JWT Supabase fabriqué ; refresh token partagé.
 - Conséquences : exception documentée à « service-role réservé aux crons et webhooks » (`docs/BACKEND.md`).
+
+## D-005 — Extension générique, sans attendre Alltra
+- Date : 2026-11-29 · Statut : acceptée (choix du propriétaire, remplace D-001)
+- Contexte : le propriétaire veut une extension TradeVault qui enregistre les trades sur n'importe quel site de backtest, sans demander l'accord d'Alltra.
+- Décision : détecteur générique par texte (notifications, lignes d'ordres), activé site par site (permission optionnelle par origine), état des positions dans le service worker, horloge du rejeu désignée par un clic ; plateforme = nom d'hôte.
+- Écartées : adaptateurs par plateforme (sélecteurs dédiés, fragiles et non vérifiables sans accès) ; attente de la permission d'Alltra.
+- Conséquences : risque CGU Alltra §4 accepté par le propriétaire ; aucune vraie plateforme vérifiée ; détection probabiliste, limites dans `docs/BACKTEST_SYNC.md` §10.

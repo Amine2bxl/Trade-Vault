@@ -61,7 +61,11 @@ function harness(
     },
     positions: {
       all: async () => [...positions.values()],
-      put: async (e) => positions.set(e.key, e),
+      update: async (key, fn) => {
+        const next = fn(positions.get(key));
+        if (next) positions.set(key, next);
+        return next;
+      },
     },
     shots: {
       all: async () => [...shots.values()],

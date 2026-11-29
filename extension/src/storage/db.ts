@@ -77,6 +77,28 @@ export const db = {
     all: () => run<LedgerEntry[]>("positions", "readonly", (s) => s.getAll()),
     get: (key: string) => run<LedgerEntry | undefined>("positions", "readonly", (s) => s.get(key)),
     put: (e: LedgerEntry) => run<IDBValidKey>("positions", "readwrite", (s) => s.put(e)),
+    /**
+     * Lecture-modification-écriture ATOMIQUE (une transaction) : une synchro
+     * qui accuse une révision ne doit jamais réécrire sa copie périmée par-dessus
+     * une révision plus récente arrivée entre-temps.
+     */
+    update: (key: string, fn: (cur: LedgerEntry | undefined) => LedgerEntry | undefined) =>
+      open().then(
+        (db) =>
+          new Promise<LedgerEntry | undefined>((resolve, reject) => {
+            const tx = db.transaction("positions", "readwrite");
+            const store = tx.objectStore("positions");
+            let result: LedgerEntry | undefined;
+            const req = store.get(key);
+            req.onsuccess = () => {
+              result = fn(req.result as LedgerEntry | undefined);
+              if (result) store.put(result);
+            };
+            tx.oncomplete = () => resolve(result);
+            tx.onerror = () => reject(tx.error);
+            tx.onabort = () => reject(tx.error);
+          }),
+      ),
     clear: () => run<undefined>("positions", "readwrite", (s) => s.clear()),
   },
   shots: {

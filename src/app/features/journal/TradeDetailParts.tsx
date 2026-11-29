@@ -7,6 +7,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TradeIntent, TradeReflection } from "@/app/store/tradeIntel";
 import { RichTextView } from "@/shared/ui";
 import { formatMoney } from "@/shared/currency";
+import { platformLabel } from "@/modules/platforms/types";
 
 /**
  * LES BLOCS DE L'APERÇU D'UN TRADE — une seule écriture pour deux formes.
@@ -97,7 +98,7 @@ export function TradeRisk({ trade }: TradeProps) {
       {trade.source === "backtest" && (
         <div className="bg-white/[0.03] rounded-lg px-3 py-2">
           <span className="tv-label text-[var(--tv-highlight)]">
-            {t("trade.backtestFrom").replace("{platform}", "Alltra Optimizer")}
+            {t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))}
           </span>
         </div>
       )}

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "TradeVault Backtest Sync",
   "short_name": "TV Backtest",
-  "version": "0.1.0",
-  "description": "Syncs backtest trades to your TradeVault journal. Platform adapters ship only with each platform's permission.",
+  "version": "0.2.0",
+  "description": "Logs your backtest trades into TradeVault from the sites you enable: entry and exit screenshots, orders, results.",
   "minimum_chrome_version": "116",
   "icons": {
     "16": "icons/icon-16.png",
@@ -23,7 +23,7 @@
     "service_worker": "background.js",
     "type": "module"
   },
-  "permissions": ["storage", "alarms", "activeTab"],
+  "permissions": ["storage", "alarms", "activeTab", "scripting"],
   "host_permissions": ["https://tradevault.be/*", "https://www.tradevault.be/*"],
   "content_scripts": [
     {
@@ -39,5 +39,6 @@
       },
       "description": "Open TradeVault Backtest Sync and allow screenshots of this tab"
     }
-  }
+  },
+  "optional_host_permissions": ["<all_urls>"]
 }

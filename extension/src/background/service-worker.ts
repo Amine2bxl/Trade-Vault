@@ -1,8 +1,17 @@
 import { adapterFor, isAppOrigin } from "../shared/config";
-import type { ExtensionMessage, PairingInfo, PairingStatus } from "../shared/messages";
+import type { ExtensionMessage, PairingInfo, PairingStatus, SiteConfig } from "../shared/messages";
+import type { OrderEvent } from "../detector/parse";
+import { emptyTracker, track, type TrackerState } from "../detector/tracker";
 import { captureTab } from "../screenshots/capture";
 import { db } from "../storage/db";
-import { deletionsFor, entryKey, observe, phasesOf, rearm } from "../storage/ledger";
+import {
+  deletionsFor,
+  entryKey,
+  observe,
+  phasesOf,
+  rearm,
+  type ObserveOutcome,
+} from "../storage/ledger";
 import { flush, type FlushReport } from "../synchronization/sync";
 
 /**
@@ -35,6 +44,7 @@ async function status(): Promise<PairingStatus> {
     accountName: p?.account?.name ?? null,
     apiBase: p?.apiBase ?? null,
     authError: (r[AUTH_ERROR_KEY] as string | undefined) ?? null,
+    sites: Object.keys(await sites()).map((o) => new URL(o).hostname),
   };
 }
 
@@ -97,8 +107,13 @@ async function onObservation(
 ): Promise<{ ok: boolean; error?: string; events?: string[] }> {
   const obs = msg.observation;
   const key = entryKey(obs.sessionId, obs.externalId);
-  const prev = await db.positions.get(key);
-  const outcome = observe(prev, obs, Date.now());
+  // Révision posée dans UNE transaction : deux observations simultanées ou
+  // une synchro en cours ne peuvent pas s'écraser.
+  let outcome = { kind: "unchanged" } as ObserveOutcome;
+  await db.positions.update(key, (prev) => {
+    outcome = observe(prev, obs, Date.now());
+    return outcome.kind === "accepted" ? outcome.entry : undefined;
+  });
   if (outcome.kind === "unchanged") return { ok: true, events: [] };
   if (outcome.kind === "invalid") {
     await db.events.add({
@@ -109,8 +124,8 @@ async function onObservation(
     });
     return { ok: false, error: outcome.error };
   }
-  // La capture d'abord : c'est l'état du graphique À L'ÉVÉNEMENT qui compte,
-  // et chaque écriture en base la retarderait.
+  // La capture tout de suite : c'est l'état du graphique À L'ÉVÉNEMENT qui
+  // compte (la transaction ci-dessus ne coûte que quelques millisecondes).
   const shots = outcome.captures.map(async (kind) => {
     const result = tab?.id != null ? await captureTab(tab.id, tab.windowId) : "tab_hidden";
     if (typeof result === "string") {
@@ -139,7 +154,6 @@ async function onObservation(
       kind: `screenshot_${kind}_captured`,
     });
   });
-  await db.positions.put(outcome.entry);
   for (const kind of outcome.events) {
     await db.events.add({ at: Date.now(), symbol: obs.symbol, kind });
   }
@@ -195,7 +209,9 @@ async function onPair(code: string, origin: string) {
     detail: body.account?.name ?? "",
   });
   // Ce qui attendait l'appairage (ou un nouveau jeton) repart.
-  for (const e of await db.positions.all()) await db.positions.put(rearm(e, Date.now()));
+  for (const e of await db.positions.all()) {
+    await db.positions.update(e.key, (cur) => cur && rearm(cur, Date.now()));
+  }
   void syncNow();
   return { ok: true, accountName: info.account?.name ?? null };
 }
@@ -219,6 +235,134 @@ async function onDisconnect() {
   return { ok: true };
 }
 
+// ── Sites de backtest activés (détecteur générique) ──────────────────────
+const SITES_KEY = "sites";
+const DETECTOR_ID = "tv-detector";
+
+async function sites(): Promise<Record<string, SiteConfig>> {
+  return (
+    ((await chrome.storage.local.get(SITES_KEY))[SITES_KEY] as Record<string, SiteConfig>) ?? {}
+  );
+}
+
+/**
+ * Le content script générique n'est enregistré QUE pour les sites activés —
+ * et chaque site a demandé sa permission d'hôte au trader, une fois.
+ */
+async function syncDetectorRegistration(all: Record<string, SiteConfig>) {
+  const matches = Object.keys(all).map((o) => `${o}/*`);
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [DETECTOR_ID] });
+  if (matches.length === 0) {
+    if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [DETECTOR_ID] });
+    return;
+  }
+  const script = {
+    id: DETECTOR_ID,
+    matches,
+    js: ["detector.js"],
+    runAt: "document_idle" as const,
+    persistAcrossSessions: true,
+  };
+  if (existing.length) await chrome.scripting.updateContentScripts([script]);
+  else await chrome.scripting.registerContentScripts([script]);
+}
+
+async function onActivateSite(origin: string, timeZone: string, tabId: number | null) {
+  const all = await sites();
+  all[origin] = {
+    timeZone,
+    clockSelector: all[origin]?.clockSelector ?? null,
+    clockSample: all[origin]?.clockSample ?? null,
+    activatedAt: all[origin]?.activatedAt ?? new Date().toISOString(),
+  };
+  await chrome.storage.local.set({ [SITES_KEY]: all });
+  await syncDetectorRegistration(all);
+  // Sans recharger la page : le détecteur démarre tout de suite dans l'onglet.
+  if (tabId != null) {
+    await chrome.scripting
+      .executeScript({ target: { tabId }, files: ["detector.js"] })
+      .catch(() => undefined);
+  }
+  await db.events.add({
+    at: Date.now(),
+    symbol: "",
+    kind: "site_activated",
+    detail: new URL(origin).hostname,
+  });
+  return { ok: true };
+}
+
+async function onDeactivateSite(origin: string) {
+  const all = await sites();
+  delete all[origin];
+  await chrome.storage.local.set({ [SITES_KEY]: all });
+  await syncDetectorRegistration(all);
+  await chrome.permissions.remove({ origins: [`${origin}/*`] }).catch(() => false);
+  return { ok: true };
+}
+
+async function onPickClock(origin: string, tabId: number) {
+  const picked = await chrome.tabs
+    .sendMessage<{ selector: string; sample: string } | null>(tabId, { type: "pick_clock" })
+    .catch(() => null);
+  if (!picked) return { ok: false };
+  const all = await sites();
+  if (!all[origin]) return { ok: false };
+  all[origin] = { ...all[origin], clockSelector: picked.selector, clockSample: picked.sample };
+  await chrome.storage.local.set({ [SITES_KEY]: all });
+  return { ok: true, sample: picked.sample };
+}
+
+/**
+ * Un événement d'ordre lu sur un site activé : journal de la fenêtre, puis
+ * suivi des positions (état DURABLE par site : il survit au rechargement de
+ * la page et à l'arrêt du service worker), puis le même chemin qu'une
+ * observation — révision, captures, file, envoi.
+ */
+// Les événements se suivent : deux notifications arrivées dans la même image
+// lisaient le même état et la seconde effaçait la première.
+let orderQueue: Promise<unknown> = Promise.resolve();
+function onOrderEvent(
+  event: OrderEvent,
+  clockAt: string | null,
+  origin: string,
+  tab?: chrome.tabs.Tab,
+) {
+  const next = orderQueue.then(() => applyOrderEvent(event, clockAt, origin, tab));
+  orderQueue = next.catch(() => undefined);
+  return next;
+}
+
+async function applyOrderEvent(
+  event: OrderEvent,
+  clockAt: string | null,
+  origin: string,
+  tab?: chrome.tabs.Tab,
+) {
+  const site = new URL(origin).hostname;
+  const config = (await sites())[origin];
+  if (!config) return { ok: false, error: "forbidden" };
+  const summary = [event.side, event.quantity, event.kind, event.price && `@ ${event.price}`]
+    .filter(Boolean)
+    .join(" ");
+  await db.events.add({
+    at: Date.now(),
+    symbol: event.symbol ?? "",
+    kind: `order_${event.status}`,
+    detail: summary,
+  });
+  const key = `tracker:${site}`;
+  const state =
+    ((await chrome.storage.local.get(key))[key] as TrackerState | undefined) ?? emptyTracker();
+  const result = track(state, event, { site, timeZone: config.timeZone, now: Date.now(), clockAt });
+  await chrome.storage.local.set({ [key]: result.state });
+  for (const observation of result.observations) {
+    await onObservation({ type: "observation", observation }, tab);
+  }
+  if (result.observations.length === 0) await chrome.storage.local.set({ tick: Date.now() });
+  return { ok: true, observations: result.observations.length };
+}
+
 async function popupState() {
   const [s, entries, shots, events, stored] = await Promise.all([
     status(),
@@ -229,7 +373,7 @@ async function popupState() {
   ]);
   return {
     status: s,
-    adapters: 0,
+    sites: await sites(),
     lastSyncAt: (stored[LAST_SYNC_KEY] as number | undefined) ?? null,
     open: entries.filter((e) => e.snapshot.status === "open").length,
     pending: entries.filter((e) => e.sync === "pending").length,
@@ -263,6 +407,31 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
     return true;
   };
   switch (msg?.type) {
+    case "site_config":
+      return reply(sites().then((all) => (origin && all[origin]) || null));
+    case "order_event":
+      return reply(onOrderEvent(msg.event, msg.clockAt, origin ?? "", sender.tab));
+    case "activate_site":
+      if (!fromExtension || !/^https?:\/\/[^/]+$/.test(msg.origin)) {
+        return sendResponse({ ok: false, error: "forbidden" });
+      }
+      return reply(onActivateSite(msg.origin, msg.timeZone, msg.tabId));
+    case "deactivate_site":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(onDeactivateSite(msg.origin));
+    case "set_site_timezone":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(
+        sites().then(async (all) => {
+          if (!all[msg.origin]) return { ok: false };
+          all[msg.origin] = { ...all[msg.origin], timeZone: msg.timeZone };
+          await chrome.storage.local.set({ [SITES_KEY]: all });
+          return { ok: true };
+        }),
+      );
+    case "pick_clock":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(onPickClock(msg.origin, msg.tabId));
     case "observation":
       // Seul un adaptateur DÉCLARÉ, sur l'origine de SA plateforme, observe.
       if (!adapterFor(origin)) return sendResponse({ ok: false, error: "forbidden" });
@@ -287,7 +456,9 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       return reply(
         (async () => {
           await chrome.storage.local.remove(AUTH_ERROR_KEY);
-          for (const e of await db.positions.all()) await db.positions.put(rearm(e, Date.now()));
+          for (const e of await db.positions.all()) {
+            await db.positions.update(e.key, (cur) => cur && rearm(cur, Date.now()));
+          }
           return syncNow();
         })(),
       );

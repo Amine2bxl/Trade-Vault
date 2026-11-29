@@ -1,5 +1,5 @@
-import { APP_ORIGINS } from "../shared/config";
-import type { PairingStatus } from "../shared/messages";
+import { APP_ORIGINS, isAppOrigin } from "../shared/config";
+import type { PairingStatus, SiteConfig } from "../shared/messages";
 import type { LogEvent } from "../storage/db";
 
 /**
@@ -11,6 +11,7 @@ import type { LogEvent } from "../storage/db";
 
 interface PopupState {
   status: PairingStatus;
+  sites: Record<string, SiteConfig>;
   lastSyncAt: number | null;
   open: number;
   pending: number;
@@ -43,6 +44,14 @@ const EVENT_LABEL: Record<string, string> = {
   sync_error: "Sync error",
   auth_required: "Connection expired",
   paired: "Connected to TradeVault",
+  site_activated: "Tracking enabled on",
+  order_placed: "Order placed",
+  order_working: "Order working",
+  order_filled: "Order filled",
+  order_partially_filled: "Order partially filled",
+  order_rejected: "Order rejected",
+  order_cancelled: "Order cancelled",
+  order_closed: "Position closed",
   observation_rejected: "Unreadable data ignored",
   screenshot_entry_captured: "Entry screenshot taken",
   screenshot_exit_captured: "Exit screenshot taken",
@@ -102,10 +111,12 @@ function render(s: PopupState) {
   chip.textContent = authError ? "Reconnect" : status.paired ? "Connected" : "Not connected";
   chip.dataset.tone = authError ? "warn" : status.paired ? "ok" : "";
 
-  // Aucun adaptateur n'est livré : le nœud de la plateforme le DIT.
-  setNode("platform", "idle", "Adapter not active");
+  const tracked = Boolean(site && s.sites[site.origin]);
+  $("node-platform-name").textContent = site ? site.host : "Backtest site";
+  setNode("platform", tracked ? "on" : "idle", tracked ? "Tracked" : "Not tracked");
   setNode("extension", "on", s.pending > 0 ? `${s.pending} waiting` : "Running");
-  setLink("platform", "idle", false);
+  setLink("platform", tracked ? "on" : "idle", false);
+  renderSite(s);
   const justSynced =
     previous !== null && s.lastSyncAt !== null && s.lastSyncAt !== previous.lastSyncAt;
   if (authError) {
@@ -177,6 +188,102 @@ function render(s: PopupState) {
   previous = s;
 }
 
+// ── Ce site ────────────────────────────────────────────────────────────
+interface CurrentSite {
+  origin: string;
+  host: string;
+  tabId: number;
+}
+let site: CurrentSite | null = null;
+let allTabs = false;
+
+const ZONES = [
+  "America/New_York",
+  "America/Chicago",
+  "Europe/London",
+  "Europe/Paris",
+  "Europe/Brussels",
+  "UTC",
+  "Asia/Tokyo",
+  "Australia/Sydney",
+];
+const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+
+async function loadSite() {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const url = tab?.url ? new URL(tab.url) : null;
+  // Ni TradeVault, ni une page interne du navigateur : un site à suivre.
+  if (tab?.id != null && url && /^https?:$/.test(url.protocol) && !isAppOrigin(url.origin)) {
+    site = { origin: url.origin, host: url.hostname, tabId: tab.id };
+  }
+  allTabs = await chrome.permissions.contains({ origins: ["<all_urls>"] });
+  const select = $<HTMLSelectElement>("site-tz");
+  for (const z of [...new Set([localZone, ...ZONES])]) {
+    const o = document.createElement("option");
+    o.value = z;
+    o.textContent = z;
+    select.append(o);
+  }
+}
+
+function renderSite(s: PopupState) {
+  const config = site ? s.sites[site.origin] : undefined;
+  $("site-name").textContent = site ? site.host : "Open your backtest site in this tab";
+  $("site-status").textContent = !site
+    ? "The extension tracks only the sites you enable."
+    : config
+      ? "Orders and fills shown on this page are read and logged."
+      : "Not tracked. Enable it once: Chrome asks for access to this site only.";
+  $("site-activate").hidden = !site || Boolean(config);
+  $("site-clock-pick").hidden = !config;
+  $("site-off").hidden = !config;
+  $("site-fields").hidden = !config;
+  if (config) {
+    $<HTMLSelectElement>("site-tz").value = config.timeZone;
+    $("site-clock").textContent = config.clockSelector
+      ? `Replay clock: “${config.clockSample ?? "set"}”`
+      : "Replay clock: not set — trades are dated today. Pick it so backtests keep their market date.";
+  }
+  $("capture-mode").textContent = allTabs
+    ? "Screenshots: instant on every tracked site."
+    : "Screenshots: instant on this tab after you open this window here (Chrome rule). Allow every tab to skip that click.";
+  $("capture-all").hidden = allTabs;
+}
+
+$("site-activate").addEventListener("click", async () => {
+  if (!site) return;
+  // Le geste du trader est requis : la demande part d'ici, pas du service worker.
+  const granted = await chrome.permissions.request({ origins: [`${site.origin}/*`] });
+  if (!granted) return;
+  await chrome.runtime.sendMessage({
+    type: "activate_site",
+    origin: site.origin,
+    timeZone: localZone,
+    tabId: site.tabId,
+  });
+  void refresh();
+});
+$("site-off").addEventListener("click", async () => {
+  if (!site) return;
+  await chrome.runtime.sendMessage({ type: "deactivate_site", origin: site.origin });
+  void refresh();
+});
+$("site-tz").addEventListener("change", async (e) => {
+  if (!site) return;
+  const timeZone = (e.target as HTMLSelectElement).value;
+  await chrome.runtime.sendMessage({ type: "set_site_timezone", origin: site.origin, timeZone });
+});
+$("site-clock-pick").addEventListener("click", () => {
+  if (!site) return;
+  // La fenêtre se ferme au clic dans la page ; le service worker attend le choix.
+  void chrome.runtime.sendMessage({ type: "pick_clock", origin: site.origin, tabId: site.tabId });
+  window.close();
+});
+$("capture-all").addEventListener("click", async () => {
+  allTabs = await chrome.permissions.request({ origins: ["<all_urls>"] });
+  void refresh();
+});
+
 async function refresh() {
   const state = await chrome.runtime.sendMessage<PopupState>({ type: "popup_state" });
   if (state && "status" in state) render(state);
@@ -209,4 +316,4 @@ $("disconnect").addEventListener("click", async () => {
 });
 
 chrome.storage.onChanged.addListener(() => void refresh());
-void refresh();
+void loadSite().then(refresh);

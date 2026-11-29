@@ -542,7 +542,13 @@ function PlatformsHarness() {
     <div className="mx-auto max-w-3xl p-4">
       <ConnectedPlatforms
         preview={{
-          extension: { installed: connected, version: "0.1.0", paired: connected, accountId: "bt" },
+          extension: {
+            installed: connected,
+            version: "0.2.0",
+            paired: connected,
+            accountId: "bt",
+            sites: connected ? ["app.example-replay.com"] : [],
+          },
           accounts: connected ? [{ id: "bt", name: "Backtests", type: "backtest" }] : [],
           summary: {
             connections: connected
@@ -562,6 +568,7 @@ function PlatformsHarness() {
               ? [
                   {
                     id: "p1",
+                    platform: "app.example-replay.com",
                     symbol: "NQ",
                     direction: "long",
                     openQuantity: 2,

@@ -29,7 +29,14 @@ export interface SyncDeps {
   fetch(input: string, init: RequestInit): Promise<Response>;
   pairing(): Promise<PairingInfo | null>;
   setAuthError(code: string | null): Promise<void>;
-  positions: { all(): Promise<LedgerEntry[]>; put(e: LedgerEntry): Promise<unknown> };
+  positions: {
+    all(): Promise<LedgerEntry[]>;
+    /** Atomique : appliquée à l'entrée COURANTE, pas à une copie lue avant l'envoi. */
+    update(
+      key: string,
+      fn: (cur: LedgerEntry | undefined) => LedgerEntry | undefined,
+    ): Promise<LedgerEntry | undefined>;
+  };
   shots: {
     all(): Promise<PendingShot[]>;
     put(s: PendingShot): Promise<unknown>;
@@ -74,6 +81,12 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
   const pairing = await deps.pairing();
   if (!pairing) return report;
 
+  // Un échec d'envoi recule l'entrée COURANTE — jamais une copie périmée.
+  const failAll = (e: LedgerEntry, wait?: number) =>
+    deps.positions.update(e.key, (cur) =>
+      cur && cur.sync === "pending" ? applyTransportFailure(cur, deps.now(), wait) : cur,
+    );
+
   // 1. Les relevés, par lots.
   for (let batch = 0; batch < MAX_BATCHES_PER_FLUSH; batch++) {
     const due = dueEntries(await deps.positions.all(), deps.now(), LIMITS.maxPositionsPerBatch);
@@ -89,7 +102,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
         }),
       });
     } catch {
-      for (const e of due) await deps.positions.put(applyTransportFailure(e, deps.now()));
+      for (const e of due) await failAll(e);
       break;
     }
     if (res.status === 401) {
@@ -98,7 +111,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
     }
     if (!res.ok) {
       const wait = res.status === 429 ? retryAfterMs(res) : undefined;
-      for (const e of due) await deps.positions.put(applyTransportFailure(e, deps.now(), wait));
+      for (const e of due) await failAll(e, wait);
       break;
     }
     await deps.setAuthError(null);
@@ -109,8 +122,10 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
       const r = results.find(
         (x) => x.externalId === e.snapshot.externalId && x.revision === e.snapshot.revision,
       );
-      const next = r ? applyResult(e, r, deps.now()) : applyTransportFailure(e, deps.now());
-      await deps.positions.put(next);
+      const next =
+        (await deps.positions.update(e.key, (cur) =>
+          !cur ? cur : r ? applyResult(cur, r, deps.now()) : applyTransportFailure(cur, deps.now()),
+        )) ?? e;
       if (next.sync === "synced" && e.sync !== "synced") {
         report.synced++;
         if (e.snapshot.status === "closed" && r?.status === "synced") {

@@ -57,6 +57,7 @@ async function bundle(entry: string, name: string, format: "esm" | "iife") {
 await bundle("src/background/service-worker.ts", "background.js", "esm");
 // Un content script n'est pas un module : format IIFE.
 await bundle("src/content/pairing.ts", "pairing.js", "iife");
+await bundle("src/content/detector.ts", "detector.js", "iife");
 await bundle("src/popup/popup.ts", "popup.js", "esm");
 if (testAdapterOrigin) await bundle("tests/e2e/test-adapter.ts", "test-adapter.js", "iife");
 cpSync(join(ROOT, "src/popup/popup.html"), join(out, "popup.html"));
