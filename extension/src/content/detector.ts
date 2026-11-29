@@ -162,10 +162,52 @@ function pickClock(): Promise<{ selector: string; sample: string } | null> {
   });
 }
 
+/**
+ * Confirmation « trade enregistré » — un bandeau discret en bas à droite, dans
+ * une racine fantôme (le style du site ne l'atteint pas), ignoré par le
+ * détecteur lui-même. Il n'apparaît qu'APRÈS la capture de sortie : il ne
+ * figure donc jamais sur l'image.
+ */
+function confirmLogged(t: { symbol: string; direction: string; pnl: number | null }) {
+  const host = document.createElement("div");
+  host.dataset.tvIgnore = "1";
+  host.style.cssText = "position:fixed;right:16px;bottom:16px;z-index:2147483647";
+  const root = host.attachShadow({ mode: "closed" });
+  const pnl = t.pnl == null ? "" : ` · ${t.pnl >= 0 ? "+" : "−"}$${Math.abs(t.pnl).toFixed(2)}`;
+  root.innerHTML = `<style>
+    .c{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;
+      background:#141517;border:1px solid rgb(255 255 255/.11);color:#f4f5f6;
+      font:13px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+      box-shadow:0 12px 32px rgb(0 0 0/.45);max-width:340px}
+    .d{width:8px;height:8px;border-radius:50%;background:#31d68a;flex:none}
+    b{font-weight:700} .s{color:#9ba1a6;font-size:12px}
+    button{margin-left:auto;border:0;border-radius:10px;background:#31d68a;color:#fff;
+      font:600 12px/1 inherit;padding:8px 10px;cursor:pointer}
+    @media (prefers-reduced-motion:no-preference){.c{animation:i .18s cubic-bezier(.16,1,.3,1)}}
+    @keyframes i{from{opacity:0;transform:translateY(6px)}}</style>
+    <div class="c" role="status"><span class="d"></span>
+      <div><b>Logged in TradeVault</b><div class="s"></div></div>
+      <button type="button">Review</button></div>`;
+  (root.querySelector(".s") as HTMLElement).textContent =
+    `${t.symbol} ${t.direction}${pnl} · before/after screenshots`;
+  const close = () => host.parentNode?.removeChild(host);
+  root.querySelector("button")?.addEventListener("click", () => {
+    void chrome.runtime.sendMessage({ type: "open_review" }).catch(() => undefined);
+    close();
+  });
+  document.body.append(host);
+  setTimeout(close, 10_000);
+}
+
 if (!window.__tvDetector) {
   window.__tvDetector = true;
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
-    if ((msg as { type?: string })?.type !== "pick_clock") return;
+    const m = msg as { type?: string; symbol: string; direction: string; pnl: number | null };
+    if (m?.type === "trade_logged") {
+      confirmLogged(m);
+      return;
+    }
+    if (m?.type !== "pick_clock") return;
     void pickClock().then(sendResponse);
     return true;
   });

@@ -47,6 +47,7 @@ const stub = {
   tradeWrites: 0,
   shots: [] as { key: string; kind: string; bytes: number; jpeg: boolean }[],
   eventsFailWith: 0,
+  reviews: new Map<string, Record<string, unknown>>(),
   eventRequests: 0,
 };
 const json = (b: unknown, s = 200) =>
@@ -126,6 +127,26 @@ const server = Bun.serve({
       );
       return json({ status: "synced" });
     }
+    if (url.pathname === "/api/platforms/trades") {
+      if (!authed(req)) return json({ error: "unauthorized" }, 401);
+      return json({
+        trades: [...stub.trades.entries()].map(([id, t]) => ({
+          ...t,
+          id,
+          screenshots: [],
+          review_pending: !stub.reviews.has(id),
+          plan_respected: (stub.reviews.get(id)?.planRespected as string | undefined) ?? null,
+          reason: null,
+        })),
+      });
+    }
+    if (url.pathname === "/api/platforms/review") {
+      if (!authed(req)) return json({ error: "unauthorized" }, 401);
+      const body = (await req.json()) as Record<string, unknown>;
+      if (!stub.trades.has(body.id as string)) return json({ error: "not_found" }, 404);
+      stub.reviews.set(body.id as string, body);
+      return json({ ok: true });
+    }
     if (url.pathname === "/api/platforms/disconnect") return json({ ok: true });
     return new Response("not found", { status: 404 });
   },
@@ -183,14 +204,18 @@ const build = spawnSync(
 );
 if (build.status !== 0) throw new Error("extension build failed");
 
-const context = await chromium.launchPersistentContext(join(OUT, "profile"), {
-  // L'obus « headless shell » ne charge pas d'extension : Chromium complet,
-  // en mode sans affichage.
-  channel: "chromium",
-  headless: true,
-  args: [`--disable-extensions-except=${EXT_DIR}`, `--load-extension=${EXT_DIR}`],
-  viewport: { width: 1100, height: 600 },
-});
+// Profil neuf à chaque exécution : un état hérité fausserait le test.
+const context = await chromium.launchPersistentContext(
+  mkdtempSync(join(tmpdir(), "tv-ext-profile-")),
+  {
+    // L'obus « headless shell » ne charge pas d'extension : Chromium complet,
+    // en mode sans affichage.
+    channel: "chromium",
+    headless: true,
+    args: [`--disable-extensions-except=${EXT_DIR}`, `--load-extension=${EXT_DIR}`],
+    viewport: { width: 1100, height: 600 },
+  },
+);
 try {
   let [worker] = context.serviceWorkers();
   worker ??= await context.waitForEvent("serviceworker");
@@ -418,6 +443,7 @@ try {
   await popup.setViewportSize({ width: 360, height: 640 });
   await popup.goto(`chrome-extension://${extensionId}/popup.html`);
   await popup.waitForTimeout(500);
+  await popup.locator('#tabs button[data-tab="settings"]').click();
   await popup.locator("#retry").click();
   check(
     "« Réessayer » vide la file après la panne",
@@ -583,6 +609,13 @@ try {
     ...stub.trades.keys(),
   ]);
   check(
+    "confirmation affichée dans la page du site : « Logged in TradeVault »",
+    await site
+      .waitForSelector("[data-tv-ignore]", { state: "attached", timeout: 6000 })
+      .then(() => true)
+      .catch(() => false),
+  );
+  check(
     "trade gagnant prérempli : date et heures du rejeu, P&L, risque du stop initial",
     nqTrade()?.trade_date === "2023-03-14" &&
       nqTrade()?.entry_time === "09:31" &&
@@ -631,6 +664,43 @@ try {
     stub.tradeWrites - writesBefore === 3,
     stub.tradeWrites - writesBefore,
   );
+
+  // ══ PANNEAU : relire un trade, contrôler le plan, sans quitter le graphique ══
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 380, height: 900 });
+  await panel.goto(`chrome-extension://${extensionId}/popup.html`);
+  const reviewOpen = await panel
+    .waitForSelector("#review:not([hidden])", { timeout: 6000 })
+    .then(() => true)
+    .catch(() => false);
+  const title = await panel.locator("#r-title").textContent();
+  check("panneau : le trade à relire s'ouvre seul, prérempli", reviewOpen && Boolean(title), title);
+  await panel.locator('#r-plan button[data-v="no"]').click();
+  await panel.locator('#r-reason button[data-v="fomo"]').click();
+  await panel.locator('#r-quality button[data-v="4"]').click();
+  await panel.locator('#r-mistakes button[data-v="FOMO entry"]').click();
+  await panel.locator("#r-notes").fill("Entered before the candle closed.");
+  await panel.screenshot({ path: join(OUT, "panel-review.png"), fullPage: true });
+  await panel.locator("#r-save").click();
+  const saved = await until(() => stub.reviews.size === 1);
+  const review = [...stub.reviews.values()][0];
+  check(
+    "relecture enregistrée : plan non respecté (FOMO), qualité, erreur, notes",
+    saved &&
+      review.planRespected === "no" &&
+      review.reason === "fomo" &&
+      review.setupQuality === 4 &&
+      (review.mistakes as string[]).includes("FOMO entry") &&
+      review.notes === "Entered before the candle closed.",
+    review,
+  );
+  await panel.locator('#tabs button[data-tab="journal"]').click();
+  await panel.waitForTimeout(400);
+  check(
+    "journal : les backtests listés dans le panneau",
+    (await panel.locator("#journal li").count()) >= 3,
+  );
+  await panel.screenshot({ path: join(OUT, "panel-journal.png"), fullPage: true });
 } finally {
   await context.close();
   server.stop(true);

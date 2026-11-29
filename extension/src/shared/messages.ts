@@ -20,6 +20,23 @@ export type ExtensionMessage =
   | { type: "status" }
   /** Fenêtre → service worker. */
   | { type: "popup_state" }
+  /** Panneau → service worker : journal des backtests, relecture d'un trade. */
+  | { type: "journal" }
+  /** Bandeau de confirmation (page du site) → ouvrir la relecture. */
+  | { type: "open_review" }
+  | {
+      type: "review";
+      review: {
+        id: string;
+        strategy: string;
+        mistakes: string[];
+        setupQuality: number;
+        confidence: number;
+        notes: string;
+        planRespected: string | null;
+        reason: string | null;
+      };
+    }
   /** Détecteur générique → service worker. */
   | { type: "order_event"; event: OrderEvent; clockAt: string | null }
   | { type: "site_config" }

@@ -65,7 +65,8 @@ n'est jamais évalué sur une requête de page. Rate-limit par IP
 | `/api/crypto/checkout` · `/api/crypto/webhook` | POST | Coinbase Commerce |
 | `/api/admin/*` (`me`, `grants`, `promos`…) | GET/POST | Accès offerts et codes promo, réservé à `ADMIN_EMAILS` |
 | `/api/platforms/pair` · `events` · `screenshot` · `disconnect` | POST | Extension de synchro des backtests : code d'appairage à usage unique, puis jeton d'extension `tvx_…` (empreinte en base, `platformFromRequest`) — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
-| `/api/platforms/status` | GET | État de l'appairage pour la fenêtre de l'extension |
+| `/api/platforms/status` | GET | État de l'appairage pour le panneau de l'extension |
+| `/api/platforms/trades` · `/api/platforms/review` | GET · POST | Panneau de l'extension : 50 derniers backtests (URL signées, réflexion jointe) ; relecture d'un trade (plan respecté → `trade_reflection`) |
 | `/robots.txt`, `/sitemap.xml` | GET | Générés depuis `PUBLIC_ROUTES` — voir [`SEO.md`](SEO.md) |
 
 `src/server.ts` normalise aussi les erreurs SSR catastrophiques en page HTML

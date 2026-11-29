@@ -98,6 +98,10 @@ declare namespace chrome {
       files: string[];
     }): Promise<unknown[]>;
   }
+  namespace sidePanel {
+    function setPanelBehavior(b: { openPanelOnActionClick: boolean }): Promise<void>;
+    function open(o: { tabId?: number; windowId?: number }): Promise<void>;
+  }
   namespace windows {
     function get(windowId: number): Promise<{ id?: number; focused: boolean }>;
   }

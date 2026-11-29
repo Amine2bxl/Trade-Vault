@@ -43,6 +43,8 @@ export interface SyncDeps {
     delete(key: string): Promise<unknown>;
   };
   log(e: LogEvent): Promise<void>;
+  /** Un trade clos vient d'entrer au journal (confirmation à l'écran). */
+  onTradeLogged?(e: LedgerEntry): void;
   extensionVersion: string;
 }
 
@@ -130,6 +132,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
         report.synced++;
         if (e.snapshot.status === "closed" && r?.status === "synced") {
           await deps.log({ at: deps.now(), symbol: e.snapshot.symbol, kind: "trade_synced" });
+          deps.onTradeLogged?.(next);
         }
       }
       if (next.sync === "error" && e.sync !== "error") {

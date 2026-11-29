@@ -80,6 +80,18 @@ function syncNow(): Promise<FlushReport> {
         positions: db.positions,
         shots: db.shots,
         log: db.events.add,
+        // Confirmation dans la page du site : le trade est au journal.
+        onTradeLogged: (e) => {
+          if (e.tabId == null) return;
+          void chrome.tabs
+            .sendMessage(e.tabId, {
+              type: "trade_logged",
+              symbol: e.snapshot.symbol,
+              direction: e.snapshot.direction,
+              pnl: e.snapshot.netPnl ?? null,
+            })
+            .catch(() => undefined);
+        },
         extensionVersion: VERSION,
       });
       if (report.sent > 0 || report.shotsUploaded > 0) {
@@ -112,7 +124,9 @@ async function onObservation(
   let outcome = { kind: "unchanged" } as ObserveOutcome;
   await db.positions.update(key, (prev) => {
     outcome = observe(prev, obs, Date.now());
-    return outcome.kind === "accepted" ? outcome.entry : undefined;
+    return outcome.kind === "accepted"
+      ? { ...outcome.entry, tabId: tab?.id ?? prev?.tabId ?? null }
+      : undefined;
   });
   if (outcome.kind === "unchanged") return { ok: true, events: [] };
   if (outcome.kind === "invalid") {
@@ -394,6 +408,25 @@ async function popupState() {
   };
 }
 
+// ── Journal et relecture (le jeton reste ici) ────────────────────────────
+async function callApi(path: string, init: RequestInit = {}) {
+  const p = await pairing();
+  if (!p) return { ok: false, error: "not_paired" };
+  try {
+    const res = await fetch(`${p.apiBase}${path}`, {
+      ...init,
+      headers: { ...(init.headers ?? {}), authorization: `Bearer ${p.token}` },
+    });
+    const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    if (res.status === 401) await chrome.storage.local.set({ [AUTH_ERROR_KEY]: "token_expired" });
+    return res.ok
+      ? { ok: true, ...body }
+      : { ok: false, error: (body.error as string) ?? `http_${res.status}` };
+  } catch {
+    return { ok: false, error: "network" };
+  }
+}
+
 // ── Routage des messages, avec contrôle de l'expéditeur ──────────────────
 chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   const msg = raw as ExtensionMessage;
@@ -448,6 +481,26 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       if (!fromExtension && !isAppOrigin(origin))
         return sendResponse({ ok: false, error: "forbidden" });
       return reply(status());
+    case "open_review":
+      // Le clic du trader dans le bandeau est le geste qu'exige `sidePanel.open`.
+      return reply(
+        chrome.sidePanel
+          .open({ tabId: sender.tab?.id })
+          .then(() => ({ ok: true }))
+          .catch(() => ({ ok: false })),
+      );
+    case "journal":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(callApi("/api/platforms/trades"));
+    case "review":
+      if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
+      return reply(
+        callApi("/api/platforms/review", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(msg.review),
+        }),
+      );
     case "popup_state":
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
       return reply(popupState());
@@ -473,6 +526,15 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
 chrome.alarms.onAlarm.addListener((alarm) => {
   if (alarm.name === ALARM) void syncNow();
 });
-// Reprise après un redémarrage du navigateur ou une mise à jour.
-chrome.runtime.onStartup.addListener(() => void syncNow());
-chrome.runtime.onInstalled.addListener(() => void syncNow());
+// Reprise après un redémarrage du navigateur ou une mise à jour. Le clic sur
+// l'icône ouvre le panneau latéral (et accorde `activeTab` à l'onglet).
+const panelOnClick = () =>
+  chrome.sidePanel?.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => undefined);
+chrome.runtime.onStartup.addListener(() => {
+  void panelOnClick();
+  void syncNow();
+});
+chrome.runtime.onInstalled.addListener(() => {
+  void panelOnClick();
+  void syncNow();
+});

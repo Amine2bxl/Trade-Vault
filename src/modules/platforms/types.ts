@@ -121,3 +121,20 @@ export const LIMITS = {
   /** Une capture JPEG compressée ; au-delà, l'extension la réduit encore. */
   maxScreenshotBytes: 1_500_000,
 } as const;
+
+/**
+ * Contrôle du plan après un trade — MÊMES valeurs que la réflexion de l'app
+ * (`app/store/tradeIntel` : `PlanRespected`, `REFLECTION_REASONS` ; vérifié
+ * par `tests/platformIngest.test.ts`), table `trade_reflection`.
+ */
+export const PLAN_RESPECTED = ["yes", "partial", "no"] as const;
+export const PLAN_REASONS = [
+  "fomo",
+  "revenge",
+  "early_entry",
+  "late_entry",
+  "wrong_setup",
+  "wrong_timing",
+  "wrong_risk",
+  "other",
+] as const;

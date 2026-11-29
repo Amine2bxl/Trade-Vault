@@ -19,3 +19,9 @@
 - Migrations appliquées en production via l'outil Supabase (accord du propriétaire) : `backtest_platforms`, `backtest_any_site`. Contrôle préalable en lecture seule des dépendances (colonnes de provenance, noms de contraintes, aucune valeur hors liste).
 - PR #257 fusionnée (commit de fusion « Merge #257 : … », convention du dépôt).
 - Leçon : sans migration appliquée ni code en ligne, l'extension n'a rien à joindre — l'aperçu Vercel est protégé par SSO et l'extension n'accepte que tradevault.be.
+
+## 2026-11-29 — Ouverture auto + panneau latéral de l'extension
+- Livré : dans l'app, un backtest `review_pending` inséré ouvre le `TradeModal` (8 s, compte basculé) ; extension v0.3.0 en panneau latéral (Review / Journal / Settings), bandeau « Logged in TradeVault » dans la page, plan respecté → `trade_reflection` via `POST /api/platforms/review`.
+- Choix : pas de `TradeModal` en iframe dans le panneau — l'app interdit l'affichage en cadre (anti-clickjacking), protection gardée ; le panneau reprend les champs de relecture.
+- Erreur (E2E) : profil Chromium rangé dans `E2E_OUT` → une 2e exécution héritait de l'appairage (28/37) → profil neuf `mkdtemp` à chaque exécution.
+- Erreur : `strategy` limitée à 50 caractères en base (`trades_strategy_len`) → même borne côté serveur.

@@ -25,6 +25,8 @@ import { sha256Hex } from "@/domain/importKey";
 import {
   isPlatformId,
   LIMITS,
+  PLAN_REASONS,
+  PLAN_RESPECTED,
   positionColumns,
   positionToTradeRows,
   validateSnapshot,
@@ -438,5 +440,143 @@ export async function handlePlatformDisconnect(request: Request): Promise<Respon
   const caller = await platformFromRequest(request, sb);
   if (caller instanceof Response) return caller;
   await sb.from("platform_connections").delete().eq("id", caller.connectionId);
+  return json({ ok: true });
+}
+
+// ── Journal et relecture depuis l'extension ──────────────────────────────
+
+const JOURNAL_COLS =
+  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price";
+
+/**
+ * Les 50 derniers backtests du compte de la connexion, avec des liens signés
+ * (1 h) vers leurs captures — en UNE requête de signature. Le jeton ne voit
+ * que SON compte de backtest : jamais les trades réels.
+ */
+export async function handlePlatformTrades(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const { data, error } = await sb
+    .from("trades")
+    .select(JOURNAL_COLS)
+    .eq("user_id", caller.userId)
+    .eq("account_id", caller.accountId)
+    .eq("source", "backtest")
+    .order("trade_date", { ascending: false })
+    .order("exit_time", { ascending: false })
+    .limit(50);
+  if (error) return fail("unavailable", 503);
+  const rows = (data ?? []) as { screenshots: string[] | null }[];
+  const paths = rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
+  const urls: Record<string, string> = {};
+  if (paths.length > 0) {
+    const { data: signed } = await sb.storage
+      .from("trade-screenshots")
+      .createSignedUrls(paths, 3600);
+    for (const s of (signed ?? []) as { path: string | null; signedUrl: string | null }[]) {
+      if (s.path && s.signedUrl) urls[s.path] = s.signedUrl;
+    }
+  }
+  // Le contrôle du plan (`trade_reflection`) en une lecture pour tout le lot.
+  const ids = (rows as unknown as { id: string }[]).map((r) => r.id);
+  const plans: Record<string, { plan_respected: string | null; reason: string | null }> = {};
+  if (ids.length > 0) {
+    const { data: refl } = await sb
+      .from("trade_reflection")
+      .select("trade_id, plan_respected, reason")
+      .eq("user_id", caller.userId)
+      .in("trade_id", ids);
+    for (const r of (refl ?? []) as {
+      trade_id: string;
+      plan_respected: string | null;
+      reason: string | null;
+    }[]) {
+      plans[r.trade_id] = r;
+    }
+  }
+  return json({
+    trades: (rows as unknown as Record<string, unknown>[]).map((r) => ({
+      ...r,
+      screenshots: ((r.screenshots as string[] | null) ?? []).map((p) => urls[p]).filter(Boolean),
+      plan_respected: plans[r.id as string]?.plan_respected ?? null,
+      reason: plans[r.id as string]?.reason ?? null,
+    })),
+  });
+}
+
+const PLAN_VALUES: readonly string[] = PLAN_RESPECTED;
+const REASONS: readonly string[] = PLAN_REASONS;
+
+const text = (v: unknown, max: number) =>
+  typeof v === "string" && v.length <= max ? v.trim() : null;
+
+/**
+ * La relecture d'un backtest depuis l'extension : le JUGEMENT du trader
+ * (setup, erreurs, qualité, confiance, notes), jamais l'exécution. Le trade
+ * doit être un backtest du compte de la connexion ; il devient « relu ».
+ */
+export async function handlePlatformReview(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const body = (await readJson(request)) as Record<string, unknown> | undefined;
+  const id = text(body?.id, 64);
+  const strategy = text(body?.strategy, 50); // contrainte `trades_strategy_len`
+  const notes = text(body?.notes ?? "", 5000);
+  const quality = body?.setupQuality;
+  const confidence = body?.confidence;
+  const plan = body?.planRespected ?? null;
+  const reason = body?.reason ?? null;
+  const mistakes = Array.isArray(body?.mistakes)
+    ? body.mistakes.map((m) => text(m, 60)).filter((m): m is string => Boolean(m))
+    : null;
+  if (
+    !id ||
+    strategy === null ||
+    notes === null ||
+    !mistakes ||
+    mistakes.length > 12 ||
+    !Number.isInteger(quality) ||
+    (quality as number) < 1 ||
+    (quality as number) > 5 ||
+    !Number.isInteger(confidence) ||
+    (confidence as number) < 0 ||
+    (confidence as number) > 100 ||
+    (plan !== null && !PLAN_VALUES.includes(plan as string)) ||
+    (reason !== null && !REASONS.includes(reason as string))
+  ) {
+    return fail("invalid_body", 400);
+  }
+  const { data, error } = await sb
+    .from("trades")
+    .update({
+      strategy: strategy || "Other",
+      mistakes,
+      setup_quality: quality,
+      confidence,
+      notes,
+      review_pending: false,
+    })
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .eq("account_id", caller.accountId)
+    .eq("source", "backtest")
+    .select("id");
+  if (error) return fail("write_failed", 502);
+  if (!data || data.length !== 1) return fail("not_found", 404);
+  // Le contrôle du plan : la MÊME table que le formulaire de l'app
+  // (`trade_reflection`), lue par Jarvis et le coaching d'après-trade.
+  if (plan !== null) {
+    const { error: reflError } = await sb
+      .from("trade_reflection")
+      .upsert(
+        { user_id: caller.userId, trade_id: id, plan_respected: plan, reason },
+        { onConflict: "trade_id" },
+      );
+    if (reflError) return fail("write_failed", 502);
+  }
   return json({ ok: true });
 }

@@ -8,10 +8,14 @@ Chantier en cours : synchro automatique des backtests (Alltra Optimizer) par ext
 - Synchro des backtests EN PRODUCTION : PR #257 fusionnée dans `main` (`ea13b05`), migrations
   `backtest_platforms` et `backtest_any_site` appliquées sur Supabase le 2026-11-29 (vérifiées :
   tables, contraintes, fonctions service_role seulement, RLS, temps réel ; trades existants intacts).
-- Extension v0.2.0 (`extension/release`, `bun run ext:zip`) : détecteur générique, tout site de
-  backtest activé (D-005). Aucune vraie plateforme encore vérifiée.
-- Portes vertes : typecheck, lint (0 erreur), build, 2 260 tests (UTC, New York, Auckland),
-  SQL, extension (typecheck, build, 48 tests, E2E Chromium 33/33).
+- PR #258 (branche `claude/awesome-allen-lrb678`, NON fusionnée, attend l'accord du propriétaire) :
+  ouverture auto du `TradeModal` à l'arrivée d'un backtest ; extension v0.3.0 en panneau latéral
+  (Review / Journal / Settings), bandeau « Logged in TradeVault », contrôle du plan
+  (`/api/platforms/trades`, `/api/platforms/review`). Aucune migration nouvelle.
+- Extension : détecteur générique, tout site activé (D-005), TradingView compris. Aucune vraie
+  plateforme encore vérifiée.
+- Portes vertes : typecheck, lint (0 erreur), build, 2 261 tests (UTC, New York, Auckland),
+  SQL, extension (typecheck, 48 tests, E2E Chromium 37/37).
 
 ## Décisions clés
 - D-001 (remplacée par D-005) : pas d'adaptateur Alltra sans permission écrite.
@@ -21,7 +25,8 @@ Chantier en cours : synchro automatique des backtests (Alltra Optimizer) par ext
 - D-004 : ingestion en rôle de service derrière un jeton d'extension (empreinte), écritures par fonctions SQL.
 
 ## Prochaines étapes
-1. Tester l'extension sur la vraie plateforme du propriétaire ; ajuster le parseur sur ses textes réels.
+1. Fusionner PR #258 (sur demande du propriétaire), puis tester v0.3.0 sur sa vraie plateforme et
+   sur TradingView ; ajuster le parseur sur leurs textes réels.
 2. Publication Chrome Web Store (fiche, politique de confidentialité, justification des permissions).
 3. Régénérer `src/integrations/supabase/types.ts` (tables `platform_*` absentes des types générés).
 

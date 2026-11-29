@@ -1,12 +1,17 @@
+import { MISTAKE_OPTIONS, STRATEGIES } from "../../../src/app/types";
+import { PLAN_REASONS } from "../../../src/modules/platforms/types";
 import { APP_ORIGINS, isAppOrigin } from "../shared/config";
 import type { PairingStatus, SiteConfig } from "../shared/messages";
 import type { LogEvent } from "../storage/db";
 
 /**
- * La fenêtre de l'extension : elle n'invente aucun état. Tout ce qu'elle
- * affiche vient du service worker (`popup_state`), et elle se redessine quand
- * le stockage de l'extension change (synchro terminée, appairage, nouvelle
- * observation) — sans minuterie.
+ * LE PANNEAU — trois onglets, rien d'autre :
+ *   À relire  le dernier trade enregistré tout seul, ses captures avant/après,
+ *             « plan respecté ? » et le jugement en quelques clics ;
+ *   Journal   les backtests du compte ;
+ *   Réglages  le site suivi, les captures, la synchro.
+ * Tout ce qu'il affiche vient du service worker ou de TradeVault ; il se
+ * redessine quand le stockage de l'extension change (pas de minuterie).
  */
 
 interface PopupState {
@@ -16,179 +21,288 @@ interface PopupState {
   open: number;
   pending: number;
   errors: number;
-  closedSynced: number;
-  shotsPending: number;
-  positions: {
-    symbol: string;
-    direction: string;
-    position: string;
-    sync: string;
-    error: string | null;
-  }[];
+  positions: { error: string | null }[];
   events: LogEvent[];
 }
 
-const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+interface JournalTrade {
+  id: string;
+  trade_date: string;
+  symbol: string;
+  direction: string;
+  pnl: number;
+  risk_amount: number;
+  r_multiple: number;
+  risk_source: string | null;
+  review_pending: boolean;
+  strategy: string;
+  mistakes: string[];
+  setup_quality: number;
+  confidence: number;
+  notes: string;
+  entry_time: string;
+  exit_time: string;
+  screenshots: string[];
+  plan_respected: string | null;
+  reason: string | null;
+}
 
+const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const el = <K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, cls?: string) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const money = (n: number) => `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(2)}`;
+const time = (ms: number) =>
+  new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+const REASON_LABEL: Record<string, string> = {
+  fomo: "FOMO",
+  revenge: "Revenge",
+  early_entry: "Early entry",
+  late_entry: "Late entry",
+  wrong_setup: "Wrong setup",
+  wrong_timing: "Wrong timing",
+  wrong_risk: "Wrong risk",
+  other: "Other",
+};
 const EVENT_LABEL: Record<string, string> = {
-  detected: "Position detected",
-  opened: "Position opened",
-  scaled_in: "Added to position",
-  partially_closed: "Partial exit",
-  stops_updated: "Stop / target moved",
-  closed: "Position closed",
-  edited: "Edited on the platform",
-  deleted: "Deleted on the platform",
-  reversed: "Position reversed",
-  trade_synced: "Trade sent to the journal",
-  sync_error: "Sync error",
-  auth_required: "Connection expired",
-  paired: "Connected to TradeVault",
-  site_activated: "Tracking enabled on",
-  order_placed: "Order placed",
-  order_working: "Order working",
   order_filled: "Order filled",
-  order_partially_filled: "Order partially filled",
+  order_partially_filled: "Partial fill",
   order_rejected: "Order rejected",
   order_cancelled: "Order cancelled",
+  order_working: "Order working",
+  order_placed: "Order placed",
   order_closed: "Position closed",
-  observation_rejected: "Unreadable data ignored",
-  screenshot_entry_captured: "Entry screenshot taken",
-  screenshot_exit_captured: "Exit screenshot taken",
-  screenshot_entry_uploaded: "Entry screenshot saved",
-  screenshot_exit_uploaded: "Exit screenshot saved",
-  screenshot_entry_skipped: "Entry screenshot skipped",
-  screenshot_exit_skipped: "Exit screenshot skipped",
-  screenshot_entry_failed: "Entry screenshot failed",
-  screenshot_exit_failed: "Exit screenshot failed",
+  opened: "Position opened",
+  closed: "Position closed",
+  trade_synced: "Logged in journal",
+  screenshot_entry_uploaded: "Before screenshot saved",
+  screenshot_exit_uploaded: "After screenshot saved",
+  screenshot_entry_skipped: "Before screenshot skipped",
+  screenshot_exit_skipped: "After screenshot skipped",
+  paired: "Connected",
+  site_activated: "Tracking on",
+  auth_required: "Connection expired",
+  sync_error: "Sync error",
 };
 
-/** Le refus de Chrome le plus probable, dit en clair. */
-function eventDetail(e: LogEvent): string {
-  if (e.detail?.includes("activeTab"))
-    return " — click the TradeVault icon (Alt+Shift+K) in this tab once";
-  if (e.detail === "tab_hidden") return " — the chart tab was not in front";
-  return "";
-}
+let state: PopupState | null = null;
+let trades: JournalTrade[] = [];
+let current: JournalTrade | null = null;
+type Tab = "review" | "journal" | "settings";
+let chosenTab = false;
 
-const ERROR_LABEL: Record<string, string> = {
-  token_expired:
-    "Your connection expired. Reconnect from TradeVault → Settings → Connected platforms.",
-  unauthorized: "TradeVault no longer recognises this extension. Reconnect it from TradeVault.",
-  plan_limit:
-    "Your plan's monthly trade limit is reached: closed backtests wait until you upgrade.",
-  retry_exhausted: "TradeVault could not be reached after several attempts. Use Retry now.",
-};
-
-const time = (ms: number) =>
-  new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-let previous: PopupState | null = null;
-let seenEventIds = new Set<number>();
-
-function setNode(name: string, state: "idle" | "on" | "warn", sub: string, live = false) {
-  const node = document.querySelector<HTMLElement>(`[data-node="${name}"]`);
-  if (!node) return;
-  node.dataset.state = state;
-  node.dataset.live = live ? "1" : "0";
-  $(`node-${name}`).textContent = sub;
-}
-
-function setLink(name: string, state: "idle" | "on" | "warn", pulse: boolean) {
-  const link = document.querySelector<HTMLElement>(`[data-link="${name}"]`);
-  if (!link) return;
-  link.dataset.state = state;
-  // Relancer le tracé : retirer puis reposer l'attribut à l'image suivante.
-  link.dataset.pulse = "0";
-  if (pulse) requestAnimationFrame(() => (link.dataset.pulse = "1"));
-}
-
-function render(s: PopupState) {
-  const { status } = s;
-  $("version").textContent = `v${status.version}`;
-  const chip = $("state-chip");
-  const authError = status.authError;
-  chip.textContent = authError ? "Reconnect" : status.paired ? "Connected" : "Not connected";
-  chip.dataset.tone = authError ? "warn" : status.paired ? "ok" : "";
-
-  const tracked = Boolean(site && s.sites[site.origin]);
-  $("node-platform-name").textContent = site ? site.host : "Backtest site";
-  setNode("platform", tracked ? "on" : "idle", tracked ? "Tracked" : "Not tracked");
-  setNode("extension", "on", s.pending > 0 ? `${s.pending} waiting` : "Running");
-  setLink("platform", tracked ? "on" : "idle", false);
-  renderSite(s);
-  const justSynced =
-    previous !== null && s.lastSyncAt !== null && s.lastSyncAt !== previous.lastSyncAt;
-  if (authError) {
-    setNode("app", "warn", "Reconnect needed");
-    setLink("app", "warn", false);
-  } else if (status.paired) {
-    setNode("app", "on", status.accountName ?? "Connected", s.pending > 0);
-    setLink("app", "on", justSynced);
-  } else {
-    setNode("app", "idle", "Not connected");
-    setLink("app", "idle", false);
+// ── Onglets ───────────────────────────────────────────────────────────────
+function show(next: Tab) {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
+    b.setAttribute("aria-selected", String(b.dataset.tab === next));
   }
-
-  $("m-open").textContent = String(s.open);
-  $("m-pending").textContent = String(s.pending);
-  $("m-synced").textContent = String(s.closedSynced);
-  $("m-shots").textContent = String(s.shotsPending);
-  $("last-sync").textContent = s.lastSyncAt ? `Last sync ${time(s.lastSyncAt)}` : "Never synced";
-
-  const positions = $("positions");
-  positions.replaceChildren(
-    ...s.positions.map((p) => {
-      const li = document.createElement("li");
-      const label = document.createElement("span");
-      const b = document.createElement("b");
-      b.textContent = `${p.symbol} ${p.direction}`;
-      label.append(b, ` · ${p.position.replace("_", " ").toLowerCase()}`);
-      const state = document.createElement("span");
-      state.textContent =
-        p.sync === "SYNCED" ? "synced" : p.sync === "ERROR" ? (p.error ?? "error") : "waiting";
-      li.append(label, state);
-      return li;
-    }),
-  );
-  $("positions-card").hidden = s.positions.length === 0;
-
-  const events = $("events");
-  events.replaceChildren(
-    ...s.events.map((e) => {
-      const li = document.createElement("li");
-      if (e.id != null && !seenEventIds.has(e.id) && previous) li.dataset.new = "1";
-      const label = document.createElement("span");
-      if (e.symbol) {
-        const b = document.createElement("b");
-        b.textContent = e.symbol;
-        label.append(b, " ");
-      }
-      label.append(
-        (EVENT_LABEL[e.kind] ?? e.kind) + (e.kind.endsWith("_skipped") ? eventDetail(e) : ""),
-      );
-      const t = document.createElement("time");
-      t.textContent = time(e.at);
-      li.append(label, t);
-      return li;
-    }),
-  );
-  seenEventIds = new Set(s.events.map((e) => e.id ?? -1));
-  $("events-empty").hidden = s.events.length > 0;
-
-  const errorCode = authError ?? s.positions.find((p) => p.error)?.error ?? null;
-  const error = $("error");
-  error.hidden = !errorCode;
-  error.textContent = errorCode ? (ERROR_LABEL[errorCode] ?? `Sync error: ${errorCode}`) : "";
-
-  $("connect").hidden = status.paired && !authError;
-  $("connect").textContent = authError ? "Reconnect in TradeVault" : "Connect in TradeVault";
-  $("retry").hidden = !status.paired || (s.pending === 0 && s.errors === 0 && !authError);
-  $("disconnect").hidden = !status.paired;
-  previous = s;
+  for (const v of document.querySelectorAll<HTMLElement>("[data-view]")) {
+    v.hidden = v.dataset.view !== next;
+  }
+}
+for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
+  b.addEventListener("click", () => {
+    chosenTab = true;
+    show(b.dataset.tab as Tab);
+  });
 }
 
-// ── Ce site ────────────────────────────────────────────────────────────
+// ── Choix uniques / multiples (boutons pressés) ─────────────────────────────
+function pressGroup(
+  container: HTMLElement,
+  values: readonly (string | number)[],
+  labels?: (v: string) => string,
+) {
+  container.replaceChildren(
+    ...values.map((v) => {
+      const b = el("button", labels ? labels(String(v)) : String(v));
+      b.type = "button";
+      b.dataset.v = String(v);
+      b.setAttribute("aria-pressed", "false");
+      return b;
+    }),
+  );
+}
+const pressed = (c: HTMLElement) =>
+  [...c.querySelectorAll<HTMLButtonElement>("button[aria-pressed='true']")].map(
+    (b) => b.dataset.v!,
+  );
+function setPressed(c: HTMLElement, values: readonly string[]) {
+  for (const b of c.querySelectorAll<HTMLButtonElement>("button")) {
+    b.setAttribute("aria-pressed", String(values.includes(b.dataset.v!)));
+  }
+}
+function single(c: HTMLElement, onChange?: () => void) {
+  c.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    setPressed(c, on ? [b.dataset.v!] : []);
+    onChange?.();
+  });
+}
+function multi(c: HTMLElement) {
+  c.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest("button");
+    if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
+  });
+}
+
+pressGroup($("r-quality"), [1, 2, 3, 4, 5]);
+pressGroup($("r-reason"), PLAN_REASONS, (v) => REASON_LABEL[v] ?? v);
+pressGroup($("r-mistakes"), MISTAKE_OPTIONS);
+$<HTMLSelectElement>("r-setup").append(
+  ...STRATEGIES.map((s) => Object.assign(el("option", s), { value: s })),
+);
+single($("r-plan"), () => {
+  const plan = pressed($("r-plan"))[0];
+  $("r-reason").hidden = !plan || plan === "yes";
+  if ($("r-reason").hidden) setPressed($("r-reason"), []);
+});
+single($("r-quality"));
+single($("r-reason"));
+multi($("r-mistakes"));
+
+// ── Relecture ─────────────────────────────────────────────────────────────
+function openReview(t: JournalTrade | null) {
+  current = t;
+  $("review").hidden = !t;
+  $("review-empty").hidden = Boolean(t);
+  $("r-error").hidden = true;
+  if (!t) return;
+  $("r-title").textContent = `${t.symbol} ${t.direction}`;
+  $("r-meta").textContent = `${t.trade_date} · ${t.entry_time || "—"} → ${t.exit_time || "—"}`;
+  const pnl = $("r-pnl");
+  pnl.textContent = money(Number(t.pnl));
+  pnl.className = `tv-num ${Number(t.pnl) >= 0 ? "tv-pos" : "tv-neg"}`;
+  // R relu : le même calcul que le journal (P&L / risque du stop initial).
+  $("r-r").textContent =
+    Number(t.risk_amount) > 0
+      ? `${(Number(t.pnl) / Number(t.risk_amount)).toFixed(2)}R`
+      : "R unknown";
+  const shots = $("r-shots");
+  shots.replaceChildren(
+    ...["Before", "After"].map((label, i) => {
+      const f = el("figure");
+      const url = t.screenshots[i];
+      if (url) {
+        const a = Object.assign(el("a"), { href: url, target: "_blank", rel: "noopener" });
+        a.append(Object.assign(el("img"), { src: url, alt: `${label} screenshot` }));
+        f.append(a);
+      } else f.append(el("div", "No screenshot", "tv-noshot"));
+      f.append(el("figcaption", label));
+      return f;
+    }),
+  );
+  setPressed($("r-plan"), t.plan_respected ? [t.plan_respected] : []);
+  $("r-reason").hidden = !t.plan_respected || t.plan_respected === "yes";
+  setPressed($("r-reason"), t.reason ? [t.reason] : []);
+  $<HTMLSelectElement>("r-setup").value = (STRATEGIES as readonly string[]).includes(t.strategy)
+    ? t.strategy
+    : "Other";
+  // Un import non relu n'a pas encore de qualité : rien n'est pré-coché.
+  setPressed($("r-quality"), t.review_pending ? [] : [String(t.setup_quality)]);
+  setPressed($("r-mistakes"), t.mistakes ?? []);
+  $<HTMLTextAreaElement>("r-notes").value = t.notes ?? "";
+  const base = state?.status.apiBase ?? APP_ORIGINS[0];
+  $<HTMLAnchorElement>("r-open").href = `${base}/journal`;
+}
+
+$("review").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (!current) return;
+  const save = $<HTMLButtonElement>("r-save");
+  save.disabled = true;
+  const plan = pressed($("r-plan"))[0] ?? null;
+  const quality = Number(pressed($("r-quality"))[0] ?? current.setup_quality);
+  const res = (await chrome.runtime.sendMessage({
+    type: "review",
+    review: {
+      id: current.id,
+      strategy: $<HTMLSelectElement>("r-setup").value,
+      mistakes: pressed($("r-mistakes")),
+      setupQuality: quality,
+      confidence: current.confidence,
+      notes: $<HTMLTextAreaElement>("r-notes").value,
+      planRespected: plan,
+      reason: plan && plan !== "yes" ? (pressed($("r-reason"))[0] ?? null) : null,
+    },
+  })) as { ok: boolean; error?: string };
+  save.disabled = false;
+  if (!res?.ok) {
+    $("r-error").hidden = false;
+    $("r-error").textContent = `Not saved (${res?.error ?? "error"}). Try again.`;
+    return;
+  }
+  await loadJournal();
+  openReview(trades.find((t) => t.review_pending) ?? null);
+});
+
+// ── Journal ───────────────────────────────────────────────────────────────
+function renderJournal() {
+  const pending = trades.filter((t) => t.review_pending).length;
+  $("review-count").hidden = pending === 0;
+  $("review-count").textContent = String(pending);
+  $("journal-empty").hidden = trades.length > 0;
+  const net = trades.reduce((s, t) => s + Number(t.pnl), 0);
+  $("j-summary").textContent = trades.length
+    ? `${trades.length} trade${trades.length > 1 ? "s" : ""} · net ${money(net)}`
+    : "";
+  $("journal").replaceChildren(
+    ...trades.map((t) => {
+      const b = el("button");
+      b.type = "button";
+      const left = el("span");
+      left.append(
+        el("b", `${t.symbol} ${t.direction}`),
+        el("span", ` · ${t.trade_date}`, "tv-meta"),
+      );
+      const right = el(
+        "span",
+        money(Number(t.pnl)),
+        `tv-num ${Number(t.pnl) >= 0 ? "tv-pos" : "tv-neg"}`,
+      );
+      const sub = el(
+        "span",
+        t.review_pending
+          ? "To review"
+          : `${t.strategy} · plan ${t.plan_respected === "yes" ? "respected" : t.plan_respected === "no" ? "broken" : t.plan_respected === "partial" ? "partly" : "—"}`,
+        t.review_pending ? "tv-tag" : "tv-meta",
+      );
+      b.append(left, right, sub);
+      b.addEventListener("click", () => {
+        openReview(t);
+        show("review");
+      });
+      const li = el("li");
+      li.append(b);
+      return li;
+    }),
+  );
+}
+
+async function loadJournal() {
+  if (!state?.status.paired || state.status.authError) return;
+  const res = (await chrome.runtime.sendMessage({ type: "journal" })) as {
+    ok: boolean;
+    trades?: JournalTrade[];
+  };
+  if (!res?.ok) return;
+  trades = res.trades ?? [];
+  renderJournal();
+  // Le trade à relire s'ouvre seul ; une relecture en cours n'est pas écrasée.
+  if (!current || !trades.some((t) => t.id === current?.id)) {
+    openReview(trades.find((t) => t.review_pending) ?? null);
+  }
+  if (!chosenTab)
+    show(trades.some((t) => t.review_pending) || trades.length === 0 ? "review" : "journal");
+}
+
+// ── Ce site ─────────────────────────────────────────────────────────────
 interface CurrentSite {
   origin: string;
   host: string;
@@ -196,7 +310,6 @@ interface CurrentSite {
 }
 let site: CurrentSite | null = null;
 let allTabs = false;
-
 const ZONES = [
   "America/New_York",
   "America/Chicago",
@@ -210,29 +323,26 @@ const ZONES = [
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
 async function loadSite() {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const url = tab?.url ? new URL(tab.url) : null;
-  // Ni TradeVault, ni une page interne du navigateur : un site à suivre.
-  if (tab?.id != null && url && /^https?:$/.test(url.protocol) && !isAppOrigin(url.origin)) {
-    site = { origin: url.origin, host: url.hostname, tabId: tab.id };
+  const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+  const url = t?.url ? new URL(t.url) : null;
+  if (t?.id != null && url && /^https?:$/.test(url.protocol) && !isAppOrigin(url.origin)) {
+    site = { origin: url.origin, host: url.hostname, tabId: t.id };
   }
   allTabs = await chrome.permissions.contains({ origins: ["<all_urls>"] });
-  const select = $<HTMLSelectElement>("site-tz");
-  for (const z of [...new Set([localZone, ...ZONES])]) {
-    const o = document.createElement("option");
-    o.value = z;
-    o.textContent = z;
-    select.append(o);
-  }
+  $<HTMLSelectElement>("site-tz").append(
+    ...[...new Set([localZone, ...ZONES])].map((z) => Object.assign(el("option", z), { value: z })),
+  );
 }
 
 function renderSite(s: PopupState) {
   const config = site ? s.sites[site.origin] : undefined;
-  $("site-name").textContent = site ? site.host : "Open your backtest site in this tab";
+  $("site-name").textContent = site
+    ? site.host
+    : "Open your backtest site or TradingView in this tab";
   $("site-status").textContent = !site
     ? "The extension tracks only the sites you enable."
     : config
-      ? "Orders and fills shown on this page are read and logged."
+      ? "Tracked: orders and fills shown on this page are logged."
       : "Not tracked. Enable it once: Chrome asks for access to this site only.";
   $("site-activate").hidden = !site || Boolean(config);
   $("site-clock-pick").hidden = !config;
@@ -242,19 +352,17 @@ function renderSite(s: PopupState) {
     $<HTMLSelectElement>("site-tz").value = config.timeZone;
     $("site-clock").textContent = config.clockSelector
       ? `Replay clock: “${config.clockSample ?? "set"}”`
-      : "Replay clock: not set — trades are dated today. Pick it so backtests keep their market date.";
+      : "Replay clock not set: trades are dated today. Pick it on a replay site.";
   }
   $("capture-mode").textContent = allTabs
-    ? "Screenshots: instant on every tracked site."
-    : "Screenshots: instant on this tab after you open this window here (Chrome rule). Allow every tab to skip that click.";
+    ? "Before/after screenshots are instant on every tracked site."
+    : "Screenshots work on this tab once you open this panel here. Allow every tab to skip that click.";
   $("capture-all").hidden = allTabs;
 }
 
 $("site-activate").addEventListener("click", async () => {
   if (!site) return;
-  // Le geste du trader est requis : la demande part d'ici, pas du service worker.
-  const granted = await chrome.permissions.request({ origins: [`${site.origin}/*`] });
-  if (!granted) return;
+  if (!(await chrome.permissions.request({ origins: [`${site.origin}/*`] }))) return;
   await chrome.runtime.sendMessage({
     type: "activate_site",
     origin: site.origin,
@@ -268,52 +376,88 @@ $("site-off").addEventListener("click", async () => {
   await chrome.runtime.sendMessage({ type: "deactivate_site", origin: site.origin });
   void refresh();
 });
-$("site-tz").addEventListener("change", async (e) => {
+$("site-tz").addEventListener("change", (e) => {
   if (!site) return;
-  const timeZone = (e.target as HTMLSelectElement).value;
-  await chrome.runtime.sendMessage({ type: "set_site_timezone", origin: site.origin, timeZone });
+  void chrome.runtime.sendMessage({
+    type: "set_site_timezone",
+    origin: site.origin,
+    timeZone: (e.target as HTMLSelectElement).value,
+  });
 });
 $("site-clock-pick").addEventListener("click", () => {
-  if (!site) return;
-  // La fenêtre se ferme au clic dans la page ; le service worker attend le choix.
-  void chrome.runtime.sendMessage({ type: "pick_clock", origin: site.origin, tabId: site.tabId });
-  window.close();
+  if (site)
+    void chrome.runtime.sendMessage({ type: "pick_clock", origin: site.origin, tabId: site.tabId });
 });
 $("capture-all").addEventListener("click", async () => {
   allTabs = await chrome.permissions.request({ origins: ["<all_urls>"] });
   void refresh();
 });
 
-async function refresh() {
-  const state = await chrome.runtime.sendMessage<PopupState>({ type: "popup_state" });
-  if (state && "status" in state) render(state);
+// ── État général ─────────────────────────────────────────────────────────
+const ERROR_LABEL: Record<string, string> = {
+  token_expired:
+    "Your connection expired. Reconnect from TradeVault → Settings → Connected platforms.",
+  unauthorized: "TradeVault no longer recognises this extension. Reconnect it from TradeVault.",
+  plan_limit:
+    "Your plan's monthly trade limit is reached: closed backtests wait until you upgrade.",
+  retry_exhausted: "TradeVault could not be reached after several attempts. Use Retry now.",
+};
+
+function render(s: PopupState) {
+  state = s;
+  const { status } = s;
+  const chip = $("state-chip");
+  chip.textContent = status.authError ? "Reconnect" : status.paired ? "Connected" : "Not connected";
+  chip.dataset.tone = status.authError ? "warn" : status.paired ? "ok" : "";
+  const needsConnect = !status.paired || Boolean(status.authError);
+  $("connect-card").hidden = !needsConnect;
+  $("connect").textContent = status.authError ? "Reconnect TradeVault" : "Connect TradeVault";
+  renderSite(s);
+  $("sync-line").textContent = `${s.open} open · ${s.pending} waiting · ${
+    s.lastSyncAt ? `last sync ${time(s.lastSyncAt)}` : "never synced"
+  }`;
+  const errorCode = status.authError ?? s.positions.find((p) => p.error)?.error ?? null;
+  $("error").hidden = !errorCode;
+  $("error").textContent = errorCode ? (ERROR_LABEL[errorCode] ?? `Sync error: ${errorCode}`) : "";
+  $("events").replaceChildren(
+    ...s.events.slice(0, 6).map((e) => {
+      const li = el("li");
+      li.append(
+        el("span", `${e.symbol ? `${e.symbol} ` : ""}${EVENT_LABEL[e.kind] ?? e.kind}`),
+        el("time", time(e.at)),
+      );
+      return li;
+    }),
+  );
+  $("retry").hidden = !status.paired || (s.pending === 0 && s.errors === 0 && !status.authError);
+  $("disconnect").hidden = !status.paired;
 }
 
-$("connect").addEventListener("click", async () => {
-  const s = previous?.status;
-  const base = s?.apiBase ?? APP_ORIGINS[0];
-  await chrome.tabs.create({ url: `${base}/settings?pane=platforms` });
+async function refresh() {
+  const s = await chrome.runtime.sendMessage<PopupState>({ type: "popup_state" });
+  if (s && "status" in s) render(s);
+  await loadJournal();
+}
+
+$("connect").addEventListener("click", () => {
+  void chrome.tabs.create({
+    url: `${state?.status.apiBase ?? APP_ORIGINS[0]}/settings?pane=platforms`,
+  });
 });
 $("retry").addEventListener("click", async () => {
-  const btn = $<HTMLButtonElement>("retry");
-  btn.disabled = true;
-  try {
-    await chrome.runtime.sendMessage({ type: "retry" });
-  } finally {
-    btn.disabled = false;
-    void refresh();
-  }
+  await chrome.runtime.sendMessage({ type: "retry" });
+  void refresh();
 });
 $("disconnect").addEventListener("click", async () => {
-  if (
-    !confirm(
-      "Disconnect this extension from TradeVault? Waiting data on this computer is discarded.",
-    )
-  )
-    return;
+  if (!confirm("Disconnect this extension from TradeVault?")) return;
   await chrome.runtime.sendMessage({ type: "disconnect" });
   void refresh();
 });
 
-chrome.storage.onChanged.addListener(() => void refresh());
+// Un trade vient d'être enregistré, une synchro a abouti : on relit.
+let pendingRefresh: ReturnType<typeof setTimeout> | null = null;
+chrome.storage.onChanged.addListener(() => {
+  if (pendingRefresh) clearTimeout(pendingRefresh);
+  pendingRefresh = setTimeout(() => void refresh(), 300);
+});
 void loadSite().then(refresh);

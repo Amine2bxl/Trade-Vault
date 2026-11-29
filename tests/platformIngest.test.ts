@@ -238,3 +238,13 @@ describe("n'importe quel site de backtest", () => {
     expect((args.p_trade_insert as Record<string, unknown>).platform).toBe("app.example.com");
   });
 });
+
+import { PLAN_REASONS, PLAN_RESPECTED } from "../src/modules/platforms/types";
+import { REFLECTION_REASONS } from "../src/app/store/tradeIntel";
+
+describe("contrôle du plan depuis l'extension", () => {
+  test("mêmes valeurs que la réflexion de l'app (une seule liste de vérité)", () => {
+    expect([...PLAN_REASONS]).toEqual([...REFLECTION_REASONS]);
+    expect([...PLAN_RESPECTED]).toEqual(["yes", "partial", "no"]);
+  });
+});
