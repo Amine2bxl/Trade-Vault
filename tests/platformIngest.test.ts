@@ -248,3 +248,21 @@ describe("contrôle du plan depuis l'extension", () => {
     expect([...PLAN_RESPECTED]).toEqual(["yes", "partial", "no"]);
   });
 });
+
+import { MAX_REVIEW_RISK, reviewRiskColumns } from "../src/backend/platform-ingest.server";
+
+describe("risque saisi à la relecture (stop non lu sur la page)", () => {
+  test("devient la mesure du trade et fixe son R sur le P&L enregistré", () => {
+    expect(reviewRiskColumns(200, 395.5)).toEqual({
+      risk_amount: 200,
+      r_multiple: 1.9775,
+      risk_source: "user",
+    });
+    expect(reviewRiskColumns(150.456, -150.46)?.risk_amount).toBe(150.46);
+  });
+  test("montant refusé : absent, nul, négatif, démesuré, pas un nombre", () => {
+    for (const bad of [null, 0, 0.001, -50, MAX_REVIEW_RISK + 1, Number.NaN, "200"]) {
+      expect(reviewRiskColumns(bad, 100)).toBeNull();
+    }
+  });
+});

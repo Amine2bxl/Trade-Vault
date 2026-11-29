@@ -49,6 +49,9 @@ const stub = {
   eventsFailWith: 0,
   reviews: new Map<string, Record<string, unknown>>(),
   eventRequests: 0,
+  /** Trade → position, et captures reçues par position (servies sous /shots/). */
+  tradeKeys: new Map<string, string>(),
+  shotFiles: new Map<string, string[]>(),
 };
 const json = (b: unknown, s = 200) =>
   new Response(JSON.stringify(b), { status: s, headers: { "content-type": "application/json" } });
@@ -108,6 +111,13 @@ const server = Bun.serve({
             const id = tradeExternalId(s);
             if (!stub.trades.has(id)) stub.tradeWrites++;
             stub.trades.set(id, { ...(stub.trades.get(id) ?? rows.insert), ...rows.update });
+            stub.tradeKeys.set(id, key);
+            return {
+              externalId: s.externalId,
+              revision: s.revision,
+              status: "synced",
+              tradeId: id,
+            };
           }
         }
         return { externalId: s.externalId, revision: s.revision, status: "synced", tradeId: null };
@@ -121,23 +131,33 @@ const server = Bun.serve({
       const bytes = new Uint8Array(await req.arrayBuffer());
       const jpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
       stub.shots.push({ key, kind: url.searchParams.get("kind") ?? "", bytes: bytes.length, jpeg });
-      writeFileSync(
-        join(OUT, `capture-${url.searchParams.get("kind")}-${stub.shots.length}.jpg`),
-        bytes,
-      );
+      const file = `capture-${stub.shots.length}-${url.searchParams.get("kind")}.jpg`;
+      writeFileSync(join(OUT, file), bytes);
+      stub.shotFiles.set(key, [...(stub.shotFiles.get(key) ?? []), file]);
       return json({ status: "synced" });
+    }
+    if (url.pathname.startsWith("/shots/")) {
+      return new Response(readFileSync(join(OUT, url.pathname.slice(7).replace(/[^\w.-]/g, ""))), {
+        headers: { "content-type": "image/jpeg" },
+      });
     }
     if (url.pathname === "/api/platforms/trades") {
       if (!authed(req)) return json({ error: "unauthorized" }, 401);
+      const one = url.searchParams.get("id");
       return json({
-        trades: [...stub.trades.entries()].map(([id, t]) => ({
-          ...t,
-          id,
-          screenshots: [],
-          review_pending: !stub.reviews.has(id),
-          plan_respected: (stub.reviews.get(id)?.planRespected as string | undefined) ?? null,
-          reason: null,
-        })),
+        trades: [...stub.trades.entries()]
+          .filter(([id]) => !one || id === one)
+          .reverse()
+          .map(([id, t]) => ({
+            ...t,
+            id,
+            screenshots: (stub.shotFiles.get(stub.tradeKeys.get(id) ?? "") ?? []).map(
+              (f) => `http://localhost:${PORT}/shots/${f}`,
+            ),
+            review_pending: !stub.reviews.has(id),
+            plan_respected: (stub.reviews.get(id)?.planRespected as string | undefined) ?? null,
+            reason: null,
+          })),
       });
     }
     if (url.pathname === "/api/platforms/review") {
@@ -145,6 +165,12 @@ const server = Bun.serve({
       const body = (await req.json()) as Record<string, unknown>;
       if (!stub.trades.has(body.id as string)) return json({ error: "not_found" }, 404);
       stub.reviews.set(body.id as string, body);
+      if (typeof body.risk === "number") {
+        stub.trades.set(body.id as string, {
+          ...stub.trades.get(body.id as string),
+          risk_amount: body.risk,
+        });
+      }
       return json({ ok: true });
     }
     if (url.pathname === "/api/platforms/disconnect") return json({ ok: true });
@@ -608,13 +634,35 @@ try {
   check("sortie détectée : trade clos au journal", await until(() => Boolean(nqTrade())), [
     ...stub.trades.keys(),
   ]);
+  // ══ FENÊTRE DE VALIDATION : elle s'ouvre seule, sur le trade enregistré ══
+  const idOf = (t?: Record<string, unknown>) =>
+    [...stub.trades.entries()].find(([, x]) => x === t)?.[0] ?? "";
+  const reviewWindows = () => context.pages().filter((p) => p.url().includes("popup.html?trade="));
+  const windowFor = (id: string) =>
+    reviewWindows().find((p) => p.url().includes(`trade=${encodeURIComponent(id)}`));
+  const nqId = idOf(nqTrade());
   check(
-    "confirmation affichée dans la page du site : « Logged in TradeVault »",
-    await site
-      .waitForSelector("[data-tv-ignore]", { state: "attached", timeout: 6000 })
-      .then(() => true)
-      .catch(() => false),
+    "fenêtre de validation ouverte seule à la clôture",
+    await until(() => Boolean(windowFor(nqId))),
+    reviewWindows().map((p) => p.url()),
   );
+  const nqWin = windowFor(nqId)!;
+  await nqWin.setViewportSize({ width: 420, height: 900 });
+  await nqWin.waitForSelector("#r-shots img", { timeout: 6000 }).catch(() => null);
+  await sleep(300);
+  check(
+    "fenêtre : confirmation, sens, risque, heure d'entrée et de sortie, R, deux captures",
+    !(await nqWin.locator("#r-logged").isHidden()) &&
+      (await nqWin.locator("#r-title").textContent()) === "NQ Long" &&
+      (await nqWin.locator("#r-risk").textContent()) === "$205.00" &&
+      (await nqWin.locator("#r-entry").textContent()) === "09:31" &&
+      (await nqWin.locator("#r-exit").textContent()) === "09:45" &&
+      (await nqWin.locator("#r-r").textContent()) === "1.95R" &&
+      (await nqWin.locator("#r-shots img").count()) === 2 &&
+      (await nqWin.locator("#tabs").isHidden()),
+    await nqWin.locator("#review").innerText(),
+  );
+  await nqWin.screenshot({ path: join(OUT, "review-window.png"), fullPage: true });
   check(
     "trade gagnant prérempli : date et heures du rejeu, P&L, risque du stop initial",
     nqTrade()?.trade_date === "2023-03-14" &&
@@ -665,42 +713,86 @@ try {
     stub.tradeWrites - writesBefore,
   );
 
-  // ══ PANNEAU : relire un trade, contrôler le plan, sans quitter le graphique ══
-  const panel = await context.newPage();
-  await panel.setViewportSize({ width: 380, height: 900 });
-  await panel.goto(`chrome-extension://${extensionId}/popup.html`);
-  const reviewOpen = await panel
-    .waitForSelector("#review:not([hidden])", { timeout: 6000 })
-    .then(() => true)
-    .catch(() => false);
-  const title = await panel.locator("#r-title").textContent();
-  check("panneau : le trade à relire s'ouvre seul, prérempli", reviewOpen && Boolean(title), title);
-  await panel.locator('#r-plan button[data-v="no"]').click();
-  await panel.locator('#r-reason button[data-v="fomo"]').click();
-  await panel.locator('#r-quality button[data-v="4"]').click();
-  await panel.locator('#r-mistakes button[data-v="FOMO entry"]').click();
-  await panel.locator("#r-notes").fill("Entered before the candle closed.");
-  await panel.screenshot({ path: join(OUT, "panel-review.png"), fullPage: true });
-  await panel.locator("#r-save").click();
-  const saved = await until(() => stub.reviews.size === 1);
-  const review = [...stub.reviews.values()][0];
+  // La fenêtre suit le dernier trade clos ; le stop du MNQ n'a jamais été lu.
+  const mnqId = idOf(mnq()[0]);
   check(
-    "relecture enregistrée : plan non respecté (FOMO), qualité, erreur, notes",
+    "une seule fenêtre, sur le DERNIER trade clos",
+    (await until(() => Boolean(windowFor(mnqId)))) && reviewWindows().length === 1,
+    reviewWindows().map((p) => p.url()),
+  );
+  const win = windowFor(mnqId)!;
+  await win.setViewportSize({ width: 420, height: 900 });
+  await win.waitForSelector("#review:not([hidden])", { timeout: 6000 });
+  check(
+    "stop non lu : risque inconnu, champ de saisie proposé",
+    (await win.locator("#r-risk").textContent()) === "—" &&
+      !(await win.locator("#r-risk-field").isHidden()),
+  );
+  await win.locator("#r-risk-input").fill("40");
+  await win.locator('#r-plan button[data-v="no"]').click();
+  await win.locator('#r-reason button[data-v="fomo"]').click();
+  await win.locator('#r-quality button[data-v="4"]').click();
+  await win.locator("#r-notes").fill("Entered before the candle closed.");
+  check(
+    "R recalculé dès la saisie du risque",
+    (await win.locator("#r-r").textContent()) === "-1.00R",
+  );
+  await win.screenshot({ path: join(OUT, "review-window-risk.png"), fullPage: true });
+  await win.locator("#r-save").click();
+  const saved = await until(() => stub.reviews.has(mnqId));
+  const review = stub.reviews.get(mnqId) ?? {};
+  check(
+    "validé : plan non respecté (FOMO), qualité 4/5, note, risque saisi ; setup et erreurs intacts",
     saved &&
       review.planRespected === "no" &&
       review.reason === "fomo" &&
       review.setupQuality === 4 &&
-      (review.mistakes as string[]).includes("FOMO entry") &&
+      review.risk === 40 &&
+      review.strategy === "Other" &&
+      Array.isArray(review.mistakes) &&
       review.notes === "Entered before the candle closed.",
     review,
   );
-  await panel.locator('#tabs button[data-tab="journal"]').click();
-  await panel.waitForTimeout(400);
   check(
-    "journal : les backtests listés dans le panneau",
-    (await panel.locator("#journal li").count()) >= 3,
+    "d'autres trades attendent : la fenêtre passe au suivant",
+    await until(() => !win.isClosed() && stub.reviews.size === 1),
+  );
+  await sleep(400);
+  const nextTitle = await win.locator("#r-title").textContent();
+  check(
+    "le suivant n'est pas le trade validé",
+    Boolean(nextTitle) && nextTitle !== "MNQ Long",
+    nextTitle,
+  );
+  // Tout le reste relu ailleurs : valider le dernier ferme la fenêtre.
+  for (const id of stub.trades.keys()) if (!stub.reviews.has(id)) stub.reviews.set(id, {});
+  await win.locator("#r-save").click();
+  check("plus rien à valider : la fenêtre se ferme", await until(() => win.isClosed()));
+
+  // ══ PANNEAU : le journal des imports ; un clic ouvre le trade ══
+  const panel = await context.newPage();
+  await panel.setViewportSize({ width: 380, height: 900 });
+  await panel.goto(`chrome-extension://${extensionId}/popup.html`);
+  await panel.waitForSelector("#journal li", { timeout: 6000 }).catch(() => null);
+  check(
+    "panneau : rien à valider, le journal s'affiche",
+    !(await panel.locator('[data-view="journal"]').isHidden()) &&
+      (await panel.locator("#journal li").count()) >= 3,
   );
   await panel.screenshot({ path: join(OUT, "panel-journal.png"), fullPage: true });
+  await panel
+    .locator("#journal li button", { hasText: /^NQ long/ })
+    .first()
+    .click();
+  await panel.waitForSelector("#r-shots img", { timeout: 6000 }).catch(() => null);
+  const href = (await panel.locator("#r-open").getAttribute("href")) ?? "";
+  check(
+    "clic sur un trade importé : ses captures, et le lien ouvre CE trade dans l'app",
+    (await panel.locator("#r-shots img").count()) === 2 &&
+      href.endsWith(`/journal?account=acc-bt&trade=${encodeURIComponent(nqId)}`),
+    href,
+  );
+  await panel.screenshot({ path: join(OUT, "panel-review.png"), fullPage: true });
 } finally {
   await context.close();
   server.stop(true);

@@ -1,4 +1,3 @@
-import { MISTAKE_OPTIONS, STRATEGIES } from "../../../src/app/types";
 import { PLAN_REASONS } from "../../../src/modules/platforms/types";
 import { APP_ORIGINS, isAppOrigin } from "../shared/config";
 import type { PairingStatus, SiteConfig } from "../shared/messages";
@@ -7,9 +6,13 @@ import type { LogEvent } from "../storage/db";
 /**
  * LE PANNEAU — trois onglets, rien d'autre :
  *   À relire  le dernier trade enregistré tout seul, ses captures avant/après,
- *             « plan respecté ? » et le jugement en quelques clics ;
+ *             risque, entrée, sortie, R ; « plan respecté ? », qualité /5,
+ *             note, Valider ;
  *   Journal   les backtests du compte ;
  *   Réglages  le site suivi, les captures, la synchro.
+ * La même page sert de FENÊTRE DE VALIDATION (`popup.html?trade=<id>`),
+ * ouverte seule par le service worker à chaque trade clos : le trade, sans
+ * onglets ; elle se ferme quand il ne reste rien à valider.
  * Tout ce qu'il affiche vient du service worker ou de TradeVault ; il se
  * redessine quand le stockage de l'extension change (pas de minuterie).
  */
@@ -94,6 +97,10 @@ let trades: JournalTrade[] = [];
 let current: JournalTrade | null = null;
 type Tab = "review" | "journal" | "settings";
 let chosenTab = false;
+/** Fenêtre de validation : le trade qu'elle a été ouverte pour montrer. */
+let solo = new URLSearchParams(location.search).get("trade");
+const isWindow = Boolean(solo);
+if (isWindow) document.body.classList.add("tv-solo");
 
 // ── Onglets ───────────────────────────────────────────────────────────────
 function show(next: Tab) {
@@ -145,19 +152,8 @@ function single(c: HTMLElement, onChange?: () => void) {
     onChange?.();
   });
 }
-function multi(c: HTMLElement) {
-  c.addEventListener("click", (e) => {
-    const b = (e.target as HTMLElement).closest("button");
-    if (b) b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true"));
-  });
-}
-
 pressGroup($("r-quality"), [1, 2, 3, 4, 5]);
 pressGroup($("r-reason"), PLAN_REASONS, (v) => REASON_LABEL[v] ?? v);
-pressGroup($("r-mistakes"), MISTAKE_OPTIONS);
-$<HTMLSelectElement>("r-setup").append(
-  ...STRATEGIES.map((s) => Object.assign(el("option", s), { value: s })),
-);
 single($("r-plan"), () => {
   const plan = pressed($("r-plan"))[0];
   $("r-reason").hidden = !plan || plan === "yes";
@@ -165,25 +161,33 @@ single($("r-plan"), () => {
 });
 single($("r-quality"));
 single($("r-reason"));
-multi($("r-mistakes"));
 
 // ── Relecture ─────────────────────────────────────────────────────────────
+// R relu : le même calcul que le journal (P&L / risque du stop initial).
+const rOf = (t: JournalTrade, risk: number) =>
+  risk > 0 ? `${(Number(t.pnl) / risk).toFixed(2)}R` : "R unknown";
+const hhmm = (s: string | null | undefined) => (s ? s.slice(0, 5) : "—");
+
 function openReview(t: JournalTrade | null) {
   current = t;
   $("review").hidden = !t;
   $("review-empty").hidden = Boolean(t);
   $("r-error").hidden = true;
   if (!t) return;
-  $("r-title").textContent = `${t.symbol} ${t.direction}`;
-  $("r-meta").textContent = `${t.trade_date} · ${t.entry_time || "—"} → ${t.exit_time || "—"}`;
+  $("r-logged").hidden = !t.review_pending;
+  $("r-title").textContent = `${t.symbol} ${t.direction === "short" ? "Short" : "Long"}`;
+  $("r-meta").textContent = t.trade_date;
   const pnl = $("r-pnl");
   pnl.textContent = money(Number(t.pnl));
   pnl.className = `tv-num ${Number(t.pnl) >= 0 ? "tv-pos" : "tv-neg"}`;
-  // R relu : le même calcul que le journal (P&L / risque du stop initial).
-  $("r-r").textContent =
-    Number(t.risk_amount) > 0
-      ? `${(Number(t.pnl) / Number(t.risk_amount)).toFixed(2)}R`
-      : "R unknown";
+  const risk = Number(t.risk_amount);
+  $("r-r").textContent = rOf(t, risk);
+  $("r-risk").textContent = risk > 0 ? `$${risk.toFixed(2)}` : "—";
+  $("r-entry").textContent = hhmm(t.entry_time);
+  $("r-exit").textContent = hhmm(t.exit_time);
+  // Stop non lu sur la page : le trader donne son risque, le R suit.
+  $("r-risk-field").hidden = risk > 0;
+  $<HTMLInputElement>("r-risk-input").value = "";
   const shots = $("r-shots");
   shots.replaceChildren(
     ...["Before", "After"].map((label, i) => {
@@ -201,16 +205,19 @@ function openReview(t: JournalTrade | null) {
   setPressed($("r-plan"), t.plan_respected ? [t.plan_respected] : []);
   $("r-reason").hidden = !t.plan_respected || t.plan_respected === "yes";
   setPressed($("r-reason"), t.reason ? [t.reason] : []);
-  $<HTMLSelectElement>("r-setup").value = (STRATEGIES as readonly string[]).includes(t.strategy)
-    ? t.strategy
-    : "Other";
   // Un import non relu n'a pas encore de qualité : rien n'est pré-coché.
   setPressed($("r-quality"), t.review_pending ? [] : [String(t.setup_quality)]);
-  setPressed($("r-mistakes"), t.mistakes ?? []);
   $<HTMLTextAreaElement>("r-notes").value = t.notes ?? "";
+  // Le formulaire complet de l'app, ouvert sur CE trade (compte basculé).
   const base = state?.status.apiBase ?? APP_ORIGINS[0];
-  $<HTMLAnchorElement>("r-open").href = `${base}/journal`;
+  const account = state?.status.accountId;
+  $<HTMLAnchorElement>("r-open").href =
+    `${base}/journal?${account ? `account=${encodeURIComponent(account)}&` : ""}trade=${encodeURIComponent(t.id)}`;
 }
+$("r-risk-input").addEventListener("input", (e) => {
+  const v = Number((e.target as HTMLInputElement).value);
+  if (current) $("r-r").textContent = rOf(current, v > 0 ? v : 0);
+});
 
 $("review").addEventListener("submit", async (e) => {
   e.preventDefault();
@@ -219,17 +226,20 @@ $("review").addEventListener("submit", async (e) => {
   save.disabled = true;
   const plan = pressed($("r-plan"))[0] ?? null;
   const quality = Number(pressed($("r-quality"))[0] ?? current.setup_quality);
+  const risk = Number($<HTMLInputElement>("r-risk-input").value);
+  // Setup et erreurs : ceux du trade, inchangés (l'app les gère en détail).
   const res = (await chrome.runtime.sendMessage({
     type: "review",
     review: {
       id: current.id,
-      strategy: $<HTMLSelectElement>("r-setup").value,
-      mistakes: pressed($("r-mistakes")),
+      strategy: current.strategy || "Other",
+      mistakes: current.mistakes ?? [],
       setupQuality: quality,
       confidence: current.confidence,
       notes: $<HTMLTextAreaElement>("r-notes").value,
       planRespected: plan,
       reason: plan && plan !== "yes" ? (pressed($("r-reason"))[0] ?? null) : null,
+      risk: !$("r-risk-field").hidden && risk > 0 ? risk : null,
     },
   })) as { ok: boolean; error?: string };
   save.disabled = false;
@@ -238,8 +248,12 @@ $("review").addEventListener("submit", async (e) => {
     $("r-error").textContent = `Not saved (${res?.error ?? "error"}). Try again.`;
     return;
   }
+  solo = null;
   await loadJournal();
-  openReview(trades.find((t) => t.review_pending) ?? null);
+  const next = trades.find((t) => t.review_pending) ?? null;
+  // Fenêtre de validation : le suivant s'il y en a, sinon elle se ferme.
+  if (isWindow && !next) return window.close();
+  openReview(next);
 });
 
 // ── Journal ───────────────────────────────────────────────────────────────
@@ -293,12 +307,21 @@ async function loadJournal() {
   };
   if (!res?.ok) return;
   trades = res.trades ?? [];
+  // Le trade de la fenêtre peut ne pas être parmi les 50 derniers : on le lit.
+  if (solo && !trades.some((t) => t.id === solo)) {
+    const one = (await chrome.runtime.sendMessage({ type: "journal", id: solo })) as {
+      ok: boolean;
+      trades?: JournalTrade[];
+    };
+    if (one?.ok && one.trades?.[0]) trades = [one.trades[0], ...trades];
+  }
   renderJournal();
   // Le trade à relire s'ouvre seul ; une relecture en cours n'est pas écrasée.
   if (!current || !trades.some((t) => t.id === current?.id)) {
-    openReview(trades.find((t) => t.review_pending) ?? null);
+    openReview(trades.find((t) => t.id === solo) ?? trades.find((t) => t.review_pending) ?? null);
   }
-  if (!chosenTab)
+  if (isWindow) show("review");
+  else if (!chosenTab)
     show(trades.some((t) => t.review_pending) || trades.length === 0 ? "review" : "journal");
 }
 
@@ -343,7 +366,7 @@ function renderSite(s: PopupState) {
     ? "The extension tracks only the sites you enable."
     : config
       ? "Tracked: orders and fills shown on this page are logged."
-      : "Not tracked. Enable it once: Chrome asks for access to this site only.";
+      : "Not tracked. Enable it once: Chrome asks for access so before/after screenshots are automatic. Only the sites you enable are read.";
   $("site-activate").hidden = !site || Boolean(config);
   $("site-clock-pick").hidden = !config;
   $("site-off").hidden = !config;
@@ -355,14 +378,16 @@ function renderSite(s: PopupState) {
       : "Replay clock not set: trades are dated today. Pick it on a replay site.";
   }
   $("capture-mode").textContent = allTabs
-    ? "Before/after screenshots are instant on every tracked site."
-    : "Screenshots work on this tab once you open this panel here. Allow every tab to skip that click.";
+    ? "Before/after screenshots are automatic on tracked sites."
+    : "Screenshots are off: Chrome needs your OK once.";
   $("capture-all").hidden = allTabs;
 }
 
 $("site-activate").addEventListener("click", async () => {
   if (!site) return;
-  if (!(await chrome.permissions.request({ origins: [`${site.origin}/*`] }))) return;
+  // Captures sans geste : `captureVisibleTab` exige `<all_urls>` (constaté,
+  // D-006). Le détecteur, lui, ne tourne que sur les sites activés.
+  if (!(await chrome.permissions.request({ origins: ["<all_urls>"] }))) return;
   await chrome.runtime.sendMessage({
     type: "activate_site",
     origin: site.origin,

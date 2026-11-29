@@ -43,3 +43,15 @@ export function filterDeepLink(page: Page, filter: UnifiedFilter): string {
   const f = filterParam(filter);
   return f ? `${pathForPage(page)}?${f}` : pathForPage(page);
 }
+
+/**
+ * Lien vers UN trade (extension → app) : `?trade=<id>&account=<id>`. Le compte
+ * est facultatif ; un identifiant vide ou démesuré n'ouvre rien.
+ */
+export function readTradeLink(search: string): { trade: string; account: string | null } | null {
+  const q = new URLSearchParams(search);
+  const trade = q.get("trade");
+  if (!trade || trade.length > 64) return null;
+  const account = q.get("account");
+  return { trade, account: account && account.length <= 64 ? account : null };
+}

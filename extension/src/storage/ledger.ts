@@ -34,8 +34,6 @@ export interface LedgerEntry {
   tradeId: string | null;
   lastEvent: LifecycleKind | null;
   updatedAt: number;
-  /** Onglet du site : la confirmation « trade enregistré » s'y affiche. */
-  tabId?: number | null;
 }
 
 export const entryKey = (sessionId: string, externalId: string) =>

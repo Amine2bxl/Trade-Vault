@@ -242,7 +242,8 @@ fieldset {
   gap: 4px;
 }
 select,
-textarea {
+textarea,
+input {
   width: 100%;
   border-radius: 10px;
   border: 1px solid var(--tv-border-strong);
@@ -260,6 +261,49 @@ textarea {
 :is(select, textarea, button, a):focus-visible {
   outline: 2px solid var(--tv-accent);
   outline-offset: 1px;
+}
+
+.tv-logged {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--tv-text-secondary);
+  font-size: 12px;
+}
+.tv-dot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--tv-accent);
+}
+.tv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.tv-stats div {
+  border-radius: 10px;
+  background: var(--tv-plate-0);
+  border: 1px solid var(--tv-border);
+  padding: 7px 9px;
+}
+.tv-stats dt {
+  font-size: 10.5px;
+  color: var(--tv-text-muted);
+}
+.tv-stats dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+/* Fenêtre ouverte à la clôture : le trade, rien d'autre. */
+.tv-solo #tabs,
+.tv-solo [data-view="journal"],
+.tv-solo [data-view="settings"] {
+  display: none !important;
 }
 
 /* ── Journal ───────────────────────────────────────────────────────────── */

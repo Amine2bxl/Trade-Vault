@@ -20,10 +20,8 @@ export type ExtensionMessage =
   | { type: "status" }
   /** Fenêtre → service worker. */
   | { type: "popup_state" }
-  /** Panneau → service worker : journal des backtests, relecture d'un trade. */
-  | { type: "journal" }
-  /** Bandeau de confirmation (page du site) → ouvrir la relecture. */
-  | { type: "open_review" }
+  /** Panneau → service worker : journal des backtests (ou un trade), relecture. */
+  | { type: "journal"; id?: string }
   | {
       type: "review";
       review: {
@@ -35,6 +33,8 @@ export type ExtensionMessage =
         notes: string;
         planRespected: string | null;
         reason: string | null;
+        /** Saisi seulement quand le stop n'a pas été lu sur la page. */
+        risk?: number | null;
       };
     }
   /** Détecteur générique → service worker. */

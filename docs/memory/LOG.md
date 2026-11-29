@@ -25,3 +25,9 @@
 - Choix : pas de `TradeModal` en iframe dans le panneau — l'app interdit l'affichage en cadre (anti-clickjacking), protection gardée ; le panneau reprend les champs de relecture.
 - Erreur (E2E) : profil Chromium rangé dans `E2E_OUT` → une 2e exécution héritait de l'appairage (28/37) → profil neuf `mkdtemp` à chaque exécution.
 - Erreur : `strategy` limitée à 50 caractères en base (`trades_strategy_len`) → même borne côté serveur.
+
+## 2026-11-29 — Fenêtre de validation, capture forcée (extension v0.4.0)
+- Livré : à chaque trade clos, fenêtre `popup.html?trade=<id>` ouverte seule, sans focus (2 captures, risque, entrée, sortie, R ; plan, qualité /5, note, Validate) ; risque saisi si le stop n'a pas été lu ; `<all_urls>` à l'activation (D-006) ; lien `/journal?account=&trade=` → `TradeModal`. Bandeau dans la page supprimé (remplacé par la fenêtre).
+- Erreur (E2E) : `windows.create` refusé quand la position sort de l'écran → repli sans position.
+- Erreur (E2E) : après une 1re validation, la fenêtre ne se fermait plus (indicateur « fenêtre » remis à zéro avec le trade affiché) → `isWindow` constant.
+- Leçon : liste du panneau triée par date d'enregistrement, pas de marché — un rejeu de 2023 enregistré aujourd'hui doit être en tête.

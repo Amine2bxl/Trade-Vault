@@ -9,8 +9,8 @@ backtest** séparé de la performance réelle.
 | Élément | État |
 | --- | --- |
 | Domaine, base, ingestion serveur, appairage, extension MV3 (registre, synchro, captures, fenêtre), écran Réglages → Plateformes connectées | **Livré et testé** |
-| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`, 37 vérifications) |
-| **Panneau latéral** (Review / Journal / Settings), confirmation « Logged in TradeVault » dans la page, contrôle du plan (§4 ter) | **Livré**, mêmes tests E2E |
+| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`) |
+| **Fenêtre de validation** ouverte seule à chaque trade clos (2 captures, risque, entrée, sortie, R ; plan, qualité /5, note), panneau latéral (Review / Journal / Settings), lien vers le trade dans l'app (§4 ter) | **Livré**, mêmes tests E2E (44 vérifications) |
 | Validation sur une VRAIE plateforme (Alltra, TradingView, FX Replay…) | **Non faite** — pas d'accès connecté depuis l'environnement de développement |
 
 **Décision D-005 (2026-11-29, propriétaire)** : l'extension lit les sites de
@@ -88,23 +88,22 @@ de captures. Aucune clé de service ne quitte le serveur.
 
 À l'installation : `storage`, `alarms`, `activeTab`, `scripting`, `sidePanel` ; hôtes
 `https://tradevault.be/*` et `https://www.tradevault.be/*`. Optionnel
-(`optional_host_permissions: <all_urls>`) : chaque site de backtest est demandé
-au trader UN PAR UN quand il l'active ; « Allow instant screenshots on every
-tab » demande `<all_urls>` d'un coup. Vérifié au build (`scripts/manifest.ts`)
-et par `extension/tests/manifest.test.ts`.
+(`optional_host_permissions: <all_urls>`) : demandé UNE fois, quand le trader
+active son premier site (« Track trades on this site ») — c'est ce qui rend les
+captures automatiques (D-006). Le détecteur ne tourne QUE sur les sites
+activés. Vérifié au build (`scripts/manifest.ts`) et par
+`extension/tests/manifest.test.ts`.
 
 **Captures** — constat dans Chromium : une permission d'hôte ciblée ne suffit
 PAS à `captureVisibleTab` (« Either the '<all_urls>' or 'activeTab' permission
-is required »). Deux modes :
-- par défaut, `activeTab` : ouvrir le panneau de l'extension (icône ou `Alt+Shift+K`)
-  dans l'onglet du backtest autorise les captures automatiques de cet onglet
-  jusqu'à ce qu'il change de page — un clic par séance ;
-- « Allow instant screenshots on every tab » (`<all_urls>`) : aucun clic.
+is required »). D'où `<all_urls>` à l'activation : aucun clic par onglet.
+Une installation qui ne l'a pas (site activé avec une version antérieure) le
+voit dans Settings → « Allow automatic screenshots ».
 
 ## 4 bis. Détecteur générique (tout site de backtest)
 
 1. Dans l'onglet du site, le panneau de l'extension → Settings → « Track trades
-   on this site » : Chrome demande l'accès à CE site seulement (permission optionnelle) ;
+   on this site » : Chrome demande l'accès (`<all_urls>`, une fois, pour les captures — §4) ;
    le content script `detector.js` est enregistré pour ce site et démarre.
 2. Il observe les nœuds AJOUTÉS à la page (`MutationObserver`, regroupé par
    image, 60 candidats et 300 caractères au plus) : notifications et nouvelles
@@ -134,28 +133,36 @@ vérifié sur le vrai site (§0).
 
 ## 4 ter. Panneau latéral, confirmation, contrôle du plan
 
-- **Confirmation** : dès que le trade clos est au journal (accusé du serveur,
-  APRÈS la capture de sortie, donc jamais sur l'image), un bandeau « Logged in
-  TradeVault · NQ long +$… · before/after screenshots » s'affiche 10 s en bas à
-  droite de la page du site (racine fantôme, ignorée par le détecteur). Son
-  bouton « Review » ouvre le panneau (`sidePanel.open`, geste du trader).
-- **Panneau** (`side_panel` → `popup.html`, ouvert par l'icône) : trois
-  onglets. *Review* ouvre seul le plus ancien trade `review_pending` : captures
-  avant / après, P&L, R, puis « Plan respected? » (yes / partly / no + raison :
-  mêmes valeurs que la réflexion de l'app, enregistrées dans
-  `trade_reflection`), setup, qualité 1–5, erreurs, notes ; « Save review »
-  passe au suivant. *Journal* : 50 derniers backtests du compte, net, statut
-  du plan. *Settings* : site, horloge, captures, synchro.
+- **Fenêtre de validation** : dès que le trade clos est au journal ET ses
+  captures envoyées, le service worker ouvre une petite fenêtre
+  (`popup.html?trade=<id>`) à droite du navigateur, SANS prendre le focus (la
+  fenêtre du graphique reste au premier plan : la capture du trade suivant
+  n'est pas perdue). Elle montre « Logged in your journal », le sens, le P&L,
+  le R, le risque, l'heure d'entrée et de sortie, les captures avant / après ;
+  le trader répond « Plan respected? » (yes / partly / no + raison : mêmes
+  valeurs que la réflexion de l'app, dans `trade_reflection`), qualité /5
+  (`setup_quality`), note facultative, puis **Validate**. Stop non lu sur la
+  page : un champ « Risk ($) » apparaît, le R suit (`risk_source = user`).
+  Après validation : le trade suivant à valider, sinon la fenêtre se ferme.
+  Un trade qui se clôt pendant que le trader écrit dans la fenêtre ne la
+  remplace pas ; sinon elle laisse place au dernier trade clos.
+- **Panneau** (`side_panel` → même page, ouvert par l'icône) : *Review* (même
+  formulaire), *Journal* (50 derniers backtests ENREGISTRÉS, net, statut du
+  plan ; un clic ouvre le trade et ses captures), *Settings* (site, horloge,
+  captures, synchro).
+- **Open in TradeVault** : `/journal?account=<compte>&trade=<id>` ouvre CE
+  trade dans le `TradeModal` de l'app (compte basculé, un des siens
+  seulement — `readTradeLink`, `App.tsx`), pour le setup, les erreurs, le reste.
 - **Serveur** : `GET /api/platforms/trades` (50 trades du compte de backtest,
-  URL signées 1 h, réflexion jointe) et `POST /api/platforms/review`
-  (validation stricte, écriture limitée au trader, au compte de la connexion
-  et à `source = backtest`). Même jeton `tvx_` que la synchro.
+  ordre d'enregistrement, ou un seul par `?id=` ; URL signées 1 h, réflexion
+  jointe) et `POST /api/platforms/review` (validation stricte, risque saisi
+  ≤ 10 M$, R calculé sur le P&L ENREGISTRÉ ; écriture limitée au trader, au
+  compte de la connexion et à `source = backtest`). Même jeton `tvx_`.
 - Dans l'app, un backtest qui arrive avec `review_pending` bascule sur son
   compte et ouvre le `TradeModal` (8 s après l'insertion, pour laisser la
   capture de sortie arriver).
-- Le `TradeModal` complet n'est pas intégré au panneau : l'app refuse d'être
-  affichée dans un cadre (protection anti-clickjacking, gardée). « Open in
-  TradeVault » y mène pour le reste.
+- Le `TradeModal` complet n'est pas intégré à la fenêtre : l'app refuse
+  d'être affichée dans un cadre (protection anti-clickjacking, gardée).
 
 ## 5. Cycle de vie d'une position
 
@@ -233,7 +240,9 @@ le trade.
 | --- | --- |
 | « Extension non détectée » | extension absente ou désactivée ; recharger la page après l'installation |
 | « Le code a expiré » | plus de 10 min ou déjà utilisé : relancer « Connecter » |
-| Captures « permission » | cliquer l'icône (ou `Alt+Shift+K`) dans l'onglet de backtest |
+| Captures « permission » | Settings → « Allow automatic screenshots » |
+| Capture « onglet masqué » | l'onglet du graphique n'était pas au premier plan au moment de l'exécution |
+| Pas de fenêtre de validation | l'ouverture de fenêtres est bloquée, ou le trade n'est pas encore au journal (voir l'activité) ; le panneau → Review le montre aussi |
 | Rien n'arrive | site non activé ; ou la plateforme n'affiche pas ses exécutions en texte — vérifier l'activité (panneau → Settings) |
 | Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |
@@ -252,7 +261,9 @@ le trade.
 - Sans horloge du rejeu désignée, le trade est daté du jour réel.
 - Le compte de backtest compte dans la limite de comptes de l'offre gratuite
   (1 compte) et les trades dans sa limite mensuelle.
-- Panneau et bandeau de l'extension en anglais seulement.
+- Panneau et fenêtre de l'extension en anglais seulement.
+- « Plan respected » reste oui / en partie / non (comme l'app) ; la note /5 est
+  la qualité. Une note de plan sur 5 demanderait une colonne en base.
 - CGU d'Alltra : voir §0 (D-005).
 
 ### Écrire l'adaptateur (après permission écrite)

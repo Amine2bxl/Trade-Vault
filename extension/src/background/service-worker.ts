@@ -67,6 +67,7 @@ function syncNow(): Promise<FlushReport> {
   }
   running = (async () => {
     let report: FlushReport;
+    const logged: string[] = [];
     do {
       again = false;
       report = await flush({
@@ -80,17 +81,8 @@ function syncNow(): Promise<FlushReport> {
         positions: db.positions,
         shots: db.shots,
         log: db.events.add,
-        // Confirmation dans la page du site : le trade est au journal.
         onTradeLogged: (e) => {
-          if (e.tabId == null) return;
-          void chrome.tabs
-            .sendMessage(e.tabId, {
-              type: "trade_logged",
-              symbol: e.snapshot.symbol,
-              direction: e.snapshot.direction,
-              pnl: e.snapshot.netPnl ?? null,
-            })
-            .catch(() => undefined);
+          if (e.tradeId) logged.push(e.tradeId);
         },
         extensionVersion: VERSION,
       });
@@ -98,6 +90,8 @@ function syncNow(): Promise<FlushReport> {
         await chrome.storage.local.set({ [LAST_SYNC_KEY]: Date.now() });
       }
     } while (again);
+    // Après l'envoi des captures : la fenêtre montre le trade avec ses deux images.
+    if (logged.length > 0) await openReviewWindow(logged[logged.length - 1]);
     await chrome.alarms.clear(ALARM);
     if (report.nextWakeAt !== null) {
       // Chrome arrondit les alarmes à 30 s au minimum : c'est le pas des nouveaux essais.
@@ -124,9 +118,7 @@ async function onObservation(
   let outcome = { kind: "unchanged" } as ObserveOutcome;
   await db.positions.update(key, (prev) => {
     outcome = observe(prev, obs, Date.now());
-    return outcome.kind === "accepted"
-      ? { ...outcome.entry, tabId: tab?.id ?? prev?.tabId ?? null }
-      : undefined;
+    return outcome.kind === "accepted" ? outcome.entry : undefined;
   });
   if (outcome.kind === "unchanged") return { ok: true, events: [] };
   if (outcome.kind === "invalid") {
@@ -408,6 +400,48 @@ async function popupState() {
   };
 }
 
+// ── Fenêtre de validation : elle s'ouvre seule à chaque trade clos ───────
+const REVIEW_WINDOW_KEY = "review_window";
+const REVIEW_W = 420;
+const REVIEW_H = 780;
+
+/**
+ * Le trade vient d'entrer au journal : une petite fenêtre s'ouvre à droite du
+ * navigateur, SANS prendre le focus — la fenêtre du graphique reste au premier
+ * plan, donc la capture d'entrée du trade suivant n'est pas perdue. Si le
+ * trader est en train d'y valider un trade, on ne la touche pas : elle passe
+ * d'elle-même au trade suivant après validation.
+ */
+async function openReviewWindow(tradeId: string) {
+  const saved = (await chrome.storage.local.get(REVIEW_WINDOW_KEY))[REVIEW_WINDOW_KEY] as
+    | number
+    | undefined;
+  if (saved != null) {
+    const win = await chrome.windows.get(saved).catch(() => null);
+    if (win?.focused) return;
+    if (win) await chrome.windows.remove(saved).catch(() => undefined);
+  }
+  const host = await chrome.windows.getLastFocused().catch(() => null);
+  const at =
+    host?.left != null && host.width
+      ? { left: Math.max(0, host.left + host.width - REVIEW_W - 16), top: (host.top ?? 0) + 72 }
+      : {};
+  const props = {
+    url: chrome.runtime.getURL(`popup.html?trade=${encodeURIComponent(tradeId)}`),
+    type: "popup" as const,
+    width: REVIEW_W,
+    height: REVIEW_H,
+    focused: false,
+  };
+  // Chrome refuse une position à moitié hors de l'écran : on retombe alors
+  // sur sa position par défaut plutôt que de ne rien montrer.
+  const win = await chrome.windows
+    .create({ ...props, ...at })
+    .catch(() => chrome.windows.create(props))
+    .catch(() => null);
+  if (win?.id != null) await chrome.storage.local.set({ [REVIEW_WINDOW_KEY]: win.id });
+}
+
 // ── Journal et relecture (le jeton reste ici) ────────────────────────────
 async function callApi(path: string, init: RequestInit = {}) {
   const p = await pairing();
@@ -481,17 +515,15 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
       if (!fromExtension && !isAppOrigin(origin))
         return sendResponse({ ok: false, error: "forbidden" });
       return reply(status());
-    case "open_review":
-      // Le clic du trader dans le bandeau est le geste qu'exige `sidePanel.open`.
-      return reply(
-        chrome.sidePanel
-          .open({ tabId: sender.tab?.id })
-          .then(() => ({ ok: true }))
-          .catch(() => ({ ok: false })),
-      );
     case "journal":
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
-      return reply(callApi("/api/platforms/trades"));
+      return reply(
+        callApi(
+          typeof msg.id === "string" && msg.id.length > 0 && msg.id.length <= 64
+            ? `/api/platforms/trades?id=${encodeURIComponent(msg.id)}`
+            : "/api/platforms/trades",
+        ),
+      );
     case "review":
       if (!fromExtension) return sendResponse({ ok: false, error: "forbidden" });
       return reply(

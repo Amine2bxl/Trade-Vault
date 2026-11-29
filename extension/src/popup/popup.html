@@ -34,6 +34,9 @@
           All caught up. Trades you take on a tracked site appear here, already filled in.
         </p>
         <form class="tv-card tv-review" id="review" hidden>
+          <p class="tv-logged" id="r-logged" hidden>
+            <span class="tv-dot" aria-hidden="true"></span>Logged in your journal. Check it, then validate.
+          </p>
           <div class="tv-trade-head">
             <div>
               <b id="r-title"></b>
@@ -44,7 +47,16 @@
               <span class="tv-meta tv-num" id="r-r"></span>
             </div>
           </div>
+          <dl class="tv-stats">
+            <div><dt>Risk</dt><dd class="tv-num" id="r-risk"></dd></div>
+            <div><dt>Entry</dt><dd class="tv-num" id="r-entry"></dd></div>
+            <div><dt>Exit</dt><dd class="tv-num" id="r-exit"></dd></div>
+          </dl>
           <div class="tv-shots" id="r-shots"></div>
+          <label class="tv-field" id="r-risk-field" hidden>
+            <span class="tv-label">Risk ($) — stop not read on the page</span>
+            <input id="r-risk-input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 200" />
+          </label>
 
           <fieldset>
             <legend>Plan respected?</legend>
@@ -56,25 +68,17 @@
             <div class="tv-chips" id="r-reason" hidden></div>
           </fieldset>
 
-          <label class="tv-field">
-            <span class="tv-label">Setup</span>
-            <select id="r-setup"></select>
-          </label>
           <fieldset>
-            <legend>Setup quality</legend>
+            <legend>Quality /5</legend>
             <div class="tv-seg" id="r-quality"></div>
           </fieldset>
-          <fieldset>
-            <legend>Mistakes</legend>
-            <div class="tv-chips" id="r-mistakes"></div>
-          </fieldset>
           <label class="tv-field">
-            <span class="tv-label">Notes</span>
-            <textarea id="r-notes" rows="3" maxlength="5000" placeholder="What did you see, what would you repeat?"></textarea>
+            <span class="tv-label">Note (optional)</span>
+            <textarea id="r-notes" rows="2" maxlength="5000" placeholder="What did you see, what would you repeat?"></textarea>
           </label>
           <p class="tv-error" id="r-error" role="alert" hidden></p>
           <div class="tv-actions">
-            <button type="submit" class="tv-btn tv-btn-primary" id="r-save">Save review</button>
+            <button type="submit" class="tv-btn tv-btn-primary" id="r-save">Validate</button>
             <a class="tv-btn tv-btn-subtle" id="r-open" target="_blank" rel="noopener">Open in TradeVault</a>
           </div>
         </form>
@@ -110,7 +114,7 @@
           <h2>Screenshots</h2>
           <p class="tv-note" id="capture-mode"></p>
           <button type="button" class="tv-btn tv-btn-subtle tv-btn-block" id="capture-all" hidden>
-            Allow instant screenshots on every tab
+            Allow automatic screenshots
           </button>
         </div>
         <div class="tv-card">

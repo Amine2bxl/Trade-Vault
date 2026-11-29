@@ -449,24 +449,26 @@ const JOURNAL_COLS =
   "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price";
 
 /**
- * Les 50 derniers backtests du compte de la connexion, avec des liens signés
- * (1 h) vers leurs captures — en UNE requête de signature. Le jeton ne voit
- * que SON compte de backtest : jamais les trades réels.
+ * Les 50 derniers backtests ENREGISTRÉS du compte de la connexion (ou un seul,
+ * `?id=`), avec des liens signés (1 h) vers leurs captures — en UNE requête de
+ * signature. Ordre d'enregistrement, pas date de marché : un rejeu de 2023
+ * relu aujourd'hui est en tête. Le jeton ne voit que SON compte de backtest.
  */
 export async function handlePlatformTrades(request: Request): Promise<Response> {
   const sb = service();
   if (sb instanceof Response) return sb;
   const caller = await platformFromRequest(request, sb);
   if (caller instanceof Response) return caller;
-  const { data, error } = await sb
+  const one = new URL(request.url).searchParams.get("id");
+  if (one !== null && (one.length === 0 || one.length > 64)) return fail("invalid_body", 400);
+  let query = sb
     .from("trades")
     .select(JOURNAL_COLS)
     .eq("user_id", caller.userId)
     .eq("account_id", caller.accountId)
-    .eq("source", "backtest")
-    .order("trade_date", { ascending: false })
-    .order("exit_time", { ascending: false })
-    .limit(50);
+    .eq("source", "backtest");
+  if (one) query = query.eq("id", one);
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(50);
   if (error) return fail("unavailable", 503);
   const rows = (data ?? []) as { screenshots: string[] | null }[];
   const paths = rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
@@ -512,10 +514,30 @@ const REASONS: readonly string[] = PLAN_REASONS;
 const text = (v: unknown, max: number) =>
   typeof v === "string" && v.length <= max ? v.trim() : null;
 
+/** Plafond d'un risque saisi à la relecture ($) — au-delà, une faute de frappe. */
+export const MAX_REVIEW_RISK = 10_000_000;
+
+/**
+ * Le risque saisi par le trader quand le stop n'a pas été lu sur la page :
+ * il devient la mesure du trade (`risk_source = user`) et fixe son R.
+ * `null` : montant refusé (absent, nul, négatif, démesuré).
+ */
+export function reviewRiskColumns(risk: unknown, pnl: number) {
+  if (typeof risk !== "number" || !Number.isFinite(risk) || !Number.isFinite(pnl)) return null;
+  const amount = Math.round(risk * 100) / 100;
+  if (amount < 0.01 || amount > MAX_REVIEW_RISK) return null;
+  return {
+    risk_amount: amount,
+    r_multiple: Math.round((pnl / amount) * 10000) / 10000,
+    risk_source: "user",
+  };
+}
+
 /**
  * La relecture d'un backtest depuis l'extension : le JUGEMENT du trader
- * (setup, erreurs, qualité, confiance, notes), jamais l'exécution. Le trade
- * doit être un backtest du compte de la connexion ; il devient « relu ».
+ * (setup, erreurs, qualité, confiance, notes, risque s'il manquait), jamais
+ * l'exécution. Le trade doit être un backtest du compte de la connexion ; il
+ * devient « relu ».
  */
 export async function handlePlatformReview(request: Request): Promise<Response> {
   const sb = service();
@@ -524,6 +546,7 @@ export async function handlePlatformReview(request: Request): Promise<Response> 
   if (caller instanceof Response) return caller;
   const body = (await readJson(request)) as Record<string, unknown> | undefined;
   const id = text(body?.id, 64);
+  const risk = body?.risk ?? null;
   const strategy = text(body?.strategy, 50); // contrainte `trades_strategy_len`
   const notes = text(body?.notes ?? "", 5000);
   const quality = body?.setupQuality;
@@ -546,9 +569,24 @@ export async function handlePlatformReview(request: Request): Promise<Response> 
     (confidence as number) < 0 ||
     (confidence as number) > 100 ||
     (plan !== null && !PLAN_VALUES.includes(plan as string)) ||
-    (reason !== null && !REASONS.includes(reason as string))
+    (reason !== null && !REASONS.includes(reason as string)) ||
+    (risk !== null && reviewRiskColumns(risk, 0) === null)
   ) {
     return fail("invalid_body", 400);
+  }
+  let riskCols = {};
+  if (risk !== null) {
+    // Le R se calcule sur le P&L ENREGISTRÉ, jamais sur un chiffre du client.
+    const { data: row } = await sb
+      .from("trades")
+      .select("pnl")
+      .eq("id", id)
+      .eq("user_id", caller.userId)
+      .eq("account_id", caller.accountId)
+      .eq("source", "backtest")
+      .maybeSingle();
+    if (!row) return fail("not_found", 404);
+    riskCols = reviewRiskColumns(risk, Number((row as { pnl: number }).pnl)) ?? {};
   }
   const { data, error } = await sb
     .from("trades")
@@ -559,6 +597,7 @@ export async function handlePlatformReview(request: Request): Promise<Response> 
       confidence,
       notes,
       review_pending: false,
+      ...riskCols,
     })
     .eq("id", id)
     .eq("user_id", caller.userId)
