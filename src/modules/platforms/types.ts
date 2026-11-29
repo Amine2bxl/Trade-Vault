@@ -27,7 +27,10 @@ export function isPlatformId(v: unknown): v is PlatformId {
 
 /** Libellé lisible d'une plateforme. */
 export function platformLabel(p: string | null | undefined): string {
-  return p === "alltra_optimizer" ? "Alltra Optimizer" : (p ?? "");
+  if (p === "alltra_optimizer") return "Alltra Optimizer";
+  if (p && /(^|\.)alltra\.app$/.test(p)) return "Alltra";
+  if (p && /(^|\.)tradingview\.com$/.test(p)) return "TradingView";
+  return p ?? "";
 }
 
 export type PositionStatus = "open" | "closed" | "deleted";

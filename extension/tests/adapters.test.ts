@@ -179,3 +179,24 @@ describe("du tableau au trade : cumul d'un ordre identifié", () => {
     expect(r.observations[0]).toMatchObject({ entryOrderId: "88123", status: "open" });
   });
 });
+
+import { platformLabel } from "../../src/modules/platforms/types";
+
+describe("noms lisibles", () => {
+  test("contrat continu (« NQ1! ») : pas un contrat daté ; « NQH3 » : oui", () => {
+    const tv = rowToEvent(
+      TV_HISTORY,
+      ["CME_MINI:NQ1!", "Buy", "Market", "1", "1", "", "", "100", "Filled", "", "9"],
+      "UTC",
+    );
+    expect(tv).toMatchObject({ symbol: "NQ", contract: null });
+    const dated = rowToEvent(FILLS, ["", "NQH3", "Buy", "1", "100", "O", "F", ""], "UTC");
+    expect(dated).toMatchObject({ symbol: "NQ", contract: "NQH3" });
+  });
+  test("plateforme : son nom, pas son nom d'hôte", () => {
+    expect(platformLabel("www.tradingview.com")).toBe("TradingView");
+    expect(platformLabel("app.alltra.app")).toBe("Alltra");
+    expect(platformLabel("fxreplay.com")).toBe("fxreplay.com");
+    expect(platformLabel("nottradingview.com")).toBe("nottradingview.com");
+  });
+});

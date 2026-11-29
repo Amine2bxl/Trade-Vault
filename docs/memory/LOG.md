@@ -39,3 +39,11 @@
 
 ## 2026-11-29 — PR #258 fusionnée et déployée
 - Fusion `e2f8629` (accord du propriétaire « fusionne quand c'est vert », CI verte). Déploiement Vercel constaté : `/api/platforms/{accounts,trades,status,account,review,events}` → 401 sans jeton (404 avant).
+
+## 2026-11-29 — Extension v0.6.0 : un trade par ordre d'entrée, revue dans la page
+- Livré : moteur `executions.ts` (D-008), suivi réécrit, adaptateurs + lecture par colonnes, revue dans la page (D-009), file de revues hors ligne, plus d'abandon de synchro, panneau Overview/Journal/Calendar, `POST /api/platforms/delete`, revue par identité de position.
+- Erreur (E2E) : `font: … inherit` est invalide en raccourci → boutons de la revue en police du navigateur ; corrigé par `var(--font)`.
+- Erreur (E2E) : « Retry » ne relançait pas les revues en attente de recul.
+- Erreur : contrat continu « NQ1! » lu comme contrat daté « NQ1 » → contrat = racine + lettre de mois + chiffres.
+- Leçon : une page à l'arrière-plan suspend ses animations CSS (Chromium) — mettre la page au premier plan avant de vérifier un rendu animé.
+- Interruption : session relancée (limite d'usage) ; travail non commité retrouvé intact, sauvegarde poussée (`e2ffc23`) avant la suite.

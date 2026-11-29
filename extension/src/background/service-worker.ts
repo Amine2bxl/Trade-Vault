@@ -786,7 +786,8 @@ chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
             if (x.held) await db.shots.put({ ...x, held: false, nextAttemptAt: null, attempts: 0 });
           }
           for (const r of await db.reviews.all()) {
-            if (r.sync === "error") {
+            // Revues en erreur OU en attente de leur prochain essai : maintenant.
+            if (r.sync === "error" || r.sync === "pending") {
               await db.reviews.put({
                 ...r,
                 sync: "pending",

@@ -111,8 +111,6 @@ function kindOf(text: string): OrderKind | null {
   return null;
 }
 
-const DATED_CONTRACT = /^[A-Z]{1,4}[FGHJKMNQUVXZ][0-9]{1,4}$/;
-
 /**
  * Une ligne → un événement d'ordre, ou `null` si la ligne ne dit pas
  * clairement ce qu'elle est (mieux vaut manquer un ordre que l'inventer).
@@ -159,7 +157,7 @@ export function rowToEvent(
     fillId: cell("fillId") || null,
     linkedOrderId: cell("parentId") || null,
     intent: null,
-    contract: DATED_CONTRACT.test(token) ? token : null,
+    contract: new RegExp(`^${symbol}[FGHJKMNQUVXZ][0-9]{1,2}$`).test(token) ? token : null,
     filledQuantity: isFill && map.filled !== undefined ? filled : null,
     source: "dom",
   };

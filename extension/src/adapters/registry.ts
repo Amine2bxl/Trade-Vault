@@ -11,6 +11,10 @@ import type { AdapterId, PlatformAdapter } from "./types";
  * qu'on sait de SA plateforme.
  */
 
+/** Résultats d'une stratégie testée : des simulations, jamais des fills — sur aucune plateforme. */
+const isStrategyReport = (headers: readonly string[]) =>
+  headers.some((h) => STRATEGY_REPORT.test(h.trim()));
+
 const STRATEGY_REPORT =
   /^(signal|trade #|trade no\.?|run-?up|drawdown|cumulative p&l|net profit)$/i;
 
@@ -22,7 +26,7 @@ const tradingview: PlatformAdapter = {
   reads:
     "Paper Trading / Bar Replay : tableaux du gestionnaire de compte (ordres, historique) par colonnes, notifications d'exécution. Les résultats du Strategy Tester sont ignorés : ce sont des simulations de stratégie, pas des fills.",
   // « List of trades » du Strategy Tester : jamais une exécution du trader.
-  acceptsTable: (headers) => !headers.some((h) => STRATEGY_REPORT.test(h.trim())),
+  acceptsTable: (headers) => !isStrategyReport(headers),
 };
 
 const alltra: PlatformAdapter = {
@@ -32,7 +36,7 @@ const alltra: PlatformAdapter = {
   verified: false,
   reads:
     "Tableaux d'ordres et d'exécutions par colonnes nommées, notifications d'exécution, horloge du rejeu désignée par le trader.",
-  acceptsTable: () => true,
+  acceptsTable: (headers) => !isStrategyReport(headers),
 };
 
 const generic: PlatformAdapter = {
@@ -41,7 +45,7 @@ const generic: PlatformAdapter = {
   hosts: [],
   verified: false,
   reads: "Tableaux d'ordres par colonnes nommées et texte des notifications.",
-  acceptsTable: () => true,
+  acceptsTable: (headers) => !isStrategyReport(headers),
 };
 
 export const ADAPTERS: readonly PlatformAdapter[] = [alltra, tradingview];

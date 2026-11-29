@@ -124,10 +124,11 @@ function reportHealth() {
 function readRow(row: Element, timeZone: string): OrderEvent | null | "skip" {
   const headers = headersOf(row);
   if (!headers) return null;
-  const map = mapColumns(headers);
-  if (!isOrderTable(map)) return null;
-  const table = row.closest('table,[role="grid"],[role="table"],[role="treegrid"]') as Element;
+  // Un tableau que l'adaptateur refuse (résultats de stratégie) n'est lu d'AUCUNE façon.
   const accepted = adapter.acceptsTable(headers);
+  const recognized = isOrderTable(mapColumns(headers));
+  if (accepted && !recognized) return null;
+  const table = row.closest('table,[role="grid"],[role="table"],[role="treegrid"]') as Element;
   if (!seenTables.has(table)) {
     seenTables.add(table);
     if (accepted) health.tables++;

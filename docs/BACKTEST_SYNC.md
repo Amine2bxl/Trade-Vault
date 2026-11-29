@@ -8,17 +8,21 @@ backtest** séparé de la performance réelle.
 
 | Élément | État |
 | --- | --- |
-| Domaine, base, ingestion serveur, appairage, extension MV3 (registre, synchro, captures, fenêtre), écran Réglages → Plateformes connectées | **Livré et testé** |
-| **Détecteur générique** : tout site de backtest que le trader active (notifications et lignes d'ordres lues en texte, horloge du rejeu désignable) | **Livré**, testé sur des pages de test dans Chromium (`bun run ext:e2e`) |
-| **Fenêtre de validation** ouverte seule à chaque trade clos (2 captures, risque, entrée, sortie, R ; plan, qualité /5, note), panneau latéral (Review / Journal / Settings), lien vers le trade dans l'app (§4 ter) | **Livré**, mêmes tests E2E (44 vérifications) |
-| Validation sur une VRAIE plateforme (Alltra, TradingView, FX Replay…) | **Non faite** — pas d'accès connecté depuis l'environnement de développement |
+| Domaine, base, ingestion serveur, appairage, écran Réglages → Plateformes connectées | **Livré et testé** |
+| **Un trade par ordre d'entrée** (moteur pur `executions.ts`) : fills partiels groupés, sorties liées puis FIFO, retournements séparés, doublons et désordre absorbés | **Livré**, tests unitaires des scénarios d'exécution |
+| **Adaptateurs** Alltra, TradingView, générique : tableaux d'ordres lus par colonnes nommées, puis texte des notifications ; Strategy Tester ignoré | **Livré, NON vérifié sur les vraies plateformes** (aucun accès connecté ; le panneau le dit) |
+| **Revue dans la page** (verre, racine fantôme) : qualité 1–5, plan oui / non, notes ; file ; hors ligne d'abord | **Livré**, E2E Chromium (`bun run ext:e2e`, 62 vérifications sur pages de TEST) |
+| Panneau latéral : Overview (compte, synchro, plateformes), Journal, Calendar, réglages | **Livré**, mêmes tests E2E |
+| Validation sur une VRAIE plateforme (Alltra, TradingView) | **Non faite** — à faire avec des pages réelles du propriétaire (§10) |
 
 **Décision D-005 (2026-11-29, propriétaire)** : l'extension lit les sites de
 backtest sans attendre de permission d'Alltra (remplace D-001). Risque connu et
 accepté par le propriétaire : les conditions d'utilisation d'Alltra (§4, « no
 automated tools (bots, scrapers, crawlers) without written permission »)
-exposent le compte Alltra de l'utilisateur à une suspension. Le détecteur ne
-contient aucun code propre à Alltra ni à une autre plateforme.
+exposent le compte Alltra de l'utilisateur à une suspension. L'adaptateur
+« Alltra » ne contient AUCUN sélecteur propre à Alltra : il applique la lecture
+générique (colonnes nommées, texte) à son domaine — rien n'a été inspecté sur
+le site réel.
 
 ## 1. Architecture
 
@@ -40,11 +44,11 @@ tradevault.be ── pont (content script pairing.ts) ── code d'appairage �
 
 | Couche | Fichiers |
 | --- | --- |
-| Contrat pur, partagé extension ↔ serveur | `src/modules/platforms/` (`types`, `snapshot` : validation et grandeurs déduites des exécutions, `lifecycle` : événements et captures, `toTrade` : position close → ligne de journal) |
+| Contrat pur, partagé extension ↔ serveur | `src/modules/platforms/` (`types` ; `executions` : un trade par ordre d'entrée ; `snapshot` : validation ; `lifecycle` : événements et captures ; `toTrade` : trade clos → ligne de journal) |
 | Serveur | `src/backend/platform-ingest.server.ts`, routes dans `src/server.ts` |
-| Base | `supabase/migrations/20261129120000_backtest_platforms.sql`, tests `tests/sql/platforms.sql` |
-| Interface | `src/app/features/settings/ConnectedPlatforms.tsx`, `src/app/store/platforms.ts` |
-| Extension | `extension/` (`src/background`, `src/content` — `detector.ts` générique et `pairing.ts`, `src/detector` — `parse.ts`, `tracker.ts`, `clock.ts`, purs, `src/storage`, `src/synchronization`, `src/screenshots`, `src/popup`, `scripts/`, `tests/`) |
+| Base | `supabase/migrations/20261129120000_backtest_platforms.sql`, `20261129150000_backtest_any_site.sql`, tests `tests/sql/platforms.sql` |
+| Interface app | `src/app/features/settings/ConnectedPlatforms.tsx`, `src/app/store/platforms.ts`, lien `/journal?trade=` (`journal/deepLink.ts`) |
+| Extension | `extension/src/` : `adapters/` (contrat, registre, `shared/columns.ts`), `content/` (`detector.ts`, `overlay.ts` : revue dans la page, `pairing.ts`), `detector/` (`parse`, `tracker`, `clock`, purs), `review/card.ts`, `storage/`, `synchronization/`, `screenshots/`, `popup/` (panneau) ; `tests/` (unitaires, `e2e/` avec pages de TEST `site.html`, `tv.html`) |
 
 **Une position ouverte n'entre jamais dans `trades`.** Elle vit dans
 `platform_positions` ; la ligne de journal naît à la clôture, une seule fois.
@@ -100,113 +104,101 @@ is required »). D'où `<all_urls>` à l'activation : aucun clic par onglet.
 Une installation qui ne l'a pas (site activé avec une version antérieure) le
 voit dans Settings → « Allow automatic screenshots ».
 
-## 4 bis. Détecteur générique (tout site de backtest)
+## 4 bis. Adaptateurs et lecture de la page
 
-1. Dans l'onglet du site, le panneau de l'extension → Settings → « Track trades
-   on this site » : Chrome demande l'accès (`<all_urls>`, une fois, pour les captures — §4) ;
-   le content script `detector.js` est enregistré pour ce site et démarre.
-2. Il observe les nœuds AJOUTÉS à la page (`MutationObserver`, regroupé par
-   image, 60 candidats et 300 caractères au plus) : notifications et nouvelles
-   lignes d'ordres. Ce qui était déjà affiché au chargement n'est jamais rejoué.
-3. `detector/parse.ts` lit le texte : statut (placé, en attente, exécuté,
-   partiellement exécuté, refusé, annulé, clôturé), sens, quantité,
-   instrument (contrats connus, forex), prix, type (stop / objectif / limite),
-   P&L annoncé ; anglais, français, espagnol, allemand ; nombres à l'anglaise
-   et à la française. Un texte sans statut ET sens ou instrument n'est pas un
-   ordre.
-4. Le service worker tient l'état par site (`detector/tracker.ts`, durable) :
-   exécutions → position plate → plate ; même sens = ajout, sens inverse =
-   sortie, sortie plus grande = clôture + retournement ; un stop / objectif en
-   attente côté sortie devient le niveau de la position (le premier = INITIAL) ;
-   un bracket lu avant l'exécution s'y rattache (10 s) ; un P&L annoncé après la
-   clôture la complète. Les événements d'un site sont traités l'un après l'autre.
-5. **Horloge du rejeu** : « Pick replay clock », puis un clic sur la date
-   affichée par le site. `detector/clock.ts` la lit dans le fuseau du site
-   (réglable). Sans elle, un trade est daté du jour réel.
-6. Chaque ordre (y compris refusé, annulé, en attente) apparaît dans l'activité
-   du panneau ; seules les exécutions construisent des trades.
+1. Panneau → roue → « Track trades on this site » : Chrome demande l'accès
+   (`<all_urls>`, une fois, pour les captures — §4) ; `detector.js` est
+   enregistré pour ce site et démarre. Adaptateur choisi par le domaine
+   (`adapters/registry.ts`) : `alltra.app` → Alltra, `tradingview.com` →
+   TradingView, sinon générique. **Aucun n'est vérifié** (`verified: false`,
+   affiché dans Overview).
+2. Sources, de la plus sûre à la moins sûre :
+   - **tableaux** d'ordres / d'exécutions lus par COLONNES NOMMÉES
+     (`shared/columns.ts` : Symbol, Side, Type, Qty, Filled Qty, Avg Fill
+     Price, Status, Time, Order ID, Fill ID, Parent ID, P&L, Commission —
+     synonymes FR/EN) : identité d'ordre et de fill, cumul exécuté et prix
+     moyen là où la plateforme les met ;
+   - **texte** des notifications (`detector/parse.ts`) : statut, sens,
+     quantité, instrument, prix, P&L, identifiants « Order #… » / « fill id … »,
+     « to close » ; EN / FR / ES / DE.
+   - Tableaux de **résultats de stratégie** (Trade #, Signal, Drawdown…) :
+     jamais lus — des simulations, pas des fills (toutes les plateformes).
+   - Pas d'état interne des applications (MAIN world) ni d'OCR : non
+     disponibles sans inspection des vraies plateformes.
+3. Ce qui était affiché au chargement est de l'histoire, jamais rejoué.
+   `MutationObserver` regroupé par image, aucun sondage.
+4. **Horloge du rejeu** : « Pick replay clock » puis un clic sur la date du
+   site (`detector/clock.ts`, fuseau réglable). Sinon l'heure du tableau, sinon
+   l'heure réelle (provenance `unknown`).
+5. Santé remontée au panneau : tableaux reconnus / ignorés, événements lus,
+   horloge lisible, sorties orphelines.
 
-Plateforme d'un trade = nom d'hôte du site (`platform = app.example.com`) ;
-connexion de l'extension = `web` (migration `20261129150000_backtest_any_site`).
-TradingView : même chemin (activer `tradingview.com`), rien de spécifique — non
-vérifié sur le vrai site (§0).
+Plateforme d'un trade = nom d'hôte du site ; connexion = `web`.
 
-## 4 ter. Panneau latéral, confirmation, contrôle du plan
+## 4 ter. Revue dans la page, panneau latéral
 
-- **Fenêtre de validation** : dès que le trade clos est au journal ET ses
-  captures envoyées, le service worker ouvre une petite fenêtre
-  (`popup.html?trade=<id>`) à droite du navigateur, SANS prendre le focus (la
-  fenêtre du graphique reste au premier plan : la capture du trade suivant
-  n'est pas perdue). Elle montre « Logged in your journal », le sens, le P&L,
-  le R, le risque, l'heure d'entrée et de sortie, les captures avant / après ;
-  le trader répond « Plan respected? » (yes / partly / no + raison : mêmes
-  valeurs que la réflexion de l'app, dans `trade_reflection`), qualité /5
-  (`setup_quality`), note facultative, puis **Validate**. Stop non lu sur la
-  page : un champ « Risk ($) » apparaît, le R suit (`risk_source = user`).
-  Après validation : le trade suivant à valider, sinon la fenêtre se ferme.
-  Un trade qui se clôt pendant que le trader écrit dans la fenêtre ne la
-  remplace pas ; sinon elle laisse place au dernier trade clos.
-- **Panneau = mini TradeVault** (`side_panel` → même page, ouvert par
-  l'icône) :
-  - **Account** : le compte où arrivent les trades, n'importe lequel des
-    comptes du trader (D-007) ; le changer bascule la connexion
-    (`POST /api/platforms/account`) et recharge journal et calendrier. Les
-    trades déjà enregistrés ne bougent pas.
-  - **Journal** : les 50 derniers trades ENREGISTRÉS du compte (tous, pas
-    seulement ceux de l'extension), net, heures, statut du plan ; « To
-    validate » sur ceux de l'extension pas encore validés. Un clic ouvre le
-    trade : captures, risque, entrée, sortie, R ; formulaire de validation
-    pour un trade de l'extension, « Open in TradeVault » pour tous.
-  - **Calendar** : le mois du dernier trade, mêmes sommes que le calendrier
-    de l'app (grille `monthGrid`, `isBreakEven`, P&L additionné par date de
-    marché) : net et nombre de trades par case, total du mois, jours verts.
-    Un clic sur une case filtre le journal sur ce jour.
-  - **Confirmation visuelle** : un trade qui arrive pendant que le panneau
-    est ouvert marque sa ligne ET sa case (liseré menthe 4 s, entrée en
-    fondu une seule fois) ; le calendrier saute sur son mois.
-  - **Réglages** (roue) : site suivi, captures ; « Advanced » replié :
-    fuseau du graphique, horloge du rejeu, synchro, déconnexion.
+- **Revue dans la page** (`content/overlay.ts`) : un panneau de verre compact
+  en bas à droite, dans une racine fantôme (`closed` en production ; le style
+  de la plateforme ne l'atteint pas, la page ne lit pas ce qu'on y écrit). Il
+  apparaît quand un trade est ENTIÈREMENT clos, après la capture de sortie ;
+  ne prend jamais le focus (les raccourcis de trading restent à la
+  plateforme) ; se masque le temps de chaque capture. Il montre instrument,
+  sens, quantité, entrée / sortie (prix, heures), P&L net, risque et R (ou
+  « Risk unknown »), un écart entre sources s'il y en a, les deux captures
+  (agrandissables, dessinées dans un canvas : aucune CSP `img-src`). Le trader
+  donne **trois réponses** : qualité 1–5, plan respecté oui / non, notes
+  (facultatives) → « Validate trade ». Plusieurs trades clos : une file
+  (« 1 of 3 »), la carte en cours et son brouillon ne sont jamais écrasés
+  (tant que la page n'est pas rechargée). Fermer (×) : le trade reste « à
+  valider » dans le panneau. Réduire : une pastille.
+- **Hors ligne d'abord** : la revue est gardée dans IndexedDB
+  (`reviews`), envoyée par identité de POSITION (elle peut précéder
+  l'écriture du trade : 409 `trade_not_ready`, nouvel essai). Relue entre-temps
+  dans TradeVault : 409 `conflict`, la version de TradeVault fait foi.
+- **Panneau** (icône) : *Overview* (compte au choix — D-007 —, synchro :
+  en attente / en échec / à valider, dernière synchro ; plateformes suivies,
+  adaptateur, vérifié ou non, santé), *Journal* (trades ouverts locaux, clos
+  pas encore synchronisés, puis TradeVault ; état de revue de chacun ; un clic
+  ouvre le trade : preuves, chiffres, revue modifiable, « Open in
+  TradeVault », suppression d'un backtest), *Calendar* (mêmes sommes que
+  l'app, trades hors ligne compris), roue : site suivi, fuseau, horloge,
+  captures, synchro, « Retry », diagnostics.
 - **Open in TradeVault** : `/journal?account=<compte>&trade=<id>` ouvre CE
-  trade dans le `TradeModal` de l'app (compte basculé, un des siens
-  seulement — `readTradeLink`, `App.tsx`), pour le setup, les erreurs, le reste.
-- **Serveur** : `GET /api/platforms/trades` (trades du compte de la
-  connexion : 50 derniers par ordre d'enregistrement, un seul par `?id=`, ou
-  un mois par `?month=YYYY-MM` sans signature d'images ; URL signées 1 h,
-  réflexion jointe), `GET /api/platforms/accounts` (comptes du trader),
-  `POST /api/platforms/account` (un des SIENS seulement, UUID vérifié) et
-  `POST /api/platforms/review` (validation stricte, risque saisi ≤ 10 M$, R
-  calculé sur le P&L ENREGISTRÉ ; écriture limitée au trader, au compte de la
-  connexion et à `source = backtest`). Même jeton `tvx_`.
-- Dans l'app, un backtest qui arrive avec `review_pending` bascule sur son
-  compte et ouvre le `TradeModal` (8 s après l'insertion, pour laisser la
-  capture de sortie arriver).
-- Le `TradeModal` complet n'est pas intégré à la fenêtre : l'app refuse
+  trade dans le `TradeModal` de l'app.
+- **Serveur** : `GET /api/platforms/trades` (`?id=`, `?month=`),
+  `GET /api/platforms/accounts`, `POST /api/platforms/account`,
+  `POST /api/platforms/review` (position OU trade ; seuls les champs fournis
+  sont écrits : la fenêtre n'envoie jamais setup ni erreurs),
+  `POST /api/platforms/delete` (ligne et captures ; la position reste close au
+  miroir, jamais ressuscitée). Même jeton `tvx_`.
+- Le `TradeModal` complet n'est pas intégré au panneau : l'app refuse
   d'être affichée dans un cadre (protection anti-clickjacking, gardée).
 
-## 5. Cycle de vie d'une position
+## 5. Un trade par ordre d'entrée
 
-Pur et rejouable (`modules/platforms/lifecycle.ts`). Révision posée par
-l'extension à chaque changement observé ; le serveur refuse toute révision
-inférieure ou égale à la sienne.
+Moteur pur et déterministe (`modules/platforms/executions.ts`), recalculé
+depuis le journal complet des exécutions du site (trié par instant puis ordre
+d'observation) :
 
-| Événement | Quand |
+| Règle | Effet |
 | --- | --- |
-| `detected` + `opened` | première vue, position ouverte |
-| `detected` + `closed` | première vue, déjà close (reprise après coupure) — pas de capture |
-| `scaled_in` / `partially_closed` | ajout / sortie partielle, MÊME position |
-| `stops_updated` | stop ou objectif COURANT déplacé (l'initial ne bouge plus) |
-| `closed` | retour à plat → la ligne de journal est écrite |
-| `edited` | trade clos corrigé sur la plateforme → seule l'exécution est réécrite |
-| `deleted` | absent de la liste complète de sa séance → miroir marqué, journal intact |
-| `reversed` | clôture et ouverture inverse au même instant, même séance |
+| Fills d'un même ordre (même identité d'ordre) | UN trade ; quantité et prix moyen de l'ordre |
+| Nouvel ordre d'entrée, même instrument, même sens | un AUTRE trade, indépendant |
+| Sortie | d'abord le trade que la plateforme désigne (`closesOrderId`), sinon FIFO ; peut fermer plusieurs trades ; plusieurs sorties par trade ; aucune quantité allouée deux fois |
+| Surplus d'une sortie | retournement : nouveau trade inverse, jamais mêlé |
+| Sortie sans trade ouvert que la plateforme dit « de clôture » | gardée, comptée (`unmatched`), jamais jetée |
+| Même fill reçu deux fois / dans le désordre | compté une fois / même résultat |
+| Ordre identifié affichant un cumul (« Filled 3 », prix moyen) | le nouveau fill est la différence ; prix exact déduit du prix moyen |
+| Fills partiels sans identifiant (texte) | regroupés par instrument + sens sur 60 s ; « filled N » après des partiels = total de l'ordre (heuristique dite) |
+| Stop / objectif | lié par la plateforme → ce trade ; posé dans les 10 s d'une entrée → ce trade (bracket) ; sinon → tous les trades ouverts de l'instrument ; le premier = INITIAL |
+| P&L annoncé | appliqué seulement au SEUL trade clos par la sortie concernée ; sinon calculé des fills ; un désaccord est gardé (`discrepancies`) |
 
-Phases affichées dans la fenêtre : position `DETECTED · OPEN · PARTIALLY_CLOSED
-· UPDATED · CLOSED`, synchro `SYNC_PENDING · SYNCED · ERROR`.
-
-Identité : `(séance, identifiant de trade)` côté plateforme ; au journal
-`external_id = alltra_optimizer:<séance>:<trade>` (unique par utilisateur). Une
-position qui repasse à zéro est terminée : l'adaptateur découpe un retournement
-en deux positions (la validation refuse sinon).
+Chaque trade est un relevé `model: entry_order` (identité = ordre d'entrée,
+séance figée à sa première entrée), avec la provenance de chaque champ
+(`native`, `dom`, `ocr`, `calculated`, `unknown`) gardée dans le fait brut.
+Événements de cycle de vie : `modules/platforms/lifecycle.ts` (révision posée
+par l'extension ; le serveur refuse toute révision inférieure ou égale).
+Identité au journal : `external_id = <site>:<séance>:<trade>`.
 
 ## 6. Correspondance des champs (formulaire `TradeModal`)
 
@@ -218,12 +210,13 @@ en deux positions (la validation refuse sinon).
 | Quantité | exécutions | taille maximale atteinte |
 | P&L | P&L net affiché | sinon brut − frais ; sinon brut des exécutions × valeur du point ; frais inconnus → `fees` NULL |
 | Frais | frais simulés | — |
-| Risque | stop INITIAL | `|1re entrée − stop initial| × contrats de la 1re entrée × valeur du point` ; stop du mauvais côté ou absent → inconnu |
+| Risque | stop INITIAL | `|entrée moyenne de l'ORDRE − stop initial| × contrats de l'ordre × valeur du point` (`model: entry_order`) ; stop du mauvais côté ou absent → inconnu, jamais demandé au trader |
 | R | P&L / risque | mesuré seulement une fois le trade relu (`domain/trade.measuredR`) |
 | Stop / objectif initial et courant | niveaux | colonnes `initial_*` / `current_*` ; l'initial connu n'est jamais écrasé |
 | MAE / MFE | valeurs de la plateforme | en $ |
 | Slippage | — | inconnu (un backtest simulé n'en donne pas) |
-| Stratégie, confluences, erreurs, qualité, confiance, émotion, raisonnement, plan, réflexion, notes | **non disponibles** | jamais inventés : valeurs de compatibilité + `review_pending` → le formulaire s'ouvre pour que le trader les renseigne |
+| Qualité du setup, plan respecté, notes | **le trader**, dans la revue | les trois seules réponses demandées ; plan → `trade_reflection` |
+| Stratégie, confluences, erreurs, confiance, émotion | non disponibles | jamais inventés : valeurs de compatibilité ; l'app les gère (« Open in TradeVault ») |
 | Captures | extension | entrée et sortie (≤ 3 au formulaire) |
 
 Provenance : `source = backtest`, `platform = <nom d'hôte du site>`,
@@ -232,26 +225,34 @@ plateforme implique `source = backtest`.
 
 ## 7. Captures
 
-Déclenchées dans le service worker à l'événement, AVANT toute écriture :
-seulement si l'onglet est actif dans une fenêtre au premier plan et si l'horloge
-du rejeu est à moins d'une minute rejouée de l'exécution
-(`CAPTURE_MAX_REPLAY_DRIFT_MS`). Sinon : aucune capture, l'événement le dit
-(« onglet masqué », « permission »). JPEG ≤ 1920 px, ≤ 1,5 Mo, envoyé après
-l'accusé de la position, chemin déterministe
-`<uid>/platforms/<empreinte>-entry|exit.jpg` dans le bucket
-`trade-screenshots` (URL signées existantes). Une capture ratée ne bloque jamais
-le trade.
+- Prises dans le service worker à l'événement, AVANT toute écriture : la
+  première entrée d'un trade, puis sa clôture complète — avant d'afficher la
+  revue. La revue de la page se masque le temps de la capture.
+- `captureVisibleTab` photographie la PAGE (sans l'interface du navigateur) de
+  l'onglet actif d'une fenêtre : exigé — l'onglet de l'événement est l'onglet
+  actif de SA fenêtre, fenêtre non réduite (le focus n'est plus exigé).
+  Image uniforme (fenêtre masquée, rendu suspendu) refusée. Jamais l'image
+  d'un autre onglet : sinon AUCUNE image, et la raison est gardée et affichée
+  (« Not captured: the platform tab was not visible »).
+- Une capture par événement et par onglet : une sortie qui ferme deux trades
+  attache la MÊME image aux deux.
+- JPEG ≤ 1920 px, ≤ 1,5 Mo, horodatée à l'événement, envoyée après l'accusé
+  de la position, chemin `<uid>/platforms/<empreinte>-entry|exit.jpg` (bucket
+  `trade-screenshots`). Gardée localement jusqu'à l'accusé, puis encore
+  (40 dernières, 3 jours) pour la revue ; refusée (413 / 415) : gardée, en
+  attente de « Retry ».
 
 ## 8. Reprise sur erreur
 
-- File durable (IndexedDB) : survit au redémarrage du service worker, du
-  navigateur, au rechargement de la page.
-- Recul 30 s → 30 min, `retry-after` respecté (le serveur limite à 30
-  requêtes/min/IP), abandon après 8 essais (« Réessayer » relance).
+- File durable (IndexedDB) : trades, captures, revues — survit au
+  redémarrage du service worker, du navigateur, au rechargement de la page.
+- **Aucun abandon** : recul 30 s → 30 min plafonné, `retry-after` respecté ;
+  réessais au démarrage, à chaque événement, à l'alarme. Seul un refus net
+  (relevé invalide, image refusée, revue 400) attend « Retry ».
 - 401 : arrêt complet, « Reconnecter » ; le réappairage relance la file.
 - Limite mensuelle de l'offre (`PLAN_LIMIT_TRADES`) : le miroir reste à jour,
   le trade attend (statut `plan_limit`).
-- Trade supprimé du journal par le trader : jamais ressuscité (`finalized_at`).
+- Trade supprimé (app ou extension) : jamais ressuscité (`finalized_at`).
 
 ## 9. Dépannage
 
@@ -261,43 +262,37 @@ le trade.
 | « Le code a expiré » | plus de 10 min ou déjà utilisé : relancer « Connecter » |
 | Captures « permission » | Settings → « Allow automatic screenshots » |
 | Capture « onglet masqué » | l'onglet du graphique n'était pas au premier plan au moment de l'exécution |
-| Pas de fenêtre de validation | l'ouverture de fenêtres est bloquée, ou le trade n'est pas encore au journal (voir l'activité) ; le panneau → Review le montre aussi |
-| Rien n'arrive | site non activé ; ou la plateforme n'affiche pas ses exécutions en texte — vérifier l'activité (panneau → Settings) |
+| Pas de revue dans la page | le trade n'est pas entièrement clos, ou la revue a été fermée (×) : le panneau → Journal la montre « To validate » |
+| Rien n'arrive | site non activé ; ou la plateforme n'affiche ses exécutions ni en tableau à colonnes nommées ni en texte — Overview → santé de la plateforme, roue → Diagnostics |
 | Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |
 
 ## 10. Limites connues
 
-- Détection par le TEXTE affiché : une plateforme qui ne montre ni
-  notification d'exécution ni ligne d'ordre lisible n'enregistre rien ; un
-  libellé exotique peut échapper au parseur. Aucune vraie plateforme n'a encore
-  été vérifiée (§0).
-- Deux exécutions au texte identique à moins de 20 s (même sens, même
-  quantité, même prix, sans heure ni identifiant) se confondent.
+- **Aucune vraie plateforme vérifiée.** Les adaptateurs Alltra et
+  TradingView appliquent la lecture par colonnes et par texte à leur domaine ;
+  rien n'a été inspecté sur les sites réels (comptes connectés indisponibles
+  depuis l'environnement de développement). Pour les rendre fiables : des
+  pages réelles enregistrées par le propriétaire (Ctrl+S sur l'historique des
+  ordres, une notification d'exécution, l'horloge du rejeu) → fixtures → tests.
+- TradingView : seules des EXÉCUTIONS (Paper Trading, Bar Replay) font des
+  trades ; le Strategy Tester est ignoré. L'unité de temps du graphique n'est
+  pas lue (inconnue).
+- Sans identifiant d'ordre ni de fill (texte libre) : deux exécutions au texte
+  identique à moins de 20 s se confondent ; les fills partiels sont regroupés
+  par heuristique (§5).
 - Sans valeur du point connue (forex, CFD, contrat absent de
   `domain/futuresContracts`) ET sans P&L affiché, le trade reste au miroir,
   pas au journal (`pnl_unknown`).
-- Sans horloge du rejeu désignée, le trade est daté du jour réel.
+- Capture : l'onglet du graphique doit être l'onglet actif de sa fenêtre à
+  l'exécution ; sinon pas d'image (dit). Pas d'OCR.
+- Brouillon de revue : perdu si la page est rechargée avant validation.
 - Compte choisi = n'importe lequel (D-007) : des trades de backtest envoyés
-  dans un compte réel ou prop entrent dans ses statistiques.
-- Le compte de backtest compte dans la limite de comptes de l'offre gratuite
-  (1 compte) et les trades dans sa limite mensuelle.
-- Panneau et fenêtre de l'extension en anglais seulement.
-- « Plan respected » reste oui / en partie / non (comme l'app) ; la note /5 est
-  la qualité. Une note de plan sur 5 demanderait une colonne en base.
+  dans un compte réel ou prop entrent dans ses statistiques. Le jeton
+  d'extension lit les trades du compte choisi ; il n'écrit (revue,
+  suppression) que des trades `source = backtest`.
+- Panneau et revue en anglais seulement.
 - CGU d'Alltra : voir §0 (D-005).
-
-### Écrire l'adaptateur (après permission écrite)
-
-1. Ajouter l'origine (`https://alltra.app/*`) au manifeste (hôte + content
-   script `alltra.js`) et à `ADAPTERS` (`extension/src/shared/config.ts`).
-2. Le content script observe la page de façon ciblée (pas de sondage du DOM
-   entier) et envoie `{ type: "observation", observation }` au service worker
-   pour chaque position (contrat `PositionSnapshot` sans `revision`), plus
-   `{ type: "session_listing" }` quand la liste complète d'une séance est
-   visible.
-3. Capturer de vraies pages (positions ouvertes, partielles, closes, éditées,
-   supprimées) en fixtures et les tester ; valider à la main sur Alltra.
 
 ## 11. Demande d'autorisation à Alltra (modèle — facultative depuis D-005)
 

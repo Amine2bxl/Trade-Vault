@@ -725,7 +725,6 @@ function platformRow(label: string, host: string, p: Platform | null, on: boolea
       : "",
   ].filter(Boolean);
   for (const line of lines) li.append(el("span", line, "tv-meta"));
-  if (p && !p.verified) badge.dataset.tone = "warn";
   return li;
 }
 
