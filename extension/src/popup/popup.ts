@@ -756,8 +756,9 @@ function platformRow(label: string, host: string, p: Platform | null, on: boolea
 
 // ── Ce site ─────────────────────────────────────────────────────────────
 interface CurrentSite {
-  origin: string;
-  host: string;
+  /** `null` tant que Chrome ne donne pas l'adresse de l'onglet (accès pas encore accordé). */
+  origin: string | null;
+  host: string | null;
   tabId: number;
 }
 let site: CurrentSite | null = null;
@@ -774,22 +775,43 @@ const ZONES = [
 ];
 const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+$<HTMLSelectElement>("site-tz").append(
+  ...[...new Set([localZone, ...ZONES])].map((z) => Object.assign(el("option", z), { value: z })),
+);
+
+/** Un site web activable : http(s), pas TradeVault lui-même. */
+const webOrigin = (raw: string | undefined) => {
+  try {
+    const url = new URL(raw ?? "");
+    return /^https?:$/.test(url.protocol) && !isAppOrigin(url.origin) ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
+ * L'onglet actif. Sans accès accordé au site, Chrome ne donne PAS son adresse
+ * à l'extension : l'onglet reste activable, il est identifié après l'accord.
+ */
 async function loadSite() {
   const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const url = t?.url ? new URL(t.url) : null;
-  if (t?.id != null && url && /^https?:$/.test(url.protocol) && !isAppOrigin(url.origin)) {
-    site = { origin: url.origin, host: url.hostname, tabId: t.id };
-  }
+  site = null;
+  if (t?.id == null) return;
+  const url = t.url ? webOrigin(t.url) : null;
+  if (t.url && !url) return; // chrome://, page de TradeVault… : rien à suivre ici
+  site = { origin: url?.origin ?? null, host: url?.hostname ?? null, tabId: t.id };
   allTabs = await chrome.permissions.contains({ origins: ["<all_urls>"] });
-  $<HTMLSelectElement>("site-tz").append(
-    ...[...new Set([localZone, ...ZONES])].map((z) => Object.assign(el("option", z), { value: z })),
-  );
 }
+// Le panneau reste ouvert d'un onglet à l'autre : il suit l'onglet actif.
+chrome.tabs.onActivated.addListener(() => void loadSite().then(refresh));
+chrome.tabs.onUpdated.addListener((tabId, info) => {
+  if (tabId === site?.tabId && info.status === "complete") void loadSite().then(refresh);
+});
 
 function renderSite(s: PopupState) {
-  const config = site ? s.sites[site.origin] : undefined;
+  const config = site?.origin ? s.sites[site.origin] : undefined;
   $("site-name").textContent = site
-    ? site.host
+    ? (site.host ?? "This tab")
     : "Open Alltra, TradingView or your backtest site in this tab";
   $("site-status").textContent = !site
     ? "The extension tracks only the sites you enable."
@@ -817,21 +839,29 @@ $("site-activate").addEventListener("click", async () => {
   // Captures sans geste : `captureVisibleTab` exige `<all_urls>` (constaté,
   // D-006). Le détecteur, lui, ne tourne que sur les sites activés.
   if (!(await chrome.permissions.request({ origins: ["<all_urls>"] }))) return;
+  // Accès accordé : Chrome donne maintenant l'adresse de l'onglet.
+  const url = webOrigin((await chrome.tabs.get(site.tabId).catch(() => null))?.url);
+  if (!url) {
+    $("site-status").textContent = "This tab is not a website the extension can track.";
+    return;
+  }
+  site = { origin: url.origin, host: url.hostname, tabId: site.tabId };
+  allTabs = true;
   await chrome.runtime.sendMessage({
     type: "activate_site",
-    origin: site.origin,
+    origin: url.origin,
     timeZone: localZone,
     tabId: site.tabId,
   });
   void refresh();
 });
 $("site-off").addEventListener("click", async () => {
-  if (!site) return;
+  if (!site?.origin) return;
   await chrome.runtime.sendMessage({ type: "deactivate_site", origin: site.origin });
   void refresh();
 });
 $("site-tz").addEventListener("change", (e) => {
-  if (!site) return;
+  if (!site?.origin) return;
   void chrome.runtime.sendMessage({
     type: "set_site_timezone",
     origin: site.origin,
@@ -839,7 +869,7 @@ $("site-tz").addEventListener("change", (e) => {
   });
 });
 $("site-clock-pick").addEventListener("click", () => {
-  if (site)
+  if (site?.origin)
     void chrome.runtime.sendMessage({ type: "pick_clock", origin: site.origin, tabId: site.tabId });
 });
 $("capture-all").addEventListener("click", async () => {

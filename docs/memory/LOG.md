@@ -51,3 +51,8 @@
 ## 2026-11-29 — « Rien n'est détecté sur Alltra » (v0.6.1)
 - Pas d'accès à Alltra (aucun compte, aucune doc publique trouvée) : correctifs des points aveugles génériques, prouvés par E2E (64/64) : détecteur dans les iframes du site (`allFrames`, `matchOriginAsFallback`, enregistrement refait à la mise à jour), Shadow DOM ouverts observés, « Position opened / closed @ prix » compris, horloge lue depuis la page principale, revue masquée aussi pour une capture venue d'une iframe.
 - Diagnostic : « What the page shows » (textes vus mais non reconnus) dans Overview, à copier — la voie pour régler Alltra sur ses textes réels.
+
+## 2026-11-29 — « I can't enable website » (v0.6.2)
+- Cause (vérifiée dans Chromium, build sans `<all_urls>`) : sans permission d'hôte, `tabs.query` rend l'onglet SANS `url` → le panneau ne reconnaissait pas le site, pas de bouton d'activation. L'E2E ne le voyait pas : la version de test a `<all_urls>` d'office.
+- Correctif : bouton sur tout onglet web ; accès demandé d'abord, puis `tabs.get` donne l'adresse ; le panneau suit l'onglet actif (`tabs.onActivated` / `onUpdated`).
+- Leçon : tester aussi un build SANS les permissions de test (le chemin réel du premier usage).

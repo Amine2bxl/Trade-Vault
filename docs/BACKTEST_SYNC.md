@@ -272,6 +272,7 @@ plateforme implique `source = backtest`.
 | Captures « permission » | Settings → « Allow automatic screenshots » |
 | Capture « onglet masqué » | l'onglet du graphique n'était pas au premier plan au moment de l'exécution |
 | Pas de revue dans la page | le trade n'est pas entièrement clos, ou la revue a été fermée (×) : le panneau → Journal la montre « To validate » |
+| Pas de bouton « Track trades on this site » | versions ≤ 0.6.1 : sans accès accordé, Chrome masque l'adresse de l'onglet à l'extension, qui ne reconnaissait pas le site. Corrigé en 0.6.2 : le bouton s'affiche sur tout onglet web, l'accès est demandé d'abord, le site identifié ensuite |
 | Rien n'arrive | Overview → la plateforme : « Not reading yet » = recharger l'onglet une fois ; « Reading… 0 event » = la page affiche ses ordres autrement → ouvrir « What the page shows », copier, envoyer ; rien du tout = iframe d'un autre domaine ou texte dessiné (canvas) |
 | Trade daté d'aujourd'hui | horloge du rejeu non désignée (« Pick replay clock ») |
 | Écran « non disponible » | migration `backtest_platforms` pas encore appliquée |

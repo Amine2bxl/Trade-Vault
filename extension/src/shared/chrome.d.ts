@@ -68,6 +68,12 @@ declare namespace chrome {
       options?: { frameId?: number },
     ): Promise<T>;
     function create(props: { url: string }): Promise<Tab>;
+    const onActivated: {
+      addListener(cb: (info: { tabId: number; windowId: number }) => void): void;
+    };
+    const onUpdated: {
+      addListener(cb: (tabId: number, info: { status?: string; url?: string }) => void): void;
+    };
     function captureVisibleTab(
       windowId: number,
       options: { format: "jpeg" | "png"; quality?: number },
