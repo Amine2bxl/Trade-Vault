@@ -23,6 +23,8 @@ honnête ; le reste de l'app fonctionne. L'app de dev parle à la base Supabase
 | `bun run build` | Build Vite (preset Nitro `vercel`, sortie `.vercel/output`) ; régénère `routeTree.gen.ts` |
 | `bun test` | ~1 200 tests `bun:test`, ~5 s |
 | `bash scripts/test-sql.sh` | Garanties SQL facturation/quota (Postgres 16 réel) |
+| `bun run ext:typecheck` · `ext:build` · `ext:zip` | Extension Chrome : typecheck, build validé (manifeste), archive installable — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
+| `bun run ext:e2e` | Test de pipeline de l'extension dans un vrai Chromium (Playwright), source synthétique |
 | `bun run voices` | Régénère les clips de voix de Jarvis (`public/voices/`) |
 
 ## 3. Portes CI (`.github/workflows/ci.yml`)

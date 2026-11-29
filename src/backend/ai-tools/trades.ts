@@ -157,7 +157,14 @@ export async function loadTradesWithMeta(
     });
     if (error) throw new Error(error.message);
     const rows = (data ?? []) as unknown as TradeRow[];
-    for (const r of rows) trades.push(rowToTrade(r));
+    for (const r of rows) {
+      const t = rowToTrade(r);
+      // Tous comptes confondus (rapport mensuel, Jarvis sans compte actif), un
+      // BACKTEST ne se mêle jamais à la performance réelle. Sur le compte de
+      // backtest lui-même, il reste visible : c'est ce compte qu'on regarde.
+      if (!opts.accountId && t.source === "backtest") continue;
+      trades.push(t);
+    }
     if (rows.length < TRADES_PAGE_SIZE) return { trades, truncated: false };
   }
   console.warn(`[ai-tools] historique tronqué à ${TRADES_HARD_CAP} trades pour ${userId}`);

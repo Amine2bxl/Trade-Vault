@@ -44,6 +44,10 @@ export const LIVE_TABLES = [
   "trade_intent",
   "trade_reflection",
   "subscriptions",
+  // Plateformes de backtest (migration `backtest_platforms`) : suivies par
+  // Réglages → Plateformes connectées.
+  "platform_connections",
+  "platform_positions",
 ] as const;
 
 export type LiveTable = (typeof LIVE_TABLES)[number];

@@ -87,10 +87,25 @@ export interface Trade {
   exitAt?: string | null;
   /** Clé d'idempotence d'un import (`domain/importKey`), unique par compte. */
   importKey?: string | null;
+
+  // ── Plateforme de backtest (`modules/platforms`) ─────────────────────────
+  // Un backtest n'est PAS un trade broker : `broker` reste vide, `source` vaut
+  // `backtest` et `platform` nomme l'outil de rejeu. Les niveaux sont des PRIX
+  // de marché ; l'initial ne bouge plus, le courant suit le dernier relevé.
+
+  /** Outil de backtest d'origine (`alltra_optimizer`). */
+  platform?: string | null;
+  /** Stop posé à l'ouverture : c'est lui qui mesure le risque initial. */
+  initialStopLoss?: number | null;
+  /** Stop au dernier relevé (déplacé, remonté au point mort…). */
+  currentStopLoss?: number | null;
+  initialTakeProfit?: number | null;
+  currentTakeProfit?: number | null;
 }
 
-export type TradeSource = "manual" | "csv" | "broker" | "copy";
-export type RiskSource = "user" | "csv" | "broker_stop" | "broker_default";
+export type TradeSource = "manual" | "csv" | "broker" | "copy" | "backtest";
+/** `platform_stop` : stop initial relevé sur la plateforme de backtest. */
+export type RiskSource = "user" | "csv" | "broker_stop" | "broker_default" | "platform_stop";
 
 export interface TradeStats {
   totalPnl: number;

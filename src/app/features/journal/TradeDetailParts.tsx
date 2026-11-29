@@ -76,10 +76,43 @@ export function TradeMetrics({ trade }: TradeProps) {
   );
 }
 
+/** Un niveau de prix : « 11 990 » ou « 11 990 → 12 002 » s'il a bougé. */
+function levelText(
+  initial: number | null | undefined,
+  current: number | null | undefined,
+): string | null {
+  if (initial == null && current == null) return null;
+  const f = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  if (initial != null && current != null && current !== initial)
+    return `${f(initial)} → ${f(current)}`;
+  return f((initial ?? current) as number);
+}
+
 export function TradeRisk({ trade }: TradeProps) {
   const { t } = useT();
+  const stop = levelText(trade.initialStopLoss, trade.currentStopLoss);
+  const target = levelText(trade.initialTakeProfit, trade.currentTakeProfit);
   return (
     <div className="flex flex-wrap gap-3 md:gap-4 text-xs">
+      {trade.source === "backtest" && (
+        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
+          <span className="tv-label text-[var(--tv-highlight)]">
+            {t("trade.backtestFrom").replace("{platform}", "Alltra Optimizer")}
+          </span>
+        </div>
+      )}
+      {stop && (
+        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
+          <span className="text-slate-500">{t("tradeDetail.stopLoss")}: </span>
+          <span className="tv-num text-white font-semibold">{stop}</span>
+        </div>
+      )}
+      {target && (
+        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
+          <span className="text-slate-500">{t("tradeDetail.takeProfit")}: </span>
+          <span className="tv-num text-white font-semibold">{target}</span>
+        </div>
+      )}
       <div className="bg-white/[0.03] rounded-lg px-3 py-2">
         <span className="text-slate-500">{t("tradeDetail.risk")}: </span>
         <span className="tv-num text-white font-semibold">

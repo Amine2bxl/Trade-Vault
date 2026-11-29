@@ -7,6 +7,7 @@ import {
   Flame,
   FlaskConical,
   Globe,
+  History,
   Home,
   Layers,
   Shield,
@@ -32,12 +33,14 @@ export const TYPE_ICON: Record<AccountType, typeof User> = {
   prop: Building2,
   demo: FlaskConical,
   live: Zap,
+  backtest: History,
 };
 export const TYPE_LABEL_KEY = {
   personal: "account.typePersonal",
   prop: "account.typeProp",
   demo: "account.typeDemo",
   live: "account.typeLive",
+  backtest: "account.typeBacktest",
 } as const;
 
 export const ICON_MAP: Record<string, ComponentType<{ className?: string }>> = {

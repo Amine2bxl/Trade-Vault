@@ -31,6 +31,7 @@ Postgres via Supabase (projet `tjikygsipblatubyzbrt`, constante
 | Facturation | `subscriptions`, `processed_webhook_events`, `promo_codes`, `promo_redemptions`, `comp_grants`, `email_log`, `push_subscriptions` |
 | Historique de marché | `market_monthly_closes` (clôture de fin de mois par actif), `market_history_assets` (source, témoin, vérifié), `market_history_sync` — **lecture publique**, écriture service-role (cron `market-history`) |
 | Calendrier économique | `economic_events`, `economic_calendar_sync` — **lecture publique**, écriture service-role (cron) ; `economic_calendar_backfill` (semaines passées récupérées, service-role uniquement) |
+| Plateformes de backtest (`20261129120000_backtest_platforms`) | `platform_connections` (appairage extension ↔ compte de backtest ; code et jeton en **empreinte** SHA-256 ; le client n'insère que `platform`, `account_id`, `pairing_code_hash`, lit et supprime le reste sous RLS), `platform_positions` (miroir des positions, **ouvertes comprises** — une position ouverte n'entre jamais dans `trades` ; lecture seule pour le client, écriture par `platform_ingest_position` / `platform_attach_screenshot`, `service_role` uniquement). Voir [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
 | Synchro broker | `broker_connections` (une par login broker ; seuls les **jetons** OAuth — accès et renouvellement — **chiffrés AES-256-GCM** par le serveur, aucun identifiant ni mot de passe ; `api_hosts` (hôte d'API dédié), `oauth_redirect_uri` (adresse de retour de la tentative en cours), `sync_cursor`), `broker_accounts` (comptes du login → compte TradeVault cible) |
 | Fondation IA sans code consommateur | `ai_embeddings` (pgvector `vector(1536)`), `ai_jobs` |
 | Expériences (lot 4, `20261030200000_progress_experiments`) | `progress_experiments` (protocole immuable — `PROGRESS_EXPERIMENT_FROZEN` ; clôture définitive — `PROGRESS_EXPERIMENT_CLOSED` ; `supersedes` relie une version modifiée à la précédente) |
@@ -53,11 +54,14 @@ portant l'environnement (`tradovate:<live|demo>:<compte>:<exécution>`). `is_def
 désigne le **compte principal**.
 
 Provenance (lot 1, colonnes **inconnues = NULL**, jamais rétro-remplies) :
-`source` (`manual`/`csv`/`broker`/`copy`), `risk_source` (`user`/`csv`/
-`broker_stop`/`broker_default` — le forfait ne mesure pas de R), `source_timezone`
+`source` (`manual`/`csv`/`broker`/`copy`/`backtest`), `risk_source` (`user`/`csv`/
+`broker_stop`/`broker_default`/`platform_stop` — le forfait ne mesure pas de R), `source_timezone`
 (fuseau d'écriture des heures), `entry_at`/`exit_at` (instants UTC **prouvés**),
 `import_key` (idempotence d'un import, **unique par compte** ; un index partiel
-couvre les trades sans compte). Lecture et écriture : `domain/tradeProvenance`
+couvre les trades sans compte). Backtest (`backtest_platforms`) : `platform`
+(`alltra_optimizer` ; contrainte : une plateforme implique `source = backtest`),
+`initial_stop_loss`, `current_stop_loss`, `initial_take_profit`,
+`current_take_profit` (prix de marché ; l'initial mesure le risque). Lecture et écriture : `domain/tradeProvenance`
 (repli sans ces colonnes tant que la migration n'est pas passée). `fees` NULL
 sur un trade broker = frais inconnus, P&L brut.
 
@@ -98,7 +102,8 @@ Publication `supabase_realtime` : les tables du compte qu'un écran affiche
 (`trades`, `missed_opportunities`, `profiles`, `accounts`, `goal_plans`,
 `notifications`, `user_preferences`, `agent_proposals`, `ai_memory`,
 `broker_connections`, `broker_accounts`, `monthly_reports`, `trade_intent`,
-`trade_reflection`, `subscriptions`), toutes en `replica identity full` (sans
+`trade_reflection`, `subscriptions`, `platform_connections`,
+`platform_positions`), toutes en `replica identity full` (sans
 elle, une suppression n'atteint pas les autres appareils). Migrations
 `20260826120000_enable_realtime_sync` et `20261019120000_live_sync_all_tables`.
 Realtime applique la RLS : chacun ne reçoit que ses lignes. Ajouter une table

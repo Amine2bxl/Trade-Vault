@@ -24,6 +24,7 @@ Un document par sujet ; une information vit à un seul endroit.
 | [`DEVELOPMENT.md`](DEVELOPMENT.md) | Installation, commandes, CI, tests, i18n, conventions, livraison |
 | [`PRODUCT.md`](PRODUCT.md) | Positionnement, cible, offres, règles d'honnêteté, persona de Jarvis |
 | [`SEO.md`](SEO.md) | Surface publique indexable, données structurées, interdits |
+| [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) | Extension Chrome de synchro des backtests (Alltra Optimizer) : état, architecture, appairage, cycle de vie, correspondance des champs, captures, limites, demande d'autorisation à Alltra |
 | [`ROADMAP.md`](ROADMAP.md) | Ce qui reste à faire, vérifié contre le code |
 | [`CLAUDE_HANDOFF_TRADEVAULT_LOTS_0_6.md`](CLAUDE_HANDOFF_TRADEVAULT_LOTS_0_6.md) | **Document maître de passation à Claude** : audit, état GitHub vérifié, programme séquentiel lots 0–6, tests, blocages et consignes d’exécution |
 | [`DATA_INTEGRITY_LOT1_DESIGN.md`](DATA_INTEGRITY_LOT1_DESIGN.md) | Contrat préparatoire du lot 1 : provenance, fills, cashflows, idempotence, RLS et soldes historiques ; lot 1 non démarré |

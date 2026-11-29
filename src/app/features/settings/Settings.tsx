@@ -14,6 +14,7 @@ import {
   AlertTriangle,
   FileText,
   ShieldCheck,
+  Plug,
 } from "@/shared/ui/icons";
 import type { LucideIcon } from "@/shared/ui/icons";
 import { Trade, LANGUAGES } from "@/app/types";
@@ -44,6 +45,7 @@ import {
 } from "@/shared/ui";
 import AccountsManager from "./AccountsManager";
 import AccountLedger from "./AccountLedger";
+import ConnectedPlatforms from "./ConnectedPlatforms";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import RecalibrateAccountModal from "./RecalibrateAccountModal";
@@ -77,12 +79,13 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  * contenu : la même structure, sans imposer une colonne de 240 px à un écran
  * qui en fait 390.
  */
-type PaneId = "general" | "account" | "notifications" | "data" | "danger" | "admin";
+type PaneId = "general" | "account" | "platforms" | "notifications" | "data" | "danger" | "admin";
 
 /** Rubrique du rail : son icône, sa clé de libellé, sa clé de recherche. */
 const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: LucideIcon }[] = [
   { id: "general", section: "prefs", labelKey: "settings.preferences", icon: SlidersHorizontal },
   { id: "account", section: "account", labelKey: "settings.paneAccount", icon: Wallet },
+  { id: "platforms", section: "platforms", labelKey: "settings.panePlatforms", icon: Plug },
   { id: "notifications", section: "notifs", labelKey: "push.title", icon: Bell },
   { id: "data", section: "data", labelKey: "settings.data", icon: Database },
   { id: "danger", section: "danger", labelKey: "settings.dangerZone", icon: AlertTriangle },
@@ -93,6 +96,7 @@ const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: 
 interface SearchSections {
   prefs: boolean;
   account: boolean;
+  platforms: boolean;
   notifs: boolean;
   data: boolean;
   danger: boolean;
@@ -125,7 +129,13 @@ export default function Settings({
   const [query, setQuery] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const [pane, setPane] = useState<PaneId>("general");
+  // `?pane=platforms` : l'extension ouvre directement les plateformes connectées.
+  const [pane, setPane] = useState<PaneId>(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("pane") === "platforms"
+      ? "platforms"
+      : "general",
+  );
 
   // Search: each section declares its searchable text; non-matching sections hide.
   const sections = useMemo<SearchSections>(() => {
@@ -133,6 +143,14 @@ export default function Settings({
     const match = (...texts: string[]) => !q || texts.some((s) => s.toLowerCase().includes(q));
     return {
       account: match(t("settings.paneAccount"), "compte", "account", "sous-compte", "solde"),
+      platforms: match(
+        t("settings.panePlatforms"),
+        "alltra",
+        "backtest",
+        "extension",
+        "chrome",
+        "optimizer",
+      ),
       prefs: match(
         t("settings.preferences"),
         t("profile.language"),
@@ -458,6 +476,8 @@ export default function Settings({
               <AccountLedger trades={trades} />
             </>
           )}
+
+          {pane === "platforms" && sections.platforms && <ConnectedPlatforms />}
 
           {pane === "notifications" && sections.notifs && <PushNotificationSettings />}
 
