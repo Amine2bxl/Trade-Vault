@@ -1402,7 +1402,7 @@ const en = {
   "trade.confluences": "Confluences",
   "trade.addConfluencePlaceholder": "Add custom confluence...",
   "trade.mistakes": "Mistakes",
-  "trade.screenshots": "Chart Screenshots (max 3)",
+  "trade.screenshots": "Chart Screenshots (max {max})",
   "trade.moveScreenshotLeft": "Move left",
   "trade.moveScreenshotRight": "Move right",
   "trade.upload": "Upload",

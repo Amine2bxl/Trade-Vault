@@ -1367,7 +1367,7 @@ const fr: Dict = {
   "trade.confluences": "Confluences",
   "trade.addConfluencePlaceholder": "Ajouter une confluence personnalisée...",
   "trade.mistakes": "Erreurs",
-  "trade.screenshots": "Captures d'écran (max 3)",
+  "trade.screenshots": "Captures d'écran (max {max})",
   "trade.moveScreenshotLeft": "Déplacer à gauche",
   "trade.moveScreenshotRight": "Déplacer à droite",
   "trade.upload": "Téléverser",

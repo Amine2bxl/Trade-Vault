@@ -36,3 +36,8 @@
 - Livré : compte au choix (D-007), onglets Journal + Calendar (sommes de l'app : `monthGrid`, `isBreakEven`), clic sur une case → journal du jour, ligne et case marquées à l'arrivée d'un trade, réglages derrière la roue (mécanique repliée dans Advanced). Serveur : `/api/platforms/accounts`, `/api/platforms/account`, `?month=`.
 - Constat : « Connected » mais rien à contrôler = routes Journal/Review absentes de la production (PR non fusionnée). Fusion autorisée par le propriétaire quand tout est vert.
 - Erreur (E2E) : case marquée invisible sur la capture → page du panneau à l'arrière-plan (Chromium y suspend les animations) ; le fondu ne joue qu'une fois (`entered`).
+
+## 2026-12-06 — Plafonds du TradeModal : 8 captures, note de 5 000 caractères
+- Livré : `MAX_SCREENSHOTS = 8` (au lieu de 3) et `MAX_NOTE_LENGTH = 5_000` dans `TradeModal` ; libellé « (max {max}) » dans les 12 langues ; `RichTextarea` accepte `maxLength` (frappe refusée au plafond via `beforeinput`, collage/dépôt coupés), compteur affiché au-delà de 80 %.
+- Constat : avant ce changement la note n'avait AUCUNE limite (ni UI ni base). Base : seuls les chemins des captures sont en ligne (fichiers JPEG compressés dans Storage). Pas de contrainte SQL ajoutée (aurait demandé une migration en production) ; l'extension reste à 3 captures par position.
+- Jarvis ne lit toujours que les 1 500 premiers caractères d'une note (`AI_LIMITS.tradeNote`), la note complète reste en base.

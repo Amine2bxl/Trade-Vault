@@ -97,6 +97,11 @@ interface TradeModalProps {
   onSave: (trade: Trade, meta: TradeJournalMeta) => Promise<boolean | void> | boolean | void;
 }
 
+// Plafonds d'un trade. Les captures vont dans Storage (compressées), la base ne
+// garde que leurs chemins ; la note est bornée comme dans l'extension.
+const MAX_SCREENSHOTS = 8;
+const MAX_NOTE_LENGTH = 5_000;
+
 const defaultForm = {
   // La date CIVILE du trader, pas celle d'UTC (un trade du soir à Los Angeles
   // tombait au lendemain).
@@ -451,7 +456,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       const generation = uploadGenerationRef.current;
       try {
         for (const file of Array.from(files)) {
-          if (latestFormRef.current.screenshots.length >= 3) break;
+          if (latestFormRef.current.screenshots.length >= MAX_SCREENSHOTS) break;
           try {
             const compressed = await compressImageToFile(file);
             const path = await uploadScreenshot(userId, compressed);
@@ -465,7 +470,10 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             const current = mountedRef.current
               ? latestFormRef.current
               : (readJSON<typeof form | null>(draftKey, null) ?? latestFormRef.current);
-            const next = { ...current, screenshots: [...current.screenshots, path].slice(0, 3) };
+            const next = {
+              ...current,
+              screenshots: [...current.screenshots, path].slice(0, MAX_SCREENSHOTS),
+            };
             latestFormRef.current = next;
             const pending = readJSON<TradeDraft | null>(draftKey, null);
             writeJSON(draftKey, { ...pending, ...next, __ui: pending?.__ui });
@@ -1444,10 +1452,21 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                 onChange={setNotes}
                 labels={richTextLabels}
                 placeholder={t("trade.notesPlaceholder")}
+                maxLength={MAX_NOTE_LENGTH}
               />
+              {form.notes.length > MAX_NOTE_LENGTH * 0.8 && (
+                <p
+                  className="tv-figure -mt-1 text-right text-[11px] text-slate-500"
+                  aria-live="polite"
+                >
+                  {form.notes.length} / {MAX_NOTE_LENGTH}
+                </p>
+              )}
               <div>
                 <div className="mb-1 flex items-center justify-between">
-                  <FormLabel className="mb-0">{t("trade.screenshots")}</FormLabel>
+                  <FormLabel className="mb-0">
+                    {t("trade.screenshots").replace("{max}", String(MAX_SCREENSHOTS))}
+                  </FormLabel>
                   <span className="text-[11px] text-slate-600">{t("common.pasteHint")}</span>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
@@ -1518,7 +1537,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       </button>
                     </div>
                   ))}
-                  {form.screenshots.length < 3 && (
+                  {form.screenshots.length < MAX_SCREENSHOTS && (
                     <label className="tv-trade-drop h-20 w-20 flex-col">
                       {uploading ? (
                         <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--tv-border)] border-t-[var(--tv-accent)]" />

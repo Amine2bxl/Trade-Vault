@@ -63,6 +63,8 @@ export interface RichTextareaProps {
   className?: string;
   /** Hauteur maximale avant défilement, en px (comme `Textarea`). */
   maxGrowPx?: number;
+  /** Longueur maximale du texte à marques (marques comprises). */
+  maxLength?: number;
 }
 
 interface Bar {
@@ -87,6 +89,7 @@ export function RichTextarea({
   id,
   className,
   maxGrowPx = 420,
+  maxLength,
 }: RichTextareaProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   // Le dernier texte émis par l'éditeur : quand il revient par `value`, le
@@ -190,8 +193,26 @@ export function RichTextarea({
     emit();
   };
 
+  // Place restante sous `maxLength` ; un collage trop long est coupé à la place.
+  const room = () =>
+    maxLength && ref.current ? maxLength - domToRichText(ref.current).length : Infinity;
+
+  // La frappe (et la saisie native) est refusée une fois le plafond atteint.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !maxLength) return;
+    const block = (e: InputEvent) => {
+      if (e.inputType.startsWith("insert") && domToRichText(el).length >= maxLength) {
+        e.preventDefault();
+      }
+    };
+    el.addEventListener("beforeinput", block);
+    return () => el.removeEventListener("beforeinput", block);
+  }, [maxLength]);
+
   const insertPlain = (text: string) => {
-    if (text) document.execCommand("insertText", false, text);
+    const fit = text.slice(0, Math.max(0, room()));
+    if (fit) document.execCommand("insertText", false, fit);
   };
 
   const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
