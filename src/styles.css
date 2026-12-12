@@ -5939,9 +5939,10 @@ thead .plan-cmp-col.is-pro {
   font-weight: 700;
   color: var(--tv-text-secondary);
 }
+/* Aujourd'hui se lit par le texte clair et la pastille « Aujourd'hui » :
+   plus de liseré latéral, motif d'interface générée. */
 .ff-day-today {
   color: var(--tv-text-primary);
-  box-shadow: inset 3px 0 0 var(--tv-accent);
 }
 .ff-day-tag {
   padding: 1px 7px;
@@ -6016,8 +6017,9 @@ thead .plan-cmp-col.is-pro {
 .ff-live {
   background: rgb(var(--tv-accent-rgb) / 0.06);
 }
-.ff-isnext {
-  box-shadow: inset 3px 0 0 var(--tv-accent);
+/* La prochaine publication : son heure passe à l'accent, sans liseré. */
+.ff-isnext .ff-time {
+  color: var(--tv-accent);
 }
 .ff-live-pill {
   padding: 0 5px;
@@ -7453,15 +7455,7 @@ body::after {
     padding: 0;
   }
 }
-.pw-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
 .pw-title {
-  margin-top: 8px;
   font-size: 1.65rem;
   font-weight: 700;
   line-height: 1.12;
@@ -7683,6 +7677,14 @@ body::after {
   border-radius: 9999px;
   background: rgb(var(--tv-accent-rgb) / 0.12);
   color: var(--tv-accent);
+}
+/* Dans l'app connectée, l'icône se pose seule devant sa phrase : la pastille
+   teintée autour de chaque icône est le motif d'interface générée par
+   excellence. La vitrine (page Tarifs) garde la sienne. */
+body.tv-app-type .offer-point-icon {
+  width: auto;
+  height: auto;
+  background: none;
 }
 /* Le gratuit, sur une ligne : un filet, pas une carte. */
 .offer-free-row {

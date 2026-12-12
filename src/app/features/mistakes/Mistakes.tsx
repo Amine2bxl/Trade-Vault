@@ -878,9 +878,7 @@ function ItemPlan({
         <div className="px-2 py-1.5">{corps}</div>
       )}
       {cliquable && ouvert && (
-        <p className="tv-prose animate-fade-in mt-1 border-l-2 border-[rgb(var(--tv-accent-rgb)/0.5)] py-0.5 pl-3 text-slate-400">
-          {tip}
-        </p>
+        <p className="tv-prose animate-fade-in mt-0.5 px-2 pb-1 text-slate-400">{tip}</p>
       )}
     </article>
   );

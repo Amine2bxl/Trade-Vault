@@ -672,7 +672,9 @@ export default function EconomicNews() {
                     >
                       <span className="ff-time tv-num" role="cell">
                         {sameTime ? "" : time}
-                        {status === "live" && <span className="ff-live-pill">Live</span>}
+                        {status === "live" && (
+                          <span className="ff-live-pill">{t("news.live")}</span>
+                        )}
                       </span>
                       <span className="ff-cur" role="cell">
                         <span aria-hidden>{flagOf(e.currency)}</span> {e.currency}

@@ -41,3 +41,10 @@
 - Livré : `MAX_SCREENSHOTS = 8` (au lieu de 3) et `MAX_NOTE_LENGTH = 5_000` dans `TradeModal` ; libellé « (max {max}) » dans les 12 langues ; `RichTextarea` accepte `maxLength` (frappe refusée au plafond via `beforeinput`, collage/dépôt coupés), compteur affiché au-delà de 80 %.
 - Constat : avant ce changement la note n'avait AUCUNE limite (ni UI ni base). Base : seuls les chemins des captures sont en ligne (fichiers JPEG compressés dans Storage). Pas de contrainte SQL ajoutée (aurait demandé une migration en production) ; l'extension reste à 3 captures par position.
 - Jarvis ne lit toujours que les 1 500 premiers caractères d'une note (`AI_LIMITS.tradeNote`), la note complète reste en base.
+
+## 2026-12-12 — Inter partout, icônes TradeVault, passe anti-gabarit de l'app
+- Livré : D-008 (Inter, chiffres 700/600/texte) ; D-009 (Phosphor + `tradeGlyphs`, test `tests/icons.test.tsx`) ; passe impeccable sur l'app connectée seulement : liserés latéraux des actualités retirés, point de biais au lieu d'une bordure haute (Saisonnalité), sourcils « Full TradeVault » / « Backtest sync » retirés, pastilles teintées des avantages retirées (la page Tarifs publique garde les siennes), cases du détail d'un trade sans icône centrée, étoiles et croix en icônes.
+- Bug corrigé : Saisonnalité colorait le « pire mois » en rouge même gagnant (+677 $ en rouge) — la couleur suit maintenant le signe.
+- Gardé exprès : ressort `--tv-spring` (dépassement 2,5 %, documenté) ; grille de l'écran d'erreur (jumelle de la vitrine, hors périmètre).
+- Commande utile : `bunx vite dev --host 127.0.0.1 --port 8080` (`bun run dev` échoue ici : `EAFNOSUPPORT ::8080`). Banc d'écrans : `/dev/ui`, `?shell=1` pour le rail.
+- Erreur : feuille d'icônes rendue hors du projet → « Invalid hook call » (deux React) ; importer React par le chemin absolu du projet.

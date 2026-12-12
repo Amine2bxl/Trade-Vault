@@ -284,7 +284,6 @@ const en = {
   "subpage.trust": "Secure payment by Stripe · Your data stays exportable",
   "subpage.num.trades": "trades logged this month",
   "subpage.promoLink": "I have a promo code",
-  "subpage.pw.eyebrow": "Full TradeVault",
   "subpage.pw.title": "Stop guessing why you lose.",
   "subpage.pw.sub":
     "Your mistakes priced, Jarvis reading your trades, your account projected forward. No limits.",
@@ -2868,7 +2867,6 @@ const en = {
   "platforms.title": "Connected platforms",
   "platforms.unavailable":
     "Connected platforms are not available on this server yet (database update pending).",
-  "platforms.eyebrow": "Backtest sync",
   "platforms.stateConnected": "Connected",
   "platforms.stateNotConnected": "Not connected",
   "platforms.pathLabel": "Connection path",

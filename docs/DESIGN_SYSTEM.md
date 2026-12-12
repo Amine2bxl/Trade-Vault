@@ -271,6 +271,13 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
   au-dessus de la barre : le compte actif et Jarvis vivent dans l'en-tête
   (`MobileActions`), la bulle de Jarvis ne paraît que pour refermer son
   panneau.
+- **Gabarits proscrits dans l'app** (passe du 2026-12-12) : liseré coloré sur
+  le bord d'une ligne ou d'une case (l'état se dit par le texte, une pastille
+  ou une teinte de fond) ; sourcil en capitales au-dessus d'un titre ;
+  pastille teintée autour de chaque icône d'une liste ; icône centrée
+  au-dessus du libellé d'une case de chiffre ; glyphes texte (✕, ★) à la
+  place d'une icône. La couleur d'un montant suit son **signe**, jamais son
+  rang : un « pire mois » gagnant reste vert.
 
 Le laboratoire Monte Carlo privilégie un graphe, quatre chiffres et un éditeur
 compact (modal sur mobile). Les vues Capital / Drawdown / Objectif partagent

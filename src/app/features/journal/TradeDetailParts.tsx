@@ -1,4 +1,5 @@
-import { Clock, Star, BarChart3 } from "@/shared/ui/icons";
+import type { ReactNode } from "react";
+import { Star } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration } from "@/domain/tradeCalcs";
@@ -26,53 +27,56 @@ type LabeledProps = TradeProps & { label?: boolean };
 
 export function TradeMetrics({ trade }: TradeProps) {
   const { t } = useT();
+  const r = measuredR(trade);
+  // Cinq cases de même rang : libellé puis valeur, alignés à gauche. Plus
+  // d'icône centrée au-dessus de chaque libellé — gabarit d'interface
+  // générée, qui n'apprenait rien (deux horloges pour l'entrée et la sortie).
+  const cases: { key: string; label: string; value: ReactNode; tone?: string }[] = [
+    { key: "entry", label: t("tradeDetail.entry"), value: trade.entryTime || "—" },
+    { key: "exit", label: t("tradeDetail.exit"), value: trade.exitTime || "—" },
+    {
+      key: "duration",
+      label: t("tradeDetail.duration"),
+      value: getDuration(trade.entryTime, trade.exitTime),
+    },
+    {
+      key: "rr",
+      label: t("tradeDetail.rr"),
+      value: r === null ? "—" : `${r.toFixed(2)}R`,
+      tone: r === null ? "text-slate-500" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
+    },
+    {
+      key: "quality",
+      label: t("tradeDetail.quality"),
+      value: trade.reviewPending ? (
+        "—"
+      ) : (
+        <span
+          className="flex items-center gap-0.5 pt-0.5"
+          role="img"
+          aria-label={`${trade.setupQuality}/5`}
+        >
+          {Array.from({ length: 5 }, (_, i) => (
+            <Star
+              key={i}
+              className={cn(
+                "h-3.5 w-3.5",
+                i < trade.setupQuality ? "fill-current text-slate-200" : "text-slate-600",
+              )}
+            />
+          ))}
+        </span>
+      ),
+    },
+  ];
   return (
     <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
-      <div className="bg-white/[0.03] rounded-xl p-3 text-center">
-        <Clock className="w-3.5 h-3.5 text-slate-500 mx-auto mb-1" />
-        <div className="text-[10px] text-slate-500 mb-0.5">{t("tradeDetail.entry")}</div>
-        <div className="text-sm font-semibold text-white">{trade.entryTime || "—"}</div>
-      </div>
-      <div className="bg-white/[0.03] rounded-xl p-3 text-center">
-        <Clock className="w-3.5 h-3.5 text-slate-500 mx-auto mb-1" />
-        <div className="text-[10px] text-slate-500 mb-0.5">{t("tradeDetail.exit")}</div>
-        <div className="text-sm font-semibold text-white">{trade.exitTime || "—"}</div>
-      </div>
-      <div className="bg-white/[0.03] rounded-xl p-3 text-center">
-        <div className="text-[10px] text-slate-500 mb-1">{t("tradeDetail.duration")}</div>
-        <div className="text-sm font-semibold text-white">
-          {getDuration(trade.entryTime, trade.exitTime)}
+      {cases.map((c) => (
+        <div key={c.key} className="bg-white/[0.03] rounded-xl px-3 py-2.5">
+          <div className="tv-label text-slate-500">{c.label}</div>
+          <div className={cn("tv-figure mt-1 text-sm", c.tone ?? "text-white")}>{c.value}</div>
         </div>
-      </div>
-      <div className="bg-white/[0.03] rounded-xl p-3 text-center">
-        <BarChart3 className="w-3.5 h-3.5 text-slate-500 mx-auto mb-1" />
-        <div className="text-[10px] text-slate-500 mb-0.5">{t("tradeDetail.rr")}</div>
-        <div
-          className={cn(
-            "tv-num",
-            "text-sm font-semibold",
-            measuredR(trade) === null
-              ? "text-slate-500"
-              : trade.pnl >= 0
-                ? "text-emerald-400"
-                : "text-red-400",
-          )}
-        >
-          {(() => {
-            const r = measuredR(trade);
-            return r === null ? "—" : `${r.toFixed(2)}R`;
-          })()}
-        </div>
-      </div>
-      <div className="bg-white/[0.03] rounded-xl p-3 text-center">
-        <Star className="w-3.5 h-3.5 text-slate-500 mx-auto mb-1" />
-        <div className="text-[10px] text-slate-500 mb-0.5">{t("tradeDetail.quality")}</div>
-        <div className="text-sm font-semibold text-slate-300">
-          {trade.reviewPending
-            ? "—"
-            : "★".repeat(trade.setupQuality) + "☆".repeat(5 - trade.setupQuality)}
-        </div>
-      </div>
+      ))}
     </div>
   );
 }
