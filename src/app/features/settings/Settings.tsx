@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Plug,
 } from "@/shared/ui/icons";
-import type { LucideIcon } from "@/shared/ui/icons";
+import type { IconComponent } from "@/shared/ui/icons";
 import { Trade, LANGUAGES } from "@/app/types";
 import {
   loadLanguage,
@@ -82,7 +82,7 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
 type PaneId = "general" | "account" | "platforms" | "notifications" | "data" | "danger" | "admin";
 
 /** Rubrique du rail : son icône, sa clé de libellé, sa clé de recherche. */
-const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: LucideIcon }[] = [
+const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: IconComponent }[] = [
   { id: "general", section: "prefs", labelKey: "settings.preferences", icon: SlidersHorizontal },
   { id: "account", section: "account", labelKey: "settings.paneAccount", icon: Wallet },
   { id: "platforms", section: "platforms", labelKey: "settings.panePlatforms", icon: Plug },

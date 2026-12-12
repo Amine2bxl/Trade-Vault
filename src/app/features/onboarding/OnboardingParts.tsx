@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Check, Minus, Plus, type LucideIcon } from "@/shared/ui/icons";
+import { Check, Minus, Plus, type IconComponent } from "@/shared/ui/icons";
 import { JarvisOrb } from "@/shared/ui/JarvisOrb";
 import { TraceRing } from "@/shared/ui/TraceRing";
 import { cn } from "@/shared/ui/cn";
@@ -93,7 +93,7 @@ export function OptionTile({
   compact,
   style,
 }: {
-  icon?: LucideIcon;
+  icon?: IconComponent;
   /** Un visuel qui REMPLACE l'icône : le vrai logo d'un service tiers, que le
    *  trader doit reconnaître au premier coup d'œil (jamais un logo redessiné). */
   media?: ReactNode;

@@ -37,7 +37,7 @@ import {
   VolumeX,
   Wallet,
   Zap,
-  type LucideIcon,
+  type IconComponent,
 } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -276,39 +276,39 @@ function labelsOf(c: OnboardingCopy) {
       funded: { label: c.arFunded, desc: c.arFundedD, icon: ShieldCheck },
       personal: { label: c.arPersonal, desc: c.arPersonalD, icon: Wallet },
       demo: { label: c.arDemo, desc: c.arDemoD, icon: FlaskConical },
-    } satisfies Record<Arena, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Arena, { label: string; desc: string; icon: IconComponent }>,
     market: {
       futures: { label: c.aFutures, desc: c.aFuturesD, icon: CandlestickChart },
       forex: { label: c.aForex, desc: c.aForexD, icon: Globe },
       stocks: { label: c.aStocks, desc: c.aStocksD, icon: Building2 },
       crypto: { label: c.aCrypto, desc: c.aCryptoD, icon: Bitcoin },
       options: { label: c.aOptions, desc: c.aOptionsD, icon: Layers },
-    } satisfies Record<Market, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Market, { label: string; desc: string; icon: IconComponent }>,
     style: {
       scalping: { label: c.sScalper, desc: c.sScalperD, icon: Zap },
       daytrading: { label: c.sDay, desc: c.sDayD, icon: Sun },
       swing: { label: c.sSwing, desc: c.sSwingD, icon: CalendarRange },
-    } satisfies Record<Style, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Style, { label: string; desc: string; icon: IconComponent }>,
     experience: {
       new: { label: c.eNew, desc: c.eNewD, icon: Sprout },
       intermediate: { label: c.eInt, desc: c.eIntD, icon: TrendingUp },
       seasoned: { label: c.eSea, desc: c.eSeaD, icon: Award },
       funded: { label: c.eFund, desc: c.eFundD, icon: BadgeCheck },
-    } satisfies Record<Experience, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Experience, { label: string; desc: string; icon: IconComponent }>,
     leak: {
       emotions: { label: c.pEmo, desc: c.pEmoD, icon: Flame },
       overtrading: { label: c.pOver, desc: c.pOverD, icon: Repeat2 },
       risk: { label: c.pRisk, desc: c.pRiskD, icon: Scale },
       consistency: { label: c.pCons, desc: c.pConsD, icon: Route },
       journaling: { label: c.pJour, desc: c.pJourD, icon: NotebookPen },
-    } satisfies Record<Leak, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Leak, { label: string; desc: string; icon: IconComponent }>,
     goal: {
       prop_challenge: { label: c.gProp, desc: c.gPropD, icon: Trophy },
       fulltime: { label: c.gFull, desc: c.gFullD, icon: BadgeCheck },
       consistency: { label: c.gCons, desc: c.gConsD, icon: TrendingUp },
       discipline: { label: c.gDisc, desc: c.gDiscD, icon: ShieldCheck },
       side: { label: c.gSide, desc: c.gSideD, icon: Wallet },
-    } satisfies Record<Goal, { label: string; desc: string; icon: LucideIcon }>,
+    } satisfies Record<Goal, { label: string; desc: string; icon: IconComponent }>,
   };
 }
 
@@ -1373,7 +1373,7 @@ export default function Onboarding({
     const card = (
       key: keyof Guardrails,
       i: number,
-      icon: LucideIcon,
+      icon: IconComponent,
       label: string,
       control: ReactNode,
       fallback: number,
@@ -1680,7 +1680,7 @@ export default function Onboarding({
   } else if (scene === "start") {
     type StartOption = {
       id: OnboardingAction;
-      icon?: LucideIcon;
+      icon?: IconComponent;
       media?: ReactNode;
       label: string;
       desc: string;

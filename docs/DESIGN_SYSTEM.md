@@ -119,29 +119,23 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 ## 3. Typographie
 
-**Deux voix, une par surface.** L'app connectée écrit dans la police de Lucid
-— la **pile système** `--font-lucid` (SF Pro sur Apple, Segoe UI sous Windows,
-Roboto sous Android), relevée sur leurs captures, sans police web à charger ;
-`body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales comprises.
-La vitrine, les pages légales et la démo gardent **Inter** pour les lettres.
-Tous les chiffres utilisent **Inter ExtraBold (800)**. Le sous-ensemble local
-`public/fonts/tradevault-numerals-800.v1.woff` fixe le même dessin sur toutes
-les surfaces, sans dépendre de Google Fonts ni de la police système.
-`TradeVault Numerals` précède chaque pile (corps, titres, monospace, landing)
-et ne remplace que les chiffres et les signes monétaires. `TradeVault Figures`
-réutilise le même fichier avec ses séparateurs dans `--font-figure`.
-Les deux faces couvrent les graisses 100–900 avec les mêmes contours 800 :
-un chiffre inclus dans une phrase légère ne devient pas plus fin. Les lettres
-conservent leur police et leur graisse. Le fichier est dérivé d’Inter, version
-4.001, limité aux chiffres, monnaies et séparateurs. Les glyphes tabulaires sont
-fixés dans le fichier : une option OpenType héritée ne peut pas changer le
-dessin du « 1 ». La police est renommée et livrée avec
-`public/fonts/OFL-Inter.txt` (licence SIL OFL).
+**Une seule voix : Inter**, sur l'app connectée comme sur la vitrine
+(décision du propriétaire, 2026-12-12 — la référence est le terminal de
+backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
+désormais Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique,
+modales comprises, avec le dessin standard d'Inter (`font-feature-settings:
+normal`, approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
+Inter est chargé depuis Google Fonts (400–800) en non bloquant (`__root.tsx`).
 
-`--tv-numeric-weight: 800` règle les valeurs balisées ; `tv-num` et
-`tv-figure-secondary` restent des alias compatibles, sans poids distinct.
-Ne jamais augmenter une taille pour renforcer un chiffre ; conserver sa
-couleur sémantique et `tabular-nums` pour les colonnes, montants et axes.
+**Chiffres** : Inter tabulaire (`--font-figure`), trois graisses pour trois
+rôles — le chiffre héros à 700 dans sa classe (`.dash-hero-figure`,
+`.rp-hero-figure`…), la valeur balisée `.tv-figure` à 600
+(`--tv-numeric-weight`), le chiffre secondaire (`tv-num`, `tabular-nums`,
+champs, calendrier) à la graisse du texte qui l'entoure ; axes de graphique à
+500, `tv-figure-secondary` à 500. L'ancien sous-ensemble ExtraBold forcé
+(`TradeVault Numerals`) est retiré. Ne jamais augmenter une taille pour
+renforcer un chiffre ; conserver sa couleur sémantique et `tabular-nums` pour
+les colonnes, montants et axes.
 `numericText` reste utile pour les nombres inclus dans le Markdown et les
 notifications ; la couverture des chiffres ne dépend plus de ce balisage.
 Échelle à rôles `--tv-t-*` : `display` (44, chiffre héros), `h1` (30, grand
@@ -448,4 +442,4 @@ Analytics organise tous ses blocs en Synthèse, Exécution et Timing, un groupe
 
 **Une app, pas des pages qui défilent :** sur ordinateur (≥ 1024 px de large, ≥ 640 px de haut), chaque page tient dans la fenêtre. Le cadre reçoit la hauteur mesurée par `useAvailableHeight()` via `PageContainer fit height={height}` (`ref={boxRef}`), se compose en colonne (`.tv-fit`, `.tv-fit-col`, `.tv-grow`) ; ce qui est long par nature défile dans sa région (`ScrollArea` / `.tv-scroll`, positionnée pour garder les `sr-only` dans la découpe). Une page à plusieurs blocs lourds les range en sous-vues `SubNav` mémorisées (`usePageView`) : Erreurs (Plan · Tester une règle · Quand), Saisonnalité (Année · Semaine), Analytics (vues sorties du menu Filtres), Rapport (Synthèse · Détail — le PDF imprime tout). Téléphone et fenêtres basses : flux normal. Vérifié par `tests/fullScreenPages.test.ts`.
 
-**Icônes :** `src/shared/ui/icons.tsx` reste le point d’entrée commun. Il réexporte les pictogrammes Lucide familiers : livre pour le journal, calendrier, graphique pour les statistiques, cible pour les objectifs, engrenage pour les réglages. Un symbole doit être compréhensible avant d’être original. Garder le nom de page à côté dans la navigation, le trait 1,6 et `currentColor` ; pas de glyphe métier abstrait ni de variante locale.
+**Icônes :** `src/shared/ui/icons.tsx` reste le point d’entrée commun et garde les noms historiques (`Trash2`, `ChevronDown`…) : changer un dessin ne touche aucun point d’appel. Depuis le 2026-12-12 (décision du propriétaire : Lucide faisait « gabarit »), les icônes génériques viennent de **Phosphor** (graisse « regular », trait 1,5 sur 24) et les écrans métier ont leur dessin, `src/shared/ui/tradeGlyphs.tsx` : bougies (Analyses, Journal), alerte à bougie (Erreurs), mire à impact décalé (Setups manqués), ligne d’entrée + stop pointillé (Calculateur), éventail de trajectoires (Monte-Carlo), chemin si/alors (Plan), vague annuelle (Saisonnalité). Même grille que Phosphor (24, trait 1,5, bouts ronds, `currentColor` seul). Garder le nom de page à côté dans la navigation. Une classe `fill-*` bascule sur la variante pleine. La vitrine importe encore Lucide directement (hors périmètre de la refonte).
