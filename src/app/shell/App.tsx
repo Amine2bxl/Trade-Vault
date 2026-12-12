@@ -1196,9 +1196,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     [user, generateReport, t, toast],
   );
 
-  // La police de Lucid (pile système) habille toute l'app CONNECTÉE, modales
-  // comprises — d'où une classe sur `body`, retirée dès qu'on retombe sur la
-  // vitrine, qui garde Inter. Voir `body.tv-app-type` dans `styles.css`.
+  // Le réglage typographique de l'app CONNECTÉE (Inter à approche nulle,
+  // densité), modales comprises — d'où une classe sur `body`, retirée dès
+  // qu'on retombe sur la vitrine. Voir `body.tv-app-type` dans `styles.css`.
   useEffect(() => {
     if (!isAuthenticated) return;
     document.body.classList.add("tv-app-type");

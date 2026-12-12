@@ -3,47 +3,6 @@
 @import "tw-animate-css";
 @import "./shared/ui/selection.css";
 
-/* Le même dessin ExtraBold pour chaque chiffre, même dans une phrase sans
-   classe numérique. Le sous-ensemble local ne remplace aucune lettre.
-   Une seule face couvre toutes les graisses du texte : aucun faux-gras. */
-@font-face {
-  font-family: "TradeVault Numerals";
-  src: url("/fonts/tradevault-numerals-800.v1.woff") format("woff");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range:
-    U+0024-0025, U+002B, U+0030-0039, U+00A2-00A5, U+0E3F, U+2030-2031, U+20A0-20BF, U+2212;
-}
-
-/* Le même fichier complète les séparateurs des valeurs balisées, sans
-   remplacer les virgules du texte courant. */
-@font-face {
-  font-family: "TradeVault Figures";
-  src: url("/fonts/tradevault-numerals-800.v1.woff") format("woff");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-/* Une emphase dans Jarvis ou une note ne déforme pas les chiffres. Les
-   lettres gardent leur italique ; les contours numériques restent droits. */
-@font-face {
-  font-family: "TradeVault Numerals";
-  src: url("/fonts/tradevault-numerals-800.v1.woff") format("woff");
-  font-style: italic;
-  font-weight: 100 900;
-  font-display: swap;
-  unicode-range:
-    U+0024-0025, U+002B, U+0030-0039, U+00A2-00A5, U+0E3F, U+2030-2031, U+20A0-20BF, U+2212;
-}
-@font-face {
-  font-family: "TradeVault Figures";
-  src: url("/fonts/tradevault-numerals-800.v1.woff") format("woff");
-  font-style: italic;
-  font-weight: 100 900;
-  font-display: swap;
-}
-
 /*
  * Design system definition.
  *
@@ -120,11 +79,10 @@
    * Roboto Mono sert aux rares données techniques (codes, heures).
    * ---------------------------------------------------------------- */
   --font-sans:
-    "TradeVault Numerals", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono:
-    "TradeVault Numerals", "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
-    "Liberation Mono", monospace;
+    "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    monospace;
 
   /* ----------------------------------------------------------------
    * Plancher de lisibilité de la rampe slate.
@@ -388,22 +346,22 @@
      classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "TradeVault Numerals", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    Helvetica, Arial, sans-serif;
-  /* LA PILE DE LUCID — la police du système, sans police web. SF Pro sur
-     Apple (`-apple-system` / `BlinkMacSystemFont`), Segoe UI sous Windows,
-     Roboto sous Android, Helvetica Neue / Arial en dernier recours. C'est
-     exactement ce que rend leur tableau de bord (vérifié sur leurs captures :
-     SF Pro sur iPhone, Segoe UI sur un poste Windows). */
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
+     backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
+     système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
+     P&L n'avait pas le même dessin sur deux écrans. Le nom du jeton reste pour
+     ne pas toucher ses ~40 points d'appel. */
   --font-lucid:
-    "TradeVault Numerals", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-    "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  /* Les chiffres viennent du même fichier local, sur toutes les surfaces et
-     tous les appareils ; Inter complète les séparateurs des valeurs. */
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  /* Les chiffres sont ceux d'Inter, tabulaires, à la graisse de leur rôle :
+     plus de sous-ensemble ExtraBold forcé sur chaque chiffre d'une phrase. */
   --font-figure:
-    "TradeVault Figures", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
-  --tv-numeric-weight: 800;
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
+     monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
+  --tv-numeric-weight: 600;
   /* Default identity = "Graphite" neutral gray — matches the public landing
      page so the signed-in app and the marketing site share one identity. */
   /* Surfaces et textes — extraits en variables pour que le studio de thème
@@ -1628,18 +1586,17 @@ body {
   }
 }
 
-/* ══ L'APP CONNECTÉE PARLE LA POLICE DE LUCID ══
+/* ══ L'APP CONNECTÉE PARLE INTER ══
  *
  * `body.tv-app-type` est posé par `shell/App.tsx` tant que l'application
- * connectée est montée, et retiré à sa sortie : la vitrine, les pages légales
- * et la démo gardent Inter, leur identité de marque. La classe vit sur `body`
- * et non sur la coque, parce que les modales sont rendues en PORTAIL sur
+ * connectée est montée, et retiré à sa sortie. La classe vit sur `body` et non
+ * sur la coque, parce que les modales sont rendues en PORTAIL sur
  * `document.body` : posée plus bas, elle laisserait le formulaire de trade et
- * toutes les feuilles dans l'ancienne police.
+ * toutes les feuilles hors de la règle.
  *
- * Les alternates d'Inter (`cv02`…) n'ont pas de sens hors d'Inter : on les
- * neutralise, et l'approche revient à 0 — la police système est déjà dessinée
- * serrée pour l'écran. */
+ * L'app garde le dessin standard d'Inter (« a » à deux étages, 4/6/9 fermés),
+ * celui des plateformes de trading ; les alternates `cv02`… restent à la
+ * vitrine. Approche à 0 : à 13–14 px sur fond noir, Inter serré colle. */
 body.tv-app-type {
   font-family: var(--font-lucid);
   font-feature-settings: normal;
@@ -2530,10 +2487,9 @@ select {
   -webkit-appearance: none;
 }
 
-/* One coherent icon identity. Every glyph in the app is a lucide-react icon;
- * pinning a single 1.75 stroke unifies weight across the whole UI (CSS beats
- * lucide's per-svg stroke-width attribute) for a homogeneous, high-end feel.
- * Filled states (stars, active dots) are unaffected — they paint via `fill`. */
+/* Les icônes Lucide qui restent (vitrine seulement) : un trait unique de 1,75.
+ * L'app connectée passe par `shared/ui/icons` (Phosphor + dessins métier),
+ * dont le trait est fixé dans le dessin. */
 svg.lucide {
   stroke-width: 1.75px;
   stroke-linecap: round;
@@ -3435,9 +3391,10 @@ a:focus-visible,
 }
 
 /* ══ LE CHIFFRE ══
- * Un seul dessin Inter ExtraBold, y compris pour les valeurs secondaires.
- * La hiérarchie reste dans la taille existante, la disposition et la couleur.
- * Les colonnes de valeurs gardent leurs avances tabulaires. */
+ * Inter tabulaire. Trois graisses, trois rôles : le héros (700, dans sa
+ * classe), la valeur balisée (600, `--tv-numeric-weight`), le chiffre
+ * secondaire ou dans une phrase (celle du texte qui l'entoure). Les colonnes
+ * de valeurs gardent leurs avances tabulaires. */
 .tv-figure {
   font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
@@ -3462,19 +3419,21 @@ time,
   font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
-  font-weight: var(--tv-numeric-weight);
+}
+/* Les axes se lisent sans se faire remarquer : medium, comme une échelle de prix. */
+.recharts-cartesian-axis-tick-value {
+  font-weight: 500;
 }
 body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   font-family: var(--font-figure);
 }
 .tv-figure.tv-figure-secondary {
-  font-weight: var(--tv-numeric-weight);
+  font-weight: 500;
 }
 /* Tableaux, calendriers et axes partagent les mêmes contours numériques. */
 .tv-app-type :is(.cal-cell-day, .tv-pop-day, .tv-time-option, .recharts-text, .tv-chk-step) {
   font-family: var(--font-figure);
   font-variant-numeric: tabular-nums;
-  font-weight: var(--tv-numeric-weight);
 }
 /* ══ LE LIBELLÉ ══
  *
@@ -5980,9 +5939,10 @@ thead .plan-cmp-col.is-pro {
   font-weight: 700;
   color: var(--tv-text-secondary);
 }
+/* Aujourd'hui se lit par le texte clair et la pastille « Aujourd'hui » :
+   plus de liseré latéral, motif d'interface générée. */
 .ff-day-today {
   color: var(--tv-text-primary);
-  box-shadow: inset 3px 0 0 var(--tv-accent);
 }
 .ff-day-tag {
   padding: 1px 7px;
@@ -6057,8 +6017,9 @@ thead .plan-cmp-col.is-pro {
 .ff-live {
   background: rgb(var(--tv-accent-rgb) / 0.06);
 }
-.ff-isnext {
-  box-shadow: inset 3px 0 0 var(--tv-accent);
+/* La prochaine publication : son heure passe à l'accent, sans liseré. */
+.ff-isnext .ff-time {
+  color: var(--tv-accent);
 }
 .ff-live-pill {
   padding: 0 5px;
@@ -6134,6 +6095,7 @@ thead .plan-cmp-col.is-pro {
 }
 .dash-hero-figure {
   font-size: var(--tv-t-display);
+  font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
 }
@@ -7493,15 +7455,7 @@ body::after {
     padding: 0;
   }
 }
-.pw-eyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
 .pw-title {
-  margin-top: 8px;
   font-size: 1.65rem;
   font-weight: 700;
   line-height: 1.12;
@@ -7724,6 +7678,14 @@ body::after {
   background: rgb(var(--tv-accent-rgb) / 0.12);
   color: var(--tv-accent);
 }
+/* Dans l'app connectée, l'icône se pose seule devant sa phrase : la pastille
+   teintée autour de chaque icône est le motif d'interface générée par
+   excellence. La vitrine (page Tarifs) garde la sienne. */
+body.tv-app-type .offer-point-icon {
+  width: auto;
+  height: auto;
+  background: none;
+}
 /* Le gratuit, sur une ligne : un filet, pas une carte. */
 .offer-free-row {
   display: flex;
@@ -7937,9 +7899,6 @@ body::after {
 .tv-trade-form input[type="range"]::-moz-range-thumb {
   background: var(--tv-range, var(--tv-text-secondary));
   border-color: var(--tv-range, var(--tv-text-secondary));
-}
-body.tv-app-type svg.lucide {
-  stroke-width: 1.6;
 }
 .tv-trade-modal footer button {
   border-radius: var(--radius-xl);
@@ -10019,7 +9978,7 @@ body.tv-app-type svg.lucide {
   fill: var(--tv-text-muted);
   font-family: var(--font-figure);
   font-size: var(--tv-t-caption);
-  font-weight: var(--tv-numeric-weight);
+  font-weight: 500;
 }
 .strategy-band-90 {
   fill: var(--tv-accent);

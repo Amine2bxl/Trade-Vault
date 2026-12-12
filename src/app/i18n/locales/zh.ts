@@ -226,7 +226,7 @@ const zh: Dict = {
   "trade.confluences": "共振因素",
   "trade.addConfluencePlaceholder": "添加自定义共振因素...",
   "trade.mistakes": "错误",
-  "trade.screenshots": "图表截图（最多 3 张）",
+  "trade.screenshots": "图表截图（最多 {max} 张）",
   "trade.moveScreenshotLeft": "左移",
   "trade.moveScreenshotRight": "右移",
   "trade.upload": "上传",

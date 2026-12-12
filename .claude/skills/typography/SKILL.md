@@ -1,29 +1,20 @@
 ---
 name: typography
-description: "Loi typographique de TradeVault — pile système de Lucid dans l'app (Inter sur la vitrine), échelle `--tv-t-*` à 8 rôles, chiffres tabulaires `.tv-figure`, libellés `.tv-label`, plancher de lisibilité, titrage marketing vs titrage produit. À charger avant d'écrire une taille de texte, un titre, un libellé, un chiffre ou une graisse. Se déclenche sur : police, font, typo, taille de texte, titre, h1, h2, libellé, label, chiffre, nombre, graisse, tracking, interlignage, lisibilité."
+description: "Loi typographique de TradeVault — Inter partout (app et vitrine), échelle `--tv-t-*` à 8 rôles, chiffres tabulaires `.tv-figure`, libellés `.tv-label`, plancher de lisibilité, titrage marketing vs titrage produit. À charger avant d'écrire une taille de texte, un titre, un libellé, un chiffre ou une graisse. Se déclenche sur : police, font, typo, taille de texte, titre, h1, h2, libellé, label, chiffre, nombre, graisse, tracking, interlignage, lisibilité."
 ---
 
 # Typographie — une voix par surface
 
-## La police de Lucid dans l'app, Inter pour les chiffres
+## Inter partout
 
-L'**app connectée** écrit dans la police de Lucid : la **pile système**
-`--font-lucid` (`-apple-system`/SF Pro, Segoe UI, Roboto, Helvetica Neue,
-Arial) pour les lettres. Les chiffres utilisent le fichier local décrit
-ci-dessous. `body.tv-app-type` (posé
-par `shell/App.tsx`) l'applique au corps et aux titres, modales comprises.
+L'**app connectée** et la **vitrine** écrivent en **Inter** (décision du
+2026-12-12, référence : le terminal de backtest Alltra). `--font-lucid` (nom
+historique) porte Inter ; `body.tv-app-type` (posé par `shell/App.tsx`)
+l'applique au corps et aux titres, modales comprises, avec le dessin standard
+(`font-feature-settings: normal`). La vitrine garde les alternates `cv02`…
 
-La **vitrine**, les pages légales et la démo gardent **Inter** (`--font-sans`,
-`--font-display`). Les chiffres et leurs libellés portent **Inter** partout via
-`--font-figure` : c'est la référence fournie, en graisse 800, avec le même fichier local sur chaque appareil.
-`TradeVault Numerals` précède toutes les piles et ne remplace que les chiffres
-et signes monétaires ; les lettres gardent leur famille. `--font-figure` utilise
-`TradeVault Figures`, le même fichier avec ses séparateurs. La face locale
-couvre 100–900 avec les mêmes contours ExtraBold pour empêcher qu’un chiffre
-non balisé hérite d’une graisse plus faible. Les glyphes tabulaires sont fixés
-dans la police : aucune option OpenType ne change le dessin du « 1 ». Les
-chiffres restent droits dans une phrase en italique. Le fichier est préchargé dans
-`__root.tsx` et sa licence est conservée dans `public/fonts/OFL-Inter.txt`.
+Les chiffres sont ceux d'Inter, tabulaires, via `--font-figure`. Plus de
+sous-ensemble ExtraBold forcé : un chiffre prend la graisse de son rôle.
 
 Dans chaque surface, une seule famille : la hiérarchie vient de la **taille,
 de la graisse et de l'approche**. `Roboto Mono` (`--font-mono`) est réservé aux
@@ -63,16 +54,15 @@ mention. Rien sous 10px. Du texte réel à lire : 12px minimum.
 
 ```
 font-family: var(--font-figure); font-variant-numeric: tabular-nums;
-font-weight: var(--tv-numeric-weight); letter-spacing: -0.01em;
+font-weight: var(--tv-numeric-weight) /* 600 */; letter-spacing: -0.01em;
 ```
 
-**Tous les chiffres portent les mêmes contours Inter ExtraBold (800)**,
-principaux comme secondaires. Utiliser `tv-figure`, `tv-num` ou
-`tv-figure-secondary` pour une valeur : ces classes partagent
-`--tv-numeric-weight: 800`. Ne jamais grossir un chiffre pour le rendre plus
-visible. Centraliser le contrat dans `styles.css` et
-`docs/DESIGN_SYSTEM.md` §3 ; les couleurs de profit/perte restent fixes.
-Utiliser `numericText` pour des nombres mêlés à une phrase ou une réponse. Le
+**Trois graisses, trois rôles** : le chiffre héros à 700 (dans sa classe,
+`.dash-hero-figure`…), la valeur balisée `.tv-figure` à 600
+(`--tv-numeric-weight`), le chiffre secondaire (`tv-num`, `tabular-nums`)
+à la graisse du texte qui l'entoure ; `tv-figure-secondary` et les axes à 500.
+Ne jamais grossir un chiffre pour le rendre plus visible ; les couleurs de
+profit/perte restent fixes. Utiliser `numericText` pour des nombres mêlés à une phrase ou une réponse. Le
 tabulaire donne à chaque chiffre la même largeur : une colonne de montants
 reste alignée, et un total qui passe de 999 à 1 000 ne fait plus glisser sa
 ligne. La classe ne fixe **pas** de couleur — la teinte porte le signe.
@@ -100,8 +90,8 @@ Sur un écran, on doit distinguer d'un coup d'œil : **le chiffre**, **son
 libellé**, **le reste**. Si un bloc a un titre, un sous-titre, une étiquette,
 une valeur et une note, quelque chose doit disparaître.
 
-Graisses utiles : `400` (corps), `600` (titre de carte, libellé), `700`
-(titre de section), `800` (tous les chiffres). Pas de `500` décoratif, pas de faux-gras.
+Graisses utiles : `400` (corps), `500` (axes, chiffre secondaire), `600`
+(titre de carte, libellé, valeur), `700` (titre de section, chiffre héros). Pas de `500` décoratif, pas de faux-gras.
 
 ## Titrage marketing (landing uniquement)
 

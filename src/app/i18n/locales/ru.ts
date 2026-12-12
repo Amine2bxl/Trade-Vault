@@ -227,7 +227,7 @@ const ru: Dict = {
   "trade.confluences": "Слияния",
   "trade.addConfluencePlaceholder": "Добавить своё слияние...",
   "trade.mistakes": "Ошибки",
-  "trade.screenshots": "Скриншоты графика (макс 3)",
+  "trade.screenshots": "Скриншоты графика (макс {max})",
   "trade.moveScreenshotLeft": "Влево",
   "trade.moveScreenshotRight": "Вправо",
   "trade.upload": "Загрузить",
