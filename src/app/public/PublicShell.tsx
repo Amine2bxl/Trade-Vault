@@ -1,4 +1,5 @@
 import { lazyPage } from "@/shared/lazy-page";
+import { BrandWord } from "@/shared/ui";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 
 /**
@@ -41,7 +42,7 @@ export default function PublicShell() {
     <div className="public-shell min-h-dvh flex flex-col items-center justify-center gap-4 bg-[var(--tv-bg)] px-6 text-center">
       <a href="/" className="flex flex-col items-center gap-4" aria-label="TradeVault">
         <img src={logoSrc} alt="" width={56} height={56} className="h-14 w-14 rounded-2xl" />
-        <span className="text-xl font-bold tracking-tight text-white">TradeVault</span>
+        <BrandWord className="text-xl text-white" />
       </a>
     </div>
   );

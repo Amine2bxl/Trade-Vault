@@ -114,8 +114,13 @@ const SESSION_VEIL_SCRIPT =
   "for(var i=0;!s&&i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k))s=true}" +
   "if(!s)return;var st=document.createElement('style');st.id='tv-session-veil';" +
   "st.textContent='.landing-root,.public-shell{visibility:hidden!important}" +
-  'body::after{content:"TradeVault";position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;' +
-  "font:700 15px/1 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:rgb(226 232 240/.85)}';" +
+  // Le même couple que `LoadingScreen` : le sigle au-dessus du mot, pour que
+  // la marque ne change pas entre le voile pré-hydratation et l'écran React.
+  'body::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;' +
+  "background:url(/icon-192.png) no-repeat center calc(50% - 16px)/34px 34px}" +
+  'body::after{content:"TradeVault";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
+  "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
+  "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
   "document.head.appendChild(st);setTimeout(function(){st.remove()},10000)}catch(e){}})()";
 import ErrorScreen from "../app/shell/ErrorScreen";
 import { SSR_LANG, langForPath } from "@/shared/lang";
