@@ -494,7 +494,7 @@ export async function handlePlatformDisconnect(request: Request): Promise<Respon
 // ── Journal et relecture depuis l'extension ──────────────────────────────
 
 const JOURNAL_COLS =
-  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price, source, broker";
+  "id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, risk_source, review_pending, strategy, mistakes, setup_quality, confidence, notes, entry_time, exit_time, screenshots, platform, quantity, entry_price, exit_price, source, broker, external_id";
 
 /** `YYYY-MM` → premier et dernier jour du mois ; `null` si mal formé. */
 export function monthRange(month: string): { from: string; to: string } | null {
@@ -600,89 +600,189 @@ export function reviewRiskColumns(risk: unknown, pnl: number) {
   };
 }
 
+export interface ReviewInput {
+  /** Trade de TradeVault (panneau)… */
+  id: string | null;
+  /** …ou position de l'extension : sa revue peut précéder l'écriture du trade. */
+  position: { platform: string; sessionId: string; externalId: string } | null;
+  setupQuality: number;
+  planRespected: string | null;
+  reason: string | null;
+  notes: string | null;
+  strategy: string | null;
+  mistakes: string[] | null;
+  confidence: number | null;
+  risk: number | null;
+  /** Le trade était « à relire » quand le trader a commencé : sinon, conflit possible. */
+  expectPending: boolean;
+}
+
+const ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
+
 /**
- * La relecture d'un backtest depuis l'extension : le JUGEMENT du trader
- * (setup, erreurs, qualité, confiance, notes, risque s'il manquait), jamais
- * l'exécution. Le trade doit être un backtest du compte de la connexion ; il
- * devient « relu ».
+ * VALIDE une revue reçue de l'extension — frontière de confiance. Seuls les
+ * champs FOURNIS seront écrits : la fenêtre de revue n'envoie que qualité,
+ * plan et notes, et ne doit jamais effacer le setup ou les erreurs saisis
+ * dans l'app.
+ */
+export function parseReview(body: Record<string, unknown> | undefined): ReviewInput | null {
+  if (!body) return null;
+  const id = body.id === undefined ? null : text(body.id, 64);
+  const pos = body.position as Record<string, unknown> | undefined;
+  const position =
+    pos && typeof pos === "object"
+      ? {
+          platform: String(pos.platform ?? ""),
+          sessionId: String(pos.sessionId ?? ""),
+          externalId: String(pos.externalId ?? ""),
+        }
+      : null;
+  if (
+    position &&
+    (!isPlatformId(position.platform) ||
+      !ID_RE.test(position.sessionId) ||
+      !ID_RE.test(position.externalId))
+  ) {
+    return null;
+  }
+  if ((!id && !position) || (id && position)) return null;
+  const quality = body.setupQuality;
+  if (!Number.isInteger(quality) || (quality as number) < 1 || (quality as number) > 5) return null;
+  const plan = (body.planRespected ?? null) as string | null;
+  const reason = (body.reason ?? null) as string | null;
+  if (plan !== null && !PLAN_VALUES.includes(plan)) return null;
+  if (reason !== null && !REASONS.includes(reason)) return null;
+  const notes = body.notes === undefined ? null : text(body.notes, 5000);
+  if (body.notes !== undefined && notes === null) return null;
+  const strategy = body.strategy === undefined ? null : text(body.strategy, 50); // `trades_strategy_len`
+  if (body.strategy !== undefined && strategy === null) return null;
+  let mistakes: string[] | null = null;
+  if (body.mistakes !== undefined) {
+    if (!Array.isArray(body.mistakes) || body.mistakes.length > 12) return null;
+    mistakes = body.mistakes.map((m) => text(m, 60)).filter((m): m is string => Boolean(m));
+  }
+  const confidence = body.confidence === undefined ? null : body.confidence;
+  if (
+    confidence !== null &&
+    (!Number.isInteger(confidence) || (confidence as number) < 0 || (confidence as number) > 100)
+  ) {
+    return null;
+  }
+  const risk = (body.risk ?? null) as number | null;
+  if (risk !== null && reviewRiskColumns(risk, 0) === null) return null;
+  return {
+    id,
+    position,
+    setupQuality: quality as number,
+    planRespected: plan,
+    reason: plan && plan !== "yes" ? reason : null,
+    notes,
+    strategy,
+    mistakes,
+    confidence: confidence as number | null,
+    risk,
+    expectPending: body.expectPending === true,
+  };
+}
+
+/**
+ * La revue d'un backtest : le JUGEMENT du trader (qualité, plan, notes — et,
+ * depuis le panneau, setup, erreurs, confiance), jamais l'exécution. Le trade
+ * doit être un backtest DU trader. Revue commencée sur un trade « à relire »
+ * mais relu entre-temps ailleurs : 409 `conflict`, la version de TradeVault
+ * fait foi. Position pas encore devenue trade : 409 `trade_not_ready`.
  */
 export async function handlePlatformReview(request: Request): Promise<Response> {
   const sb = service();
   if (sb instanceof Response) return sb;
   const caller = await platformFromRequest(request, sb);
   if (caller instanceof Response) return caller;
-  const body = (await readJson(request)) as Record<string, unknown> | undefined;
-  const id = text(body?.id, 64);
-  const risk = body?.risk ?? null;
-  const strategy = text(body?.strategy, 50); // contrainte `trades_strategy_len`
-  const notes = text(body?.notes ?? "", 5000);
-  const quality = body?.setupQuality;
-  const confidence = body?.confidence;
-  const plan = body?.planRespected ?? null;
-  const reason = body?.reason ?? null;
-  const mistakes = Array.isArray(body?.mistakes)
-    ? body.mistakes.map((m) => text(m, 60)).filter((m): m is string => Boolean(m))
-    : null;
-  if (
-    !id ||
-    strategy === null ||
-    notes === null ||
-    !mistakes ||
-    mistakes.length > 12 ||
-    !Number.isInteger(quality) ||
-    (quality as number) < 1 ||
-    (quality as number) > 5 ||
-    !Number.isInteger(confidence) ||
-    (confidence as number) < 0 ||
-    (confidence as number) > 100 ||
-    (plan !== null && !PLAN_VALUES.includes(plan as string)) ||
-    (reason !== null && !REASONS.includes(reason as string)) ||
-    (risk !== null && reviewRiskColumns(risk, 0) === null)
-  ) {
-    return fail("invalid_body", 400);
-  }
-  let riskCols = {};
-  if (risk !== null) {
-    // Le R se calcule sur le P&L ENREGISTRÉ, jamais sur un chiffre du client.
-    const { data: row } = await sb
-      .from("trades")
-      .select("pnl")
-      .eq("id", id)
+  const input = parseReview((await readJson(request)) as Record<string, unknown> | undefined);
+  if (!input) return fail("invalid_body", 400);
+  let id = input.id;
+  if (input.position) {
+    const { data: pos } = await sb
+      .from("platform_positions")
+      .select("trade_id")
       .eq("user_id", caller.userId)
-      .eq("account_id", caller.accountId)
-      .eq("source", "backtest")
+      .eq("platform", input.position.platform)
+      .eq("session_id", input.position.sessionId)
+      .eq("external_id", input.position.externalId)
       .maybeSingle();
-    if (!row) return fail("not_found", 404);
-    riskCols = reviewRiskColumns(risk, Number((row as { pnl: number }).pnl)) ?? {};
+    if (!pos) return fail("not_found", 404);
+    id = (pos as { trade_id: string | null }).trade_id;
+    if (!id) return fail("trade_not_ready", 409);
   }
-  const { data, error } = await sb
+  const { data: row } = await sb
     .from("trades")
-    .update({
-      strategy: strategy || "Other",
-      mistakes,
-      setup_quality: quality,
-      confidence,
-      notes,
-      review_pending: false,
-      ...riskCols,
-    })
-    .eq("id", id)
+    .select("id, pnl, review_pending")
+    .eq("id", id as string)
     .eq("user_id", caller.userId)
-    .eq("account_id", caller.accountId)
     .eq("source", "backtest")
-    .select("id");
+    .maybeSingle();
+  if (!row) return fail("not_found", 404);
+  const trade = row as { id: string; pnl: number; review_pending: boolean };
+  if (input.expectPending && !trade.review_pending) return fail("conflict", 409);
+  const patch: Record<string, unknown> = {
+    setup_quality: input.setupQuality,
+    review_pending: false,
+  };
+  if (input.notes !== null) patch.notes = input.notes;
+  if (input.strategy !== null) patch.strategy = input.strategy || "Other";
+  if (input.mistakes !== null) patch.mistakes = input.mistakes;
+  if (input.confidence !== null) patch.confidence = input.confidence;
+  // Le R se calcule sur le P&L ENREGISTRÉ, jamais sur un chiffre du client.
+  if (input.risk !== null) Object.assign(patch, reviewRiskColumns(input.risk, Number(trade.pnl)));
+  const { error } = await sb
+    .from("trades")
+    .update(patch)
+    .eq("id", trade.id)
+    .eq("user_id", caller.userId)
+    .eq("source", "backtest");
   if (error) return fail("write_failed", 502);
-  if (!data || data.length !== 1) return fail("not_found", 404);
   // Le contrôle du plan : la MÊME table que le formulaire de l'app
   // (`trade_reflection`), lue par Jarvis et le coaching d'après-trade.
-  if (plan !== null) {
-    const { error: reflError } = await sb
-      .from("trade_reflection")
-      .upsert(
-        { user_id: caller.userId, trade_id: id, plan_respected: plan, reason },
-        { onConflict: "trade_id" },
-      );
+  if (input.planRespected !== null) {
+    const { error: reflError } = await sb.from("trade_reflection").upsert(
+      {
+        user_id: caller.userId,
+        trade_id: trade.id,
+        plan_respected: input.planRespected,
+        reason: input.reason,
+      },
+      { onConflict: "trade_id" },
+    );
     if (reflError) return fail("write_failed", 502);
   }
+  return json({ ok: true, id: trade.id });
+}
+
+/**
+ * Supprimer un backtest depuis l'extension : la ligne de journal et ses
+ * captures. La position reste close au miroir (`finalized_at`) : la
+ * synchro ne fera jamais revivre ce trade.
+ */
+export async function handlePlatformDelete(request: Request): Promise<Response> {
+  const sb = service();
+  if (sb instanceof Response) return sb;
+  const caller = await platformFromRequest(request, sb);
+  if (caller instanceof Response) return caller;
+  const body = (await readJson(request)) as { id?: unknown } | undefined;
+  const id = text(body?.id, 64);
+  if (!id) return fail("invalid_body", 400);
+  const { data: row } = await sb
+    .from("trades")
+    .select("id, screenshots")
+    .eq("id", id)
+    .eq("user_id", caller.userId)
+    .eq("source", "backtest")
+    .maybeSingle();
+  if (!row) return fail("not_found", 404);
+  const own = ((row as { screenshots: string[] | null }).screenshots ?? []).filter((p) =>
+    p.startsWith(`${caller.userId}/`),
+  );
+  const { error } = await sb.from("trades").delete().eq("id", id).eq("user_id", caller.userId);
+  if (error) return fail("write_failed", 502);
+  if (own.length > 0) await sb.storage.from("trade-screenshots").remove(own);
   return json({ ok: true });
 }

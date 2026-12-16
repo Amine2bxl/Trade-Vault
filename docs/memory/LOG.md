@@ -37,6 +37,26 @@
 - Constat : « Connected » mais rien à contrôler = routes Journal/Review absentes de la production (PR non fusionnée). Fusion autorisée par le propriétaire quand tout est vert.
 - Erreur (E2E) : case marquée invisible sur la capture → page du panneau à l'arrière-plan (Chromium y suspend les animations) ; le fondu ne joue qu'une fois (`entered`).
 
+## 2026-11-29 — PR #258 fusionnée et déployée
+- Fusion `e2f8629` (accord du propriétaire « fusionne quand c'est vert », CI verte). Déploiement Vercel constaté : `/api/platforms/{accounts,trades,status,account,review,events}` → 401 sans jeton (404 avant).
+
+## 2026-11-29 — Extension v0.6.0 : un trade par ordre d'entrée, revue dans la page
+- Livré : moteur `executions.ts` (D-010), suivi réécrit, adaptateurs + lecture par colonnes, revue dans la page (D-011), file de revues hors ligne, plus d'abandon de synchro, panneau Overview/Journal/Calendar, `POST /api/platforms/delete`, revue par identité de position.
+- Erreur (E2E) : `font: … inherit` est invalide en raccourci → boutons de la revue en police du navigateur ; corrigé par `var(--font)`.
+- Erreur (E2E) : « Retry » ne relançait pas les revues en attente de recul.
+- Erreur : contrat continu « NQ1! » lu comme contrat daté « NQ1 » → contrat = racine + lettre de mois + chiffres.
+- Leçon : une page à l'arrière-plan suspend ses animations CSS (Chromium) — mettre la page au premier plan avant de vérifier un rendu animé.
+- Interruption : session relancée (limite d'usage) ; travail non commité retrouvé intact, sauvegarde poussée (`e2ffc23`) avant la suite.
+
+## 2026-11-29 — « Rien n'est détecté sur Alltra » (v0.6.1)
+- Pas d'accès à Alltra (aucun compte, aucune doc publique trouvée) : correctifs des points aveugles génériques, prouvés par E2E (64/64) : détecteur dans les iframes du site (`allFrames`, `matchOriginAsFallback`, enregistrement refait à la mise à jour), Shadow DOM ouverts observés, « Position opened / closed @ prix » compris, horloge lue depuis la page principale, revue masquée aussi pour une capture venue d'une iframe.
+- Diagnostic : « What the page shows » (textes vus mais non reconnus) dans Overview, à copier — la voie pour régler Alltra sur ses textes réels.
+
+## 2026-11-29 — « I can't enable website » (v0.6.2)
+- Cause (vérifiée dans Chromium, build sans `<all_urls>`) : sans permission d'hôte, `tabs.query` rend l'onglet SANS `url` → le panneau ne reconnaissait pas le site, pas de bouton d'activation. L'E2E ne le voyait pas : la version de test a `<all_urls>` d'office.
+- Correctif : bouton sur tout onglet web ; accès demandé d'abord, puis `tabs.get` donne l'adresse ; le panneau suit l'onglet actif (`tabs.onActivated` / `onUpdated`).
+- Leçon : tester aussi un build SANS les permissions de test (le chemin réel du premier usage).
+
 ## 2026-12-06 — Plafonds du TradeModal : 8 captures, note de 5 000 caractères
 - Livré : `MAX_SCREENSHOTS = 8` (au lieu de 3) et `MAX_NOTE_LENGTH = 5_000` dans `TradeModal` ; libellé « (max {max}) » dans les 12 langues ; `RichTextarea` accepte `maxLength` (frappe refusée au plafond via `beforeinput`, collage/dépôt coupés), compteur affiché au-delà de 80 %.
 - Constat : avant ce changement la note n'avait AUCUNE limite (ni UI ni base). Base : seuls les chemins des captures sont en ligne (fichiers JPEG compressés dans Storage). Pas de contrainte SQL ajoutée (aurait demandé une migration en production) ; l'extension reste à 3 captures par position.
