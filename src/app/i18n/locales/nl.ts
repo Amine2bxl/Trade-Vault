@@ -229,7 +229,7 @@ const nl: Dict = {
   "trade.confluences": "Confluenties",
   "trade.addConfluencePlaceholder": "Aangepaste confluentie toevoegen...",
   "trade.mistakes": "Fouten",
-  "trade.screenshots": "Chart-screenshots (max 3)",
+  "trade.screenshots": "Chart-screenshots (max {max})",
   "trade.moveScreenshotLeft": "Naar links",
   "trade.moveScreenshotRight": "Naar rechts",
   "trade.upload": "Uploaden",

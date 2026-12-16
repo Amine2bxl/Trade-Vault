@@ -227,7 +227,7 @@ const pt: Dict = {
   "trade.confluences": "Confluências",
   "trade.addConfluencePlaceholder": "Adicionar confluência personalizada...",
   "trade.mistakes": "Erros",
-  "trade.screenshots": "Capturas do gráfico (máx 3)",
+  "trade.screenshots": "Capturas do gráfico (máx {max})",
   "trade.moveScreenshotLeft": "Mover para a esquerda",
   "trade.moveScreenshotRight": "Mover para a direita",
   "trade.upload": "Enviar",

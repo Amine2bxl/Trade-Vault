@@ -48,3 +48,17 @@
 - Décision : liste et choix de n'importe lequel de ses comptes (`/api/platforms/accounts`, `/api/platforms/account`) ; le jeton lit les trades du compte choisi ; il n'écrit (validation) que les trades `source = backtest`.
 - Écartée : comptes de type backtest seulement (recommandée, refusée par le propriétaire).
 - Conséquences : des backtests peuvent entrer dans les stats d'un compte réel ou prop ; jeton d'extension plus large en lecture (tous les comptes du trader).
+
+## D-008 — Une seule police : Inter, lettres et chiffres
+- Date : 2026-12-12 · Statut : acceptée (choix du propriétaire, modèle Alltra Optimizer)
+- Contexte : le propriétaire aime la police d'Alltra (Inter, vérifié dans sa feuille de style) et veut la même pour le texte et le P&L. L'app écrivait en pile système avec des chiffres Inter ExtraBold forcés (fichier local `tradevault-numerals-800`).
+- Décision : Inter partout (`--font-lucid`, `--font-figure`) ; chiffres tabulaires à la graisse de leur rôle — héros 700, valeur 600 (`--tv-numeric-weight`), secondaire = texte, axes 500.
+- Écartées : garder les chiffres ExtraBold forcés ; une police d'affichage à part pour les chiffres.
+- Conséquences : fichier de chiffres et sa licence supprimés (`public/fonts/`), préchargement retiré ; `typography` skill, `AGENTS.md` et `DESIGN_SYSTEM.md` §3 réécrits.
+
+## D-009 — Icônes : Phosphor + jeu métier TradeVault, plus de Lucide dans l'app
+- Date : 2026-12-12 · Statut : acceptée (choix du propriétaire : « mix sur mesure + Phosphor »)
+- Contexte : Lucide donnait à l'app un air de gabarit généré.
+- Décision : `src/shared/ui/icons.tsx` garde les noms historiques mais sert Phosphor (regular, `fill-*` → fill) ; écrans métier dessinés dans `src/shared/ui/tradeGlyphs.tsx` (bougies, mire, stop pointillé, éventail Monte-Carlo, etc., grille 24, trait 1,5, `currentColor`).
+- Écartées : tout sur mesure (trop de dessins à tenir) ; Phosphor seul (pas de signature métier).
+- Conséquences : dépendance `@phosphor-icons/react` ajoutée ; la vitrine importe encore `lucide-react` directement (hors périmètre), la dépendance reste.

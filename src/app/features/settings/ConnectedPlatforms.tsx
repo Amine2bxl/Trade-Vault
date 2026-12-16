@@ -269,7 +269,6 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
       <SettingsHero
         media={<History className="h-5 w-5" />}
         mediaTone="accent"
-        eyebrow={t("platforms.eyebrow")}
         title={t("platforms.heroTitle")}
         subtitle={t("platforms.heroSub")}
         aside={

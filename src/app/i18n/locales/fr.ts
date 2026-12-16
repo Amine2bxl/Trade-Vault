@@ -247,7 +247,6 @@ const fr: Dict = {
   "subpage.trust": "Paiement sécurisé par Stripe · Tes données restent exportables",
   "subpage.num.trades": "trades notés ce mois-ci",
   "subpage.promoLink": "J'ai un code promo",
-  "subpage.pw.eyebrow": "TradeVault complet",
   "subpage.pw.title": "Arrête de deviner pourquoi tu perds.",
   "subpage.pw.sub":
     "Tes erreurs chiffrées, Jarvis qui lit tes trades, ton compte projeté. Sans limite.",
@@ -1367,7 +1366,7 @@ const fr: Dict = {
   "trade.confluences": "Confluences",
   "trade.addConfluencePlaceholder": "Ajouter une confluence personnalisée...",
   "trade.mistakes": "Erreurs",
-  "trade.screenshots": "Captures d'écran (max 3)",
+  "trade.screenshots": "Captures d'écran (max {max})",
   "trade.moveScreenshotLeft": "Déplacer à gauche",
   "trade.moveScreenshotRight": "Déplacer à droite",
   "trade.upload": "Téléverser",
@@ -2800,7 +2799,6 @@ const fr: Dict = {
   "platforms.title": "Plateformes connectées",
   "platforms.unavailable":
     "Les plateformes connectées ne sont pas encore disponibles sur ce serveur (mise à jour de la base en attente).",
-  "platforms.eyebrow": "Synchro des backtests",
   "platforms.stateConnected": "Connectée",
   "platforms.stateNotConnected": "Non connectée",
   "platforms.pathLabel": "Chemin de la connexion",

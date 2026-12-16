@@ -231,7 +231,7 @@ const de: Dict = {
   "trade.confluences": "Konfluenzen",
   "trade.addConfluencePlaceholder": "Eigene Konfluenz hinzufügen...",
   "trade.mistakes": "Fehler",
-  "trade.screenshots": "Chart-Screenshots (max. 3)",
+  "trade.screenshots": "Chart-Screenshots (max. {max})",
   "trade.moveScreenshotLeft": "Nach links",
   "trade.moveScreenshotRight": "Nach rechts",
   "trade.upload": "Hochladen",

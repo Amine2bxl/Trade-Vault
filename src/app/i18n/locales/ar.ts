@@ -227,7 +227,7 @@ const ar: Dict = {
   "trade.confluences": "التقاطعات",
   "trade.addConfluencePlaceholder": "أضف تقاطعًا مخصصًا...",
   "trade.mistakes": "الأخطاء",
-  "trade.screenshots": "لقطات شاشة الرسم البياني (بحد أقصى 3)",
+  "trade.screenshots": "لقطات شاشة الرسم البياني (بحد أقصى {max})",
   "trade.moveScreenshotLeft": "تحريك لليسار",
   "trade.moveScreenshotRight": "تحريك لليمين",
   "trade.upload": "رفع",

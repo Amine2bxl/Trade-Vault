@@ -282,7 +282,6 @@ export default function SubscriptionSection({
     <div className="pw-pitch">
       {!compact && (
         <header>
-          <p className="pw-eyebrow">{t("subpage.pw.eyebrow")}</p>
           <h2 id="pw-title" className="pw-title">
             {upgrade ? t("subpage.upsell.title") : t("subpage.pw.title")}
           </h2>

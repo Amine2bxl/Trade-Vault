@@ -228,7 +228,7 @@ const ja: Dict = {
   "trade.confluences": "コンフルエンス",
   "trade.addConfluencePlaceholder": "カスタムコンフルエンスを追加...",
   "trade.mistakes": "ミス",
-  "trade.screenshots": "チャートスクリーンショット（最大3枚）",
+  "trade.screenshots": "チャートスクリーンショット（最大{max}枚）",
   "trade.moveScreenshotLeft": "左へ移動",
   "trade.moveScreenshotRight": "右へ移動",
   "trade.upload": "アップロード",

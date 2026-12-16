@@ -25,9 +25,11 @@ import { cn } from "./cn";
  * partout : la marque prend la couleur de la surface qui la porte. Aucune
  * couleur n'est écrite ici.
  */
-export function JarvisMark({ className }: { className?: string }) {
+export function JarvisMark({ className, size }: { className?: string; size?: number | string }) {
   return (
     <svg
+      width={size}
+      height={size}
       viewBox="0 0 24 24"
       fill="none"
       aria-hidden="true"

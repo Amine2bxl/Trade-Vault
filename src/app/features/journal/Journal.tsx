@@ -11,6 +11,7 @@ import {
   Download,
   Target,
   ClipboardCheck,
+  X,
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
@@ -465,9 +466,10 @@ export default function Journal({
             </span>
             <button
               onClick={() => setDeepFilter({})}
-              className="ml-auto font-semibold text-slate-400 hover:text-white transition-colors"
+              className="ml-auto flex items-center gap-1 font-semibold text-slate-400 hover:text-white transition-colors"
             >
-              {t("common.clear")} ✕
+              {t("common.clear")}
+              <X className="h-3 w-3" />
             </button>
           </div>
         )}

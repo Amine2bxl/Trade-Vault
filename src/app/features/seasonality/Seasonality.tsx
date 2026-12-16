@@ -255,15 +255,17 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
           icon={<TrendingUp className="w-4 h-4" />}
           label={t("seasonality.bestMonth")}
           value={monthLabel(stats.bestMonth.month)}
-          sub={`+${stats.bestMonth.avg.toFixed(1)}%`}
-          positive
+          sub={`${stats.bestMonth.avg >= 0 ? "+" : ""}${stats.bestMonth.avg.toFixed(1)}%`}
+          positive={stats.bestMonth.avg >= 0}
         />
         <HighlightCard
           icon={<TrendingDown className="w-4 h-4" />}
           label={t("seasonality.worstMonth")}
           value={monthLabel(stats.worstMonth.month)}
-          sub={`${stats.worstMonth.avg.toFixed(1)}%`}
-          positive={false}
+          sub={`${stats.worstMonth.avg >= 0 ? "+" : ""}${stats.worstMonth.avg.toFixed(1)}%`}
+          // La couleur suit le signe, pas le rang : un « pire mois » gagnant
+          // reste vert.
+          positive={stats.worstMonth.avg >= 0}
         />
         <HighlightCard
           icon={<CalendarRange className="w-4 h-4" />}
@@ -641,14 +643,14 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
           label={t("seasonality.bestMonth")}
           value={best ? best.month : "—"}
           sub={best ? formatPnl(best.pnl) : ""}
-          positive
+          positive={!!best && best.pnl >= 0}
         />
         <HighlightCard
           icon={<TrendingDown className="w-4 h-4" />}
           label={t("seasonality.worstMonth")}
           value={worst ? worst.month : "—"}
           sub={worst ? formatPnl(worst.pnl) : ""}
-          positive={false}
+          positive={!!worst && worst.pnl >= 0}
         />
         <HighlightCard
           icon={<CalendarDays className="w-4 h-4" />}

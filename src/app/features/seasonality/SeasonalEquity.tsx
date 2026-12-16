@@ -380,17 +380,23 @@ export function SeasonalEquity({
                       key={i}
                       title={`${MONTHS_SHORT[i]} · ${formatPnl(m.pnl)} · ${m.trades} ${t("seasonality.trades")} · ${t("seasonality.avgReturn")} ${pct(bias)}`}
                       className={cn(
-                        "flex flex-col items-center rounded-md border-t-2 bg-[var(--tv-plate-2)] px-0.5 py-1.5",
+                        "flex flex-col items-center rounded-md bg-[var(--tv-plate-2)] px-0.5 py-1.5",
                         i === currentMonth && "ring-1 ring-[var(--tv-border-accent)]",
                       )}
-                      style={{
-                        borderTopColor:
-                          bias >= 0
-                            ? "rgb(var(--tv-chart-green-rgb) / 0.55)"
-                            : "rgb(var(--tv-chart-red-rgb) / 0.55)",
-                      }}
                     >
-                      <span className="text-[10px] font-semibold text-slate-500">
+                      {/* Le biais historique du mois : un point devant son nom,
+                          plutôt qu'un liseré coloré sur une case arrondie. */}
+                      <span className="flex items-center gap-1 text-[10px] font-semibold text-slate-500">
+                        <span
+                          aria-hidden
+                          className="h-1 w-1 shrink-0 rounded-full"
+                          style={{
+                            background:
+                              bias >= 0
+                                ? "rgb(var(--tv-chart-green-rgb) / 0.7)"
+                                : "rgb(var(--tv-chart-red-rgb) / 0.7)",
+                          }}
+                        />
                         {monthName(i).slice(0, 3)}
                       </span>
                       <span
