@@ -1197,6 +1197,11 @@ const fr: Dict = {
   "calendar.today": "Aujourd'hui",
   "calendar.favoriteAdd": "Ajouter aux favoris",
   "calendar.favoriteRemove": "Retirer des favoris",
+  "favorites.add": "Ajouter aux favoris",
+  "favorites.remove": "Retirer des favoris",
+  "favorites.only": "Favoris",
+  "favorites.empty":
+    "Aucun favori pour l'instant. Marque un trade ou un setup manqué d'une étoile pour le retrouver ici.",
   "calendar.legendWinningDay": "Jour gagnant",
   "calendar.legendLosingDay": "Jour perdant",
   "calendar.legendBreakEvenDay": "Jour à l'équilibre",

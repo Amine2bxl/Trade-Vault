@@ -29,6 +29,10 @@ import {
   type RangeValue,
 } from "@/shared/ui";
 import LibraryHoverPreview, { type HoverAnchor } from "./LibraryHoverPreview";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
+import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
+import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
+import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 
 interface LibraryPageProps {
   trades: Trade[];
@@ -93,6 +97,12 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   const [period, setPeriod] = useState<RangeValue<PeriodPreset>>({ kind: "preset", preset: "all" });
   const [strategies, setStrategies] = useState<string[]>([]);
   const [resultFilter, setResultFilter] = useState<ResultFilter>("all");
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const {
+    ids: favoriteTradeIds,
+    isFavorite: isTradeFavorite,
+    toggleFavorite: toggleTradeFavorite,
+  } = useFavoriteIds(TRADE_FAVORITES_PREF);
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
@@ -111,10 +121,12 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir]);
+  }, [deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir, favoritesOnly]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
+
+    if (favoritesOnly) list = list.filter((tr) => favoriteTradeIds.has(tr.id));
 
     if (searchQuery.trim()) {
       const q = searchQuery.trim().toLowerCase();
@@ -148,7 +160,17 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
       return sortDir === "desc" ? -cmp : cmp;
     });
     return list;
-  }, [deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir]);
+  }, [
+    deepLinked,
+    favoritesOnly,
+    favoriteTradeIds,
+    searchQuery,
+    period,
+    strategies,
+    resultFilter,
+    sortKey,
+    sortDir,
+  ]);
 
   const counts = useMemo(() => {
     const base =
@@ -212,7 +234,10 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
 
   const periodActive = period.kind === "custom" || period.preset !== "all";
   const activeFilterCount =
-    (periodActive ? 1 : 0) + (strategies.length > 0 ? 1 : 0) + (resultFilter !== "all" ? 1 : 0);
+    (periodActive ? 1 : 0) +
+    (strategies.length > 0 ? 1 : 0) +
+    (resultFilter !== "all" ? 1 : 0) +
+    (favoritesOnly ? 1 : 0);
   const periodPresets = PERIOD_PRESETS.map((p) => ({ value: p.value, label: t(p.labelKey) }));
   const periodLabel =
     period.kind === "custom"
@@ -225,6 +250,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
     setPeriod({ kind: "preset", preset: "all" });
     setStrategies([]);
     setResultFilter("all");
+    setFavoritesOnly(false);
     setSearchQuery("");
   };
 
@@ -291,10 +317,12 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
             className="h-11 w-full rounded-xl border border-white/[0.06] bg-white/[0.03] pl-9 pr-3 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-9"
           />
         </div>
+        <FavoriteFilterToggle active={favoritesOnly} onToggle={() => setFavoritesOnly((v) => !v)} />
         <FilterControls
           label={t("common.filters")}
           count={activeFilterCount}
           summary={[
+            favoritesOnly ? t("favorites.only") : "",
             periodActive ? periodLabel : "",
             resultFilter !== "all" ? resultLabel : "",
             ...strategies,
@@ -394,7 +422,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           />
         ) : filtered.length === 0 ? (
           <EmptyState
-            title={t("common.noTradesFound")}
+            title={favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
             action={
               <Button size="sm" variant="ghost" onClick={resetFilters}>
                 {t("common.all")}
@@ -412,7 +440,17 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                 const quality = Math.max(0, Math.min(5, Math.round(trade.setupQuality || 0)));
                 const qualityLabel = `${t("library.quality")}: ${quality}/5`;
                 return (
-                  <Card key={trade.id} variant="plain" hover className="group overflow-hidden">
+                  <Card
+                    key={trade.id}
+                    variant="plain"
+                    hover
+                    className="group relative overflow-hidden"
+                  >
+                    <FavoriteButton
+                      active={isTradeFavorite(trade.id)}
+                      onToggle={() => toggleTradeFavorite(trade.id)}
+                      className="absolute right-2 top-2 z-10 border border-white/10 bg-black/60 hover:bg-black/70"
+                    />
                     <button
                       type="button"
                       onClick={() => openTrade(trade.id)}
@@ -466,7 +504,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                           </div>
                         )}
                         {trade.screenshots.length > 1 && (
-                          <span className="tv-figure tv-figure-secondary absolute right-2 top-2 inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/60 px-1.5 py-0.5 text-[10px] text-slate-200">
+                          <span className="tv-figure tv-figure-secondary absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-lg border border-white/10 bg-black/60 px-1.5 py-0.5 text-[10px] text-slate-200">
                             <Images className="h-3 w-3" />
                             {trade.screenshots.length}
                           </span>

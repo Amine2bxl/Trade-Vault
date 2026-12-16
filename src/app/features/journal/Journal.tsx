@@ -53,6 +53,10 @@ import {
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { compareChronological } from "@/app/trading/tradeOrder";
 import { currencySymbol } from "@/shared/currency";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
+import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
+import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
+import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 
 interface JournalProps {
   trades: Trade[];
@@ -158,6 +162,12 @@ export default function Journal({
   const [sortKey, setSortKey] = useState<SortKey>(stored.sortKey ?? "date");
   const [sortDir, setSortDir] = useState<SortDir>(stored.sortDir ?? "desc");
   const [days, setDays] = useState<string[]>(stored.days ?? []);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const {
+    ids: favoriteTradeIds,
+    isFavorite: isTradeFavorite,
+    toggleFavorite: toggleTradeFavorite,
+  } = useFavoriteIds(TRADE_FAVORITES_PREF);
   const [viewingIdx, setViewingIdx] = useState<number | null>(null);
   // Un trade ouvert par lien (`?trade=`) : depuis une capture, Jarvis, l'Inbox…
   const [focusId, setFocusId] = useState<string | null>(() => readFocus("trade"));
@@ -202,10 +212,12 @@ export default function Journal({
 
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [strategies, resultFilter, days, period]);
+  }, [strategies, resultFilter, days, period, favoritesOnly]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
+
+    if (favoritesOnly) list = list.filter((t) => favoriteTradeIds.has(t.id));
 
     if (searchQuery) {
       const q = searchQuery.toLowerCase();
@@ -244,7 +256,19 @@ export default function Journal({
       return sortDir === "desc" ? -cmp : cmp;
     });
     return list;
-  }, [trades, deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir, days]);
+  }, [
+    trades,
+    deepLinked,
+    favoritesOnly,
+    favoriteTradeIds,
+    searchQuery,
+    period,
+    strategies,
+    resultFilter,
+    sortKey,
+    sortDir,
+    days,
+  ]);
 
   const counts = useMemo(() => {
     const base =
@@ -293,10 +317,14 @@ export default function Journal({
     setPeriod({ kind: "preset", preset: "all" });
     setStrategies([]);
     setDays([]);
+    setFavoritesOnly(false);
   };
 
   const activeFilterCount =
-    sheetFilterCount + (resultFilter !== "all" ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
+    sheetFilterCount +
+    (resultFilter !== "all" ? 1 : 0) +
+    (searchQuery.trim() ? 1 : 0) +
+    (favoritesOnly ? 1 : 0);
 
   /* LES SETUPS PROPOSÉS — CEUX QU'IL A TRADÉS, LES PLUS FRÉQUENTS D'ABORD.
      La liste mêlait les presets du produit à ses setups : une quinzaine de
@@ -507,10 +535,15 @@ export default function Journal({
             enterKeyHint="search"
             className="h-11 min-w-0 flex-1 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-9 md:max-w-sm"
           />
+          <FavoriteFilterToggle
+            active={favoritesOnly}
+            onToggle={() => setFavoritesOnly((v) => !v)}
+          />
           <FilterControls
             label={t("common.filters")}
             count={activeFilterCount}
             summary={[
+              favoritesOnly ? t("favorites.only") : "",
               period.kind === "custom"
                 ? `${period.from} – ${period.to}`
                 : period.preset !== "all"
@@ -630,7 +663,7 @@ export default function Journal({
             />
           ) : filtered.length === 0 ? (
             <EmptyState
-              title={t("common.noTradesFound")}
+              title={favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
               action={
                 <Button
                   size="sm"
@@ -724,6 +757,11 @@ export default function Journal({
                       })()}
                     </span>
                   </button>
+                  <FavoriteButton
+                    active={isTradeFavorite(trade.id)}
+                    onToggle={() => toggleTradeFavorite(trade.id)}
+                    className="h-11 w-11"
+                  />
                   <button
                     onClick={() => onEdit(trade)}
                     aria-label={t("common.edit")}
@@ -794,7 +832,7 @@ export default function Journal({
                 ) : filtered.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="px-5 py-10 text-center text-slate-600 text-sm">
-                      {t("common.noTradesFound")}
+                      {favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
                     </td>
                   </tr>
                 ) : (
@@ -889,9 +927,13 @@ export default function Journal({
                         </td>
                         <td className="px-4 py-1.5">
                           <div
-                            className="flex items-center justify-end gap-1 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100"
+                            className="flex items-center justify-end gap-1 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [&:has([data-active])]:opacity-100"
                             onClick={(e) => e.stopPropagation()}
                           >
+                            <FavoriteButton
+                              active={isTradeFavorite(trade.id)}
+                              onToggle={() => toggleTradeFavorite(trade.id)}
+                            />
                             <button
                               onClick={() => setViewingIdx(i)}
                               aria-label={t("missed.preview")}

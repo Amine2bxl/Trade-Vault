@@ -119,23 +119,26 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 ## 3. Typographie
 
-**Une seule voix : Inter**, sur l'app connectée comme sur la vitrine
+**Texte et interface : Inter**, sur l'app connectée comme sur la vitrine
 (décision du propriétaire, 2026-12-12 — la référence est le terminal de
 backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
-désormais Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique,
-modales comprises, avec le dessin standard d'Inter (`font-feature-settings:
-normal`, approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
+Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales
+comprises, avec le dessin standard d'Inter (`font-feature-settings: normal`,
+approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
 Inter est chargé depuis Google Fonts (400–800) en non bloquant (`__root.tsx`).
 
-**Chiffres** : Inter tabulaire (`--font-figure`), trois graisses pour trois
-rôles — le chiffre héros à 700 dans sa classe (`.dash-hero-figure`,
-`.rp-hero-figure`…), la valeur balisée `.tv-figure` à 600
-(`--tv-numeric-weight`), le chiffre secondaire (`tv-num`, `tabular-nums`,
-champs, calendrier) à la graisse du texte qui l'entoure ; axes de graphique à
-500, `tv-figure-secondary` à 500. L'ancien sous-ensemble ExtraBold forcé
-(`TradeVault Numerals`) est retiré. Ne jamais augmenter une taille pour
-renforcer un chiffre ; conserver sa couleur sémantique et `tabular-nums` pour
-les colonnes, montants et axes.
+**Chiffres** : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
+Google Fonts (400–800) — décision du 2026-12-16 : un dessin légèrement plus
+épais et naturel, dans l'esprit des tableaux de bord de prop firms
+(MyFundedFutures). Trois graisses pour trois rôles — le chiffre héros à 700
+dans sa classe (`.dash-hero-figure`, `.rp-hero-figure`…), la valeur balisée
+`.tv-figure` à 600 (`--tv-numeric-weight`), le chiffre secondaire (`tv-num`,
+`tabular-nums`, champs, calendrier) à la graisse du texte qui l'entoure ; axes
+de graphique à 500, `tv-figure-secondary` à 500. Les libellés `.tv-label`
+restent en Inter (`--font-lucid`) : ce n'est pas un chiffre. L'ancien
+sous-ensemble ExtraBold forcé (`TradeVault Numerals`) est retiré. Ne jamais
+augmenter une taille pour renforcer un chiffre ; conserver sa couleur
+sémantique et `tabular-nums` pour les colonnes, montants et axes.
 `numericText` reste utile pour les nombres inclus dans le Markdown et les
 notifications ; la couverture des chiffres ne dépend plus de ce balisage.
 Échelle à rôles `--tv-t-*` : `display` (44, chiffre héros), `h1` (30, grand

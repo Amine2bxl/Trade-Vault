@@ -106,7 +106,7 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Conséquences : des backtests peuvent entrer dans les stats d'un compte réel ou prop ; jeton d'extension plus large en lecture (tous les comptes du trader).
 
 ## D-008 — Une seule police : Inter, lettres et chiffres
-- Date : 2026-12-12 · Statut : acceptée (choix du propriétaire, modèle Alltra Optimizer)
+- Date : 2026-12-12 · Statut : remplacée en partie par D-022 (chiffres en Lexend)
 - Contexte : le propriétaire aime la police d'Alltra (Inter, vérifié dans sa feuille de style) et veut la même pour le texte et le P&L. L'app écrivait en pile système avec des chiffres Inter ExtraBold forcés (fichier local `tradevault-numerals-800`).
 - Décision : Inter partout (`--font-lucid`, `--font-figure`) ; chiffres tabulaires à la graisse de leur rôle — héros 700, valeur 600 (`--tv-numeric-weight`), secondaire = texte, axes 500.
 - Écartées : garder les chiffres ExtraBold forcés ; une police d'affichage à part pour les chiffres.
@@ -248,3 +248,17 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
   du 2026-11-22 les montraient) ; la provenance reste stockée, plus affichée.
 - Conséquences : garde-fou `tests/outputNotProcess.test.ts` (textes en et fr,
   imports IA dans `src/app`, champs de provenance dans `features/capture`).
+
+## D-021 — Favoris unifiés : jours, trades et setups manqués
+- Date : 2026-12-16 · Statut : appliquée (demande du propriétaire)
+- Contexte : le calendrier savait déjà étoiler une journée, mais le journal, la bibliothèque et les setups manqués ne permettaient pas de marquer un élément ni de retrouver ses favoris.
+- Décision : même magasin `user_preferences` par compte (`journal.favorites.v1`, `missed.favorites.v1`, `calendar.favorites.v1`), module pur `features/favorites/favoriteIds.ts`, hook `useFavoriteIds` relu en direct (`USER_PREFS_EVENT` + événement local), bouton unique `FavoriteButton` (étoile ambre, `aria-pressed`, `stopPropagation`) et filtre « Favoris » sur le journal, la bibliothèque, les setups manqués et le calendrier (les autres jours s'effacent sans quitter la grille).
+- Écartées : dupliquer la logique des jours favorites par écran ; stocker les favoris en `localStorage` (perdus d'un appareil à l'autre).
+- Conséquences : l'étoile d'un trade est aussi dans sa fiche (bureau et feuille mobile) et celle d'un setup manqué dans sa fiche ; tests `tests/favoriteIds.test.ts` et `tests/favoriteDays.test.ts`.
+
+## D-022 — Chiffres en Lexend, texte en Inter
+- Date : 2026-12-16 · Statut : appliquée (choix du propriétaire, référence MyFundedFutures/Lucid)
+- Contexte : le propriétaire veut des chiffres plus épais et raffinés, façon tableau de bord de prop firm, sans changer la police de lecture.
+- Décision : `--font-figure` passe à Lexend (Google Fonts 400–800, repli Inter) ; `--font-lucid`/`--font-display` restent Inter ; `.tv-label` reste en Inter ; poids inchangés (héros 700, valeur 600, secondaire = texte, axes 500).
+- Écartées : changer toute l'app en Lexend (lecture des phrases moins sobre) ; police monospace pour les chiffres (trop technique).
+- Conséquences : `GOOGLE_FONTS_URL` charge Lexend ; `AGENTS.md`, `DESIGN_SYSTEM.md` §3 et D-008 mis à jour ; test `tests/figureFont.test.ts`.

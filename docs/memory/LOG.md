@@ -158,6 +158,12 @@ solution), commandes utiles, leçons.
 - Bibliothèque (`library`, gratuite, section Journal) : toutes les journées en cartes visuelles ; survol souris = aperçu en portail `.tv-pop` avec la capture en grand, clic = fiche complète avec navigation ; recherche, période, résultat, stratégies et tri ; seules les premières captures de la page visible sont signées.
 - Tests : `tests/favoriteDays.test.ts` (magasin pur + branchement), bibliothèque ajoutée aux pages ajustées vérifiées par `tests/fullScreenPages.test.ts`.
 
+## 2026-12-16 — Chiffres en Lexend, favoris unifiés, fiche de trade agrandie
+- Chiffres : `--font-figure` passe à Lexend (Google Fonts, repli Inter) ; Inter reste le texte, l'interface et les libellés `.tv-label` (D-022).
+- Favoris : étoile et filtre « Favoris » sur le journal, la bibliothèque, les setups manqués et le calendrier ; même stockage `user_preferences` par compte (`journal.favorites.v1`, `missed.favorites.v1`, `calendar.favorites.v1`), hook partagé `useFavoriteIds`, étoile dans les fiches trade (bureau/mobile) et setup manqué (D-021).
+- Fiche de trade (bureau) : panneau élargi (`md:max-w-5xl`), en-tête de trade avec étoile et R mesuré, capture principale en grand avec vignettes et défilement, mesures en colonne à côté ; la feuille mobile garde son carrousel et reçoit l'étoile du trade.
+- Tests : `tests/favoriteIds.test.ts`, `tests/figureFont.test.ts`.
+
 ## 2026-12-16 — Intégration des PR ouvertes (#260, #259, #256)
 - #260 fusionnée dans `main` (`cc7ea44`) ; #259 et #256 réunies dans la PR #261 (branche `claude/sweet-goodall-k011zj`).
 - Erreur : typecheck rouge après fusion → #256 importe `TerminalSquare`, absent du catalogue Phosphor de #260 (qui ne réexporte plus tout Lucide). Correctif : nom ajouté dans `shared/ui/icons.tsx`.

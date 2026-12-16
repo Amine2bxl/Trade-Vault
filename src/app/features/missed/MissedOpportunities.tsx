@@ -37,6 +37,10 @@ import { useToast } from "@/app/contexts/ToastContext";
 import { useConfirm } from "@/app/contexts/ConfirmContext";
 import Lightbox from "@/app/components/Lightbox";
 import MissedSetupDetailModal from "./MissedSetupDetailModal";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
+import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
+import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
+import { MISSED_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 import { useRealtimeTable } from "@/app/hooks/useRealtimeTable";
 import { usePreviewMode } from "@/app/features/billing/PremiumGate";
 import { previewMissed } from "@/app/utils/previewTrades";
@@ -157,6 +161,12 @@ export default function MissedOpportunities() {
   const [items, setItems] = useState<MissedOpportunity[]>([]);
   const [editing, setEditing] = useState<MissedOpportunity | null>(null);
   const [viewing, setViewing] = useState<MissedOpportunity | null>(null);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const {
+    ids: favoriteMissedIds,
+    isFavorite: isMissedFavorite,
+    toggleFavorite: toggleMissedFavorite,
+  } = useFavoriteIds(MISSED_FAVORITES_PREF);
   const [loading, setLoading] = useState(true);
   // Un setup ouvert par lien (`?missed=`) : depuis l'Inbox, Jarvis…
   const [focusId, setFocusId] = useState<string | null>(() => readFocus("missed"));
@@ -357,7 +367,8 @@ export default function MissedOpportunities() {
   const groups = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(intlLocale(lang), { month: "long", year: "numeric" });
     const out: { key: string; label: string; totalR: number; items: MissedOpportunity[] }[] = [];
-    for (const m of [...items].sort((a, b) => b.date.localeCompare(a.date))) {
+    const list = favoritesOnly ? items.filter((m) => favoriteMissedIds.has(m.id)) : items;
+    for (const m of [...list].sort((a, b) => b.date.localeCompare(a.date))) {
       const key = (m.date || "").slice(0, 7);
       let g = out[out.length - 1];
       if (!g || g.key !== key) {
@@ -374,7 +385,7 @@ export default function MissedOpportunities() {
       g.totalR += missedR(m) ?? 0;
     }
     return out;
-  }, [items, lang]);
+  }, [items, lang, favoritesOnly, favoriteMissedIds]);
 
   /* Les six derniers mois calendaires, mois courant compris : le R laissé sur
      la table, mois par mois. Calculé ici, depuis les lignes chargées — aucune
@@ -476,6 +487,17 @@ export default function MissedOpportunities() {
               Même anatomie que les réglages : plaque à grand rayon, rangées
               séparées par un filet rentré, rien d'imbriqué. */}
           <div className="animate-fade-in-up stagger-2 min-w-0 space-y-6">
+            <div className="flex justify-end">
+              <FavoriteFilterToggle
+                active={favoritesOnly}
+                onToggle={() => setFavoritesOnly((v) => !v)}
+              />
+            </div>
+            {favoritesOnly && groups.length === 0 && (
+              <p className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-8 text-center text-xs text-slate-500">
+                {t("favorites.empty")}
+              </p>
+            )}
             {groups.map((g) => (
               <section key={g.key} className="space-y-2.5">
                 <div className="tv-missed-month">
@@ -549,6 +571,10 @@ export default function MissedOpportunities() {
                             className="tv-missed-actions hidden shrink-0 items-center gap-0.5 sm:flex"
                             onClick={(e) => e.stopPropagation()}
                           >
+                            <FavoriteButton
+                              active={isMissedFavorite(m.id)}
+                              onToggle={() => toggleMissedFavorite(m.id)}
+                            />
                             <button
                               onClick={() => setViewing(m)}
                               aria-label={t("missed.preview")}
@@ -616,6 +642,13 @@ export default function MissedOpportunities() {
                                 taille tactile : la ligne garde sa place pour
                                 l'instrument et le R. */}
                             <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
+                              <FavoriteButton
+                                active={isMissedFavorite(m.id)}
+                                onToggle={() => toggleMissedFavorite(m.id)}
+                                size="md"
+                                withLabel
+                                className="border border-white/[0.06] bg-white/[0.04]"
+                              />
                               <Button variant="subtle" size="sm" onClick={() => setViewing(m)}>
                                 <Eye className="h-3.5 w-3.5" />
                                 {t("missed.preview")}

@@ -26,7 +26,9 @@ type TradeProps = { trade: Trade };
  *  contient le bloc (feuille mobile) — on ne le répète pas. */
 type LabeledProps = TradeProps & { label?: boolean };
 
-export function TradeMetrics({ trade }: TradeProps) {
+/** `dense` : la colonne étroite à côté de la capture (bureau) — deux colonnes
+ *  de mesures au lieu de cinq, pour ne pas écraser les libellés. */
+export function TradeMetrics({ trade, dense = false }: TradeProps & { dense?: boolean }) {
   const { t } = useT();
   const r = measuredR(trade);
   // Cinq cases de même rang : libellé puis valeur, alignés à gauche. Plus
@@ -71,7 +73,12 @@ export function TradeMetrics({ trade }: TradeProps) {
     },
   ];
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+    <div
+      className={cn(
+        "grid gap-3",
+        dense ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5",
+      )}
+    >
       {cases.map((c) => (
         <div key={c.key} className="bg-white/[0.03] rounded-xl px-3 py-2.5">
           <div className="tv-label text-slate-500">{c.label}</div>
@@ -266,11 +273,13 @@ export function TradeIntentFlow({
   intent,
   reflection,
   label = true,
+  stacked = false,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
   reflection: TradeReflection | null;
   label?: boolean;
+  stacked?: boolean;
 }) {
   const { t } = useT();
   const be = isBreakEven(trade);
@@ -290,7 +299,7 @@ export function TradeIntentFlow({
       {label && (
         <span className="tv-label text-slate-500 block">{t("tradeDetail.intentFlow")}</span>
       )}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+      <div className={cn("grid grid-cols-1 gap-2", !stacked && "sm:grid-cols-2")}>
         {intent ? (
           <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-500/20 p-3">
             <div className="tv-label text-cyan-300 mb-1.5">{t("tradeDetail.intent")}</div>

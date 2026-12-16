@@ -16,6 +16,7 @@ import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
 import MissedSetupDetailModal from "@/app/features/missed/MissedSetupDetailModal";
 import { useT } from "@/app/i18n/LanguageContext";
 import { PageContainer, Kpi, KpiGrid } from "@/shared/ui";
+import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { formatMoney } from "@/shared/currency";
 import { readJSON, writeJSON } from "@/app/utils/persistence";
@@ -126,6 +127,9 @@ function AccountCalendarPage({
   const [returnWeek, setReturnWeek] = useState<number | null>(null);
   const [selectedMissed, setSelectedMissed] = useState<MissedOpportunity | null>(null);
   const [missed, setMissed] = useState<MissedOpportunity[]>([]);
+  /** N'afficher que les journées marquées d'une étoile : les autres cellules
+   *  s'effacent sans disparaître, pour garder la grille du mois lisible. */
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
 
   /* Les jours favoris du compte actif : stockés dans les préférences du
      compte (`calendar.favorites.v1`) et relus quand un autre appareil les
@@ -373,6 +377,7 @@ function AccountCalendarPage({
             out ? "cal-cell-out" : !cellStyle && "cal-cell-empty",
             !cellStyle && !out && missedCount > 0 && "border-amber-500/25",
             isToday && "ring-1 ring-inset ring-[var(--tv-border-accent)]",
+            favoritesOnly && !isFavorite && "opacity-30",
             (data || missedCount > 0) && "cursor-pointer hover:brightness-125 active:scale-[0.97]",
           )}
         >
@@ -625,12 +630,18 @@ function AccountCalendarPage({
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
-          <button
-            onClick={goToday}
-            className="flex h-9 shrink-0 items-center rounded-lg px-3 text-xs font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.1)] active:scale-95"
-          >
-            {t("calendar.today")}
-          </button>
+          <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+            <FavoriteFilterToggle
+              active={favoritesOnly}
+              onToggle={() => setFavoritesOnly((v) => !v)}
+            />
+            <button
+              onClick={goToday}
+              className="flex h-9 shrink-0 items-center rounded-lg px-2.5 text-xs font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.1)] active:scale-95 md:px-3"
+            >
+              {t("calendar.today")}
+            </button>
+          </div>
         </div>
         {/* Tout tient sur une page : 7 colonnes de jours sur mobile (la
             colonne semaine est masquée), 8 sur desktop. Pas de scroll. */}

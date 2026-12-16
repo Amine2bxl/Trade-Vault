@@ -67,15 +67,11 @@
  * ============================================================ */
 @theme {
   /* ----------------------------------------------------------------
-   * Typographie — Inter, la grotesque neutre moderne de référence.
-   *
-   * C'est la famille des produits qui définissent le standard web actuel :
-   * Geist/21st.dev et Linktree (qui s'en inspirent directement), et le
-   * raffinement de Roboto (Google, YouTube, Facebook). Distinction 0/O et
-   * 1/l garanties par ses glyphes de base, chiffres tabulaires à la norme,
-   * excellente lisibilité en petite taille ET en dark mode, vraies graisses
-   * jusqu'à 800/900 (pas de faux-gras). Une seule famille porte body + display
-   * : la hiérarchie vient de la graisse, de la taille et de l'approche.
+   * Typographie — Inter porte le texte et l'interface, Lexend porte les
+   * chiffres (`--font-figure`). La grotesque neutre Inter garde la lecture des
+   * phrases et des titres ; Lexend, inspirée des écrans de prop firms comme
+   * MyFundedFutures, donne aux montants, R et KPI un dessin un peu plus épais
+   * et très raffiné, sans jamais quitter la lisibilité d'un chiffre tabulaire.
    * Roboto Mono sert aux rares données techniques (codes, heures).
    * ---------------------------------------------------------------- */
   --font-sans:
@@ -355,10 +351,12 @@
   --font-lucid:
     "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
-  /* Les chiffres sont ceux d'Inter, tabulaires, à la graisse de leur rôle :
-     plus de sous-ensemble ExtraBold forcé sur chaque chiffre d'une phrase. */
+  /* Les chiffres sont en Lexend, tabulaires, à la graisse de leur rôle : un
+     dessin un peu plus épais et naturel, dans l'esprit des tableaux de bord de
+     prop firms (MyFundedFutures). Inter reste le repli immédiat. */
   --font-figure:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Lexend", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
      monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
   --tv-numeric-weight: 600;
@@ -3391,7 +3389,7 @@ a:focus-visible,
 }
 
 /* ══ LE CHIFFRE ══
- * Inter tabulaire. Trois graisses, trois rôles : le héros (700, dans sa
+ * Lexend tabulaire. Trois graisses, trois rôles : le héros (700, dans sa
  * classe), la valeur balisée (600, `--tv-numeric-weight`), le chiffre
  * secondaire ou dans une phrase (celle du texte qui l'entoure). Les colonnes
  * de valeurs gardent leurs avances tabulaires. */
@@ -3451,9 +3449,9 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * pour un objectif atteint) : la couleur reste au point d'appel, sinon la
  * classe l'écraserait silencieusement. */
 .tv-label {
-  /* La même famille que le chiffre, comme « ACCOUNT BALANCE » / « TOTAL P&L »
-     dans la référence : petites capitales grasses et espacées. */
-  font-family: var(--font-figure);
+  /* Un libellé est du texte, pas un chiffre : il reste dans Inter, la voix de
+     l'interface — petites capitales grasses et espacées. */
+  font-family: var(--font-lucid);
   font-size: var(--tv-t-micro);
   font-weight: 700;
   letter-spacing: 0.08em;

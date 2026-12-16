@@ -8,6 +8,10 @@
  * persistance passe par `loadUserPref` / `saveUserPref` dans l'écran calendrier.
  */
 
+import { favoriteAccountKey } from "../favorites/favoriteIds";
+
+export { favoriteAccountKey };
+
 export const CALENDAR_FAVORITES_PREF = "calendar.favorites.v1";
 
 /** Clé de compte dans le magasin : `"none"` quand aucun sous-compte n'est actif. */
@@ -19,10 +23,6 @@ export function isFavoriteDay(value: unknown): value is string {
   const [y, m, d] = value.split("-").map(Number);
   const date = new Date(y, m - 1, d, 12);
   return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d;
-}
-
-export function favoriteAccountKey(accountId: string | null | undefined): string {
-  return accountId ?? "none";
 }
 
 /** Déduplique, trie et écarte tout ce qui n'est pas une date civile valide. */

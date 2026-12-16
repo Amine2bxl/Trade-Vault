@@ -11,6 +11,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TradeIntent, TradeReflection } from "@/app/store/tradeIntel";
 import type { TradeAssessment } from "@/app/features/checklist/executionReview";
 import { TradeExecution } from "./TradeExecution";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import {
   TradeConfidence,
@@ -70,6 +71,9 @@ export interface TradeDetailSheetProps {
   onOpenShot: (paths: string[], index: number) => void;
   favorite?: boolean;
   onToggleFavorite?: () => void;
+  /** L'étoile de chaque trade affiché (distincte de celle de la journée). */
+  isTradeFavorite?: (id: string) => boolean;
+  onToggleTradeFavorite?: (id: string) => void;
   /** La visionneuse plein écran, montée dans la même couche. */
   children?: ReactNode;
 }
@@ -94,6 +98,8 @@ export default function TradeDetailSheet({
   onOpenShot,
   favorite = false,
   onToggleFavorite,
+  isTradeFavorite,
+  onToggleTradeFavorite,
   children,
 }: TradeDetailSheetProps) {
   const { t } = useT();
@@ -340,6 +346,8 @@ export default function TradeDetailSheet({
               assessment={assessments[trade.id] ?? null}
               screenshotUrls={screenshotUrls}
               onOpenShot={onOpenShot}
+              isFavorite={isTradeFavorite?.(trade.id) ?? false}
+              onToggleFavorite={() => onToggleTradeFavorite?.(trade.id)}
             />
           ))}
 
@@ -363,6 +371,8 @@ function SheetTrade({
   assessment,
   screenshotUrls,
   onOpenShot,
+  isFavorite,
+  onToggleFavorite,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
@@ -370,6 +380,8 @@ function SheetTrade({
   assessment: TradeAssessment | null;
   screenshotUrls: Record<string, string>;
   onOpenShot: (paths: string[], index: number) => void;
+  isFavorite: boolean;
+  onToggleFavorite: () => void;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState<Record<"flow" | "mistakes" | "details", boolean>>({
@@ -416,21 +428,24 @@ function SheetTrade({
             </p>
           )}
         </div>
-        <div className="shrink-0 text-right">
-          <div className={cn("tv-figure text-xl", tone)}>{formatPnl(trade.pnl)}</div>
-          {(() => {
-            const r = measuredR(trade);
-            return (
-              <div
-                className={cn(
-                  "tv-figure tv-figure-secondary text-xs",
-                  r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
-                )}
-              >
-                {r === null ? "—" : `${r.toFixed(2)}R`}
-              </div>
-            );
-          })()}
+        <div className="flex shrink-0 items-start gap-1">
+          <div className="text-right">
+            <div className={cn("tv-figure text-xl", tone)}>{formatPnl(trade.pnl)}</div>
+            {(() => {
+              const r = measuredR(trade);
+              return (
+                <div
+                  className={cn(
+                    "tv-figure tv-figure-secondary text-xs",
+                    r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
+                  )}
+                >
+                  {r === null ? "—" : `${r.toFixed(2)}R`}
+                </div>
+              );
+            })()}
+          </div>
+          <FavoriteButton active={isFavorite} onToggle={onToggleFavorite} className="-mr-1 -mt-1" />
         </div>
       </div>
 

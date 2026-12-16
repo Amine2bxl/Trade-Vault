@@ -10,10 +10,16 @@ import {
   ChevronLeft,
   ChevronRight,
   Star,
+  Images,
+  Eye,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
+import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
 import { getSessionForTrade, getMacroEvents } from "@/domain/quantStats";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
+import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
+import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 import { useEconomicHistory } from "@/app/features/news/useTradeNews";
 import { cn } from "@/shared/ui/cn";
 import { useEffect, useMemo, useReducer, useRef, useState } from "react";
@@ -105,6 +111,10 @@ export default function TradeDetailModal({
   const narrow = useIsNarrowNow();
   const userId = user?.id;
   const locale = LOCALE_MAP[lang] || "en-US";
+  // L'étoile de CHAQUE trade affiché (distincte de l'étoile de la journée,
+  // portée par l'en-tête quand le calendrier ouvre cette fiche).
+  const { isFavorite: isTradeFavorite, toggleFavorite: toggleTradeFavorite } =
+    useFavoriteIds(TRADE_FAVORITES_PREF);
   const [lightbox, setLightbox] = useState<{ paths: string[]; index: number } | null>(null);
   // Intentions + réflexions des trades affichés (6I) — chargées en BULK quand le
   // modal s'ouvre. Absentes si aucune capture : on n'invente jamais un « avant ».
@@ -242,6 +252,8 @@ export default function TradeDetailModal({
         onOpenShot={(paths, index) => setLightbox({ paths, index })}
         favorite={favorite}
         onToggleFavorite={onToggleFavorite}
+        isTradeFavorite={isTradeFavorite}
+        onToggleTradeFavorite={toggleTradeFavorite}
       >
         {lightboxEl}
       </TradeDetailSheet>
@@ -252,16 +264,16 @@ export default function TradeDetailModal({
     <Modal
       open
       onClose={onClose}
-      className="md:max-w-3xl max-h-[96vh] md:max-h-[88vh] overflow-hidden"
+      className="md:max-w-5xl max-h-[96vh] md:max-h-[90vh] overflow-hidden"
       backdropClassName="bg-black/70 backdrop-blur-md"
     >
       <div className="h-full" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className="w-10 h-1 rounded-full bg-slate-700 mx-auto mt-2 md:hidden" />
-        <div className="px-4 md:px-6 pt-2 md:p-6 pb-3 md:pb-6 border-b border-white/[0.06]">
-          <div className="flex items-start justify-between">
-            <div>
+        <div className="px-4 md:px-6 pt-2 md:pt-5 pb-3 md:pb-5 border-b border-white/[0.06]">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <h2 className="tv-num tv-title">{dateStr}</h2>
+                <h2 className="tv-num tv-title truncate">{dateStr}</h2>
                 {onToggleFavorite && (
                   <button
                     type="button"
@@ -270,7 +282,7 @@ export default function TradeDetailModal({
                     aria-label={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
                     title={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
                     className={cn(
-                      "flex h-8 w-8 items-center justify-center rounded-xl transition-colors",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors",
                       favorite
                         ? "text-amber-300 hover:bg-amber-400/10"
                         : "text-slate-500 hover:bg-white/5 hover:text-amber-200",
@@ -280,7 +292,7 @@ export default function TradeDetailModal({
                   </button>
                 )}
               </div>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="mt-1 flex flex-wrap items-center gap-2">
                 <p className="tv-num text-sm text-slate-400">
                   {trades.length}{" "}
                   {trades.length !== 1
@@ -290,7 +302,7 @@ export default function TradeDetailModal({
                 {macro.map((ev) => (
                   <span
                     key={ev}
-                    className="px-2 py-0.5 rounded-lg bg-amber-500/10 border border-amber-500/25 text-amber-300 text-[11px] font-bold"
+                    className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300"
                     title={t("tradeDetail.macroHint")}
                   >
                     {ev}
@@ -298,45 +310,47 @@ export default function TradeDetailModal({
                 ))}
               </div>
             </div>
-            <div className="flex items-center gap-2 md:gap-4">
+            <div className="flex shrink-0 items-center gap-2 md:gap-3">
               {onNavigate && (
                 <div className="flex items-center gap-1">
                   <button
+                    type="button"
                     onClick={() => onNavigate(-1)}
                     disabled={!hasPrev}
                     aria-label={t("common.previous")}
                     className={cn(
-                      "w-8 h-8 rounded-xl flex items-center justify-center transition-colors",
+                      "flex h-8 w-8 items-center justify-center rounded-xl transition-colors",
                       hasPrev
-                        ? "text-slate-400 hover:text-white hover:bg-white/5"
-                        : "text-slate-700 cursor-not-allowed",
+                        ? "text-slate-400 hover:bg-white/5 hover:text-white"
+                        : "cursor-not-allowed text-slate-700",
                     )}
                   >
-                    <ChevronLeft className="w-4 h-4" />
+                    <ChevronLeft className="h-4 w-4" />
                   </button>
                   {positionLabel && (
-                    <span className="tv-figure tv-figure-secondary text-[10px] text-slate-500 min-w-[36px] text-center">
+                    <span className="tv-figure tv-figure-secondary min-w-[36px] text-center text-[10px] text-slate-500">
                       {positionLabel}
                     </span>
                   )}
                   <button
+                    type="button"
                     onClick={() => onNavigate(1)}
                     disabled={!hasNext}
                     aria-label={t("common.next")}
                     className={cn(
-                      "w-8 h-8 rounded-xl flex items-center justify-center transition-colors",
+                      "flex h-8 w-8 items-center justify-center rounded-xl transition-colors",
                       hasNext
-                        ? "text-slate-400 hover:text-white hover:bg-white/5"
-                        : "text-slate-700 cursor-not-allowed",
+                        ? "text-slate-400 hover:bg-white/5 hover:text-white"
+                        : "cursor-not-allowed text-slate-700",
                     )}
                   >
-                    <ChevronRight className="w-4 h-4" />
+                    <ChevronRight className="h-4 w-4" />
                   </button>
                 </div>
               )}
               <div
                 className={cn(
-                  "tv-figure text-2xl",
+                  "tv-figure text-2xl leading-none md:text-[28px]",
                   dayPnl >= 0 ? "text-emerald-400" : "text-red-400",
                 )}
               >
@@ -344,35 +358,38 @@ export default function TradeDetailModal({
               </div>
               {onDelete && trades.length === 1 && (
                 <button
+                  type="button"
                   onClick={() => onDelete(trades[0].id)}
                   aria-label={t("common.delete")}
                   title={t("common.delete")}
-                  className="w-11 h-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                  className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400 md:h-9 md:w-9"
                 >
-                  <Trash2 className="w-4.5 h-4.5" />
+                  <Trash2 className="h-4.5 w-4.5" />
                 </button>
               )}
               <button
+                type="button"
                 onClick={onClose}
                 aria-label={t("common.close")}
-                className="w-11 h-11 md:w-9 md:h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
+                className="flex h-11 w-11 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white md:h-9 md:w-9"
               >
-                <X className="w-5 h-5" />
+                <X className="h-5 w-5" />
               </button>
             </div>
           </div>
         </div>
 
-        <div className="overflow-y-auto max-h-[calc(96vh-100px)] md:max-h-[calc(88vh-90px)] p-3 md:p-4 space-y-3 md:space-y-4">
+        <div className="max-h-[calc(96vh-104px)] space-y-4 overflow-y-auto p-3 md:max-h-[calc(90vh-92px)] md:p-5">
           {missed.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {missed.map((m) => (
                 <button
                   key={m.id}
+                  type="button"
                   onClick={() => onOpenMissed?.(m)}
-                  className="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-bold hover:bg-amber-500/20 transition"
+                  className="flex items-center gap-2 rounded-xl border border-amber-500/25 bg-amber-500/10 px-3.5 py-2 text-xs font-bold text-amber-300 transition hover:bg-amber-500/20"
                 >
-                  <Target className="w-3.5 h-3.5" />
+                  <Target className="h-3.5 w-3.5" />
                   {t("tradeDetail.missedSetup")}
                   {m.symbol ? `: ${m.symbol}` : ""}
                 </button>
@@ -383,14 +400,27 @@ export default function TradeDetailModal({
             const be = isBreakEven(trade);
             const intent = intents[trade.id] ?? null;
             const reflection = reflections[trade.id] ?? null;
+            const hasShots = trade.screenshots.length > 0;
+            const r = measuredR(trade);
+            const session = getSessionForTrade(trade);
+            const tone = be
+              ? "text-slate-300"
+              : trade.pnl >= 0
+                ? "text-emerald-400"
+                : "text-red-400";
+            const rTone =
+              r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400";
             return (
-              <div key={trade.id} className="glass rounded-2xl p-5 space-y-4 card-premium">
-                {/* Header */}
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+              <article
+                key={trade.id}
+                className="overflow-hidden rounded-2xl border border-white/[0.07] bg-[var(--tv-plate-1)]"
+              >
+                {/* En-tête du trade : identité à gauche, résultat et étoile à droite. */}
+                <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-4 md:px-6">
+                  <div className="flex min-w-0 items-center gap-3">
                     <div
                       className={cn(
-                        "w-10 h-10 rounded-xl flex items-center justify-center",
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
                         be
                           ? "bg-slate-500/15"
                           : trade.pnl >= 0
@@ -399,27 +429,32 @@ export default function TradeDetailModal({
                       )}
                     >
                       {be ? (
-                        <Minus className="w-5 h-5 text-slate-300" />
+                        <Minus className="h-5 w-5 text-slate-300" />
                       ) : trade.pnl >= 0 ? (
-                        <ArrowUpRight className="w-5 h-5 text-emerald-400" />
+                        <ArrowUpRight className="h-5 w-5 text-emerald-400" />
                       ) : (
-                        <ArrowDownRight className="w-5 h-5 text-red-400" />
+                        <ArrowDownRight className="h-5 w-5 text-red-400" />
                       )}
                     </div>
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <SymbolLogo symbol={trade.symbol} size="xs" />
-                        <span className="text-sm font-bold text-white">{trade.symbol}</span>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <SymbolLogo symbol={trade.symbol} size="sm" />
+                        <span className="text-base font-bold text-white">{trade.symbol}</span>
                         <span
                           className={cn(
-                            "text-[10px] font-bold px-2 py-0.5 rounded-md",
+                            "rounded-md px-2 py-0.5 text-[10px] font-bold",
                             directionBadgeClass(trade.direction),
                           )}
                         >
                           {directionLabel(trade.direction)}
                         </span>
+                        {session && (
+                          <span className="tv-label rounded bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
+                            {t(`session.${session}` as never)}
+                          </span>
+                        )}
                       </div>
-                      <div className="flex items-center gap-1.5">
+                      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                         {trade.strategy && (
                           <button
                             type="button"
@@ -430,77 +465,68 @@ export default function TradeDetailModal({
                             {trade.strategy}
                           </button>
                         )}
-                        {getSessionForTrade(trade) && (
-                          <span className="tv-label px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-400">
-                            {t(`session.${getSessionForTrade(trade)}` as never)}
+                        {(trade.entryTime || trade.exitTime) && (
+                          <span className="tv-num text-[11px] text-slate-500">
+                            {[trade.entryTime, trade.exitTime].filter(Boolean).join(" → ")}
                           </span>
                         )}
                       </div>
                     </div>
                   </div>
-                  <div className="text-right">
-                    <div
-                      className={cn(
-                        "tv-figure text-xl",
-                        be
-                          ? "text-slate-300"
-                          : trade.pnl >= 0
-                            ? "text-emerald-400"
-                            : "text-red-400",
-                      )}
-                    >
-                      {formatPnl(trade.pnl)}
+                  <div className="flex shrink-0 items-center gap-2 md:gap-3">
+                    <FavoriteButton
+                      active={isTradeFavorite(trade.id)}
+                      onToggle={() => toggleTradeFavorite(trade.id)}
+                      size="md"
+                    />
+                    <div className="text-right">
+                      <div className={cn("tv-figure text-2xl leading-none md:text-[28px]", tone)}>
+                        {formatPnl(trade.pnl)}
+                      </div>
+                      <div className={cn("tv-figure tv-figure-secondary mt-1 text-xs", rTone)}>
+                        {r === null ? "—" : `${r.toFixed(2)}R`}
+                      </div>
                     </div>
+                  </div>
+                </header>
+
+                {/* La capture d'abord, grande ; les mesures dans la colonne de
+                    droite sur bureau. Sans capture, tout s'empile en une colonne. */}
+                <div
+                  className={cn(
+                    "p-4 md:p-6",
+                    hasShots
+                      ? "grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,1fr)]"
+                      : "space-y-5",
+                  )}
+                >
+                  {hasShots && (
+                    <div className="min-w-0 space-y-5">
+                      <TradeGallery
+                        trade={trade}
+                        screenshotUrls={screenshotUrls}
+                        onOpen={(paths, index) => setLightbox({ paths, index })}
+                      />
+                      <TradeNotes trade={trade} />
+                    </div>
+                  )}
+                  <div className="min-w-0 space-y-5">
+                    {!hasShots && <TradeNotes trade={trade} />}
+                    <TradeMetrics trade={trade} dense={hasShots} />
+                    <TradeRisk trade={trade} />
+                    <TradeConfidence trade={trade} />
+                    <TradeConfluences trade={trade} />
+                    <TradeMistakes trade={trade} />
+                    <TradeExecution tradeId={trade.id} assessment={assessments[trade.id] ?? null} />
+                    <TradeIntentFlow
+                      trade={trade}
+                      intent={intent}
+                      reflection={reflection}
+                      stacked={hasShots}
+                    />
                   </div>
                 </div>
-
-                <TradeMetrics trade={trade} />
-
-                <TradeRisk trade={trade} />
-
-                <TradeConfidence trade={trade} />
-
-                <TradeConfluences trade={trade} />
-
-                <TradeMistakes trade={trade} />
-
-                <TradeExecution tradeId={trade.id} assessment={assessments[trade.id] ?? null} />
-
-                <TradeIntentFlow trade={trade} intent={intent} reflection={reflection} />
-
-                {/* Screenshots */}
-                {trade.screenshots.length > 0 && (
-                  <div>
-                    <span className="tv-label text-slate-500 block mb-2">
-                      {t("tradeDetail.chartScreenshots")}
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                      {trade.screenshots.map((shot, i) => (
-                        <button
-                          key={i}
-                          onClick={() => setLightbox({ paths: trade.screenshots, index: i })}
-                          className="relative rounded-xl overflow-hidden border border-white/[0.06] hover:border-cyan-500/30 transition group bg-black/40"
-                        >
-                          <ScreenshotImage
-                            path={shot}
-                            url={screenshotUrls[shot] ?? ""}
-                            alt={`Chart ${i + 1}`}
-                            boxClassName="w-full h-32"
-                            className="w-full max-h-[420px] object-contain"
-                          />
-                          <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
-                            <span className="opacity-0 group-hover:opacity-100 transition-opacity text-xs text-white font-medium bg-black/40 px-2 py-1 rounded-md">
-                              {t("common.view")}
-                            </span>
-                          </div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-
-                <TradeNotes trade={trade} />
-              </div>
+              </article>
             );
           })}
         </div>
@@ -508,5 +534,109 @@ export default function TradeDetailModal({
 
       {lightboxEl}
     </Modal>
+  );
+}
+
+/** La capture principale d'un trade, en grand, avec vignettes et défilement. */
+function TradeGallery({
+  trade,
+  screenshotUrls,
+  onOpen,
+}: {
+  trade: Trade;
+  screenshotUrls: Record<string, string>;
+  onOpen: (paths: string[], index: number) => void;
+}) {
+  const { t } = useT();
+  const paths = trade.screenshots;
+  const count = paths.length;
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    setIndex(0);
+  }, [trade.id]);
+  const safeIndex = Math.min(index, count - 1);
+  const current = paths[safeIndex];
+  const go = (dir: 1 | -1) => setIndex((i) => (Math.min(i, count - 1) + dir + count) % count);
+  return (
+    <section aria-label={t("tradeDetail.chartScreenshots")} className="space-y-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="tv-label flex items-center gap-1.5 text-slate-500">
+          <Images className="h-3.5 w-3.5" aria-hidden />
+          {t("tradeDetail.chartScreenshots")}
+        </span>
+        {count > 1 && (
+          <span className="tv-figure tv-figure-secondary text-[11px] text-slate-500">
+            {safeIndex + 1}/{count}
+          </span>
+        )}
+      </div>
+      <div className="group relative overflow-hidden rounded-2xl border border-[var(--tv-border)] bg-black/50">
+        <button
+          type="button"
+          onClick={() => onOpen(paths, safeIndex)}
+          aria-label={`${t("tradeDetail.chartScreenshots")} ${safeIndex + 1}/${count}`}
+          className="block aspect-[16/10] w-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
+        >
+          <ScreenshotImage
+            path={current}
+            url={screenshotUrls[current] ?? ""}
+            alt={`Chart ${safeIndex + 1}`}
+            boxClassName="h-full w-full"
+            className="h-full w-full object-contain"
+          />
+        </button>
+        <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/65 px-2 py-1 text-[11px] font-semibold text-white/90">
+          <Eye className="h-3.5 w-3.5" aria-hidden />
+          {t("common.view")}
+        </span>
+        {count > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={() => go(-1)}
+              aria-label={t("common.previous")}
+              className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-black/60 text-white/90 transition hover:bg-black/80"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(1)}
+              aria-label={t("common.next")}
+              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-black/60 text-white/90 transition hover:bg-black/80"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </>
+        )}
+      </div>
+      {count > 1 && (
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {paths.map((shot, i) => (
+            <button
+              key={shot || i}
+              type="button"
+              onClick={() => setIndex(i)}
+              aria-label={`${t("tradeDetail.chartScreenshots")} ${i + 1}`}
+              aria-current={i === safeIndex ? "true" : undefined}
+              className={cn(
+                "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border bg-black/40 transition",
+                i === safeIndex
+                  ? "border-amber-300/70 ring-1 ring-amber-300/40"
+                  : "border-white/[0.08] opacity-65 hover:opacity-100",
+              )}
+            >
+              <ScreenshotImage
+                path={shot}
+                url={screenshotUrls[shot] ?? ""}
+                alt={`Chart ${i + 1}`}
+                boxClassName="h-full w-full"
+                className="h-full w-full object-cover"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
   );
 }

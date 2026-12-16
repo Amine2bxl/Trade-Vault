@@ -15,6 +15,9 @@ import { cn } from "@/shared/ui/cn";
 import { ScreenshotsView } from "./MissedOpportunities";
 import { useT } from "@/app/i18n/LanguageContext";
 import { Modal } from "@/shared/ui";
+import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
+import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
+import { MISSED_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 
 interface MissedSetupDetailModalProps {
   missed: MissedOpportunity;
@@ -109,6 +112,7 @@ function Section({
 
 export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupDetailModalProps) {
   const { t, lang } = useT();
+  const { isFavorite, toggleFavorite } = useFavoriteIds(MISSED_FAVORITES_PREF);
   const locale = LOCALE_MAP[lang] || "en-US";
   const d = new Date(missed.date + "T12:00:00");
   const dateStr = `${d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}, '${String(d.getFullYear()).slice(-2)}`;
@@ -143,6 +147,11 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
             </div>
           </div>
           <div className="flex items-center gap-2 shrink-0">
+            <FavoriteButton
+              active={isFavorite(missed.id)}
+              onToggle={() => toggleFavorite(missed.id)}
+              size="md"
+            />
             {missed.estimatedR > 0 && (
               <span className="tv-num flex items-center gap-1 text-[11px] md:text-xs px-2 md:px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 font-bold whitespace-nowrap">
                 <TrendingUp className="w-3 h-3 md:w-3.5 md:h-3.5" />+{missed.estimatedR.toFixed(1)}

@@ -67,9 +67,11 @@ suite ; ne jamais affaiblir une assertion pour passer.
   Revolut pour le contenu (cartes opaques à grand rayon, chiffre héros,
   actions rondes). Thème par défaut **`lucid`** (fond `#050607`, accent menthe
   `#31d68a`, profit `#61f8ab`) ; le `:root` de `src/styles.css` reste
-  identique au thème par défaut. Une seule police, Inter, sur l'app
-  et la vitrine ; chiffres Inter tabulaires (`--font-figure`) à la graisse de
-  leur rôle (héros 700, valeur 600, secondaire = texte). Verre = jetons `--tv-glass-*`, flou porté par
+  identique au thème par défaut. Inter porte le texte et l'interface sur l'app
+  et la vitrine ; les chiffres sont en Lexend tabulaire (`--font-figure`,
+  repli Inter), à la graisse de leur rôle (héros 700, valeur 600, secondaire =
+  texte) — le dessin un peu plus épais des écrans de prop firms
+  (MyFundedFutures). Verre = jetons `--tv-glass-*`, flou porté par
   `::before`, replis opaques obligatoires ; **jamais** sur une carte de
   contenu. Papier peint d'ambiance fixe permis, et une lueur d'ambiance
   TRÈS légère derrière les blocs (`.tv-page::before`, `.tv-glow`, plafond
