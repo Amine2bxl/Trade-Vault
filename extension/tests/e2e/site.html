@@ -26,6 +26,11 @@
       </tbody>
     </table>
     <div class="toasts" id="toasts"></div>
+    <!-- Un terminal de trading dans une IFRAME du site, et des notifications
+         rendues dans un Shadow DOM : deux cas fréquents des vraies plateformes. -->
+    <iframe id="terminal" title="Terminal" style="width:900px;height:80px;border:0;display:block;margin:0 auto"
+      srcdoc="<body style='background:#0e1116;color:#d1d5db;font:13px system-ui'><div id='t'></div><script>window.toast=(x)=>{const d=document.createElement('div');d.textContent=x;document.getElementById('t').append(d)}</script></body>"></iframe>
+    <div id="shadow-host"></div>
     <script>
       const ctx = document.getElementById("chart").getContext("2d");
       window.drawChart = (label) => {
@@ -49,6 +54,13 @@
         el.textContent = text;
         document.getElementById("toasts").append(el);
         setTimeout(() => el.remove(), 4000);
+      };
+      const shadow = document.getElementById("shadow-host").attachShadow({ mode: "open" });
+      window.frameToast = (text) => document.getElementById("terminal").contentWindow.toast(text);
+      window.shadowToast = (text) => {
+        const el = document.createElement("div");
+        el.textContent = text;
+        shadow.append(el);
       };
       window.row = (cells) => {
         const tr = document.createElement("tr");

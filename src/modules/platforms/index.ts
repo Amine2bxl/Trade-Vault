@@ -29,3 +29,16 @@ export {
   type TradeRowPatch,
   type TradeRowsResult,
 } from "./toTrade";
+// Un trade par ordre d'entrée : le moteur de l'extension (`extension/src/detector/tracker.ts`).
+export {
+  allocate,
+  PROVENANCES,
+  safeId,
+  tradeLegs,
+  type AllocationResult,
+  type Execution,
+  type LevelEvent,
+  type LogicalTrade,
+  type PnlEvent,
+  type Provenance,
+} from "./executions";

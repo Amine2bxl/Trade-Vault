@@ -372,6 +372,10 @@ export default {
         const { handlePlatformAccount } = await import("./backend/platform-ingest.server");
         return await handlePlatformAccount(request);
       }
+      if (pathname === "/api/platforms/delete" && request.method === "POST") {
+        const { handlePlatformDelete } = await import("./backend/platform-ingest.server");
+        return await handlePlatformDelete(request);
+      }
       if (pathname === "/api/platforms/disconnect" && request.method === "POST") {
         const { handlePlatformDisconnect } = await import("./backend/platform-ingest.server");
         return await handlePlatformDisconnect(request);

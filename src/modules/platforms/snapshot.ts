@@ -1,10 +1,14 @@
 import {
   isPlatformId,
   LIMITS,
+  PROVENANCE_FIELDS,
+  type Discrepancy,
   type ExecutionLeg,
+  type FieldProvenance,
   type PositionDirection,
   type PositionSnapshot,
   type PositionStatus,
+  type ProvenanceField,
 } from "./types";
 
 /** Tolérance de quantité : 0,1 micro-lot n'existe pas, un résidu flottant oui. */
@@ -211,6 +215,16 @@ export function validateSnapshot(input: unknown): SnapshotResult {
   if (replayAt === undefined) return fail("replayAt");
   const observedAt = instant(x.observedAt);
   if (observedAt === null) return fail("observedAt");
+  const model = optional(x.model, (v) => (v === "position" || v === "entry_order" ? v : null));
+  if (model === undefined) return fail("model");
+  const entryOrderId = optional(x.entryOrderId, (v) =>
+    typeof v === "string" && ID_RE.test(v) ? v : null,
+  );
+  if (entryOrderId === undefined) return fail("entryOrderId");
+  const provenance = optional(x.provenance, provenanceMap);
+  if (provenance === undefined) return fail("provenance");
+  const discrepancies = optional(x.discrepancies, discrepancyList);
+  if (discrepancies === undefined) return fail("discrepancies");
 
   return {
     ok: true,
@@ -238,8 +252,53 @@ export function validateSnapshot(input: unknown): SnapshotResult {
       pointValue: pointValue as number | null,
       replayAt,
       observedAt,
+      model,
+      entryOrderId,
+      provenance,
+      discrepancies,
     },
   };
+}
+
+const PROVENANCE_VALUES: readonly string[] = ["native", "dom", "ocr", "calculated", "unknown"];
+
+function provenanceMap(v: unknown): Partial<Record<ProvenanceField, FieldProvenance>> | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const out: Partial<Record<ProvenanceField, FieldProvenance>> = {};
+  for (const [k, p] of Object.entries(v)) {
+    if (!(PROVENANCE_FIELDS as readonly string[]).includes(k)) return null;
+    if (typeof p !== "string" || !PROVENANCE_VALUES.includes(p)) return null;
+    out[k as ProvenanceField] = p as FieldProvenance;
+  }
+  return out;
+}
+
+function discrepancyList(v: unknown): Discrepancy[] | null {
+  if (!Array.isArray(v) || v.length > 10) return null;
+  const out: Discrepancy[] = [];
+  for (const d of v) {
+    if (!d || typeof d !== "object") return null;
+    const x = d as Record<string, unknown>;
+    const kept = money(x.kept);
+    const other = money(x.other);
+    if (
+      !(PROVENANCE_FIELDS as readonly string[]).includes(x.field as string) ||
+      kept === null ||
+      other === null ||
+      !PROVENANCE_VALUES.includes(x.keptSource as string) ||
+      !PROVENANCE_VALUES.includes(x.otherSource as string)
+    ) {
+      return null;
+    }
+    out.push({
+      field: x.field as ProvenanceField,
+      kept,
+      keptSource: x.keptSource as FieldProvenance,
+      other,
+      otherSource: x.otherSource as FieldProvenance,
+    });
+  }
+  return out;
 }
 
 /** Instant de clôture : la dernière exécution d'une position close. */

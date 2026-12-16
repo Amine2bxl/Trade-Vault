@@ -53,3 +53,6 @@ package-lock.json
 extension/dist/
 extension/dist-dev/
 extension/release/
+
+# Graphe de code graphify : reconstruit en ~15 s à chaque session (`graphify update .`)
+graphify-out/

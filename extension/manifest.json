@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TradeVault Backtest Sync",
   "short_name": "TV Backtest",
-  "version": "0.5.0",
+  "version": "0.6.2",
   "description": "Logs your backtest trades into TradeVault from the sites you enable: entry and exit screenshots, orders, results.",
   "minimum_chrome_version": "116",
   "icons": {

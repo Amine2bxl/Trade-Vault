@@ -75,7 +75,7 @@ body {
 /* ── Onglets : trois, pas plus ─────────────────────────────────────────── */
 .tv-tabs {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -579,4 +579,180 @@ textarea {
   * {
     transition: none !important;
   }
+}
+
+/* ── Couche de navigation en verre (collante) ; repli opaque ─────────────── */
+.tv-nav {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: grid;
+  gap: 10px;
+  margin: -12px -12px 0;
+  padding: 12px 12px 10px;
+  background: rgb(10 11 12 / 0.94);
+  border-bottom: 1px solid var(--tv-border);
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .tv-nav {
+    background: rgb(10 11 12 / 0.62);
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+  }
+}
+.tv-h {
+  margin: 4px 0 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+
+/* ── Vue d'ensemble ────────────────────────────────────────────────────── */
+.tv-sync-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.tv-sync-row .tv-dot[data-tone="warn"] {
+  background: var(--tv-warning);
+}
+.tv-sync-row .tv-dot[data-tone="off"] {
+  background: var(--tv-text-muted);
+}
+.tv-figs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0;
+}
+.tv-figs div {
+  border-radius: 10px;
+  background: var(--tv-plate-0);
+  border: 1px solid var(--tv-border);
+  padding: 7px 9px;
+}
+.tv-figs dt {
+  font-size: 10.5px;
+  color: var(--tv-text-muted);
+}
+.tv-figs dd {
+  margin: 2px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+.tv-platforms {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.tv-platform {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  align-items: center;
+  background: var(--tv-plate-1);
+  border: 1px solid var(--tv-border);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.tv-platform b {
+  font-size: 13.5px;
+}
+.tv-platform .tv-meta {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+}
+.tv-badge {
+  justify-self: end;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--tv-border-strong);
+  color: var(--tv-text-secondary);
+}
+.tv-badge[data-tone="ok"] {
+  border-color: rgb(49 214 138 / 0.35);
+  color: var(--tv-accent);
+}
+.tv-badge[data-tone="warn"] {
+  border-color: rgb(245 158 11 / 0.4);
+  color: var(--tv-warning);
+}
+
+/* ── Revue : étoiles, oui / non ────────────────────────────────────────── */
+.tv-stars {
+  display: flex;
+  gap: 4px;
+}
+.tv-stars button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid var(--tv-border-strong);
+  background: var(--tv-plate-0);
+  color: #3a3f45;
+  cursor: pointer;
+  transition:
+    color 120ms var(--tv-ease),
+    border-color 120ms var(--tv-ease),
+    transform 120ms var(--tv-ease);
+}
+.tv-stars button[data-on] {
+  color: var(--tv-accent);
+  border-color: rgb(49 214 138 / 0.45);
+}
+.tv-stars button:active,
+.tv-seg button:active {
+  transform: scale(0.97);
+}
+#r-plan button[data-v="no"][aria-pressed="true"] {
+  border-color: rgb(248 113 113 / 0.55);
+  background: rgb(248 113 113 / 0.12);
+}
+.tv-tag[data-tone="ok"] {
+  color: var(--tv-accent);
+}
+.tv-tag[data-tone="open"] {
+  color: var(--tv-text-secondary);
+}
+.tv-tag[data-tone="warn"] {
+  color: var(--tv-warning);
+}
+.tv-link-danger {
+  justify-self: start;
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  color: #fca5a5;
+  font: 600 12px/1.2 var(--font-lucid);
+  cursor: pointer;
+}
+
+/* Textes vus sur la page mais non reconnus — diagnostic, replié. */
+.tv-samples {
+  grid-column: 1 / -1;
+  font-size: 11.5px;
+  color: var(--tv-text-secondary);
+}
+.tv-samples summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.tv-samples ul {
+  margin: 6px 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+.tv-samples .tv-btn {
+  min-height: 30px;
 }

@@ -146,20 +146,23 @@ describe("registre : réponses du serveur", () => {
     }
   });
 
-  test("erreur transitoire : recul exponentiel plafonné, puis abandon — jamais de boucle infinie", () => {
+  test("erreur transitoire : recul exponentiel plafonné, JAMAIS d'abandon ni de boucle serrée", () => {
     expect(backoffMs(1)).toBe(30_000);
     expect(backoffMs(2)).toBe(60_000);
     expect(backoffMs(20)).toBe(30 * 60_000);
     let cur = e;
-    for (let i = 1; i < MAX_ATTEMPTS; i++) {
+    // Bien au-delà de l'ancienne limite : le trade reste dans la file.
+    for (let i = 1; i <= MAX_ATTEMPTS * 3; i++) {
       cur = applyTransportFailure(cur, T0);
       expect(cur.sync).toBe("pending");
       expect(cur.nextAttemptAt).toBe(T0 + backoffMs(i));
+      expect(cur.nextAttemptAt! - T0).toBeLessThanOrEqual(30 * 60_000);
     }
-    cur = applyTransportFailure(cur, T0);
-    expect(cur.sync).toBe("error");
-    expect(cur.error).toBe("retry_exhausted");
-    expect(cur.nextAttemptAt).toBeNull();
+    expect(cur.error).toBe("network");
+    // Réponse serveur en erreur, même règle.
+    const r = applyResult(cur, { externalId: "t-1", revision: 1, status: "error" }, T0);
+    expect(r.sync).toBe("pending");
+    expect(r.nextAttemptAt).toBe(T0 + 30 * 60_000);
   });
 
   test("429 : on attend au moins le délai demandé par le serveur", () => {
@@ -183,5 +186,34 @@ describe("registre : suppression à la source", () => {
     expect(gone.map((g) => [g.externalId, g.status])).toEqual([["t-1", "deleted"]]);
     const del = observe(a, gone[0], T0);
     expect(del.kind === "accepted" && del.events).toEqual(["deleted"]);
+  });
+});
+
+import { isUniform } from "../src/screenshots/capture";
+
+describe("capture : une image vide n'est pas une preuve", () => {
+  const frame = (w: number, h: number, px: (x: number, y: number) => number) => ({
+    getImageData: () => {
+      const data = new Uint8ClampedArray(w * h * 4);
+      for (let y = 0; y < h; y++)
+        for (let x = 0; x < w; x++) data.fill(px(x, y), (y * w + x) * 4, (y * w + x) * 4 + 3);
+      return { data };
+    },
+  });
+  test("cadre uniforme (fenêtre masquée) : refusé ; graphique : accepté", () => {
+    expect(
+      isUniform(
+        frame(80, 40, () => 18),
+        80,
+        40,
+      ),
+    ).toBe(true);
+    expect(
+      isUniform(
+        frame(80, 40, (x) => (x > 40 ? 200 : 18)),
+        80,
+        40,
+      ),
+    ).toBe(false);
   });
 });

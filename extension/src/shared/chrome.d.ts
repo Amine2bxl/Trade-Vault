@@ -62,8 +62,18 @@ declare namespace chrome {
     }
     function get(tabId: number): Promise<Tab>;
     function query(q: { active?: boolean; currentWindow?: boolean }): Promise<Tab[]>;
-    function sendMessage<T = unknown>(tabId: number, message: unknown): Promise<T>;
+    function sendMessage<T = unknown>(
+      tabId: number,
+      message: unknown,
+      options?: { frameId?: number },
+    ): Promise<T>;
     function create(props: { url: string }): Promise<Tab>;
+    const onActivated: {
+      addListener(cb: (info: { tabId: number; windowId: number }) => void): void;
+    };
+    const onUpdated: {
+      addListener(cb: (tabId: number, info: { status?: string; url?: string }) => void): void;
+    };
     function captureVisibleTab(
       windowId: number,
       options: { format: "jpeg" | "png"; quality?: number },
@@ -86,6 +96,7 @@ declare namespace chrome {
       runAt?: "document_start" | "document_end" | "document_idle";
       persistAcrossSessions?: boolean;
       allFrames?: boolean;
+      matchOriginAsFallback?: boolean;
     }
     function registerContentScripts(scripts: RegisteredContentScript[]): Promise<void>;
     function updateContentScripts(scripts: RegisteredContentScript[]): Promise<void>;
@@ -94,7 +105,7 @@ declare namespace chrome {
       ids?: string[];
     }): Promise<RegisteredContentScript[]>;
     function executeScript(injection: {
-      target: { tabId: number };
+      target: { tabId: number; allFrames?: boolean };
       files: string[];
     }): Promise<unknown[]>;
   }
@@ -105,6 +116,7 @@ declare namespace chrome {
     interface Window {
       id?: number;
       focused: boolean;
+      state?: "normal" | "minimized" | "maximized" | "fullscreen";
       left?: number;
       top?: number;
       width?: number;
