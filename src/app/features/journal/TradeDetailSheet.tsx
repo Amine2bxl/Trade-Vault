@@ -1,6 +1,6 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { X, Trash2, ChevronLeft, ChevronRight, Target } from "@/shared/ui/icons";
+import { X, Trash2, ChevronLeft, ChevronRight, Target, Star } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -68,6 +68,8 @@ export interface TradeDetailSheetProps {
   assessments: Record<string, TradeAssessment>;
   screenshotUrls: Record<string, string>;
   onOpenShot: (paths: string[], index: number) => void;
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
   /** La visionneuse plein écran, montée dans la même couche. */
   children?: ReactNode;
 }
@@ -90,6 +92,8 @@ export default function TradeDetailSheet({
   assessments,
   screenshotUrls,
   onOpenShot,
+  favorite = false,
+  onToggleFavorite,
   children,
 }: TradeDetailSheetProps) {
   const { t } = useT();
@@ -259,6 +263,22 @@ export default function TradeDetailSheet({
                 )}
               </p>
             </div>
+            {onToggleFavorite && (
+              <button
+                type="button"
+                onClick={onToggleFavorite}
+                aria-pressed={favorite}
+                aria-label={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
+                className={cn(
+                  "grid h-11 w-11 shrink-0 place-items-center rounded-xl transition-colors",
+                  favorite
+                    ? "text-amber-300 active:bg-amber-400/10"
+                    : "text-slate-400 active:bg-white/[0.06]",
+                )}
+              >
+                <Star className={cn("h-5 w-5", favorite && "fill-current")} />
+              </button>
+            )}
             {onNavigate && (
               <div className="flex shrink-0 items-center">
                 {navButton(-1, hasPrev)}

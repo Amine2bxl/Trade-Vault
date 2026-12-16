@@ -47,6 +47,7 @@ const en = {
   "nav.journal": "Journal",
   "nav.missed": "Missed Setups",
   "nav.calendar": "Calendar",
+  "nav.library": "Library",
   "nav.analytics": "Analytics",
   "nav.mistakes": "Mistakes",
   "nav.insights": "AI Insights",
@@ -1222,6 +1223,8 @@ const en = {
   "calendar.winningDays": "Winning Days",
   "calendar.totalRR": "Total RR",
   "calendar.today": "Today",
+  "calendar.favoriteAdd": "Add to favorites",
+  "calendar.favoriteRemove": "Remove from favorites",
   "calendar.legendWinningDay": "Winning Day",
   "calendar.legendLosingDay": "Losing Day",
   "calendar.legendBreakEvenDay": "Break Even Day",
@@ -1661,6 +1664,16 @@ const en = {
 
   // Journal v2
   "journal.loadMore": "Show more",
+
+  // Trade library
+  "library.searchPlaceholder": "Search symbol, strategy, notes…",
+  "library.emptyTitle": "Your library is empty",
+  "library.emptySubtitle": "Log a trade with its chart to start building your visual library.",
+  "library.noScreenshot": "No screenshot",
+  "library.quality": "Setup",
+  "library.screenshots": "{n} screenshots",
+  "library.clickToOpen": "Click to open",
+  "library.openTrade": "Open trade",
 
   // CSV import
   "import.title": "Import trades (CSV)",

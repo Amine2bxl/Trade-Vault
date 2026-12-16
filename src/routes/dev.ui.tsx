@@ -71,6 +71,7 @@ const TradeModal = lazy(() => import("@/app/features/journal/TradeModal"));
 const CalendarPage = lazy(() => import("@/app/features/calendar/CalendarPage"));
 const Dashboard = lazy(() => import("@/app/features/dashboard/Dashboard"));
 const Journal = lazy(() => import("@/app/features/journal/Journal"));
+const LibraryPage = lazy(() => import("@/app/features/library/LibraryPage"));
 const ConnectedPlatforms = lazy(() => import("@/app/features/settings/ConnectedPlatforms"));
 const Onboarding = lazy(() => import("@/app/features/onboarding/Onboarding"));
 const Checklist = lazy(() => import("@/app/features/checklist/Checklist"));
@@ -112,6 +113,7 @@ const IDS = [
   "calendar",
   "dashboard",
   "journal",
+  "library",
   "checklist",
   "calculator",
   "news",
@@ -271,6 +273,7 @@ function DevUiBody({
                 onOpenMissed={noop}
               />
             )}
+            {ecran === "library" && <LibraryPage trades={trades} onDelete={noop} onAdd={noop} />}
             {ecran === "checklist" && (
               <Checklist trades={trades} setPage={noop} onAddTrade={noop} onEditTrade={noop} />
             )}

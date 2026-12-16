@@ -9,6 +9,7 @@ import {
   Target,
   ChevronLeft,
   ChevronRight,
+  Star,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -63,6 +64,9 @@ interface TradeDetailModalProps {
   positionLabel?: string;
   /** Deletes one of the shown trades (confirm handled by the caller). */
   onDelete?: (id: string) => void;
+  /** Journée favorite (calendrier) : l'étoile est optionnelle. */
+  favorite?: boolean;
+  onToggleFavorite?: () => void;
 }
 
 const LOCALE_MAP: Record<string, string> = {
@@ -91,6 +95,8 @@ export default function TradeDetailModal({
   hasNext,
   positionLabel,
   onDelete,
+  favorite = false,
+  onToggleFavorite,
 }: TradeDetailModalProps) {
   const { t, lang } = useT();
   const { user } = useAuth();
@@ -234,6 +240,8 @@ export default function TradeDetailModal({
         assessments={assessments}
         screenshotUrls={screenshotUrls}
         onOpenShot={(paths, index) => setLightbox({ paths, index })}
+        favorite={favorite}
+        onToggleFavorite={onToggleFavorite}
       >
         {lightboxEl}
       </TradeDetailSheet>
@@ -252,7 +260,26 @@ export default function TradeDetailModal({
         <div className="px-4 md:px-6 pt-2 md:p-6 pb-3 md:pb-6 border-b border-white/[0.06]">
           <div className="flex items-start justify-between">
             <div>
-              <h2 className="tv-num tv-title">{dateStr}</h2>
+              <div className="flex items-center gap-1.5">
+                <h2 className="tv-num tv-title">{dateStr}</h2>
+                {onToggleFavorite && (
+                  <button
+                    type="button"
+                    onClick={onToggleFavorite}
+                    aria-pressed={favorite}
+                    aria-label={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
+                    title={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-xl transition-colors",
+                      favorite
+                        ? "text-amber-300 hover:bg-amber-400/10"
+                        : "text-slate-500 hover:bg-white/5 hover:text-amber-200",
+                    )}
+                  >
+                    <Star className={cn("h-4 w-4", favorite && "fill-current")} />
+                  </button>
+                )}
+              </div>
               <div className="flex items-center gap-2 mt-1">
                 <p className="tv-num text-sm text-slate-400">
                   {trades.length}{" "}

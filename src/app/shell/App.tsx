@@ -31,6 +31,7 @@ import {
   Journal,
   Checklist,
   CalendarPage,
+  LibraryPage,
   Analytics,
   Mistakes,
   Jarvis,
@@ -1416,6 +1417,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                     )}
                     {page === "calendar" && (
                       <CalendarPage trades={trades} onDelete={handleDelete} />
+                    )}
+                    {page === "library" && (
+                      <LibraryPage trades={trades} onDelete={handleDelete} onAdd={handleAdd} />
                     )}
                     {page === "analytics" && <Analytics trades={shownTrades} />}
                     {page === "mistakes" && <Mistakes trades={shownTrades} />}

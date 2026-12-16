@@ -18,6 +18,7 @@ const fr: Dict = {
   "nav.journal": "Journal",
   "nav.missed": "Setups manqués",
   "nav.calendar": "Calendrier",
+  "nav.library": "Bibliothèque",
   "nav.analytics": "Analyses",
   "nav.mistakes": "Erreurs",
   "nav.insights": "IA Insights",
@@ -1194,6 +1195,8 @@ const fr: Dict = {
   "calendar.winningDays": "Jours gagnants",
   "calendar.totalRR": "RR total",
   "calendar.today": "Aujourd'hui",
+  "calendar.favoriteAdd": "Ajouter aux favoris",
+  "calendar.favoriteRemove": "Retirer des favoris",
   "calendar.legendWinningDay": "Jour gagnant",
   "calendar.legendLosingDay": "Jour perdant",
   "calendar.legendBreakEvenDay": "Jour à l'équilibre",
@@ -1610,6 +1613,16 @@ const fr: Dict = {
   "palette.import": "Importer un CSV",
 
   "journal.loadMore": "Afficher plus",
+
+  "library.searchPlaceholder": "Rechercher un symbole, une stratégie, une note…",
+  "library.emptyTitle": "Ta bibliothèque est vide",
+  "library.emptySubtitle":
+    "Ajoute un trade avec sa capture pour commencer ta bibliothèque visuelle.",
+  "library.noScreenshot": "Aucune capture",
+  "library.quality": "Setup",
+  "library.screenshots": "{n} captures",
+  "library.clickToOpen": "Cliquer pour ouvrir",
+  "library.openTrade": "Ouvrir le trade",
 
   "import.title": "Importer des trades (CSV)",
   "import.dropHint": "Déposez un fichier CSV ici ou cliquez pour parcourir",

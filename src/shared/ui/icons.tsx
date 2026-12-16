@@ -126,6 +126,7 @@ export const Percent = adapt(P.Percent, "Percent");
 
 // ── Images, médias, voix ─────────────────────────────────────────────────
 export const Image = adapt(P.Image, "Image");
+export const Images = adapt(P.Images, "Images");
 export const ImagePlus = adapt(P.ImageSquare, "ImagePlus");
 export const ImageOff = adapt(P.ImageBroken, "ImageOff");
 export const Camera = adapt(P.Camera, "Camera");

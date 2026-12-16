@@ -1,5 +1,5 @@
-import { useState, useMemo, useEffect, type CSSProperties } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Target } from "@/shared/ui/icons";
+import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
+import { ChevronDown, ChevronLeft, ChevronRight, Star, Target } from "@/shared/ui/icons";
 import { isBreakEven, type Trade, type MissedOpportunity } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { loadMissedOpportunities } from "@/app/store";
@@ -19,6 +19,15 @@ import { PageContainer, Kpi, KpiGrid } from "@/shared/ui";
 import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { formatMoney } from "@/shared/currency";
 import { readJSON, writeJSON } from "@/app/utils/persistence";
+import { loadUserPref, saveUserPref, USER_PREFS_EVENT } from "@/app/utils/userPrefs";
+import {
+  CALENDAR_FAVORITES_PREF,
+  favoriteAccountKey,
+  favoriteDaysFor,
+  parseFavoriteStore,
+  toggleFavoriteDay,
+  type FavoriteDaysStore,
+} from "./favoriteDays";
 import {
   calendarViewKey,
   currentCalendarView,
@@ -117,6 +126,46 @@ function AccountCalendarPage({
   const [returnWeek, setReturnWeek] = useState<number | null>(null);
   const [selectedMissed, setSelectedMissed] = useState<MissedOpportunity | null>(null);
   const [missed, setMissed] = useState<MissedOpportunity[]>([]);
+
+  /* Les jours favoris du compte actif : stockés dans les préférences du
+     compte (`calendar.favorites.v1`) et relus quand un autre appareil les
+     modifie. Le ref porte la dernière valeur pour que deux clics rapides ne
+     s'écrasent pas avant le rendu suivant. */
+  const favoriteAccount = favoriteAccountKey(accountId);
+  const [favoriteStore, setFavoriteStore] = useState<FavoriteDaysStore>({});
+  const favoriteStoreRef = useRef<FavoriteDaysStore>({});
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    const apply = () =>
+      loadUserPref<unknown>(userId, CALENDAR_FAVORITES_PREF)
+        .then((raw) => {
+          if (!active) return;
+          const store = parseFavoriteStore(raw);
+          favoriteStoreRef.current = store;
+          setFavoriteStore(store);
+        })
+        .catch(() => {});
+    void apply();
+    const onRemote = (e: Event) => {
+      if ((e as CustomEvent<{ userId?: string }>).detail?.userId === userId) void apply();
+    };
+    window.addEventListener(USER_PREFS_EVENT, onRemote);
+    return () => {
+      active = false;
+      window.removeEventListener(USER_PREFS_EVENT, onRemote);
+    };
+  }, [userId]);
+  const favoriteDays = useMemo(
+    () => new Set(favoriteDaysFor(favoriteStore, favoriteAccount)),
+    [favoriteStore, favoriteAccount],
+  );
+  const toggleFavorite = (date: string) => {
+    const next = toggleFavoriteDay(favoriteStoreRef.current, favoriteAccount, date);
+    favoriteStoreRef.current = next;
+    setFavoriteStore(next);
+    if (userId) saveUserPref(userId, CALENDAR_FAVORITES_PREF, next);
+  };
 
   useEffect(() => {
     if (!userId || !accountId) return;
@@ -305,87 +354,115 @@ function AccountCalendarPage({
         : ""
     }${out ? ` · ${t("calendar.outsideMonth")}` : ""}`;
 
+    const canFavorite = Boolean(data && data.count > 0);
+    const isFavorite = canFavorite && favoriteDays.has(dateStr);
+    const favoriteLabel = isFavorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd");
+
     return (
-      <button
-        key={dateStr}
-        onClick={() => {
-          if (data) setSelectedDate(dateStr);
-          else if (dayMissed.length > 0) setSelectedMissed(dayMissed[0]);
-        }}
-        disabled={!data && missedCount === 0}
-        style={cellStyle}
-        aria-label={summary}
-        className={cn(
-          "cal-cell relative flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center transition-[filter,transform] duration-200 md:min-h-[3.5rem] md:gap-1 md:rounded-xl",
-          out ? "cal-cell-out" : !cellStyle && "cal-cell-empty",
-          !cellStyle && !out && missedCount > 0 && "border-amber-500/25",
-          isToday && "ring-1 ring-inset ring-[var(--tv-border-accent)]",
-          (data || missedCount > 0) && "cursor-pointer hover:brightness-125 active:scale-[0.97]",
-        )}
-      >
-        {missedCount > 0 && (
-          <span
-            className={cn(
-              "absolute right-1 top-1 flex items-center gap-0.5 text-[10px] font-bold text-amber-300 md:right-1.5 md:top-1.5",
-              out && "opacity-60",
-            )}
-            title={`${missedCount} ${t("missed.title")}`}
-          >
-            <Target className="h-2.5 w-2.5" />
-            <span className="tv-num hidden md:inline">{missedCount}</span>
-          </span>
-        )}
-        <span
+      <div key={dateStr} className="relative flex min-w-0">
+        <button
+          onClick={() => {
+            if (data) setSelectedDate(dateStr);
+            else if (dayMissed.length > 0) setSelectedMissed(dayMissed[0]);
+          }}
+          disabled={!data && missedCount === 0}
+          style={cellStyle}
+          aria-label={summary}
           className={cn(
-            "tv-figure text-[13px] font-bold leading-none md:text-base",
-            out
-              ? "text-slate-600"
-              : isToday
-                ? "text-[var(--tv-highlight)]"
-                : data
-                  ? "text-white"
-                  : isWeekend
-                    ? "text-slate-500"
-                    : "text-slate-300",
+            "cal-cell relative flex min-h-[2.75rem] w-full flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center transition-[filter,transform] duration-200 md:min-h-[3.5rem] md:gap-1 md:rounded-xl",
+            out ? "cal-cell-out" : !cellStyle && "cal-cell-empty",
+            !cellStyle && !out && missedCount > 0 && "border-amber-500/25",
+            isToday && "ring-1 ring-inset ring-[var(--tv-border-accent)]",
+            (data || missedCount > 0) && "cursor-pointer hover:brightness-125 active:scale-[0.97]",
           )}
         >
-          {cell.day}
-        </span>
-        {data && (
+          {missedCount > 0 && (
+            <span
+              className={cn(
+                "absolute right-1 top-1 flex items-center gap-0.5 text-[10px] font-bold text-amber-300 md:right-1.5 md:top-1.5",
+                out && "opacity-60",
+              )}
+              title={`${missedCount} ${t("missed.title")}`}
+            >
+              <Target className="h-2.5 w-2.5" />
+              <span className="tv-num hidden md:inline">{missedCount}</span>
+            </span>
+          )}
           <span
             className={cn(
-              "tv-figure tv-figure-secondary max-w-full truncate text-[10px] font-bold leading-none sm:text-[11px] md:text-[0.875rem]",
-              out && "opacity-70",
-              isAllBE
-                ? "text-slate-400"
-                : isWin
-                  ? "text-[var(--tv-chart-green)]"
-                  : isLoss
-                    ? "text-[var(--tv-chart-red)]"
-                    : "text-slate-200",
+              "tv-figure text-[13px] font-bold leading-none md:text-base",
+              out
+                ? "text-slate-600"
+                : isToday
+                  ? "text-[var(--tv-highlight)]"
+                  : data
+                    ? "text-white"
+                    : isWeekend
+                      ? "text-slate-500"
+                      : "text-slate-300",
             )}
           >
-            {isAllBE
-              ? t("common.be")
-              : narrow
-                ? formatMoney(data.pnl, {
-                    compact: Math.abs(data.pnl) >= 1000,
-                    whole: true,
-                  })
-                : formatMoney(data.pnl)}
+            {cell.day}
           </span>
-        )}
-        {segments && (
-          <span
-            aria-hidden
-            className="absolute inset-x-2 bottom-1 flex h-[2px] gap-px overflow-hidden rounded-full md:inset-x-3 md:bottom-1.5"
+          {data && (
+            <span
+              className={cn(
+                "tv-figure tv-figure-secondary max-w-full truncate text-[10px] font-bold leading-none sm:text-[11px] md:text-[0.875rem]",
+                out && "opacity-70",
+                isAllBE
+                  ? "text-slate-400"
+                  : isWin
+                    ? "text-[var(--tv-chart-green)]"
+                    : isLoss
+                      ? "text-[var(--tv-chart-red)]"
+                      : "text-slate-200",
+              )}
+            >
+              {isAllBE
+                ? t("common.be")
+                : narrow
+                  ? formatMoney(data.pnl, {
+                      compact: Math.abs(data.pnl) >= 1000,
+                      whole: true,
+                    })
+                  : formatMoney(data.pnl)}
+            </span>
+          )}
+          {segments && (
+            <span
+              aria-hidden
+              className="absolute inset-x-2 bottom-1 flex h-[2px] gap-px overflow-hidden rounded-full md:inset-x-3 md:bottom-1.5"
+            >
+              {segments.map((sg, i) => (
+                <span key={i} style={{ flexGrow: sg.share, background: sg.color }} />
+              ))}
+            </span>
+          )}
+        </button>
+        {canFavorite && (
+          <button
+            type="button"
+            onClick={() => toggleFavorite(dateStr)}
+            aria-pressed={isFavorite}
+            aria-label={favoriteLabel}
+            title={favoriteLabel}
+            className={cn(
+              "absolute left-0 top-0 z-10 grid h-7 w-7 place-items-center rounded-lg transition-colors md:left-0.5 md:top-0.5 md:h-5 md:w-5",
+              isFavorite
+                ? "text-amber-300 hover:bg-amber-400/10"
+                : "text-slate-500/80 hover:bg-white/10 hover:text-amber-200 focus-visible:text-amber-200",
+            )}
           >
-            {segments.map((sg, i) => (
-              <span key={i} style={{ flexGrow: sg.share, background: sg.color }} />
-            ))}
-          </span>
+            <Star
+              className={cn(
+                "h-3 w-3 md:h-3.5 md:w-3.5",
+                isFavorite && "fill-current",
+                out && "opacity-60",
+              )}
+            />
+          </button>
         )}
-      </button>
+      </div>
     );
   };
 
@@ -807,6 +884,8 @@ function AccountCalendarPage({
             setSelectedDate(null);
             setSelectedMissed(m);
           }}
+          favorite={favoriteDays.has(selectedDate)}
+          onToggleFavorite={() => toggleFavorite(selectedDate)}
         />
       )}
 

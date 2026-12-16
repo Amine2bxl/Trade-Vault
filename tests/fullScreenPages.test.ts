@@ -29,6 +29,7 @@ const read = (p: string) => stripComments(readSource(import.meta.dir, p));
 /** Les pages ajustées à l'écran par `PageContainer fit`. */
 const PAGES = [
   { nom: "Calendrier", chemin: "../src/app/features/calendar/CalendarPage.tsx" },
+  { nom: "Bibliothèque", chemin: "../src/app/features/library/LibraryPage.tsx" },
   { nom: "Monte-Carlo", chemin: "../src/app/features/monte-carlo/MonteCarlo.tsx" },
   { nom: "Erreurs", chemin: "../src/app/features/mistakes/Mistakes.tsx" },
   { nom: "Saisonnalité", chemin: "../src/app/features/seasonality/Seasonality.tsx" },

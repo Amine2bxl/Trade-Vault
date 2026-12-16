@@ -153,6 +153,11 @@ solution), commandes utiles, leçons.
 - Commande utile : `bunx vite dev --host 127.0.0.1 --port 8080` (`bun run dev` échoue ici : `EAFNOSUPPORT ::8080`). Banc d'écrans : `/dev/ui`, `?shell=1` pour le rail.
 - Erreur : feuille d'icônes rendue hors du projet → « Invalid hook call » (deux React) ; importer React par le chemin absolu du projet.
 
+## 2026-12-16 — Favoris du calendrier et bibliothèque visuelle des trades
+- Calendrier : étoile sur chaque journée tradée (`CalendarPage`), persistée par compte dans `user_preferences` (`calendar.favorites.v1`, helpers purs `favoriteDays.ts`), relue en direct via `USER_PREFS_EVENT` ; l'étoile est aussi dans l'en-tête de la fiche du trade (bureau et feuille mobile). Bouton séparé à côté de la cellule (pas de `<button>` imbriqué).
+- Bibliothèque (`library`, gratuite, section Journal) : toutes les journées en cartes visuelles ; survol souris = aperçu en portail `.tv-pop` avec la capture en grand, clic = fiche complète avec navigation ; recherche, période, résultat, stratégies et tri ; seules les premières captures de la page visible sont signées.
+- Tests : `tests/favoriteDays.test.ts` (magasin pur + branchement), bibliothèque ajoutée aux pages ajustées vérifiées par `tests/fullScreenPages.test.ts`.
+
 ## 2026-12-16 — Intégration des PR ouvertes (#260, #259, #256)
 - #260 fusionnée dans `main` (`cc7ea44`) ; #259 et #256 réunies dans la PR #261 (branche `claude/sweet-goodall-k011zj`).
 - Erreur : typecheck rouge après fusion → #256 importe `TerminalSquare`, absent du catalogue Phosphor de #260 (qui ne réexporte plus tout Lucide). Correctif : nom ajouté dans `shared/ui/icons.tsx`.

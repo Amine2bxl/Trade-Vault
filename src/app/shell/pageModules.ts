@@ -27,6 +27,7 @@ import type { Page } from "../types";
 const loadJournal = () => import("../features/journal/Journal");
 const loadChecklist = () => import("../features/checklist/Checklist");
 const loadCalendar = () => import("../features/calendar/CalendarPage");
+const loadLibrary = () => import("../features/library/LibraryPage");
 const loadAnalytics = () => import("../features/analytics/Analytics");
 const loadMistakes = () => import("../features/mistakes/Mistakes");
 const loadJarvis = () => import("../features/jarvis/Jarvis");
@@ -48,6 +49,7 @@ const loadBrokers = () => import("../features/brokers/Brokers");
 export const Journal = lazyPage(loadJournal);
 export const Checklist = lazyPage(loadChecklist);
 export const CalendarPage = lazyPage(loadCalendar);
+export const LibraryPage = lazyPage(loadLibrary);
 export const Analytics = lazyPage(loadAnalytics);
 export const Mistakes = lazyPage(loadMistakes);
 export const Jarvis = lazyPage(loadJarvis);
@@ -71,6 +73,7 @@ const LOADERS: Partial<Record<Page, () => Promise<unknown>>> = {
   journal: loadJournal,
   checklist: loadChecklist,
   calendar: loadCalendar,
+  library: loadLibrary,
   analytics: loadAnalytics,
   mistakes: loadMistakes,
   insights: loadJarvis,
