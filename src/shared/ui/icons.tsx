@@ -139,6 +139,7 @@ export const Volume2 = adapt(P.SpeakerHigh, "Volume2");
 export const VolumeX = adapt(P.SpeakerSlash, "VolumeX");
 export const Mic = adapt(P.Microphone, "Mic");
 export const MicOff = adapt(P.MicrophoneSlash, "MicOff");
+export const TerminalSquare = adapt(P.TerminalWindow, "TerminalSquare");
 export const AudioLines = adapt(P.Waveform, "AudioLines");
 
 // ── États et signaux ─────────────────────────────────────────────────────
