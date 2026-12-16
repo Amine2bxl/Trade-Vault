@@ -152,3 +152,10 @@ solution), commandes utiles, leçons.
 - Gardé exprès : ressort `--tv-spring` (dépassement 2,5 %, documenté) ; grille de l'écran d'erreur (jumelle de la vitrine, hors périmètre).
 - Commande utile : `bunx vite dev --host 127.0.0.1 --port 8080` (`bun run dev` échoue ici : `EAFNOSUPPORT ::8080`). Banc d'écrans : `/dev/ui`, `?shell=1` pour le rail.
 - Erreur : feuille d'icônes rendue hors du projet → « Invalid hook call » (deux React) ; importer React par le chemin absolu du projet.
+
+## 2026-12-16 — Intégration des PR ouvertes (#260, #259, #256)
+- #260 fusionnée dans `main` (`cc7ea44`) ; #259 et #256 réunies dans la PR #261 (branche `claude/sweet-goodall-k011zj`).
+- Erreur : typecheck rouge après fusion → #256 importe `TerminalSquare`, absent du catalogue Phosphor de #260 (qui ne réexporte plus tout Lucide). Correctif : nom ajouté dans `shared/ui/icons.tsx`.
+- Erreur : chaque branche numérotait ses décisions D-00x → collisions. Renumérotation : #260 D-008/D-009, #259 D-010/D-011, #256 D-012 à D-020.
+- Leçon : une branche parallèle prend le prochain numéro libre de `main` au moment de la fusion, pas de la création ; tout nouveau nom d'icône passe par le catalogue `shared/ui/icons`.
+- #254 (Neural Brain) laissée ouverte : 6 icônes manquantes dans le catalogue, conflits i18n/navigation, et contraire à D-020.
