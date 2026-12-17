@@ -4,6 +4,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import ThemeSettings from "./ThemeSettings";
 import ThemeStudioModal from "./ThemeStudioModal";
+import WallpaperSection from "./WallpaperSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
 import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
@@ -83,7 +84,10 @@ export default function Appearance() {
       {/* La grille des thèmes défile dans la colonne ; le thème actif reste
           en tête. */}
       <ScrollArea className="tv-grow animate-fade-in-up stagger-1">
-        <ThemeSettings />
+        <div className="space-y-5 pb-2">
+          <WallpaperSection />
+          <ThemeSettings />
+        </div>
       </ScrollArea>
       {/* `draft` : ouvert depuis « créer un thème », donc annulable pour de
           vrai — la fenêtre supprime le thème si le trader renonce. */}

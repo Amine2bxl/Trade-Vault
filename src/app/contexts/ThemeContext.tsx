@@ -11,6 +11,12 @@ import {
   computeThemeVars,
   applyThemeVars,
 } from "../utils/themes";
+import {
+  applyWallpaper,
+  loadWallpaper,
+  saveWallpaper,
+  type WallpaperSettings,
+} from "../utils/wallpaper";
 
 interface ThemeContextValue {
   themes: ThemeDef[];
@@ -24,6 +30,9 @@ interface ThemeContextValue {
   updateTheme: (id: string, patch: Partial<Omit<ThemeDef, "id" | "builtin">>) => void;
   duplicateTheme: (id: string) => string;
   deleteTheme: (id: string) => void;
+  /** Fond d'écran personnel : photo, voile sombre, étoiles. */
+  wallpaper: WallpaperSettings;
+  setWallpaper: (patch: Partial<WallpaperSettings>) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -35,6 +44,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   // render already matches the persisted theme (the pre-paint bootstrap script
   // in __root has typically applied the vars already).
   const [store, setStore] = useState<ThemeStore>(() => loadThemeStore());
+  const [wallpaper, setWallpaperState] = useState<WallpaperSettings>(() => loadWallpaper());
 
   const active = useMemo(() => findTheme(store, store.activeId), [store]);
 
@@ -44,6 +54,16 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     applyThemeVars(vars);
     saveThemeStore(store, vars);
   }, [store, active]);
+
+  // Le fond s'applique tout de suite (chaque mouvement du curseur se voit) ;
+  // l'écriture disque est différée pour ne pas réécrire l'image à chaque pixel.
+  useEffect(() => {
+    applyWallpaper(wallpaper);
+  }, [wallpaper]);
+  useEffect(() => {
+    const id = window.setTimeout(() => saveWallpaper(wallpaper), 180);
+    return () => window.clearTimeout(id);
+  }, [wallpaper]);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
@@ -88,8 +108,10 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
             defaultId: defGone ? DEFAULT_THEME_ID : s.defaultId,
           };
         }),
+      wallpaper,
+      setWallpaper: (patch) => setWallpaperState((prev) => ({ ...prev, ...patch })),
     }),
-    [store, active],
+    [store, active, wallpaper],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

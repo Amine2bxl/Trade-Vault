@@ -163,8 +163,8 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
         // Une capsule qui FLOTTE : elle ne touche aucun bord. La hauteur se
         // calcule sur le viewport moins ses propres marges, pour que le fond de
         // la page passe au-dessus ET en dessous d'elle.
-        "sticky top-3 my-3 ml-3 h-[calc(100dvh-1.5rem)]",
-        collapsed ? "rail-collapsed w-[68px]" : "w-[212px]",
+        "rail-dock sticky top-3 my-3 ml-3 h-[calc(100dvh-1.5rem)]",
+        collapsed ? "rail-collapsed w-[68px]" : "w-[204px]",
       )}
     >
       <div className="flex h-full min-h-0 flex-col">
@@ -172,7 +172,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
             Déplié : disque blanc + nom à gauche, chevron à droite.
             Plié : le disque seul, centré. Le chevron descend sous la marque,
             car sur 68px de large il n'y a pas de place pour deux objets. */}
-        <div className="flex shrink-0 items-center justify-between gap-2 pl-[17px] pr-3 pt-3">
+        <div className="rail-dock-head flex shrink-0 items-center justify-between gap-2 pl-[17px] pr-3 pt-3">
           <div className="flex min-w-0 items-center gap-2.5">
             {/* L'ancien sigle, restauré : c'est l'identité de la marque, elle
                 ne se remplace pas à la faveur d'un thème. Le disque blanc qui
@@ -211,7 +211,10 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
         {/* La nav occupe toute la hauteur : les sections en haut, la boîte de
             réception et les réglages en bas (maquette Liquid v1). Tout reste
             DANS la nav, pour que la pilule active glisse aussi jusqu'à eux. */}
-        <nav ref={navRef} className="relative flex min-h-0 flex-1 flex-col px-2.5 py-3">
+        <nav
+          ref={navRef}
+          className="rail-dock-nav relative flex min-h-0 flex-1 flex-col px-2.5 py-3"
+        >
           {/* La languette, DERRIÈRE les entrées (z-index 1 contre 2) : c'est
               une surface, pas un cadre autour du texte. */}
           {tab && (
@@ -221,7 +224,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               style={{ transform: `translateY(${tab.top}px)`, height: tab.height }}
             />
           )}
-          <div className="space-y-1">
+          <div className="rail-dock-group space-y-1.5">
             {SECTIONS.filter((section) => section.id !== "settings").map((section) => {
               const { labelKey, icon: Icon } = SECTION_META[section.id];
               const active = sectionForPage(page) === section.id;
@@ -239,7 +242,8 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
             })}
           </div>
 
-          <div className="mt-auto space-y-1 pt-3">
+          <div className="rail-dock-end mt-auto space-y-1.5 pt-3">
+            <span className="rail-divider" aria-hidden />
             {row({
               key: "inbox",
               label: t("nav.inbox"),
@@ -275,7 +279,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
             couleur du compte — un objet de 40px, à la même place, qui ouvre la
             même feuille. */}
         {user && (
-          <div className="shrink-0 px-2.5 pb-3">
+          <div className="rail-dock-foot shrink-0 px-2.5 pb-3">
             <div className={cn(collapsed ? "space-y-1.5" : "space-y-2")}>
               <AccountSwitcher
                 variant="card"
@@ -297,7 +301,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                     aria-expanded={false}
                     aria-label={t("nav.expandSidebar")}
                     title={t("nav.expandSidebar")}
-                    className="rail-chip mx-auto h-10 w-10"
+                    className="rail-chip rail-dock-control mx-auto h-10 w-10"
                   >
                     <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
                   </button>

@@ -28,7 +28,11 @@ type LabeledProps = TradeProps & { label?: boolean };
 
 /** `dense` : la colonne étroite à côté de la capture (bureau) — deux colonnes
  *  de mesures au lieu de cinq, pour ne pas écraser les libellés. */
-export function TradeMetrics({ trade, dense = false }: TradeProps & { dense?: boolean }) {
+export function TradeMetrics({
+  trade,
+  dense = false,
+  includeRR = true,
+}: TradeProps & { dense?: boolean; includeRR?: boolean }) {
   const { t } = useT();
   const r = measuredR(trade);
   // Cinq cases de même rang : libellé puis valeur, alignés à gauche. Plus
@@ -42,12 +46,17 @@ export function TradeMetrics({ trade, dense = false }: TradeProps & { dense?: bo
       label: t("tradeDetail.duration"),
       value: getDuration(trade.entryTime, trade.exitTime),
     },
-    {
-      key: "rr",
-      label: t("tradeDetail.rr"),
-      value: r === null ? "—" : `${r.toFixed(2)}R`,
-      tone: r === null ? "text-slate-500" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
-    },
+    ...(includeRR
+      ? [
+          {
+            key: "rr",
+            label: t("tradeDetail.rr"),
+            value: r === null ? "—" : `${r.toFixed(2)}R`,
+            tone:
+              r === null ? "text-slate-500" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
+          },
+        ]
+      : []),
     {
       key: "quality",
       label: t("tradeDetail.quality"),
@@ -76,7 +85,11 @@ export function TradeMetrics({ trade, dense = false }: TradeProps & { dense?: bo
     <div
       className={cn(
         "grid gap-3",
-        dense ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3 md:grid-cols-5",
+        dense
+          ? "grid-cols-2"
+          : includeRR
+            ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
+            : "grid-cols-2 sm:grid-cols-4",
       )}
     >
       {cases.map((c) => (
@@ -132,16 +145,6 @@ export function TradeRisk({ trade }: TradeProps) {
           {trade.riskAmount > 0 ? formatMoney(trade.riskAmount) : "—"}
         </span>
       </div>
-      {trade.riskAmount > 0 && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">{t("tradeDetail.pnlPerRisk")}: </span>
-          <span
-            className={cn("font-semibold", trade.pnl >= 0 ? "text-emerald-400" : "text-red-400")}
-          >
-            {(trade.pnl / trade.riskAmount).toFixed(2)}R
-          </span>
-        </div>
-      )}
       {trade.mae != null && (
         <div className="bg-white/[0.03] rounded-lg px-3 py-2">
           <span className="text-slate-500">MAE: </span>
@@ -274,12 +277,15 @@ export function TradeIntentFlow({
   reflection,
   label = true,
   stacked = false,
+  showResult = true,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
   reflection: TradeReflection | null;
   label?: boolean;
   stacked?: boolean;
+  /** Le résultat est déjà dans l'en-tête de la fiche bureau : pas de doublon. */
+  showResult?: boolean;
 }) {
   const { t } = useT();
   const be = isBreakEven(trade);
@@ -375,40 +381,53 @@ export function TradeIntentFlow({
           </div>
         ) : null}
       </div>
-      <div className="text-xs text-slate-300 border-t border-white/[0.06] pt-2 mt-1 flex items-center gap-2">
-        <span className="tv-label text-slate-500">{t("tradeDetail.result")}</span>
-        <span
-          className={cn(
-            "tv-figure",
-            be ? "text-slate-300" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
-          )}
-        >
-          {formatPnl(trade.pnl)}
-        </span>
-        <span className="text-slate-500">·</span>
-        <span className="tv-figure text-white">
-          {(() => {
-            const r = measuredR(trade);
-            return r === null ? "—" : `${r.toFixed(2)}R`;
-          })()}
-        </span>
-      </div>
+      {showResult && (
+        <div className="text-xs text-slate-300 border-t border-white/[0.06] pt-2 mt-1 flex items-center gap-2">
+          <span className="tv-label text-slate-500">{t("tradeDetail.result")}</span>
+          <span
+            className={cn(
+              "tv-figure",
+              be ? "text-slate-300" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
+            )}
+          >
+            {formatPnl(trade.pnl)}
+          </span>
+          <span className="text-slate-500">·</span>
+          <span className="tv-figure text-white">
+            {(() => {
+              const r = measuredR(trade);
+              return r === null ? "—" : `${r.toFixed(2)}R`;
+            })()}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
 
-export function TradeNotes({ trade }: TradeProps) {
+export function TradeNotes({
+  trade,
+  label = true,
+  embedded = false,
+}: TradeProps & { label?: boolean; embedded?: boolean }) {
   const { t } = useT();
   if (!trade.notes) return null;
   return (
-    <div>
-      <span className="tv-label text-slate-500 block mb-2">{t("tradeDetail.notes")}</span>
+    <div className="flex min-h-0 flex-col">
+      {label && (
+        <span className="tv-label text-slate-500 block mb-2">{t("tradeDetail.notes")}</span>
+      )}
       {/* `whitespace-pre-wrap` : les retours à la ligne écrits
           dans la note étaient écrasés à l'affichage — un texte
           structuré redevenait un pavé illisible. */}
       <RichTextView
         value={trade.notes}
-        className="bg-white/[0.03] rounded-xl p-4 text-sm text-slate-300 leading-relaxed border border-white/[0.04] whitespace-pre-wrap break-words"
+        className={cn(
+          "text-[13px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words",
+          embedded
+            ? "min-h-0"
+            : "bg-white/[0.03] rounded-xl p-4 text-sm border border-white/[0.04]",
+        )}
       />
     </div>
   );

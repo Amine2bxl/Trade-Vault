@@ -18,6 +18,9 @@ import {
   ClipboardCheck,
   Search,
   Target,
+  TrendingUp,
+  Gauge,
+  ShieldCheck,
   Upload,
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
@@ -349,6 +352,7 @@ export default function Dashboard({
         tone: decided === 0 ? "" : stats.winRate >= 0.5 ? "text-emerald-400" : "text-red-400",
         pct: stats.winRate,
         color: stats.winRate >= 0.5 ? CHART_GREEN : CHART_RED,
+        icon: Target,
       },
       {
         label: t("dashboard.profitFactor"),
@@ -367,6 +371,7 @@ export default function Dashboard({
               : "text-red-400",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
         color: stats.profitFactor !== null && stats.profitFactor >= 1 ? CHART_GREEN : CHART_RED,
+        icon: TrendingUp,
       },
       {
         label: t("dashboard.avgR"),
@@ -382,6 +387,7 @@ export default function Dashboard({
         tone: stats.avgRR === null ? "" : stats.avgRR >= 0 ? "text-emerald-400" : "text-red-400",
         pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
         color: stats.avgRR !== null && stats.avgRR < 0 ? CHART_RED : CHART_GREEN,
+        icon: Gauge,
       },
       {
         label: t("dashboard.discipline"),
@@ -392,6 +398,7 @@ export default function Dashboard({
         tone: "",
         pct: edge.score === null ? 0 : edge.score / 100,
         color: CHART_GREEN,
+        icon: ShieldCheck,
       },
     ];
   }, [filtered, stats, edge.score, edge.tradedDays, t]);
@@ -717,29 +724,56 @@ export default function Dashboard({
                 <div className="dash-board" style={boardStyle}>
                   <section className="dash-panel dash-main" aria-label={t("dashboard.equityCurve")}>
                     <div className="dash-kpis">
-                      {kpis.map((k) => (
-                        <div key={k.label} className="dash-kpi">
-                          {/* Téléphone : libellé et provenance courts — quatre
-                              cases tiennent sur une ligne, chacune garde son n. */}
-                          <span className="tv-label dash-kpi-label">
-                            <span className="max-sm:hidden">{k.label}</span>
-                            <span className="sm:hidden">{k.short}</span>
-                          </span>
-                          <span className={cn("tv-figure dash-kpi-value", k.tone)}>{k.value}</span>
-                          <span className="dash-kpi-sub tv-num">
-                            <span className="max-sm:hidden">{k.sub}</span>
-                            <span className="sm:hidden">{k.subShort}</span>
-                          </span>
-                          <span className="dash-kpi-bar" aria-hidden>
-                            <span
-                              style={{
-                                width: `${Math.round(Math.max(0, Math.min(1, k.pct)) * 100)}%`,
-                                background: k.color,
-                              }}
-                            />
-                          </span>
-                        </div>
-                      ))}
+                      {kpis.map((k) => {
+                        const share = Math.max(0, Math.min(1, k.pct));
+                        const ringLen = 87.96; // 2π × rayon 14 (viewBox 36)
+                        const Icon = k.icon;
+                        return (
+                          <div
+                            key={k.label}
+                            className="dash-kpi"
+                            style={{ "--kpi-color": k.color } as CSSProperties}
+                          >
+                            {/* Une tuile d'instrument : la pastille d'icône
+                                porte la couleur, la valeur domine, l'anneau
+                                donne la proportion sans mélanger les deux. */}
+                            <div className="dash-kpi-top">
+                              <span className="dash-kpi-chip" aria-hidden>
+                                <Icon className="dash-kpi-chip-icon" strokeWidth={2.1} />
+                              </span>
+                              {/* Téléphone : libellé et provenance courts — quatre
+                                  cases tiennent sur une ligne, chacune garde son n. */}
+                              <span className="tv-label dash-kpi-label">
+                                <span className="max-sm:hidden">{k.label}</span>
+                                <span className="sm:hidden">{k.short}</span>
+                              </span>
+                            </div>
+                            <div className="dash-kpi-row">
+                              <div className="dash-kpi-figures">
+                                <span className={cn("tv-figure dash-kpi-value", k.tone)}>
+                                  {k.value}
+                                </span>
+                                <span className="dash-kpi-sub tv-num">
+                                  <span className="max-sm:hidden">{k.sub}</span>
+                                  <span className="sm:hidden">{k.subShort}</span>
+                                </span>
+                              </div>
+                              <span className="dash-kpi-ring" title={k.sub}>
+                                <svg viewBox="0 0 36 36" focusable="false" aria-hidden>
+                                  <circle className="dash-kpi-ring-track" cx="18" cy="18" r="14" />
+                                  <circle
+                                    className="dash-kpi-ring-fill"
+                                    cx="18"
+                                    cy="18"
+                                    r="14"
+                                    strokeDasharray={`${share * ringLen} ${ringLen}`}
+                                  />
+                                </svg>
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                     <div className="dash-panel-head">
                       <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
