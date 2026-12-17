@@ -42,12 +42,4 @@ describe("le résultat, jamais le processus", () => {
     );
     expect(leaks).toEqual([]);
   });
-
-  test("le moteur de capture n'affiche ni confiance, ni origine, ni preuve d'une valeur", () => {
-    const dir = join(import.meta.dir, "../src/app/features/capture");
-    const leaks = files(dir)
-      .filter((f) => f.endsWith(".tsx"))
-      .filter((f) => /\.(confidence|origin|evidence)\b/.test(readFileSync(f, "utf8")));
-    expect(leaks).toEqual([]);
-  });
 });

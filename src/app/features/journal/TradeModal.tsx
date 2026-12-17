@@ -92,11 +92,6 @@ import { TradePricesSection } from "./TradePricesSection";
 import { applyDefaults, loadTradeDefaults, rememberTradeDefaults } from "./tradeDefaults";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { loadTradingPlan } from "@/app/trading/tradingPlan";
-import { TradeCaptureAssist } from "../capture/TradeCaptureAssist";
-import { settleTradeCapture, type CaptureSession } from "../capture/settleCapture";
-import { navigateTo } from "@/app/utils/navigate";
-import type { CaptureRun } from "../capture/useCaptureAnalysis";
-import { enrichCapture } from "@/domain/captureEnrich";
 import type { PlannedLevels } from "@/domain/executionPlan";
 
 interface TradeModalProps {
@@ -349,26 +344,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, trade?.id]);
 
-  // NOUVEAU TRADE DEPUIS UNE CAPTURE DÉJÀ ANALYSÉE (Inbox) : ses captures
-  // rejoignent le formulaire, et l'analyse s'applique aux champs vides.
-  const [capturePreview, setCapturePreview] = useState<CaptureRun | null>(null);
-  useEffect(() => {
-    if (trade) return;
-    const cap = takeHandoff("tradeCapture");
-    if (!cap) return;
-    setForm((f) => ({
-      ...f,
-      screenshots: Array.from(new Set([...f.screenshots, ...cap.screenshots])).slice(0, 3),
-    }));
-    setCapturePreview({
-      itemId: cap.itemId,
-      extraction: cap.extraction,
-      derived: enrichCapture(cap.extraction),
-      cached: true,
-    });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // NOUVEAU TRADE OUVERT DEPUIS LA CHECKLIST : le plan de séance a déposé ce
   // qu'il sait déjà (sens, risque, état, plan, réflexion du bilan). Pris dans
   // un effet et non dans l'état initial : le relais se consomme une seule
@@ -443,14 +418,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       active = false;
     };
   }, [userId]);
-
-  const strategyOptions = useMemo(
-    () => Array.from(new Set([...planSetups, ...STRATEGIES])),
-    [planSetups],
-  );
-  // La dernière analyse de capture : soldée (lien + corrections) à l'enregistrement.
-  const captureSession = useRef<CaptureSession | null>(null);
-  const openPrices = useCallback(() => setShowPrices(true), []);
 
   const [showAllMistakes, setShowAllMistakes] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -815,7 +782,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       );
       if (result !== false) {
         savedRef.current = true;
-        settleTradeCapture(captureSession.current, tradeId, form);
         if (!trade && userId) {
           void rememberTradeDefaults(userId, activeId, {
             symbol: form.symbol.toUpperCase(),
@@ -1007,32 +973,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                 </p>
               )}
             </div>
-          )}
-
-          {(!trade || form.screenshots.length > 0) && (
-            <TradeCaptureAssist
-              key={capturePreview?.itemId ?? "capture"}
-              previewRun={capturePreview ?? undefined}
-              userId={userId}
-              accountId={trade?.accountId ?? activeId ?? null}
-              isNew={!trade}
-              formRef={latestFormRef}
-              pristine={defaultForm}
-              setForm={setForm}
-              onPricesApplied={openPrices}
-              session={captureSession}
-              paths={form.screenshots}
-              uploading={uploading}
-              canAddMore={form.screenshots.length < 3}
-              onAddFiles={(files) => void handleScreenshotUpload(files)}
-              strategies={strategyOptions}
-              confluences={userConfluences}
-              plannedRiskDollars={riskDollar > 0 ? riskDollar : null}
-              onOpenTrade={(id) => {
-                onClose();
-                navigateTo({ page: "journal", focus: { kind: "trade", id } });
-              }}
-            />
           )}
 
           <div className="space-y-3">
