@@ -1780,6 +1780,18 @@ const en = {
 
   // Economic news
   "news.title": "Economic News",
+  // Poste macro (globe + terminal)
+  "news.macroTitle": "Macro terminal",
+  "news.macroGlobe": "World map of the week's economic news",
+  "news.macroGlobeHint": "Drag to rotate · tap a region to filter",
+  "news.macroFlow": "Next 24h flow",
+  "news.macroHigh": "High impact",
+  "news.macroOpen": "Session open",
+  "news.macroClosed": "Session closed",
+  "news.macroSessSydney": "Sydney",
+  "news.macroSessTokyo": "Tokyo",
+  "news.macroSessLondon": "London",
+  "news.macroSessNewyork": "New York",
 
   // Seasonality
   "seasonality.category": "Category",

@@ -6202,6 +6202,279 @@ thead .plan-cmp-col.is-pro {
   }
 }
 
+/* ══ LE POSTE MACRO — carte du globe et terminal ══
+ * Un bandeau au-dessus du tableau : le globe situe les news de la semaine
+ * par région, le terminal résume les sessions ouvertes, l'activité de chaque
+ * devise et le flux des prochaines 24 h. Masqué sous 1024 px ou sur une
+ * fenêtre basse : le tableau garde sa place. */
+.macro-console {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .macro-console {
+    display: grid;
+    grid-template-columns: minmax(180px, 260px) minmax(0, 1fr);
+    gap: 10px;
+    flex-shrink: 0;
+    margin-bottom: 12px;
+  }
+}
+.macro-panel {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+}
+.macro-globe-panel {
+  position: relative;
+  height: 228px;
+}
+.macro-globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.macro-globe-canvas:active {
+  cursor: grabbing;
+}
+.macro-globe-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--tv-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.macro-term {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 228px;
+  min-width: 0;
+  padding: 10px 12px;
+}
+.macro-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.macro-term-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.macro-term-title svg {
+  color: var(--tv-highlight);
+}
+.macro-sessions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.macro-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.macro-session i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.macro-session-on {
+  color: var(--tv-text-primary);
+}
+.macro-session-on i {
+  background: var(--tv-highlight);
+}
+.macro-term-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.macro-regions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  min-height: 0;
+}
+.macro-region {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 3px 4px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--tv-border);
+  border-radius: 10px;
+  background: var(--tv-plate-0);
+  text-align: left;
+  transition:
+    border-color 140ms var(--tv-ease),
+    background-color 140ms var(--tv-ease);
+}
+.macro-region:hover {
+  background: var(--tv-plate-2);
+}
+.macro-region-on {
+  border-color: var(--tv-border-accent);
+  background: rgb(var(--tv-accent-rgb) / 0.08);
+}
+.macro-region-live {
+  border-color: rgb(245 158 11 / 0.4);
+}
+.macro-region-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tv-text-primary);
+  white-space: nowrap;
+}
+.macro-region-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+  text-align: right;
+}
+.macro-region-meter {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.07);
+}
+.macro-region-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--tv-accent);
+  opacity: 0.75;
+}
+.macro-region-on .macro-region-meter i {
+  background: var(--tv-highlight);
+  opacity: 1;
+}
+.macro-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+.macro-flow-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.macro-flow-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 34px;
+  padding: 0 1px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.macro-flow-slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+}
+.macro-flow-slot i {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--tv-accent);
+  opacity: 0.7;
+}
+.macro-flow-slot i[data-empty] {
+  opacity: 0.16;
+}
+.macro-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.macro-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.macro-feed-time {
+  flex-shrink: 0;
+  color: var(--tv-text-muted);
+}
+.macro-feed-impact {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--tv-text-muted);
+}
+.macro-feed-impact.is-high {
+  background: #ef4444;
+}
+.macro-feed-impact.is-medium {
+  background: #f97316;
+}
+.macro-feed-impact.is-low {
+  background: #eab308;
+}
+.macro-feed-cur {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.macro-feed-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.macro-feed-empty {
+  font-size: 11px;
+  color: var(--tv-text-muted);
+}
+
 /* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
  * Le héros, les panneaux puis les tuiles montent dans l'ordre où l'œil les
  * lit, avec les mêmes courbes que LiquidJournal. `--d` porte le retard de
@@ -11529,6 +11802,42 @@ html.tv-app .tv-set-label {
     filter: blur(0);
   }
 }
+/* Le chemin inverse : la sous-liste de la section quittée se replie, libère
+   la hauteur et pousse les pages du dessous vers le haut. */
+.rail-subnav-closing {
+  pointer-events: none;
+  animation: rail-subnav-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes rail-subnav-out {
+  from {
+    opacity: 1;
+    max-height: 600px;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+    filter: blur(6px);
+  }
+}
+.rail-subnav-closing .rail-subentry {
+  animation: rail-subentry-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0ms;
+}
+@keyframes rail-subentry-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
 /* Flou de mouvement : quand l'index défile à la vertical, les libellés
    s'étirent selon la vitesse puis reviennent nets (--rail-blur posé par
    Sidebar). */
@@ -12046,7 +12355,9 @@ html.tv-app .tv-set-label {
     transition: none;
   }
   .rail-subnav,
+  .rail-subnav-closing,
   .rail-subentry,
+  .rail-subnav-closing .rail-subentry,
   .rail-entry-active::before {
     animation: none;
   }

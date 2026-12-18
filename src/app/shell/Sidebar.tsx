@@ -87,6 +87,30 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
   }, []);
 
   const activeSection = sectionForPage(page);
+
+  // Repli animé : la sous-liste de la section quittée reste montée le temps
+  // de se refermer à la vertical, pendant que la nouvelle se déploie.
+  const [closing, setClosing] = useState<{
+    id: string;
+    children: readonly Page[];
+    nonce: number;
+  } | null>(null);
+  const prevSectionRef = useRef<ReturnType<typeof sectionForPage>>(activeSection);
+  const closeSeq = useRef(0);
+  useEffect(() => {
+    const prev = prevSectionRef.current;
+    prevSectionRef.current = activeSection;
+    if (!prev || prev === activeSection) return;
+    const prevChildren = pagesOfSection(prev);
+    if (prev === "settings" || prevChildren.length < 2) return;
+    const nonce = ++closeSeq.current;
+    setClosing({ id: prev, children: prevChildren, nonce });
+    const timer = window.setTimeout(() => {
+      setClosing((c) => (c?.nonce === nonce ? null : c));
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [activeSection]);
+
   const settingsSection = SECTION_META.settings;
   const settingsTarget = defaultPageOfSection("settings");
 
@@ -197,6 +221,9 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               const target = defaultPageOfSection(section.id);
               const isActive = activeSection === section.id;
               const children = pagesOfSection(section.id);
+              const openSubnav = isActive && !collapsed && children.length > 1;
+              const closingSubnav =
+                !openSubnav && !collapsed && closing?.id === section.id ? closing : null;
               return (
                 <div
                   key={section.id}
@@ -212,8 +239,13 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                     index: String(i + 1).padStart(2, "0"),
                     icon: <Icon className="rail-entry-icon" strokeWidth={1.75} />,
                   })}
-                  {isActive && !collapsed && children.length > 1 && (
-                    <div className="rail-subnav" role="group" aria-label={label}>
+                  {openSubnav && (
+                    <div
+                      key="rail-subnav-open"
+                      className="rail-subnav"
+                      role="group"
+                      aria-label={label}
+                    >
                       {children.map((child, j) => {
                         const childLabel = t(PAGE_META[child].labelKey);
                         const childActive = page === child;
@@ -233,6 +265,22 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                           </button>
                         );
                       })}
+                    </div>
+                  )}
+                  {closingSubnav && (
+                    <div
+                      key={`rail-subnav-close-${closingSubnav.nonce}`}
+                      className="rail-subnav rail-subnav-closing"
+                      aria-hidden="true"
+                    >
+                      {closingSubnav.children.map((child) => (
+                        <div key={child} className="rail-subentry">
+                          <span className="rail-subentry-dot" />
+                          <span className="rail-subentry-label truncate">
+                            {t(PAGE_META[child].labelKey)}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
