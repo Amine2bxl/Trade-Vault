@@ -414,7 +414,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
             description={t("library.emptySubtitle")}
             action={
               onAdd ? (
-                <Button variant="accent" size="sm" onClick={onAdd}>
+                <Button variant="entry" size="sm" onClick={onAdd}>
                   <Plus className="h-3.5 w-3.5" /> {t("empty.cta")}
                 </Button>
               ) : undefined

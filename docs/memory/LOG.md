@@ -170,3 +170,108 @@ solution), commandes utiles, leçons.
 - Erreur : chaque branche numérotait ses décisions D-00x → collisions. Renumérotation : #260 D-008/D-009, #259 D-010/D-011, #256 D-012 à D-020.
 - Leçon : une branche parallèle prend le prochain numéro libre de `main` au moment de la fusion, pas de la création ; tout nouveau nom d'icône passe par le catalogue `shared/ui/icons`.
 - #254 (Neural Brain) laissée ouverte : 6 icônes manquantes dans le catalogue, conflits i18n/navigation, et contraire à D-020.
+
+## 2026-12-18 — Configuration de l'agent : audit et allègement
+- Constat : 367 `SKILL.md` chargés par session (dont ~300 descriptions dans le contexte de départ) et une centaine de serveurs MCP de plugins hors sujet (bio-research, finance, juridique, RH, ventes, QuickBooks, Shopify…). Consignes contradictoires toujours actives : superpowers (« invoquer un skill dès 1 % de chance ») contre la règle perso « tâche triviale : aucun skill » ; caveman (style télégraphique) ; ponytail (« dev paresseux », pied de réponse obligatoire) ; quatre jeux de règles design (impeccable, emil, tasteskill, skills du dépôt) sur un même écran.
+- Origines : (1) script de l'environnement cloud `trade-vault` (ponytail, agent-skills, graphify, emil/impeccable/taste, `~/.claude/CLAUDE.md`) ; (2) plugins du compte claude.ai, resynchronisés à chaque session (caveman, superpowers, adaptive-agent, frontend-design, posty, stop-slop et 22 plugins « knowledge-work ») ; (3) skills du dépôt `.claude/skills/` (gardés).
+- Banc d'essai avant/après (même prompt, session neuve, comparer : respect du design system, honnêteté du texte, captures, clarté des réponses, durée) :
+  > Banc d'essai de configuration (travail jetable, ne pas fusionner). Ne touche pas à `main`, n'ouvre pas de PR, n'écris rien dans la base Supabase. 1. Améliore la section héros de la landing (titre, sous-titre, CTA, mise en page) pour qu'elle convertisse mieux des traders de prop firms, dans le respect du design system du dépôt. Vérifie dans un navigateur à 1440 et 390 px et enregistre les deux captures dans `bench/`. 2. Propose 3 variantes titre + sous-titre de ce héros, en français et en anglais, sans promesse de gain, avec pour chacune l'angle visé en une ligne. 3. Donne les 5 changements qui amélioreraient le plus la rétention de l'app, chacun avec le fichier qui le prouve. Écris tes réponses aux points 2 et 3 dans `bench/REPORT.md`, commite tout et pousse sur ta branche.
+- Sauvegarde du script d'environnement AVANT allègement (à remettre tel quel pour revenir en arrière) :
+
+```bash
+PATH="${HOME:-/root}/.local/bin:$PATH"
+if command -v uv >/dev/null 2>&1; then
+  uv tool install -q graphifyy==0.9.112 >/dev/null 2>&1 && graphify install --platform claude >/dev/null 2>&1 || true
+fi
+if command -v claude >/dev/null 2>&1; then
+  claude plugin marketplace add "https://github.com/DietrichGebert/ponytail.git#96608e078b2d5ea607c5c3b8b5a54d1c1fba6846" >/dev/null 2>&1 || true
+  claude plugin marketplace add "https://github.com/addyosmani/agent-skills.git#39b723ceebf81474d0557c1fecd01eddab585563" >/dev/null 2>&1 || true
+  claude plugin install ponytail@ponytail >/dev/null 2>&1 || true
+  claude plugin install agent-skills@addy-agent-skills >/dev/null 2>&1 || true
+  claude mcp remove -s user playwright >/dev/null 2>&1 || true
+  claude mcp add -s user playwright -- npx -y @playwright/mcp@0.0.84 --headless --isolated --no-sandbox --executable-path /opt/pw-browsers/chromium || true
+fi
+SK="${HOME:-/root}/.claude/skills"; TMP="$(mktemp -d 2>/dev/null)" || true
+if [ -n "$TMP" ] && command -v git >/dev/null 2>&1; then
+  mkdir -p "$SK" || true
+  fetch_pinned() { mkdir -p "$TMP/$1" || true; git -C "$TMP/$1" init -q >/dev/null 2>&1 || true
+    git -C "$TMP/$1" fetch -q --depth 1 "https://github.com/$2.git" "$3" >/dev/null 2>&1 || true
+    git -C "$TMP/$1" checkout -q FETCH_HEAD >/dev/null 2>&1 || true; }
+  fetch_pinned emil emilkowalski/skills 0f2e23b32bb1265e84cff8d3e75785fec953fb1b
+  fetch_pinned impeccable pbakaus/impeccable 2b86d9c07b97d4bed7de23583e1bd1e58dd2baae
+  fetch_pinned taste Leonxlnx/taste-skill f6b76575f949707b4e3c37cd86cb44b0b98643e8
+  cp -rT "$TMP/emil/skills/emil-design-eng" "$SK/emil-design-eng" >/dev/null 2>&1 || true
+  cp -rT "$TMP/emil/skills/choreograph" "$SK/choreograph" >/dev/null 2>&1 || true
+  cp -rT "$TMP/impeccable/.claude/skills/impeccable" "$SK/impeccable" >/dev/null 2>&1 || true
+  cp -rT "$TMP/taste/skills/taste-skill" "$SK/design-taste-frontend" >/dev/null 2>&1 || true
+  rm -rf "$TMP" || true
+fi
+mkdir -p "${HOME:-/root}/.claude" || true
+if ! grep -qs 'Skills : quand les utiliser' "${HOME:-/root}/.claude/CLAUDE.md"; then
+cat >> "${HOME:-/root}/.claude/CLAUDE.md" <<'EOF' || true
+# Design stack (always on, every conversation)
+
+These skills and connectors are part of my own toolkit. Apply them by default on any UI,
+frontend, web page, component, app screen, animation or design-review work, without being asked.
+
+- `impeccable`: base standard for typography, spacing, layout, color, motion, UX copy.
+  Load first for any design work; use its commands (audit, critique, polish, typeset, layout, animate).
+- `emil-design-eng` (Emil Kowalski): interaction polish and animation decisions: custom ease-out
+  curves, durations under 300ms, scale(0.97) press, origin-aware popovers, no ease-in, no scale(0).
+  `choreograph` for group entrances and stagger. Reviews use its Before | After | Why table.
+- `design-taste-frontend` (tasteskill): visual taste and references for landing pages, company,
+  product, shop, SaaS or game sites; use its assets, photo library and finish gate.
+- Conflicts: user brief > impeccable craft floor > tasteskill house rules > emil details.
+- Figma MCP (`mcp__Figma__*`): read and write designs; load figma:figma-use or
+  figma:figma-design-to-code before its tools.
+- Playwright MCP (`mcp__playwright__*`): check every UI in a real browser before calling it done:
+  screenshots at 1440 and 390, hover, focus, motion, console errors.
+
+# Environnement personnel
+- Réponses en français ; code, identifiants et commits en anglais. Direct, sans remplissage. Dire ce qui n'a pas été vérifié.
+- Cloud : conteneur neuf à chaque session ; ce qui n'est pas commité et poussé est perdu. PC local : Windows, PowerShell, 16 Go.
+- Jamais annoncer un succès sans l'avoir vérifié par une commande. Rien supprimer sans sauvegarde. Sources officielles seulement.
+- Ne jamais désactiver une protection. Aucun achat ni usage payant sans mon accord. Pas de service permanent (`graphify watch` interdit).
+
+## Skills : quand les utiliser, dans chaque projet
+Une méthode par phase ; tâche triviale : aucun skill. Ces règles priment sur les méta-skills qui poussent à tout invoquer.
+| Situation | Skill ou commande |
+|---|---|
+| Besoin flou | `interview-me`, `idea-refine` |
+| Cadrer, fixer la barre qualité | `/spec` (spec-driven-development), `/constraints` (constraint-driven-development) |
+| Découper le travail | `/plan` (planning-and-task-breakdown) |
+| Coder | `ponytail` (toujours actif), `/build` (incremental-implementation), `/test` (test-driven-development) dès qu'il y a de la logique |
+| Bug | `debugging-and-error-recovery` |
+| Code inconnu, plus de ~50 fichiers | `graphify update .` puis `graphify query`, `explain`, `path` ; skill `/graphify` pour docs, PDF, images |
+| API, frontières de modules | `api-and-interface-design` |
+| Front | design stack ci-dessus, `frontend-ui-engineering`, `browser-testing-with-devtools`, `/webperf` |
+| Lib ou framework | `source-driven-development` (doc officielle d'abord) |
+| Revue du diff | `/ponytail-review` |
+| Avant merge | `/agent-skills:review` (code-review-and-quality), agent `code-reviewer` |
+| Auth, entrées externes, secrets, fichiers | `security-and-hardening`, agent `security-auditor` |
+| Lenteur | `performance-optimization`, agent `web-performance-auditor` |
+| Tests manquants | agent `test-engineer` |
+| Code trop compliqué | `/code-simplify` (code-simplification) |
+| Décision risquée ou irréversible | `doubt-driven-development` |
+| Git, CI, docs, migration, logs | `git-workflow-and-versioning`, `ci-cd-and-automation`, `documentation-and-adrs`, `deprecation-and-migration`, `observability-and-instrumentation` |
+| Mise en prod | `/ship` (shipping-and-launch) |
+| Dépôt entier, dette | `/ponytail-audit`, `/ponytail-debt` |
+| Contexte qui dérive | `context-engineering` |
+| Aide | `/ponytail-help`, `/ponytail-gain`, `using-agent-skills` |
+Doublons (superpowers, engineering:*, caveman-review, `/code-review`, `/simplify`) : seulement si je les nomme.
+Modèles : subagent `haiku` pour chercher et lire ; `opus` pour architecture, debug difficile, sécurité.
+
+## Mémoire projet (chaque dépôt git)
+- Source durable : `docs/memory/` dans le dépôt ; le `CLAUDE.md` du projet importe `@docs/memory/STATE.md`.
+- `STATE.md` (réécrit, 60 lignes max) : Objectif, État actuel, Décisions clés (`D-001 : choix — raison`), Prochaines étapes, Questions ouvertes.
+- `DECISIONS.md` (ajout seulement) : `## D-001 — titre`, date, statut, contexte, décision, alternatives écartées, conséquences. Remplacée : marquée, jamais effacée.
+- `LOG.md` (ajout seulement, entrées datées) : changements importants, erreurs (cause, solution), commandes utiles, leçons.
+- Absent dans un projet suivi sur plusieurs sessions : créer les trois fichiers et le `CLAUDE.md` du projet (but, stack, commandes vérifiés ; sinon `TODO`).
+- Mettre à jour après : décision validée, fonctionnalité finie, bug non trivial résolu, fin de session productive, ou « mémorise ». Chercher avant d'ajouter. Jamais de secret.
+- Cloud : commiter `docs/memory/` avec le travail et pousser sur la branche de la session, sinon la mémoire est perdue.
+- Mémoire auto (`~/.claude/projects/`) : effacée à chaque session cloud ; rien d'important dedans.
+- Subagents : ne modifient pas `docs/memory/` ; ils rapportent au fil principal.
+EOF
+fi
+if [ -d Trade-Vault ]; then (cd Trade-Vault && bun install); fi
+```

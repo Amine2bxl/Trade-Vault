@@ -66,6 +66,7 @@ import {
 } from "@/shared/ui";
 import { intlLocale } from "@/app/i18n/locale";
 import { useDraftAutosave } from "@/app/hooks/useDraftAutosave";
+import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { nsKey, readJSON, removeKey } from "@/app/utils/persistence";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { todayLocalDate } from "@/shared/calendar-date";
@@ -81,6 +82,9 @@ import {
   type MissedClass,
 } from "@/domain/missedSetup";
 import { priceOrNull } from "@/domain/executionPlan";
+
+/** 20 setups par page : le carnet se parcourt sans défilement sans fin. */
+const MISSED_PAGE_SIZE = 20;
 
 export const REASON_KEYS: Record<(typeof MISSED_REASONS)[number], TKey> = {
   hesitation: "missed.reason.hesitation",
@@ -158,6 +162,9 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   const [query, setQuery] = useState("");
   const [reasonFilter, setReasonFilter] = useState<"all" | (typeof MISSED_REASONS)[number]>("all");
   const [monthFilter, setMonthFilter] = useState<string>("all");
+  const [page, setPage] = useState(1);
+  const listRef = useRef<HTMLDivElement>(null);
+  const { boxRef, height } = useAvailableHeight();
   const {
     ids: favoriteMissedIds,
     isFavorite: isMissedFavorite,
@@ -377,11 +384,32 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
 
   /* LE FLUX, GROUPÉ PAR MOIS — comme les opérations d'un relevé Revolut. Les
      lignes arrivent triées de la base, mais une date modifiée à l'édition
-     casserait l'ordre : on retrie une copie, sans toucher à l'état. */
+     casserait l'ordre : on retrie une copie, sans toucher à l'état. La liste
+     est PAGINÉE : 20 setups par page, pas de défilement sans fin. */
+  const sortedVisible = useMemo(
+    () => [...visibleItems].sort((a, b) => b.date.localeCompare(a.date)),
+    [visibleItems],
+  );
+  const pageCount = Math.max(1, Math.ceil(sortedVisible.length / MISSED_PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageStart = sortedVisible.length ? (safePage - 1) * MISSED_PAGE_SIZE : 0;
+  const pageItems = useMemo(
+    () => sortedVisible.slice(pageStart, pageStart + MISSED_PAGE_SIZE),
+    [sortedVisible, pageStart],
+  );
+  useEffect(() => {
+    setPage(1);
+  }, [query, reasonFilter, monthFilter, favoritesOnly]);
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
+  useEffect(() => {
+    listRef.current?.scrollTo({ top: 0 });
+  }, [safePage]);
   const groups = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(intlLocale(lang), { month: "long", year: "numeric" });
     const out: { key: string; label: string; totalR: number; items: MissedOpportunity[] }[] = [];
-    for (const m of [...visibleItems].sort((a, b) => b.date.localeCompare(a.date))) {
+    for (const m of pageItems) {
       const key = (m.date || "").slice(0, 7);
       let g = out[out.length - 1];
       if (!g || g.key !== key) {
@@ -398,7 +426,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
       g.totalR += missedR(m) ?? 0;
     }
     return out;
-  }, [visibleItems, lang]);
+  }, [pageItems, lang]);
 
   /* Tous les mois présents dans le carnet, du plus récent au plus ancien —
      le sélecteur de mois doit aussi atteindre les setups au-delà des six
@@ -479,12 +507,16 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
           }
         />
       ) : (
-        <div className="grid items-start gap-5 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-6">
+        <div
+          ref={boxRef}
+          style={height ? { height } : undefined}
+          className="tv-missed-workspace grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-stretch lg:gap-6"
+        >
           {/* ── LA SYNTHÈSE : le coût de l'hésitation, en chiffre héros ──────
               « +13.7 R laissés sur la table » est ce qui fait de cette page un
               argument et non un carnet. Dessous, le même chiffre mois par mois,
               puis les deux cases qui le contextualisent (n et moyenne). */}
-          <aside className="animate-fade-in-up space-y-3 lg:sticky lg:top-2">
+          <aside className="tv-missed-aside animate-fade-in-up min-h-0 space-y-3 lg:overflow-y-auto">
             <section className="tv-missed-hero">
               <p className="tv-set-hero-eyebrow">{t("missed.totalMissed")}</p>
               <div className="tv-missed-hero-figure">
@@ -590,265 +622,306 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
           {/* ── LE FLUX : un mois, une liste groupée ─────────────────────────
               Même anatomie que les réglages : plaque à grand rayon, rangées
               séparées par un filet rentré, rien d'imbriqué. */}
-          <div className="animate-fade-in-up stagger-2 min-w-0 space-y-4">
-            <div className="tv-missed-tools">
-              <div className="relative min-w-[180px] flex-1">
-                <Search
-                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
-                  aria-hidden
-                />
-                <Input
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  placeholder={t("missed.searchPh")}
-                  aria-label={t("missed.searchPh")}
-                  className="pl-9"
-                />
-              </div>
-              <Select
-                value={reasonFilter}
-                onChange={(e) =>
-                  setReasonFilter(e.target.value as "all" | (typeof MISSED_REASONS)[number])
-                }
-                aria-label={t("missed.filterReason")}
-                className="tv-missed-select"
-              >
-                <option value="all">{t("missed.allReasons")}</option>
-                {MISSED_REASONS.map((r) => (
-                  <option key={r} value={r}>
-                    {t(REASON_KEYS[r])}
-                  </option>
-                ))}
-              </Select>
-              <Select
-                value={monthFilter}
-                onChange={(e) => setMonthFilter(e.target.value)}
-                aria-label={t("missed.filterMonth")}
-                className="tv-missed-select"
-              >
-                <option value="all">{t("missed.allMonths")}</option>
-                {monthOptions.map((o) => (
-                  <option key={o.key} value={o.key}>
-                    {o.label}
-                  </option>
-                ))}
-              </Select>
-              <FavoriteFilterToggle
-                active={favoritesOnly}
-                onToggle={() => setFavoritesOnly((v) => !v)}
-              />
-              {filtering && (
-                <button type="button" onClick={clearFilters} className="tv-missed-clear">
-                  <X className="h-3.5 w-3.5" aria-hidden />
-                  {t("missed.clearFilters")}
-                </button>
-              )}
-            </div>
-            <p className="tv-missed-count" aria-live="polite">
-              {filtering
-                ? t("missed.resultsFiltered")
-                    .replace("{n}", String(visibleItems.length))
-                    .replace("{total}", String(items.length))
-                : t("missed.resultsAll").replace("{n}", String(items.length))}
-            </p>
-            {groups.length === 0 && (
-              <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-8 text-center">
-                <p className="text-xs text-slate-500">
-                  {favoritesOnly &&
-                  query.trim() === "" &&
-                  reasonFilter === "all" &&
-                  monthFilter === "all"
-                    ? t("favorites.empty")
-                    : t("missed.noMatch")}
-                </p>
-                <Button variant="subtle" size="sm" onClick={clearFilters}>
-                  {t("missed.clearFilters")}
-                </Button>
-              </div>
-            )}
-            {groups.map((g) => (
-              <section key={g.key} className="space-y-2.5">
-                <div className="tv-missed-month">
-                  <span className="truncate">{g.label}</span>
-                  <span className="tv-figure shrink-0">
-                    {g.items.length} · +{g.totalR.toFixed(1)}R
-                  </span>
+          <div className="tv-missed-board animate-fade-in-up stagger-2 flex min-h-0 min-w-0 flex-col">
+            <div className="tv-missed-board-head">
+              <div className="tv-missed-tools">
+                <div className="relative min-w-[180px] flex-1">
+                  <Search
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                    aria-hidden
+                  />
+                  <Input
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    placeholder={t("missed.searchPh")}
+                    aria-label={t("missed.searchPh")}
+                    className="pl-9"
+                  />
                 </div>
-                <div className="tv-missed-list">
-                  {g.items.map((m, i) => {
-                    const open = openIds.has(m.id);
-                    return (
-                      <div
-                        key={m.id}
-                        className="tv-missed-row pm-item"
-                        style={{ "--d": `${0.06 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
-                        data-open={open}
-                      >
+                <Select
+                  value={reasonFilter}
+                  onChange={(e) =>
+                    setReasonFilter(e.target.value as "all" | (typeof MISSED_REASONS)[number])
+                  }
+                  aria-label={t("missed.filterReason")}
+                  className="tv-missed-select"
+                >
+                  <option value="all">{t("missed.allReasons")}</option>
+                  {MISSED_REASONS.map((r) => (
+                    <option key={r} value={r}>
+                      {t(REASON_KEYS[r])}
+                    </option>
+                  ))}
+                </Select>
+                <Select
+                  value={monthFilter}
+                  onChange={(e) => setMonthFilter(e.target.value)}
+                  aria-label={t("missed.filterMonth")}
+                  className="tv-missed-select"
+                >
+                  <option value="all">{t("missed.allMonths")}</option>
+                  {monthOptions.map((o) => (
+                    <option key={o.key} value={o.key}>
+                      {o.label}
+                    </option>
+                  ))}
+                </Select>
+                <FavoriteFilterToggle
+                  active={favoritesOnly}
+                  onToggle={() => setFavoritesOnly((v) => !v)}
+                />
+                {filtering && (
+                  <button type="button" onClick={clearFilters} className="tv-missed-clear">
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                    {t("missed.clearFilters")}
+                  </button>
+                )}
+              </div>
+              <p className="tv-missed-count" aria-live="polite">
+                {filtering
+                  ? t("missed.resultsFiltered")
+                      .replace("{n}", String(visibleItems.length))
+                      .replace("{total}", String(items.length))
+                  : t("missed.resultsAll").replace("{n}", String(items.length))}
+              </p>
+            </div>
+            <div ref={listRef} className="tv-missed-scroll min-h-0 flex-1 overflow-y-auto">
+              {groups.length === 0 && (
+                <div className="tv-missed-empty flex flex-col items-center gap-3 px-4 py-10 text-center">
+                  <p className="text-xs text-slate-500">
+                    {favoritesOnly &&
+                    query.trim() === "" &&
+                    reasonFilter === "all" &&
+                    monthFilter === "all"
+                      ? t("favorites.empty")
+                      : t("missed.noMatch")}
+                  </p>
+                  <Button variant="subtle" size="sm" onClick={clearFilters}>
+                    {t("missed.clearFilters")}
+                  </Button>
+                </div>
+              )}
+              {groups.map((g) => (
+                <section key={g.key} className="space-y-2.5">
+                  <div className="tv-missed-month">
+                    <span className="truncate">{g.label}</span>
+                    <span className="tv-figure shrink-0">
+                      {g.items.length} · +{g.totalR.toFixed(1)}R
+                    </span>
+                  </div>
+                  <div className="tv-missed-list">
+                    {g.items.map((m, i) => {
+                      const open = openIds.has(m.id);
+                      return (
                         <div
-                          role="button"
-                          tabIndex={0}
-                          onClick={() => toggleOpen(m.id)}
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter" || e.key === " ") {
-                              e.preventDefault();
-                              toggleOpen(m.id);
-                            }
-                          }}
-                          className="tv-missed-head"
-                          aria-expanded={open}
+                          key={m.id}
+                          className="tv-missed-row pm-item"
+                          style={{ "--d": `${0.06 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
+                          data-open={open}
                         >
-                          {/* Le disque de l'instrument, à la place du logo
+                          <div
+                            role="button"
+                            tabIndex={0}
+                            onClick={() => toggleOpen(m.id)}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                toggleOpen(m.id);
+                              }
+                            }}
+                            className="tv-missed-head"
+                            aria-expanded={open}
+                          >
+                            {/* Le disque de l'instrument, à la place du logo
                               d'un marchand dans un relevé. */}
-                          <span className="tv-missed-disc" aria-hidden>
-                            {(m.symbol || "?").slice(0, 2)}
-                          </span>
-                          <div className="flex items-center gap-2 min-w-0 flex-1">
-                            {/* Le couple symbole + date (+ la raison, en clair)
+                            <span className="tv-missed-disc" aria-hidden>
+                              {(m.symbol || "?").slice(0, 2)}
+                            </span>
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              {/* Le couple symbole + date (+ la raison, en clair)
                                 est la zone ÉLASTIQUE : c'est elle qui absorbe
                                 la variation de longueur et tronque — jamais les
                                 colonnes de droite. */}
-                            <div className="flex min-w-0 flex-1 flex-col">
-                              <span className="tv-figure tv-missed-sym truncate">
-                                {m.symbol || "—"}
-                              </span>
-                              <span className="tv-missed-sub truncate">
-                                {formatShortDate(m.date)}
-                                {m.reasonCode
-                                  ? ` · ${t(REASON_KEYS[m.reasonCode])}`
-                                  : m.reasonNotTaken
-                                    ? ` · ${m.reasonNotTaken}`
-                                    : ""}
-                              </span>
-                              {m.lessonLearned && (
-                                <span className="tv-missed-preview">
-                                  <Lightbulb className="h-3 w-3 shrink-0" aria-hidden />
-                                  <span className="min-w-0 truncate">{m.lessonLearned}</span>
+                              <div className="flex min-w-0 flex-1 flex-col">
+                                <span className="tv-figure tv-missed-sym truncate">
+                                  {m.symbol || "—"}
                                 </span>
-                              )}
+                                <span className="tv-missed-sub truncate">
+                                  {formatShortDate(m.date)}
+                                  {m.reasonCode
+                                    ? ` · ${t(REASON_KEYS[m.reasonCode])}`
+                                    : m.reasonNotTaken
+                                      ? ` · ${m.reasonNotTaken}`
+                                      : ""}
+                                </span>
+                                {m.lessonLearned && (
+                                  <span className="tv-missed-preview">
+                                    <Lightbulb className="h-3 w-3 shrink-0" aria-hidden />
+                                    <span className="min-w-0 truncate">{m.lessonLearned}</span>
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
 
-                          {/* ══ DEUX COLONNES, CHACUNE SUR SON AXE ═══════════
+                            {/* ══ DEUX COLONNES, CHACUNE SUR SON AXE ═══════════
                               Chaque valeur occupe une case de largeur FIXE et
                               s'y aligne à droite : son bord droit tombe au même
                               pixel sur toutes les lignes, et la case reste
                               réservée même quand la valeur est absente. */}
-                          <div className="flex shrink-0 items-center gap-2">
-                            <span className="flex w-[64px] justify-end sm:w-[80px]">
-                              <MissedRCell m={m} />
-                            </span>
-                            <span className="flex w-[36px] justify-end">
-                              {m.screenshots && m.screenshots.length > 0 && (
-                                <span className="tv-figure inline-flex items-center gap-1 text-[11px] text-slate-500">
-                                  {m.screenshots.length}
-                                  <Camera className="h-3 w-3" />
-                                </span>
-                              )}
-                            </span>
-                          </div>
-                          <div
-                            className="tv-missed-actions hidden shrink-0 items-center gap-0.5 sm:flex"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <FavoriteButton
-                              active={isMissedFavorite(m.id)}
-                              onToggle={() => toggleMissedFavorite(m.id)}
-                            />
-                            <button
-                              onClick={() => setViewing(m)}
-                              aria-label={t("missed.preview")}
-                              title={t("missed.preview")}
-                              className="tv-missed-act"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => setEditing(m)}
-                              aria-label={t("common.edit")}
-                              title={t("common.edit")}
-                              className="tv-missed-act"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => handleDelete(m.id)}
-                              aria-label={t("common.delete")}
-                              title={t("common.delete")}
-                              className="tv-missed-act"
-                              data-danger
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                          <ChevronDown
-                            className={cn(
-                              "h-4 w-4 shrink-0 text-slate-500 transition-transform",
-                              open && "rotate-180",
-                            )}
-                            aria-hidden
-                          />
-                        </div>
-                        {open && (
-                          <div className="tv-missed-detail animate-fade-in">
-                            <div className="grid grid-cols-1 gap-x-6 gap-y-3.5 md:grid-cols-2">
-                              <Field
-                                label={t("missed.card.why")}
-                                value={m.reasonNotTaken}
-                                tone="red"
-                              />
-                              <Field
-                                label={t("missed.card.what")}
-                                value={m.whatHappened}
-                                tone="amber"
-                              />
-                              <Field
-                                label={t("missed.card.lesson")}
-                                value={m.lessonLearned}
-                                tone="blue"
-                              />
-                              <Field
-                                label={t("missed.card.next")}
-                                value={m.nextTimePlan}
-                                tone="emerald"
-                              />
+                            <div className="flex shrink-0 items-center gap-2">
+                              <span className="flex w-[64px] justify-end sm:w-[80px]">
+                                <MissedRCell m={m} />
+                              </span>
+                              <span className="flex w-[36px] justify-end">
+                                {m.screenshots && m.screenshots.length > 0 && (
+                                  <span className="tv-figure inline-flex items-center gap-1 text-[11px] text-slate-500">
+                                    {m.screenshots.length}
+                                    <Camera className="h-3 w-3" />
+                                  </span>
+                                )}
+                              </span>
                             </div>
-                            {m.screenshots && m.screenshots.length > 0 && (
-                              <div className="mt-4">
-                                <ScreenshotsView paths={m.screenshots} />
-                              </div>
-                            )}
-                            {/* Sur téléphone, les actions vivent ici, à pleine
-                                taille tactile : la ligne garde sa place pour
-                                l'instrument et le R. */}
-                            <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
+                            <div
+                              className="tv-missed-actions hidden shrink-0 items-center gap-0.5 sm:flex"
+                              onClick={(e) => e.stopPropagation()}
+                            >
                               <FavoriteButton
                                 active={isMissedFavorite(m.id)}
                                 onToggle={() => toggleMissedFavorite(m.id)}
-                                size="md"
-                                withLabel
-                                className="border border-white/[0.06] bg-white/[0.04]"
                               />
-                              <Button variant="subtle" size="sm" onClick={() => setViewing(m)}>
-                                <Eye className="h-3.5 w-3.5" />
-                                {t("missed.preview")}
-                              </Button>
-                              <Button variant="subtle" size="sm" onClick={() => setEditing(m)}>
-                                <Pencil className="h-3.5 w-3.5" />
-                                {t("common.edit")}
-                              </Button>
-                              <Button variant="danger" size="sm" onClick={() => handleDelete(m.id)}>
-                                <Trash2 className="h-3.5 w-3.5" />
-                                {t("common.delete")}
-                              </Button>
+                              <button
+                                onClick={() => setViewing(m)}
+                                aria-label={t("missed.preview")}
+                                title={t("missed.preview")}
+                                className="tv-missed-act"
+                              >
+                                <Eye className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => setEditing(m)}
+                                aria-label={t("common.edit")}
+                                title={t("common.edit")}
+                                className="tv-missed-act"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                onClick={() => handleDelete(m.id)}
+                                aria-label={t("common.delete")}
+                                title={t("common.delete")}
+                                className="tv-missed-act"
+                                data-danger
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
                             </div>
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 shrink-0 text-slate-500 transition-transform",
+                                open && "rotate-180",
+                              )}
+                              aria-hidden
+                            />
                           </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                          {open && (
+                            <div className="tv-missed-detail animate-fade-in">
+                              <div className="grid grid-cols-1 gap-x-6 gap-y-3.5 md:grid-cols-2">
+                                <Field
+                                  label={t("missed.card.why")}
+                                  value={m.reasonNotTaken}
+                                  tone="red"
+                                />
+                                <Field
+                                  label={t("missed.card.what")}
+                                  value={m.whatHappened}
+                                  tone="amber"
+                                />
+                                <Field
+                                  label={t("missed.card.lesson")}
+                                  value={m.lessonLearned}
+                                  tone="blue"
+                                />
+                                <Field
+                                  label={t("missed.card.next")}
+                                  value={m.nextTimePlan}
+                                  tone="emerald"
+                                />
+                              </div>
+                              {m.screenshots && m.screenshots.length > 0 && (
+                                <div className="mt-4">
+                                  <ScreenshotsView paths={m.screenshots} />
+                                </div>
+                              )}
+                              {/* Sur téléphone, les actions vivent ici, à pleine
+                                taille tactile : la ligne garde sa place pour
+                                l'instrument et le R. */}
+                              <div className="mt-4 flex flex-wrap gap-2 sm:hidden">
+                                <FavoriteButton
+                                  active={isMissedFavorite(m.id)}
+                                  onToggle={() => toggleMissedFavorite(m.id)}
+                                  size="md"
+                                  withLabel
+                                  className="border border-white/[0.06] bg-white/[0.04]"
+                                />
+                                <Button variant="subtle" size="sm" onClick={() => setViewing(m)}>
+                                  <Eye className="h-3.5 w-3.5" />
+                                  {t("missed.preview")}
+                                </Button>
+                                <Button variant="subtle" size="sm" onClick={() => setEditing(m)}>
+                                  <Pencil className="h-3.5 w-3.5" />
+                                  {t("common.edit")}
+                                </Button>
+                                <Button
+                                  variant="danger"
+                                  size="sm"
+                                  onClick={() => handleDelete(m.id)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                  {t("common.delete")}
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </div>
+            {visibleItems.length > 0 && (
+              <nav className="tv-pager" aria-label={t("common.pagination")}>
+                <span className="tv-pager-info tv-num">
+                  {pageStart + 1}–{Math.min(pageStart + MISSED_PAGE_SIZE, sortedVisible.length)} /{" "}
+                  {sortedVisible.length}
+                </span>
+                <div className="tv-pager-actions">
+                  <button
+                    type="button"
+                    className="tv-pager-btn"
+                    disabled={safePage <= 1}
+                    onClick={() => setPage(safePage - 1)}
+                    aria-label={t("common.previous")}
+                    title={t("common.previous")}
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                  </button>
+                  <span className="tv-pager-page tv-num">
+                    {safePage} / {pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    className="tv-pager-btn"
+                    disabled={safePage >= pageCount}
+                    onClick={() => setPage(safePage + 1)}
+                    aria-label={t("common.next")}
+                    title={t("common.next")}
+                  >
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
                 </div>
-              </section>
-            ))}
+              </nav>
+            )}
           </div>
         </div>
       )}

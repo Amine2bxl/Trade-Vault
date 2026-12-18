@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   Bell,
@@ -47,8 +47,70 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
   const unread = useUnreadCount(user?.id);
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
+  const treeRef = useRef<HTMLDivElement>(null);
+
+  // Flou de mouvement : quand l'index défile à la vertical, les libellés
+  // s'étirent selon la vitesse puis reviennent nets. Coupé si l'utilisateur
+  // demande moins de mouvement.
+  useEffect(() => {
+    const el = treeRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = el.scrollTop;
+    let raf = 0;
+    let blur = 0;
+    const tick = () => {
+      const delta = el.scrollTop - last;
+      last = el.scrollTop;
+      const target = Math.min(Math.abs(delta) * 0.38, 5);
+      blur = target > blur ? target : blur * 0.8;
+      if (blur < 0.05) {
+        el.classList.remove("rail-blurring");
+        el.style.removeProperty("--rail-blur");
+        raf = 0;
+        return;
+      }
+      el.classList.add("rail-blurring");
+      el.style.setProperty("--rail-blur", `${blur.toFixed(2)}px`);
+      raf = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      el.classList.remove("rail-blurring");
+      el.style.removeProperty("--rail-blur");
+    };
+  }, []);
 
   const activeSection = sectionForPage(page);
+
+  // Repli animé : la sous-liste de la section quittée reste montée le temps
+  // de se refermer à la vertical, pendant que la nouvelle se déploie.
+  const [closing, setClosing] = useState<{
+    id: string;
+    children: readonly Page[];
+    nonce: number;
+  } | null>(null);
+  const prevSectionRef = useRef<ReturnType<typeof sectionForPage>>(activeSection);
+  const closeSeq = useRef(0);
+  useEffect(() => {
+    const prev = prevSectionRef.current;
+    prevSectionRef.current = activeSection;
+    if (!prev || prev === activeSection) return;
+    const prevChildren = pagesOfSection(prev);
+    if (prev === "settings" || prevChildren.length < 2) return;
+    const nonce = ++closeSeq.current;
+    setClosing({ id: prev, children: prevChildren, nonce });
+    const timer = window.setTimeout(() => {
+      setClosing((c) => (c?.nonce === nonce ? null : c));
+    }, 340);
+    return () => window.clearTimeout(timer);
+  }, [activeSection]);
+
   const settingsSection = SECTION_META.settings;
   const settingsTarget = defaultPageOfSection("settings");
 
@@ -143,7 +205,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               title={t("nav.collapseSidebar")}
               className="rail-toggle"
             >
-              <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
+              <PanelLeftClose className="rail-toggle-icon h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
         </header>
@@ -152,15 +214,22 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
             terminal. La section active déploie ses pages : on voit toujours
             où l'on est et ce qui se trouve juste à côté. */}
         <nav className="rail-nav flex min-h-0 flex-1 flex-col" aria-label={t("nav.groupNavigate")}>
-          <div className="rail-tree">
+          <div className="rail-tree" ref={treeRef}>
             {MAIN_SECTIONS.map((section, i) => {
               const { labelKey, icon: Icon } = SECTION_META[section.id];
               const label = t(labelKey);
               const target = defaultPageOfSection(section.id);
               const isActive = activeSection === section.id;
               const children = pagesOfSection(section.id);
+              const openSubnav = isActive && !collapsed && children.length > 1;
+              const closingSubnav =
+                !openSubnav && !collapsed && closing?.id === section.id ? closing : null;
               return (
-                <div key={section.id} className="rail-section">
+                <div
+                  key={section.id}
+                  className="rail-section"
+                  style={{ "--i": i } as CSSProperties}
+                >
                   {renderEntry({
                     key: section.id,
                     label,
@@ -170,9 +239,14 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                     index: String(i + 1).padStart(2, "0"),
                     icon: <Icon className="rail-entry-icon" strokeWidth={1.75} />,
                   })}
-                  {isActive && !collapsed && children.length > 1 && (
-                    <div className="rail-subnav" role="group" aria-label={label}>
-                      {children.map((child) => {
+                  {openSubnav && (
+                    <div
+                      key="rail-subnav-open"
+                      className="rail-subnav"
+                      role="group"
+                      aria-label={label}
+                    >
+                      {children.map((child, j) => {
                         const childLabel = t(PAGE_META[child].labelKey);
                         const childActive = page === child;
                         return (
@@ -184,12 +258,29 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                             onFocus={() => preloadPage(child)}
                             aria-current={childActive ? "page" : undefined}
                             className={cn("rail-subentry", childActive && "rail-subentry-active")}
+                            style={{ "--j": j } as CSSProperties}
                           >
                             <span className="rail-subentry-dot" aria-hidden="true" />
-                            <span className="truncate">{childLabel}</span>
+                            <span className="rail-subentry-label truncate">{childLabel}</span>
                           </button>
                         );
                       })}
+                    </div>
+                  )}
+                  {closingSubnav && (
+                    <div
+                      key={`rail-subnav-close-${closingSubnav.nonce}`}
+                      className="rail-subnav rail-subnav-closing"
+                      aria-hidden="true"
+                    >
+                      {closingSubnav.children.map((child) => (
+                        <div key={child} className="rail-subentry">
+                          <span className="rail-subentry-dot" />
+                          <span className="rail-subentry-label truncate">
+                            {t(PAGE_META[child].labelKey)}
+                          </span>
+                        </div>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -253,7 +344,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                   title={t("nav.expandSidebar")}
                   className="rail-collapse"
                 >
-                  <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
+                  <PanelLeftOpen className="rail-collapse-icon h-4 w-4" strokeWidth={1.75} />
                 </button>
               </>
             ) : (
