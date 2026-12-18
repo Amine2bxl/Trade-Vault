@@ -1,4 +1,4 @@
-import { memo, useState, type CSSProperties } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   Bell,
@@ -47,6 +47,44 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
   const unread = useUnreadCount(user?.id);
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
+  const treeRef = useRef<HTMLDivElement>(null);
+
+  // Flou de mouvement : quand l'index défile à la vertical, les libellés
+  // s'étirent selon la vitesse puis reviennent nets. Coupé si l'utilisateur
+  // demande moins de mouvement.
+  useEffect(() => {
+    const el = treeRef.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let last = el.scrollTop;
+    let raf = 0;
+    let blur = 0;
+    const tick = () => {
+      const delta = el.scrollTop - last;
+      last = el.scrollTop;
+      const target = Math.min(Math.abs(delta) * 0.18, 2.2);
+      blur = target > blur ? target : blur * 0.72;
+      if (blur < 0.05) {
+        el.classList.remove("rail-blurring");
+        el.style.removeProperty("--rail-blur");
+        raf = 0;
+        return;
+      }
+      el.classList.add("rail-blurring");
+      el.style.setProperty("--rail-blur", `${blur.toFixed(2)}px`);
+      raf = requestAnimationFrame(tick);
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    el.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+      el.classList.remove("rail-blurring");
+      el.style.removeProperty("--rail-blur");
+    };
+  }, []);
 
   const activeSection = sectionForPage(page);
   const settingsSection = SECTION_META.settings;
@@ -152,7 +190,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
             terminal. La section active déploie ses pages : on voit toujours
             où l'on est et ce qui se trouve juste à côté. */}
         <nav className="rail-nav flex min-h-0 flex-1 flex-col" aria-label={t("nav.groupNavigate")}>
-          <div className="rail-tree">
+          <div className="rail-tree" ref={treeRef}>
             {MAIN_SECTIONS.map((section, i) => {
               const { labelKey, icon: Icon } = SECTION_META[section.id];
               const label = t(labelKey);
@@ -191,7 +229,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                             style={{ "--j": j } as CSSProperties}
                           >
                             <span className="rail-subentry-dot" aria-hidden="true" />
-                            <span className="truncate">{childLabel}</span>
+                            <span className="rail-subentry-label truncate">{childLabel}</span>
                           </button>
                         );
                       })}
