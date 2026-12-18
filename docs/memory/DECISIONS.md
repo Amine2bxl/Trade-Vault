@@ -6,7 +6,7 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 ## ENV-001 — Setup de l'environnement cloud aux versions figées
 
 - Date : 2026-11-18
-- Statut : acceptée (validée par le propriétaire)
+- Statut : remplacée par ENV-005 (2026-12-18)
 - Contexte : chaque session cloud part d'un conteneur neuf ; l'environnement
   `trade-vault` ne faisait que `bun install`, sans les outils de l'environnement
   Default.
@@ -262,3 +262,23 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : `--font-figure` passe à Lexend (Google Fonts 400–800, repli Inter) ; `--font-lucid`/`--font-display` restent Inter ; `.tv-label` reste en Inter ; poids inchangés (héros 700, valeur 600, secondaire = texte, axes 500).
 - Écartées : changer toute l'app en Lexend (lecture des phrases moins sobre) ; police monospace pour les chiffres (trop technique).
 - Conséquences : `GOOGLE_FONTS_URL` charge Lexend ; `AGENTS.md`, `DESIGN_SYSTEM.md` §3 et D-008 mis à jour ; test `tests/figureFont.test.ts`.
+
+## ENV-005 — Configuration de l'agent allégée
+
+- Date : 2026-12-18
+- Statut : acceptée (demandée par le propriétaire, script approuvé sur sa carte)
+- Contexte : une session démarrait avec 318 skills, 124 serveurs MCP, 1 083 outils et
+  ~151 000 tokens de contexte avant la première demande (mesuré sur la session « avant »).
+  Consignes contradictoires toujours actives (superpowers, caveman, ponytail, quatre jeux
+  de règles design).
+- Décision : le script de l'environnement ne garde que le MCP Playwright, le skill
+  `impeccable` (à la demande, hors dépôts qui ont leurs skills design), `bun install`, et
+  écrit un `~/.claude/CLAUDE.md` court (règles perso, manière de travailler, mémoire).
+  Retirés : graphify, ponytail, agent-skills, emil-design-eng, choreograph,
+  design-taste-frontend. Plugins du compte claude.ai à désinstaller par le propriétaire
+  (non faisable depuis une session). Skills du dépôt `.claude/skills/` gardés.
+- Alternatives écartées : tout garder (bruit, contradictions) ; tout supprimer y compris les
+  skills du dépôt (ils portent le design system et les règles propres à TradeVault).
+- Conséquences : retour arrière possible avec le script sauvegardé dans le LOG du
+  2026-12-18 ; comparaison avant/après par le banc d'essai du même LOG (branches
+  `claude/bench-avant` et `claude/bench-apres`).

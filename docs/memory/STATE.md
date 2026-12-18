@@ -17,7 +17,7 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
   provenance et la méthode des découvertes, contraire à D-020.
 
 ## Décisions clés
-- ENV-001 à ENV-004 : environnement cloud figé, `graphify-out/` hors git, skills design du dépôt
+- ENV-001 (remplacée par ENV-005) à ENV-004 : environnement cloud figé, `graphify-out/` hors git, skills design du dépôt
   prioritaires, mémoire dans `docs/memory/`.
 - D-001 (remplacée par D-005) / D-005 : extension générique sur tout site de backtest, risque CGU accepté.
 - D-002 : positions ouvertes dans `platform_positions`, jamais dans `trades`.
@@ -30,6 +30,7 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
   bloqué, voix du Mode Terminal, setups manqués, un seul moteur de capture, l'IA lit / le domaine
   tranche, la capture n'écrit jamais dans le journal.
 - D-020 : le résultat, jamais le processus (règle universelle, `AGENTS.md`).
+- ENV-005 : config agent allégée (Playwright + impeccable + skills du dépôt) ; banc avant/après en cours.
 - Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
 
 ## Prochaines étapes
