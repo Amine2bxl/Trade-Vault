@@ -359,7 +359,7 @@ export default function AccountSwitcher({
       /* Plié, le conteneur se réduit LUI AUSSI au disque et se centre. Un
          bouton de 40px laissé dans une boîte de 48px se colle à gauche : le
          disque tombait 4px à gauche de l'axe des icônes du rail. */
-      <div className={cn("relative", compact ? "mx-auto w-10" : "w-full")}>
+      <div className={cn("relative", compact ? "mx-auto w-[36px]" : "w-full")}>
         {/* ── LE SÉLECTEUR DE COMPTE ──
             Une pilule qui se lit d'un coup, et qui existe DANS LES DEUX ÉTATS
             du rail — plié, elle se réduit au disque de couleur du compte, on
@@ -387,23 +387,14 @@ export default function AccountSwitcher({
           }
           aria-label={`${activeAccount.name} — ${fmtBalance} — ${t("account.switch")}`}
           className={cn(
-            // Un carré aux angles adoucis, comme les entrées du rail : la
-            // même forme pliée et dépliée (la grammaire de Lucid).
-            "tv-interactive group/acc flex items-center rounded-xl text-left",
-            "border border-[var(--tv-border)] bg-[var(--tv-plate-2)]",
-            "hover:border-[var(--tv-border-strong)] hover:bg-[var(--tv-plate-3)]",
-            compact ? "relative h-10 w-10 justify-center p-0" : "w-full gap-2.5 px-2.5 py-2",
+            // Une ligne du pied, comme les entrées du rail : ni carte, ni
+            // bordure. Pliée, elle se réduit au disque du compte.
+            "rail-account group/acc",
+            compact && "rail-account-compact",
           )}
         >
-          <span
-            className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border"
-            style={{
-              background: ACCOUNT_TINT.bg,
-              color: ACCOUNT_TINT.fg,
-              borderColor: ACCOUNT_TINT.border,
-            }}
-          >
-            <ActiveIcon className="h-[15px] w-[15px]" />
+          <span className="rail-account-icon">
+            <ActiveIcon className="h-[14px] w-[14px]" />
           </span>
           {/* Plié, le chevron ne disparaît pas — il se pose en pastille sur
               l'angle du disque. Sans lui, le disque se lit comme un badge
@@ -417,10 +408,10 @@ export default function AccountSwitcher({
           {!compact && (
             <>
               <span className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold leading-tight text-white">
+                <span className="block truncate text-[13px] font-medium leading-tight text-white">
                   {activeAccount.name}
                 </span>
-                <span className="tv-figure block text-[13px] leading-tight text-slate-400">
+                <span className="tv-figure block text-[11px] leading-tight text-slate-500">
                   {fmtBalance}
                 </span>
               </span>

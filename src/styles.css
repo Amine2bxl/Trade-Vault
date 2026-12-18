@@ -2759,29 +2759,27 @@ a:focus-visible,
 }
 
 /* ══════════════════════════════════════════════════════════════════════
- * LE RAIL DE NAVIGATION — LIQUID
+ * LE RAIL DE NAVIGATION — L'INDEX
  *
- * Un panneau de VERRE qui flotte sur le papier peint (la barre latérale
- * d'iPadOS 27), et non plus une colonne verte éclairée. Quatre règles :
+ * Un panneau de verre pleine hauteur, structuré comme le sommaire d'un
+ * terminal : les sections sont numérotées, celle qui est active déploie ses
+ * pages juste en dessous, et les commandes système (boîte de réception,
+ * réglages) restent en pied d'index derrière un filet.
  *
- *   1. Il est DÉTACHÉ — marge tout autour, rayon de coque. On voit le papier
- *      peint passer derrière lui, et à travers lui.
- *   2. Il est NEUTRE : la seule couleur y est celle de l'icône active.
- *   3. Chaque entrée est une PILULE transparente ; l'active est désignée par
- *      une pilule de verre clair qui GLISSE d'une entrée à l'autre (ressort).
- *   4. Plié, il garde la même grammaire : la pilule devient un disque.
+ *   · Déplié : 232 px. Replié : 72 px, la même grammaire en icônes seules.
+ *   · Une seule surface, un seul état actif : un fond teinté très discret,
+ *     l'icône et le libellé éclaircis, un trait d'accent de 2 px à gauche.
+ *   · Aucun reflet, aucune tuile d'icône, aucun rebond : la structure porte
+ *     l'identité, pas les effets.
  *
- * Le flou vit sur `::before` (voir `.tv-glass`) : le rail porte des
- * infobulles et des menus, qu'un `backdrop-filter` posé sur lui piégerait.
+ * Le flou vit sur `::before` pour ne pas piéger les infobulles et les menus.
  * ══════════════════════════════════════════════════════════════════════ */
 .rail {
   isolation: isolate;
-  border-radius: var(--tv-shell-radius);
-  border: 1px solid var(--tv-glass-edge);
-  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
-  /* La largeur est la SEULE chose qui s'anime au pli/dépli (260 ms) : les
-     icônes ne bougent pas d'un pixel, les libellés s'effacent en fondu. */
-  transition: width var(--tv-dur-3) var(--tv-ease);
+  border-radius: 22px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  box-shadow: 0 18px 48px -26px rgb(0 0 0 / 0.75);
+  transition: width 220ms var(--tv-ease);
 }
 .rail::before {
   content: "";
@@ -2789,9 +2787,9 @@ a:focus-visible,
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(20 22 26 / 0.56);
-  -webkit-backdrop-filter: blur(calc(var(--tv-glass-blur) + 6px)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  background: rgb(15 16 19 / 0.88);
+  -webkit-backdrop-filter: blur(24px) saturate(125%);
+  backdrop-filter: blur(24px) saturate(125%);
   pointer-events: none;
 }
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -2807,405 +2805,398 @@ a:focus-visible,
   }
 }
 
-/* Une entrée de navigation. La forme est la même pliée ou dépliée : une
-   pilule. Dépliée elle contient icône + libellé, pliée elle se referme sur
-   son icône. */
-/* DES CARRÉS, PLUS DES BULLES — la forme de Lucid : chaque entrée est un
-   carré aux angles adoucis (12px), plié comme déplié.
-
-   L'ICÔNE NE BOUGE JAMAIS. Son retrait gauche (15px) est calculé pour qu'elle
-   tombe pile au centre du rail plié : 10px de gouttière + 15 + 18 d'icône +
-   15 = les 68px du rail. Dépliée, l'entrée s'élargit À DROITE de l'icône, et
-   c'est tout. Le pli ne recompose donc plus la colonne (l'ancienne version
-   passait de `px-3` à `justify-center` au premier frame : chaque icône
-   sautait de deux pixels, puis le rail rétrécissait sous elle). */
-.rail-item {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 0.625rem;
-  height: 2.875rem;
-  padding-left: 7px;
-  padding-right: 0.75rem;
-  overflow: hidden;
-  border-radius: 16px;
-  font-size: 0.84375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  color: rgb(255 255 255 / 0.66);
-  background: transparent;
-  transition:
-    background-color var(--tv-dur-2) var(--tv-ease),
-    color var(--tv-dur-2) var(--tv-ease),
-    transform var(--tv-dur-2) var(--tv-spring);
-}
-/* DOCK — chaque entrée porte une tuile d'icône carrée aux angles adoucis,
-   comme une icône d'application posée sur le Dock. Pliée, la tuile centrée
-   porte seule l'entrée ; dépliée, le libellé s'ouvre à sa droite. */
-.rail-icon {
-  display: grid;
-  place-items: center;
-  width: 2.125rem;
-  height: 2.125rem;
-  flex-shrink: 0;
-  border-radius: 11px;
-  border: 1px solid rgb(255 255 255 / 0.055);
-  background: rgb(255 255 255 / 0.055);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
-  transition:
-    transform var(--tv-dur-spring) var(--tv-spring),
-    background-color var(--tv-dur-2) var(--tv-ease),
-    border-color var(--tv-dur-2) var(--tv-ease),
-    color var(--tv-dur-2) var(--tv-ease);
-}
-.rail-collapsed .rail-item {
-  gap: 0;
-  padding-left: 7px;
-  padding-right: 7px;
-}
-/* Le point d'application ouverte du Dock : un trait d'accent sur le bord
-   gauche de l'entrée active. */
-.rail-item-active::before {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 50%;
-  width: 3px;
-  height: 16px;
-  margin-top: -8px;
-  border-radius: 9999px;
-  background: var(--tv-accent);
-  pointer-events: none;
-}
-.rail-item-active .rail-icon {
-  color: var(--tv-accent);
-  background: rgb(var(--tv-accent-rgb) / 0.15);
-  border-color: rgb(var(--tv-accent-rgb) / 0.26);
-  animation: tv-dock-bounce 380ms var(--tv-spring) both;
-}
-@keyframes tv-dock-bounce {
-  0% {
-    transform: scale(0.84);
-  }
-  55% {
-    transform: scale(1.1);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-/* Le libellé s'efface pendant que le rail se resserre — `opacity` seule,
-   composée sur le GPU. Il part plus vite que le rail (120 ms contre 260) :
-   un mot à moitié coupé par le bord qui avance se lit comme un bug. Au
-   dépli, il revient en fin de course, une fois la place faite. */
-.rail-label {
-  opacity: 1;
-  transition:
-    opacity var(--tv-dur-2) var(--tv-ease) 80ms,
-    transform var(--tv-dur-2) var(--tv-spring);
-}
-.rail-collapsed .rail-label {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--tv-dur-1) var(--tv-ease);
-}
-@media (prefers-reduced-motion: reduce) {
-  .rail-label,
-  .rail-collapsed .rail-label {
-    transition: none;
-  }
+.rail-shell {
+  padding: 12px 10px 10px;
 }
 
-/* ══ LE FOCUS DU SURVOL ══
- *
- * UNE SEULE CHOSE BOUGE, ET C'EST L'ICÔNE.
- *
- * La pilule ne s'agrandit plus du tout. C'est la différence entre une
- * navigation qui frémit et une navigation qui désigne : quand la pilule
- * grossit, c'est un rectangle de 192px qui se déforme sous le curseur, et
- * l'œil suit le rectangle. Quand seule l'icône grossit, l'œil va exactement là
- * où le pointeur est. Le fond, lui, monte d'un cran — c'est ce qui dit
- * « survolé », et il ne déplace rien puisqu'il ne change aucune dimension.
- *
- * L'échelle de l'icône est CENTRÉE sur elle-même : son centre ne bouge pas
- * d'un pixel, elle grandit sur place. C'est pour ça qu'elle est autorisée même
- * quand le rail est plié, où tout déplacement ferait « glisser » la cible.
- *
- * La LANGUETTE (l'entrée active) est épargnée : elle est soudée à la fenêtre
- * de contenu, et la moindre échelle rouvrirait le raccord.
- */
-@media (hover: hover) {
-  .rail-item:hover {
-    background: rgb(255 255 255 / 0.05);
-    color: #fff;
-  }
-  .rail-item-active:hover .rail-icon {
-    background: rgb(var(--tv-accent-rgb) / 0.18);
-    border-color: rgb(var(--tv-accent-rgb) / 0.3);
-  }
-  .rail-item:hover .rail-label {
-    transform: translateX(1px);
-  }
-  .rail-item:hover .rail-icon {
-    transform: translateY(-1px) scale(1.08);
-    background: rgb(255 255 255 / 0.09);
-    border-color: rgb(255 255 255 / 0.09);
-  }
-  /* Aimantation du Dock : plié, l'icône survolée grandit et ses deux
-     voisines se lèvent un peu, comme les applications du Dock macOS. */
-  .rail-collapsed .rail-item:hover .rail-icon {
-    transform: translateY(-2px) scale(1.18);
-  }
-  .rail-collapsed .rail-item:has(+ .rail-item:hover) .rail-icon,
-  .rail-collapsed .rail-item:hover + .rail-item .rail-icon {
-    transform: translateY(-1px) scale(1.07);
-  }
-  .rail-collapsed .rail-item:hover:not(.rail-item-active) {
-    background: transparent;
-  }
+/* ── La marque, libre ── Le sigle est posé tel quel sur le verre, sans tuile
+   ni bordure ; le mot-symbole à côté, sur une seule ligne. */
+.rail-head {
+  min-height: 46px;
+  padding: 0 4px 0 6px;
+  margin-bottom: 10px;
 }
-/* L'appui : le seul moment où la pilule elle-même bouge. Il répond à un geste
-   volontaire, il est bref, et il ne fausse pas la visée puisqu'on a déjà
-   cliqué. La languette en est exclue — enfoncer un onglet déjà ouvert
-   n'apprend rien et décollerait son raccord. */
-.rail-item:active:not(.rail-item-active) {
-  transform: scale(0.97);
-}
-/* Mouvement réduit : plus aucune échelle. Le survol reste lisible par le seul
-   changement de fond — l'information ne dépend jamais du geste. */
-@media (prefers-reduced-motion: reduce) {
-  .rail-item,
-  .rail-item .rail-icon,
-  .rail-label {
-    transition: none;
-  }
-  .rail-item:hover .rail-icon,
-  .rail-item:active:not(.rail-item-active) {
-    transform: none;
-  }
-  .rail-item-active .rail-icon {
-    animation: none;
-  }
-}
-/* ══ LA LANGUETTE ══
- *
- * Une SEULE pièce, qui GLISSE d'une entrée à l'autre.
- *
- * Avant, chaque entrée savait se peindre en actif : la languette n'existait
- * pas comme objet, elle changeait de propriétaire à chaque clic. Rien ne
- * pouvait donc se déplacer — l'état sautait d'une ligne à l'autre, et c'est
- * précisément ce qui donnait l'impression sèche. Ici la languette est un objet
- * unique, posé dans la nav, qui se translate vers l'entrée choisie. On voit la
- * page se déplacer vers l'onglet qu'on vient de désigner.
- *
- * Ce qu'elle est : un MORCEAU DE LA PAGE découpé dans le rail. Elle prend la
- * couleur EXACTE de la fenêtre de contenu et va la toucher — même couleur,
- * aucune bordure entre les deux, littéralement continues. Le liseré de droite
- * est absent, sinon il y aurait une paroi au milieu du couloir.
- *
- * Sa position et sa hauteur sont mesurées en JavaScript (voir `Sidebar`) parce
- * que la nav contient deux groupes séparés par un trait : aucune expression
- * CSS ne donne l'ordonnée de la n-ième entrée à travers un séparateur.
- */
-.rail-tab {
-  /* LIQUID — la pastille active du Dock : un verre clair posé DANS le rail,
-     aux angles adoucis comme les tuiles d'icônes. Arête spéculaire d'1px,
-     aucune ombre, aucune couleur. */
-  position: absolute;
-  left: 0.625rem;
-  top: 0;
-  width: calc(100% - 1.25rem);
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.085);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.045);
-  z-index: 1;
-  pointer-events: none;
-}
-/* Pliée, la languette garde EXACTEMENT la même géométrie : l'entrée occupe
-   toute la gouttière dans les deux états, donc la languette n'a plus de
-   second calcul de position — elle suit la largeur du rail, rien d'autre. */
-/* Le déplacement. `transform` et `height` seulement : rien qui reprenne la
-   mise en page. La largeur, elle, suit le pli du rail sur sa propre durée. */
-.rail-tab-ready {
-  transition:
-    transform var(--tv-dur-spring) var(--tv-spring),
-    height var(--tv-dur-spring) var(--tv-spring);
-}
-@media (prefers-reduced-motion: reduce) {
-  .rail-tab-ready {
-    transition: none;
-  }
-}
-
-/* LES CONGÉS ont disparu avec la fenêtre : la languette ne raccorde plus
-   rien, elle ne fait que désigner. */
-/* L'ENTRÉE ACTIVE ne porte plus aucune surface : la languette est derrière
-   elle. Il ne lui reste que ce qui est à elle — la couleur de son texte et
-   l'accent de son icône. Elle passe au-dessus de la languette pour rester
-   lisible, et son fond de survol est neutralisé (sinon il repeindrait par
-   dessus la surface qu'on vient de faire glisser). */
-.rail-item-active,
-.rail-item-active:hover {
-  background: transparent;
-  color: var(--tv-text-primary);
-}
-
-/* La longueur du couloir, calculée et non devinée, depuis le bord DROIT de
-   l'entrée dépliée :
-     10px  la gouttière interne du rail (`px-2.5` sur la nav)
-   +  8px  la couture entre le rail et la fenêtre
-   +  1px  le liseré de la fenêtre, qui est désormais un `inset` : il se peint
-           À L'INTÉRIEUR, il faut donc le franchir et non s'arrêter dessus.
-   +  1px  l'anticrénelage. Pas un de plus : l'entrée ne doit pas se poser SUR
-           la page, elle doit la REJOINDRE.
-   Déclarée ici, une seule fois ; l'état plié la reprend telle quelle. */
-.rail {
-  --rail-bridge: 0px;
-  /* LA TAILLE DU DISQUE — la zone tactile d'une entrée pliée, et la hauteur
-     d'une entrée dépliée. 44px et non 40 : c'est le minimum tactile d'Apple et
-     d'Android, et surtout la languette cessait d'exister par rapport à son
-     icône. Déclarée UNE fois ; le centrage, le couloir et les congés s'y
-     réfèrent au lieu de répéter la valeur. */
-  --rail-disc: 2.75rem;
-  /* LE RAYON DU CONGÉ. 14px et non 10 : mesuré, à 10 la masse du congé tombe
-     à droite du bord de la fenêtre — donc sur une surface de la même couleur,
-     donc invisible ; seul l'arc du liseré se voyait. */
-  /* LE RAYON DU CONGÉ, aligné sur celui de la fenêtre de contenu (28px) :
-     la languette « embrasse » exactement le coin de la page — c'est ce qui la
-     fait sentir ANCRÉE, souillée à la fenêtre plutôt que greffée dessus. */
-  --rail-fillet: var(--tv-shell-radius);
-}
-/* Le rail ne CLIPPE plus : une entrée qui doit sortir ne peut pas vivre dans
-   une boîte qui coupe. Le repli continue de fonctionner — c'est la largeur du
-   rail qui s'anime, et les libellés disparaissent du DOM, ils ne sont pas
-   masqués par un rognage. */
-.rail,
-.rail > div,
-.rail nav {
-  overflow: visible;
-}
-/* Sauf sur un écran très bas, où la liste doit pouvoir défiler. Le lien
-   visuel se perd alors — c'est le bon arbitrage : à cette hauteur, atteindre
-   ses entrées compte plus que voir laquelle est reliée à la page. */
-@media (max-height: 560px) {
-  .rail nav {
-    overflow-y: auto;
-    overflow-x: hidden;
-  }
-  /* La languette rentre dans le rail : plus de couloir, donc plus de congés —
-     ils raccordaient à la fenêtre, et il n'y a plus de raccord à faire. Elle
-     redevient une pilule ordinaire, qui glisse toujours. */
-  .rail-tab {
-    width: calc(100% - 1.25rem);
-  }
-}
-
-
-
-/* La marque. Le sigle est posé DIRECTEMENT sur le rail, sans disque blanc :
-   le disque le rapetissait d'un tiers pour ne rien ajouter, et il n'avait pas
-   la même forme que les pilules en dessous — deux grammaires de rond dans les
-   quarante premiers pixels du produit. */
 .rail-brand-mark {
   display: block;
-  width: 2.125rem;
-  height: 2.125rem;
+  width: 34px;
+  height: 34px;
   flex-shrink: 0;
-  border-radius: var(--radius-lg);
   object-fit: contain;
 }
-
-/* Le bouton plier/déplier — un petit disque translucide DANS le rail (et non
-   à cheval sur son bord : une capsule flottante n'a pas de bord où
-   s'accrocher). */
+.rail-wordmark {
+  line-height: 1;
+}
+.rail-collapsed .rail-head {
+  justify-content: center;
+  padding: 0;
+}
 .rail-toggle {
   display: grid;
   place-items: center;
-  /* 32px et non 24 : mesuré, c'était la seule cible sous le seuil sur TOUTES
-     les pages. Le chevron dessiné garde sa taille — c'est la zone qui grandit,
-     pas le trait. */
-  width: 2rem;
-  height: 2rem;
+  width: 28px;
+  height: 28px;
   flex-shrink: 0;
-  border-radius: var(--radius-md);
-  color: rgb(255 255 255 / 0.6);
-  background: rgb(255 255 255 / 0.08);
+  border-radius: 8px;
+  color: rgb(255 255 255 / 0.42);
+  background: transparent;
   transition:
-    background-color var(--tv-dur-2) var(--tv-ease),
-    color var(--tv-dur-2) var(--tv-ease);
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
 }
 @media (hover: hover) {
   .rail-toggle:hover {
-    background: rgb(255 255 255 / 0.16);
+    background: rgb(255 255 255 / 0.06);
     color: #fff;
   }
 }
 
-/* LA CARTE UTILISATEUR du pied de rail (maquette v1) : un disque d'initiale,
-   le nom, l'adresse, le menu. Une plaque à peine posée sur le verre. */
+/* ── L'index ── */
+.rail-nav {
+  overflow: hidden;
+}
+.rail-tree {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: 1px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.rail-tree::-webkit-scrollbar {
+  display: none;
+}
+.rail-section {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Une section : icône nue, libellé, numéro d'ordre en marge droite. */
+.rail-entry {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: rgb(255 255 255 / 0.54);
+  background: transparent;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
+}
+.rail-entry-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: inherit;
+  transition: color 140ms var(--tv-ease);
+}
+.rail-entry-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+}
+.rail-entry-index {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: rgb(255 255 255 / 0.22);
+  transition: color 140ms var(--tv-ease);
+}
+@media (hover: hover) {
+  .rail-entry:hover:not(.rail-entry-active) {
+    background: rgb(255 255 255 / 0.045);
+    color: rgb(255 255 255 / 0.9);
+  }
+  .rail-entry:hover:not(.rail-entry-active) .rail-entry-index {
+    color: rgb(255 255 255 / 0.4);
+  }
+  .rail-entry:active:not(.rail-entry-active) {
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+.rail-entry-active,
+.rail-entry-active:hover {
+  color: var(--tv-text-primary);
+  background: rgb(var(--tv-accent-rgb) / 0.08);
+}
+.rail-entry-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  border-radius: 9999px;
+  background: var(--tv-highlight);
+}
+.rail-entry-active .rail-entry-icon {
+  color: var(--tv-highlight);
+}
+.rail-entry-active .rail-entry-index {
+  color: rgb(var(--tv-accent-rgb) / 0.7);
+}
+
+/* Les pages de la section active, en retrait sous son entrée, comme une
+   arborescence de fichiers. Un filet vertical tient la colonne. */
+.rail-subnav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 2px 0 6px 19px;
+  padding: 2px 0 2px 15px;
+  border-left: 1px solid rgb(255 255 255 / 0.08);
+  animation: rail-subnav-in 180ms var(--tv-ease) both;
+}
+@keyframes rail-subnav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rail-subentry {
+  display: flex;
+  width: 100%;
+  height: 30px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 450;
+  text-align: left;
+  color: rgb(255 255 255 / 0.4);
+  background: transparent;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
+}
+.rail-subentry-dot {
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.55;
+}
+@media (hover: hover) {
+  .rail-subentry:hover:not(.rail-subentry-active) {
+    background: rgb(255 255 255 / 0.04);
+    color: rgb(255 255 255 / 0.8);
+  }
+}
+.rail-subentry-active,
+.rail-subentry-active:hover {
+  color: var(--tv-text-primary);
+  background: rgb(255 255 255 / 0.045);
+}
+.rail-subentry-active .rail-subentry-dot {
+  background: var(--tv-highlight);
+  opacity: 1;
+}
+
+/* Les commandes système en pied d'index, séparées par un filet. */
+.rail-utility {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+}
+
+/* La pastille de compteur (boîte de réception). */
+.rail-entry-badge {
+  display: grid;
+  min-width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgb(var(--tv-accent-rgb) / 0.14);
+  color: var(--tv-highlight);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* ── État replié ── 72 px : le sigle seul, les icônes centrées, les libellés,
+   numéros et sous-pages masqués. Les infobulles prennent le relais. */
+.rail-collapsed .rail-label,
+.rail-collapsed .rail-entry-label,
+.rail-collapsed .rail-entry-index {
+  display: none;
+}
+.rail-collapsed .rail-tree,
+.rail-collapsed .rail-utility {
+  align-items: center;
+  gap: 2px;
+}
+.rail-collapsed .rail-entry {
+  width: 44px;
+  height: 42px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  border-radius: 12px;
+}
+.rail-collapsed .rail-entry-active::before {
+  left: -8px;
+  top: 11px;
+  bottom: 11px;
+}
+.rail-collapsed .rail-section {
+  align-items: center;
+}
+.rail-collapsed .rail-entry-badge {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  min-width: 15px;
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 5px;
+  font-size: 9px;
+}
+.rail-collapsed .rail-utility {
+  width: 100%;
+  margin-top: auto;
+}
+
+/* ── Le pied : compte + profil, sur deux lignes nues ── */
+.rail-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.06);
+}
+.rail-foot-compact {
+  align-items: center;
+  gap: 6px;
+}
+
+/* Sélecteur de compte du rail (`variant="card"` dans AccountSwitcher). */
+.rail-account {
+  display: flex;
+  width: 100%;
+  height: 40px;
+  align-items: center;
+  gap: 9px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  text-align: left;
+  background: transparent;
+  transition: background-color 140ms var(--tv-ease);
+}
+@media (hover: hover) {
+  .rail-account:hover {
+    background: rgb(255 255 255 / 0.045);
+  }
+}
+.rail-account-compact {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  gap: 0;
+  padding: 0;
+  margin-inline: auto;
+}
+.rail-account-icon {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 8px;
+  background: rgb(var(--tv-accent-rgb) / 0.13);
+  color: var(--tv-accent);
+}
+
 .rail-me {
   display: flex;
   width: 100%;
+  height: 40px;
   align-items: center;
-  gap: 10px;
-  padding: 8px;
-  border-radius: 16px;
-  border: 1px solid var(--tv-border);
-  background: rgb(255 255 255 / 0.04);
-  transition: background-color var(--tv-dur-1) var(--tv-ease);
+  gap: 9px;
+  padding: 3px 6px;
+  border-radius: 10px;
+  background: transparent;
+  transition: background-color 140ms var(--tv-ease);
 }
-.rail-me:hover {
-  background: rgb(255 255 255 / 0.07);
+@media (hover: hover) {
+  .rail-me:hover {
+    background: rgb(255 255 255 / 0.045);
+  }
 }
 .rail-me-disc {
   display: grid;
   flex-shrink: 0;
   place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: rgb(var(--tv-accent-rgb) / 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tv-highlight);
+}
+.rail-foot-compact .rail-me-disc {
   width: 36px;
   height: 36px;
-  border-radius: 9999px;
-  background: var(--tv-plate-3);
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tv-text-primary);
+  font-size: 12px;
 }
-
-/* Séparateur interne : un trait blanc à peine visible, pas une bordure. */
-.rail-divider {
-  height: 1px;
-  background: rgb(255 255 255 / 0.1);
-}
-
-/* Le pied du rail (compte, déconnexion) parle la même langue que les
-   entrées : voile blanc, pilule, rien d'autre. */
-.rail-chip {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  height: 2rem;
-  border-radius: var(--radius-md);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  color: rgb(255 255 255 / 0.7);
-  background: rgb(255 255 255 / 0.07);
+.rail-collapse {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  color: rgb(255 255 255 / 0.42);
+  background: transparent;
   transition:
-    background-color var(--tv-dur-2) var(--tv-ease),
-    color var(--tv-dur-2) var(--tv-ease);
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
 }
 @media (hover: hover) {
-  .rail-chip:hover {
-    background: rgb(255 255 255 / 0.14);
+  .rail-collapse:hover {
+    background: rgb(255 255 255 / 0.06);
     color: #fff;
   }
 }
-.rail-chip-danger:hover {
-  background: rgb(var(--tv-danger-rgb) / 0.18);
-  color: #fecaca;
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail-entry,
+  .rail-entry-icon,
+  .rail-entry-index,
+  .rail-subentry,
+  .rail-toggle,
+  .rail-account,
+  .rail-me,
+  .rail-collapse {
+    transition: none;
+  }
+  .rail-subnav {
+    animation: none;
+  }
 }
 
 /* La pastille de chevron du sélecteur de compte, quand le rail est plié.
@@ -3226,7 +3217,7 @@ a:focus-visible,
   transition: color var(--tv-dur-2) var(--tv-ease);
 }
 @media (hover: hover) {
-  .tv-interactive:hover > .acc-caret {
+  .rail-account:hover .acc-caret {
     color: #fff;
   }
 }
@@ -3900,11 +3891,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 
-/* Le trait qui sépare les applications du Dock de la boîte de réception et
-   des réglages, comme la limite de la zone des fichiers récents. */
-.rail nav > .mt-auto {
-  border-top: 1px solid rgb(255 255 255 / 0.07);
-}
 @media (max-width: 767px) {
   .rail-tip {
     display: none;
@@ -11230,188 +11216,6 @@ html.tv-app .tv-set-label {
 @media (max-width: 380px) {
   html.tv-app .dash-hero-figure {
     font-size: 28px;
-  }
-}
-
-/* ══════════════════════════════════════════════════════════════════════════
-   LE DOCK macOS — passe finale du rail
-   ══════════════════════════════════════════════════════════════════════════
-   Le rail devient une capsule de Dock : verre plus dense, icônes-app carrées
-   aux angles doux, point d'application à gauche de l'active, et magnification
-   au survol quand il est replié. Les libellés restent dans le flux déplié ;
-   aucune surface ne bouge au pli en dehors de la largeur. */
-.rail.rail-dock {
-  border-radius: 26px;
-  border: 1px solid rgb(255 255 255 / 0.11);
-  background: rgb(15 17 21 / 0.5);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    inset 0 0 0 1px rgb(255 255 255 / 0.025),
-    0 26px 70px -28px rgb(0 0 0 / 0.85);
-}
-.rail.rail-dock::before {
-  background: rgb(16 18 23 / 0.56);
-  -webkit-backdrop-filter: blur(30px) saturate(165%);
-  backdrop-filter: blur(30px) saturate(165%);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rail.rail-dock::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .rail.rail-dock::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-.rail-dock-head {
-  min-height: 62px;
-  padding: 14px 12px 10px 14px;
-}
-.rail-collapsed .rail-dock-head {
-  justify-content: center;
-  padding: 14px 0 8px;
-}
-.rail-dock .rail-brand-mark {
-  width: 38px;
-  height: 38px;
-  padding: 2px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.055);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
-  object-fit: contain;
-}
-.rail-dock-nav {
-  padding: 8px 10px 10px;
-}
-.rail-dock-group,
-.rail-dock-end {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.rail-dock-end .rail-divider {
-  margin: 0 6px 6px;
-}
-.rail-dock .rail-divider {
-  height: 1px;
-  flex-shrink: 0;
-  border-radius: 1px;
-  background: rgb(255 255 255 / 0.08);
-}
-.rail.rail-dock .rail-item {
-  height: 48px;
-  gap: 10px;
-  padding: 0 8px 0 5px;
-  border-radius: 14px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  color: rgb(255 255 255 / 0.64);
-}
-.rail.rail-dock .rail-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  border: 1px solid rgb(255 255 255 / 0.06);
-  background: rgb(255 255 255 / 0.055);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.085);
-  color: rgb(255 255 255 / 0.72);
-  will-change: transform;
-}
-.rail.rail-dock .rail-item svg {
-  width: 18px;
-  height: 18px;
-}
-.rail.rail-dock.rail-collapsed .rail-item {
-  gap: 0;
-  padding: 0 6px;
-}
-.rail.rail-dock .rail-label {
-  font-size: 13px;
-  letter-spacing: -0.005em;
-}
-.rail.rail-dock .rail-item-active::before {
-  left: 1px;
-  top: 50%;
-  width: 4px;
-  height: 4px;
-  margin-top: -2px;
-  border-radius: 9999px;
-  background: var(--tv-accent);
-  box-shadow: 0 0 0 3px rgb(var(--tv-accent-rgb) / 0.14);
-}
-.rail.rail-dock .rail-item-active .rail-icon {
-  color: var(--tv-highlight);
-  border-color: rgb(var(--tv-accent-rgb) / 0.36);
-  background: rgb(var(--tv-accent-rgb) / 0.17);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
-}
-.rail.rail-dock .rail-tab {
-  border-radius: 14px;
-  background: rgb(255 255 255 / 0.08);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
-}
-.rail-dock-foot {
-  padding: 8px 10px 12px;
-  border-top: 1px solid rgb(255 255 255 / 0.07);
-}
-.rail-dock .rail-me {
-  border-radius: 14px;
-  border-color: rgb(255 255 255 / 0.065);
-  background: rgb(255 255 255 / 0.035);
-  padding: 7px;
-}
-.rail-dock .rail-me:hover {
-  background: rgb(255 255 255 / 0.065);
-}
-.rail-dock .rail-me-disc {
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(var(--tv-accent-rgb) / 0.22);
-  background: rgb(var(--tv-accent-rgb) / 0.16);
-  color: var(--tv-highlight);
-  font-size: 12px;
-}
-.rail-collapsed .rail-dock .rail-me-disc {
-  width: 38px;
-  height: 38px;
-  margin-inline: auto;
-}
-.rail-dock-control {
-  border: 1px solid rgb(255 255 255 / 0.07);
-  border-radius: 12px;
-  background: rgb(255 255 255 / 0.055);
-}
-@media (hover: hover) {
-  .rail.rail-dock .rail-item:hover {
-    background: rgb(255 255 255 / 0.055);
-    color: #fff;
-  }
-  .rail.rail-dock .rail-item:hover .rail-icon {
-    transform: translateY(-1px) scale(1.08);
-    border-color: rgb(255 255 255 / 0.1);
-    background: rgb(255 255 255 / 0.095);
-  }
-  .rail.rail-dock.rail-collapsed .rail-item:hover {
-    background: transparent;
-  }
-  .rail.rail-dock.rail-collapsed .rail-item:hover .rail-icon {
-    transform: translateY(-2px) scale(1.18);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .rail.rail-dock .rail-item,
-  .rail.rail-dock .rail-icon {
-    transition: none;
-  }
-  .rail.rail-dock .rail-item:hover .rail-icon {
-    transform: none;
   }
 }
 

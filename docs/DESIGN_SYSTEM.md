@@ -180,8 +180,8 @@ animations en préférence réduite (y compris lors d’un changement du réglag
 Effet compteur de Lucid : `RollingFigure` (`shared/ui`) fait rouler un chiffre
 qui change — tuiles `Metric`/`Kpi`, P&L du tableau de bord — avec les
 keyframes du prix animé (`prix-entre`/`prix-sort`), aucune nouvelle keyframe.
-Le rail se plie en 260 ms : seule sa largeur s'anime, les icônes ne bougent
-pas, les libellés s'effacent en fondu. Détail : skill `motion`.
+Le rail se plie en 220 ms : seule sa largeur s'anime, les icônes ne bougent
+pas, les libellés disparaissent. Détail : skill `motion`.
 
 **Exception : le cœur neuronal de Jarvis** (`shared/ui/JarvisNeural.tsx`,
 moteur `shared/ui/neural/`). Comme `JarvisOrb`, il est décoratif par
@@ -266,9 +266,13 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
 - **Navigation** : source unique `PAGES` / `SECTIONS` (`src/app/types.ts`) →
   `shell/navigation.ts` → Sidebar, barre mobile, palette ⌘K. Six sections dans
   l'ordre d'une séance : Dashboard · Préparation · Journal · Analyse · Coach ·
-  Stratégie (+ Réglages). Le rail est un panneau de verre flottant, pliable
-  (72 px) ; ses entrées sont des pilules transparentes, l'active une pilule de
-  verre clair qui glisse sur le ressort. Chaque page porte un **grand titre**
+  Stratégie (+ Réglages). Le rail est un panneau de verre pleine hauteur,
+  pliable (232 px / 72 px), structuré comme un index : sections numérotées
+  (01–06), pages de la section active déployées en arborescence sous son
+  entrée, Inbox et Réglages en pied d'index, compte et profil en pied de rail.
+  L'état actif est unique : fond teinté discret, icône et libellé éclaircis,
+  trait d'accent de 2 px à gauche ; aucun rebond ni reflet. Chaque page porte
+  un **grand titre**
   (`PageHead`, dérivé de `SECTION_META` / `PAGE_META`) au-dessus de la rangée
   d'origine onglets/actions ; une barre compacte de verre le reprend au
   défilement. Barre mobile **solide** : onglet actif sur tuile, « + » central

@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { memo, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Bell,
@@ -9,7 +9,13 @@ import {
   Settings as SettingsIcon,
 } from "@/shared/ui/icons";
 import { Page, SECTIONS } from "../types";
-import { SECTION_META, defaultPageOfSection, sectionForPage } from "./navigation";
+import {
+  PAGE_META,
+  SECTION_META,
+  defaultPageOfSection,
+  pagesOfSection,
+  sectionForPage,
+} from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
 import { useAccounts } from "../contexts/AccountContext";
@@ -28,11 +34,12 @@ interface SidebarProps {
   totalPnl: number;
 }
 
+const MAIN_SECTIONS = SECTIONS.filter((section) => section.id !== "settings");
+
 /* MÉMOÏSÉE. La barre est rendue par `App`, qui se re-rend à chaque toast,
-   modale ou frappe dans un formulaire : sans `memo`, tout le rail (et sa
-   mesure de languette) se recalculait pour rien. Ses trois props sont
-   stables — `setPage` est un `useCallback` sans dépendance — donc elle ne se
-   redessine plus que lorsque la page, le P&L ou son propre état changent. */
+   modale ou frappe dans un formulaire. Ses trois props sont stables — `setPage`
+   est un `useCallback` sans dépendance — donc le rail ne se redessine que
+   lorsque la page, le P&L ou son propre état changent. */
 export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) {
   const { user, logout } = useAuth();
   const { t } = useT();
@@ -41,60 +48,12 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  /* ── LA LANGUETTE ──
-   * Une seule pièce, posée dans la nav, qui GLISSE vers l'entrée choisie. Sa
-   * position se mesure ici et pas en CSS : la nav contient deux groupes
-   * séparés par un trait, et aucune expression CSS ne donne l'ordonnée de la
-   * n-ième entrée à travers un séparateur.
-   *
-   * `useLayoutEffect` et non `useEffect` : la mesure doit être posée AVANT la
-   * peinture, sinon la languette apparaît une frame à sa position précédente
-   * puis saute.
-   *
-   * `ready` retient la transition au premier rendu. Sans lui, la languette
-   * arriverait en glissant depuis le haut du rail à chaque chargement de page
-   * — une animation qui ne raconte rien puisqu'il n'y a pas eu de clic. */
-  const navRef = useRef<HTMLElement | null>(null);
-  const [tab, setTab] = useState<{ top: number; height: number } | null>(null);
-  const [ready, setReady] = useState(false);
+  const activeSection = sectionForPage(page);
+  const settingsSection = SECTION_META.settings;
+  const settingsTarget = defaultPageOfSection("settings");
 
-  useLayoutEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const place = () => {
-      const el = nav.querySelector<HTMLElement>('[data-rail-active="true"]');
-      if (!el) return setTab(null);
-      const top = el.offsetTop;
-      const height = el.offsetHeight;
-      // PERF — on ne pose un nouvel état que si la languette BOUGE. Pendant
-      // le pli, l'observateur se déclenche à chaque frame (la largeur du rail
-      // s'anime) alors que l'ordonnée et la hauteur ne changent pas : un objet
-      // neuf à chaque fois re-rendait toute la barre soixante fois par
-      // seconde, pendant toute l'animation.
-      setTab((prev) =>
-        prev && prev.top === top && prev.height === height ? prev : { top, height },
-      );
-    };
-    place();
-    // Le pli change la largeur du rail, donc la hauteur d'une entrée peut
-    // bouger avec elle ; la traduction aussi (un libellé plus long passe sur
-    // une autre ligne dans une autre langue).
-    const ro = new ResizeObserver(place);
-    ro.observe(nav);
-    return () => ro.disconnect();
-  }, [page, collapsed, unread]);
-
-  // La transition de la languette n'est armée qu'APRÈS la première peinture,
-  // une seule fois : la réarmer à chaque navigation coûtait un rendu de plus
-  // par changement de page.
-  useLayoutEffect(() => {
-    const id = requestAnimationFrame(() => setReady(true));
-    return () => cancelAnimationFrame(id);
-  }, []);
-
-  // Infobulle de la barre repliée, rendue en PORTAL (position fixe) : la barre
-  // repliée est `overflow-hidden` pour un repli/dépli animé sans débordement de
-  // texte, ce qui clipperait une infobulle absolue posée à droite de l'icône.
+  // Infobulle de la barre repliée, rendue en PORTAL (position fixe) pour ne
+  // jamais être rognée par les bords du rail.
   const [tip, setTip] = useState<{ text: string; top: number; left: number } | null>(null);
   const showTip = (e: React.MouseEvent<HTMLElement>, text: string) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -102,238 +61,227 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
   };
   const hideTip = () => setTip(null);
 
-  /* Une entrée du rail. Pliée ou dépliée, c'est la MÊME pilule : dépliée elle
-     contient icône + libellé, pliée elle se referme sur son icône. Rien ne
-     change de forme au pli, seule la largeur du rail bouge — c'est ce qui rend
-     l'animation lisible au lieu de donner l'impression que la barre se
-     recompose. */
-  const row = ({
+  const tipHandlers = (label: string) =>
+    collapsed
+      ? {
+          onMouseEnter: (e: React.MouseEvent<HTMLElement>) => showTip(e, label),
+          onMouseLeave: hideTip,
+        }
+      : {};
+
+  const renderEntry = ({
     key,
     label,
     icon,
     active,
     target,
     onActivate,
+    index,
     badge,
   }: {
     key: string;
     label: string;
-    icon: ReactNode;
+    icon: React.ReactNode;
     active: boolean;
-    target?: Page;
+    target: Page;
     onActivate: () => void;
-    badge?: ReactNode;
+    index?: string;
+    badge?: React.ReactNode;
   }) => (
     <button
       key={key}
+      type="button"
       onClick={onActivate}
-      onPointerEnter={target ? () => preloadPage(target) : undefined}
-      onFocus={target ? () => preloadPage(target) : undefined}
-      onMouseEnter={collapsed ? (e) => showTip(e, label) : undefined}
-      onMouseLeave={collapsed ? hideTip : undefined}
+      onPointerEnter={() => preloadPage(target)}
+      onFocus={() => preloadPage(target)}
+      {...tipHandlers(label)}
       aria-label={label}
-      aria-current={active ? "page" : undefined}
-      data-rail-active={active ? "true" : undefined}
-      className={cn("rail-item relative z-[2] w-full", active && "rail-item-active")}
+      aria-current={page === target ? "page" : undefined}
+      className={cn("rail-entry", active && "rail-entry-active")}
     >
-      <span className="rail-icon relative">
-        {icon}
-        {badge}
-      </span>
-      {/* Le libellé RESTE dans le DOM plié ou déplié : il s'efface en fondu
-          pendant que le rail se resserre au lieu de disparaître d'un coup
-          (l'ancien saut de mise en page au premier frame du pli). Plié, il
-          est masqué aux lecteurs d'écran — le bouton porte déjà
-          `aria-label`. */}
-      <span className="rail-label truncate" aria-hidden={collapsed || undefined}>
-        {label}
-      </span>
+      {icon}
+      <span className="rail-entry-label">{label}</span>
+      {badge}
+      {index && (
+        <span className="rail-entry-index tv-num" aria-hidden="true">
+          {index}
+        </span>
+      )}
     </button>
   );
-
-  const settingsSection = SECTION_META.settings;
-  const settingsTarget = defaultPageOfSection("settings");
 
   return (
     <aside
       className={cn(
-        // Le rayon vit dans `.rail` (token `--tv-shell-radius`), partagé
-        // avec la fenêtre de contenu : une seule valeur pour les deux coques.
         "rail relative z-[var(--tv-z-rail)] hidden shrink-0 flex-col md:flex",
-        // Une capsule qui FLOTTE : elle ne touche aucun bord. La hauteur se
-        // calcule sur le viewport moins ses propres marges, pour que le fond de
-        // la page passe au-dessus ET en dessous d'elle.
-        "rail-dock sticky top-3 my-3 ml-3 h-[calc(100dvh-1.5rem)]",
-        collapsed ? "rail-collapsed w-[68px]" : "w-[204px]",
+        "sticky top-3 my-3 ml-3 h-[calc(100dvh-1.5rem)]",
+        collapsed ? "rail-collapsed w-[72px]" : "w-[232px]",
       )}
     >
-      <div className="flex h-full min-h-0 flex-col">
-        {/* ── MARQUE + PLI ──
-            Déplié : disque blanc + nom à gauche, chevron à droite.
-            Plié : le disque seul, centré. Le chevron descend sous la marque,
-            car sur 68px de large il n'y a pas de place pour deux objets. */}
-        <div className="rail-dock-head flex shrink-0 items-center justify-between gap-2 pl-[17px] pr-3 pt-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            {/* L'ancien sigle, restauré : c'est l'identité de la marque, elle
-                ne se remplace pas à la faveur d'un thème. Le disque blanc qui
-                le portait a sauté — le sigle a son propre fond et se suffit. */}
+      <div className="rail-shell flex h-full min-h-0 flex-col">
+        {/* ── MARQUE + PLI ── Le sigle est posé librement sur le rail, sans
+            tuile ni bordure. Plié, il reste seul et centré. */}
+        <header className="rail-head flex shrink-0 items-center justify-between gap-2">
+          <div className="rail-brand flex min-w-0 items-center gap-2.5">
             <img
               className="rail-brand-mark"
               src={logoSrc}
               alt="TradeVault"
-              width={34}
-              height={34}
+              width={36}
+              height={36}
             />
-            <span className="rail-label min-w-0" aria-hidden={collapsed || undefined}>
-              <BrandWord className="truncate text-[0.9375rem] text-white" />
+            <span className="rail-label rail-wordmark min-w-0" aria-hidden={collapsed || undefined}>
+              <BrandWord className="truncate text-[16px] text-white" />
             </span>
           </div>
-          {/* Le chevron n'existe en haut que DÉPLIÉ. Plié, la tête du rail est
-              le disque de marque et rien d'autre — un second objet sur 68px de
-              large casserait la colonne d'icônes. Il repasse au pied. */}
           {!collapsed && (
             <button
+              type="button"
               onClick={toggleCollapsed}
-              aria-expanded
+              aria-expanded="true"
               aria-label={t("nav.collapseSidebar")}
               title={t("nav.collapseSidebar")}
               className="rail-toggle"
             >
-              {/* Le pictogramme du panneau latéral (carré, bande à gauche) :
-                  il dit ce qu'il replie, là où un chevron ne disait qu'une
-                  direction. */}
               <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
-        </div>
+        </header>
 
-        {/* ── NAVIGATION ── */}
-        {/* La nav occupe toute la hauteur : les sections en haut, la boîte de
-            réception et les réglages en bas (maquette Liquid v1). Tout reste
-            DANS la nav, pour que la pilule active glisse aussi jusqu'à eux. */}
-        <nav
-          ref={navRef}
-          className="rail-dock-nav relative flex min-h-0 flex-1 flex-col px-2.5 py-3"
-        >
-          {/* La languette, DERRIÈRE les entrées (z-index 1 contre 2) : c'est
-              une surface, pas un cadre autour du texte. */}
-          {tab && (
-            <span
-              aria-hidden="true"
-              className={cn("rail-tab", ready && "rail-tab-ready")}
-              style={{ transform: `translateY(${tab.top}px)`, height: tab.height }}
-            />
-          )}
-          <div className="rail-dock-group space-y-1.5">
-            {SECTIONS.filter((section) => section.id !== "settings").map((section) => {
+        {/* ── L'INDEX ── Les sections sont numérotées comme un sommaire de
+            terminal. La section active déploie ses pages : on voit toujours
+            où l'on est et ce qui se trouve juste à côté. */}
+        <nav className="rail-nav flex min-h-0 flex-1 flex-col" aria-label={t("nav.groupNavigate")}>
+          <div className="rail-tree">
+            {MAIN_SECTIONS.map((section, i) => {
               const { labelKey, icon: Icon } = SECTION_META[section.id];
-              const active = sectionForPage(page) === section.id;
+              const label = t(labelKey);
               const target = defaultPageOfSection(section.id);
-              return row({
-                key: section.id,
-                label: t(labelKey),
-                active,
-                target,
-                onActivate: () => setPage(target),
-                // L'icône HÉRITE de la couleur de la pilule : blanche au repos,
-                // vert foncé quand la pilule est active. Aucune couleur propre.
-                icon: <Icon className="h-[18px] w-[18px]" strokeWidth={1.9} />,
-              });
+              const isActive = activeSection === section.id;
+              const children = pagesOfSection(section.id);
+              return (
+                <div key={section.id} className="rail-section">
+                  {renderEntry({
+                    key: section.id,
+                    label,
+                    active: isActive,
+                    target,
+                    onActivate: () => setPage(target),
+                    index: String(i + 1).padStart(2, "0"),
+                    icon: <Icon className="rail-entry-icon" strokeWidth={1.75} />,
+                  })}
+                  {isActive && !collapsed && children.length > 1 && (
+                    <div className="rail-subnav" role="group" aria-label={label}>
+                      {children.map((child) => {
+                        const childLabel = t(PAGE_META[child].labelKey);
+                        const childActive = page === child;
+                        return (
+                          <button
+                            key={child}
+                            type="button"
+                            onClick={() => setPage(child)}
+                            onPointerEnter={() => preloadPage(child)}
+                            onFocus={() => preloadPage(child)}
+                            aria-current={childActive ? "page" : undefined}
+                            className={cn("rail-subentry", childActive && "rail-subentry-active")}
+                          >
+                            <span className="rail-subentry-dot" aria-hidden="true" />
+                            <span className="truncate">{childLabel}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
             })}
           </div>
 
-          <div className="rail-dock-end mt-auto space-y-1.5 pt-3">
-            <span className="rail-divider" aria-hidden />
-            {row({
+          {/* ── UTILITAIRES ── Boîte de réception et réglages restent en bas
+              de l'index, derrière un filet, comme les commandes système. */}
+          <div className="rail-utility mt-auto">
+            {renderEntry({
               key: "inbox",
               label: t("nav.inbox"),
               active: page === "inbox",
               target: "inbox",
               onActivate: () => setPage("inbox"),
-              icon: <Bell className="h-[18px] w-[18px]" strokeWidth={1.9} />,
+              icon: <Bell className="rail-entry-icon" strokeWidth={1.75} />,
               badge:
                 unread > 0 ? (
-                  <span
-                    className="absolute -right-2 -top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--tv-danger)] px-[3px] text-[10px] font-bold leading-none text-white"
-                    role="status"
-                  >
+                  <span className="rail-entry-badge tv-num" role="status">
                     {badgeLabel(unread)}
                   </span>
                 ) : undefined,
             })}
-            {row({
+            {renderEntry({
               key: "settings",
               label: t(settingsSection.labelKey),
-              active: sectionForPage(page) === "settings",
+              active: activeSection === "settings",
               target: settingsTarget,
               onActivate: () => setPage(settingsTarget),
-              icon: <settingsSection.icon className="h-[18px] w-[18px]" strokeWidth={1.9} />,
+              icon: <SettingsIcon className="rail-entry-icon" strokeWidth={1.75} />,
             })}
           </div>
         </nav>
 
-        {/* ── LE PIED : COMPTE, RÉGLAGES, SORTIE ──
-            Le sélecteur de compte existe dans LES DEUX états du rail. Il
-            n'était rendu que déplié : pour changer de compte, il fallait
-            déplier la barre, changer, replier. Plié, il se réduit au disque de
-            couleur du compte — un objet de 40px, à la même place, qui ouvre la
-            même feuille. */}
+        {/* ── LE PIED ── Compte et profil sur deux lignes sobres, sans cartes
+            emboîtées. Plié, chaque ligne se réduit à son disque. */}
         {user && (
-          <div className="rail-dock-foot shrink-0 px-2.5 pb-3">
-            <div className={cn(collapsed ? "space-y-1.5" : "space-y-2")}>
-              <AccountSwitcher
-                variant="card"
-                compact={collapsed}
-                balance={(activeAccount?.startingBalance ?? 0) + totalPnl}
-              />
-              {collapsed ? (
-                <>
-                  <button
-                    onClick={() => setMenuOpen(true)}
-                    aria-label={t("nav.myAccount")}
-                    title={t("nav.myAccount")}
-                    className="rail-me-disc mx-auto"
-                  >
-                    {user.name.charAt(0).toUpperCase()}
-                  </button>
-                  <button
-                    onClick={toggleCollapsed}
-                    aria-expanded={false}
-                    aria-label={t("nav.expandSidebar")}
-                    title={t("nav.expandSidebar")}
-                    className="rail-chip rail-dock-control mx-auto h-10 w-10"
-                  >
-                    <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
-                  </button>
-                </>
-              ) : (
-                /* LA CARTE UTILISATEUR (maquette v1) : l'initiale, le nom,
-                   l'adresse ; elle ouvre le menu du compte (réglages,
-                   déconnexion). Les réglages vivent aussi dans la nav. */
+          <footer className={cn("rail-foot shrink-0", collapsed && "rail-foot-compact")}>
+            <AccountSwitcher
+              variant="card"
+              compact={collapsed}
+              balance={(activeAccount?.startingBalance ?? 0) + totalPnl}
+            />
+            {collapsed ? (
+              <>
                 <button
                   type="button"
                   onClick={() => setMenuOpen(true)}
                   aria-label={t("nav.myAccount")}
-                  className="rail-me"
+                  title={t("nav.myAccount")}
+                  className="rail-me-disc"
                 >
-                  <span className="rail-me-disc" aria-hidden>
-                    {user.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1 text-left">
-                    <span className="block truncate text-[13px] font-semibold text-white">
-                      {user.name}
-                    </span>
-                    <span className="block truncate text-[11px] text-slate-500">{user.email}</span>
-                  </span>
-                  <MoreHorizontal className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+                  {user.name.charAt(0).toUpperCase()}
                 </button>
-              )}
-            </div>
-          </div>
+                <button
+                  type="button"
+                  onClick={toggleCollapsed}
+                  aria-expanded="false"
+                  aria-label={t("nav.expandSidebar")}
+                  title={t("nav.expandSidebar")}
+                  className="rail-collapse"
+                >
+                  <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label={t("nav.myAccount")}
+                className="rail-me"
+              >
+                <span className="rail-me-disc" aria-hidden="true">
+                  {user.name.charAt(0).toUpperCase()}
+                </span>
+                <span className="min-w-0 flex-1 text-left">
+                  <span className="block truncate text-[13px] font-medium leading-tight text-white">
+                    {user.name}
+                  </span>
+                  <span className="mt-0.5 block truncate text-[11px] leading-tight text-slate-500">
+                    {user.email}
+                  </span>
+                </span>
+                <MoreHorizontal className="h-4 w-4 shrink-0 text-slate-600" aria-hidden="true" />
+              </button>
+            )}
+          </footer>
         )}
       </div>
 
-      {/* ── Menu compact (sidebar repliée) : compte + déconnexion ── */}
+      {/* ── Menu compact : compte + déconnexion ── */}
       {user && (
         <Modal
           open={menuOpen}
@@ -341,7 +289,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
           wrapperClassName="z-[var(--tv-z-modal)] md:items-center md:justify-center"
           className="md:max-w-xs"
         >
-          <div className="px-5 py-4 border-b border-white/[0.06] flex items-center gap-3">
+          <div className="flex items-center gap-3 border-b border-white/[0.06] px-5 py-4">
             <div className="grid h-10 w-10 place-items-center rounded-2xl bg-[rgb(var(--tv-accent-rgb)/0.14)] text-sm font-bold text-[var(--tv-highlight)]">
               {user.name.charAt(0).toUpperCase()}
             </div>
@@ -350,28 +298,30 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               <div className="truncate text-[11px] text-slate-500">{user.email}</div>
             </div>
           </div>
-          <div className="p-3 space-y-1">
+          <div className="space-y-1 p-3">
             <button
+              type="button"
               onClick={() => {
                 setMenuOpen(false);
                 setPage(settingsTarget);
               }}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-slate-300 hover:bg-white/[0.06] transition-colors"
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-slate-300 transition-colors hover:bg-white/[0.06]"
             >
-              <span className="w-7 h-7 rounded-lg bg-white/[0.04] flex items-center justify-center shrink-0">
-                <SettingsIcon className="w-3.5 h-3.5 text-slate-400" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/[0.04]">
+                <SettingsIcon className="h-3.5 w-3.5 text-slate-400" />
               </span>
               <span className="text-[13px] font-medium">{t("nav.settings")}</span>
             </button>
             <button
+              type="button"
               onClick={() => {
                 setMenuOpen(false);
                 logout();
               }}
-              className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-red-400 hover:bg-red-500/10 transition-colors"
+              className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-red-400 transition-colors hover:bg-red-500/10"
             >
-              <span className="w-7 h-7 rounded-lg bg-red-500/10 flex items-center justify-center shrink-0">
-                <LogOut className="w-3.5 h-3.5" />
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-500/10">
+                <LogOut className="h-3.5 w-3.5" />
               </span>
               <span className="text-[13px] font-medium">{t("common.signOut")}</span>
             </button>
