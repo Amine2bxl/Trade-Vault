@@ -1,4 +1,4 @@
-import type { ElementType } from "react";
+import type { ReactNode } from "react";
 import { navigateTo, openTrades } from "@/app/utils/navigate";
 import {
   X,
@@ -8,11 +8,13 @@ import {
   Lightbulb,
   Compass,
   Image as ImageIcon,
-  TrendingUp,
+  Layers,
 } from "@/shared/ui/icons";
 import { MissedOpportunity } from "@/app/types";
 import { cn } from "@/shared/ui/cn";
-import { ScreenshotsView } from "./MissedOpportunities";
+import { CLASS_KEYS, OUTCOME_KEYS, REASON_KEYS, ScreenshotsView } from "./MissedOpportunities";
+import { missedR } from "./missedModel";
+import { directionBadgeClass, directionLabel } from "@/domain/tradeCalcs";
 import { useT } from "@/app/i18n/LanguageContext";
 import { Modal } from "@/shared/ui";
 import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
@@ -39,74 +41,60 @@ const LOCALE_MAP: Record<string, string> = {
   hi: "hi-IN",
 };
 
-// La hiérarchie vient des libellés et de l'espacement, sans quatre couleurs de rubrique.
-const SECTION_STYLE = {
-  border: "border-[var(--tv-border)]",
-  bg: "bg-[var(--tv-plate-2)]",
-  text: "text-slate-300",
-  iconBg: "bg-[var(--tv-plate-1)]",
-  bar: "bg-[var(--tv-border-strong)]",
-};
-const TONES = {
-  red: SECTION_STYLE,
-  amber: SECTION_STYLE,
-  blue: SECTION_STYLE,
-  emerald: SECTION_STYLE,
-};
-
-function Section({
-  tone,
+/**
+ * LA FICHE D'UN SETUP MANQUÉ — même grammaire que la fiche d'un trade.
+ *
+ * Une fenêtre à hauteur fixe, deux colonnes symétriques, aucun défilement
+ * général : à gauche le setup (niveaux, raison, captures, liens), à droite
+ * l'histoire en trois temps (ce qui s'est passé, la leçon mise en avant, le
+ * plan A+). Les textes très longs défilent DANS leur panneau, jamais la fiche.
+ */
+function Panel({
   icon: Icon,
   label,
   children,
-  big,
+  tone = "neutral",
   empty,
+  className,
 }: {
-  tone: keyof typeof TONES;
-  icon: ElementType;
+  icon: ReactNode;
   label: string;
-  children: React.ReactNode;
-  big?: boolean;
+  children: ReactNode;
+  tone?: "neutral" | "accent";
   empty?: boolean;
+  className?: string;
 }) {
-  const s = TONES[tone];
   return (
-    <div
+    <section
       className={cn(
-        // Une plaque pleine en relief (et non un voile teinté à 4 % qui se
-        // lisait comme un carré gris) ; la teinte vit dans le rail, l'icône
-        // et un liseré — la section « Leçon » garde son fond d'accent.
-        "tv-relief relative overflow-hidden rounded-2xl border bg-[var(--tv-plate-2)] transition",
-        s.border,
-        tone === "blue" && s.bg,
-        empty && "opacity-50",
+        "tv-tdetail-panel flex min-h-0 flex-col",
+        tone === "accent" && "tv-missed-lesson",
+        className,
       )}
     >
-      <div className={cn("absolute inset-y-0 left-0 w-[3px]", s.bar)} />
-      <div className={cn("py-3.5 px-4 md:px-5", big && !empty && "py-4 md:py-5")}>
-        <div className="flex items-center gap-2 mb-2">
-          <div
-            className={cn(
-              "rounded-lg flex items-center justify-center shrink-0",
-              s.iconBg,
-              big ? "w-7 h-7" : "w-6 h-6",
-            )}
-          >
-            <Icon className={cn(s.text, big ? "w-4 h-4" : "w-3.5 h-3.5")} />
-          </div>
-          <span
-            className={cn(
-              "uppercase tracking-[0.12em] font-bold",
-              s.text,
-              big ? "text-[11px]" : "text-[10px]",
-            )}
-          >
-            {label}
-          </span>
-        </div>
+      <div className="mb-2 flex shrink-0 items-center gap-2">
+        <span
+          className={cn(
+            "grid h-6 w-6 shrink-0 place-items-center rounded-lg",
+            tone === "accent"
+              ? "bg-[rgb(var(--tv-accent-rgb)/0.16)] text-[var(--tv-highlight)]"
+              : "bg-white/[0.05] text-slate-400",
+          )}
+          aria-hidden
+        >
+          {Icon}
+        </span>
+        <span className="tv-label text-slate-400">{label}</span>
+      </div>
+      <div
+        className={cn(
+          "min-h-0 flex-1 overflow-y-auto pr-0.5 text-[13px] leading-relaxed text-slate-200",
+          empty && "italic text-slate-600",
+        )}
+      >
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -117,138 +105,241 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
   const d = new Date(missed.date + "T12:00:00");
   const dateStr = `${d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}, '${String(d.getFullYear()).slice(-2)}`;
   const shots = missed.screenshots ?? [];
+  const r = missedR(missed);
+  const shownR = r ?? (missed.estimatedR > 0 ? missed.estimatedR : null);
 
-  const body = (key: "reasonNotTaken" | "whatHappened" | "nextTimePlan") => (
-    <p className="text-sm text-slate-200 leading-relaxed whitespace-pre-wrap">
-      {missed[key] || <span className="text-slate-600 italic">{t("missed.nothingNoted")}</span>}
-    </p>
-  );
+  const text = (value: string) =>
+    value ? (
+      <p className="whitespace-pre-wrap">{value}</p>
+    ) : (
+      <span className="italic text-slate-600">{t("missed.nothingNoted")}</span>
+    );
+
+  const num = (n: number | null | undefined) =>
+    n == null ? "—" : n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  const levels: { label: string; value: number | null | undefined }[] = [
+    { label: t("missed.field.entry"), value: missed.entryPrice },
+    { label: t("missed.field.stop"), value: missed.stopPrice },
+    { label: t("missed.field.target"), value: missed.targetPrice },
+  ];
+  const hasLevels =
+    missed.entryPrice != null || missed.stopPrice != null || missed.targetPrice != null;
 
   return (
     <Modal
       open
       onClose={onClose}
-      className="tv-trade-modal max-w-2xl max-h-[86dvh] overflow-hidden flex flex-col"
+      className="md:max-w-5xl md:max-h-[min(86dvh,680px)] max-h-[92dvh] overflow-hidden"
     >
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-[var(--tv-border)] shrink-0">
-        <div className="relative flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 md:gap-3.5 min-w-0">
-            <div className="w-8 h-8 rounded-lg border border-[var(--tv-border)] bg-[var(--tv-plate-2)] flex items-center justify-center shrink-0">
-              <Target className="w-4 h-4 text-slate-400" />
+      <div className="flex min-h-0 flex-col">
+        {/* ── EN-TÊTE : identité, R manqué, actions ── */}
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--tv-border)] px-4 py-3 md:px-6">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)]">
+              <Target className="h-4.5 w-4.5 text-slate-400" aria-hidden />
             </div>
             <div className="min-w-0">
-              <h2 className="tv-title tracking-tight truncate leading-tight">
-                {missed.symbol || t("tradeDetail.missedSetup")}
-              </h2>
-              <p className="tv-num text-[11px] md:tv-prose text-slate-500 mt-0.5 truncate">
-                {dateStr}
-              </p>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="tv-title truncate leading-tight">
+                  {missed.symbol || t("tradeDetail.missedSetup")}
+                </h2>
+                {missed.direction && (
+                  <span
+                    className={cn(
+                      "rounded-md px-2 py-0.5 text-[10px] font-bold",
+                      directionBadgeClass(missed.direction),
+                    )}
+                  >
+                    {directionLabel(missed.direction)}
+                  </span>
+                )}
+                {missed.classification && (
+                  <span className="rounded-md border border-[var(--tv-border)] px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                    {t(CLASS_KEYS[missed.classification])}
+                  </span>
+                )}
+                {missed.outcome && (
+                  <span className="rounded-md border border-[var(--tv-border)] px-2 py-0.5 text-[10px] font-semibold text-slate-300">
+                    {t(OUTCOME_KEYS[missed.outcome])}
+                  </span>
+                )}
+              </div>
+              <p className="tv-num mt-0.5 truncate text-[11px] text-slate-500">{dateStr}</p>
             </div>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
             <FavoriteButton
               active={isFavorite(missed.id)}
               onToggle={() => toggleFavorite(missed.id)}
               size="md"
             />
-            {missed.estimatedR > 0 && (
-              <span className="tv-num flex items-center gap-1 text-[11px] md:text-xs px-2 md:px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/20 text-emerald-400 font-bold whitespace-nowrap">
-                <TrendingUp className="w-3 h-3 md:w-3.5 md:h-3.5" />+{missed.estimatedR.toFixed(1)}
-                {t("missed.rMissed")}
-              </span>
+            {shownR !== null && (
+              <div className="text-right">
+                <div
+                  className={cn(
+                    "tv-figure text-2xl leading-none",
+                    shownR >= 0 ? "text-emerald-400" : "text-red-400",
+                  )}
+                >
+                  {shownR >= 0 ? "+" : ""}
+                  {shownR.toFixed(1)}
+                  <span className="ml-0.5 text-sm">R</span>
+                </div>
+                <div className="mt-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+                  {t("missed.rMissed")}
+                </div>
+              </div>
             )}
-            <button
-              onClick={onClose}
-              className="w-11 h-11 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-white/5 transition-colors"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Body */}
-      <div className="overflow-y-auto flex-1 p-4 space-y-3 pb-[calc(env(safe-area-inset-bottom,0px)+16px)]">
-        {/* D'où vient ce setup, et à quoi il se compare : le plan et les trades pris ce jour-là. */}
-        <nav className="flex flex-wrap gap-x-4 gap-y-1 text-[12px]" aria-label={t("links.related")}>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              navigateTo({ page: "tradingplan" });
-            }}
-            className="inline-flex min-h-[32px] items-center font-semibold text-[var(--tv-highlight)] underline-offset-2 hover:underline"
-          >
-            {t("links.plan")}
-          </button>
-          {missed.symbol && (
             <button
               type="button"
-              onClick={() => {
-                onClose();
-                openTrades({ symbol: missed.symbol });
-              }}
-              className="inline-flex min-h-[32px] items-center font-semibold text-[var(--tv-highlight)] underline-offset-2 hover:underline"
+              onClick={onClose}
+              aria-label={t("common.close")}
+              className="grid h-9 w-9 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
             >
-              {t("links.tradesWith").replace("{v}", missed.symbol)}
+              <X className="h-5 w-5" />
             </button>
-          )}
-        </nav>
-        <Section
-          tone="red"
-          icon={Quote}
-          label={t("missed.card.why")}
-          empty={!missed.reasonNotTaken}
-        >
-          {body("reasonNotTaken")}
-        </Section>
-
-        <Section
-          tone="amber"
-          icon={Activity}
-          label={t("missed.card.what")}
-          empty={!missed.whatHappened}
-        >
-          {body("whatHappened")}
-        </Section>
-
-        {/* Lesson learned — key takeaway, strongest visual weight */}
-        <Section
-          tone="blue"
-          icon={Lightbulb}
-          label={t("missed.card.lesson")}
-          big
-          empty={!missed.lessonLearned}
-        >
-          <p className="text-sm text-slate-100 leading-relaxed whitespace-pre-wrap font-medium">
-            {missed.lessonLearned || (
-              <span className="text-slate-600 italic font-normal">{t("missed.nothingNoted")}</span>
-            )}
-          </p>
-        </Section>
-
-        <Section
-          tone="emerald"
-          icon={Compass}
-          label={t("missed.card.next")}
-          empty={!missed.nextTimePlan}
-        >
-          {body("nextTimePlan")}
-        </Section>
-
-        {shots.length > 0 && (
-          <div className="pt-1">
-            <div className="flex items-center gap-2 mb-2.5 md:mb-3">
-              <ImageIcon className="w-3.5 h-3.5 text-slate-500" />
-              <span className="tv-label text-slate-500">{t("tradeDetail.chartScreenshots")}</span>
-              <span className="tv-num text-[10px] text-slate-700 font-semibold">
-                · {shots.length}
-              </span>
-            </div>
-            <ScreenshotsView paths={shots} size="lg" />
           </div>
-        )}
+        </header>
+
+        {/* ── CORPS : deux colonnes, aucune barre de défilement générale ── */}
+        <div className="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.06fr)] md:gap-4 md:p-4">
+          {/* Colonne gauche : le setup et sa preuve. */}
+          <div className="flex min-h-0 min-w-0 flex-col gap-2.5 overflow-y-auto pr-0.5">
+            {hasLevels && (
+              <section className="tv-tdetail-panel shrink-0">
+                <div className="mb-2 flex items-center gap-2">
+                  <span
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/[0.05] text-slate-400"
+                    aria-hidden
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="tv-label text-slate-400">{t("missed.secSetup")}</span>
+                </div>
+                <div className="grid grid-cols-3 gap-2">
+                  {levels.map((lv) => (
+                    <div key={lv.label} className="rounded-xl bg-white/[0.03] px-2.5 py-2">
+                      <div className="tv-label text-slate-500">{lv.label}</div>
+                      <div className="tv-num mt-0.5 text-[13px] font-semibold text-white">
+                        {num(lv.value)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {missed.reasonCode && (
+                  <div className="mt-2.5 flex items-center gap-2 text-xs text-slate-400">
+                    <span className="tv-label text-slate-500">{t("missed.filterReason")}</span>
+                    <span className="rounded-lg border border-[var(--tv-border)] bg-white/[0.03] px-2 py-0.5 font-semibold text-slate-200">
+                      {t(REASON_KEYS[missed.reasonCode])}
+                    </span>
+                  </div>
+                )}
+              </section>
+            )}
+
+            <Panel
+              icon={<Quote className="h-3.5 w-3.5" />}
+              label={t("missed.card.why")}
+              empty={!missed.reasonNotTaken}
+              className="shrink-0"
+            >
+              {text(missed.reasonNotTaken)}
+            </Panel>
+
+            {missed.reasonCode && !hasLevels && (
+              <div className="flex shrink-0 items-center gap-2 text-xs text-slate-400">
+                <span className="tv-label text-slate-500">{t("missed.filterReason")}</span>
+                <span className="rounded-lg border border-[var(--tv-border)] bg-white/[0.03] px-2 py-0.5 font-semibold text-slate-200">
+                  {t(REASON_KEYS[missed.reasonCode])}
+                </span>
+              </div>
+            )}
+
+            {shots.length > 0 && (
+              <section className="tv-tdetail-panel min-h-0 shrink-0">
+                <div className="mb-2 flex items-center gap-2">
+                  <span
+                    className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-white/[0.05] text-slate-400"
+                    aria-hidden
+                  >
+                    <ImageIcon className="h-3.5 w-3.5" />
+                  </span>
+                  <span className="tv-label text-slate-400">
+                    {t("tradeDetail.chartScreenshots")}
+                  </span>
+                  <span className="tv-num ml-auto text-[10px] font-semibold text-slate-600">
+                    {shots.length}
+                  </span>
+                </div>
+                <div className="max-h-[190px] overflow-y-auto">
+                  <ScreenshotsView paths={shots} size="sm" />
+                </div>
+              </section>
+            )}
+
+            <nav
+              className="mt-auto flex shrink-0 flex-wrap gap-x-4 gap-y-1 pt-1 text-[12px]"
+              aria-label={t("links.related")}
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  navigateTo({ page: "tradingplan" });
+                }}
+                className="inline-flex min-h-[30px] items-center font-semibold text-[var(--tv-highlight)] underline-offset-2 hover:underline"
+              >
+                {t("links.plan")}
+              </button>
+              {missed.symbol && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    openTrades({ symbol: missed.symbol });
+                  }}
+                  className="inline-flex min-h-[30px] items-center font-semibold text-[var(--tv-highlight)] underline-offset-2 hover:underline"
+                >
+                  {t("links.tradesWith").replace("{v}", missed.symbol)}
+                </button>
+              )}
+            </nav>
+          </div>
+
+          {/* Colonne droite : l'histoire en trois temps, la leçon au centre. */}
+          <div className="flex min-h-0 min-w-0 flex-col gap-2.5">
+            <Panel
+              icon={<Activity className="h-3.5 w-3.5" />}
+              label={t("missed.card.what")}
+              empty={!missed.whatHappened}
+            >
+              {text(missed.whatHappened)}
+            </Panel>
+
+            <Panel
+              icon={<Lightbulb className="h-3.5 w-3.5" />}
+              label={t("missed.card.lesson")}
+              tone="accent"
+              empty={!missed.lessonLearned}
+            >
+              <p className="whitespace-pre-wrap font-medium text-slate-100">
+                {missed.lessonLearned || (
+                  <span className="font-normal italic text-slate-600">
+                    {t("missed.nothingNoted")}
+                  </span>
+                )}
+              </p>
+            </Panel>
+
+            <Panel
+              icon={<Compass className="h-3.5 w-3.5" />}
+              label={t("missed.card.next")}
+              empty={!missed.nextTimePlan}
+            >
+              {text(missed.nextTimePlan)}
+            </Panel>
+          </div>
+        </div>
       </div>
     </Modal>
   );

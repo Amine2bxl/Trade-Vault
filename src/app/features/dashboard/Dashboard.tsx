@@ -18,6 +18,9 @@ import {
   ClipboardCheck,
   Search,
   Target,
+  TrendingUp,
+  Gauge,
+  ShieldCheck,
   Upload,
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
@@ -349,6 +352,7 @@ export default function Dashboard({
         tone: decided === 0 ? "" : stats.winRate >= 0.5 ? "text-emerald-400" : "text-red-400",
         pct: stats.winRate,
         color: stats.winRate >= 0.5 ? CHART_GREEN : CHART_RED,
+        icon: Target,
       },
       {
         label: t("dashboard.profitFactor"),
@@ -367,6 +371,7 @@ export default function Dashboard({
               : "text-red-400",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
         color: stats.profitFactor !== null && stats.profitFactor >= 1 ? CHART_GREEN : CHART_RED,
+        icon: TrendingUp,
       },
       {
         label: t("dashboard.avgR"),
@@ -382,6 +387,7 @@ export default function Dashboard({
         tone: stats.avgRR === null ? "" : stats.avgRR >= 0 ? "text-emerald-400" : "text-red-400",
         pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
         color: stats.avgRR !== null && stats.avgRR < 0 ? CHART_RED : CHART_GREEN,
+        icon: Gauge,
       },
       {
         label: t("dashboard.discipline"),
@@ -392,6 +398,7 @@ export default function Dashboard({
         tone: "",
         pct: edge.score === null ? 0 : edge.score / 100,
         color: CHART_GREEN,
+        icon: ShieldCheck,
       },
     ];
   }, [filtered, stats, edge.score, edge.tradedDays, t]);
@@ -632,7 +639,11 @@ export default function Dashboard({
                      portent chacun leur échantillon ;
                   3. les derniers trades (deux tiers) et l'objectif du mois ;
                   4. la discipline (copilote, série) en dessous. */}
-                <section ref={heroRef} className="dash-hero" aria-label={t("dashboard.netPnl")}>
+                <section
+                  ref={heroRef}
+                  className="dash-hero dash-arrive"
+                  aria-label={t("dashboard.netPnl")}
+                >
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(
@@ -715,31 +726,67 @@ export default function Dashboard({
                    plaque, même rayon, même en-tête : rien ne s'étire autour
                    d'un chiffre isolé, la page ne défile pas. */}
                 <div className="dash-board" style={boardStyle}>
-                  <section className="dash-panel dash-main" aria-label={t("dashboard.equityCurve")}>
+                  <section
+                    className="dash-panel dash-main dash-arrive"
+                    style={{ "--d": "0.04s" } as CSSProperties}
+                    aria-label={t("dashboard.equityCurve")}
+                  >
                     <div className="dash-kpis">
-                      {kpis.map((k) => (
-                        <div key={k.label} className="dash-kpi">
-                          {/* Téléphone : libellé et provenance courts — quatre
-                              cases tiennent sur une ligne, chacune garde son n. */}
-                          <span className="tv-label dash-kpi-label">
-                            <span className="max-sm:hidden">{k.label}</span>
-                            <span className="sm:hidden">{k.short}</span>
-                          </span>
-                          <span className={cn("tv-figure dash-kpi-value", k.tone)}>{k.value}</span>
-                          <span className="dash-kpi-sub tv-num">
-                            <span className="max-sm:hidden">{k.sub}</span>
-                            <span className="sm:hidden">{k.subShort}</span>
-                          </span>
-                          <span className="dash-kpi-bar" aria-hidden>
-                            <span
-                              style={{
-                                width: `${Math.round(Math.max(0, Math.min(1, k.pct)) * 100)}%`,
-                                background: k.color,
-                              }}
-                            />
-                          </span>
-                        </div>
-                      ))}
+                      {kpis.map((k, i) => {
+                        const share = Math.max(0, Math.min(1, k.pct));
+                        const ringLen = 87.96; // 2π × rayon 14 (viewBox 36)
+                        const Icon = k.icon;
+                        return (
+                          <div
+                            key={k.label}
+                            className="dash-kpi pm-item"
+                            style={
+                              {
+                                "--kpi-color": k.color,
+                                "--d": `${0.1 + i * 0.05}s`,
+                              } as CSSProperties
+                            }
+                          >
+                            {/* Une tuile d'instrument : la pastille d'icône
+                                porte la couleur, la valeur domine, l'anneau
+                                donne la proportion sans mélanger les deux. */}
+                            <div className="dash-kpi-top">
+                              <span className="dash-kpi-chip" aria-hidden>
+                                <Icon className="dash-kpi-chip-icon" strokeWidth={2.1} />
+                              </span>
+                              {/* Téléphone : libellé et provenance courts — quatre
+                                  cases tiennent sur une ligne, chacune garde son n. */}
+                              <span className="tv-label dash-kpi-label">
+                                <span className="max-sm:hidden">{k.label}</span>
+                                <span className="sm:hidden">{k.short}</span>
+                              </span>
+                            </div>
+                            <div className="dash-kpi-row">
+                              <div className="dash-kpi-figures">
+                                <span className={cn("tv-figure dash-kpi-value", k.tone)}>
+                                  {k.value}
+                                </span>
+                                <span className="dash-kpi-sub tv-num">
+                                  <span className="max-sm:hidden">{k.sub}</span>
+                                  <span className="sm:hidden">{k.subShort}</span>
+                                </span>
+                              </div>
+                              <span className="dash-kpi-ring" title={k.sub}>
+                                <svg viewBox="0 0 36 36" focusable="false" aria-hidden>
+                                  <circle className="dash-kpi-ring-track" cx="18" cy="18" r="14" />
+                                  <circle
+                                    className="dash-kpi-ring-fill"
+                                    cx="18"
+                                    cy="18"
+                                    r="14"
+                                    strokeDasharray={`${share * ringLen} ${ringLen}`}
+                                  />
+                                </svg>
+                              </span>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                     <div className="dash-panel-head">
                       <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
@@ -782,7 +829,10 @@ export default function Dashboard({
                   <div className="dash-side">
                     {/* LE MOIS — l'objectif, sa jauge, puis trois chiffres du
                         mois en cours, sur une ligne. */}
-                    <section className="dash-panel dash-month">
+                    <section
+                      className="dash-panel dash-month dash-arrive"
+                      style={{ "--d": "0.18s" } as CSSProperties}
+                    >
                       <div className="dash-panel-head">
                         <h2 className="dash-panel-title">{t("copilot.objTitle")}</h2>
                         {hasObjective ? (
@@ -858,7 +908,10 @@ export default function Dashboard({
                     {/* LES DERNIERS TRADES — autant de lignes ENTIÈRES que le
                         panneau en contient : jamais une ligne coupée, jamais
                         de défilement. */}
-                    <section className="dash-panel dash-recent">
+                    <section
+                      className="dash-panel dash-recent dash-arrive"
+                      style={{ "--d": "0.26s" } as CSSProperties}
+                    >
                       <div className="dash-panel-head">
                         <h2 className="dash-panel-title">{t("dashboard.recentTrades")}</h2>
                         {onOpenJournal && (
@@ -899,7 +952,8 @@ export default function Dashboard({
                                       "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date)}`,
                                     }
                                   : {})}
-                                className={cn("dash-row", onEditTrade && "dash-row-action")}
+                                className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
+                                style={{ "--d": `${0.3 + i * 0.035}s` } as CSSProperties}
                               >
                                 <SymbolLogo symbol={trade.symbol} size="md" />
                                 <span className="dash-row-main">

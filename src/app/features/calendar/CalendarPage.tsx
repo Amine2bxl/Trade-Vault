@@ -563,13 +563,7 @@ function AccountCalendarPage({
              — la seule chose que cette page existe pour montrer. C'est `Kpi`,
              la case statique du produit, et la couleur reste ce qu'elle a
              toujours été : le SIGNE de la valeur. */
-          <Kpi
-            key={card.label}
-            label={card.label}
-            value={card.value}
-            tone={card.tone}
-            className={cn("animate-fade-in-up", `stagger-${card.delay}`)}
-          />
+          <Kpi key={card.label} label={card.label} value={card.value} tone={card.tone} />
         ))}
       </KpiGrid>
 
@@ -675,7 +669,11 @@ function AccountCalendarPage({
               // Plancher bas (3,5 rem) : un mois de SIX semaines tient dans la
               // même hauteur qu'un mois de cinq, ses lignes juste un peu moins
               // hautes — jamais de défilement.
-              <div key={row[0].date} className="flex flex-1 flex-col gap-0.5">
+              <div
+                key={row[0].date}
+                className="pm-item flex flex-1 flex-col gap-0.5"
+                style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
+              >
                 <div className="grid flex-1 grid-cols-8 gap-1.5">
                   {row.map((cell, colIdx) => renderDay(cell, colIdx))}
 
@@ -740,9 +738,10 @@ function AccountCalendarPage({
               <div
                 key={row[0].date}
                 className={cn(
-                  "grid flex-1 gap-0.5",
+                  "pm-item grid flex-1 gap-0.5",
                   hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
                 )}
+                style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
               >
                 {row.slice(0, 5).map((cell, colIdx) => renderDay(cell, colIdx))}
                 {hasWeekendTrades && (

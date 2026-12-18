@@ -1,4 +1,12 @@
-import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import {
+  Suspense,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Eraser } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -220,7 +228,7 @@ export default function Jarvis() {
           cadre de l'application, puis chaque réponse dans une autre carte :
           un écran dans un écran dans un écran. La conversation occupe
           maintenant la page elle-même — Jarvis parle, le trader répond. */}
-      <div className="jarvis-page flex h-full flex-col">
+      <div className="jarvis-page dash-arrive flex h-full flex-col">
         {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────
             Ils existaient déjà, adossés à des motifs mesurés sur les trades du
             trader (une proposition sans preuve chiffrée ne s'affiche PAS) —
@@ -230,7 +238,10 @@ export default function Jarvis() {
             Ils sont ici, au-dessus de la conversation, plafonnés à dix par
             mois calendaire. */}
         {user?.id && (
-          <div className="jarvis-page-proposals">
+          <div
+            className="jarvis-page-proposals dash-arrive"
+            style={{ "--d": "0.08s" } as CSSProperties}
+          >
             <ProposalsPanel userId={user.id} />
           </div>
         )}

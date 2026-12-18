@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef, type CSSProperties } from "react";
 import {
   Plus,
   Target,
@@ -14,6 +14,9 @@ import {
   Download,
   ArrowLeft,
   ArrowRight,
+  Search,
+  Lightbulb,
+  Flame,
 } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -52,6 +55,7 @@ import {
   Textarea,
   Input,
   DateField,
+  Select,
   Kpi,
   KpiGrid,
   FormSection,
@@ -78,7 +82,7 @@ import {
 } from "@/domain/missedSetup";
 import { priceOrNull } from "@/domain/executionPlan";
 
-const REASON_KEYS: Record<(typeof MISSED_REASONS)[number], TKey> = {
+export const REASON_KEYS: Record<(typeof MISSED_REASONS)[number], TKey> = {
   hesitation: "missed.reason.hesitation",
   fear: "missed.reason.fear",
   not_recognized: "missed.reason.notRecognized",
@@ -88,13 +92,13 @@ const REASON_KEYS: Record<(typeof MISSED_REASONS)[number], TKey> = {
   daily_limit: "missed.reason.dailyLimit",
   deliberate: "missed.reason.deliberate",
 };
-const CLASS_KEYS: Record<MissedClass, TKey> = {
+export const CLASS_KEYS: Record<MissedClass, TKey> = {
   valid: "missed.class.valid",
   hesitation: "missed.class.hesitation",
   skipped: "missed.class.skipped",
   invalid: "missed.class.invalid",
 };
-const OUTCOME_KEYS: Record<(typeof MISSED_OUTCOMES)[number], TKey> = {
+export const OUTCOME_KEYS: Record<(typeof MISSED_OUTCOMES)[number], TKey> = {
   target: "missed.outcome.target",
   stop: "missed.outcome.stop",
   unknown: "missed.outcome.unknown",
@@ -139,7 +143,7 @@ function emptyMissed(): MissedOpportunity {
   };
 }
 
-export default function MissedOpportunities() {
+export default function MissedOpportunities({ demo = false }: { demo?: boolean }) {
   const { user } = useAuth();
   const { activeId } = useAccounts();
   const { t, lang } = useT();
@@ -149,6 +153,11 @@ export default function MissedOpportunities() {
   const [editing, setEditing] = useState<MissedOpportunity | null>(null);
   const [viewing, setViewing] = useState<MissedOpportunity | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
+  // Recherche, raison et mois : la page se parcourt comme un carnet — on
+  // filtre sans quitter l'écran, et le compteur dit toujours ce qui reste.
+  const [query, setQuery] = useState("");
+  const [reasonFilter, setReasonFilter] = useState<"all" | (typeof MISSED_REASONS)[number]>("all");
+  const [monthFilter, setMonthFilter] = useState<string>("all");
   const {
     ids: favoriteMissedIds,
     isFavorite: isMissedFavorite,
@@ -217,7 +226,7 @@ export default function MissedOpportunities() {
 
   // Derrière le mur d'aperçu : jeu d'exemple, aucune requête. Un état vide ne
   // vend pas une page dont l'intérêt est précisément d'être remplie.
-  const preview = usePreviewMode();
+  const preview = usePreviewMode() || demo;
 
   const reload = useCallback(() => {
     if (!user) return;
@@ -336,14 +345,43 @@ export default function MissedOpportunities() {
   );
   usePageActions(headerActions);
 
+  /* Les filtres de la page : recherche libre (symbole, récit, leçon), raison
+     du non-passage, mois, favoris. Tout se combine ; aucun n'écrit en base. */
+  const visibleItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return items.filter((m) => {
+      if (favoritesOnly && !favoriteMissedIds.has(m.id)) return false;
+      if (reasonFilter !== "all" && m.reasonCode !== reasonFilter) return false;
+      if (monthFilter !== "all" && (m.date || "").slice(0, 7) !== monthFilter) return false;
+      if (!q) return true;
+      const haystack = [
+        m.symbol,
+        m.reasonNotTaken,
+        m.whatHappened,
+        m.lessonLearned,
+        m.nextTimePlan,
+        m.reasonCode ? t(REASON_KEYS[m.reasonCode]) : "",
+      ];
+      return haystack.some((v) => (v || "").toLowerCase().includes(q));
+    });
+  }, [items, favoritesOnly, favoriteMissedIds, reasonFilter, monthFilter, query, t]);
+
+  const filtering =
+    query.trim() !== "" || reasonFilter !== "all" || monthFilter !== "all" || favoritesOnly;
+  const clearFilters = () => {
+    setQuery("");
+    setReasonFilter("all");
+    setMonthFilter("all");
+    setFavoritesOnly(false);
+  };
+
   /* LE FLUX, GROUPÉ PAR MOIS — comme les opérations d'un relevé Revolut. Les
      lignes arrivent triées de la base, mais une date modifiée à l'édition
      casserait l'ordre : on retrie une copie, sans toucher à l'état. */
   const groups = useMemo(() => {
     const fmt = new Intl.DateTimeFormat(intlLocale(lang), { month: "long", year: "numeric" });
     const out: { key: string; label: string; totalR: number; items: MissedOpportunity[] }[] = [];
-    const list = favoritesOnly ? items.filter((m) => favoriteMissedIds.has(m.id)) : items;
-    for (const m of [...list].sort((a, b) => b.date.localeCompare(a.date))) {
+    for (const m of [...visibleItems].sort((a, b) => b.date.localeCompare(a.date))) {
       const key = (m.date || "").slice(0, 7);
       let g = out[out.length - 1];
       if (!g || g.key !== key) {
@@ -360,7 +398,42 @@ export default function MissedOpportunities() {
       g.totalR += missedR(m) ?? 0;
     }
     return out;
-  }, [items, lang, favoritesOnly, favoriteMissedIds]);
+  }, [visibleItems, lang]);
+
+  /* Tous les mois présents dans le carnet, du plus récent au plus ancien —
+     le sélecteur de mois doit aussi atteindre les setups au-delà des six
+     derniers mois affichés dans l'histogramme. */
+  const monthOptions = useMemo(() => {
+    const fmt = new Intl.DateTimeFormat(intlLocale(lang), { month: "long", year: "numeric" });
+    const keys = [
+      ...new Set(items.map((m) => (m.date || "").slice(0, 7)).filter((k) => k.length === 7)),
+    ].sort((a, b) => b.localeCompare(a));
+    return keys.map((key) => {
+      const [y, mo] = key.split("-").map(Number);
+      return { key, label: y && mo ? fmt.format(new Date(y, mo - 1, 1)) : key };
+    });
+  }, [items, lang]);
+
+  /* La fuite principale : la raison qui a laissé le plus de R sur la table.
+     C'est la seule phrase que la page doit retenir — elle transforme un
+     constat (« j'ai manqué +13 R ») en levier (« surtout par hésitation »). */
+  const topLeak = useMemo(() => {
+    const map = new Map<string, { key: string; label: string; r: number; n: number }>();
+    let total = 0;
+    for (const m of items) {
+      const r = missedR(m);
+      if (r === null || r <= 0) continue;
+      const key = m.reasonCode ?? "other";
+      const label = m.reasonCode ? t(REASON_KEYS[m.reasonCode]) : t("missed.reason.other");
+      const cur = map.get(key) ?? { key, label, r: 0, n: 0 };
+      cur.r += r;
+      cur.n += 1;
+      map.set(key, cur);
+      total += r;
+    }
+    const top = [...map.values()].sort((a, b) => b.r - a.r)[0] ?? null;
+    return { top, share: top && total > 0 ? top.r / total : 0 };
+  }, [items, t]);
 
   /* Les six derniers mois calendaires, mois courant compris : le R laissé sur
      la table, mois par mois. Calculé ici, depuis les lignes chargées — aucune
@@ -411,7 +484,7 @@ export default function MissedOpportunities() {
               « +13.7 R laissés sur la table » est ce qui fait de cette page un
               argument et non un carnet. Dessous, le même chiffre mois par mois,
               puis les deux cases qui le contextualisent (n et moyenne). */}
-          <aside className="animate-fade-in-up space-y-3">
+          <aside className="animate-fade-in-up space-y-3 lg:sticky lg:top-2">
             <section className="tv-missed-hero">
               <p className="tv-set-hero-eyebrow">{t("missed.totalMissed")}</p>
               <div className="tv-missed-hero-figure">
@@ -424,34 +497,90 @@ export default function MissedOpportunities() {
                   .replace("{n}", String(summary.counted))
                   .replace("{total}", String(summary.count))}
               </p>
-              <div className="tv-missed-bars" role="list" aria-label={t("missed.byMonth")}>
-                {months.map((mo, i) => (
-                  <div
-                    key={mo.key}
-                    role="listitem"
-                    className="tv-missed-bar-col"
-                    title={`${mo.label} · +${mo.r.toFixed(1)}R · ${mo.n}`}
-                  >
-                    <span className="tv-missed-bar-value">
-                      {mo.r > 0 ? `+${mo.r.toFixed(1)}` : ""}
-                    </span>
-                    <span className="tv-missed-bar-track">
-                      <span
-                        className="tv-missed-bar"
-                        data-on={i === months.length - 1}
-                        style={{
-                          height:
-                            maxMonthR > 0 && mo.r > 0
-                              ? `${Math.max(6, (mo.r / maxMonthR) * 100)}%`
-                              : "0%",
-                        }}
-                      />
-                    </span>
-                    <span className="tv-missed-bar-label">{mo.label}</span>
-                  </div>
-                ))}
+              <div className="tv-missed-bars" role="group" aria-label={t("missed.byMonth")}>
+                {months.map((mo, i) => {
+                  const selected = monthFilter === mo.key;
+                  return (
+                    <button
+                      key={mo.key}
+                      type="button"
+                      className="tv-missed-bar-col"
+                      data-active={selected}
+                      aria-pressed={selected}
+                      disabled={mo.n === 0}
+                      title={`${mo.label} · +${mo.r.toFixed(1)}R · ${mo.n}`}
+                      onClick={() => setMonthFilter((cur) => (cur === mo.key ? "all" : mo.key))}
+                    >
+                      <span className="tv-missed-bar-value">
+                        {mo.r > 0 ? `+${mo.r.toFixed(1)}` : ""}
+                      </span>
+                      <span className="tv-missed-bar-track">
+                        <span
+                          className="tv-missed-bar"
+                          data-on={selected || (monthFilter === "all" && i === months.length - 1)}
+                          style={{
+                            height:
+                              maxMonthR > 0 && mo.r > 0
+                                ? `${Math.max(6, (mo.r / maxMonthR) * 100)}%`
+                                : "0%",
+                          }}
+                        />
+                      </span>
+                      <span className="tv-missed-bar-label">{mo.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </section>
+
+            {/* La fuite principale : la raison qui a laissé le plus de R sur
+                la table, avec sa part du total. Un chiffre, un coupable. */}
+            {topLeak.top && (
+              <section className="tv-missed-leak">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[rgb(var(--tv-accent-rgb)/0.14)] text-[var(--tv-highlight)]">
+                    <Flame className="h-3.5 w-3.5" aria-hidden />
+                  </span>
+                  <span className="tv-label text-slate-400">{t("missed.topLeak")}</span>
+                </div>
+                <div className="mt-2.5 flex items-baseline justify-between gap-3">
+                  <span className="truncate text-sm font-semibold text-slate-100">
+                    {topLeak.top.label}
+                  </span>
+                  <span className="tv-figure shrink-0 text-emerald-400">
+                    +{topLeak.top.r.toFixed(1)}R
+                  </span>
+                </div>
+                <span className="tv-missed-leak-bar" aria-hidden>
+                  <span style={{ width: `${Math.round(topLeak.share * 100)}%` }} />
+                </span>
+                <div className="mt-1.5 flex items-end justify-between gap-3">
+                  <p className="text-[11px] leading-relaxed text-slate-500">
+                    {t("missed.topLeakSub")
+                      .replace("{pct}", String(Math.round(topLeak.share * 100)))
+                      .replace("{n}", String(topLeak.top.n))}
+                  </p>
+                  {topLeak.top.key !== "other" && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuery("");
+                        setMonthFilter("all");
+                        setFavoritesOnly(false);
+                        setReasonFilter(
+                          topLeak.top!.key as "all" | (typeof MISSED_REASONS)[number],
+                        );
+                      }}
+                      className="tv-missed-leak-cta"
+                    >
+                      {t("missed.seeLeak")}
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  )}
+                </div>
+              </section>
+            )}
+
             <KpiGrid cols={2}>
               <MissedTile label={t("missed.logged")} value={String(summary.count)} />
               <MissedTile label={t("missed.avgMissed")} value={`${summary.avgR.toFixed(1)}R`} />
@@ -461,17 +590,81 @@ export default function MissedOpportunities() {
           {/* ── LE FLUX : un mois, une liste groupée ─────────────────────────
               Même anatomie que les réglages : plaque à grand rayon, rangées
               séparées par un filet rentré, rien d'imbriqué. */}
-          <div className="animate-fade-in-up stagger-2 min-w-0 space-y-6">
-            <div className="flex justify-end">
+          <div className="animate-fade-in-up stagger-2 min-w-0 space-y-4">
+            <div className="tv-missed-tools">
+              <div className="relative min-w-[180px] flex-1">
+                <Search
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                  aria-hidden
+                />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={t("missed.searchPh")}
+                  aria-label={t("missed.searchPh")}
+                  className="pl-9"
+                />
+              </div>
+              <Select
+                value={reasonFilter}
+                onChange={(e) =>
+                  setReasonFilter(e.target.value as "all" | (typeof MISSED_REASONS)[number])
+                }
+                aria-label={t("missed.filterReason")}
+                className="tv-missed-select"
+              >
+                <option value="all">{t("missed.allReasons")}</option>
+                {MISSED_REASONS.map((r) => (
+                  <option key={r} value={r}>
+                    {t(REASON_KEYS[r])}
+                  </option>
+                ))}
+              </Select>
+              <Select
+                value={monthFilter}
+                onChange={(e) => setMonthFilter(e.target.value)}
+                aria-label={t("missed.filterMonth")}
+                className="tv-missed-select"
+              >
+                <option value="all">{t("missed.allMonths")}</option>
+                {monthOptions.map((o) => (
+                  <option key={o.key} value={o.key}>
+                    {o.label}
+                  </option>
+                ))}
+              </Select>
               <FavoriteFilterToggle
                 active={favoritesOnly}
                 onToggle={() => setFavoritesOnly((v) => !v)}
               />
+              {filtering && (
+                <button type="button" onClick={clearFilters} className="tv-missed-clear">
+                  <X className="h-3.5 w-3.5" aria-hidden />
+                  {t("missed.clearFilters")}
+                </button>
+              )}
             </div>
-            {favoritesOnly && groups.length === 0 && (
-              <p className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-8 text-center text-xs text-slate-500">
-                {t("favorites.empty")}
-              </p>
+            <p className="tv-missed-count" aria-live="polite">
+              {filtering
+                ? t("missed.resultsFiltered")
+                    .replace("{n}", String(visibleItems.length))
+                    .replace("{total}", String(items.length))
+                : t("missed.resultsAll").replace("{n}", String(items.length))}
+            </p>
+            {groups.length === 0 && (
+              <div className="flex flex-col items-center gap-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4 py-8 text-center">
+                <p className="text-xs text-slate-500">
+                  {favoritesOnly &&
+                  query.trim() === "" &&
+                  reasonFilter === "all" &&
+                  monthFilter === "all"
+                    ? t("favorites.empty")
+                    : t("missed.noMatch")}
+                </p>
+                <Button variant="subtle" size="sm" onClick={clearFilters}>
+                  {t("missed.clearFilters")}
+                </Button>
+              </div>
             )}
             {groups.map((g) => (
               <section key={g.key} className="space-y-2.5">
@@ -482,10 +675,15 @@ export default function MissedOpportunities() {
                   </span>
                 </div>
                 <div className="tv-missed-list">
-                  {g.items.map((m) => {
+                  {g.items.map((m, i) => {
                     const open = openIds.has(m.id);
                     return (
-                      <div key={m.id} className="tv-missed-row" data-open={open}>
+                      <div
+                        key={m.id}
+                        className="tv-missed-row pm-item"
+                        style={{ "--d": `${0.06 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
+                        data-open={open}
+                      >
                         <div
                           role="button"
                           tabIndex={0}
@@ -521,6 +719,12 @@ export default function MissedOpportunities() {
                                     ? ` · ${m.reasonNotTaken}`
                                     : ""}
                               </span>
+                              {m.lessonLearned && (
+                                <span className="tv-missed-preview">
+                                  <Lightbulb className="h-3 w-3 shrink-0" aria-hidden />
+                                  <span className="min-w-0 truncate">{m.lessonLearned}</span>
+                                </span>
+                              )}
                             </div>
                           </div>
 
@@ -702,8 +906,8 @@ function Field({
     emerald: "var(--tv-chart-green)",
   };
   return (
-    <div className="min-w-0">
-      <div className="tv-label mb-0.5 flex items-center gap-1.5 text-slate-400">
+    <div className="tv-missed-field" data-tone={tone}>
+      <div className="tv-label mb-1 flex items-center gap-1.5 text-slate-400">
         <span className="tv-trade-req" style={{ background: dots[tone] }} aria-hidden />
         {label}
       </div>

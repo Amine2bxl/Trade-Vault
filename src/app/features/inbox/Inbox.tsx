@@ -1,5 +1,5 @@
 import { numericText } from "@/shared/ui/NumericText";
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "react";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import {
   ArrowRight,
@@ -378,10 +378,11 @@ export default function Inbox() {
               <section>
                 <SectionTitle label={t("inbox.attention")} count={attention.length} accent />
                 <div className="tv-inbox-list">
-                  {attention.map((n) => (
+                  {attention.map((n, i) => (
                     <AttentionCard
                       key={n.id}
                       n={n}
+                      index={i}
                       lang={lang}
                       onOpen={() => openNotification(n)}
                       onAct={() => act(n)}
@@ -398,10 +399,11 @@ export default function Inbox() {
                 <SectionTitle label={label} count={items.length} />
                 <div className="tv-inbox-list">
                   <div className="divide-y divide-[var(--tv-border)]">
-                    {items.map((n) => (
+                    {items.map((n, i) => (
                       <Row
                         key={n.id}
                         n={n}
+                        index={i}
                         lang={lang}
                         onOpen={() => openNotification(n)}
                         onRead={() => handleMarkRead(n.id)}
@@ -448,6 +450,7 @@ function SectionTitle({
 /** Une alerte garde ses actions directes, avec la même densité que la liste. */
 function AttentionCard(props: {
   n: AppNotification;
+  index: number;
   lang: string;
   onOpen: () => void;
   onAct: () => void;
@@ -458,6 +461,7 @@ function AttentionCard(props: {
 
 function Row({
   n,
+  index = 0,
   lang,
   onOpen,
   onRead,
@@ -465,6 +469,7 @@ function Row({
   priority = false,
 }: {
   n: AppNotification;
+  index?: number;
   lang: string;
   onOpen: () => void;
   onRead: () => void;
@@ -477,7 +482,8 @@ function Row({
   const tone = SEVERITY[n.severity] ?? SEVERITY.info;
   return (
     <article
-      className="tv-inbox-row"
+      className="tv-inbox-row pm-item"
+      style={{ "--d": `${0.04 + Math.min(index, 10) * 0.035}s` } as CSSProperties}
       data-unread={unread || undefined}
       data-priority={priority || undefined}
       data-severity={n.severity}

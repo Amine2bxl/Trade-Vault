@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AlertTriangle, ClipboardCheck, Images, Plus, Search } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
@@ -304,7 +304,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   return (
     <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
       {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
-      <div className="mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
+      <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
         <div className="relative min-w-0 flex-1 md:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
@@ -432,7 +432,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
         ) : (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {shown.map((trade) => {
+              {shown.map((trade, i) => {
                 const be = isBreakEven(trade);
                 const r = measuredR(trade);
                 const firstShot = trade.screenshots[0] ?? "";
@@ -444,7 +444,8 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                     key={trade.id}
                     variant="plain"
                     hover
-                    className="group relative overflow-hidden"
+                    className="pm-item group relative overflow-hidden"
+                    style={{ "--d": `${Math.min(i, 8) * 0.035}s` } as CSSProperties}
                   >
                     <FavoriteButton
                       active={isTradeFavorite(trade.id)}

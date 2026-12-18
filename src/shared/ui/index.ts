@@ -47,6 +47,8 @@ export { Display, Heading, Text, Label } from "./Typography";
 
 export { Button } from "./Button";
 export type { ButtonProps, ButtonVariant, ButtonSize } from "./Button";
+export { LiquidCta } from "./LiquidCta";
+export type { LiquidCtaProps } from "./LiquidCta";
 export { ActionButton } from "./ActionButton";
 export type { ActionButtonProps } from "./ActionButton";
 

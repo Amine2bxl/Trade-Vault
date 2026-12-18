@@ -2,6 +2,7 @@
 @source "../src";
 @import "tw-animate-css";
 @import "./shared/ui/selection.css";
+@import "./shared/ui/liquid-cta.css";
 
 /*
  * Design system definition.
@@ -329,6 +330,18 @@
   .animate-fade-in-up {
     animation-duration: var(--duration-base) !important;
     animation-name: fade-in !important;
+    animation-delay: 0ms !important;
+  }
+  .stagger-0,
+  .stagger-1,
+  .stagger-2,
+  .stagger-3,
+  .stagger-4,
+  .stagger-5,
+  .stagger-6,
+  .stagger-7,
+  .stagger-8 {
+    animation-delay: 0ms !important;
   }
 }
 
@@ -1666,26 +1679,29 @@ input[type="number"] {
   font-feature-settings: "tnum";
 }
 
-/* Page content entrance: smooth bottom-up reveal, fast, no stagger delays.
-   Applies globally to every .animate-fade-in-up element on mount. */
+/* Page content entrance — désormais le geste du Dashboard (`lu-rise`) :
+   montée de 18px avec un léger dézoom, 0.56s sur la courbe de LiquidJournal.
+   Appliqué à chaque `.animate-fade-in-up` de l'application : la cascade des
+   pages est la même que celle du tableau de bord. `--d` permet un retard
+   explicite quand `stagger-N` ne suffit pas. */
 .animate-fade-in-up {
-  animation: fade-in-up var(--duration-base) var(--ease-out) both;
+  animation: lu-rise 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+/* Les groupes d'une page de réglages (Profil, Apparence, Abonnement…) se
+   suivent en cascade comme les panneaux du Dashboard. */
+.tv-set-group:nth-child(2) {
+  animation-delay: 60ms;
+}
+.tv-set-group:nth-child(3) {
+  animation-delay: 120ms;
+}
+.tv-set-group:nth-child(n + 4) {
+  animation-delay: 180ms;
 }
 /* Simple fade-in (no movement) — used by modals, lightboxes, overlays */
 .animate-fade-in {
   animation: fade-in var(--duration-base) var(--ease-out) both;
-}
-/* Remove all stagger delays — instant, unified entrance */
-.stagger-0,
-.stagger-1,
-.stagger-2,
-.stagger-3,
-.stagger-4,
-.stagger-5,
-.stagger-6,
-.stagger-7,
-.stagger-8 {
-  animation-delay: 0ms !important;
 }
 .animate-slide-in {
   animation: scale-in var(--duration-panel) var(--ease-out) forwards;
@@ -1699,29 +1715,34 @@ input[type="number"] {
   box-shadow: none;
 }
 
+/* La cascade des pages : 40ms par rang, comme les pas du Dashboard
+   (0.035–0.05s). Un enfant `stagger-3` part 120ms après le premier. */
 .stagger-0 {
   animation-delay: 0ms;
 }
 .stagger-1 {
-  animation-delay: 30ms;
+  animation-delay: 40ms;
 }
 .stagger-2 {
-  animation-delay: 60ms;
+  animation-delay: 80ms;
 }
 .stagger-3 {
-  animation-delay: 90ms;
-}
-.stagger-4 {
   animation-delay: 120ms;
 }
+.stagger-4 {
+  animation-delay: 160ms;
+}
 .stagger-5 {
-  animation-delay: 150ms;
+  animation-delay: 200ms;
 }
 .stagger-6 {
-  animation-delay: 180ms;
+  animation-delay: 240ms;
 }
 .stagger-7 {
-  animation-delay: 210ms;
+  animation-delay: 280ms;
+}
+.stagger-8 {
+  animation-delay: 320ms;
 }
 
 .glass {
@@ -2594,19 +2615,24 @@ svg.lucide {
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
   transition:
     background-color var(--tv-dur-1) var(--tv-ease),
-    transform var(--tv-dur-1) var(--tv-ease);
+    transform var(--tv-dur-1) var(--tv-ease),
+    scale 0.24s var(--tv-ease);
 }
 .tv-action-disc > svg {
   width: 22px;
   height: 22px;
 }
 .tv-action-primary .tv-action-disc {
-  background: var(--tv-cta);
+  /* Le dégradé + reflet diagonal du CTA LiquidJournal, en vert TradeVault. */
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
   border-color: transparent;
   color: #fff;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -1px 0 rgb(0 0 0 / 0.18);
+    inset 0 1px #ffffff4d,
+    inset 0 -1px #04124859,
+    0 8px 18px -10px rgb(6 78 52 / 0.9);
 }
 .tv-action-primary .tv-action-disc > svg {
   filter: drop-shadow(0 1px 1px rgb(4 18 11 / 0.45));
@@ -2623,7 +2649,10 @@ svg.lucide {
     background: var(--tv-surface-hover);
   }
   .tv-action-primary:hover .tv-action-disc {
-    background: var(--tv-cta-hover);
+    background:
+      linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
+      linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+    scale: 1.035;
   }
   .tv-action:hover .tv-action-label {
     color: var(--tv-text-primary);
@@ -2645,6 +2674,9 @@ svg.lucide {
   }
   .tv-action:active .tv-action-disc {
     transform: none;
+  }
+  .tv-action-primary:hover .tv-action-disc {
+    scale: none;
   }
 }
 .btn-primary,
@@ -2757,8 +2789,8 @@ a:focus-visible,
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(24 26 29 / 0.62);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  background: rgb(20 22 26 / 0.56);
+  -webkit-backdrop-filter: blur(calc(var(--tv-glass-blur) + 6px)) saturate(var(--tv-glass-saturate));
   backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   pointer-events: none;
 }
@@ -2793,24 +2825,76 @@ a:focus-visible,
   align-items: center;
   justify-content: flex-start;
   gap: 0.625rem;
-  height: var(--rail-disc);
-  padding-left: 15px;
+  height: 2.875rem;
+  padding-left: 7px;
   padding-right: 0.75rem;
   overflow: hidden;
-  border-radius: 9999px;
-  font-size: 0.875rem;
+  border-radius: 16px;
+  font-size: 0.84375rem;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
-  color: rgb(255 255 255 / 0.7);
+  color: rgb(255 255 255 / 0.66);
   background: transparent;
   transition:
     background-color var(--tv-dur-2) var(--tv-ease),
     color var(--tv-dur-2) var(--tv-ease),
-    transform var(--tv-dur-2) var(--tv-ease);
+    transform var(--tv-dur-2) var(--tv-spring);
 }
+/* DOCK — chaque entrée porte une tuile d'icône carrée aux angles adoucis,
+   comme une icône d'application posée sur le Dock. Pliée, la tuile centrée
+   porte seule l'entrée ; dépliée, le libellé s'ouvre à sa droite. */
 .rail-icon {
-  transition: transform var(--tv-dur-2) var(--tv-ease);
+  display: grid;
+  place-items: center;
+  width: 2.125rem;
+  height: 2.125rem;
+  flex-shrink: 0;
+  border-radius: 11px;
+  border: 1px solid rgb(255 255 255 / 0.055);
+  background: rgb(255 255 255 / 0.055);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  transition:
+    transform var(--tv-dur-spring) var(--tv-spring),
+    background-color var(--tv-dur-2) var(--tv-ease),
+    border-color var(--tv-dur-2) var(--tv-ease),
+    color var(--tv-dur-2) var(--tv-ease);
+}
+.rail-collapsed .rail-item {
+  gap: 0;
+  padding-left: 7px;
+  padding-right: 7px;
+}
+/* Le point d'application ouverte du Dock : un trait d'accent sur le bord
+   gauche de l'entrée active. */
+.rail-item-active::before {
+  content: "";
+  position: absolute;
+  left: 1px;
+  top: 50%;
+  width: 3px;
+  height: 16px;
+  margin-top: -8px;
+  border-radius: 9999px;
+  background: var(--tv-accent);
+  pointer-events: none;
+}
+.rail-item-active .rail-icon {
+  color: var(--tv-accent);
+  background: rgb(var(--tv-accent-rgb) / 0.15);
+  border-color: rgb(var(--tv-accent-rgb) / 0.26);
+  animation: tv-dock-bounce 380ms var(--tv-spring) both;
+}
+@keyframes tv-dock-bounce {
+  0% {
+    transform: scale(0.84);
+  }
+  55% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
 }
 /* Le libellé s'efface pendant que le rail se resserre — `opacity` seule,
    composée sur le GPU. Il part plus vite que le rail (120 ms contre 260) :
@@ -2818,7 +2902,9 @@ a:focus-visible,
    dépli, il revient en fin de course, une fois la place faite. */
 .rail-label {
   opacity: 1;
-  transition: opacity var(--tv-dur-2) var(--tv-ease) 80ms;
+  transition:
+    opacity var(--tv-dur-2) var(--tv-ease) 80ms,
+    transform var(--tv-dur-2) var(--tv-spring);
 }
 .rail-collapsed .rail-label {
   opacity: 0;
@@ -2852,14 +2938,32 @@ a:focus-visible,
  */
 @media (hover: hover) {
   .rail-item:hover {
-    background: rgb(255 255 255 / 0.06);
+    background: rgb(255 255 255 / 0.05);
     color: #fff;
   }
-  .rail-collapsed .rail-item:hover:not(.rail-item-active) {
-    background: rgb(255 255 255 / 0.08);
+  .rail-item-active:hover .rail-icon {
+    background: rgb(var(--tv-accent-rgb) / 0.18);
+    border-color: rgb(var(--tv-accent-rgb) / 0.3);
+  }
+  .rail-item:hover .rail-label {
+    transform: translateX(1px);
   }
   .rail-item:hover .rail-icon {
-    transform: scale(1.12);
+    transform: translateY(-1px) scale(1.08);
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(255 255 255 / 0.09);
+  }
+  /* Aimantation du Dock : plié, l'icône survolée grandit et ses deux
+     voisines se lèvent un peu, comme les applications du Dock macOS. */
+  .rail-collapsed .rail-item:hover .rail-icon {
+    transform: translateY(-2px) scale(1.18);
+  }
+  .rail-collapsed .rail-item:has(+ .rail-item:hover) .rail-icon,
+  .rail-collapsed .rail-item:hover + .rail-item .rail-icon {
+    transform: translateY(-1px) scale(1.07);
+  }
+  .rail-collapsed .rail-item:hover:not(.rail-item-active) {
+    background: transparent;
   }
 }
 /* L'appui : le seul moment où la pilule elle-même bouge. Il répond à un geste
@@ -2873,12 +2977,16 @@ a:focus-visible,
    changement de fond — l'information ne dépend jamais du geste. */
 @media (prefers-reduced-motion: reduce) {
   .rail-item,
-  .rail-item .rail-icon {
+  .rail-item .rail-icon,
+  .rail-label {
     transition: none;
   }
   .rail-item:hover .rail-icon,
   .rail-item:active:not(.rail-item-active) {
     transform: none;
+  }
+  .rail-item-active .rail-icon {
+    animation: none;
   }
 }
 /* ══ LA LANGUETTE ══
@@ -2902,18 +3010,18 @@ a:focus-visible,
  * CSS ne donne l'ordonnée de la n-ième entrée à travers un séparateur.
  */
 .rail-tab {
-  /* LIQUID — une pilule de verre clair, DANS le rail : elle ne rejoint plus la
-     fenêtre de contenu (il n'y a plus de fenêtre, le contenu flotte sur le
-     papier peint). Arête spéculaire d'1px, aucune ombre, aucune couleur. */
+  /* LIQUID — la pastille active du Dock : un verre clair posé DANS le rail,
+     aux angles adoucis comme les tuiles d'icônes. Arête spéculaire d'1px,
+     aucune ombre, aucune couleur. */
   position: absolute;
   left: 0.625rem;
   top: 0;
   width: calc(100% - 1.25rem);
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.085);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+    inset 0 0 0 1px rgb(255 255 255 / 0.045);
   z-index: 1;
   pointer-events: none;
 }
@@ -2944,9 +3052,6 @@ a:focus-visible,
 .rail-item-active:hover {
   background: transparent;
   color: var(--tv-text-primary);
-}
-.rail-item-active .rail-icon {
-  color: var(--tv-accent);
 }
 
 /* La longueur du couloir, calculée et non devinée, depuis le bord DROIT de
@@ -2999,16 +3104,7 @@ a:focus-visible,
   }
 }
 
-/* Le disque d'icône. Déplié il est transparent (la pilule porte le fond) ;
-   plié, c'est LUI qui devient la pilule blanche. */
-.rail-icon {
-  display: grid;
-  place-items: center;
-  width: 1.125rem;
-  height: 1.125rem;
-  flex-shrink: 0;
-  color: inherit;
-}
+
 
 /* La marque. Le sigle est posé DIRECTEMENT sur le rail, sans disque blanc :
    le disque le rapetissait d'un tiers pour ne rien ajouter, et il n'avait pas
@@ -3801,6 +3897,17 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 @media (max-width: 767px) {
   .section-tab {
     padding: 0 0.7rem;
+  }
+}
+
+/* Le trait qui sépare les applications du Dock de la boîte de réception et
+   des réglages, comme la limite de la zone des fichiers récents. */
+.rail nav > .mt-auto {
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+@media (max-width: 767px) {
+  .rail-tip {
+    display: none;
   }
 }
 
@@ -4773,6 +4880,36 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .tv-kpi-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+/* La rangée de cases entre en cascade comme les tuiles du Dashboard
+   (`pm-rise`, 12px, 0.36s) : 40ms d'écart entre deux cases. */
+.tv-kpi-grid > * {
+  animation: pm-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 40ms;
+}
+.tv-kpi-grid > :nth-child(2) {
+  animation-delay: 80ms;
+}
+.tv-kpi-grid > :nth-child(3) {
+  animation-delay: 120ms;
+}
+.tv-kpi-grid > :nth-child(4) {
+  animation-delay: 160ms;
+}
+.tv-kpi-grid > :nth-child(5) {
+  animation-delay: 200ms;
+}
+.tv-kpi-grid > :nth-child(6) {
+  animation-delay: 240ms;
+}
+.tv-kpi-grid > :nth-child(7) {
+  animation-delay: 280ms;
+}
+.tv-kpi-grid > :nth-child(8) {
+  animation-delay: 320ms;
+}
+.tv-kpi-grid > :nth-child(n + 9) {
+  animation-delay: 360ms;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -6079,6 +6216,46 @@ thead .plan-cmp-col.is-pro {
   }
 }
 
+/* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
+ * Le héros, les panneaux puis les tuiles montent dans l'ordre où l'œil les
+ * lit, avec les mêmes courbes que LiquidJournal. `--d` porte le retard de
+ * chaque pièce ; `both` garde l'état initial pendant le délai. */
+@keyframes lu-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pm-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dash-arrive {
+  animation: lu-rise 0.56s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.pm-item {
+  animation: pm-rise 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-arrive,
+  .pm-item,
+  .tv-kpi-grid > * {
+    animation: none;
+  }
+}
+
 /* ══ L'ACCUEIL FAÇON REVOLUT (Dashboard) ══
  * Le P&L de la période, seul et énorme, centré ; sa fenêtre en mots ; le
  * choix de la période ; la rangée d'actions rondes. Rien d'autre au-dessus de
@@ -6361,24 +6538,37 @@ thead .plan-cmp-col.is-pro {
   color: var(--tv-text-muted);
 }
 
-/* Les quatre chiffres : une rangée de cases égales séparées d'un filet, en
-   tête du panneau de la courbe. Libellé, chiffre, sa provenance, une jauge
-   d'un pixel. */
+/* Les quatre chiffres : quatre micro-panneaux égaux, chacun avec son anneau
+   de progression et son icône. Intégrés au panneau de la courbe sans filet
+   qui les coupe, ils se lisent comme un tableau de bord d'instruments :
+   la valeur domine, l'anneau donne la proportion d'un coup d'œil. */
 .dash-kpis {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin: -12px -14px 12px;
-  border-bottom: 1px solid var(--tv-border);
+  gap: 8px;
+  margin: 0 0 12px;
 }
 .dash-kpi {
+  position: relative;
   display: flex;
   min-width: 0;
   flex-direction: column;
-  gap: 3px;
-  padding: 10px 14px 0;
+  gap: 4px;
+  padding: 9px 11px 10px;
+  border: 1px solid var(--tv-border);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.028);
+  transition:
+    background-color var(--tv-dur-2) var(--tv-ease),
+    border-color var(--tv-dur-2) var(--tv-ease),
+    transform var(--tv-dur-2) var(--tv-spring);
 }
-.dash-kpi + .dash-kpi {
-  border-left: 1px solid var(--tv-border);
+@media (hover: hover) {
+  .dash-kpi:hover {
+    border-color: var(--tv-border-strong);
+    background: rgb(255 255 255 / 0.048);
+    transform: translateY(-1px);
+  }
 }
 .dash-kpi-label {
   overflow: hidden;
@@ -6386,9 +6576,22 @@ thead .plan-cmp-col.is-pro {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
+.dash-kpi-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dash-kpi-figures {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
 .dash-kpi-value {
   font-size: var(--tv-t-h2);
-  line-height: 1.1;
+  line-height: 1.08;
   color: var(--tv-text-primary);
 }
 .dash-kpi-sub {
@@ -6398,15 +6601,46 @@ thead .plan-cmp-col.is-pro {
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-.dash-kpi-bar {
-  display: block;
-  height: 2px;
-  margin: 8px -14px 0;
-  background: rgb(255 255 255 / 0.05);
+.dash-kpi-ring {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--kpi-color, var(--tv-accent));
 }
-.dash-kpi-bar > span {
-  display: block;
+.dash-kpi-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   height: 100%;
+  transform: rotate(-90deg);
+}
+.dash-kpi-ring-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 3.2;
+}
+.dash-kpi-ring-fill {
+  fill: none;
+  stroke: var(--kpi-color, var(--tv-accent));
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke-dasharray 520ms var(--tv-spring);
+}
+.dash-kpi-ring-icon {
+  width: 15px;
+  height: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-kpi,
+  .dash-kpi-ring-fill {
+    transition: none;
+  }
+  .dash-kpi:hover {
+    transform: none;
+  }
 }
 .dash-chart {
   position: relative;
@@ -6421,17 +6655,38 @@ thead .plan-cmp-col.is-pro {
     padding: 10px 12px;
   }
   .dash-kpis {
-    margin: -10px -12px 8px;
+    gap: 6px;
+    margin: 0 0 8px;
   }
   .dash-kpi {
     gap: 2px;
-    padding: 8px 8px 0;
+    padding: 7px 8px 8px;
+    border-radius: 14px;
   }
   .dash-kpi-value {
     font-size: var(--tv-t-body);
   }
-  .dash-kpi-bar {
-    margin: 6px -8px 0;
+  .dash-kpi-row {
+    display: block;
+  }
+  .dash-kpi-ring {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 16%, transparent);
+  }
+  .dash-kpi-ring svg {
+    display: none;
+  }
+  .dash-kpi-ring-icon {
+    width: 11px;
+    height: 11px;
+  }
+  .dash-kpi-label {
+    padding-right: 20px;
   }
   .dash-chart {
     min-height: 90px;
@@ -6700,6 +6955,41 @@ body::after {
   background-size: 720px 720px;
   mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
+}
+/* ── FOND D'ÉCRAN PERSONNEL ────────────────────────────────────────────────
+   La photo choisie (Apparence) se glisse SOUS les étoiles et SOUS les nappes
+   du thème, avec un voile sombre réglable par-dessus pour que le verre et les
+   cartes gardent tout leur contraste. Le script de pré-peinture pose la classe
+   et la variable avant le premier rendu. */
+html.tv-wallpaper-on body::before {
+  background:
+    linear-gradient(
+        rgb(var(--tv-bg-rgb) / var(--tv-wallpaper-dim, 0.62)),
+        rgb(var(--tv-bg-rgb) / calc(var(--tv-wallpaper-dim, 0.62) + 0.12))
+      )
+      center / cover no-repeat,
+    var(--tv-wallpaper-image, none) center / cover no-repeat,
+    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
+    radial-gradient(
+      48rem 36rem at -6% 104%,
+      rgb(var(--tv-accent-2-rgb, var(--tv-accent-rgb)) / 0.08),
+      transparent 60%
+    );
+}
+html.tv-wallpaper-on:not(.tv-wallpaper-stars) body::after {
+  display: none;
+}
+html.tv-wallpaper-on.tv-wallpaper-stars body::after {
+  opacity: 0.9;
+}
+/* L'aperçu du sélecteur de fond : les mêmes étoiles, en miniature. */
+.tv-wallpaper-preview-stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--tv-sky);
+  background-size: 260px 260px;
+  opacity: 0.7;
 }
 @media print {
   body::before,
@@ -8273,6 +8563,33 @@ body.tv-app-type .offer-point-icon {
   border-color: var(--tv-border-accent);
   color: var(--tv-highlight);
 }
+/* ── FICHES DÉTAIL (TRADE & SETUP MANQUÉ) — panneaux symétriques ──────────
+   Les deux fiches du bureau partagent la même fenêtre à hauteur fixe : des
+   panneaux de même rayon, même bordure, même rembourrage, et aucun défilement
+   général. Seul un texte exceptionnellement long défile dans son panneau. */
+.tv-tdetail-panel {
+  min-width: 0;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 0.025);
+  padding: 12px;
+}
+.tv-missed-lesson {
+  border-color: color-mix(in srgb, var(--tv-accent) 26%, var(--tv-border));
+  background: rgb(var(--tv-accent-rgb) / 0.055);
+}
+.tv-tdetail-right,
+.tv-tdetail-solo,
+.tv-tdetail-notes {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+/* Les tuiles de mesures dans la colonne étroite : un peu plus compactes,
+   sans changer leur géométrie ni leur typographie. */
+.tv-tdetail-panel .tv-label {
+  letter-spacing: 0.06em;
+}
+
 /* ── SETUPS MANQUÉS — LIQUID ───────────────────────────────────────────────
    Une colonne de synthèse (le chiffre héros, ses six derniers mois, deux
    cases) et un flux groupé par mois, à la manière d'un relevé Revolut : un
@@ -8312,6 +8629,34 @@ body.tv-app-type .offer-point-icon {
   flex-direction: column;
   align-items: center;
   gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: opacity var(--tv-dur-1) var(--tv-ease);
+}
+.tv-missed-bar-col:disabled {
+  cursor: default;
+}
+.tv-missed-bar-col:focus-visible {
+  outline: 2px solid var(--tv-accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .tv-missed-bar-col:not(:disabled):hover .tv-missed-bar-track {
+    background: rgb(255 255 255 / 0.06);
+  }
+  .tv-missed-bar-col:hover .tv-missed-bar-label {
+    color: var(--tv-text-secondary);
+  }
+}
+.tv-missed-bar-col[data-active="true"] .tv-missed-bar-label {
+  color: var(--tv-text-primary);
+  font-weight: 600;
+}
+.tv-missed-bar-col[data-active="true"] .tv-missed-bar-track {
+  background: rgb(var(--tv-accent-rgb) / 0.12);
 }
 .tv-missed-bar-value {
   height: 13px;
@@ -8345,6 +8690,123 @@ body.tv-app-type .offer-point-icon {
   text-overflow: ellipsis;
   text-transform: capitalize;
   white-space: nowrap;
+}
+/* La fuite principale : une carte d'insight sous le chiffre héros. */
+.tv-missed-leak {
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+  padding: 14px 16px 13px;
+}
+.tv-missed-leak-bar {
+  display: block;
+  height: 4px;
+  margin-top: 8px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.06);
+}
+.tv-missed-leak-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tv-accent);
+}
+/* La barre d'outils du carnet : recherche, raison, mois, favoris, effacer. */
+.tv-missed-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+}
+.tv-missed-tools .tv-control {
+  height: 38px;
+  min-height: 38px;
+  font-size: 13px;
+}
+.tv-missed-select {
+  width: auto;
+  max-width: 190px;
+  flex: 0 1 auto;
+}
+.tv-missed-tools > .inline-flex,
+.tv-missed-tools > .tv-missed-clear {
+  height: 38px;
+}
+.tv-missed-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color var(--tv-dur-1) var(--tv-ease),
+    color var(--tv-dur-1) var(--tv-ease);
+}
+.tv-missed-clear:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.tv-missed-count {
+  padding-inline: 4px;
+  font-size: 11.5px;
+  color: var(--tv-text-muted);
+}
+@media (max-width: 639px) {
+  .tv-missed-tools > .relative {
+    flex-basis: 100%;
+  }
+  .tv-missed-tools .tv-control {
+    height: 44px;
+    min-height: 44px;
+  }
+  .tv-missed-select {
+    flex: 1 1 130px;
+    max-width: none;
+  }
+  .tv-missed-tools > .inline-flex,
+  .tv-missed-tools > .tv-missed-clear {
+    height: 44px;
+  }
+}
+/* L'aperçu de la leçon, directement dans la ligne repliée : la valeur ajoutée
+   se voit sans ouvrir la fiche. */
+.tv-missed-preview {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  max-width: 100%;
+  color: var(--tv-text-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+.tv-missed-preview > svg {
+  color: var(--tv-highlight);
+  opacity: 0.8;
+}
+.tv-missed-row:hover .tv-missed-preview {
+  color: var(--tv-text-secondary);
+}
+/* La fiche dépliée : quatre panneaux symétriques, la leçon mise en avant. */
+.tv-missed-field {
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-xl);
+  background: rgb(255 255 255 / 0.022);
+}
+.tv-missed-field[data-tone="blue"] {
+  border-color: color-mix(in srgb, var(--tv-accent) 24%, var(--tv-border));
+  background: rgb(var(--tv-accent-rgb) / 0.05);
 }
 .tv-missed-month {
   display: flex;
@@ -9044,14 +9506,49 @@ body.tv-app-type .offer-point-icon {
 /* Une création de trade compacte, repérable par son signe d'ajout encadré.
    32px de haut (et non les 36px de `.tv-entry-button`) : dans la barre de tête,
    le bouton pesait plus lourd que le titre de la page qu'il accompagne. */
-/* LIQUID — l'ajout du Dashboard est LE bouton d'action, plein, texte blanc :
-   plus de version teintée. Seule l'icône garde son quart de tour au survol. */
+/* LIQUIDJOURNAL — l'ajout du Dashboard est la pilule pleine `[data-primary]` :
+   dégradé d'accent + reflet diagonal, relief interne, décollage à 1.035 au
+   survol et appui à 0.97 en 90 ms. Le quart de tour du « + » reste, avec le
+   ressort de la flèche LiquidJournal. */
 .btn-primary.tv-dashboard-add {
-  min-height: 36px;
-  height: 36px;
-  padding: 0 14px 0 10px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 18px 0 12px;
   gap: 6px;
-  border-radius: var(--radius-md);
+  border-radius: 999px;
+  font-weight: 600;
+  text-shadow: 0 1px 1px rgb(4 18 11 / 0.35);
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
+  box-shadow:
+    inset 0 1px #ffffff4d,
+    inset 0 -1px #04124859,
+    0 1px 2px #0412484d,
+    0 14px 26px -12px rgb(6 78 52 / 0.85);
+  transition:
+    scale 0.24s var(--tv-ease),
+    opacity 0.15s ease,
+    box-shadow 0.24s var(--tv-ease);
+}
+.btn-primary.tv-dashboard-add:not(:disabled):hover {
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+  scale: 1.035;
+  opacity: 1;
+  box-shadow:
+    inset 0 1px #ffffff4d,
+    inset 0 -1px #04124859,
+    0 1px 2px #0412484d,
+    0 18px 34px -14px rgb(34 224 138 / 0.5);
+}
+.btn-primary.tv-dashboard-add:not(:disabled):active {
+  scale: 0.97;
+  transition-duration: 90ms;
+}
+.btn-primary.tv-dashboard-add:disabled {
+  opacity: 0.38;
 }
 .tv-dashboard-add-icon {
   display: grid;
@@ -9059,7 +9556,7 @@ body.tv-app-type .offer-point-icon {
   height: 18px;
   width: 18px;
   color: inherit;
-  transition: transform var(--tv-dur-1);
+  transition: transform 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .btn-primary.tv-dashboard-add:hover .tv-dashboard-add-icon {
   transform: rotate(90deg);
@@ -9242,6 +9739,10 @@ body.tv-app-type .offer-point-icon {
   .tv-dashboard-add-icon {
     transition: none;
     transform: none !important;
+  }
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):active {
+    scale: none;
   }
   .jarvis-thread .animate-fade-in-up,
   .jarvis-thread .animate-fade-in {
@@ -10730,4 +11231,360 @@ html.tv-app .tv-set-label {
   html.tv-app .dash-hero-figure {
     font-size: 28px;
   }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   LE DOCK macOS — passe finale du rail
+   ══════════════════════════════════════════════════════════════════════════
+   Le rail devient une capsule de Dock : verre plus dense, icônes-app carrées
+   aux angles doux, point d'application à gauche de l'active, et magnification
+   au survol quand il est replié. Les libellés restent dans le flux déplié ;
+   aucune surface ne bouge au pli en dehors de la largeur. */
+.rail.rail-dock {
+  border-radius: 26px;
+  border: 1px solid rgb(255 255 255 / 0.11);
+  background: rgb(15 17 21 / 0.5);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    inset 0 0 0 1px rgb(255 255 255 / 0.025),
+    0 26px 70px -28px rgb(0 0 0 / 0.85);
+}
+.rail.rail-dock::before {
+  background: rgb(16 18 23 / 0.56);
+  -webkit-backdrop-filter: blur(30px) saturate(165%);
+  backdrop-filter: blur(30px) saturate(165%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .rail.rail-dock::before {
+    background: var(--tv-plate-1);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .rail.rail-dock::before {
+    background: var(--tv-plate-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.rail-dock-head {
+  min-height: 62px;
+  padding: 14px 12px 10px 14px;
+}
+.rail-collapsed .rail-dock-head {
+  justify-content: center;
+  padding: 14px 0 8px;
+}
+.rail-dock .rail-brand-mark {
+  width: 38px;
+  height: 38px;
+  padding: 2px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.055);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  object-fit: contain;
+}
+.rail-dock-nav {
+  padding: 8px 10px 10px;
+}
+.rail-dock-group,
+.rail-dock-end {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rail-dock-end .rail-divider {
+  margin: 0 6px 6px;
+}
+.rail-dock .rail-divider {
+  height: 1px;
+  flex-shrink: 0;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.08);
+}
+.rail.rail-dock .rail-item {
+  height: 48px;
+  gap: 10px;
+  padding: 0 8px 0 5px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: rgb(255 255 255 / 0.64);
+}
+.rail.rail-dock .rail-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1px solid rgb(255 255 255 / 0.06);
+  background: rgb(255 255 255 / 0.055);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.085);
+  color: rgb(255 255 255 / 0.72);
+  will-change: transform;
+}
+.rail.rail-dock .rail-item svg {
+  width: 18px;
+  height: 18px;
+}
+.rail.rail-dock.rail-collapsed .rail-item {
+  gap: 0;
+  padding: 0 6px;
+}
+.rail.rail-dock .rail-label {
+  font-size: 13px;
+  letter-spacing: -0.005em;
+}
+.rail.rail-dock .rail-item-active::before {
+  left: 1px;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 9999px;
+  background: var(--tv-accent);
+  box-shadow: 0 0 0 3px rgb(var(--tv-accent-rgb) / 0.14);
+}
+.rail.rail-dock .rail-item-active .rail-icon {
+  color: var(--tv-highlight);
+  border-color: rgb(var(--tv-accent-rgb) / 0.36);
+  background: rgb(var(--tv-accent-rgb) / 0.17);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.rail.rail-dock .rail-tab {
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+.rail-dock-foot {
+  padding: 8px 10px 12px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+.rail-dock .rail-me {
+  border-radius: 14px;
+  border-color: rgb(255 255 255 / 0.065);
+  background: rgb(255 255 255 / 0.035);
+  padding: 7px;
+}
+.rail-dock .rail-me:hover {
+  background: rgb(255 255 255 / 0.065);
+}
+.rail-dock .rail-me-disc {
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(var(--tv-accent-rgb) / 0.22);
+  background: rgb(var(--tv-accent-rgb) / 0.16);
+  color: var(--tv-highlight);
+  font-size: 12px;
+}
+.rail-collapsed .rail-dock .rail-me-disc {
+  width: 38px;
+  height: 38px;
+  margin-inline: auto;
+}
+.rail-dock-control {
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.055);
+}
+@media (hover: hover) {
+  .rail.rail-dock .rail-item:hover {
+    background: rgb(255 255 255 / 0.055);
+    color: #fff;
+  }
+  .rail.rail-dock .rail-item:hover .rail-icon {
+    transform: translateY(-1px) scale(1.08);
+    border-color: rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.095);
+  }
+  .rail.rail-dock.rail-collapsed .rail-item:hover {
+    background: transparent;
+  }
+  .rail.rail-dock.rail-collapsed .rail-item:hover .rail-icon {
+    transform: translateY(-2px) scale(1.18);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rail.rail-dock .rail-item,
+  .rail.rail-dock .rail-icon {
+    transition: none;
+  }
+  .rail.rail-dock .rail-item:hover .rail-icon {
+    transform: none;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KPI DU DASHBOARD — tuiles d'instruments
+   ══════════════════════════════════════════════════════════════════════════
+   Chaque case porte une pastille d'icône teintée, sa valeur, et un anneau de
+   proportion séparé. Le liseré gauche reprend la couleur de la mesure : les
+   quatre cases se lisent comme une seule rangée d'instruments. */
+.dash-kpi {
+  gap: 7px;
+  padding: 10px 11px 10px 12px;
+  border-color: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 16%, var(--tv-border));
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 5%, var(--tv-plate-1));
+  box-shadow:
+    inset 2px 0 0 color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 65%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.dash-kpi-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.dash-kpi-chip {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 24%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 13%, transparent);
+  color: var(--kpi-color, var(--tv-accent));
+}
+.dash-kpi-chip-icon {
+  width: 12px;
+  height: 12px;
+}
+.dash-kpi-row {
+  align-items: flex-end;
+}
+.dash-kpi-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 8%, transparent);
+}
+@media (max-width: 639px) {
+  .dash-kpi {
+    padding: 7px 7px 8px 9px;
+  }
+  .dash-kpi-top {
+    gap: 5px;
+  }
+  .dash-kpi-chip {
+    width: 18px;
+    height: 18px;
+    border-radius: 6px;
+  }
+  .dash-kpi-chip-icon {
+    width: 10px;
+    height: 10px;
+  }
+  .dash-kpi-ring {
+    display: none;
+  }
+  .dash-kpi-label {
+    padding-right: 0;
+    line-height: 1.1;
+    white-space: normal;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   SETUPS MANQUÉS — action depuis la fuite principale et densité mobile
+   ══════════════════════════════════════════════════════════════════════════ */
+.tv-missed-leak-cta {
+  display: inline-flex;
+  min-height: 26px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 0 2px;
+  color: var(--tv-highlight);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--tv-dur-1) var(--tv-ease);
+}
+.tv-missed-leak-cta:hover {
+  color: var(--tv-accent);
+}
+.tv-missed-head:focus-visible {
+  outline: 2px solid var(--tv-accent);
+  outline-offset: -2px;
+  border-radius: 14px;
+}
+@media (max-width: 1023px) {
+  .tv-missed-hero {
+    padding: 18px 18px 15px;
+  }
+  .tv-missed-bars {
+    height: 100px;
+    margin-top: 16px;
+  }
+  .tv-missed-leak {
+    padding: 12px 14px;
+  }
+}
+@media (max-width: 639px) {
+  .tv-missed-hero {
+    border-radius: 22px;
+    padding: 16px 16px 13px;
+  }
+  .tv-missed-hero-figure {
+    margin-top: 6px;
+    font-size: 36px;
+  }
+  .tv-missed-hero-figure span {
+    font-size: 18px;
+  }
+  .tv-missed-bars {
+    height: 82px;
+    margin-top: 12px;
+    gap: 5px;
+  }
+  .tv-missed-bar-value {
+    font-size: 9px;
+  }
+  .tv-missed-bar-label {
+    font-size: 10px;
+  }
+  .tv-missed-bar-track,
+  .tv-missed-bar {
+    border-radius: 6px;
+  }
+  .tv-missed-leak {
+    border-radius: 18px;
+  }
+  .tv-missed-tools {
+    border-radius: 18px;
+    padding: 7px;
+  }
+  .tv-missed-head {
+    min-height: 62px;
+    gap: 8px;
+    padding: 10px 10px 10px 14px;
+  }
+  .tv-missed-disc {
+    width: 36px;
+    height: 36px;
+    margin-right: 0;
+    font-size: 11px;
+  }
+  .tv-missed-detail {
+    padding: 2px 12px 14px;
+  }
+  .tv-missed-month {
+    padding-inline: 10px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   FICHE TRADE — état vide de la capture et notes intégrées au panneau
+   ══════════════════════════════════════════════════════════════════════════ */
+.tv-tdetail-notes-panel {
+  padding: 11px 12px 12px;
+}
+.tv-tdetail-empty {
+  color: var(--tv-text-muted);
+}
+.tv-tdetail-right {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }

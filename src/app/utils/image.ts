@@ -4,7 +4,7 @@
 const MAX_EDGE = 1920; // preserve chart legibility on the long edge
 const QUALITY = 0.92; // keeps candlestick text crisp while staying reasonable in size
 
-function drawToCanvas(file: File): Promise<HTMLCanvasElement> {
+function drawToCanvas(file: File, maxEdge = MAX_EDGE): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = reject;
@@ -14,8 +14,8 @@ function drawToCanvas(file: File): Promise<HTMLCanvasElement> {
       img.onload = () => {
         let w = img.width,
           h = img.height;
-        if (w > MAX_EDGE || h > MAX_EDGE) {
-          const ratio = Math.min(MAX_EDGE / w, MAX_EDGE / h);
+        if (w > maxEdge || h > maxEdge) {
+          const ratio = Math.min(maxEdge / w, maxEdge / h);
           w = Math.round(w * ratio);
           h = Math.round(h * ratio);
         }
@@ -35,9 +35,13 @@ function drawToCanvas(file: File): Promise<HTMLCanvasElement> {
 }
 
 /** Compress to a base64 JPEG data URL (stored inline, e.g. Trade screenshots). */
-export async function compressImageToDataUrl(file: File): Promise<string> {
-  const canvas = await drawToCanvas(file);
-  return canvas.toDataURL("image/jpeg", QUALITY);
+export async function compressImageToDataUrl(
+  file: File,
+  maxEdge = MAX_EDGE,
+  quality = QUALITY,
+): Promise<string> {
+  const canvas = await drawToCanvas(file, maxEdge);
+  return canvas.toDataURL("image/jpeg", quality);
 }
 
 /** Compress to a JPEG File (uploaded to storage, e.g. Missed Setup screenshots). */

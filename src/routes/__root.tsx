@@ -122,6 +122,26 @@ const SESSION_VEIL_SCRIPT =
   "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
   "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
   "document.head.appendChild(st);setTimeout(function(){st.remove()},10000)}catch(e){}})()";
+
+/**
+ * LE FOND D'ÉCRAN PERSONNEL AVANT LE PREMIER RENDU.
+ *
+ * La photo choisie vit dans `localStorage` (`tv-wallpaper-v1`). Sans ce
+ * script, `body::before` peindrait le fond d'ambiance du thème pendant une
+ * frame avant que `ThemeProvider` ne pose la photo : un flash sombre puis un
+ * saut d'image. On valide strictement la data URL (JPEG/PNG/WebP base64) pour
+ * qu'une valeur corrompue du stockage ne puisse jamais injecter de CSS.
+ */
+const WALLPAPER_SCRIPT =
+  "(function(){try{var raw=localStorage.getItem('tv-wallpaper-v1');if(!raw)return;" +
+  "var w=JSON.parse(raw)||{};if(typeof w.image!=='string'||" +
+  "!/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(w.image))return;" +
+  "var r=document.documentElement;r.classList.add('tv-wallpaper-on');" +
+  "if(w.stars!==false)r.classList.add('tv-wallpaper-stars');" +
+  "var d=typeof w.dim==='number'&&isFinite(w.dim)?Math.min(0.92,Math.max(0.25,w.dim)):0.62;" +
+  "r.style.setProperty('--tv-wallpaper-dim',String(d));" +
+  "r.style.setProperty('--tv-wallpaper-image','url(\"'+w.image+'\")');" +
+  "}catch(e){}})()";
 import ErrorScreen from "../app/shell/ErrorScreen";
 import { SSR_LANG, langForPath } from "@/shared/lang";
 
@@ -297,6 +317,7 @@ function RootShell({ children }: { children: ReactNode }) {
          * que le CSS arrive, typiquement bien avant l'hydratation. L'effet
          * React reste en place comme filet : la bascule est idempotente. */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_FALLBACK_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: WALLPAPER_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SESSION_VEIL_SCRIPT }} />
         <script
           dangerouslySetInnerHTML={{

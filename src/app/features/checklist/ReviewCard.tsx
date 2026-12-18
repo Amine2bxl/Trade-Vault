@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Check, X } from "@/shared/ui/icons";
 import { Button, Card, Chip, CHIP_ROW, ChoiceGroup, Field, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
@@ -73,7 +73,12 @@ export function ReviewCard({ day, facts, verdict, act, observed, onClose }: Revi
   const { review } = day;
   const setReview = (patch: Partial<SessionDay["review"]>) => act({ type: "setReview", patch });
   return (
-    <Card variant="glass" pad="default" className="space-y-4">
+    <Card
+      variant="glass"
+      pad="default"
+      className="dash-arrive space-y-4"
+      style={{ "--d": "0.08s" } as CSSProperties}
+    >
       <div>
         <h2 className="tv-title">{t("chk.reviewTitle")}</h2>
         {day.endReason && (
@@ -225,7 +230,12 @@ export function ClosedCard({
   const missedFirst = day.endReason === "missed";
   const hasTrades = facts.count > 0;
   return (
-    <Card variant="glass" pad="default" className="space-y-4">
+    <Card
+      variant="glass"
+      pad="default"
+      className="dash-arrive space-y-4"
+      style={{ "--d": "0.08s" } as CSSProperties}
+    >
       <div className="flex items-center gap-2.5">
         <span
           className={cn(

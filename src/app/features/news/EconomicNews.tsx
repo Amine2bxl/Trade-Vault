@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   CalendarDays,
   Search,
@@ -405,7 +405,7 @@ export default function EconomicNews() {
   return (
     <PageContainer ref={boxRef} fit height={height}>
       {/* ── UNE SEULE BARRE : la semaine, le prochain événement, les filtres ── */}
-      <div className="ff-toolbar shrink-0">
+      <div className="ff-toolbar dash-arrive shrink-0">
         <div className="ff-week">
           <button
             type="button"
@@ -626,12 +626,18 @@ export default function EconomicNews() {
               {t("news.previous")}
             </span>
           </div>
-          {days.map(({ iso, date, events: dayEvents }) => {
+          {days.map(({ iso, date, events: dayEvents }, di) => {
             if (dayEvents.length === 0) return null;
             const isToday = iso === todayIso;
             const highCount = dayEvents.filter((e) => e.impact === "high").length;
             return (
-              <div key={iso} ref={isToday ? todayRef : undefined} role="rowgroup">
+              <div
+                key={iso}
+                ref={isToday ? todayRef : undefined}
+                role="rowgroup"
+                className="pm-item"
+                style={{ "--d": `${0.08 + Math.min(di, 8) * 0.04}s` } as CSSProperties}
+              >
                 <div className={cn("ff-day", isToday && "ff-day-today")} role="row">
                   <span className="capitalize">{dayFmt.format(date)}</span>
                   {isToday && <span className="ff-day-tag">{t("news.today")}</span>}

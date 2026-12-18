@@ -14,6 +14,7 @@ import { Icon } from "./Icon";
 import { useLandingT } from "./i18n";
 import type { LandingKey } from "./i18n";
 import { TRUSTPILOT_URL } from "@/shared/site";
+import { LiquidCta } from "@/shared/ui";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -411,17 +412,19 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
                     </button>
                   </div>
                 </div>
-                <button
+                <LiquidCta
+                  type="submit"
+                  variant="primary"
+                  arrow={!loading}
                   disabled={loading}
-                  className="btn-primary w-full h-11! mt-1 disabled:opacity-60 disabled:cursor-wait"
+                  className="mt-1 w-full disabled:cursor-wait"
                 >
                   {loading
                     ? t("auth.submitting")
                     : mode === "login"
                       ? t("auth.submit.login")
                       : t("auth.submit.signup")}
-                  {!loading && <Icon n="arrow" cls="h-4 w-4" />}
-                </button>
+                </LiquidCta>
               </form>
 
               <p className="mt-5 text-center text-[13px] text-slate-500">

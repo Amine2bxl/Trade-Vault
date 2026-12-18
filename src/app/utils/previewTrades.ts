@@ -217,6 +217,15 @@ export function previewMissed(fr: boolean): MissedOpportunity[] {
         ],
       ];
 
+  // Le modèle du 22/11 donne une raison et une classe aux exemples : sans
+  // elles, tout l'aperçu tombait dans « non précisée » et la carte de fuite
+  // principale n'avait plus rien à désigner.
+  const meta = [
+    { reasonCode: "not_recognized", classification: "valid", outcome: "target" },
+    { reasonCode: "hesitation", classification: "hesitation", outcome: "target" },
+    { reasonCode: "fear", classification: "hesitation", outcome: "target" },
+    { reasonCode: "hesitation", classification: "hesitation", outcome: "target" },
+  ] as const;
   return rows.map(([symbol, reason, happened, lesson, plan, r], i) => ({
     id: `preview-missed-${i}`,
     date: day(2 + i * 3),
@@ -227,5 +236,6 @@ export function previewMissed(fr: boolean): MissedOpportunity[] {
     nextTimePlan: plan,
     estimatedR: r,
     screenshots: [],
+    ...meta[i % meta.length],
   }));
 }

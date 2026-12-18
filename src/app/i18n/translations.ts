@@ -371,6 +371,20 @@ const en = {
   // Appearance / themes
   "appearance.title": "Appearance",
   "appearance.subtitle": "Pick a theme or craft your own. Applies everywhere, instantly.",
+  "appearance.wallpaper": "Background photo",
+  "appearance.wallpaperHint":
+    "Shown behind every page, darkened so the content stays readable. Kept on this device.",
+  "appearance.wallpaperAdd": "Choose a photo",
+  "appearance.wallpaperChange": "Change photo",
+  "appearance.wallpaperRemove": "Remove",
+  "appearance.wallpaperEmpty":
+    "No photo yet — the theme's ambient background is shown. Pick any image: car, landscape, city…",
+  "appearance.wallpaperDim": "Darkening",
+  "appearance.wallpaperDimHint": "How strongly the photo is darkened behind the app.",
+  "appearance.wallpaperStars": "Stars over the photo",
+  "appearance.wallpaperStarsHint": "Blend TradeVault's stars with your photo.",
+  "appearance.wallpaperError": "This image could not be used. Try another file.",
+  "appearance.wallpaperTooBig": "This photo is too heavy to be saved on this device.",
 
   // Inbox notifications
   "lab.saveError": "This plan could not be saved on this device.",
@@ -845,6 +859,19 @@ const en = {
   "missed.countOnDay": "missed",
   "missed.nothingNoted": "Nothing noted",
   "missed.preview": "Preview",
+  "missed.searchPh": "Search a symbol, a note, a lesson…",
+  "missed.filterReason": "Reason",
+  "missed.allReasons": "All reasons",
+  "missed.filterMonth": "Month",
+  "missed.allMonths": "All months",
+  "missed.clearFilters": "Clear",
+  "missed.resultsFiltered": "{n} of {total} setups",
+  "missed.resultsAll": "{n} setups",
+  "missed.noMatch": "No setup matches these filters.",
+  "missed.topLeak": "Biggest leak",
+  "missed.topLeakSub": "{pct}% of missed R · {n} setups",
+  "missed.seeLeak": "See these setups",
+  "missed.reason.other": "Not specified",
 
   // Jarvis — the single AI (coaching page)
   "insights.title": "Jarvis",
@@ -1400,6 +1427,7 @@ const en = {
   "tradeDetail.notes": "Notes",
   "tradeDetail.details": "Details",
   "tradeDetail.missedSetup": "Missed Setup",
+  "tradeDetail.noChart": "No chart saved for this trade",
   "tradeDetail.tradeCountSuffix": "trade",
   "tradeDetail.tradesCountSuffix": "trades",
   // TradeDetail — intent / reflection / résultat (Phase 0b Step 6I)

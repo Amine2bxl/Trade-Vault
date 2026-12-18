@@ -259,7 +259,7 @@ function DevUiBody({
             )}
             {ecran === "calculator" && <LotSizeCalculator onAddTrade={noop} setPage={noop} />}
             {ecran === "news" && <EconomicNews />}
-            {ecran === "missed" && <MissedOpportunities />}
+            {ecran === "missed" && <MissedOpportunities demo />}
             {ecran === "seasonality" && <Seasonality trades={trades} />}
             {ecran === "reports" && <Reports trades={trades} />}
             {ecran === "accounts" && (
