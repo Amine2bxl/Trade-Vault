@@ -1,5 +1,5 @@
 import { useState, type RefObject } from "react";
-import { ArrowRight } from "lucide-react";
+import { LiquidCta } from "@/shared/ui";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
@@ -113,16 +113,11 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
               <LangMenu />
             </div>
 
-            <button
-              onClick={() => open("login")}
-              /* La SŒUR du bouton principal : même rayon, même hauteur, même
-                 graisse. Un texte nu à côté d'un bouton plein se lisait comme
-                 un lien égaré dans la zone des actions, alors que les deux
-                 ouvrent la même porte. */
-              className="btn-secondaire hidden px-4 py-2 text-[13px] sm:inline-flex"
-            >
-              {t("nav.signin")}
-            </button>
+            <span className="hidden sm:inline-flex">
+              <LiquidCta variant="quiet" size="sm" onClick={() => open("login")}>
+                {t("nav.signin")}
+              </LiquidCta>
+            </span>
             {/* LE BOUTON DE LA NAV EST TOUJOURS LÀ.
               Il n'apparaissait qu'au-delà de 560px de défilement, pour éviter
               deux boutons identiques à 400px l'un de l'autre. L'argument
@@ -131,12 +126,13 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
               session, « Get Started » en crée une - et une barre dont les
               actions apparaissent en cours de route oblige à remonter pour
               les trouver. Une navigation ne se cache pas. */}
-            <button
+            <LiquidCta
+              variant="primary"
+              size="sm"
               onClick={() => open("signup", t("nav.cta.plan"))}
-              className="btn-primary px-4 py-2 text-[13px]"
             >
-              {t("nav.cta")} <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              {t("nav.cta")}
+            </LiquidCta>
             <button
               onClick={() => setMobile((v) => !v)}
               /* 44 px : ce bouton n'existe QUE sous `lg`, donc toujours au
@@ -189,24 +185,27 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
                 </span>
                 <LangMenu />
               </div>
-              <button
+              <LiquidCta
+                variant="primary"
+                arrow
                 onClick={() => {
                   setMobile(false);
                   open("signup", t("nav.cta.plan"));
                 }}
-                className="btn-primary mt-4 w-full"
+                className="mt-4 w-full"
               >
-                {t("nav.cta")} <ArrowRight className="w-4 h-4" />
-              </button>
-              <button
+                {t("nav.cta")}
+              </LiquidCta>
+              <LiquidCta
+                variant="quiet"
                 onClick={() => {
                   setMobile(false);
                   open("login");
                 }}
-                className="btn-secondaire mt-2.5 w-full py-2.5 text-sm"
+                className="mt-2.5 w-full"
               >
                 {t("nav.signin")}
-              </button>
+              </LiquidCta>
             </div>
           </div>
         )}

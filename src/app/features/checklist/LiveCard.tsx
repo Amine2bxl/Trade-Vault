@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { Button, Card, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -141,7 +141,10 @@ export default function LiveCard({
   return (
     // Grand écran : à gauche ce qu'on FAIT (porte, encodage, sorties), à
     // droite ce qu'on REGARDE (carte du plan, trades du jour), collé.
-    <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start">
+    <div
+      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,380px)] lg:items-start"
+      style={{ "--d": "0.08s" } as CSSProperties}
+    >
       <Card variant="glass" pad="default" className="relative space-y-4 overflow-hidden">
         {/* Le liseré du haut porte le sens du jour, comme celui d'un trade. */}
         <div

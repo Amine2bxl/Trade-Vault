@@ -343,8 +343,8 @@ export default function Settings({
       {/* DEUX COLONNES, AUCUN CADRE AUTOUR. Le rail des rubriques à gauche,
           les réglages de la rubrique à droite, en rangées « nom · commande ».
           Plus de carte vitrée qui en contient d'autres. */}
-      <div className="animate-fade-in-up grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <nav className="space-y-3" aria-label={t("nav.settings")}>
+      <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <nav className="dash-arrive space-y-3" aria-label={t("nav.settings")}>
           <div className="tv-set-search">
             <Search aria-hidden />
             <input
@@ -470,7 +470,7 @@ export default function Settings({
           {pane === "account" && sections.account && (
             /* Le gestionnaire porte déjà sa propre liste : pas de second cadre. */
             <>
-              <section className="tv-set-group">
+              <section className="tv-set-group animate-fade-in-up">
                 <h2 className="tv-set-title">{t("settings.paneAccount")}</h2>
                 <AccountsManager trades={trades} />
               </section>

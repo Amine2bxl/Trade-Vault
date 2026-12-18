@@ -29,7 +29,7 @@ export function SettingsGroup({
   className?: string;
 }) {
   return (
-    <section className={cn("tv-set-group", className)} data-tone={tone}>
+    <section className={cn("tv-set-group animate-fade-in-up", className)} data-tone={tone}>
       {title != null && <h2 className="tv-set-title">{title}</h2>}
       <GroupTone.Provider value={tone}>
         <div className="tv-set-list">{children}</div>

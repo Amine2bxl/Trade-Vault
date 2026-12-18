@@ -639,7 +639,11 @@ export default function Dashboard({
                      portent chacun leur échantillon ;
                   3. les derniers trades (deux tiers) et l'objectif du mois ;
                   4. la discipline (copilote, série) en dessous. */}
-                <section ref={heroRef} className="dash-hero" aria-label={t("dashboard.netPnl")}>
+                <section
+                  ref={heroRef}
+                  className="dash-hero dash-arrive"
+                  aria-label={t("dashboard.netPnl")}
+                >
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(
@@ -722,17 +726,26 @@ export default function Dashboard({
                    plaque, même rayon, même en-tête : rien ne s'étire autour
                    d'un chiffre isolé, la page ne défile pas. */}
                 <div className="dash-board" style={boardStyle}>
-                  <section className="dash-panel dash-main" aria-label={t("dashboard.equityCurve")}>
+                  <section
+                    className="dash-panel dash-main dash-arrive"
+                    style={{ "--d": "0.04s" } as CSSProperties}
+                    aria-label={t("dashboard.equityCurve")}
+                  >
                     <div className="dash-kpis">
-                      {kpis.map((k) => {
+                      {kpis.map((k, i) => {
                         const share = Math.max(0, Math.min(1, k.pct));
                         const ringLen = 87.96; // 2π × rayon 14 (viewBox 36)
                         const Icon = k.icon;
                         return (
                           <div
                             key={k.label}
-                            className="dash-kpi"
-                            style={{ "--kpi-color": k.color } as CSSProperties}
+                            className="dash-kpi pm-item"
+                            style={
+                              {
+                                "--kpi-color": k.color,
+                                "--d": `${0.1 + i * 0.05}s`,
+                              } as CSSProperties
+                            }
                           >
                             {/* Une tuile d'instrument : la pastille d'icône
                                 porte la couleur, la valeur domine, l'anneau
@@ -816,7 +829,10 @@ export default function Dashboard({
                   <div className="dash-side">
                     {/* LE MOIS — l'objectif, sa jauge, puis trois chiffres du
                         mois en cours, sur une ligne. */}
-                    <section className="dash-panel dash-month">
+                    <section
+                      className="dash-panel dash-month dash-arrive"
+                      style={{ "--d": "0.18s" } as CSSProperties}
+                    >
                       <div className="dash-panel-head">
                         <h2 className="dash-panel-title">{t("copilot.objTitle")}</h2>
                         {hasObjective ? (
@@ -892,7 +908,10 @@ export default function Dashboard({
                     {/* LES DERNIERS TRADES — autant de lignes ENTIÈRES que le
                         panneau en contient : jamais une ligne coupée, jamais
                         de défilement. */}
-                    <section className="dash-panel dash-recent">
+                    <section
+                      className="dash-panel dash-recent dash-arrive"
+                      style={{ "--d": "0.26s" } as CSSProperties}
+                    >
                       <div className="dash-panel-head">
                         <h2 className="dash-panel-title">{t("dashboard.recentTrades")}</h2>
                         {onOpenJournal && (
@@ -933,7 +952,8 @@ export default function Dashboard({
                                       "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date)}`,
                                     }
                                   : {})}
-                                className={cn("dash-row", onEditTrade && "dash-row-action")}
+                                className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
+                                style={{ "--d": `${0.3 + i * 0.035}s` } as CSSProperties}
                               >
                                 <SymbolLogo symbol={trade.symbol} size="md" />
                                 <span className="dash-row-main">

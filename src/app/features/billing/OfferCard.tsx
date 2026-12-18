@@ -1,4 +1,5 @@
-import { ArrowRight, CreditCard, ShieldCheck } from "@/shared/ui/icons";
+import { CreditCard, ShieldCheck } from "@/shared/ui/icons";
+import { LiquidCta } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import PrixAnime from "./PrixAnime";
 import {
@@ -105,18 +106,15 @@ export default function OfferCard({
         ) : (
           onChoose && (
             <>
-              <button
-                type="button"
+              <LiquidCta
+                variant={lifetime ? "primary" : "quiet"}
+                arrow
                 onClick={() => onChoose(plan)}
                 disabled={busy}
-                className={cn(
-                  "w-full justify-center disabled:opacity-60",
-                  lifetime ? "btn-primary" : "btn-ghost",
-                )}
+                className="w-full disabled:cursor-wait"
               >
                 {copy.cta[lang]}
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </button>
+              </LiquidCta>
               <p className="mt-3 text-center text-[11.5px] leading-snug text-slate-500">
                 {copy.trust[lang]}
               </p>

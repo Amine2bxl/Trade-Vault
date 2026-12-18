@@ -1,4 +1,5 @@
 import { Quote, ShieldCheck, KeyRound, Download, Check } from "lucide-react";
+import { LiquidCta } from "@/shared/ui";
 import { useLandingT, type LandingKey } from "./i18n";
 
 /**
@@ -75,9 +76,9 @@ export function TraderProof({ onStart }: { onStart: () => void }) {
             </li>
           ))}
         </ul>
-        <button onClick={onStart} className="btn-primary mt-6 w-full px-5 py-2.5 text-[.9rem]">
+        <LiquidCta variant="primary" arrow onClick={onStart} className="mt-6 w-full">
           {t("proof.cta.btn")}
-        </button>
+        </LiquidCta>
       </div>
     </div>
   );

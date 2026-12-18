@@ -1,5 +1,5 @@
 import { usePageActions } from "@/app/contexts/PageActionsContext";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchMarketSeasonality } from "@/backend/market-history.functions";
 import { MIN_YEARS_PER_MONTH } from "@/domain/marketSeasonality";
@@ -133,7 +133,7 @@ export default function Seasonality({ trades, tradesLoading }: SeasonalityProps)
             { id: "market", label: t("seasonality.viewMarket") },
             { id: "journal", label: t("seasonality.viewJournal") },
           ]}
-          className="mb-3 w-fit max-w-full shrink-0 self-start"
+          className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
         />
       )}
       {hasMarket && source === "market" ? (
@@ -241,7 +241,7 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
   usePageActions(pageControls);
 
   return (
-    <div className="animate-fade-in">
+    <div>
       {/* Highlight cards */}
       <KpiGrid cols={4} className="mb-5">
         <HighlightCard
@@ -277,7 +277,10 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
       </KpiGrid>
 
       {/* Monthly avg return chart */}
-      <div className="glass rounded-3xl p-3 md:p-4 mb-5">
+      <div
+        className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-5"
+        style={{ "--d": "0.06s" } as CSSProperties}
+      >
         <div className="flex items-center justify-between mb-4">
           <div>
             <h3 className="tv-title mb-0.5">
@@ -360,15 +363,20 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
 
       {/* Les courbes : la saison composée de l'actif, et l'equity réelle du
           trader sur ce même actif. */}
-      <SeasonalEquity
-        asset={asset}
-        peers={inCategory}
-        currentMonth={currentMonth}
-        trades={trades}
-      />
+      <div className="dash-arrive" style={{ "--d": "0.14s" } as CSSProperties}>
+        <SeasonalEquity
+          asset={asset}
+          peers={inCategory}
+          currentMonth={currentMonth}
+          trades={trades}
+        />
+      </div>
 
       {/* Category heatmap */}
-      <div className="glass rounded-3xl p-3 md:p-4">
+      <div
+        className="glass dash-arrive rounded-3xl p-3 md:p-4"
+        style={{ "--d": "0.2s" } as CSSProperties}
+      >
         <div className="flex items-center gap-2 mb-4">
           <Layers className="w-4 h-4 text-cyan-400/70" />
           <div>
@@ -636,7 +644,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   const { monthly, years, heatMax, weekdays, hours, best, worst, bestDay, bestHour } = data;
 
   return (
-    <div className="tv-fit-col animate-fade-in">
+    <div className="tv-fit-col">
       <KpiGrid cols={4} className="mb-4 shrink-0">
         <HighlightCard
           icon={<TrendingUp className="w-4 h-4" />}
@@ -679,12 +687,15 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
           { id: "year", label: t("seasonality.viewYear") },
           { id: "week", label: t("seasonality.viewWeek") },
         ]}
-        className="mb-3 w-fit max-w-full shrink-0 self-start"
+        className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
       <ScrollArea key={view} className="tv-grow animate-fade-in">
         {view === "year" && (
           <>
-            <div className="glass rounded-3xl p-3 md:p-4 mb-4">
+            <div
+              className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-4"
+              style={{ "--d": "0.06s" } as CSSProperties}
+            >
               <h3 className="tv-title mb-0.5">{t("seasonality.monthly")}</h3>
               <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
                 {t("seasonality.monthlySub")}
@@ -732,7 +743,10 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
               </div>
             </div>
 
-            <div className="glass rounded-3xl p-3 md:p-4">
+            <div
+              className="glass dash-arrive rounded-3xl p-3 md:p-4"
+              style={{ "--d": "0.12s" } as CSSProperties}
+            >
               <h3 className="tv-title mb-0.5">{t("seasonality.heatmap")}</h3>
               <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
                 {t("seasonality.heatmapSub")}
@@ -771,7 +785,10 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
           </>
         )}
         {view === "week" && (
-          <div className="grid md:grid-cols-2 gap-4">
+          <div
+            className="grid md:grid-cols-2 gap-4 dash-arrive"
+            style={{ "--d": "0.06s" } as CSSProperties}
+          >
             <div className="glass rounded-3xl p-3 md:p-4">
               <h3 className="tv-title mb-0.5">{t("seasonality.weekday")}</h3>
               <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">

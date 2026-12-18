@@ -7,6 +7,7 @@ import { SUPPORT_EMAIL } from "../types";
 import { LEGAL_ROUTES, legalBlurb, legalChrome, legalLabel, type LegalDoc } from "./legal-content";
 import { usePublicLang } from "./usePersistedLang";
 import { breadcrumbJsonLd } from "@/shared/seo";
+import { LiquidCta } from "@/shared/ui";
 import "./landing/landing.css";
 
 /**
@@ -244,12 +245,9 @@ export default function LegalPage({
                 qui a vraiment sa place à la fin d'un document légal : à qui
                 écrire quand il ne répond pas à la question. */}
             <div className="mt-16 border-t border-white/[.08] pt-8">
-              <a
-                href={`mailto:${SUPPORT_EMAIL}`}
-                className="btn-primary inline-flex px-5 py-2.5 text-[13px]"
-              >
+              <LiquidCta href={`mailto:${SUPPORT_EMAIL}`} variant="primary" size="sm" arrow>
                 <Mail className="h-4 w-4" /> {chrome.contactCta}
-              </a>
+              </LiquidCta>
             </div>
           </article>
         </div>

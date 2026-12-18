@@ -1,6 +1,7 @@
 import { lazyPage } from "@/shared/lazy-page";
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check } from "lucide-react";
+import { LiquidCta } from "@/shared/ui";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 import { Icon, type IName } from "./Icon";
 import { ShotOuVisuel } from "./ProductShot";
@@ -284,6 +285,37 @@ function SectionHead({ a, b, sub, tag }: { a: string; b?: string; sub?: string; 
  * licence porte le liseré d'accent et la phrase calculée qui la relie au
  * mensuel (`breakEvenCopy`).
  */
+/* ── L'APPARITION DU TITRE, MOT PAR MOT ──────────────────────────────────
+   Reprise de `.nipD7G_word` (LiquidJournal) : chaque mot arrive de 0.38em
+   plus bas, flouté à 10px, décalé de 30ms par `--i`. On garde les espaces
+   tels quels entre les mots pour que la lecture et les retours à la ligne
+   restent ceux du texte traduit. */
+function MotsReveles({ texte, depart = 0 }: { texte: string; depart?: number }) {
+  let i = depart;
+  return (
+    <>
+      {texte.split(/(\s+)/).map((morceau, k) => {
+        if (!morceau) return null;
+        if (/^\s+$/.test(morceau)) return morceau;
+        const indice = i++;
+        return (
+          <span
+            key={`${k}-${morceau}`}
+            className="lj-mot"
+            style={{ "--i": indice } as CSSProperties}
+          >
+            {morceau}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function nombreDeMots(texte: string) {
+  return (texte.match(/\S+/g) ?? []).length;
+}
+
 function TuilePrix({
   titre,
   montant,
@@ -315,17 +347,14 @@ function TuilePrix({
       {note && <p className="mt-1 text-[12.5px] leading-5 text-slate-500">{note}</p>}
       {cta && onChoose && (
         <div className="mt-auto pt-6">
-          <button
-            type="button"
+          <LiquidCta
+            variant={vedette ? "primary" : "quiet"}
+            arrow
             onClick={onChoose}
-            className={
-              vedette
-                ? "btn-primary w-full justify-center"
-                : "btn-secondaire min-h-[44px] w-full justify-center px-5 text-sm"
-            }
+            className="w-full"
           >
-            {cta} <Icon n="arrow" cls="h-4 w-4" />
-          </button>
+            {cta}
+          </LiquidCta>
         </div>
       )}
     </div>
@@ -417,6 +446,19 @@ function LandingPage() {
   useApparitions(racineRef, Boolean(repriseLangue));
   const lenis = useLenis();
   const reduitLeMouvement = usePrefereMoinsDeMouvement();
+  /* Le titre du héros se révèle mot par mot : `data-shown` part après la
+     première image, comme le `data-shown` des boutons Liquid. */
+  const [titreMontre, setTitreMontre] = useState(false);
+  useEffect(() => {
+    if (reduitLeMouvement) {
+      setTitreMontre(true);
+      return;
+    }
+    let raf = requestAnimationFrame(() => {
+      raf = requestAnimationFrame(() => setTitreMontre(true));
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [reduitLeMouvement]);
   useDefilementSansRendu({
     jauge: jaugeRef,
     parallaxe: parallaxeRef,
@@ -588,11 +630,18 @@ function LandingPage() {
               {/* Deux temps : la capacité, puis la faille — et l'accent sur
                   « quand ça compte », le MOMENT, seul endroit où il ajoute du
                   sens. Le passage à la ligne est la respiration voulue. */}
-              <h1 className="fade-up lq-h1">
-                {t("hero.h1a")}
+              <h1 className="lj-titre lq-h1" data-shown={titreMontre ? "oui" : undefined}>
+                <MotsReveles texte={t("hero.h1a")} />
                 <br />
-                <span className="lq-h2-soft">{t("hero.h1b1")}</span>
-                <span className="mark-accent">{t("hero.h1b2")}</span>
+                <span className="lq-h2-soft">
+                  <MotsReveles texte={t("hero.h1b1")} depart={nombreDeMots(t("hero.h1a"))} />
+                </span>
+                <span className="mark-accent">
+                  <MotsReveles
+                    texte={t("hero.h1b2")}
+                    depart={nombreDeMots(t("hero.h1a")) + nombreDeMots(t("hero.h1b1"))}
+                  />
+                </span>
               </h1>
               <p className="fade-up d2 lq-hero-sub">
                 {t("v2.hero.sub.a")}
@@ -602,20 +651,27 @@ function LandingPage() {
               {/* UN bouton plein (créer un compte), et un lien qui répond à la
                   question qui suit toute accroche — « combien ? » — avec le
                   prix d'entrée, tiré du catalogue. */}
-              <div className="fade-up d3 mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-                <button
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+                <LiquidCta
+                  variant="primary"
+                  size="lg"
+                  arrow
+                  appearDelay={0.34}
                   onClick={() => open("signup", t("nav.cta.plan"))}
-                  className="btn-primary w-full sm:w-auto"
+                  className="w-full sm:w-auto"
                 >
-                  {t("hero.cta")} <Icon n="arrow" cls="h-4 w-4" />
-                </button>
-                <a
+                  {t("hero.cta")}
+                </LiquidCta>
+                <LiquidCta
+                  variant="quiet"
+                  size="lg"
+                  appearDelay={0.42}
                   href="#pricing"
-                  className="btn-secondaire min-h-[44px] w-full px-5 text-sm sm:w-auto"
+                  className="w-full sm:w-auto"
                 >
                   {t("lq.hero.from")} <span className="tv-figure">{mensuel}</span>
                   {t("lq.perMonth")}
-                </a>
+                </LiquidCta>
               </div>
               <div className="fade-up d4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {[t("hero.t1"), t("hero.t2"), t("hero.t3")].map((s) => (
@@ -831,18 +887,17 @@ function LandingPage() {
             </div>
 
             <div className="reveal mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <button
+              <LiquidCta
+                variant="primary"
+                arrow
                 onClick={() => open("signup", t("nav.cta.plan"))}
-                className="btn-primary w-full sm:w-auto"
+                className="w-full sm:w-auto"
               >
-                {t("hero.cta")} <Icon n="arrow" cls="h-4 w-4" />
-              </button>
-              <a
-                href="/pricing"
-                className="btn-secondaire min-h-[44px] w-full px-5 text-sm sm:w-auto"
-              >
+                {t("hero.cta")}
+              </LiquidCta>
+              <LiquidCta variant="quiet" href="/pricing" className="w-full sm:w-auto">
                 {t("lq.price.compare")}
-              </a>
+              </LiquidCta>
             </div>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
               {(
@@ -935,12 +990,15 @@ function LandingPage() {
                 <br />
                 <span className="lq-h2-soft">{t("cta.title.b")}</span>
               </h2>
-              <button
+              <LiquidCta
+                variant="primary"
+                size="lg"
+                arrow
                 onClick={() => open("signup", t("nav.cta.plan"))}
-                className="btn-primary mt-9 px-8 py-3 text-lg"
+                className="mt-9"
               >
-                {t("hero.cta")} <Icon n="arrow" cls="h-5 w-5" />
-              </button>
+                {t("hero.cta")}
+              </LiquidCta>
               <p className="mt-5 text-sm text-slate-500">{t("cta.note")}</p>
             </div>
           </div>

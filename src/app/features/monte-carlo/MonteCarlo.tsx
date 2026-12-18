@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+} from "react";
 import {
   Button,
   Card,
@@ -348,7 +355,7 @@ function StrategyLab({
         onChange={(e) => void importCsv(e)}
         aria-label={t("lab.importCsv")}
       />
-      <div className="strategy-toolbar">
+      <div className="strategy-toolbar dash-arrive">
         {/* UNE SEULE BARRE. Le titre « Labo de stratégie » et « 10 000 »
             répétaient l'onglet et le compteur de trajectoires du graphe ; la
             provenance, l'échantillon et le filtre de stratégie vivaient sur une
@@ -445,7 +452,11 @@ function StrategyLab({
         </p>
       )}
       {!source ? (
-        <Card className="strategy-welcome" pad="loose">
+        <Card
+          className="strategy-welcome dash-arrive"
+          pad="loose"
+          style={{ "--d": "0.08s" } as CSSProperties}
+        >
           <span className="strategy-welcome-icon">
             <Dices className="h-6 w-6" />
           </span>
@@ -480,7 +491,11 @@ function StrategyLab({
         </Card>
       ) : (
         <div className="strategy-layout tv-grow">
-          <section className="strategy-main tv-scroll" aria-label={t("lab.chartViews")}>
+          <section
+            className="strategy-main tv-scroll dash-arrive"
+            style={{ "--d": "0.08s" } as CSSProperties}
+            aria-label={t("lab.chartViews")}
+          >
             {model && model.kind === "historical" && model.sampleSize < 30 && (
               <p className="strategy-small-sample">
                 {t("lab.smallSample").replace("{n}", String(model.sampleSize))}
@@ -739,7 +754,10 @@ function StrategyLab({
               </>
             )}
           </section>
-          <aside className="strategy-desktop-editor tv-scroll">
+          <aside
+            className="strategy-desktop-editor tv-scroll dash-arrive"
+            style={{ "--d": "0.14s" } as CSSProperties}
+          >
             <Card pad="tight">
               {editor}
               <Button

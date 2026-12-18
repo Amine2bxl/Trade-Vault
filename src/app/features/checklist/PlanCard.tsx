@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   Button,
   Card,
@@ -105,7 +105,10 @@ export default function PlanCard({
     // (mémoire, carte du plan, historique) — la colonne de lecture reste
     // collée pendant la saisie. Sur téléphone, la lecture passe d'abord :
     // on relit avant d'écrire.
-    <div className="grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start">
+    <div
+      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start"
+      style={{ "--d": "0.08s" } as CSSProperties}
+    >
       <aside className="space-y-3 md:space-y-4 lg:sticky lg:top-24 lg:order-2">
         <MemoryLines memory={memory} reminder={reminder} />
         {ladder && (

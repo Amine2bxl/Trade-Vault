@@ -625,7 +625,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
           { id: "execution", label: t("analytics.viewExecution") },
           { id: "timing", label: t("analytics.viewTiming") },
         ]}
-        className="mb-3 w-fit max-w-full shrink-0 self-start"
+        className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
       <div className="tv-fit-col space-y-3 md:space-y-4">
         <div
@@ -693,7 +693,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               role="region"
               aria-label={t("analytics.viewOverview")}
             >
-              <KpiGrid className="animate-fade-in-up stagger-1">
+              <KpiGrid>
                 {[
                   {
                     label: t("dashboard.avgRR"),

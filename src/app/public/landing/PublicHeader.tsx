@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { LiquidCta } from "@/shared/ui";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
@@ -39,12 +39,12 @@ export function PublicHeader({ onLogin, onSignup }: { onLogin: () => void; onSig
             <div className="hidden sm:block">
               <LangMenu />
             </div>
-            <button onClick={onLogin} className="btn-secondaire px-4 py-2 text-[13px]">
+            <LiquidCta variant="quiet" size="sm" onClick={onLogin}>
               {t("nav.signin")}
-            </button>
-            <button onClick={onSignup} className="btn-primary px-4 py-2 text-[13px]">
-              {t("nav.cta")} <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+            </LiquidCta>
+            <LiquidCta variant="primary" size="sm" onClick={onSignup}>
+              {t("nav.cta")}
+            </LiquidCta>
           </div>
         </div>
       </div>

@@ -209,7 +209,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           { id: "test", label: t("mistakes.viewTest") },
           { id: "when", label: t("mistakes.viewWhen") },
         ]}
-        className="mb-3 w-fit max-w-full shrink-0 self-start"
+        className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
       <ScrollArea key={view} className="tv-grow animate-fade-in space-y-3 md:space-y-4">
         {view === "plan" && (

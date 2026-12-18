@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, type CSSProperties } from "react";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import {
   Plus,
@@ -526,7 +526,10 @@ export default function Journal({
         )}
 
         {/* Recherche directe ; tous les critères dans le même panneau sur PC et mobile. */}
-        <div className="mb-2.5 flex shrink-0 items-center gap-2 md:mb-3">
+        <div
+          className="dash-arrive mb-2.5 flex shrink-0 items-center gap-2 md:mb-3"
+          style={{ "--d": "0.05s" } as CSSProperties}
+        >
           <input
             type="text"
             value={searchQuery}
@@ -683,7 +686,8 @@ export default function Journal({
               return (
                 <div
                   key={trade.id}
-                  className="glass trade-card flex items-center overflow-hidden rounded-xl"
+                  className="glass trade-card pm-item flex items-center overflow-hidden rounded-xl"
+                  style={{ "--d": `${0.1 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
                 >
                   {/* Une ligne par trade : le logo dit l'instrument, la
                       couleur du montant dit l'issue. Supprimer vit dans le
@@ -777,7 +781,10 @@ export default function Journal({
         </div>
 
         {/* ── Desktop: Table ── */}
-        <Card className="hidden min-h-0 flex-1 flex-col overflow-hidden md:flex">
+        <Card
+          className="dash-arrive hidden min-h-0 flex-1 flex-col overflow-hidden md:flex"
+          style={{ "--d": "0.08s" } as CSSProperties}
+        >
           <div
             onScroll={onListScroll}
             className="journal-scroll min-h-0 flex-1 overflow-auto overscroll-contain"

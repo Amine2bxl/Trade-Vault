@@ -1498,6 +1498,41 @@
   color: #fff;
   text-wrap: balance;
 }
+
+/* ── L'APPARITION DU TITRE, MOT PAR MOT (reprise de LiquidJournal) ──
+   Chaque mot monte de 0.38em en sortant d'un flou de 10px, 30ms après le
+   précédent (`--i`). Durées et courbes sont celles de `.nipD7G_word`. */
+.landing-root .lj-mot {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(10px);
+  transform: translateY(0.38em);
+  transition:
+    opacity 0.47s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.47s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.54s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--d, 0s) + var(--i, 0) * 30ms);
+}
+.landing-root .lj-titre[data-shown="oui"] .lj-mot {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+@media (scripting: none) {
+  .landing-root .lj-mot {
+    opacity: 1;
+    filter: none;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-root .lj-mot {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    transition: none;
+  }
+}
 .landing-root .lq-h2 {
   font-family: var(--font-display);
   font-size: clamp(1.9rem, 3.6vw, 2.85rem);

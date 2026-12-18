@@ -692,7 +692,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   return (
     <PageContainer className="space-y-3 md:space-y-4">
       {/* Le contexte : lu une fois en arrivant. */}
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1">
         <span className="tv-figure tv-figure-secondary text-xs text-slate-400">{dateStr}</span>
         <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
         <span
@@ -722,6 +722,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
       </div>
 
       <PageToolbar
+        className="dash-arrive"
         actions={
           // Une icône seule ne disait pas qu'ici se règlent la fenêtre et les
           // questions d'entrée : le mot accompagne l'icône dès qu'il y a la place.

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef, type CSSProperties } from "react";
 import {
   Plus,
   Target,
@@ -675,10 +675,15 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                   </span>
                 </div>
                 <div className="tv-missed-list">
-                  {g.items.map((m) => {
+                  {g.items.map((m, i) => {
                     const open = openIds.has(m.id);
                     return (
-                      <div key={m.id} className="tv-missed-row" data-open={open}>
+                      <div
+                        key={m.id}
+                        className="tv-missed-row pm-item"
+                        style={{ "--d": `${0.06 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
+                        data-open={open}
+                      >
                         <div
                           role="button"
                           tabIndex={0}

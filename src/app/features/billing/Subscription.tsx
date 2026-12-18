@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
   Check,
@@ -179,10 +179,11 @@ export default function Subscription({
         ) : (
           <section
             className={cn(
-              "sub-hero",
+              "sub-hero dash-arrive",
               etat === "cancelling" && "sub-hero-cancelling",
               etat === "pastDue" && "sub-hero-pastDue",
             )}
+            style={{ "--d": "0.04s" } as CSSProperties}
             aria-busy={loading}
           >
             <div className="sub-hero-top">
@@ -245,7 +246,7 @@ export default function Subscription({
 
         {/* ══ 2 · LA CARTE D'ACHAT — ou, pour une licence, ce qu'elle contient ══ */}
         {!loading && mode !== "none" && (
-          <div className="tv-glow">
+          <div className="tv-glow dash-arrive" style={{ "--d": "0.12s" } as CSSProperties}>
             {/* La FAQ loge sous le bouton : toute la page tient dans l'écran. */}
             <SubscriptionSection trades={trades} preview={preview} aside={<Faq t={t} />} />
           </div>
@@ -253,7 +254,8 @@ export default function Subscription({
 
         {!loading && mode === "none" && (
           <section
-            className="mx-auto max-w-[1040px] space-y-4"
+            className="dash-arrive mx-auto max-w-[1040px] space-y-4"
+            style={{ "--d": "0.12s" } as CSSProperties}
             aria-labelledby="sub-included-title"
           >
             <h2 id="sub-included-title" className="subp-title">
@@ -275,10 +277,16 @@ export default function Subscription({
         {/* ══ 3 · TROIS QUESTIONS, REPLIÉES ════════════════════════════════ */}
         {!loading && mode === "none" && (
           <>
-            <div className="mx-auto max-w-[1040px]">
+            <div
+              className="dash-arrive mx-auto max-w-[1040px]"
+              style={{ "--d": "0.18s" } as CSSProperties}
+            >
               <Faq t={t} />
             </div>
-            <p className="flex items-center justify-center gap-2 pb-2 text-[11.5px] text-slate-500">
+            <p
+              className="dash-arrive flex items-center justify-center gap-2 pb-2 text-[11.5px] text-slate-500"
+              style={{ "--d": "0.22s" } as CSSProperties}
+            >
               <Lock className="h-3.5 w-3.5" />
               {t("subpage.trust")}
             </p>
@@ -303,7 +311,7 @@ function Bandeau({ trades, t, nom, prix }: { trades: Trade[]; t: TFn; nom: strin
   const notes = Math.min(tradesThisMonth(trades), limite);
   const plein = notes >= limite;
   return (
-    <section className="sub-strip" aria-label={t("subpage.yourPlan")}>
+    <section className="sub-strip dash-arrive" aria-label={t("subpage.yourPlan")}>
       <div className="flex min-w-0 items-baseline gap-2">
         <span className="tv-label text-slate-500">{t("subpage.yourPlan")}</span>
         <span className="text-[14px] font-semibold text-white">{nom}</span>
