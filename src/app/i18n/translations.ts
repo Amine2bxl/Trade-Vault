@@ -2115,6 +2115,7 @@ const en = {
   "common.previous": "Previous",
   "common.next": "Next",
   "common.showMore": "Show more",
+  "common.pagination": "Pagination",
   "common.showLess": "Show less",
 
   // AI generic

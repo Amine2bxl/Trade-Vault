@@ -1,4 +1,4 @@
-import { memo, useState } from "react";
+import { memo, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import {
   Bell,
@@ -143,7 +143,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               title={t("nav.collapseSidebar")}
               className="rail-toggle"
             >
-              <PanelLeftClose className="h-4 w-4" strokeWidth={1.75} />
+              <PanelLeftClose className="rail-toggle-icon h-4 w-4" strokeWidth={1.75} />
             </button>
           )}
         </header>
@@ -160,7 +160,11 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
               const isActive = activeSection === section.id;
               const children = pagesOfSection(section.id);
               return (
-                <div key={section.id} className="rail-section">
+                <div
+                  key={section.id}
+                  className="rail-section"
+                  style={{ "--i": i } as CSSProperties}
+                >
                   {renderEntry({
                     key: section.id,
                     label,
@@ -172,7 +176,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                   })}
                   {isActive && !collapsed && children.length > 1 && (
                     <div className="rail-subnav" role="group" aria-label={label}>
-                      {children.map((child) => {
+                      {children.map((child, j) => {
                         const childLabel = t(PAGE_META[child].labelKey);
                         const childActive = page === child;
                         return (
@@ -184,6 +188,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                             onFocus={() => preloadPage(child)}
                             aria-current={childActive ? "page" : undefined}
                             className={cn("rail-subentry", childActive && "rail-subentry-active")}
+                            style={{ "--j": j } as CSSProperties}
                           >
                             <span className="rail-subentry-dot" aria-hidden="true" />
                             <span className="truncate">{childLabel}</span>
@@ -253,7 +258,7 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
                   title={t("nav.expandSidebar")}
                   className="rail-collapse"
                 >
-                  <PanelLeftOpen className="h-4 w-4" strokeWidth={1.75} />
+                  <PanelLeftOpen className="rail-collapse-icon h-4 w-4" strokeWidth={1.75} />
                 </button>
               </>
             ) : (

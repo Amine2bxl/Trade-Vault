@@ -11392,3 +11392,701 @@ html.tv-app .tv-set-label {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
 }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   REFONTE UI 2 — rail animé, CTA fins, Jarvis futuriste, fiches à plat,
+   Journal et Setups manqués paginés.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LE RAIL : ouverture et fermeture animées ─────────────────────────── */
+.rail {
+  transition:
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms var(--tv-ease);
+}
+.rail-label,
+.rail-entry-label,
+.rail-entry-index {
+  transition-property: opacity, transform, max-width, color;
+  transition-duration: 220ms, 280ms, 300ms, 140ms;
+  transition-timing-function:
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    var(--tv-ease);
+  transition-delay: calc(var(--i, 0) * 18ms + 70ms), calc(var(--i, 0) * 18ms + 70ms),
+    calc(var(--i, 0) * 18ms + 70ms), 0ms;
+}
+.rail-wordmark {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  white-space: nowrap;
+  transition-property: opacity, transform, max-width;
+  transition-duration: 220ms, 280ms, 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 80ms;
+}
+.rail-entry {
+  gap: 10px;
+  overflow: hidden;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    gap 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry-label {
+  flex: 1 1 auto;
+  max-width: 150px;
+  opacity: 1;
+  transform: none;
+}
+.rail-entry-index {
+  max-width: 24px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+}
+.rail-collapsed .rail-label,
+.rail-collapsed .rail-entry-label,
+.rail-collapsed .rail-entry-index {
+  display: block;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition-delay: 0ms !important;
+  transition-duration: 120ms, 160ms, 160ms, 140ms;
+}
+.rail-collapsed .rail-entry-index {
+  max-width: 0;
+}
+.rail-collapsed .rail-entry {
+  gap: 0;
+}
+.rail-entry-icon {
+  transition:
+    color 140ms var(--tv-ease),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry:hover:not(.rail-entry-active) .rail-entry-icon {
+  transform: translateX(1px);
+}
+.rail-entry:active .rail-entry-icon {
+  transform: scale(0.92);
+}
+.rail-entry-active::before {
+  transform-origin: center;
+  animation: rail-active-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-active-in {
+  from {
+    transform: scaleY(0.25);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.rail-subnav {
+  transform-origin: top left;
+  animation: rail-subnav-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-subnav-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px) scaleY(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rail-subentry {
+  animation: rail-subentry-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--j, 0) * 30ms + 70ms);
+}
+@keyframes rail-subentry-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.rail-toggle,
+.rail-collapse {
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle-icon,
+.rail-collapse-icon {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle:hover .rail-toggle-icon {
+  transform: rotate(-14deg);
+}
+.rail-collapse:hover .rail-collapse-icon {
+  transform: rotate(14deg);
+}
+.rail-toggle:active,
+.rail-collapse:active {
+  transform: scale(0.92);
+}
+
+/* ── CTA : plus fins, rectangles aux coins arrondis, unifiés ───────────── */
+.btn-primary,
+.btn-ghost {
+  height: 2.25rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+}
+.btn-primary.btn-sm,
+.btn-ghost.btn-sm {
+  height: 2rem;
+  padding: 0.375rem 0.75rem;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+.btn-primary.tv-entry-button {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.btn-primary.tv-entry-button > svg {
+  width: 14px;
+  height: 14px;
+}
+@media (pointer: coarse) {
+  .btn-primary.tv-entry-button {
+    min-height: 44px;
+    height: 44px;
+  }
+}
+.btn-primary.tv-dashboard-add {
+  height: 34px;
+  min-height: 34px;
+  padding: 0 13px 0 10px;
+  gap: 6px;
+  border-radius: 10px;
+  background: var(--tv-cta);
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.4);
+  transition:
+    background-color 0.16s ease,
+    scale 0.2s var(--tv-ease);
+}
+.btn-primary.tv-dashboard-add:not(:disabled):hover {
+  background: var(--tv-cta-hover);
+  scale: 1.015;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.4);
+}
+.btn-primary.tv-dashboard-add:not(:disabled):active {
+  background: var(--tv-cta-active);
+  scale: 0.98;
+}
+.tv-dashboard-add-icon {
+  height: 16px;
+  width: 16px;
+}
+.dash-search {
+  height: 34px;
+  padding: 0 6px 0 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.dash-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+.dash-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.tv-draft-badge {
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+@media (pointer: fine) {
+  .tv-draft-badge {
+    height: 26px;
+    min-height: 0;
+    padding-block: 0;
+  }
+}
+.tv-page-controls-trigger {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+.tv-filter-trigger {
+  height: 32px;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.tv-pick-foot {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+/* Pagination partagée Journal / Setups manqués. Les commandes restent à
+   gauche pour ne jamais passer sous le bouton flottant Jarvis. */
+.tv-pager {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--tv-border);
+  background: transparent;
+}
+.tv-pager-info {
+  color: var(--tv-text-muted);
+  font-size: 11.5px;
+}
+.tv-pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tv-pager-page {
+  min-width: 46px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tv-pager-btn {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 140ms var(--tv-ease),
+    border-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
+}
+.tv-pager-btn:hover:not(:disabled) {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--tv-text-primary);
+}
+.tv-pager-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tv-pager-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+/* ── FICHES DÉTAIL À PLAT : des sections séparées par des filets ───────── */
+.tv-tdetail-section {
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tv-border);
+}
+.tv-tdetail-section-first,
+.tv-tdetail-col > .tv-tdetail-section:first-child,
+.tv-tdetail-right > .tv-tdetail-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.tv-tdetail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 10px 0;
+}
+.tv-tdetail-metric {
+  min-width: 0;
+  padding: 0 12px;
+  border-left: 1px solid var(--tv-border);
+}
+.tv-tdetail-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.tv-tdetail-metrics-dense {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tv-tdetail-metrics-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tv-tdetail-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+.tv-tdetail-pair {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+}
+.tv-tdetail-pair dt {
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.tv-tdetail-pair dd {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tv-flow-col {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--tv-border-strong);
+}
+.tv-flow-col[data-tone="cyan"] {
+  border-left-color: color-mix(in srgb, var(--tv-highlight) 50%, transparent);
+}
+.tv-flow-col[data-tone="amber"] {
+  border-left-color: color-mix(in srgb, var(--tv-warning) 55%, transparent);
+}
+/* La leçon d'un setup manqué : un filet d'accent, pas un panneau encadré. */
+.tv-missed-lesson {
+  padding: 0 0 0 12px;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--tv-accent) 55%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── SETUPS MANQUÉS : un tableau de bord à hauteur fixe, liste paginée ─── */
+.tv-missed-workspace {
+  min-height: 0;
+}
+.tv-missed-aside {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-board {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background: var(--tv-plate-1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.tv-missed-board-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.tv-missed-board .tv-missed-tools {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tv-missed-scroll {
+  padding: 12px 14px 14px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-scroll > section + section {
+  margin-top: 16px;
+}
+.tv-missed-board .tv-missed-list {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.tv-missed-board .tv-missed-month {
+  margin-bottom: 2px;
+  padding-inline: 4px;
+}
+.tv-missed-empty {
+  color: var(--tv-text-muted);
+}
+.tv-missed-hero {
+  padding: 18px 18px 14px;
+  border-radius: 20px;
+}
+.tv-missed-bars {
+  height: 104px;
+  margin-top: 16px;
+}
+.tv-missed-leak {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.tv-missed-tools .tv-control {
+  font-size: 12.5px;
+}
+@media (min-width: 640px) {
+  .tv-missed-tools .tv-control {
+    height: 34px;
+    min-height: 34px;
+  }
+  .tv-missed-tools > .inline-flex,
+  .tv-missed-tools > .tv-missed-clear {
+    height: 34px;
+  }
+}
+@media (max-width: 1023px) {
+  .tv-missed-workspace {
+    height: auto !important;
+  }
+  .tv-missed-aside {
+    overflow: visible;
+  }
+  .tv-missed-board {
+    overflow: visible;
+  }
+  .tv-missed-scroll {
+    overflow: visible;
+  }
+}
+
+/* ── JARVIS FLOTTANT : plaque sombre, orbite animée, balayage ──────────── */
+.tv-jarvis-dock {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgb(26 28 33 / 0.96), rgb(11 12 14 / 0.98)) padding-box,
+    linear-gradient(155deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.05) 42%, rgb(var(--tv-accent-rgb) / 0.6))
+      border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 14px 34px -20px rgb(0 0 0 / 0.95);
+  transition:
+    translate 220ms var(--tv-ease),
+    box-shadow 220ms var(--tv-ease);
+}
+@media (min-width: 768px) {
+  .tv-jarvis-dock {
+    padding: 6px 14px 6px 6px;
+  }
+}
+.tv-jarvis-dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.1) 48%, transparent 60%);
+  transform: translateX(-130%);
+  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.tv-jarvis-dock:hover::after {
+  transform: translateX(130%);
+}
+.tv-jarvis-dock:hover {
+  translate: 0 -2px;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    0 16px 36px -18px rgb(0 0 0 / 0.95);
+}
+.tv-jarvis-dock:active {
+  translate: 0 0;
+}
+.tv-jarvis-dock-active,
+.tv-jarvis-dock-active:hover {
+  background:
+    linear-gradient(180deg, rgb(26 28 33 / 0.96), rgb(11 12 14 / 0.98)) padding-box,
+    linear-gradient(155deg, rgb(var(--tv-accent-rgb) / 0.8), rgb(var(--tv-accent-rgb) / 0.2)) border-box;
+}
+.tv-jarvis-badge {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+.tv-jarvis-orbit {
+  position: absolute;
+  inset: -5px;
+  padding: 1px;
+  border-radius: 14px;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0 56%,
+    rgb(var(--tv-accent-rgb) / 0.9) 72%,
+    transparent 84%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0.8;
+  animation: tv-jarvis-orbit-spin 6s linear infinite;
+}
+@keyframes tv-jarvis-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.tv-jarvis-dock .tv-jarvis-mark {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgb(34 37 43), rgb(14 15 18));
+  box-shadow:
+    inset 0 0 0 1px rgb(var(--tv-accent-rgb) / 0.32),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.tv-jarvis-dock .tv-jarvis-mark.tv-jarvis-mark-on {
+  overflow: visible;
+  background: var(--tv-cta);
+  box-shadow: none;
+}
+.tv-jarvis-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -60%;
+  height: 60%;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgb(var(--tv-accent-rgb) / 0.38), transparent);
+  animation: tv-jarvis-scan 3s var(--tv-ease) infinite;
+}
+@keyframes tv-jarvis-scan {
+  0% {
+    top: -60%;
+  }
+  55%,
+  100% {
+    top: 110%;
+  }
+}
+.tv-jarvis-dock .tv-jarvis-mark > svg {
+  position: relative;
+  z-index: 1;
+}
+.tv-jarvis-dock-title {
+  color: var(--tv-text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.tv-jarvis-signal {
+  display: inline-flex;
+  height: 12px;
+  align-items: flex-end;
+  gap: 2px;
+}
+.tv-jarvis-signal i {
+  display: block;
+  width: 2px;
+  height: 6px;
+  border-radius: 1px;
+  background: var(--tv-highlight);
+  transform-origin: bottom;
+  animation: tv-jarvis-signal 1.3s ease-in-out infinite;
+}
+.tv-jarvis-signal i:nth-child(2) {
+  height: 10px;
+  animation-delay: -0.22s;
+}
+.tv-jarvis-signal i:nth-child(3) {
+  height: 8px;
+  animation-delay: -0.46s;
+}
+@keyframes tv-jarvis-signal {
+  0%,
+  100% {
+    transform: scaleY(0.4);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.tv-jarvis-dock-active .tv-jarvis-signal i {
+  animation-play-state: paused;
+  opacity: 0.45;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail-label,
+  .rail-wordmark,
+  .rail-entry,
+  .rail-entry-label,
+  .rail-entry-index,
+  .rail-entry-icon,
+  .rail-toggle,
+  .rail-collapse,
+  .rail-toggle-icon,
+  .rail-collapse-icon,
+  .tv-pager-btn {
+    transition: none;
+  }
+  .rail-subnav,
+  .rail-subentry,
+  .rail-entry-active::before,
+  .tv-jarvis-orbit,
+  .tv-jarvis-scan,
+  .tv-jarvis-signal i {
+    animation: none;
+  }
+  .rail-toggle:hover .rail-toggle-icon,
+  .rail-collapse:hover .rail-collapse-icon,
+  .rail-entry:hover:not(.rail-entry-active) .rail-entry-icon,
+  .rail-entry:active .rail-entry-icon {
+    transform: none;
+  }
+  .tv-jarvis-dock,
+  .tv-jarvis-dock:hover,
+  .tv-jarvis-dock:active {
+    translate: none;
+  }
+  .tv-jarvis-dock::after {
+    display: none;
+  }
+  .tv-pager-btn:active:not(:disabled) {
+    transform: none;
+  }
+}

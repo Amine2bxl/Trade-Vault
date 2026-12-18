@@ -2044,6 +2044,7 @@ const fr: Dict = {
   "common.previous": "Précédent",
   "common.next": "Suivant",
   "common.showMore": "Voir plus",
+  "common.pagination": "Pagination",
   "common.showLess": "Voir moins",
 
   // IA générique

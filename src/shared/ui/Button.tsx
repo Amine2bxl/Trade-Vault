@@ -20,11 +20,11 @@ const VARIANT: Record<ButtonVariant, string> = {
   ghost: "btn-ghost",
   // Named versions of the recurring inline styles — calm, hairline-bordered.
   subtle:
-    "inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--tv-border)] " +
+    "inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[var(--tv-border)] " +
     "bg-transparent font-medium text-slate-400 transition " +
     "hover:border-[var(--tv-border-strong)] hover:bg-white/[0.04] hover:text-white",
   danger:
-    "inline-flex items-center justify-center gap-2 rounded-lg border border-red-500/20 " +
+    "inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-red-500/20 " +
     "bg-transparent font-medium text-red-400/90 transition hover:bg-red-500/10 hover:text-red-300",
   /* LE BARREAU DU MILIEU.
      Entre `subtle` (filet gris, texte gris) et `primary` (vert plein, texte
@@ -37,7 +37,7 @@ const VARIANT: Record<ButtonVariant, string> = {
      porter un seul vert plein (l'action du produit) et plusieurs actions de
      page identifiées, sans que trois verts se disputent. */
   accent:
-    "inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--tv-border-accent)] " +
+    "inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[var(--tv-border-accent)] " +
     "bg-[rgb(var(--tv-accent-rgb)/0.10)] font-semibold text-[var(--tv-highlight)] transition " +
     "hover:border-[rgb(var(--tv-accent-rgb)/0.55)] hover:bg-[rgb(var(--tv-accent-rgb)/0.18)]",
 };
@@ -46,8 +46,8 @@ const VARIANT: Record<ButtonVariant, string> = {
 // carry their own padding, so `sm` swaps in the shared `.btn-sm` modifier
 // instead of fighting the cascade with utilities.
 const SIZE: Record<ButtonSize, string> = {
-  md: "h-10 px-4 text-sm",
-  sm: "h-8 px-3 text-xs",
+  md: "h-9 px-3.5 text-[13px]",
+  sm: "h-7 px-2.5 text-[11.5px]",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
