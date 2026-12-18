@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Activity, Globe } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -63,6 +63,21 @@ export default function MacroTerminal({
     return events.filter((e) => e.impact === "high" && new Date(e.startsAt).getTime() > now).length;
   }, [events, now]);
 
+  /* La région que le globe suit : le dernier choix du trader, sinon la news
+     en cours la plus forte, sinon la prochaine publication. Une news USD
+     envoie donc le globe sur New York, sans geste à faire. */
+  const [pin, setPin] = useState<string | null>(null);
+  const liveTop = useMemo(() => {
+    const live = stats.filter((s) => s.live).sort((a, b) => b.weight - a.weight)[0];
+    return live?.currency ?? null;
+  }, [stats]);
+  const focusCurrency =
+    pin ?? liveTop ?? next[0]?.currency ?? (selected.size === 1 ? [...selected][0] : null);
+  const pick = (currency: string) => {
+    setPin(currency);
+    onToggleCurrency(currency);
+  };
+
   return (
     <section className="macro-console" aria-label={t("news.macroTitle")}>
       <div className="macro-panel macro-globe-panel">
@@ -70,9 +85,9 @@ export default function MacroTerminal({
           stats={stats}
           selected={selected}
           flow={sequence}
-          focus={next[0]?.currency ?? null}
+          focus={focusCurrency}
           label={t("news.macroGlobe")}
-          onSelect={onToggleCurrency}
+          onSelect={pick}
         />
         <span className="macro-globe-hint">{t("news.macroGlobeHint")}</span>
       </div>
@@ -112,7 +127,7 @@ export default function MacroTerminal({
                 <button
                   key={stat.currency}
                   type="button"
-                  onClick={() => onToggleCurrency(stat.currency)}
+                  onClick={() => pick(stat.currency)}
                   aria-pressed={isSelected}
                   aria-label={`${stat.currency} · ${countLabel}${
                     stat.live ? ` · ${t("news.live")}` : ""

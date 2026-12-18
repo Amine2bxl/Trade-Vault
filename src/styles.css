@@ -2560,6 +2560,43 @@ svg.lucide {
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* Remplissage depuis l'origine du pointeur : un disque clair grandit du point
+   d'entrée et couvre le bouton. Les variables `--fill-*` sont posées par
+   `src/shared/ui/originFill.ts` (écouteur délégué, tous les `.btn-primary`).
+   `z-index: -1` dans le contexte isolé du bouton : le disque passe au-dessus
+   du fond mais sous le texte et les icônes. */
+.btn-primary {
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  left: var(--fill-x, 50%);
+  top: var(--fill-y, 50%);
+  z-index: -1;
+  width: var(--fill-size, 0px);
+  height: var(--fill-size, 0px);
+  margin: calc(var(--fill-size, 0px) / -2) 0 0 calc(var(--fill-size, 0px) / -2);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.2);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+.btn-primary[data-fill="on"]::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.btn-primary[data-press="on"]::after {
+  background: rgb(255 255 255 / 0.3);
+}
+.btn-primary:disabled::after {
+  display: none;
+}
 .btn-sm {
   padding: 0.5rem 0.95rem;
   font-size: 0.8125rem;
@@ -12377,7 +12414,8 @@ html.tv-app .tv-set-label {
     transform: none;
   }
   .btn-primary.tv-entry-button::before,
-  .btn-primary.tv-dashboard-add::before {
+  .btn-primary.tv-dashboard-add::before,
+  .btn-primary::after {
     display: none;
   }
   .rail-toggle:hover .rail-toggle-icon,

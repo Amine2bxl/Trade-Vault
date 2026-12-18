@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
+import { installOriginFill } from "@/shared/ui/originFill";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -361,6 +362,9 @@ function RootComponent() {
   useEffect(() => {
     installGlobalErrorReporting();
   }, []);
+
+  // Remplissage depuis le pointeur sur tous les boutons pleins de l'app.
+  useEffect(() => installOriginFill(), []);
 
   // Stale lazy-chunk guard. Pages are code-split; after a new deploy the old
   // build's chunk hashes 404, so anyone who had the app open across a release

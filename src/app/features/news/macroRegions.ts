@@ -34,7 +34,8 @@ export interface RegionPoint {
 /* Les trois places européennes sont presque au même point à l'échelle du
    globe : on les écarte un peu pour que chaque marqueur reste lisible. */
 export const REGION_POINTS: RegionPoint[] = [
-  { currency: "USD", lat: 38.9, lon: -77.0 },
+  // USD : New York, place de cotation des news américaines.
+  { currency: "USD", lat: 40.71, lon: -74.01 },
   { currency: "EUR", lat: 47.0, lon: 2.5 },
   { currency: "GBP", lat: 52.2, lon: -2.5 },
   { currency: "CHF", lat: 44.4, lon: 8.6 },
