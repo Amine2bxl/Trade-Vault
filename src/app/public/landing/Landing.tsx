@@ -660,7 +660,7 @@ function LandingPage() {
                   onClick={() => open("signup", t("nav.cta.plan"))}
                   className="w-full sm:w-auto"
                 >
-                  {t("hero.cta")}
+                  {t("lq.hero.cta")}
                 </LiquidCta>
                 <LiquidCta
                   variant="quiet"

@@ -462,6 +462,9 @@ const M: Record<string, Msg> = {
      en dessous par la ligne de réassurance, à chaque endroit où le bouton
      apparaît. */
   "hero.cta": { en: "Get Started", fr: "Commencer" },
+  /* Le bouton du héros seul dit « gratuit » : la barre de navigation garde
+     le libellé court, le héros porte le lever de risque dans le verbe. */
+  "lq.hero.cta": { en: "Start free", fr: "Commencer gratuitement" },
 
   /* La démo revient, mais sous la forme d'une vidéo de 20 s jouée sur place :
      elle répond à « montre-moi » sans faire quitter l'accroche, et elle reste
@@ -503,8 +506,8 @@ const M: Record<string, Msg> = {
 
   /* ── Héros ── */
   "v2.hero.eyebrow": {
-    en: "For prop-firm challenges and serious retail",
-    fr: "Pour les challenges prop-firm et le retail exigeant",
+    en: "For prop-firm challenges and funded traders",
+    fr: "Pour les challenges prop-firm et les comptes financés",
   },
   /* LE SOUS-TITRE EST DÉCOUPÉ EN TROIS, POUR LE SURLIGNEUR.
      Découper plutôt que chercher une sous-chaîne à l'exécution : une
@@ -518,12 +521,12 @@ const M: Record<string, Msg> = {
      plus le produit. Le sous-titre le nomme donc une fois, ce qui est la
      seule mention autorisée dans le héros. */
   "v2.hero.sub.a": {
-    en: "TradeVault reads your journal, turns your mistakes into euros, and hands you ",
-    fr: "TradeVault lit ton journal, convertit tes erreurs en euros, et te donne ",
+    en: "TradeVault finds the revenge sizing, overtrading and off-plan entries that blow challenges, and hands you ",
+    fr: "TradeVault repère le revenge sizing, l'overtrading et les entrées hors plan qui font sauter les challenges, et te donne ",
   },
   "v2.hero.sub.b": {
-    en: "one thing to fix tomorrow",
-    fr: "une seule chose à corriger demain",
+    en: "one thing to fix before your next session",
+    fr: "une seule chose à corriger avant ta prochaine session",
   },
   "v2.hero.sub.c": { en: ".", fr: "." },
 
