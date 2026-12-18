@@ -62,8 +62,8 @@ export default memo(function Sidebar({ page, setPage, totalPnl }: SidebarProps) 
     const tick = () => {
       const delta = el.scrollTop - last;
       last = el.scrollTop;
-      const target = Math.min(Math.abs(delta) * 0.18, 2.2);
-      blur = target > blur ? target : blur * 0.72;
+      const target = Math.min(Math.abs(delta) * 0.38, 5);
+      blur = target > blur ? target : blur * 0.8;
       if (blur < 0.05) {
         el.classList.remove("rail-blurring");
         el.style.removeProperty("--rail-blur");
