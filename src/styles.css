@@ -11557,31 +11557,20 @@ html.tv-app .tv-set-label {
   gap: 0.375rem;
   font-size: 0.75rem;
 }
-.btn-primary.tv-entry-button {
+/* Le CTA « Ajouter un trade » : même rectangle adouci et même aplat d'accent
+   dans l'en-tête du Dashboard, celui du Journal, les états vides et les
+   formulaires. C'est L'action principale de l'écran ; Jarvis reste du chrome. */
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add {
   min-height: 32px;
   height: 32px;
   padding: 0 12px;
   gap: 6px;
   border-radius: 10px;
-  font-size: 12.5px;
-}
-.btn-primary.tv-entry-button > svg {
-  width: 14px;
-  height: 14px;
-}
-@media (pointer: coarse) {
-  .btn-primary.tv-entry-button {
-    min-height: 44px;
-    height: 44px;
-  }
-}
-.btn-primary.tv-dashboard-add {
-  height: 34px;
-  min-height: 34px;
-  padding: 0 13px 0 10px;
-  gap: 6px;
-  border-radius: 10px;
   background: var(--tv-cta);
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 600;
   text-shadow: none;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.22),
@@ -11589,19 +11578,33 @@ html.tv-app .tv-set-label {
     0 1px 2px rgb(0 0 0 / 0.4);
   transition:
     background-color 0.16s ease,
-    scale 0.2s var(--tv-ease);
+    box-shadow 0.16s ease,
+    transform 0.16s var(--tv-ease);
 }
+.btn-primary.tv-entry-button > svg,
+.btn-primary.tv-dashboard-add > svg {
+  width: 16px;
+  height: 16px;
+}
+.btn-primary.tv-entry-button:not(:disabled):hover,
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
   background: var(--tv-cta-hover);
-  scale: 1.015;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
     inset 0 -1px 0 rgb(0 0 0 / 0.18),
     0 1px 2px rgb(0 0 0 / 0.4);
 }
+.btn-primary.tv-entry-button:not(:disabled):active,
 .btn-primary.tv-dashboard-add:not(:disabled):active {
   background: var(--tv-cta-active);
-  scale: 0.98;
+  transform: var(--tv-press);
+}
+@media (pointer: coarse) {
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add {
+    min-height: 44px;
+    height: 44px;
+  }
 }
 .tv-dashboard-add-icon {
   height: 16px;
@@ -11879,174 +11882,87 @@ html.tv-app .tv-set-label {
   }
 }
 
-/* ── JARVIS FLOTTANT : plaque sombre, orbite animée, balayage ──────────── */
+/* ── JARVIS FLOTTANT : une plaque sobre, la marque, le nom ───────────────
+   Le CTA de l'écran, c'est « Ajouter un trade » (aplat d'accent plein).
+   Jarvis est du chrome : même matière que le rail, un filet, aucun dégradé,
+   aucun balayage ni anneau en mouvement. L'ouverture prend le liseré d'accent
+   et la marque passe en aplat. */
 .tv-jarvis-dock {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 6px;
-  border: 1px solid transparent;
-  border-radius: 14px;
-  background:
-    linear-gradient(180deg, rgb(26 28 33 / 0.96), rgb(11 12 14 / 0.98)) padding-box,
-    linear-gradient(155deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.05) 42%, rgb(var(--tv-accent-rgb) / 0.6))
-      border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 12px;
+  background: var(--tv-plate-2);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 14px 34px -20px rgb(0 0 0 / 0.95);
+    var(--tv-glass-specular),
+    0 10px 26px -16px rgb(0 0 0 / 0.9);
   transition:
-    translate 220ms var(--tv-ease),
-    box-shadow 220ms var(--tv-ease);
+    border-color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
 }
 @media (min-width: 768px) {
   .tv-jarvis-dock {
-    padding: 6px 14px 6px 6px;
+    padding: 5px 12px 5px 5px;
   }
 }
-.tv-jarvis-dock::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(110deg, transparent 35%, rgb(255 255 255 / 0.1) 48%, transparent 60%);
-  transform: translateX(-130%);
-  transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.tv-jarvis-dock:hover::after {
-  transform: translateX(130%);
-}
 .tv-jarvis-dock:hover {
-  translate: 0 -2px;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 16px 36px -18px rgb(0 0 0 / 0.95);
+  border-color: rgb(var(--tv-accent-rgb) / 0.32);
+  background: var(--tv-plate-3);
 }
 .tv-jarvis-dock:active {
-  translate: 0 0;
+  transform: scale(0.97);
 }
 .tv-jarvis-dock-active,
 .tv-jarvis-dock-active:hover {
-  background:
-    linear-gradient(180deg, rgb(26 28 33 / 0.96), rgb(11 12 14 / 0.98)) padding-box,
-    linear-gradient(155deg, rgb(var(--tv-accent-rgb) / 0.8), rgb(var(--tv-accent-rgb) / 0.2)) border-box;
+  border-color: var(--tv-border-accent);
+  background: var(--tv-plate-2);
 }
-.tv-jarvis-badge {
-  position: relative;
-  display: inline-grid;
-  flex: none;
-  place-items: center;
-}
-.tv-jarvis-orbit {
-  position: absolute;
-  inset: -5px;
-  padding: 1px;
-  border-radius: 14px;
-  pointer-events: none;
-  background: conic-gradient(
-    from 0deg,
-    transparent 0 56%,
-    rgb(var(--tv-accent-rgb) / 0.9) 72%,
-    transparent 84%
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0.8;
-  animation: tv-jarvis-orbit-spin 6s linear infinite;
-}
-@keyframes tv-jarvis-orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.tv-jarvis-dock:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
 }
 .tv-jarvis-dock .tv-jarvis-mark {
   position: relative;
-  z-index: 1;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
   overflow: hidden;
-  border-radius: 10px;
-  background: linear-gradient(180deg, rgb(34 37 43), rgb(14 15 18));
-  box-shadow:
-    inset 0 0 0 1px rgb(var(--tv-accent-rgb) / 0.32),
-    inset 0 1px 0 rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: var(--tv-plate-3);
+  color: var(--tv-text-primary);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease),
+    box-shadow 160ms var(--tv-ease);
+}
+/* L'ancien anneau orbital reste dans la feuille ; on le neutralise ici. */
+.tv-jarvis-dock .tv-jarvis-mark::after {
+  content: none;
+}
+.tv-jarvis-dock:hover .tv-jarvis-mark:not(.tv-jarvis-mark-on) {
+  color: var(--tv-highlight);
+  box-shadow: inset 0 0 0 1px rgb(var(--tv-accent-rgb) / 0.32);
 }
 .tv-jarvis-dock .tv-jarvis-mark.tv-jarvis-mark-on {
-  overflow: visible;
   background: var(--tv-cta);
+  color: #ffffff;
   box-shadow: none;
 }
-.tv-jarvis-scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -60%;
-  height: 60%;
-  z-index: 0;
-  pointer-events: none;
-  background: linear-gradient(180deg, transparent, rgb(var(--tv-accent-rgb) / 0.38), transparent);
-  animation: tv-jarvis-scan 3s var(--tv-ease) infinite;
-}
-@keyframes tv-jarvis-scan {
-  0% {
-    top: -60%;
-  }
-  55%,
-  100% {
-    top: 110%;
-  }
-}
-.tv-jarvis-dock .tv-jarvis-mark > svg {
-  position: relative;
-  z-index: 1;
-}
 .tv-jarvis-dock-title {
-  color: var(--tv-text-primary);
-  font-size: 11.5px;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
   font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  transition: color 160ms var(--tv-ease);
 }
-.tv-jarvis-signal {
-  display: inline-flex;
-  height: 12px;
-  align-items: flex-end;
-  gap: 2px;
-}
-.tv-jarvis-signal i {
-  display: block;
-  width: 2px;
-  height: 6px;
-  border-radius: 1px;
-  background: var(--tv-highlight);
-  transform-origin: bottom;
-  animation: tv-jarvis-signal 1.3s ease-in-out infinite;
-}
-.tv-jarvis-signal i:nth-child(2) {
-  height: 10px;
-  animation-delay: -0.22s;
-}
-.tv-jarvis-signal i:nth-child(3) {
-  height: 8px;
-  animation-delay: -0.46s;
-}
-@keyframes tv-jarvis-signal {
-  0%,
-  100% {
-    transform: scaleY(0.4);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-.tv-jarvis-dock-active .tv-jarvis-signal i {
-  animation-play-state: paused;
-  opacity: 0.45;
+.tv-jarvis-dock:hover .tv-jarvis-dock-title {
+  color: var(--tv-text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -12066,10 +11982,7 @@ html.tv-app .tv-set-label {
   }
   .rail-subnav,
   .rail-subentry,
-  .rail-entry-active::before,
-  .tv-jarvis-orbit,
-  .tv-jarvis-scan,
-  .tv-jarvis-signal i {
+  .rail-entry-active::before {
     animation: none;
   }
   .rail-toggle:hover .rail-toggle-icon,
@@ -12081,10 +11994,8 @@ html.tv-app .tv-set-label {
   .tv-jarvis-dock,
   .tv-jarvis-dock:hover,
   .tv-jarvis-dock:active {
-    translate: none;
-  }
-  .tv-jarvis-dock::after {
-    display: none;
+    transition: none;
+    transform: none;
   }
   .tv-pager-btn:active:not(:disabled) {
     transform: none;

@@ -289,39 +289,15 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
           aria-expanded={open}
           className={cn(
             "tv-jarvis-dock fixed z-[var(--tv-z-float)] bottom-[calc(96px_+_env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6",
-            "justify-center gap-2.5 rounded-[14px] p-1.5 md:pr-3.5",
-            "active:scale-[0.98]",
             open && "tv-jarvis-dock-active",
           )}
         >
-          <span className="tv-jarvis-badge" aria-hidden>
-            <span className="tv-jarvis-orbit" />
-            <span
-              className={cn(
-                "tv-jarvis-mark h-8 w-8 shrink-0 md:h-9 md:w-9",
-                open && "tv-jarvis-mark-on",
-              )}
-            >
-              {open ? (
-                <X className="h-4 w-4" />
-              ) : (
-                <>
-                  <span className="tv-jarvis-scan" />
-                  <JarvisMark className="h-5 w-5 md:h-[22px] md:w-[22px]" />
-                </>
-              )}
-            </span>
+          {/* Le dock est du chrome : la marque, le nom, c'est tout. Le CTA de
+              l'écran reste « Ajouter un trade » ; rien ne tourne ici. */}
+          <span className={cn("tv-jarvis-mark h-8 w-8 shrink-0", open && "tv-jarvis-mark-on")}>
+            {open ? <X className="h-4 w-4" /> : <JarvisMark className="h-[18px] w-[18px]" />}
           </span>
-          {/* Le nom en texte PRIMAIRE, au repos comme ouvert. En secondaire, il
-            achevait de faire lire le module comme un contrôle éteint. */}
-          <span className="hidden items-center gap-1.5 md:flex">
-            <span className="tv-jarvis-dock-title">{t("assistant.title")}</span>
-            <span className="tv-jarvis-signal" aria-hidden>
-              <i />
-              <i />
-              <i />
-            </span>
-          </span>
+          <span className="tv-jarvis-dock-title hidden md:inline">{t("assistant.title")}</span>
         </button>
       )}
 

@@ -591,7 +591,7 @@ export default function Dashboard({
                 <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
                   {t("empty.subtitle")}
                 </p>
-                <Button variant="accent" onClick={onAddTrade}>
+                <Button variant="entry" onClick={onAddTrade}>
                   <Plus className="w-4 h-4" /> {t("empty.cta")}
                 </Button>
                 {onOpenImport && (

@@ -692,7 +692,7 @@ export default function Journal({
               title={t("empty.title")}
               description={t("empty.subtitle")}
               action={
-                <Button variant="accent" size="sm" onClick={onAdd}>
+                <Button variant="entry" size="sm" onClick={onAdd}>
                   <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
                 </Button>
               }
@@ -864,7 +864,7 @@ export default function Journal({
                         {t("empty.title")}
                       </div>
                       <p className="tv-prose text-slate-500 mb-3">{t("empty.subtitle")}</p>
-                      <Button variant="accent" size="sm" onClick={onAdd}>
+                      <Button variant="entry" size="sm" onClick={onAdd}>
                         <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
                       </Button>
                     </td>
