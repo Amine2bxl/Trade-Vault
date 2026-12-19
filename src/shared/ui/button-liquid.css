@@ -1,0 +1,481 @@
+/* ══════════════════════════════════════════════════════════════════════════
+   LA DA DES BOUTONS — matière « Liquid » de LiquidJournal, pour toute l'app.
+
+   Un seul contrat pour les actions pleines, décliné en nuances :
+     • primary / entry / top-nav : vert d'action, dégradé + reflet diagonal ;
+     • accent : le même vert, plus clair, pour une action de page ;
+     • ghost / subtle : graphite sombre à bord clair, sans concurrence ;
+     • danger : rouge plein, même relief.
+
+   Deux gestes, toujours les mêmes :
+     • le halo et le liseré qui suivent le curseur (`--mx` / `--my`, posés par
+       `originFill.ts`) ;
+     • le remplissage depuis le point d'entrée du pointeur (`--fill-*`), assez
+       lent pour qu'on voie d'où il part et comment il grandit.
+
+   Chargé APRÈS `styles.css` (import dans `__root.tsx`) : les règles ci-dessous
+   remplacent les anciennes sans toucher au reste de la feuille.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+.btn-primary,
+.btn-accent,
+.btn-ghost,
+.btn-subtle,
+.btn-danger,
+.btn-fill,
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add,
+.btn-primary.top-nav-cta {
+  --btn-edge: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.13) 34%,
+    rgb(255 255 255 / 0.05) 58%,
+    rgb(255 255 255 / 0.24) 100%
+  );
+  --btn-sheen: linear-gradient(
+    112deg,
+    #fff0 28%,
+    rgb(255 255 255 / 0.17) 44%,
+    rgb(255 255 255 / 0.05) 52%,
+    #fff0 62%
+  );
+  --btn-halo: rgb(255 255 255 / 0.16);
+  --mx: 50%;
+  --my: 0%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border: 1px solid transparent;
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(4 18 12 / 0.45);
+  translate: 0 0;
+  scale: 1;
+  transition-property: translate, scale, box-shadow, filter, opacity;
+  transition-duration: 0.28s, 0.28s, 0.3s, 0.3s, 0.15s;
+  transition-timing-function: var(--tv-ease), var(--tv-ease), ease, ease, ease;
+}
+
+/* ── Vert d'action : primary, entrée de trade, CTA de la barre du haut ───── */
+.btn-primary,
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add,
+.btn-primary.top-nav-cta {
+  background:
+    var(--btn-sheen) padding-box,
+    linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--tv-accent) 26%, #03120c) 0%,
+        color-mix(in srgb, var(--tv-accent) 58%, #03120c) 34%,
+        var(--tv-cta) 68%,
+        var(--tv-cta-hover) 100%
+      )
+      padding-box,
+    var(--btn-edge) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(4 18 12 / 0.36),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* ── Vert d'accent : même famille, un cran plus clair ───────────────────── */
+.btn-accent {
+  background:
+    var(--btn-sheen) padding-box,
+    linear-gradient(
+        135deg,
+        color-mix(in srgb, var(--tv-accent) 42%, #04140d) 0%,
+        var(--tv-accent) 48%,
+        var(--tv-highlight) 100%
+      )
+      padding-box,
+    var(--btn-edge) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(4 18 12 / 0.32),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* ── Graphite : ghost (annuler, secondaire) et subtle (action de page) ──── */
+.btn-ghost,
+.btn-subtle {
+  --btn-halo: rgb(255 255 255 / 0.13);
+  color: #f5f5f7;
+  text-shadow: none;
+  background:
+    var(--btn-sheen) padding-box,
+    linear-gradient(180deg, #35373b 0%, #191a1d 55%, #08090a 100%) padding-box,
+    linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(0 0 0 / 0.65)) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+.btn-subtle {
+  background:
+    var(--btn-sheen) padding-box,
+    linear-gradient(180deg, #2b2d31 0%, #1d1f22 58%, #121315 100%) padding-box,
+    linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.45)) border-box;
+}
+
+/* ── Rouge : action destructive, même relief ────────────────────────────── */
+.btn-danger {
+  background:
+    var(--btn-sheen) padding-box,
+    linear-gradient(135deg, #6b1111 0%, #b91c1c 45%, #ef4444 100%) padding-box,
+    var(--btn-edge) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 0 -1px 0 rgb(40 4 4 / 0.45),
+    0 1px 2px rgb(0 0 0 / 0.35);
+}
+
+/* ── Remplissage d'accent (pastilles, envois, CTA d'onboarding) ─────────── */
+.tv-accent-fill {
+  background:
+    linear-gradient(
+      112deg,
+      #fff0 28%,
+      rgb(255 255 255 / 0.15) 44%,
+      rgb(255 255 255 / 0.04) 52%,
+      #fff0 62%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tv-accent) 26%, #03120c) 0%,
+      color-mix(in srgb, var(--tv-accent) 58%, #03120c) 34%,
+      var(--tv-cta) 68%,
+      var(--tv-cta-hover) 100%
+    );
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(4 18 12 / 0.45);
+}
+.tv-accent-fill:hover {
+  background:
+    linear-gradient(
+      112deg,
+      #fff0 28%,
+      rgb(255 255 255 / 0.15) 44%,
+      rgb(255 255 255 / 0.04) 52%,
+      #fff0 62%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--tv-accent) 34%, #03120c) 0%,
+      color-mix(in srgb, var(--tv-accent) 66%, #03120c) 34%,
+      var(--tv-cta-hover) 100%
+    );
+}
+
+/* ── Le halo et le liseré qui suivent le curseur ────────────────────────── */
+.btn-primary::before,
+.btn-accent::before,
+.btn-ghost::before,
+.btn-subtle::before,
+.btn-danger::before,
+.btn-fill::before,
+.btn-primary.tv-entry-button::before,
+.btn-primary.tv-dashboard-add::before,
+.btn-primary.top-nav-cta::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    150px circle at var(--mx) var(--my),
+    var(--btn-halo),
+    transparent 70%
+  );
+  background-position: 0 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.38s ease;
+}
+
+/* ── Le remplissage depuis l'origine du pointeur ────────────────────────── */
+.btn-primary::after,
+.btn-accent::after,
+.btn-ghost::after,
+.btn-subtle::after,
+.btn-danger::after,
+.btn-fill::after,
+.btn-primary.tv-entry-button::after,
+.btn-primary.tv-dashboard-add::after,
+.btn-primary.top-nav-cta::after {
+  content: "";
+  position: absolute;
+  left: var(--fill-x, 50%);
+  top: var(--fill-y, 50%);
+  z-index: -1;
+  width: var(--fill-size, 0px);
+  height: var(--fill-size, 0px);
+  margin: calc(var(--fill-size, 0px) / -2) 0 0 calc(var(--fill-size, 0px) / -2);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.24);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  transition:
+    transform 0.42s var(--tv-ease),
+    opacity 0.22s ease;
+}
+
+.btn-primary[data-fill="on"]::after,
+.btn-accent[data-fill="on"]::after,
+.btn-ghost[data-fill="on"]::after,
+.btn-subtle[data-fill="on"]::after,
+.btn-danger[data-fill="on"]::after,
+.btn-fill[data-fill="on"]::after,
+.btn-primary.tv-entry-button[data-fill="on"]::after,
+.btn-primary.tv-dashboard-add[data-fill="on"]::after,
+.btn-primary.top-nav-cta[data-fill="on"]::after {
+  opacity: 1;
+  transform: scale(1);
+  /* Le disque part du point d'entrée et grandit assez lentement pour qu'on
+     voie sa direction ; la courbe démarre doucement puis s'arrondit. */
+  transition:
+    transform 0.8s cubic-bezier(0.45, 0, 0.25, 1),
+    opacity 0.24s ease;
+}
+
+.btn-primary[data-press="on"]::after,
+.btn-accent[data-press="on"]::after,
+.btn-ghost[data-press="on"]::after,
+.btn-subtle[data-press="on"]::after,
+.btn-danger[data-press="on"]::after,
+.btn-fill[data-press="on"]::after,
+.btn-primary.tv-entry-button[data-press="on"]::after,
+.btn-primary.tv-dashboard-add[data-press="on"]::after,
+.btn-primary.top-nav-cta[data-press="on"]::after {
+  background: rgb(255 255 255 / 0.34);
+}
+
+/* ── Survol : on décolle, le halo s'allume, le fond ne change pas ───────── */
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover,
+  .btn-accent:not(:disabled):hover,
+  .btn-ghost:not(:disabled):hover,
+  .btn-subtle:not(:disabled):hover,
+  .btn-danger:not(:disabled):hover,
+  .btn-fill:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.top-nav-cta:not(:disabled):hover {
+    translate: 0 -1.5px;
+    scale: 1.015;
+    filter: brightness(1.04);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 -1px 0 rgb(0 0 0 / 0.4),
+      0 10px 22px -14px rgb(0 0 0 / 0.9);
+  }
+  /* Le fond de hover reste celui du repos : seul le disque venu du pointeur
+     éclaire le bouton, sinon on ne lit plus d'où il part. */
+  .btn-primary:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.top-nav-cta:not(:disabled):hover {
+    background:
+      var(--btn-sheen) padding-box,
+      linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--tv-accent) 26%, #03120c) 0%,
+          color-mix(in srgb, var(--tv-accent) 58%, #03120c) 34%,
+          var(--tv-cta) 68%,
+          var(--tv-cta-hover) 100%
+        )
+        padding-box,
+      var(--btn-edge) border-box;
+  }
+  .btn-ghost:not(:disabled):hover {
+    background:
+      var(--btn-sheen) padding-box,
+      linear-gradient(180deg, #35373b 0%, #191a1d 55%, #08090a 100%) padding-box,
+      linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(0 0 0 / 0.65)) border-box;
+  }
+  .btn-subtle:not(:disabled):hover {
+    background:
+      var(--btn-sheen) padding-box,
+      linear-gradient(180deg, #2b2d31 0%, #1d1f22 58%, #121315 100%) padding-box,
+      linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(0 0 0 / 0.45)) border-box;
+  }
+  .btn-accent:not(:disabled):hover {
+    background:
+      var(--btn-sheen) padding-box,
+      linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--tv-accent) 42%, #04140d) 0%,
+          var(--tv-accent) 48%,
+          var(--tv-highlight) 100%
+        )
+        padding-box,
+      var(--btn-edge) border-box;
+  }
+  .btn-danger:not(:disabled):hover {
+    background:
+      var(--btn-sheen) padding-box,
+      linear-gradient(135deg, #6b1111 0%, #b91c1c 45%, #ef4444 100%) padding-box,
+      var(--btn-edge) border-box;
+  }
+
+  .btn-primary:not(:disabled):hover::before,
+  .btn-accent:not(:disabled):hover::before,
+  .btn-ghost:not(:disabled):hover::before,
+  .btn-subtle:not(:disabled):hover::before,
+  .btn-danger:not(:disabled):hover::before,
+  .btn-fill:not(:disabled):hover::before,
+  .btn-primary.tv-entry-button:not(:disabled):hover::before,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover::before,
+  .btn-primary.top-nav-cta:not(:disabled):hover::before {
+    opacity: 1;
+    background-position: 0 0;
+    transition: opacity 0.38s ease;
+  }
+}
+
+/* ── Appui : le bouton s'enfonce d'un pixel ─────────────────────────────── */
+.btn-primary:not(:disabled):active,
+.btn-accent:not(:disabled):active,
+.btn-ghost:not(:disabled):active,
+.btn-subtle:not(:disabled):active,
+.btn-danger:not(:disabled):active,
+.btn-fill:not(:disabled):active,
+.btn-primary.tv-entry-button:not(:disabled):active,
+.btn-primary.tv-dashboard-add:not(:disabled):active,
+.btn-primary.top-nav-cta:not(:disabled):active {
+  translate: 0 1px;
+  scale: 0.97;
+  transform: none;
+  filter: brightness(0.96);
+  transition-duration: 0.1s;
+}
+
+.btn-primary:disabled,
+.btn-accent:disabled,
+.btn-ghost:disabled,
+.btn-subtle:disabled,
+.btn-danger:disabled,
+.btn-fill:disabled,
+.btn-primary.top-nav-cta:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-primary:disabled::after,
+.btn-accent:disabled::after,
+.btn-ghost:disabled::after,
+.btn-subtle:disabled::after,
+.btn-danger:disabled::after,
+.btn-fill:disabled::after,
+.btn-primary.top-nav-cta:disabled::after {
+  display: none;
+}
+
+/* ── Dimensions des CTA compacts ────────────────────────────────────────── */
+.btn-primary.tv-entry-button {
+  min-height: 34px;
+  height: 34px;
+  padding: 0 14px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.btn-primary.tv-entry-button > svg {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .btn-primary.tv-entry-button {
+    min-height: 44px;
+    height: 44px;
+  }
+}
+
+.btn-primary.top-nav-cta {
+  height: 32px;
+  padding: 0 13px 0 10px;
+  gap: 6px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.btn-primary.top-nav-cta > svg {
+  width: 15px;
+  height: 15px;
+}
+/* Sous 1024 px, la barre du bas porte déjà l'ajout : pas deux « + » sur le
+   même écran. */
+@media (max-width: 1023px) {
+  .top-nav .top-nav-cta {
+    display: none;
+  }
+}
+
+/* « Voir cette fuite » : un petit bouton plein graphite, plus un lien nu. */
+.tv-missed-leak-cta {
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f5f5f7;
+  text-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost,
+  .btn-subtle,
+  .btn-danger,
+  .btn-fill,
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add,
+  .btn-primary.top-nav-cta,
+  .btn-primary:not(:disabled):hover,
+  .btn-accent:not(:disabled):hover,
+  .btn-ghost:not(:disabled):hover,
+  .btn-subtle:not(:disabled):hover,
+  .btn-danger:not(:disabled):hover,
+  .btn-fill:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.top-nav-cta:not(:disabled):hover,
+  .btn-primary:not(:disabled):active,
+  .btn-accent:not(:disabled):active,
+  .btn-ghost:not(:disabled):active,
+  .btn-subtle:not(:disabled):active,
+  .btn-danger:not(:disabled):active,
+  .btn-fill:not(:disabled):active,
+  .btn-primary.tv-entry-button:not(:disabled):active,
+  .btn-primary.tv-dashboard-add:not(:disabled):active,
+  .btn-primary.top-nav-cta:not(:disabled):active {
+    transition: none;
+    translate: none;
+    scale: none;
+    transform: none;
+    filter: none;
+  }
+  .btn-primary::before,
+  .btn-accent::before,
+  .btn-ghost::before,
+  .btn-subtle::before,
+  .btn-danger::before,
+  .btn-fill::before,
+  .btn-primary.tv-entry-button::before,
+  .btn-primary.tv-dashboard-add::before,
+  .btn-primary.top-nav-cta::before,
+  .btn-primary::after,
+  .btn-accent::after,
+  .btn-ghost::after,
+  .btn-subtle::after,
+  .btn-danger::after,
+  .btn-fill::after,
+  .btn-primary.tv-entry-button::after,
+  .btn-primary.tv-dashboard-add::after,
+  .btn-primary.top-nav-cta::after {
+    display: none;
+  }
+}
