@@ -1,5 +1,5 @@
 import { getCurrency } from "@/shared/currency";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
 } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, JarvisOrb, type JarvisOrbState } from "@/shared/ui";
+const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
 import Composer from "../Composer";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
@@ -1216,11 +1217,24 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
           <div className="jarvis-accueil animate-fade-in-up">
             {/* L'orbe : Jarvis est là, et elle s'anime dès qu'il écoute. */}
             {neuralInThread ? (
-              <JarvisNeural
-                mode={neuralMode}
-                className="jarvis-accueil-core"
-                fallback={<JarvisOrb state={activity} size={84} />}
-              />
+              <Suspense
+                fallback={<JarvisOrb state={activity} size={84} className="mx-auto mb-6" />}
+              >
+                <ParticleAgent
+                  state={
+                    activity === "thinking"
+                      ? "thinking"
+                      : activity === "speaking"
+                        ? "speaking"
+                        : activity === "listening"
+                          ? "listening"
+                          : "idle"
+                  }
+                  auto={false}
+                  className="jarvis-accueil-core"
+                  fallbackLabel={t("assistant.empty")}
+                />
+              </Suspense>
             ) : (
               <JarvisOrb state={activity} size={84} className="mx-auto mb-6" />
             )}
