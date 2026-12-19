@@ -64,8 +64,7 @@ function compile(gl: WebGLRenderingContext, type: number, source: string) {
   if (!shader) return null;
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
-  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return null;
-  return shader;
+  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
 }
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
