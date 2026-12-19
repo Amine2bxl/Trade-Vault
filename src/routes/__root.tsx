@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../shared/ui/button-liquid.css";
@@ -21,6 +21,7 @@ import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../sha
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
 import { installOriginFill } from "@/shared/ui/originFill";
+import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -344,6 +345,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [showIntro, setShowIntro] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        setShowIntro(true);
+        window.setTimeout(() => window.location.reload(), 2600);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
@@ -402,10 +416,21 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes.
-          Les adresses de l'application passent par `AppHost`, qui rend
-          lui-même l'`<Outlet />` (contenu serveur) avant que `App` ne monte. */}
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
+      {showIntro && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 2147483647,
+            display: "grid",
+            placeItems: "center",
+            background: "#050607",
+          }}
+        >
+          <GlassIconReveal logo="/icon-192.png" speed={0.45} tileSize={160} />
+        </div>
+      )}
     </QueryClientProvider>
   );
 }
