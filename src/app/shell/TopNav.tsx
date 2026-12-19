@@ -1,9 +1,8 @@
 import { memo, useEffect, useState } from "react";
-import { Bell, Eye, Palette, PanelLeft, Plus, Search, Newspaper } from "@/shared/ui/icons";
+import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 import type { Page } from "../types";
-import { PAGE_META } from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n/LanguageContext";
@@ -25,52 +24,18 @@ interface TopNavProps {
   setPage: (p: Page) => void;
 }
 
-/* Les pages du panneau « Séance » (préparation) et du panneau « Marché
-   aujourd'hui ». Les libellés et icônes viennent de `PAGE_META`, source unique. */
-const SESSION_PAGES: readonly Page[] = ["checklist", "calculator", "news", "tradingplan", "goals"];
-const MARKET_PAGES: readonly Page[] = ["news", "calendar", "seasonality"];
-
-function PanelLinks({
-  pages,
-  page,
-  onPick,
-}: {
-  pages: readonly Page[];
-  page: Page;
-  onPick: (p: Page) => void;
-}) {
-  const { t } = useT();
-  return (
-    <div className="top-nav-pop-list">
-      {pages.map((p) => {
-        const Icon = PAGE_META[p].icon;
-        const active = page === p;
-        return (
-          <button
-            key={p}
-            type="button"
-            className={cn("top-nav-menu-item", active && "top-nav-menu-item-on")}
-            aria-current={active ? "page" : undefined}
-            onPointerEnter={() => preloadPage(p)}
-            onFocus={() => preloadPage(p)}
-            onClick={() => onPick(p)}
-          >
-            <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-            <span className="truncate">{t(PAGE_META[p].labelKey)}</span>
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 const HIDE_KEY = "tv.hide-figures";
 
-/* LA BARRE DU HAUT — la structure d'Orbita : à gauche la marque et la bascule
-   % / devise ; au centre la pastille « Séance », le dock d'icônes (la section
-   active déplie son libellé, les sous-pages s'ouvrent au survol) et la
-   pastille « Marché » ; à droite les outils (recherche, chiffres masqués,
-   thèmes, boîte de réception), le CTA fin et le compte. */
+/* LA BARRE DU HAUT — dépouillée.
+   Gauche : la marque et la bascule % / devise. Centre : le dock des quatre
+   espaces (survol = sous-pages, clic = page d'accueil de l'espace). Droite :
+   recherche, chiffres masqués, boîte de réception, l'action unique et le
+   compte (qui porte Réglages, Apparence et Profil).
+
+   Retirés : les deux panneaux « Séance » et « Marché » (leurs pages vivent
+   déjà dans les espaces Préparation et Analyse), le bouton Apparence (dans le
+   menu du compte) et les raccourcis en double. Moins de portes, toutes les
+   pages restent à un survol ou un ⌘K. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const { user } = useAuth();
@@ -78,7 +43,6 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const unit = useMoneyUnit();
   useCurrency();
   const symbol = currencySymbol();
-  const [panel, setPanel] = useState<"session" | "market" | null>(null);
   const [hideFigures, setHideFigures] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -92,30 +56,9 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     document.documentElement.dataset.hideFigures = hideFigures ? "true" : "";
   }, [hideFigures]);
 
-  useEffect(() => {
-    if (!panel) return;
-    const onDown = (e: PointerEvent) => {
-      const target = e.target instanceof Element ? e.target : null;
-      if (!target) return;
-      if (target.closest(".top-nav-pop")) return;
-      if (target.closest(`[data-top-panel="${panel}"]`)) return;
-      setPanel(null);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setPanel(null);
-    };
-    document.addEventListener("pointerdown", onDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [panel]);
-
   const pick = (p: Page) => {
     preloadPage(p);
     setPage(p);
-    setPanel(null);
   };
 
   const changeUnit = (next: MoneyUnit) => {
@@ -144,7 +87,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
         <div className="top-nav-start">
           <button
             type="button"
-            onClick={() => setPage("dashboard")}
+            onClick={() => pick("dashboard")}
             aria-label="TradeVault"
             className="top-nav-brand"
           >
@@ -187,67 +130,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
         </div>
 
         <div className="top-nav-center">
-          <div className="top-nav-panel-wrap">
-            <button
-              type="button"
-              data-top-panel="session"
-              className="top-nav-panel-btn"
-              aria-haspopup="dialog"
-              aria-expanded={panel === "session"}
-              aria-label={t("chk.planTitle")}
-              onClick={() => setPanel((p) => (p === "session" ? null : "session"))}
-            >
-              <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.9} aria-hidden />
-              <span>{t("chk.phaseLive")}</span>
-              <span className="top-nav-panel-dot" aria-hidden="true" />
-            </button>
-            {panel === "session" && (
-              <div
-                className="top-nav-pop top-nav-pop-session"
-                role="dialog"
-                aria-label={t("chk.planTitle")}
-              >
-                <div className="top-nav-pop-head">
-                  <span className="top-nav-pop-title">{t("chk.planTitle")}</span>
-                  <span className="top-nav-pop-meta">{t("common.today")}</span>
-                </div>
-                <PanelLinks pages={SESSION_PAGES} page={page} onPick={pick} />
-              </div>
-            )}
-          </div>
-
           <TopNavDock page={page} setPage={setPage} />
-
-          <div className="top-nav-panel-wrap">
-            <button
-              type="button"
-              data-top-panel="market"
-              className="top-nav-panel-btn"
-              aria-haspopup="dialog"
-              aria-expanded={panel === "market"}
-              aria-label={`${t("calc.market")} · ${t("news.today")}`}
-              onClick={() => setPanel((p) => (p === "market" ? null : "market"))}
-            >
-              <Newspaper className="h-[15px] w-[15px]" strokeWidth={1.9} aria-hidden />
-              <span>
-                {t("calc.market")} · {t("news.today")}
-              </span>
-              <span className="top-nav-panel-dot" aria-hidden="true" />
-            </button>
-            {panel === "market" && (
-              <div
-                className="top-nav-pop top-nav-pop-market"
-                role="dialog"
-                aria-label={`${t("calc.market")} · ${t("news.today")}`}
-              >
-                <div className="top-nav-pop-head">
-                  <span className="top-nav-pop-title">{t("calc.market")}</span>
-                  <span className="top-nav-pop-meta">{t("news.today")}</span>
-                </div>
-                <PanelLinks pages={MARKET_PAGES} page={page} onPick={pick} />
-              </div>
-            )}
-          </div>
         </div>
 
         <div className="top-nav-right">
@@ -273,24 +156,11 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             </button>
             <button
               type="button"
-              className={cn(
-                "top-nav-tool top-nav-tool-opt",
-                page === "appearance" && "top-nav-tool-on",
-              )}
-              aria-label={t("appearance.title")}
-              title={t("appearance.title")}
-              aria-current={page === "appearance" ? "page" : undefined}
-              onClick={() => setPage("appearance")}
-            >
-              <Palette className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
-            </button>
-            <button
-              type="button"
               className={cn("top-nav-tool", page === "inbox" && "top-nav-tool-on")}
               aria-label={t("nav.inbox")}
               title={t("nav.inbox")}
               aria-current={page === "inbox" ? "page" : undefined}
-              onClick={() => setPage("inbox")}
+              onClick={() => pick("inbox")}
             >
               <Bell className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
               {unread > 0 && (
@@ -314,8 +184,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           <div className="top-nav-account">
             <TopAccount
               onNavigate={(p) => {
-                setPanel(null);
-                setPage(p);
+                pick(p);
               }}
             />
           </div>
