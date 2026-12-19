@@ -1,22 +1,23 @@
-import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { Bell, Plus, Search, Settings as SettingsIcon } from "@/shared/ui/icons";
-import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
+import { memo, useEffect, useState } from "react";
+import { Bell, Eye, Palette, PanelLeft, Plus, Search, Newspaper } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import logoSrc from "@/assets/tradevault-logo-128.png";
-import { SECTIONS, type Page, type SectionId } from "../types";
-import {
-  PAGE_META,
-  SECTION_META,
-  defaultPageOfSection,
-  pagesOfSection,
-  sectionForPage,
-} from "./navigation";
+import type { Page } from "../types";
+import { PAGE_META } from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n/LanguageContext";
 import { useUnreadCount } from "../features/inbox/useUnreadCount";
 import { badgeLabel } from "@/modules/notifications";
+import {
+  currencySymbol,
+  setMoneyUnit,
+  useCurrency,
+  useMoneyUnit,
+  type MoneyUnit,
+} from "@/shared/currency";
 import TopAccount from "./TopAccount";
+import TopNavDock from "./TopNavDock";
 import "./TopAccount.css";
 
 interface TopNavProps {
@@ -24,167 +25,300 @@ interface TopNavProps {
   setPage: (p: Page) => void;
 }
 
-const MAIN_SECTIONS = SECTIONS.filter((s) => s.id !== "settings");
+/* Les pages du panneau « Séance » (préparation) et du panneau « Marché
+   aujourd'hui ». Les libellés et icônes viennent de `PAGE_META`, source unique. */
+const SESSION_PAGES: readonly Page[] = ["checklist", "calculator", "news", "tradingplan", "goals"];
+const MARKET_PAGES: readonly Page[] = ["news", "calendar", "seasonality"];
 
-/* LA BARRE DU HAUT — petite, calme, comme celle d'Orbita : le logo à
-   gauche, la capsule de verre des sections au centre, les actions à droite.
-   Les sous-pages d'une section s'ouvrent au survol (ou au focus clavier) :
-   aucune destination n'est cachée derrière un menu. */
+function PanelLinks({
+  pages,
+  page,
+  onPick,
+}: {
+  pages: readonly Page[];
+  page: Page;
+  onPick: (p: Page) => void;
+}) {
+  const { t } = useT();
+  return (
+    <div className="top-nav-pop-list">
+      {pages.map((p) => {
+        const Icon = PAGE_META[p].icon;
+        const active = page === p;
+        return (
+          <button
+            key={p}
+            type="button"
+            className={cn("top-nav-menu-item", active && "top-nav-menu-item-on")}
+            aria-current={active ? "page" : undefined}
+            onPointerEnter={() => preloadPage(p)}
+            onFocus={() => preloadPage(p)}
+            onClick={() => onPick(p)}
+          >
+            <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
+            <span className="truncate">{t(PAGE_META[p].labelKey)}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+const HIDE_KEY = "tv.hide-figures";
+
+/* LA BARRE DU HAUT — la structure d'Orbita : à gauche la marque et la bascule
+   % / devise ; au centre la pastille « Séance », le dock d'icônes (la section
+   active déplie son libellé, les sous-pages s'ouvrent au survol) et la
+   pastille « Marché » ; à droite les outils (recherche, chiffres masqués,
+   thèmes, boîte de réception), le CTA fin et le compte. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const { user } = useAuth();
   const unread = useUnreadCount(user?.id);
-  const activeSection = sectionForPage(page);
-  const [openSec, setOpenSec] = useState<SectionId | null>(null);
-  const closeTimer = useRef<number | null>(null);
-
-  useEffect(() => {
-    setOpenSec(null);
-  }, [page]);
-
-  useEffect(
-    () => () => {
-      if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    },
-    [],
-  );
-
-  const openMenu = useCallback((id: SectionId) => {
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    if (pagesOfSection(id).length > 1) setOpenSec(id);
-  }, []);
-
-  const scheduleClose = useCallback(() => {
-    if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setOpenSec(null), 140);
-  }, []);
-
-  const items: GlassPillItem[] = MAIN_SECTIONS.map((section) => {
-    const target = defaultPageOfSection(section.id);
-    return {
-      id: section.id,
-      label: t(SECTION_META[section.id].labelKey),
-      active: activeSection === section.id,
-      onSelect: () => {
-        preloadPage(target);
-        setPage(target);
-      },
-      onPointerEnter: () => openMenu(section.id),
-      onPointerLeave: scheduleClose,
-      onFocus: () => openMenu(section.id),
-    };
+  const unit = useMoneyUnit();
+  useCurrency();
+  const symbol = currencySymbol();
+  const [panel, setPanel] = useState<"session" | "market" | null>(null);
+  const [hideFigures, setHideFigures] = useState(() => {
+    if (typeof window === "undefined") return false;
+    try {
+      return window.localStorage.getItem(HIDE_KEY) === "1";
+    } catch {
+      return false;
+    }
   });
 
-  const menuSection = openSec ? MAIN_SECTIONS.find((s) => s.id === openSec) : undefined;
-  const menuPages = menuSection ? pagesOfSection(menuSection.id) : [];
+  useEffect(() => {
+    document.documentElement.dataset.hideFigures = hideFigures ? "true" : "";
+  }, [hideFigures]);
+
+  useEffect(() => {
+    if (!panel) return;
+    const onDown = (e: PointerEvent) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+      if (target.closest(".top-nav-pop")) return;
+      if (target.closest(`[data-top-panel="${panel}"]`)) return;
+      setPanel(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPanel(null);
+    };
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [panel]);
+
+  const pick = (p: Page) => {
+    preloadPage(p);
+    setPage(p);
+    setPanel(null);
+  };
+
+  const changeUnit = (next: MoneyUnit) => {
+    if (next === unit) return;
+    setMoneyUnit(next);
+    // Tous les écrans lisent `formatMoney` : on recharge pour qu'ils passent
+    // à la nouvelle unité d'un seul geste, sans état intermédiaire.
+    window.location.reload();
+  };
+
+  const toggleFigures = () => {
+    setHideFigures((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(HIDE_KEY, next ? "1" : "0");
+      } catch {
+        /* stockage indisponible : le masquage reste actif pour la session */
+      }
+      return next;
+    });
+  };
 
   return (
     <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
-      <div className="top-nav-wrap mx-auto flex h-[54px] max-w-[1440px] items-center gap-3 px-3 md:h-[58px] md:px-5">
-        <button
-          type="button"
-          onClick={() => setPage("dashboard")}
-          aria-label="TradeVault"
-          className="flex shrink-0 items-center gap-2 lg:justify-self-start"
-        >
-          <img src={logoSrc} alt="" width={28} height={28} className="h-7 w-7 object-contain" />
-          <span className="hidden text-[16px] font-semibold tracking-[-0.03em] text-white sm:block">
-            TradeVault
-          </span>
-        </button>
-
-        <div className="relative hidden min-w-0 lg:flex">
-          {/* Le menu des sous-pages se pose sous la capsule, centré. */}
-          <GlassPillNav items={items} ariaLabel={t("nav.groupNavigate")} className="top-nav-pill" />
-          {menuPages.length > 1 && (
-            <div
-              className="top-nav-menu"
-              onPointerEnter={() => menuSection && openMenu(menuSection.id)}
-              onPointerLeave={scheduleClose}
+      <div className="top-nav-wrap mx-auto flex h-[50px] max-w-[1440px] items-center gap-3 px-3 md:h-[54px] md:px-5">
+        <div className="top-nav-start">
+          <button
+            type="button"
+            onClick={() => setPage("dashboard")}
+            aria-label="TradeVault"
+            className="top-nav-brand"
+          >
+            <img
+              src={logoSrc}
+              alt=""
+              width={26}
+              height={26}
+              className="h-[26px] w-[26px] object-contain"
+            />
+            <span className="top-nav-wordmark">TradeVault</span>
+          </button>
+          <div
+            className="top-nav-scope"
+            role="radiogroup"
+            aria-label={t("common.viewMode")}
+            title={t("common.viewMode")}
+          >
+            <button
+              type="button"
+              role="radio"
+              aria-checked={unit === "percent"}
+              tabIndex={unit === "percent" ? 0 : -1}
+              className="top-nav-scope-btn"
+              onClick={() => changeUnit("percent")}
             >
-              {menuPages.map((child) => {
-                const childLabel = t(PAGE_META[child].labelKey);
-                const Icon = PAGE_META[child].icon;
-                const active = page === child;
-                return (
-                  <button
-                    key={child}
-                    type="button"
-                    onPointerEnter={() => preloadPage(child)}
-                    onFocus={() => preloadPage(child)}
-                    onClick={() => {
-                      preloadPage(child);
-                      setPage(child);
-                    }}
-                    aria-current={active ? "page" : undefined}
-                    className={cn("top-nav-menu-item", active && "top-nav-menu-item-on")}
-                  >
-                    <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden />
-                    {childLabel}
-                  </button>
-                );
-              })}
-            </div>
-          )}
+              %
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={unit === "money"}
+              tabIndex={unit === "money" ? 0 : -1}
+              className="top-nav-scope-btn"
+              onClick={() => changeUnit("money")}
+            >
+              {symbol}
+            </button>
+          </div>
         </div>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 md:gap-1.5 lg:ml-0 lg:justify-self-end">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("tv:open-palette"))}
-            aria-label={t("nav.search")}
-            className="top-nav-search top-nav-on-xl"
-          >
-            <Search className="h-3.5 w-3.5" aria-hidden />
-            <span>{t("common.search")}</span>
-            <kbd>⌘K</kbd>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("tv:open-palette"))}
-            aria-label={t("nav.search")}
-            className="top-nav-icon top-nav-off-xl"
-          >
-            <Search className="h-[17px] w-[17px]" strokeWidth={1.9} aria-hidden />
-          </button>
-          <button
-            type="button"
-            onClick={() => setPage("inbox")}
-            aria-label={t("nav.inbox")}
-            aria-current={page === "inbox" ? "page" : undefined}
-            className={cn("top-nav-icon relative", page === "inbox" && "top-nav-icon-on")}
-          >
-            <Bell className="h-[17px] w-[17px]" strokeWidth={1.9} aria-hidden />
-            {unread > 0 && (
-              <span className="top-nav-badge tv-num" role="status">
-                {badgeLabel(unread)}
-              </span>
+        <div className="top-nav-center">
+          <div className="top-nav-panel-wrap">
+            <button
+              type="button"
+              data-top-panel="session"
+              className="top-nav-panel-btn"
+              aria-haspopup="dialog"
+              aria-expanded={panel === "session"}
+              aria-label={t("chk.planTitle")}
+              onClick={() => setPanel((p) => (p === "session" ? null : "session"))}
+            >
+              <PanelLeft className="h-[15px] w-[15px]" strokeWidth={1.9} aria-hidden />
+              <span>{t("chk.phaseLive")}</span>
+              <span className="top-nav-panel-dot" aria-hidden="true" />
+            </button>
+            {panel === "session" && (
+              <div
+                className="top-nav-pop top-nav-pop-session"
+                role="dialog"
+                aria-label={t("chk.planTitle")}
+              >
+                <div className="top-nav-pop-head">
+                  <span className="top-nav-pop-title">{t("chk.planTitle")}</span>
+                  <span className="top-nav-pop-meta">{t("common.today")}</span>
+                </div>
+                <PanelLinks pages={SESSION_PAGES} page={page} onPick={pick} />
+              </div>
             )}
-          </button>
-          <div className="top-nav-account">
-            <TopAccount onManage={() => setPage("settings")} />
           </div>
-          <button
-            type="button"
-            onClick={() => setPage("settings")}
-            aria-label={t("nav.settings")}
-            aria-current={activeSection === "settings" ? "page" : undefined}
-            className={cn(
-              "top-nav-icon top-nav-on-lg",
-              activeSection === "settings" && "top-nav-icon-on",
+
+          <TopNavDock page={page} setPage={setPage} />
+
+          <div className="top-nav-panel-wrap">
+            <button
+              type="button"
+              data-top-panel="market"
+              className="top-nav-panel-btn"
+              aria-haspopup="dialog"
+              aria-expanded={panel === "market"}
+              aria-label={`${t("calc.market")} · ${t("news.today")}`}
+              onClick={() => setPanel((p) => (p === "market" ? null : "market"))}
+            >
+              <Newspaper className="h-[15px] w-[15px]" strokeWidth={1.9} aria-hidden />
+              <span>
+                {t("calc.market")} · {t("news.today")}
+              </span>
+              <span className="top-nav-panel-dot" aria-hidden="true" />
+            </button>
+            {panel === "market" && (
+              <div
+                className="top-nav-pop top-nav-pop-market"
+                role="dialog"
+                aria-label={`${t("calc.market")} · ${t("news.today")}`}
+              >
+                <div className="top-nav-pop-head">
+                  <span className="top-nav-pop-title">{t("calc.market")}</span>
+                  <span className="top-nav-pop-meta">{t("news.today")}</span>
+                </div>
+                <PanelLinks pages={MARKET_PAGES} page={page} onPick={pick} />
+              </div>
             )}
-          >
-            <SettingsIcon className="h-[17px] w-[17px]" strokeWidth={1.9} aria-hidden />
-          </button>
+          </div>
+        </div>
+
+        <div className="top-nav-right">
+          <div className="top-nav-tools">
+            <button
+              type="button"
+              className="top-nav-tool"
+              aria-label={t("nav.search")}
+              title={t("nav.search")}
+              onClick={() => window.dispatchEvent(new CustomEvent("tv:open-palette"))}
+            >
+              <Search className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={cn("top-nav-tool top-nav-tool-opt", hideFigures && "top-nav-tool-on")}
+              aria-label={t("common.viewMode")}
+              title={t("common.viewMode")}
+              aria-pressed={hideFigures}
+              onClick={toggleFigures}
+            >
+              <Eye className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={cn(
+                "top-nav-tool top-nav-tool-opt",
+                page === "appearance" && "top-nav-tool-on",
+              )}
+              aria-label={t("appearance.title")}
+              title={t("appearance.title")}
+              aria-current={page === "appearance" ? "page" : undefined}
+              onClick={() => setPage("appearance")}
+            >
+              <Palette className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+            </button>
+            <button
+              type="button"
+              className={cn("top-nav-tool", page === "inbox" && "top-nav-tool-on")}
+              aria-label={t("nav.inbox")}
+              title={t("nav.inbox")}
+              aria-current={page === "inbox" ? "page" : undefined}
+              onClick={() => setPage("inbox")}
+            >
+              <Bell className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+              {unread > 0 && (
+                <span className="top-nav-badge tv-num" role="status">
+                  {badgeLabel(unread)}
+                </span>
+              )}
+            </button>
+          </div>
+
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("tv:new-trade"))}
-            className="btn-primary btn-sm tv-topbar-add ml-1"
+            className="top-nav-cta"
             aria-label={t("common.addTrade")}
+            onClick={() => window.dispatchEvent(new CustomEvent("tv:new-trade"))}
           >
-            <Plus className="h-4 w-4" strokeWidth={2.2} aria-hidden />
-            <span className="top-nav-add-label">{t("common.addTrade")}</span>
+            <Plus className="h-4 w-4" strokeWidth={2.1} aria-hidden />
+            <span className="top-nav-cta-label">{t("common.addTrade")}</span>
           </button>
+
+          <div className="top-nav-account">
+            <TopAccount
+              onNavigate={(p) => {
+                setPanel(null);
+                setPage(p);
+              }}
+            />
+          </div>
         </div>
       </div>
     </header>
