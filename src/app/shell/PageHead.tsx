@@ -4,8 +4,7 @@ import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import SectionTabs from "./SectionTabs";
-import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
+import { PAGE_META, SECTION_META, sectionForPage } from "./navigation";
 import { useT } from "../i18n/LanguageContext";
 
 /**
@@ -36,7 +35,6 @@ export default function PageHead({
 }) {
   const { t } = useT();
   const section = sectionForPage(page);
-  const hasTabs = section && pagesOfSection(section).length > 1;
   const title = t(section ? SECTION_META[section].labelKey : PAGE_META[page].labelKey);
 
   return (
@@ -49,9 +47,7 @@ export default function PageHead({
         <h1 className="sr-only">{title}</h1>
         <MobileActions page={page} setPage={setPage} />
         <div className="mt-2 flex min-h-9 items-center gap-2 md:mt-0 md:gap-3">
-          <div className="min-w-0 flex-1">
-            {hasTabs ? <SectionTabs section={section} page={page} setPage={setPage} /> : lead}
-          </div>
+          <div className="min-w-0 flex-1">{lead}</div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
       </div>
