@@ -21,12 +21,10 @@ const VARIANT: Record<ButtonVariant, string> = {
   // Named versions of the recurring inline styles — désormais des boutons
   // PLEINS : fond opaque et remplissage au pointeur (`.btn-fill`).
   subtle:
-    "btn-fill inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-[var(--tv-border-strong)] " +
-    "bg-[var(--tv-plate-3)] font-medium text-white transition " +
-    "hover:bg-[var(--tv-surface-hover)]",
+    "btn-fill btn-subtle inline-flex items-center justify-center gap-1.5 rounded-[10px] " +
+    "font-medium text-white",
   danger:
-    "btn-fill inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-transparent " +
-    "bg-red-600 font-medium text-white transition hover:bg-red-500",
+    "btn-fill btn-danger inline-flex items-center justify-center gap-1.5 rounded-[10px] font-medium text-white",
   /* LE BARREAU DU MILIEU.
      Entre `subtle` (filet gris, texte gris) et `primary` (vert plein, texte
      blanc), il manquait la marche : un bouton qui se lit comme l'action
@@ -38,8 +36,8 @@ const VARIANT: Record<ButtonVariant, string> = {
      porter un seul vert plein (l'action du produit) et plusieurs actions de
      page identifiées, sans que trois verts se disputent. */
   accent:
-    "btn-fill inline-flex items-center justify-center gap-1.5 rounded-[10px] border border-transparent " +
-    "bg-[var(--tv-cta)] font-semibold text-white transition hover:bg-[var(--tv-cta-hover)]",
+    "btn-fill btn-accent inline-flex items-center justify-center gap-1.5 rounded-[10px] " +
+    "font-semibold text-white",
 };
 
 // Composed variants get Tailwind sizing; the CSS-class variants (`.btn-*`)

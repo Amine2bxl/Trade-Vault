@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Bot, MoreHorizontal, Pencil, TvCalendar } from "@/shared/ui/icons";
+import { Bot, MoreHorizontal, TvCalendar } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { SECTIONS, type Page, type SectionId } from "../types";
 import {
@@ -155,15 +155,6 @@ export default function TopNavDock({ page, setPage }: { page: Page; setPage: (p:
       )}
 
       <span className="top-nav-dock-sep top-nav-dock-qsep" aria-hidden="true" />
-      <button
-        type="button"
-        className="top-nav-dock-item top-nav-dock-quick"
-        aria-label={t("common.addTrade")}
-        title={t("common.addTrade")}
-        onClick={() => window.dispatchEvent(new CustomEvent("tv:new-trade"))}
-      >
-        <Pencil className="h-[16px] w-[16px]" strokeWidth={1.8} aria-hidden />
-      </button>
       <button
         type="button"
         className="top-nav-dock-item top-nav-dock-quick"

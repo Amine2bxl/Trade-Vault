@@ -36,6 +36,14 @@ function fillAt(el: HTMLElement, clientX: number, clientY: number): void {
   el.style.setProperty("--fill-size", `${diameter}px`);
 }
 
+function moveAt(el: HTMLElement, clientX: number, clientY: number): void {
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+  // Position du pointeur pour le halo et le liseré qui le suivent.
+  el.style.setProperty("--mx", `${(clientX - rect.left).toFixed(1)}px`);
+  el.style.setProperty("--my", `${(clientY - rect.top).toFixed(1)}px`);
+}
+
 function closestButton(event: Event): HTMLElement | null {
   const target = event.target;
   if (!(target instanceof Element)) return null;
@@ -53,7 +61,14 @@ export function installOriginFill(): () => void {
     const el = closestButton(e);
     if (!el || isDisabled(el)) return;
     fillAt(el, e.clientX, e.clientY);
+    moveAt(el, e.clientX, e.clientY);
     el.dataset.fill = "on";
+  };
+
+  const onMove = (e: PointerEvent) => {
+    const el = closestButton(e);
+    if (!el || isDisabled(el)) return;
+    moveAt(el, e.clientX, e.clientY);
   };
 
   const onOut = (e: PointerEvent) => {
@@ -63,12 +78,15 @@ export function installOriginFill(): () => void {
     if (next === el) return;
     delete el.dataset.fill;
     delete el.dataset.press;
+    el.style.removeProperty("--mx");
+    el.style.removeProperty("--my");
   };
 
   const onDown = (e: PointerEvent) => {
     const el = closestButton(e);
     if (!el || isDisabled(el) || e.button !== 0) return;
     fillAt(el, e.clientX, e.clientY);
+    moveAt(el, e.clientX, e.clientY);
     el.dataset.fill = "on";
     el.dataset.press = "on";
   };
@@ -98,6 +116,7 @@ export function installOriginFill(): () => void {
   };
 
   document.addEventListener("pointerover", onOver, true);
+  document.addEventListener("pointermove", onMove, true);
   document.addEventListener("pointerout", onOut, true);
   document.addEventListener("pointerdown", onDown, true);
   document.addEventListener("pointerup", onUp, true);
@@ -107,6 +126,7 @@ export function installOriginFill(): () => void {
 
   return () => {
     document.removeEventListener("pointerover", onOver, true);
+    document.removeEventListener("pointermove", onMove, true);
     document.removeEventListener("pointerout", onOut, true);
     document.removeEventListener("pointerdown", onDown, true);
     document.removeEventListener("pointerup", onUp, true);
