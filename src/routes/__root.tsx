@@ -14,6 +14,9 @@ import { Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../shared/ui/button-liquid.css";
+// La couche « Argent » : monochrome chromé, verre fumé, poussière d'argent et
+// transitions floutées. Importée après `styles.css` pour le surcharger.
+import "../app/theme/argent.css";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
