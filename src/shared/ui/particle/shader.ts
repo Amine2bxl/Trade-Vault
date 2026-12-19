@@ -35,6 +35,7 @@ uniform float uDensity;
 uniform float uDpr;
 
 varying float vAlpha;
+varying float vCool;
 
 const float CAMERA = 5.0;
 const float CHIN = ${BUST_LIFT.toFixed(3)};
@@ -80,7 +81,6 @@ void main() {
   lift += uThink * head * streak * 0.035 * (0.5 + aSeed.z);
 
   // RELECTURE — un faisceau descend sur la face et laisse des lignes écrites.
-  // (Famille « sorties » n'utilise pas ce motif ; il reste disponible.)
   float row = floor(aPos.y * 14.0);
   float inked = step(fract(aPos.y * 14.0), 0.3) * step(0.12, hash(row + 3.0));
   float belowChin = CHIN - aPos.y;
@@ -180,17 +180,21 @@ void main() {
   float bodySize = max(1.0, uSize * (0.8 + 0.7 * light) * persp * (0.75 + 0.5 * aSeed.y));
   gl_PointSize = bodySize;
   vAlpha = clamp(light, 0.0, 1.0);
+  // Près d'un quart des grains tirent vers le cyan glacé de LUNEA.
+  vCool = step(0.74, aSeed.z);
 }
 `;
 
 export const FRAG = `
 precision mediump float;
 varying float vAlpha;
+varying float vCool;
 
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.25, d) * vAlpha;
-  // Prémultiplié : blanc, pour se déposer sur le fond sombre de la scène.
-  gl_FragColor = vec4(vec3(1.0) * a, a);
+  // Prémultiplié : argent, avec une poignée de grains en cyan glacé (#9CE1FF).
+  vec3 tint = mix(vec3(1.0), vec3(0.612, 0.882, 1.0), vCool);
+  gl_FragColor = vec4(tint * a, a);
 }
 `;

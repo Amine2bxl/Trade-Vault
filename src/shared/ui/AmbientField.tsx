@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { cn } from "./cn";
 
 /**
- * LE CHAMP D'AMBIANCE — la poussière d'argent derrière l'application.
+ * LE CHAMP D'AMBIANCE — la poussière d'argent et de cyan derrière l'application.
  *
  * Un canvas fixe, derrière le contenu : quelques dizaines de grains de
  * poussière dérivent lentement, avec une parallaxe discrète au pointeur. La
@@ -35,6 +35,8 @@ interface Grain {
   tw: number;
   ts: number;
   depth: number;
+  /** Grain teinté du cyan glacé de LUNEA (#9CE1FF). */
+  cool: boolean;
 }
 
 export function AmbientField({
@@ -74,6 +76,7 @@ export function AmbientField({
         tw: rand() * Math.PI * 2,
         ts: 0.0006 + rand() * 0.0018,
         depth: 0.35 + rand() * 0.65,
+        cool: rand() < 0.24,
       }));
     };
 
@@ -123,7 +126,9 @@ export function AmbientField({
         const x = g.x - px * 30 * g.depth;
         const y = g.y - py * 20 * g.depth;
         ctx.beginPath();
-        ctx.fillStyle = `rgba(255,255,255,${(g.a * twinkle).toFixed(3)})`;
+        ctx.fillStyle = g.cool
+          ? `rgba(156,225,255,${(g.a * twinkle).toFixed(3)})`
+          : `rgba(255,255,255,${(g.a * twinkle).toFixed(3)})`;
         ctx.arc(x, y, g.r, 0, Math.PI * 2);
         ctx.fill();
       }
