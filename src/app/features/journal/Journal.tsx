@@ -405,9 +405,8 @@ export default function Journal({
   // La rangée d'onglets « List / Calendar / Missed » vivait ICI, en état
   // local : elle rendait `CalendarPage` et `MissedOpportunities` sans changer
   // l'URL, alors que ces deux écrans ONT une URL. Deux chemins pour un même
-  // écran, dont un seul mesurable et partageable. Ces onglets sont désormais
-  // ceux de la section Journal (`SectionTabs`), rendus par le shell, et ce
-  // sont de vrais liens.
+  // écran, dont un seul mesurable et partageable. Ils sont remplacés par
+  // les vrais liens de la section Journal, rendus par le shell.
 
   // Trades importés par la synchro broker et pas encore relus : la file se
   // relit dans l'ordre de la séance, le plus ancien d'abord.
