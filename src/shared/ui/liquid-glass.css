@@ -1,0 +1,451 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * LUNEA — LIQUID GLASS
+ *
+ * La matière de verre des cartes, boutons, barre du haut, onglets et panneaux,
+ * inspirée du kit open-source bilalgursen/liquid-glass (MIT) : rebord qui
+ * réfracte la lumière, reflet spéculaire qui suit le pointeur, gonflement
+ * élastique au survol, lentille qui glisse sur l'onglet actif.
+ * Chargée après `styles.css`, `argent.css` et `button-liquid.css`.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+:root:root {
+  --lg-ice: 156 225 255;
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-rim: rgb(255 255 255 / 0.42);
+  --lg-rim-soft: rgb(255 255 255 / 0.08);
+  --lg-x: 50%;
+  --lg-y: 0%;
+}
+
+/* ── LES SURFACES : du verre qui réfracte le rebord ──────────────────── */
+.glass,
+.stat-card,
+.stat-card-elevated,
+.panel,
+.dash-panel,
+.macro-panel,
+.ff-table {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.11);
+  background:
+    radial-gradient(120% 110% at var(--lg-x, 50%) var(--lg-y, 0%), rgb(156 225 255 / 0.13), transparent 48%),
+    linear-gradient(
+      152deg,
+      rgb(255 255 255 / 0.09) 0%,
+      rgb(255 255 255 / 0.026) 44%,
+      rgb(156 225 255 / 0.045) 100%
+    );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(255 255 255 / 0.06),
+    inset 0 0 0 1px rgb(156 225 255 / 0.045),
+    0 26px 60px -34px rgb(0 0 0 / 0.95),
+    0 10px 24px -18px rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(150%);
+  transition:
+    border-color 280ms var(--lg-out),
+    box-shadow 320ms var(--lg-out),
+    background-color 280ms var(--lg-out);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .stat-card,
+  .stat-card-elevated,
+  .panel,
+  .dash-panel,
+  .macro-panel,
+  .ff-table {
+    background: rgb(17 19 22 / 0.96);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .stat-card,
+  .stat-card-elevated,
+  .panel,
+  .dash-panel,
+  .macro-panel,
+  .ff-table {
+    background: #0f1113;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Le rebord réfracté : un filet de lumière qui suit le pointeur. */
+.glass::before,
+.stat-card::before,
+.stat-card-elevated::before,
+.panel::before,
+.dash-panel::before,
+.macro-panel::before,
+.ff-table::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  background: radial-gradient(
+    130% 110% at var(--lg-x, 50%) var(--lg-y, 0%),
+    rgb(255 255 255 / 0.72),
+    rgb(255 255 255 / 0.1) 42%,
+    rgb(var(--lg-ice) / 0.35) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 320ms var(--lg-out);
+}
+@media (hover: hover) {
+  .glass:hover::before,
+  .stat-card:hover::before,
+  .panel:hover::before,
+  .dash-panel:hover::before,
+  .macro-panel:hover::before,
+  .ff-table:hover::before {
+    opacity: 0.95;
+  }
+  .card-premium:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      inset 0 0 0 1px rgb(156 225 255 / 0.12),
+      0 30px 70px -32px rgb(0 0 0 / 0.95);
+  }
+}
+/* Les fenêtres et menus restent plus denses, mais deviennent du verre. */
+.glass-strong {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background:
+    radial-gradient(120% 110% at var(--lg-x, 50%) var(--lg-y, 0%), rgb(156 225 255 / 0.12), transparent 52%),
+    linear-gradient(160deg, rgb(22 24 28 / 0.92), rgb(9 10 12 / 0.94));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 30px 80px -30px rgb(0 0 0 / 0.95),
+    0 0 0 1px rgb(0 0 0 / 0.5);
+  -webkit-backdrop-filter: blur(30px) saturate(150%);
+  backdrop-filter: blur(30px) saturate(150%);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-strong {
+    background: #0f1113;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-strong {
+    background: #0f1113;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── LES BOUTONS : pression liquide et éclat spéculaire ──────────────── */
+.btn-primary,
+.btn-accent,
+.btn-ghost,
+.btn-subtle,
+.btn-danger,
+.btn-fill,
+.top-nav-cta,
+.tv-entry-button,
+.tv-dashboard-add {
+  position: relative;
+  border-radius: 999px;
+  scale: 1;
+  transition-property: scale, box-shadow, filter, opacity, translate;
+  transition-duration: 380ms, 300ms, 300ms, 200ms, 380ms;
+  transition-timing-function: var(--lg-spring), var(--lg-out), var(--lg-out), ease, var(--lg-spring);
+}
+.btn-primary::before,
+.btn-accent::before,
+.btn-ghost::before,
+.btn-subtle::before,
+.btn-danger::before,
+.btn-fill::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    120px circle at var(--mx, var(--lg-x, 50%)) var(--my, var(--lg-y, 0%)),
+    rgb(255 255 255 / 0.5),
+    rgb(255 255 255 / 0.08) 45%,
+    transparent 70%
+  );
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 260ms var(--lg-out);
+}
+@media (hover: hover) {
+  .btn-primary:hover,
+  .btn-accent:hover,
+  .btn-ghost:hover,
+  .btn-subtle:hover,
+  .btn-danger:hover,
+  .btn-fill:hover,
+  .top-nav-cta:hover,
+  .tv-entry-button:hover,
+  .tv-dashboard-add:hover {
+    scale: 1.04;
+  }
+  .btn-primary:hover::before,
+  .btn-accent:hover::before,
+  .btn-ghost:hover::before,
+  .btn-subtle:hover::before,
+  .btn-danger:hover::before,
+  .btn-fill:hover::before {
+    opacity: 1;
+  }
+}
+.btn-primary:active,
+.btn-accent:active,
+.btn-ghost:active,
+.btn-subtle:active,
+.btn-danger:active,
+.btn-fill:active,
+.top-nav-cta:active,
+.tv-entry-button:active,
+.tv-dashboard-add:active {
+  scale: 0.965;
+}
+.btn-primary:focus-visible,
+.btn-accent:focus-visible,
+.btn-ghost:focus-visible,
+.btn-subtle:focus-visible,
+.btn-danger:focus-visible,
+.btn-fill:focus-visible,
+.top-nav-cta:focus-visible {
+  outline: 2px solid rgb(156 225 255 / 0.8);
+  outline-offset: 3px;
+}
+
+/* ── LA BARRE DU HAUT : une île de verre flottante ───────────────────── */
+.top-nav {
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+  background: linear-gradient(180deg, rgb(9 11 13 / 0.78), rgb(5 6 7 / 0.62));
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+.top-nav::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(156 225 255 / 0.45), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+}
+.top-nav-brand {
+  border-radius: 999px;
+  padding: 4px 8px 4px 4px;
+  transition:
+    scale 380ms var(--lg-spring),
+    background-color 240ms var(--lg-out);
+}
+.top-nav-brand:hover {
+  background: rgb(255 255 255 / 0.05);
+  scale: 1.02;
+}
+.top-nav-brand svg {
+  transition: transform 600ms var(--lg-spring), filter 300ms var(--lg-out);
+}
+.top-nav-brand:hover svg {
+  transform: rotate(-8deg) scale(1.06);
+  filter: drop-shadow(0 0 12px rgb(156 225 255 / 0.55));
+}
+.top-nav-dock {
+  height: 38px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 52%, rgb(255 255 255 / 0.055));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.36),
+    inset 0 -1px 0 rgb(0 0 0 / 0.55),
+    0 10px 26px -14px rgb(0 0 0 / 0.9);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+.top-nav-dock-item {
+  height: 30px;
+  border-radius: 999px;
+  transition:
+    scale 360ms var(--lg-spring),
+    background-color 200ms var(--lg-out),
+    color 200ms var(--lg-out),
+    box-shadow 260ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav-dock-item:hover {
+    scale: 1.06;
+    background: rgb(255 255 255 / 0.08);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+}
+.top-nav-dock-item:active {
+  scale: 0.94;
+}
+.top-nav-dock-item-on,
+.top-nav-dock-item-on:hover {
+  background:
+    radial-gradient(120% 140% at var(--lg-x, 50%) 0%, rgb(156 225 255 / 0.32), transparent 60%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.09));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.16),
+    0 4px 14px -6px rgb(0 0 0 / 0.8);
+  color: #ffffff;
+  animation: lg-lens-in 420ms var(--lg-spring);
+}
+.top-nav-dock-label {
+  padding-right: 0;
+}
+.top-nav-dock-dot {
+  background: var(--tv-highlight);
+  box-shadow: 0 0 8px rgb(156 225 255 / 0.9);
+}
+.top-nav-tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition:
+    scale 360ms var(--lg-spring),
+    border-color 200ms var(--lg-out),
+    box-shadow 260ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav-tool:hover {
+    scale: 1.08;
+    border-color: rgb(255 255 255 / 0.24);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.36),
+      0 8px 20px -10px rgb(156 225 255 / 0.5);
+  }
+}
+.top-nav-tool:active {
+  scale: 0.93;
+}
+.top-nav-tool-on {
+  border-color: rgb(156 225 255 / 0.45);
+  color: var(--tv-highlight);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    0 0 16px -6px rgb(156 225 255 / 0.6);
+}
+.top-nav-scope {
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: rgb(255 255 255 / 0.03);
+}
+.top-nav-scope-btn {
+  border-radius: 999px;
+  transition:
+    background-color 240ms var(--lg-out),
+    color 200ms var(--lg-out),
+    scale 320ms var(--lg-spring);
+}
+.top-nav-scope-btn[aria-checked="true"] {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    0 3px 10px -4px rgb(0 0 0 / 0.7);
+}
+.top-nav-scope-btn:active {
+  scale: 0.92;
+}
+.top-nav-menu,
+.top-nav-account-menu,
+.top-nav-pop {
+  border-radius: 18px;
+  border: 1px solid rgb(255 255 255 / 0.13);
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgb(156 225 255 / 0.1), transparent 58%),
+    linear-gradient(165deg, rgb(24 26 30 / 0.94), rgb(9 10 12 / 0.96));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 30px 70px -24px rgb(0 0 0 / 0.95);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  transform-origin: top center;
+  animation: lg-drop 280ms var(--lg-out) both;
+}
+.top-nav .top-nav-menu-item {
+  border-radius: 10px;
+  transition:
+    background-color 180ms var(--lg-out),
+    transform 260ms var(--lg-spring);
+}
+.top-nav .top-nav-menu-item:hover {
+  transform: translateX(3px);
+}
+
+/* ── ONGLETS, NAV DE PAGE, SECTIONS : la lentille qui glisse ─────────── */
+.tv-subnav,
+.section-tabs {
+  border: 1px solid rgb(255 255 255 / 0.11);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    0 8px 22px -14px rgb(0 0 0 / 0.9);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.tv-subnav-item,
+.section-tab {
+  border-radius: 999px;
+  transition:
+    color 220ms var(--lg-out),
+    background-color 220ms var(--lg-out),
+    box-shadow 280ms var(--lg-out),
+    scale 340ms var(--lg-spring);
+}
+@media (hover: hover) {
+  .tv-subnav-item:hover,
+  .section-tab-idle:hover {
+    scale: 1.03;
+  }
+}
+.tv-subnav-item:active,
+.section-tab:active {
+  scale: 0.96;
+}
+.tv-subnav-item-active,
+.tv-subnav-item-active:hover,
+.section-tab-active {
+  color: #ffffff;
+  background:
+    radial-gradient(130% 150% at var(--lg-x, 50%) 0%, rgb(156 225 255 / 0.3), transparent 62%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0.1));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.5),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    0 5px 16px -6px rgb(0 0 0 / 0.85);
+  animation: lg-lens-in 420ms var(--lg-spring);
+}
+.section-tabs {
+  border-radius: 999px;
+  padding: 4px;
+}
