@@ -1,5 +1,6 @@
 import { Loader2 } from "@/shared/ui/icons";
 import { BrandWord } from "@/shared/ui";
+import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { useT } from "../i18n/LanguageContext";
 
@@ -22,6 +23,9 @@ export default function LoadingScreen({ message }: { message?: string }) {
         <div className="flex items-center justify-center gap-2.5 mb-8">
           <LuneaSymbol className="h-[34px] w-[34px]" />
           <BrandWord className="text-[0.95rem] text-white" />
+        </div>
+        <div className="mb-6 flex items-center justify-center">
+          <GlassIconReveal logo="/icon-192.png" speed={0.45} tileSize={160} />
         </div>
         <Loader2 className="w-6 h-6 animate-spin text-cyan-400 mx-auto" />
         <p className="mt-4 text-sm text-slate-500">{message ?? t("common.loading")}</p>
