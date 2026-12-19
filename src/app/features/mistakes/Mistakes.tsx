@@ -32,6 +32,8 @@ import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageView } from "@/app/hooks/usePageView";
 import { BehaviorScenarioCard } from "./BehaviorScenarioCard";
 import { ProgressExperimentCard } from "./ProgressExperimentCard";
+import MistakeMap from "./MistakeMap";
+import { useMistakeMapT } from "./mistakeMapI18n";
 
 interface MistakesProps {
   trades: Trade[];
@@ -55,13 +57,14 @@ const MISTAKE_TIP_KEYS: Record<string, string> = {
   "Low liquidity": "mistakes.tipLiquidity",
 };
 
-const MISTAKES_VIEWS = ["plan", "test", "when"] as const;
+const MISTAKES_VIEWS = ["plan", "test", "when", "map"] as const;
 
 export default function Mistakes({ trades, embedded = false }: MistakesProps) {
   const { boxRef, height } = useAvailableHeight();
   const [view, setView] = usePageView("mistakes", MISTAKES_VIEWS, "plan");
   const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
+  const mapT = useMistakeMapT();
   const locale =
     (
       {
@@ -208,6 +211,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           { id: "plan", label: t("mistakes.viewPlan") },
           { id: "test", label: t("mistakes.viewTest") },
           { id: "when", label: t("mistakes.viewWhen") },
+          { id: "map", label: mapT("tab") },
         ]}
         className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
@@ -498,6 +502,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
             </section>
           </>
         )}
+        {view === "map" && <MistakeMap trades={trades} report={b} tipDe={tipDe} />}
         {view === "test" && (
           <>
             <BehaviorScenarioCard trades={trades} />
