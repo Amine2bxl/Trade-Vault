@@ -1,7 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import type { Page } from "../types";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
@@ -30,12 +30,7 @@ const HIDE_KEY = "tv.hide-figures";
    Gauche : la marque et la bascule % / devise. Centre : le dock des quatre
    espaces (survol = sous-pages, clic = page d'accueil de l'espace). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
-   compte (qui porte Réglages, Apparence et Profil).
-
-   Retirés : les deux panneaux « Séance » et « Marché » (leurs pages vivent
-   déjà dans les espaces Préparation et Analyse), le bouton Apparence (dans le
-   menu du compte) et les raccourcis en double. Moins de portes, toutes les
-   pages restent à un survol ou un ⌘K. */
+   compte (qui porte Réglages, Apparence et Profil). */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const { user } = useAuth();
@@ -88,17 +83,11 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           <button
             type="button"
             onClick={() => pick("dashboard")}
-            aria-label="TradeVault"
+            aria-label="LUNEA"
             className="top-nav-brand"
           >
-            <img
-              src={logoSrc}
-              alt=""
-              width={26}
-              height={26}
-              className="h-[26px] w-[26px] object-contain"
-            />
-            <span className="top-nav-wordmark">TradeVault</span>
+            <LuneaSymbol className="h-[26px] w-[26px]" />
+            <span className="top-nav-wordmark">LUNEA</span>
           </button>
           <div
             className="top-nav-scope"
