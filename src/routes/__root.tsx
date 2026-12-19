@@ -13,6 +13,7 @@ import {
 import { Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import "../shared/ui/button-liquid.css";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";

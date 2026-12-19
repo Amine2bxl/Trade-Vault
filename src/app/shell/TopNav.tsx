@@ -303,7 +303,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
 
           <button
             type="button"
-            className="top-nav-cta"
+            className="btn-primary top-nav-cta"
             aria-label={t("common.addTrade")}
             onClick={() => window.dispatchEvent(new CustomEvent("tv:new-trade"))}
           >

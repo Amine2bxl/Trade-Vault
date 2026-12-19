@@ -44,7 +44,6 @@
  *     navigateur. L'effacer reposerait la question à chaque déconnexion, et
  *     ferait perdre la trace du refus précédent.
  *   • `tv.lang`, `tv.landing.lang`, `tv:jarvis:lang` — la langue.
- *   • `tv:sidebar-collapsed` — la mise en page.
  *   • `tv-themes`, `tv-theme-vars` — les thèmes PERSONNALISÉS n'existent nulle
  *     part ailleurs : aucune table ne les sauvegarde. Les purger ne serait pas
  *     une mesure de confidentialité, ce serait une suppression de données que
@@ -68,7 +67,6 @@ export const KEPT_ON_LOGOUT: readonly string[] = [
   "tv.lang",
   "tv.landing.lang",
   "tv:jarvis:lang",
-  "tv:sidebar-collapsed",
   "tv-themes-v2",
   "tv-theme-vars-v2",
   "tv-chunk-reload-at",
