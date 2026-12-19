@@ -1,0 +1,339 @@
+/* LUNEA — Liquid Glass : pages (News 3D, Analyses, Tableau de bord) et animations. */
+
+/* ── BANDEAU MACRO DE LA PAGE NEWS : la Terre 3D mène la page ─────────── */
+.macro-console {
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .macro-console {
+    --macro-h: clamp(320px, 43vh, 480px);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  }
+}
+.macro-globe-panel {
+  border-radius: 22px;
+  background:
+    radial-gradient(58% 58% at 50% 50%, rgb(156 225 255 / 0.12), transparent 72%),
+    radial-gradient(90% 90% at 50% 50%, rgb(10 14 18 / 0.7), rgb(4 6 8 / 0.4));
+}
+.macro-globe-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(120% 110% at 50% 0%, rgb(255 255 255 / 0.07), transparent 55%);
+  pointer-events: none;
+}
+.macro-globe-stage {
+  position: absolute;
+  inset: 0;
+}
+.macro-globe-stage .macro-globe-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.macro-globe-overlay {
+  z-index: 1;
+}
+.macro-globe-hint {
+  z-index: 2;
+  right: 14px;
+  bottom: 12px;
+  left: 14px;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: rgb(231 233 237 / 0.55);
+}
+.macro-term {
+  border-radius: 22px;
+  padding: 12px 14px;
+  gap: 10px;
+}
+.macro-region {
+  border-radius: 14px;
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
+  transition:
+    transform 340ms var(--lg-spring),
+    border-color 200ms var(--lg-out),
+    background-color 200ms var(--lg-out),
+    box-shadow 260ms var(--lg-out);
+}
+@media (hover: hover) {
+  .macro-region:hover {
+    transform: translateY(-1px) scale(1.025);
+    border-color: rgb(255 255 255 / 0.22);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.26),
+      0 8px 18px -12px rgb(156 225 255 / 0.55);
+  }
+}
+.macro-region:active {
+  transform: scale(0.97);
+}
+.macro-region-on {
+  border-color: rgb(156 225 255 / 0.42);
+  background:
+    radial-gradient(120% 120% at 50% 0%, rgb(156 225 255 / 0.2), transparent 68%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 8px 20px -12px rgb(156 225 255 / 0.55);
+}
+.macro-region-meter i {
+  background: linear-gradient(90deg, rgb(174 181 186 / 0.9), rgb(156 225 255 / 0.95));
+}
+.macro-session-on i {
+  box-shadow: 0 0 8px rgb(156 225 255 / 0.9);
+}
+
+/* La barre de la semaine et le tableau : du verre, des lignes qui respirent. */
+.ff-toolbar {
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.ff-week {
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 999px;
+  padding: 3px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24);
+}
+.ff-week-btn {
+  border-radius: 999px;
+  transition:
+    scale 320ms var(--lg-spring),
+    background-color 180ms var(--lg-out);
+}
+.ff-week-btn:hover {
+  scale: 1.08;
+}
+.ff-week-btn:active {
+  scale: 0.93;
+}
+.ff-today {
+  border-radius: 999px;
+  border-color: rgb(156 225 255 / 0.42);
+  background:
+    radial-gradient(120% 150% at 50% 0%, rgb(156 225 255 / 0.3), transparent 65%),
+    rgb(255 255 255 / 0.05);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 8px 22px -12px rgb(156 225 255 / 0.5);
+  transition: scale 340ms var(--lg-spring);
+}
+.ff-today:hover {
+  scale: 1.04;
+}
+.ff-next {
+  height: 40px;
+  border: 1px solid rgb(255 255 255 / 0.11);
+  border-radius: 999px;
+  background:
+    radial-gradient(100% 160% at var(--lg-x, 50%) 0%, rgb(156 225 255 / 0.14), transparent 58%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.02));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.24);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+}
+.ff-table {
+  border-radius: 22px;
+  overflow: hidden;
+}
+.ff-table.tv-scroll .ff-head {
+  background: rgb(14 16 19 / 0.86);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+.ff-day {
+  background: linear-gradient(90deg, rgb(156 225 255 / 0.07), rgb(255 255 255 / 0.025) 45%, transparent);
+}
+.ff-day-today {
+  background: linear-gradient(90deg, rgb(156 225 255 / 0.16), rgb(156 225 255 / 0.03) 55%, transparent);
+}
+.ff-row {
+  transition: background-color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .ff-row:not(.ff-head):hover {
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.045), rgb(156 225 255 / 0.035));
+  }
+}
+.ff-day-tag {
+  border: 1px solid rgb(156 225 255 / 0.32);
+  background: rgb(156 225 255 / 0.14);
+}
+
+/* ── ANALYSE : la courbe d'equity devient la pièce maîtresse ─────────── */
+@media (min-width: 768px) {
+  .tv-fit-col > div[class*="md:grid-cols-3"] {
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
+    gap: 16px;
+  }
+  .tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+    padding: 18px 20px 14px !important;
+    border-radius: 24px;
+  }
+  .tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] > div[class*="h-44"] {
+    height: 280px !important;
+  }
+}
+.tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+  position: relative;
+  background:
+    radial-gradient(90% 120% at var(--lg-x, 50%) var(--lg-y, 0%), rgb(49 214 138 / 0.08), transparent 58%),
+    linear-gradient(152deg, rgb(255 255 255 / 0.085), rgb(255 255 255 / 0.02) 48%, rgb(156 225 255 / 0.04));
+}
+
+/* Tableau de bord : la même matière, la courbe respire. */
+.dash-main {
+  border-radius: 26px;
+}
+.dash-kpi {
+  border-radius: 16px;
+  border-color: rgb(255 255 255 / 0.08);
+  background:
+    radial-gradient(120% 140% at var(--lg-x, 50%) 0%, rgb(156 225 255 / 0.1), transparent 60%),
+    linear-gradient(160deg, rgb(255 255 255 / 0.055), rgb(255 255 255 / 0.015));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  transition:
+    transform 360ms var(--lg-spring),
+    border-color 220ms var(--lg-out),
+    box-shadow 260ms var(--lg-out);
+}
+@media (hover: hover) {
+  .dash-kpi:hover {
+    transform: translateY(-2px);
+    border-color: rgb(255 255 255 / 0.2);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.28),
+      0 14px 30px -18px rgb(0 0 0 / 0.9);
+  }
+}
+.dash-chart {
+  min-height: 160px;
+}
+.dash-month-track > span {
+  background: linear-gradient(90deg, rgb(174 181 186), rgb(156 225 255));
+}
+
+/* Le point de fin de la courbe d'equity : un anneau qui respire. */
+.eq-end-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eq-pulse 2.8s ease-out infinite;
+}
+@keyframes eq-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ── ANIMATIONS PARTAGÉES ─────────────────────────────────────────────── */
+@keyframes lg-lens-in {
+  from {
+    opacity: 0.4;
+    transform: scale(0.72, 0.86);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1, 1);
+    filter: blur(0);
+  }
+}
+@keyframes lg-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+/* La cascade d'arrivée des cartes prend la courbe élastique du verre. */
+.animate-fade-in-up {
+  animation-name: lg-rise;
+  animation-duration: 560ms;
+  animation-timing-function: var(--lg-out);
+  animation-fill-mode: both;
+}
+.macro-globe-panel .macro-globe-canvas {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost,
+  .btn-subtle,
+  .btn-danger,
+  .btn-fill,
+  .top-nav-cta,
+  .top-nav-brand,
+  .top-nav-dock-item,
+  .top-nav-tool,
+  .macro-region,
+  .tv-subnav-item,
+  .section-tab,
+  .dash-kpi,
+  .ff-week-btn,
+  .ff-today {
+    transition: none;
+    scale: none;
+  }
+  .btn-primary:hover,
+  .btn-accent:hover,
+  .btn-ghost:hover,
+  .btn-subtle:hover,
+  .btn-danger:hover,
+  .btn-fill:hover,
+  .top-nav-cta:hover,
+  .top-nav-dock-item:hover,
+  .top-nav-tool:hover,
+  .macro-region:hover,
+  .dash-kpi:hover,
+  .ff-today:hover,
+  .tv-subnav-item:hover {
+    scale: none;
+    transform: none;
+  }
+  .animate-fade-in-up,
+  .eq-end-ring,
+  .top-nav-menu,
+  .top-nav-account-menu,
+  .top-nav-pop,
+  .top-nav-dock-item-on,
+  .tv-subnav-item-active,
+  .section-tab-active {
+    animation: none;
+  }
+}
