@@ -1,24 +1,34 @@
 /* ══════════════════════════════════════════════════════════════════════
- * ARGENT — la couche de refonte monochrome.
+ * ARGENT / LUNEA — la couche de refonte visuelle.
  *
  * Ce fichier est importé APRÈS `styles.css` (voir `routes/__root.tsx`) et
  * surcharge la direction visuelle sans réécrire l'ancienne feuille :
- *   • noir & blanc, chrome, métal liquide, verre fumé ;
- *   • le fond redevient un espace visible (poussière d'argent, lumière) ;
+ *   • Void Black, Graphite, Metallic Silver, Mist White, Icy Cyan (#9CE1FF) ;
+ *   • chrome, métal liquide, verre fumé, poussière d'argent et de cyan ;
  *   • les cadres dans les cadres disparaissent (surfaces plates, filets) ;
  *   • les transitions de page passent par un flou.
+ * Le vert reste réservé au globe neuronal de Jarvis.
  * Les tests `liquidGlass` lisent `styles.css` : ce fichier est la nouvelle
  * couche, il ne retire aucune règle existante.
  * ══════════════════════════════════════════════════════════════════════ */
 
-/* ── LA PALETTE : du noir au blanc, aucun accent coloré ────────────── */
+/* ── LA PALETTE : chrome, blanc brume et cyan glacé ─────────────────── */
 :root:root {
   --tv-accent: #dfe3e7;
   --tv-accent-2: #9aa1a8;
-  --tv-highlight: #ffffff;
+  --tv-highlight: #9ce1ff;
   --tv-accent-rgb: 223 227 231;
   --tv-accent-2-rgb: 154 161 168;
-  --tv-highlight-rgb: 255 255 255;
+  --tv-highlight-rgb: 156 225 255;
+
+  /* LUNEA — la palette de la planche d'identité : Void Black, Graphite,
+     Metallic Silver, Mist White, Icy Cyan. Le vert reste réservé au globe
+     neuronal de Jarvis. */
+  --tv-cyan: #9ce1ff;
+  --tv-cyan-rgb: 156 225 255;
+  --tv-graphite: #17181c;
+  --tv-silver: #aeb5ba;
+  --tv-mist: #e7e9ed;
   --tv-primary-h: 0;
   --tv-primary-c: 0;
   --tv-secondary-h: 0;
@@ -49,8 +59,9 @@
 body {
   background-color: var(--tv-bg);
   background-image:
-    radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.05), transparent 62%),
-    radial-gradient(80% 60% at 100% 100%, rgb(255 255 255 / 0.035), transparent 70%);
+    radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.055), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, rgb(156 225 255 / 0.07), transparent 70%),
+    radial-gradient(55% 45% at 0% 85%, rgb(156 225 255 / 0.045), transparent 72%);
   background-attachment: fixed;
 }
 
@@ -75,8 +86,9 @@ body {
   inset: -18%;
   background:
     radial-gradient(38% 34% at 20% 16%, rgb(255 255 255 / 0.1), transparent 70%),
-    radial-gradient(34% 32% at 82% 78%, rgb(255 255 255 / 0.075), transparent 72%),
-    radial-gradient(46% 36% at 52% 108%, rgb(255 255 255 / 0.07), transparent 70%);
+    radial-gradient(34% 32% at 82% 78%, rgb(156 225 255 / 0.085), transparent 72%),
+    radial-gradient(46% 36% at 52% 108%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(30% 26% at 10% 92%, rgb(156 225 255 / 0.06), transparent 74%);
   animation: tv-ambient-drift 32s ease-in-out infinite alternate;
   will-change: transform;
 }
@@ -133,10 +145,12 @@ body {
   );
   border: 1px solid rgb(255 255 255 / 0.085);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 30px 60px -40px rgb(0 0 0 / 0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(115%);
-  backdrop-filter: blur(14px) saturate(115%);
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(156 225 255 / 0.035),
+    0 30px 60px -40px rgb(0 0 0 / 0.9),
+    0 0 44px -28px rgb(156 225 255 / 0.35);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
 }
 /* Repli sans flou et transparence réduite : la surface redevient une plaque. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -262,7 +276,22 @@ body {
 .btn-primary:hover,
 .btn-accent:hover,
 .btn-ghost:hover {
-  filter: brightness(1.07);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%),
+    linear-gradient(180deg, #ffffff 0%, #dfeef7 46%, #f4fbff 54%, #b8dcf0 80%, #9ce1ff 100%) !important;
+  filter: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 12px 30px -10px rgb(156 225 255 / 0.5) !important;
+}
+.btn-primary:focus-visible,
+.btn-accent:focus-visible,
+.btn-ghost:focus-visible,
+.btn-outline:focus-visible,
+.top-nav-cta:focus-visible {
+  outline: 2px solid rgb(156 225 255 / 0.75);
+  outline-offset: 2px;
 }
 .btn-primary:active,
 .btn-accent:active,
@@ -279,6 +308,19 @@ body {
 .top-nav-badge {
   background: #f4f5f6;
   color: #0a0b0d;
+}
+
+/* ── LA MARQUE LUNEA ────────────────────────────────────────────────────
+ * Le mot s'écrit en capitales espacées (planche d'identité). */
+.top-nav-wordmark {
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+.top-nav-brand:hover .top-nav-wordmark {
+  color: #ffffff;
+}
+.tv-brand-glow {
+  filter: drop-shadow(0 0 14px rgb(156 225 255 / 0.35));
 }
 
 /* ── LA TRANSITION DE PAGE : un flou qui s'ouvre ───────────────────────
