@@ -18,7 +18,7 @@ import { cn } from "@/shared/ui/cn";
 import { reportAppError } from "@/shared/error-reporting";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import Sidebar from "./Sidebar";
+import TopNav from "./TopNav";
 import ChartDefs from "../trading/ChartDefs";
 import MobileNav from "./MobileNav";
 import PageHead from "./PageHead";
@@ -1319,10 +1319,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // squelette contextuel jusqu'à ce que les comptes soient prêts.
 
   return (
-    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — content
-    // scrolls inside <main>, so the sidebar rail never moves on any page.
+    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — the
+    // barre du haut reste en place, le contenu défile dans <main>.
     <div
-      className={cn("relative flex h-dvh text-white overflow-hidden", morph && "tv-morph-in")}
+      className={cn(
+        "relative flex h-dvh flex-col text-white overflow-hidden",
+        morph && "tv-morph-in",
+      )}
       style={
         morph
           ? ({
@@ -1343,13 +1346,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       {/* Le halo qui suivait le curseur et les deux orbes cyan/teal d'ambiance
           ont été retirés : de la lumière décorative, repeinte en permanence,
           qui teintait chaque carte posée devant elle. Le fond est un à-plat. */}
-      <Sidebar page={page} setPage={setPage} totalPnl={stats.totalPnl} />
-      {/* La FENÊTRE de contenu. Sur desktop elle est, comme le rail, une plaque
-          arrondie et détachée : les deux flottent côte à côte sur le fond de la
-          page, et c'est cet écart — pas une bordure — qui sépare la navigation
-          du produit. Sur mobile le cadre disparaît : l'écran est trop étroit
-          pour s'offrir une marge, le contenu va d'un bord à l'autre. */}
-      <main className="app-main app-frame relative z-0 my-0 mr-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
+      <TopNav page={page} setPage={setPage} />
+      {/* La FENÊTRE de contenu : elle prend toute la largeur sous la barre du
+          haut, sans marge latérale. */}
+      <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">
         {/* La lueur qui suit le pointeur — le geste de la vitrine, repris tel
             quel. Bureau et pointeur fin uniquement ; derrière les cartes. */}
         <CursorOrb />

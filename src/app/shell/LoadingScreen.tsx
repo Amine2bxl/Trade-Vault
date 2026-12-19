@@ -1,39 +1,41 @@
-import { Loader2 } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
 import { BrandWord } from "@/shared/ui";
+import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { useT } from "../i18n/LanguageContext";
 
-/**
- * L'écran d'attente de l'application connectée.
- *
- * La marque y reprend exactement celle du rail et de la vitrine : le sigle
- * (`tradevault-logo-128.png`) puis le mot « TradeVault » d'un seul tenant
- * (`BrandWord`). L'ancien point d'accent suivi du nom seul donnait deux
- * marques différentes à deux écrans voisins.
- */
 export default function LoadingScreen({ message }: { message?: string }) {
   const { t } = useT();
   return (
     <div
-      className="relative h-dvh w-full overflow-hidden flex items-center justify-center px-6"
-      style={{
-        background: "var(--tv-bg)",
-      }}
+      className="relative h-dvh w-full overflow-hidden flex flex-col items-center justify-center gap-6 px-6"
+      style={{ background: "var(--tv-bg)" }}
     >
-      <div className="relative z-10 text-center animate-fade-in-up">
-        <div className="flex items-center justify-center gap-2.5 mb-8">
-          <img
-            src={logoSrc}
-            alt=""
-            width={34}
-            height={34}
-            className="h-[34px] w-[34px] object-contain"
-          />
-          <BrandWord className="text-[0.95rem] text-white" />
-        </div>
-        <Loader2 className="w-6 h-6 animate-spin text-cyan-400 mx-auto" />
-        <p className="mt-4 text-sm text-slate-500">{message ?? t("common.loading")}</p>
+      <div className="flex items-center justify-center gap-2.5">
+        <LuneaSymbol className="h-[34px] w-[34px]" />
+        <BrandWord className="text-[0.95rem] text-white" />
       </div>
+      <div className="flex items-center justify-center">
+        <GlassIconReveal logo="/icon-192.png" speed={0.45} tileSize={160} />
+      </div>
+      <div className="w-full max-w-sm">
+        <div className="mx-auto mb-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-full w-1/3 rounded-full"
+            style={{
+              background:
+                "linear-gradient(90deg, rgba(255,255,255,0.2), rgba(255,255,255,0.95), rgba(255,255,255,0.2))",
+              animation: "tv-chrome-bar 1.6s ease-in-out infinite",
+            }}
+          />
+        </div>
+        <p className="text-center text-sm text-slate-400">{message ?? t("common.loading")}</p>
+      </div>
+      <style>{`
+        @keyframes tv-chrome-bar {
+          0% { transform: translateX(-120%); }
+          100% { transform: translateX(320%); }
+        }
+      `}</style>
     </div>
   );
 }

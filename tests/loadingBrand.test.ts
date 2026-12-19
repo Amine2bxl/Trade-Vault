@@ -5,10 +5,11 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("marque des écrans de chargement — sigle + mot TradeVault", () => {
+describe("marque des écrans de chargement — sigle + mot LUNEA", () => {
   test("LoadingScreen montre le sigle et le mot de la marque, message traduit par défaut", () => {
     const screen = read("src/app/shell/LoadingScreen.tsx");
-    expect(screen).toContain('from "@/assets/tradevault-logo-128.png"');
+    expect(screen).toContain('from "@/shared/ui/LuneaSymbol"');
+    expect(screen).toContain("<LuneaSymbol");
     expect(screen).toContain("<BrandWord");
     expect(screen).toContain('t("common.loading")');
     // L'ancien point d'accent isolé ne remplace plus le sigle.
@@ -18,7 +19,7 @@ describe("marque des écrans de chargement — sigle + mot TradeVault", () => {
   test("le voile pré-hydratation porte le même couple sigle + nom", () => {
     const root = read("src/routes/__root.tsx");
     expect(root).toContain("url(/icon-192.png)");
-    expect(root).toContain('content:"TradeVault"');
+    expect(root).toContain('content:"LUNEA"');
     expect(root).toContain("tv-session-veil");
   });
 

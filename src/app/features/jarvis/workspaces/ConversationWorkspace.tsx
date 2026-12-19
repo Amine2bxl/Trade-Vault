@@ -1,5 +1,5 @@
 import { getCurrency } from "@/shared/currency";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -11,6 +11,7 @@ import {
 } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, JarvisOrb, type JarvisOrbState } from "@/shared/ui";
+const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
 import Composer from "../Composer";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
@@ -1134,62 +1135,85 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   };
 
   return (
-    <div className="jarvis-conversation relative flex flex-col flex-1 min-h-0">
-      {/* LA BANDE D'OUTILS N'EXISTE QUE QUAND ELLE PORTE QUELQUE CHOSE.
+    <div className="jarvis-conversation relative flex flex-1 min-h-0 gap-4">
+      <aside className="jarvis-holo-left hidden lg:flex flex-col items-center justify-center shrink-0 w-[260px] min-h-0">
+        {neuralInThread ? (
+          <Suspense fallback={<JarvisOrb state={activity} size={84} />}>
+            <ParticleAgent
+              state={
+                activity === "thinking"
+                  ? "thinking"
+                  : activity === "speaking"
+                    ? "speaking"
+                    : activity === "listening"
+                      ? "listening"
+                      : "idle"
+              }
+              auto={false}
+              className="jarvis-accueil-core"
+              fallbackLabel={t("assistant.empty")}
+            />
+          </Suspense>
+        ) : (
+          <JarvisOrb state={activity} size={84} />
+        )}
+      </aside>
+      <div className="flex flex-col flex-1 min-h-0">
+        {/* LA BANDE D'OUTILS N'EXISTE QUE QUAND ELLE PORTE QUELQUE CHOSE.
           Elle occupait une hauteur pleine pour afficher le mot
           « Conversation » — un titre qui répète ce que la page est déjà, sur
           une bande qui prenait la place du dialogue. Il ne reste que le bouton
           « effacer », et seulement quand il y a quelque chose à effacer. */}
-      {messages.length > 0 && (
-        <div className="jarvis-tools">
-          <button
-            onClick={clearChat}
-            aria-label={t("assistant.clear")}
-            title={t("assistant.clear")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
-          >
-            <Eraser className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+        {messages.length > 0 && (
+          <div className="jarvis-tools">
+            <button
+              onClick={clearChat}
+              aria-label={t("assistant.clear")}
+              title={t("assistant.clear")}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+            >
+              <Eraser className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
-      {/* Messages — rendus UNIQUEMENT via les blocs */}
-      {/* `aria-live="polite"` : les réponses arrivent de façon asynchrone. Sans
+        {/* Messages — rendus UNIQUEMENT via les blocs */}
+        {/* `aria-live="polite"` : les réponses arrivent de façon asynchrone. Sans
           région live, une réponse de Jarvis n'existe tout simplement PAS pour un
           lecteur d'écran — l'utilisateur envoie sa question et n'apprend jamais
           qu'on lui a répondu. `polite` et non `assertive` pour ne pas couper la
           lecture en cours ; `relevant="additions"` pour n'annoncer que les
           nouveaux messages, pas le re-rendu de tout le fil. */}
-      <div
-        ref={scrollRef}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          followRef.current = near;
-          setShowLatest(!near);
-        }}
-        /* `grid place-items-center` UNIQUEMENT sur la conversation vide : le
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            followRef.current = near;
+            setShowLatest(!near);
+          }}
+          /* `grid place-items-center` UNIQUEMENT sur la conversation vide : le
            bloc d'accueil se pose alors au milieu du panneau au lieu de
            s'accrocher au coin haut-gauche. Dès qu'il y a des messages, on
            repasse en flux normal — un fil de discussion se lit du haut. */
-        className={cn(
-          messages.length === 0 && loaded
-            ? "jarvis-thread jarvis-thread-empty grid flex-1 place-items-center overflow-y-auto"
-            : "jarvis-thread flex-1 overflow-y-auto",
-          // En mode vocal, la scène « live » prend la place du fil, qui
-          // continue de s'écrire derrière.
-          !neuralInThread && "hidden",
-        )}
-        aria-live="polite"
-        aria-relevant="additions"
-        aria-busy={loading || typingId !== null}
-      >
-        {!loaded ? (
-          /* Plus de squelette : la conversation est lue de façon synchrone,
+          className={cn(
+            messages.length === 0 && loaded
+              ? "jarvis-thread jarvis-thread-empty grid flex-1 place-items-center overflow-y-auto"
+              : "jarvis-thread flex-1 overflow-y-auto",
+            // En mode vocal, la scène « live » prend la place du fil, qui
+            // continue de s'écrire derrière.
+            !neuralInThread && "hidden",
+          )}
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-busy={loading || typingId !== null}
+        >
+          {!loaded ? (
+            /* Plus de squelette : la conversation est lue de façon synchrone,
              ce cas ne dure jamais plus d'une image. */
-          <div aria-busy="true" />
-        ) : messages.length === 0 ? (
-          /* ── L'ACCUEIL DE LA CONVERSATION ──
+            <div aria-busy="true" />
+          ) : messages.length === 0 ? (
+            /* ── L'ACCUEIL DE LA CONVERSATION ──
              ══ CE QUI LE RENDAIT PAUVRE ══
 
                • L'IDENTITÉ ÉTAIT DITE DEUX FOIS. La barre de tête affiche
@@ -1213,194 +1237,208 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
              motifs mesurés sur les trades du trader, pas d'une liste écrite
              d'avance — donc elles méritent d'être l'objet principal de
              l'écran plutôt qu'une note de bas de bloc. */
-          <div className="jarvis-accueil animate-fade-in-up">
-            {/* L'orbe : Jarvis est là, et elle s'anime dès qu'il écoute. */}
-            {neuralInThread ? (
-              <JarvisNeural
-                mode={neuralMode}
-                className="jarvis-accueil-core"
-                fallback={<JarvisOrb state={activity} size={84} />}
-              />
-            ) : (
-              <JarvisOrb state={activity} size={84} className="mx-auto mb-6" />
-            )}
-            {/* À LA CLAUDE : une salutation, au nom du trader, puis une phrase.
+            <div className="jarvis-accueil animate-fade-in-up">
+              {/* Sur mobile, l'aside hologramme est masqué : on remet Jarvis ici. */}
+              <div className="lg:hidden mb-4">
+                {neuralInThread ? (
+                  <Suspense fallback={<JarvisOrb state={activity} size={84} className="mx-auto" />}>
+                    <ParticleAgent
+                      state={
+                        activity === "thinking"
+                          ? "thinking"
+                          : activity === "speaking"
+                            ? "speaking"
+                            : activity === "listening"
+                              ? "listening"
+                              : "idle"
+                      }
+                      auto={false}
+                      className="jarvis-accueil-core"
+                      fallbackLabel={t("assistant.empty")}
+                    />
+                  </Suspense>
+                ) : (
+                  <JarvisOrb state={activity} size={84} className="mx-auto" />
+                )}
+              </div>
+              {/* À LA CLAUDE : une salutation, au nom du trader, puis une phrase.
                 Les questions descendent SOUS le compositeur — on lit, on écrit,
                 ou on choisit : dans cet ordre. */}
-            <h2 className="jarvis-accueil-greeting">{greeting}</h2>
-            <p className="jarvis-accueil-invite">{t("assistant.empty")}</p>
-          </div>
-        ) : (
-          messages.map((m) =>
-            m.role === "user" ? (
-              /* L'utilisateur garde la bulle : l'asymétrie devient le repère de
+              <h2 className="jarvis-accueil-greeting">{greeting}</h2>
+              <p className="jarvis-accueil-invite">{t("assistant.empty")}</p>
+            </div>
+          ) : (
+            messages.map((m) =>
+              m.role === "user" ? (
+                /* L'utilisateur garde la bulle : l'asymétrie devient le repère de
                  tour, sans enfermer le contenu analytique de Jarvis. */
-              <div key={m.id} className="jarvis-user-turn flex justify-end">
-                {/* LA BULLE N'EST PLUS VERTE. Chaque question du trader
+                <div key={m.id} className="jarvis-user-turn flex justify-end">
+                  {/* LA BULLE N'EST PLUS VERTE. Chaque question du trader
                     s'affichait en vert plein : dans une conversation de dix
                     messages, la couleur d'action du produit se retrouvait
                     répétée cinq fois, et elle ne désignait plus rien. La bulle
                     est une plaque neutre — l'asymétrie suffit à dire qui
                     parle, et le vert reste à Jarvis et aux boutons. */}
-                <div className="jarvis-bubble-user max-w-[85%] whitespace-pre-wrap">
-                  {numericText(textOf(m) || "")}
-                </div>
-              </div>
-            ) : (
-              /* Jarvis : CANVAS pleine largeur. Plus de bulle autour des cartes
-                 — fin des cartes-dans-une-carte, les blocs respirent enfin. */
-              <div key={m.id} className="jarvis-turn animate-fade-in-up" data-message-id={m.id}>
-                <div className="mb-2.5 flex items-center gap-2">
-                  {/* L'identité du tour reste légère : le cœur animé vit
-                      dans la présence centrale, au-dessus du fil. */}
-                  <span className="jarvis-avatar">
-                    <JarvisMark className="h-4 w-4" />
-                  </span>
-                  <span className="tv-label text-[var(--tv-highlight)]">
-                    {t("assistant.title")}
-                  </span>
-                </div>
-                {m.role === "assistant" && typingId === m.id ? (
-                  <TypedAnswer
-                    content={textOf(m)}
-                    onProgress={() => {
-                      const el = scrollRef.current;
-                      if (el && followRef.current) el.scrollTop = el.scrollHeight;
-                    }}
-                    onDone={() => {
-                      setTypingId(null);
-                      // Réglage « lire les réponses » : la voix part quand le
-                      // texte a fini de s'écrire, jamais par-dessus.
-                      if (readAutoSpeak() && !voiceSpokenRef.current.has(m.id)) readAloud(m);
-                    }}
-                  />
-                ) : m.role === "assistant" ? (
-                  <BlockList blocks={m.blocks} onTool={handleTool} />
-                ) : (
-                  <div className="jarvis-error">
-                    <span className="min-w-0 flex-1">{textOf(m) || ""}</span>
-                    {m.id === messages[messages.length - 1]?.id && lastQuestionRef.current && (
-                      <button type="button" onClick={retry} className="jarvis-error-retry">
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                        {t("ai.retry")}
-                      </button>
-                    )}
+                  <div className="jarvis-bubble-user max-w-[85%] whitespace-pre-wrap">
+                    {numericText(textOf(m) || "")}
                   </div>
-                )}
-                {m.role === "assistant" && typingId !== m.id && (
-                  <ResponseActions text={responseTextOf(m)}>
-                    {m.role === "assistant" && typingId !== m.id && spokenOf(m) && (
-                      <button
-                        type="button"
-                        onClick={() => readAloud(m)}
-                        className="jarvis-listen"
-                        aria-pressed={readingId === m.id}
-                      >
-                        {readingId === m.id ? (
-                          <Square className="h-3 w-3" aria-hidden />
-                        ) : (
-                          <Volume2 className="h-3.5 w-3.5" aria-hidden />
-                        )}
-                        {readingId === m.id ? t("jarvis.stopListening") : t("jarvis.listen")}
-                      </button>
-                    )}
-                  </ResponseActions>
-                )}
-              </div>
-            ),
-          )
+                </div>
+              ) : (
+                /* Jarvis : CANVAS pleine largeur. Plus de bulle autour des cartes
+                 — fin des cartes-dans-une-carte, les blocs respirent enfin. */
+                <div key={m.id} className="jarvis-turn animate-fade-in-up" data-message-id={m.id}>
+                  <div className="mb-2.5 flex items-center gap-2">
+                    {/* L'identité du tour reste légère : le cœur animé vit
+                      dans la présence centrale, au-dessus du fil. */}
+                    <span className="jarvis-avatar">
+                      <JarvisMark className="h-4 w-4" />
+                    </span>
+                    <span className="tv-label text-[var(--tv-highlight)]">
+                      {t("assistant.title")}
+                    </span>
+                  </div>
+                  {m.role === "assistant" && typingId === m.id ? (
+                    <TypedAnswer
+                      content={textOf(m)}
+                      onProgress={() => {
+                        const el = scrollRef.current;
+                        if (el && followRef.current) el.scrollTop = el.scrollHeight;
+                      }}
+                      onDone={() => {
+                        setTypingId(null);
+                        // Réglage « lire les réponses » : la voix part quand le
+                        // texte a fini de s'écrire, jamais par-dessus.
+                        if (readAutoSpeak() && !voiceSpokenRef.current.has(m.id)) readAloud(m);
+                      }}
+                    />
+                  ) : m.role === "assistant" ? (
+                    <BlockList blocks={m.blocks} onTool={handleTool} />
+                  ) : (
+                    <div className="jarvis-error">
+                      <span className="min-w-0 flex-1">{textOf(m) || ""}</span>
+                      {m.id === messages[messages.length - 1]?.id && lastQuestionRef.current && (
+                        <button type="button" onClick={retry} className="jarvis-error-retry">
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                          {t("ai.retry")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {m.role === "assistant" && typingId !== m.id && (
+                    <ResponseActions text={responseTextOf(m)}>
+                      {m.role === "assistant" && typingId !== m.id && spokenOf(m) && (
+                        <button
+                          type="button"
+                          onClick={() => readAloud(m)}
+                          className="jarvis-listen"
+                          aria-pressed={readingId === m.id}
+                        >
+                          {readingId === m.id ? (
+                            <Square className="h-3 w-3" aria-hidden />
+                          ) : (
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden />
+                          )}
+                          {readingId === m.id ? t("jarvis.stopListening") : t("jarvis.listen")}
+                        </button>
+                      )}
+                    </ResponseActions>
+                  )}
+                </div>
+              ),
+            )
+          )}
+        </div>
+
+        {!neuralInThread && (
+          <LiveStage
+            mode={neuralMode}
+            subtitle={liveSubtitle}
+            loading={loading}
+            elapsedMs={loadingMs}
+          />
         )}
-      </div>
 
-      {!neuralInThread && (
-        <LiveStage
-          mode={neuralMode}
-          subtitle={liveSubtitle}
-          loading={loading}
-          elapsedMs={loadingMs}
-        />
-      )}
-
-      {showLatest && neuralInThread && (
-        <button type="button" className="jarvis-latest" onClick={scrollToLatest}>
-          <ArrowDown className="h-3.5 w-3.5" />
-          {t("jarvis.latest")}
-        </button>
-      )}
-      {/* Saisie */}
-      <div className="jarvis-composer-dock shrink-0">
-        {/* LE CŒUR VIT SUR LE CHAMP DE SAISIE, PAS AU-DESSUS DU FIL.
+        {showLatest && neuralInThread && (
+          <button type="button" className="jarvis-latest" onClick={scrollToLatest}>
+            <ArrowDown className="h-3.5 w-3.5" />
+            {t("jarvis.latest")}
+          </button>
+        )}
+        {/* Saisie */}
+        <div className="jarvis-composer-dock shrink-0">
+          {/* LE CŒUR VIT SUR LE CHAMP DE SAISIE, PAS AU-DESSUS DU FIL.
             Centré au-dessus de la conversation, il prenait ~300px en
             permanence et repoussait la discussion. Une ligne de 44px suffit
             à dire que Jarvis est là, ce qu'il fait, et où il en est — et le
             bouton « afficher la réponse » y prend la place de l'ancienne
             barre de rédaction : un seul endroit pour l'état de Jarvis. */}
-        {neuralInThread && loaded && messages.length > 0 ? (
-          <JarvisPresence
-            compact
-            mode={neuralMode}
-            loading={loading}
-            elapsedMs={loadingMs}
-            action={typingId ? showFullButton : undefined}
-          />
-        ) : (
-          typingId && (
-            <div className="jarvis-generation-controls">
-              <span role="status">{t("jarvis.generating")}</span>
-              {showFullButton}
-            </div>
-          )
-        )}
+          {neuralInThread && loaded && messages.length > 0 ? (
+            <JarvisPresence
+              compact
+              mode={neuralMode}
+              loading={loading}
+              elapsedMs={loadingMs}
+              action={typingId ? showFullButton : undefined}
+            />
+          ) : (
+            typingId && (
+              <div className="jarvis-generation-controls">
+                <span role="status">{t("jarvis.generating")}</span>
+                {showFullButton}
+              </div>
+            )
+          )}
 
-        {(quotaBanner || exceedsDailyLimit(userId, dailyLimit)) && (
-          /* La limite du jour : le message et l'offre dépendent du palier —
+          {(quotaBanner || exceedsDailyLimit(userId, dailyLimit)) && (
+            /* La limite du jour : le message et l'offre dépendent du palier —
              un abonné Pro ne se voit jamais proposer « Pro ». */
-          <div className="jarvis-quota mb-2.5">
-            <Zap className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold leading-snug text-amber-200">
-                {tier === "free" ? t("credits.exhausted") : t("credits.exhaustedPro")}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
-                {tier === "free" ? t("credits.freePitch") : t("credits.exhaustedBody")}
-              </p>
+            <div className="jarvis-quota mb-2.5">
+              <Zap className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-semibold leading-snug text-amber-200">
+                  {tier === "free" ? t("credits.exhausted") : t("credits.exhaustedPro")}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                  {tier === "free" ? t("credits.freePitch") : t("credits.exhaustedBody")}
+                </p>
+              </div>
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
+                className="jarvis-upgrade jarvis-upgrade-hot shrink-0"
+              >
+                {tier === "free" ? t("credits.upgrade") : t("credits.upgradePro")}
+              </button>
             </div>
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
-              className="jarvis-upgrade jarvis-upgrade-hot shrink-0"
-            >
-              {tier === "free" ? t("credits.upgrade") : t("credits.upgradePro")}
-            </button>
-          </div>
-        )}
-        {/* LE MICRO ET LE CHAMP NE FONT PLUS DEUX BLOCS. Le micro vivait à
+          )}
+          {/* LE MICRO ET LE CHAMP NE FONT PLUS DEUX BLOCS. Le micro vivait à
             GAUCHE du champ, dans sa propre boîte, et le champ avait en plus un
             bouton qui faisait tourner un placeholder animé : trois contrôles
             sur une ligne pour écrire une phrase. Tout est dans le compositeur
             maintenant, à sa place — micro à gauche, envoi à droite. */}
-        {voiceTurn !== "off" ? (
-          <VoiceBar
-            state={voiceOrbState}
-            interim={talkInterim}
-            onOrb={onVoiceOrb}
-            onEnd={endVoice}
-          />
-        ) : (
-          <Composer
-            value={question}
-            onChange={setQuestion}
-            onSubmit={() => {
-              followRef.current = true;
-              setShowLatest(false);
-              void ask(question);
-            }}
-            disabled={loading}
-            listening={listening}
-            onMic={toggleMic}
-            micAvailable={!!SpeechRecognitionCtor}
-            onVoice={talk.supported ? startVoice : undefined}
-          />
-        )}
+          {voiceTurn !== "off" ? (
+            <VoiceBar
+              state={voiceOrbState}
+              interim={talkInterim}
+              onOrb={onVoiceOrb}
+              onEnd={endVoice}
+            />
+          ) : (
+            <Composer
+              value={question}
+              onChange={setQuestion}
+              onSubmit={() => {
+                followRef.current = true;
+                setShowLatest(false);
+                void ask(question);
+              }}
+              disabled={loading}
+              listening={listening}
+              onMic={toggleMic}
+              micAvailable={!!SpeechRecognitionCtor}
+              onVoice={talk.supported ? startVoice : undefined}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

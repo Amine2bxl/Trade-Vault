@@ -419,8 +419,8 @@ dans le flux. Les filtres remontent dans `usePageActions` ; le Journal garde
 sa recherche et son accès aux filtres sur une seule ligne. Les vues, mois de
 rapport, périodes d’equity et autres sélecteurs courts utilisent les mêmes
 primitives `Picker` / `SelectionPanel`. Ne pas ajouter de rangées de pastilles
-ni de bloc permanent de personnalisation au-dessus du contenu. `SectionTabs`,
-`SubNav` et `PageToolbar` gardent un cadre fin et une plaque neutre : un seul
+ni de bloc permanent de personnalisation au-dessus du contenu. `SubNav`
+et `PageToolbar` gardent un cadre fin et une plaque neutre : un seul
 contour par groupe, sans double cadre ni retour des onglets à la ligne.
 
 **Jarvis :** cœur central persistant, hors du fil défilant, et bulles de phases

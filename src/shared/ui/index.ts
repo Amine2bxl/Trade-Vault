@@ -125,3 +125,5 @@ export { ScrollArea } from "./ScrollArea";
 export { FilterControls, FilterSection } from "./FilterControls";
 export { RichTextarea, RichTextView } from "./RichText";
 export type { RichTextareaProps, RichTextLabels } from "./RichText";
+export { default as GlyphMoundVoiceInput } from "./glyph-mound-voice-input";
+export type { GlyphMoundVoiceInputProps } from "./glyph-mound-voice-input";

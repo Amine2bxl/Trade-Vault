@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { X } from "@/shared/ui/icons";
 import { Trade, Page } from "@/app/types";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -282,37 +281,9 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
           que d'autres pages émettent) : seul son déclencheur s'efface. Même
           chose sur le tableau de bord : Jarvis y a son action ronde, et la
           bulle recouvrait la dernière ligne des derniers trades. */}
-      {!((page === "insights" || page === "dashboard") && !open) && (
-        <button
-          onClick={toggleOpen}
-          aria-label={open ? t("assistant.close") : t("assistant.open")}
-          aria-expanded={open}
-          className={cn(
-            "tv-jarvis-dock fixed z-[var(--tv-z-float)] bottom-[calc(96px_+_env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6",
-            "justify-center gap-2.5 rounded-full p-1.5 md:rounded-2xl md:pr-4",
-            "active:scale-[0.98]",
-            open && "tv-jarvis-dock-active",
-          )}
-        >
-          <span
-            className={cn(
-              "tv-jarvis-mark h-8 w-8 shrink-0 md:h-9 md:w-9",
-              open && "tv-jarvis-mark-on",
-            )}
-          >
-            {open ? (
-              <X className="h-4 w-4" />
-            ) : (
-              <JarvisMark className="h-5 w-5 md:h-[22px] md:w-[22px]" />
-            )}
-          </span>
-          {/* Le nom en texte PRIMAIRE, au repos comme ouvert. En secondaire, il
-            achevait de faire lire le module comme un contrôle éteint. */}
-          <span className="hidden text-[13px] font-semibold tracking-[-0.01em] text-[var(--tv-text-primary)] md:block">
-            {t("assistant.title")}
-          </span>
-        </button>
-      )}
+      {/* Jarvis flottant supprimé : l'ouverture se fait via la nav et les
+          points d'entrée des pages (Dashboard, Erreurs, MobileActions). Le
+          module reste monté pour écouter `tv:open-jarvis` / `tv:ask-coach`. */}
 
       {/* Workspace actif : la fenêtre espace de travail (le chat est un module). */}
       {open && (

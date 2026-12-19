@@ -49,16 +49,19 @@ export type Page = (typeof PAGES)[number];
  * `inbox` n'appartient à aucune section : c'est une surface de notification
  * (cloche dans l'en-tête), pas une destination de navigation.
  */
+/* Quatre destinations principales, comme un poste de trading : le tableau de
+   bord, la préparation de séance (checklist, calculateur, news, plan, objectifs),
+   le journal (trades, calendrier, bibliothèque, erreurs, occasions manquées) et
+   l'analyse (stats, Jarvis, saisonnalité, rapports, Monte-Carlo). Les réglages
+   vivent dans l'engrenage de la barre du haut, pas dans la navigation. */
 export const SECTIONS = [
   { id: "dashboard", pages: ["dashboard"] },
   {
     id: "preparation",
-    pages: ["checklist", "calculator", "news"],
+    pages: ["checklist", "calculator", "news", "tradingplan", "goals"],
   },
   { id: "journal", pages: ["journal", "calendar", "library", "mistakes", "missed"] },
-  { id: "analysis", pages: ["analytics", "seasonality", "reports", "montecarlo"] },
-  { id: "coach", pages: ["insights"] },
-  { id: "strategy", pages: ["tradingplan", "goals"] },
+  { id: "analysis", pages: ["analytics", "insights", "seasonality", "reports", "montecarlo"] },
   { id: "settings", pages: ["settings", "profile", "appearance", "subscription"] },
 ] as const satisfies readonly { id: string; pages: readonly Page[] }[];
 

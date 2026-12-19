@@ -10,12 +10,18 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import "../shared/ui/button-liquid.css";
+// La couche « Argent » : monochrome chromé, verre fumé, poussière d'argent et
+// transitions floutées. Importée après `styles.css` pour le surcharger.
+import "../app/theme/argent.css";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
+import { installOriginFill } from "@/shared/ui/originFill";
+import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -29,7 +35,7 @@ const ROOT_DESCRIPTION =
  *  écrans de prop firms comme MyFundedFutures. Roboto Mono sert aux rares
  *  données techniques (codes, heures). */
 const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";
@@ -118,7 +124,7 @@ const SESSION_VEIL_SCRIPT =
   // la marque ne change pas entre le voile pré-hydratation et l'écran React.
   'body::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;' +
   "background:url(/icon-192.png) no-repeat center calc(50% - 16px)/34px 34px}" +
-  'body::after{content:"TradeVault";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
+  'body::after{content:"LUNEA";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
   "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
   "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
   "document.head.appendChild(st);setTimeout(function(){st.remove()},10000)}catch(e){}})()";
@@ -339,6 +345,19 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const [showIntro, setShowIntro] = useState(false);
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+        setShowIntro(true);
+        window.setTimeout(() => window.location.reload(), 2600);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
@@ -361,6 +380,9 @@ function RootComponent() {
   useEffect(() => {
     installGlobalErrorReporting();
   }, []);
+
+  // Remplissage depuis le pointeur sur tous les boutons pleins de l'app.
+  useEffect(() => installOriginFill(), []);
 
   // Stale lazy-chunk guard. Pages are code-split; after a new deploy the old
   // build's chunk hashes 404, so anyone who had the app open across a release
@@ -394,10 +416,21 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes.
-          Les adresses de l'application passent par `AppHost`, qui rend
-          lui-même l'`<Outlet />` (contenu serveur) avant que `App` ne monte. */}
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
+      {showIntro && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 2147483647,
+            display: "grid",
+            placeItems: "center",
+            background: "#050607",
+          }}
+        >
+          <GlassIconReveal logo="/icon-192.png" speed={0.45} tileSize={160} />
+        </div>
+      )}
     </QueryClientProvider>
   );
 }

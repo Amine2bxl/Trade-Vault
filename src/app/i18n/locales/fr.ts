@@ -1728,6 +1728,17 @@ const fr: Dict = {
   "nav.inbox": "Boîte de réception",
 
   "news.title": "News économiques",
+  "news.macroTitle": "Terminal macro",
+  "news.macroGlobe": "Carte mondiale des news économiques de la semaine",
+  "news.macroGlobeHint": "Fais glisser pour tourner · touche une région pour filtrer",
+  "news.macroFlow": "Flux des prochaines 24 h",
+  "news.macroHigh": "Impact élevé",
+  "news.macroOpen": "Session ouverte",
+  "news.macroClosed": "Session fermée",
+  "news.macroSessSydney": "Sydney",
+  "news.macroSessTokyo": "Tokyo",
+  "news.macroSessLondon": "Londres",
+  "news.macroSessNewyork": "New York",
 
   "seasonality.category": "Catégorie",
   "seasonality.asset": "Actif",
@@ -2044,6 +2055,7 @@ const fr: Dict = {
   "common.previous": "Précédent",
   "common.next": "Suivant",
   "common.showMore": "Voir plus",
+  "common.pagination": "Pagination",
   "common.showLess": "Voir moins",
 
   // IA générique

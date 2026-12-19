@@ -86,8 +86,6 @@ export const SECTION_META: Record<SectionId, { labelKey: TKey; icon: typeof Layo
   preparation: { labelKey: "nav.groupPreparation", icon: ClipboardCheck },
   journal: { labelKey: "nav.groupJournal", icon: BookOpen },
   analysis: { labelKey: "nav.groupAnalysis", icon: BarChart3 },
-  coach: { labelKey: "nav.jarvis", icon: Bot },
-  strategy: { labelKey: "nav.groupStrategy", icon: Map },
   settings: { labelKey: "nav.settings", icon: SettingsIcon },
 };
 

@@ -2,6 +2,10 @@ import { TradeExecution } from "@/app/features/journal/TradeExecution";
 import { assessCompliance, assessExecution } from "@/modules/discipline";
 import {
   PageContainer,
+  BrandWord,
+  RollingFigure,
+  Kpi,
+  KpiGrid,
   Button,
   Input,
   Field,
@@ -25,13 +29,14 @@ import { PageActionsProvider } from "@/app/contexts/PageActionsContext";
 import { previewTrades } from "@/app/utils/previewTrades";
 import { handOff } from "@/app/utils/handoff";
 import { computeStats } from "@/domain/tradeCalcs";
+import { regionStats } from "@/app/features/news/macroRegions";
 import { computeQuantStats } from "@/domain/quantStats";
 import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
-import Sidebar from "@/app/shell/Sidebar";
+import TopNav from "@/app/shell/TopNav";
 import MobileNav from "@/app/shell/MobileNav";
 
 /**
@@ -74,6 +79,9 @@ const Jarvis = lazy(() => import("@/app/features/jarvis/Jarvis"));
 
 const MonteCarlo = lazy(() => import("@/app/features/monte-carlo/MonteCarlo"));
 const Analytics = lazy(() => import("@/app/features/analytics/Analytics"));
+const MacroGlobe3D = lazy(() => import("@/app/features/news/MacroGlobe3D"));
+const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
+const EquityChart = lazy(() => import("@/app/trading/EquityChart"));
 const Mistakes = lazy(() => import("@/app/features/mistakes/Mistakes"));
 const Goals = lazy(() => import("@/app/features/goals/Goals"));
 const TradingPlan = lazy(() => import("@/app/features/trading-plan/TradingPlan"));
@@ -117,6 +125,7 @@ const IDS = [
   "platforms",
   "inbox",
   "onboarding",
+  "particles",
 ] as const;
 type EcranId = (typeof IDS)[number];
 
@@ -289,6 +298,7 @@ function DevUiBody({
             {ecran === "platforms" && <PlatformsHarness />}
             {ecran === "inbox" && <Inbox />}
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
+            {ecran === "particles" && <ParticlesHarness />}
           </Suspense>
         </PreviewWall>
       </div>
@@ -296,11 +306,9 @@ function DevUiBody({
   );
   if (!withShell) return body;
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <Sidebar page={shellPage} setPage={noop} totalPnl={0} />
-      <main className="app-main app-frame relative z-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
-        {body}
-      </main>
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <TopNav page={shellPage} setPage={noop} />
+      <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">{body}</main>
       <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
     </div>
   );
@@ -671,5 +679,48 @@ function PlatformsHarness() {
         }}
       />
     </div>
+  );
+}
+
+function ParticlesHarness() {
+  const stats = regionStats([], Date.now());
+  const equityData = [
+    { date: "2026-01-01", equity: 0 },
+    { date: "2026-01-05", equity: 1200 },
+    { date: "2026-01-10", equity: -400 },
+    { date: "2026-01-15", equity: 2100 },
+    { date: "2026-01-20", equity: 3400 },
+  ];
+  return (
+    <PageContainer className="max-w-[1200px] space-y-6">
+      <div className="flex items-center gap-2">
+        <BrandWord className="text-white" />
+      </div>
+      <KpiGrid>
+        <Kpi label="Trades" value="128" />
+        <Kpi label="Win rate" value="54%" />
+        <Kpi label="P&L" value="+$3,400" />
+        <Kpi label="Expectancy" value="+0.42R" />
+      </KpiGrid>
+      <div className="h-[260px]">
+        <EquityChart data={equityData} />
+      </div>
+      <div className="h-[320px]">
+        <MacroGlobe3D
+          stats={stats}
+          selected={new Set()}
+          flow={[]}
+          focus={null}
+          label="Earth"
+          onSelect={() => {}}
+        />
+      </div>
+      <div className="h-[260px]">
+        <ParticleAgent state="idle" />
+      </div>
+      <div className="text-sm text-slate-400">
+        <RollingFigure value="$3,400" />
+      </div>
+    </PageContainer>
   );
 }

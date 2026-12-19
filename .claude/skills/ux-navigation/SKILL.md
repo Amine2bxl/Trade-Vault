@@ -35,7 +35,7 @@ existante, pas une page.
 ```
 PageContainer
   PageHeader   → titre · sous-titre · (icône) · actions à droite
-  [ SubNav / SectionTabs si la page a des sous-vues ]
+  [ SubNav si la page a des sous-vues ]
   Contenu      → la réponse à la question de la page, en premier écran
 ```
 

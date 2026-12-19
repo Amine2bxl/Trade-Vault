@@ -1,0 +1,370 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * ARGENT / LUNEA — la couche de refonte visuelle.
+ *
+ * Ce fichier est importé APRÈS `styles.css` (voir `routes/__root.tsx`) et
+ * surcharge la direction visuelle sans réécrire l'ancienne feuille :
+ *   • Void Black, Graphite, Metallic Silver, Mist White, Icy Cyan (#9CE1FF) ;
+ *   • chrome, métal liquide, verre fumé, poussière d'argent et de cyan ;
+ *   • les cadres dans les cadres disparaissent (surfaces plates, filets) ;
+ *   • les transitions de page passent par un flou.
+ * Le vert reste réservé au globe neuronal de Jarvis.
+ * Les tests `liquidGlass` lisent `styles.css` : ce fichier est la nouvelle
+ * couche, il ne retire aucune règle existante.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ── LA PALETTE : chrome, blanc brume et cyan glacé ─────────────────── */
+:root:root {
+  --tv-accent: #dfe3e7;
+  --tv-accent-2: #9aa1a8;
+  --tv-highlight: #9ce1ff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 154 161 168;
+  --tv-highlight-rgb: 156 225 255;
+
+  /* LUNEA — la palette de la planche d'identité : Void Black, Graphite,
+     Metallic Silver, Mist White, Icy Cyan. Le vert reste réservé au globe
+     neuronal de Jarvis. */
+  --tv-cyan: #9ce1ff;
+  --tv-cyan-rgb: 156 225 255;
+  --tv-graphite: #17181c;
+  --tv-silver: #aeb5ba;
+  --tv-mist: #e7e9ed;
+  --tv-primary-h: 0;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 0;
+  --tv-secondary-c: 0;
+  --tv-bg: #050607;
+  --tv-bg-rgb: 5 6 7;
+
+  /* Le verre : plus profond, arête chrome plus franche. */
+  --tv-glass-fill: rgb(12 13 15 / 0.42);
+  --tv-glass-fill-solid: rgb(10 11 13 / 0.74);
+  --tv-glass-fill-strong: rgb(12 13 15 / 0.84);
+  --tv-glass-blur: 30px;
+  --tv-glass-saturate: 110%;
+  --tv-glass-edge: rgb(255 255 255 / 0.14);
+  --tv-glass-specular:
+    inset 0 1px 0 rgb(255 255 255 / 0.26), inset 0 -1px 0 rgb(255 255 255 / 0.05);
+  --tv-glass-shadow: 0 28px 70px -26px rgb(0 0 0 / 0.95);
+
+  /* Filets : plus de cadres lourds, des traits d'argent. */
+  --tv-border: rgb(255 255 255 / 0.07);
+  --tv-border-strong: rgb(255 255 255 / 0.16);
+  --tv-border-accent: rgb(255 255 255 / 0.4);
+
+  color-scheme: dark;
+}
+
+/* ── LE FOND : un espace visible, de la poussière, une lumière chromée ── */
+body {
+  background-color: var(--tv-bg);
+  background-image:
+    radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.055), transparent 62%),
+    radial-gradient(70% 55% at 100% 100%, rgb(156 225 255 / 0.07), transparent 70%),
+    radial-gradient(55% 45% at 0% 85%, rgb(156 225 255 / 0.045), transparent 72%);
+  background-attachment: fixed;
+}
+
+/* La couche d'ambiance : fixe, derrière le contenu de la coque. */
+.tv-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tv-ambient__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.tv-ambient::before {
+  content: "";
+  position: absolute;
+  inset: -18%;
+  background:
+    radial-gradient(38% 34% at 20% 16%, rgb(255 255 255 / 0.1), transparent 70%),
+    radial-gradient(34% 32% at 82% 78%, rgb(156 225 255 / 0.085), transparent 72%),
+    radial-gradient(46% 36% at 52% 108%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(30% 26% at 10% 92%, rgb(156 225 255 / 0.06), transparent 74%);
+  animation: tv-ambient-drift 32s ease-in-out infinite alternate;
+  will-change: transform;
+}
+/* Le métal liquide : une nappe speculaire très lente qui balaie l'espace. */
+.tv-ambient::after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  background: conic-gradient(
+    from 210deg at 50% 50%,
+    transparent 0deg,
+    rgb(255 255 255 / 0.04) 60deg,
+    transparent 130deg,
+    rgb(255 255 255 / 0.025) 220deg,
+    transparent 300deg
+  );
+  filter: blur(40px);
+  animation: tv-ambient-sheen 46s linear infinite;
+  will-change: transform;
+}
+@keyframes tv-ambient-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1);
+  }
+  to {
+    transform: translate3d(2%, 1.5%, 0) scale(1.04);
+  }
+}
+@keyframes tv-ambient-sheen {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-ambient::before,
+  .tv-ambient::after {
+    animation: none;
+  }
+}
+
+/* ── LES SURFACES : du verre fumé, plus de carton plein ─────────────── */
+.glass,
+.stat-card,
+.stat-card-elevated,
+.panel {
+  background: linear-gradient(
+    155deg,
+    rgb(255 255 255 / 0.065),
+    rgb(255 255 255 / 0.018) 52%,
+    rgb(255 255 255 / 0.045)
+  );
+  border: 1px solid rgb(255 255 255 / 0.085);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(156 225 255 / 0.035),
+    0 30px 60px -40px rgb(0 0 0 / 0.9),
+    0 0 44px -28px rgb(156 225 255 / 0.35);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  backdrop-filter: blur(18px) saturate(125%);
+}
+/* Repli sans flou et transparence réduite : la surface redevient une plaque. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .stat-card,
+  .stat-card-elevated,
+  .panel {
+    background: rgb(18 19 21 / 0.92);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .stat-card,
+  .stat-card-elevated,
+  .panel {
+    background: #101214;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Les fenêtres (modales, feuilles) restent plus opaques pour la lecture. */
+.glass-strong {
+  background: var(--tv-glass-fill-strong);
+  border: 1px solid var(--tv-glass-edge);
+  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-strong {
+    background: #101214;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-strong {
+    background: #101214;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── PLUS DE CADRES DANS LES CADRES ────────────────────────────────────
+ * Un bloc posé dans une carte n'a plus ni fond, ni bordure, ni ombre : il
+ * vit par sa typographie et son filet. Un seul niveau de surface par écran. */
+.panel .panel,
+.panel .glass,
+.panel .stat-card,
+.panel .stat-card-elevated,
+.glass .panel,
+.glass .glass,
+.glass .stat-card,
+.glass .stat-card-elevated,
+.stat-card .panel,
+.stat-card .glass,
+.stat-card .stat-card,
+.stat-card .stat-card-elevated,
+.stat-card-elevated .panel,
+.stat-card-elevated .glass,
+.stat-card-elevated .stat-card,
+.stat-card-elevated .stat-card-elevated {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* L'en-tête collant : du verre, mais un seul filet, pas un cadre. */
+.top-nav {
+  border-bottom: 1px solid rgb(255 255 255 / 0.07);
+}
+.top-nav-menu,
+.top-account-menu,
+.top-nav-pop {
+  background: rgb(12 13 15 / 0.9);
+  border: 1px solid var(--tv-glass-edge);
+  -webkit-backdrop-filter: blur(28px) saturate(120%);
+  backdrop-filter: blur(28px) saturate(120%);
+  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
+}
+
+/* Les onglets de section : une piste discrète, une pastille d'argent. */
+.section-tabs {
+  background: rgb(255 255 255 / 0.025);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.section-tab-active {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.07));
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.32),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+/* ── LE CHROME : le bouton d'action devient du métal poli ──────────────
+ * `button-liquid.css` charge le vert d'action avec des sélecteurs composés
+ * (`.btn-primary.top-nav-cta`…) : la surcharge argent doit gagner sur eux,
+ * d'où `!important` sur la matière (jamais sur la mise en page). */
+.btn-primary,
+.btn-primary.top-nav-cta,
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add,
+.btn-accent,
+.btn-ghost {
+  background: linear-gradient(
+    180deg,
+    #fbfcfd 0%,
+    #d6dbe0 44%,
+    #eef1f3 52%,
+    #b3b9bf 78%,
+    #8e949b 100%
+  ) !important;
+  color: #0a0b0d !important;
+  border-color: rgb(255 255 255 / 0.5) !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(0 0 0 / 0.3),
+    0 10px 26px -12px rgb(255 255 255 / 0.28) !important;
+}
+.btn-primary:hover,
+.btn-accent:hover,
+.btn-ghost:hover {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 46%),
+    linear-gradient(180deg, #ffffff 0%, #dfeef7 46%, #f4fbff 54%, #b8dcf0 80%, #9ce1ff 100%) !important;
+  filter: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(0 0 0 / 0.25),
+    0 12px 30px -10px rgb(156 225 255 / 0.5) !important;
+}
+.btn-primary:focus-visible,
+.btn-accent:focus-visible,
+.btn-ghost:focus-visible,
+.btn-outline:focus-visible,
+.top-nav-cta:focus-visible {
+  outline: 2px solid rgb(156 225 255 / 0.75);
+  outline-offset: 2px;
+}
+.btn-primary:active,
+.btn-accent:active,
+.btn-ghost:active {
+  background: linear-gradient(180deg, #c2c8ce 0%, #f4f5f7 100%) !important;
+  filter: none;
+  transform: var(--tv-press);
+}
+.btn-primary:disabled {
+  filter: saturate(0) brightness(0.7);
+}
+
+/* La pastille de compteur : argent sur encre. */
+.top-nav-badge {
+  background: #f4f5f6;
+  color: #0a0b0d;
+}
+
+/* ── LA MARQUE LUNEA ────────────────────────────────────────────────────
+ * Le mot s'écrit en capitales espacées (planche d'identité). */
+.top-nav-wordmark {
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+.top-nav-brand:hover .top-nav-wordmark {
+  color: #ffffff;
+}
+.tv-brand-glow {
+  filter: drop-shadow(0 0 14px rgb(156 225 255 / 0.35));
+}
+
+/* ── LA TRANSITION DE PAGE : un flou qui s'ouvre ───────────────────────
+ * L'ancienne page s'efface derrière un voile flouté, la nouvelle arrive
+ * d'un flou net à elle. Un seul geste, moins d'une demi-seconde. */
+@keyframes tv-page-blur {
+  from {
+    opacity: 0;
+    filter: blur(16px) brightness(0.7);
+    transform: translateY(10px) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0) brightness(1);
+    transform: none;
+  }
+}
+.page-in {
+  animation: tv-page-blur 520ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  will-change: opacity, filter, transform;
+}
+.tv-page-veil {
+  position: fixed;
+  inset: 0;
+  z-index: var(--tv-z-fab, 80);
+  pointer-events: none;
+  background: rgb(5 6 7 / 0.3);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  animation: tv-page-veil 560ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes tv-page-veil {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in {
+    animation: none;
+  }
+  .tv-page-veil {
+    display: none;
+  }
+}

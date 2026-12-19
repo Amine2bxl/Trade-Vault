@@ -355,7 +355,8 @@
      classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
   /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
@@ -1543,20 +1544,18 @@ body {
  * indicator. On mobile the fixed bottom nav is ~62px tall, so the scroll
  * area only reserves exactly that plus the safe-area inset — no dead gap. */
 .app-main {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
   /* LAYOUT STABILITY: reserve the scrollbar gutter permanently. Without this,
      navigating from a long page (Journal) to a short one (Calculator) removes
      the scrollbar and every centered container jumps ~8px sideways — the single
      most visible layout shift in the product, on every navigation. */
   scrollbar-gutter: stable;
 }
-/* Sur desktop la fenêtre est encadrée et détachée : sa hauteur doit venir de
-   la RANGÉE flex (viewport moins ses marges), pas d'un `100dvh` qui la ferait
-   dépasser sous la marge basse et se faire couper par la coquille. */
-@media (min-width: 768px) {
+/* Entre 768 et 1023 px, la capsule de section n'est pas encore là : la barre
+   du bas reste visible, on lui réserve sa place. */
+@media (min-width: 768px) and (max-width: 1023px) {
   .app-main {
-    min-height: 0;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (max-width: 767px) {
@@ -2515,6 +2514,277 @@ svg.lucide {
   stroke-linejoin: round;
 }
 
+/* ══ LA CAPSULE DE NAVIGATION — le verre d'Orbita ══
+ * Une face floutée, une pastille claire qui glisse sous le lien survolé.
+ * Partagée par la vitrine et la barre du haut de l'application : une seule
+ * matière, donc la même sensation partout. */
+.glass-pill {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+}
+.glass-pill-face {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: rgb(14 13 20 / 0.78);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 12px 32px -14px rgb(0 0 0 / 0.8);
+  transition: background-color 300ms var(--tv-ease);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill[data-moved="oui"] .glass-pill-face {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    background: rgb(14 13 20 / 0.55);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill-face {
+    background: var(--tv-plate-2);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pill-face {
+    background: var(--tv-plate-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.glass-pill-drop {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: -1;
+  width: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.32),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 6px 16px -6px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 200ms;
+}
+.glass-pill-item {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+  transition: color 250ms var(--tv-ease);
+}
+.glass-pill-item:hover,
+.glass-pill-item-on {
+  color: #ffffff;
+}
+
+/* ══ LA BARRE DU HAUT DE L'APPLICATION ══
+ * Petite, collée en haut, la même matière que la vitrine : logo à gauche,
+ * capsule de verre au centre, actions à droite. */
+.top-nav {
+  border-bottom: 1px solid var(--tv-border);
+  background: var(--tv-bg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top-nav {
+    background: rgb(var(--tv-bg-rgb) / 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .top-nav {
+    background: var(--tv-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Mise en page de la barre : logo à gauche, capsule centrée, actions à
+   droite. Trois colonnes symétriques pour que la capsule soit au milieu
+   exact de l'écran, quelle que soit la largeur des actions. */
+@media (min-width: 1024px) {
+  .top-nav-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .top-nav-wrap > :first-child {
+    justify-self: start;
+  }
+  .top-nav-wrap > :last-child {
+    justify-self: end;
+  }
+}
+.top-nav-pill .glass-pill-item {
+  height: 36px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+.top-nav .tv-account-pill {
+  max-width: 150px;
+}
+.top-nav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: var(--tv-z-nav);
+  display: grid;
+  min-width: 210px;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 14px;
+  background: var(--tv-plate-2);
+  box-shadow: var(--tv-elev-3);
+  transform: translateX(-50%);
+}
+.top-nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+  text-align: left;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
+}
+.top-nav-menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-menu-item-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+/* Visibilité des actions de la barre : des règles explicites, pour ne
+   jamais dépendre de l'ordre des utilitaires Tailwind. */
+.top-nav-on-sm,
+.top-nav-on-lg,
+.top-nav-on-xl {
+  display: none !important;
+}
+.top-nav-account,
+.top-nav-add-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .top-nav-icon.top-nav-on-sm {
+    display: grid !important;
+  }
+  .top-nav-account {
+    display: block;
+  }
+  .top-nav-add-label {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) {
+  .top-nav-icon.top-nav-on-lg {
+    display: grid !important;
+  }
+}
+@media (min-width: 1280px) {
+  .top-nav-search.top-nav-on-xl {
+    display: inline-flex !important;
+  }
+  .top-nav-icon.top-nav-off-xl {
+    display: none !important;
+  }
+}
+.top-nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-icon:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-icon-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+.top-nav-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: flex;
+  min-width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--tv-accent);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.top-nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 12.5px;
+  color: var(--tv-text-muted);
+  transition:
+    background-color 160ms var(--tv-ease),
+    border-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-search:hover {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.top-nav-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.tv-topbar-add {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
 /* ── shared button system ── */
 /* These classes are used by <Button variant="primary|ghost"> across the
  * entire app (not just the landing page). They MUST live in the global
@@ -2560,12 +2830,66 @@ svg.lucide {
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* Remplissage depuis l'origine du pointeur : un disque clair grandit du point
+   d'entrée et couvre le bouton. Les variables `--fill-*` sont posées par
+   `src/shared/ui/originFill.ts` (écouteur délégué, tous les `.btn-primary`).
+   `z-index: -1` dans le contexte isolé du bouton : le disque passe au-dessus
+   du fond mais sous le texte et les icônes. */
+.btn-primary,
+.btn-ghost,
+.btn-fill,
+.macro-region {
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-primary::after,
+.btn-ghost::after,
+.btn-fill::after,
+.macro-region::after {
+  content: "";
+  position: absolute;
+  left: var(--fill-x, 50%);
+  top: var(--fill-y, 50%);
+  z-index: -1;
+  width: var(--fill-size, 0px);
+  height: var(--fill-size, 0px);
+  margin: calc(var(--fill-size, 0px) / -2) 0 0 calc(var(--fill-size, 0px) / -2);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.2);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+.btn-primary[data-fill="on"]::after,
+.btn-ghost[data-fill="on"]::after,
+.btn-fill[data-fill="on"]::after,
+.macro-region[data-fill="on"]::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.btn-primary[data-press="on"]::after,
+.btn-ghost[data-press="on"]::after,
+.btn-fill[data-press="on"]::after,
+.macro-region[data-press="on"]::after {
+  background: rgb(255 255 255 / 0.3);
+}
+.btn-primary:disabled::after,
+.btn-ghost:disabled::after {
+  display: none;
+}
 .btn-sm {
   padding: 0.5rem 0.95rem;
   font-size: 0.8125rem;
   gap: 0.375rem;
 }
+/* `.btn-ghost` est désormais un bouton PLEIN, comme `.btn-primary` : même
+   aplat d'accent, même texte blanc, même remplissage au pointeur. La classe
+   reste pour les appelants existants. */
 .btn-ghost {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2574,21 +2898,34 @@ svg.lucide {
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border-strong);
-  background: var(--tv-plate-3);
-  color: var(--tv-text-primary);
+  border: 1px solid transparent;
+  background: var(--tv-cta);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.4);
   transition:
-    border-color 0.16s ease,
     background-color 0.16s ease,
-    color 0.16s ease;
+    box-shadow 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.16s ease;
 }
 .btn-ghost:hover {
-  border-color: var(--tv-border-strong);
-  background: var(--tv-surface-hover);
-  color: var(--tv-text);
+  background: var(--tv-cta-hover);
 }
 .btn-ghost:active {
+  background: var(--tv-cta-active);
   transform: var(--tv-press);
+}
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Les variantes composées de `Button` (`subtle`, `danger`, `accent`) sont
+   pleines aussi : elles portent `.btn-fill` pour le remplissage au pointeur. */
+.btn-fill {
+  position: relative;
 }
 
 /* ══ L'ACTION RONDE — `ActionButton` (shared/ui) ══
@@ -3465,7 +3802,10 @@ a:focus-visible,
    le faisait déjà sur `.btn-primary` ; tout ce qui est plein sur ces
    surfaces le mérite pour la même raison. */
 .tv-accent-fill,
-.btn-primary {
+.btn-primary,
+.btn-ghost,
+.btn-fill,
+.macro-region {
   font-weight: 700;
   text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
 }
@@ -6200,6 +6540,283 @@ thead .plan-cmp-col.is-pro {
   .ff-day {
     padding: 9px 14px;
   }
+}
+
+/* ══ LE POSTE MACRO — carte du globe et terminal ══
+ * Un bandeau au-dessus du tableau : le globe situe les news de la semaine
+ * par région, le terminal résume les sessions ouvertes, l'activité de chaque
+ * devise et le flux des prochaines 24 h. Masqué sous 1024 px ou sur une
+ * fenêtre basse : le tableau garde sa place. */
+.macro-console {
+  display: none;
+}
+@media (min-width: 1024px) and (min-height: 720px) {
+  .macro-console {
+    --macro-h: clamp(280px, 36vh, 440px);
+    display: grid;
+    /* Le globe occupe la grande colonne de gauche ; le terminal se range à droite. */
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+    gap: 12px;
+    flex-shrink: 0;
+    margin-bottom: 12px;
+  }
+}
+.macro-panel {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+}
+.macro-globe-panel {
+  position: relative;
+  height: var(--macro-h, 250px);
+}
+.macro-globe-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.macro-globe-canvas:active {
+  cursor: grabbing;
+}
+.macro-globe-hint {
+  position: absolute;
+  right: 12px;
+  bottom: 10px;
+  left: 12px;
+  overflow: hidden;
+  font-size: 10px;
+  color: var(--tv-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.macro-term {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: var(--macro-h, 250px);
+  min-width: 0;
+  padding: 10px 12px;
+}
+.macro-term-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.macro-term-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.macro-term-title svg {
+  color: var(--tv-highlight);
+}
+.macro-sessions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.macro-session {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.macro-session i {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.macro-session-on {
+  color: var(--tv-text-primary);
+}
+.macro-session-on i {
+  background: var(--tv-highlight);
+}
+.macro-term-body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 12px;
+  min-height: 0;
+}
+.macro-regions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 6px;
+  min-height: 0;
+}
+.macro-region {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+  gap: 3px 4px;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid var(--tv-border);
+  border-radius: 10px;
+  background: var(--tv-plate-0);
+  text-align: left;
+  transition:
+    border-color 140ms var(--tv-ease),
+    background-color 140ms var(--tv-ease);
+}
+.macro-region:hover {
+  background: var(--tv-plate-2);
+  border-color: var(--tv-border-strong);
+}
+.macro-region-on {
+  border-color: var(--tv-border-accent);
+  background: rgb(var(--tv-accent-rgb) / 0.08);
+}
+.macro-region-live {
+  border-color: rgb(245 158 11 / 0.4);
+}
+.macro-region-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tv-text-primary);
+  white-space: nowrap;
+}
+.macro-region-count {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+  text-align: right;
+}
+.macro-region-meter {
+  grid-column: 1 / -1;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.07);
+}
+.macro-region-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 9999px;
+  background: var(--tv-accent);
+  opacity: 0.75;
+}
+.macro-region-on .macro-region-meter i {
+  background: var(--tv-highlight);
+  opacity: 1;
+}
+.macro-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+}
+.macro-flow-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.macro-flow-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 34px;
+  padding: 0 1px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.macro-flow-slot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  height: 100%;
+}
+.macro-flow-slot i {
+  display: block;
+  width: 100%;
+  border-radius: 2px 2px 0 0;
+  background: var(--tv-accent);
+  opacity: 0.7;
+}
+.macro-flow-slot i[data-empty] {
+  opacity: 0.16;
+}
+.macro-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.macro-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.macro-feed-time {
+  flex-shrink: 0;
+  color: var(--tv-text-muted);
+}
+.macro-feed-impact {
+  width: 5px;
+  height: 5px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  background: var(--tv-text-muted);
+}
+.macro-feed-impact.is-high {
+  background: #ef4444;
+}
+.macro-feed-impact.is-medium {
+  background: #f97316;
+}
+.macro-feed-impact.is-low {
+  background: #eab308;
+}
+.macro-feed-cur {
+  flex-shrink: 0;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.macro-feed-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.macro-feed-empty {
+  font-size: 11px;
+  color: var(--tv-text-muted);
 }
 
 /* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
@@ -9404,8 +10021,8 @@ body.tv-app-type .offer-point-icon {
      le porte. */
   display: grid;
   place-items: center;
-  width: min(150px, 40vw, 20dvh);
-  height: min(150px, 40vw, 20dvh);
+  width: min(260px, 55vw, 34dvh);
+  height: min(260px, 55vw, 34dvh);
   margin: 0 auto 18px;
 }
 /* Le mode vocal garde le même cœur et les mêmes bulles de préparation. */
@@ -11391,4 +12008,746 @@ html.tv-app .tv-set-label {
 .tv-tdetail-right {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   REFONTE UI 2 — rail animé, CTA fins, Jarvis futuriste, fiches à plat,
+   Journal et Setups manqués paginés.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LE RAIL : ouverture et fermeture animées ─────────────────────────── */
+.rail {
+  transition:
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms var(--tv-ease);
+}
+.rail-label,
+.rail-entry-label,
+.rail-entry-index {
+  transition-property: opacity, transform, max-width, color;
+  transition-duration: 220ms, 280ms, 300ms, 140ms;
+  transition-timing-function:
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    var(--tv-ease);
+  transition-delay: calc(var(--i, 0) * 18ms + 70ms), calc(var(--i, 0) * 18ms + 70ms),
+    calc(var(--i, 0) * 18ms + 70ms), 0ms;
+}
+.rail-wordmark {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  white-space: nowrap;
+  transition-property: opacity, transform, max-width;
+  transition-duration: 220ms, 280ms, 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 80ms;
+}
+.rail-entry {
+  gap: 10px;
+  overflow: hidden;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    gap 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry-label {
+  flex: 1 1 auto;
+  max-width: 150px;
+  opacity: 1;
+  transform: none;
+}
+.rail-entry-index {
+  max-width: 24px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+}
+.rail-collapsed .rail-label,
+.rail-collapsed .rail-entry-label,
+.rail-collapsed .rail-entry-index {
+  display: block;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition-delay: 0ms !important;
+  transition-duration: 120ms, 160ms, 160ms, 140ms;
+}
+.rail-collapsed .rail-entry-index {
+  max-width: 0;
+}
+.rail-collapsed .rail-entry {
+  gap: 0;
+}
+.rail-entry-icon {
+  transition:
+    color 140ms var(--tv-ease),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry:hover:not(.rail-entry-active) .rail-entry-icon {
+  transform: translateX(1px);
+}
+.rail-entry:active .rail-entry-icon {
+  transform: scale(0.92);
+}
+.rail-entry-active::before {
+  transform-origin: center;
+  animation: rail-active-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-active-in {
+  from {
+    transform: scaleY(0.25);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+/* Déploiement interne : la sous-liste s'ouvre à la vertical depuis son
+   entrée, pousse les sections suivantes, puis se stabilise. */
+.rail-subnav {
+  overflow: hidden;
+  transform-origin: top left;
+  animation: rail-subnav-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-subnav-in {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    max-height: 600px;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.rail-subentry {
+  animation: rail-subentry-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--j, 0) * 36ms + 80ms);
+}
+@keyframes rail-subentry-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+/* Le chemin inverse : la sous-liste de la section quittée se replie, libère
+   la hauteur et pousse les pages du dessous vers le haut. */
+.rail-subnav-closing {
+  pointer-events: none;
+  animation: rail-subnav-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes rail-subnav-out {
+  from {
+    opacity: 1;
+    max-height: 600px;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+    filter: blur(6px);
+  }
+}
+.rail-subnav-closing .rail-subentry {
+  animation: rail-subentry-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0ms;
+}
+@keyframes rail-subentry-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+/* Flou de mouvement : quand l'index défile à la vertical, les libellés
+   s'étirent selon la vitesse puis reviennent nets (--rail-blur posé par
+   Sidebar). */
+.rail-tree.rail-blurring .rail-entry-label,
+.rail-tree.rail-blurring .rail-subentry-label {
+  filter: blur(var(--rail-blur, 0px));
+  will-change: filter;
+}
+.rail-toggle,
+.rail-collapse {
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle-icon,
+.rail-collapse-icon {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle:hover .rail-toggle-icon {
+  transform: rotate(-14deg);
+}
+.rail-collapse:hover .rail-collapse-icon {
+  transform: rotate(14deg);
+}
+.rail-toggle:active,
+.rail-collapse:active {
+  transform: scale(0.92);
+}
+
+/* ── CTA : plus fins, rectangles aux coins arrondis, unifiés ───────────── */
+.btn-primary,
+.btn-ghost {
+  height: 2.25rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+}
+.btn-primary.btn-sm,
+.btn-ghost.btn-sm {
+  height: 2rem;
+  padding: 0.375rem 0.75rem;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+/* Le CTA « Ajouter un trade » : la matière « Liquid » de la vitrine —
+   dégradé d'accent, reflet diagonal, liseré clair, relief interne et lueur
+   portée — dans le format fin de l'application (32 px, rayon 10). C'est
+   L'action principale de l'écran ; Jarvis reste du chrome. */
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add {
+  position: relative;
+  overflow: hidden;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
+    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%) padding-box,
+    linear-gradient(155deg, #ffffff66 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff38 100%) border-box;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-shadow: 0 1px 2px rgb(4 18 11 / 0.45);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.3),
+    inset 0 -1px 0 rgb(4 18 72 / 0.35),
+    0 1px 2px rgb(4 18 72 / 0.3),
+    0 8px 20px -10px rgb(0 0 0 / 0.7);
+  transition:
+    translate 0.24s var(--tv-ease),
+    scale 0.24s var(--tv-ease),
+    box-shadow 0.26s ease,
+    opacity 0.15s ease;
+}
+.btn-primary.tv-entry-button > svg,
+.btn-primary.tv-dashboard-add > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Le balayage de lumière au survol, comme la pilule de la vitrine. */
+.btn-primary.tv-entry-button::before,
+.btn-primary.tv-dashboard-add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+      100deg,
+      #0000 38%,
+      #ffffff0d 44%,
+      #ffffff4d 49%,
+      #ffffff0d 53%,
+      #0000 60%
+    )
+    130% 0 / 240% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.btn-primary.tv-entry-button:not(:disabled):hover::before,
+.btn-primary.tv-dashboard-add:not(:disabled):hover::before {
+  opacity: 1;
+  background-position: -30% 0;
+  transition:
+    background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.btn-primary.tv-entry-button:not(:disabled):hover,
+.btn-primary.tv-dashboard-add:not(:disabled):hover {
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
+    linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%) padding-box,
+    linear-gradient(155deg, #ffffff66 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff38 100%) border-box;
+  translate: 0 -1px;
+  scale: 1.02;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(4 18 72 / 0.35),
+    0 1px 2px rgb(4 18 72 / 0.3),
+    0 12px 26px -10px rgb(0 0 0 / 0.8);
+}
+.btn-primary.tv-entry-button:not(:disabled):active,
+.btn-primary.tv-dashboard-add:not(:disabled):active {
+  translate: 0 1px;
+  scale: 0.97;
+  transform: none;
+  box-shadow:
+    inset 0 3px 7px rgb(0 0 0 / 0.45),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+@media (pointer: coarse) {
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add {
+    min-height: 44px;
+    height: 44px;
+  }
+}
+.tv-dashboard-add-icon {
+  height: 16px;
+  width: 16px;
+}
+.dash-search {
+  height: 34px;
+  padding: 0 6px 0 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.dash-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+.dash-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.tv-draft-badge {
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+@media (pointer: fine) {
+  .tv-draft-badge {
+    height: 26px;
+    min-height: 0;
+    padding-block: 0;
+  }
+}
+.tv-page-controls-trigger {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+.tv-filter-trigger {
+  height: 32px;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.tv-pick-foot {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+/* Pagination partagée Journal / Setups manqués. Les commandes restent à
+   gauche pour ne jamais passer sous le bouton flottant Jarvis. */
+.tv-pager {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--tv-border);
+  background: transparent;
+}
+.tv-pager-info {
+  color: var(--tv-text-muted);
+  font-size: 11.5px;
+}
+.tv-pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tv-pager-page {
+  min-width: 46px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tv-pager-btn {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 140ms var(--tv-ease),
+    border-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
+}
+.tv-pager-btn:hover:not(:disabled) {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--tv-text-primary);
+}
+.tv-pager-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tv-pager-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+/* ── FICHES DÉTAIL À PLAT : des sections séparées par des filets ───────── */
+.tv-tdetail-section {
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tv-border);
+}
+.tv-tdetail-section-first,
+.tv-tdetail-col > .tv-tdetail-section:first-child,
+.tv-tdetail-right > .tv-tdetail-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.tv-tdetail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 10px 0;
+}
+.tv-tdetail-metric {
+  min-width: 0;
+  padding: 0 12px;
+  border-left: 1px solid var(--tv-border);
+}
+.tv-tdetail-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.tv-tdetail-metrics-dense {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tv-tdetail-metrics-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tv-tdetail-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+.tv-tdetail-pair {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+}
+.tv-tdetail-pair dt {
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.tv-tdetail-pair dd {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tv-flow-col {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--tv-border-strong);
+}
+.tv-flow-col[data-tone="cyan"] {
+  border-left-color: color-mix(in srgb, var(--tv-highlight) 50%, transparent);
+}
+.tv-flow-col[data-tone="amber"] {
+  border-left-color: color-mix(in srgb, var(--tv-warning) 55%, transparent);
+}
+/* La leçon d'un setup manqué : un filet d'accent, pas un panneau encadré. */
+.tv-missed-lesson {
+  padding: 0 0 0 12px;
+  border: 0;
+  border-left: 2px solid color-mix(in srgb, var(--tv-accent) 55%, transparent);
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── SETUPS MANQUÉS : un tableau de bord à hauteur fixe, liste paginée ─── */
+.tv-missed-workspace {
+  min-height: 0;
+}
+.tv-missed-aside {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-board {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background: var(--tv-plate-1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.tv-missed-board-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.tv-missed-board .tv-missed-tools {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tv-missed-scroll {
+  padding: 12px 14px 14px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-scroll > section + section {
+  margin-top: 16px;
+}
+.tv-missed-board .tv-missed-list {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.tv-missed-board .tv-missed-month {
+  margin-bottom: 2px;
+  padding-inline: 4px;
+}
+.tv-missed-empty {
+  color: var(--tv-text-muted);
+}
+.tv-missed-hero {
+  padding: 18px 18px 14px;
+  border-radius: 20px;
+}
+.tv-missed-bars {
+  height: 104px;
+  margin-top: 16px;
+}
+.tv-missed-leak {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.tv-missed-tools .tv-control {
+  font-size: 12.5px;
+}
+@media (min-width: 640px) {
+  .tv-missed-tools .tv-control {
+    height: 34px;
+    min-height: 34px;
+  }
+  .tv-missed-tools > .inline-flex,
+  .tv-missed-tools > .tv-missed-clear {
+    height: 34px;
+  }
+}
+@media (max-width: 1023px) {
+  .tv-missed-workspace {
+    height: auto !important;
+  }
+  .tv-missed-aside {
+    overflow: visible;
+  }
+  .tv-missed-board {
+    overflow: visible;
+  }
+  .tv-missed-scroll {
+    overflow: visible;
+  }
+}
+
+/* ── JARVIS FLOTTANT : une plaque sobre, la marque, le nom ───────────────
+   Le CTA de l'écran, c'est « Ajouter un trade » (aplat d'accent plein).
+   Jarvis est du chrome : même matière que le rail, un filet, aucun dégradé,
+   aucun balayage ni anneau en mouvement. L'ouverture prend le liseré d'accent
+   et la marque passe en aplat. */
+.tv-jarvis-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 12px;
+  background: var(--tv-plate-2);
+  box-shadow:
+    var(--tv-glass-specular),
+    0 10px 26px -16px rgb(0 0 0 / 0.9);
+  transition:
+    border-color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
+}
+@media (min-width: 768px) {
+  .tv-jarvis-dock {
+    padding: 5px 12px 5px 5px;
+  }
+}
+.tv-jarvis-dock:hover {
+  border-color: rgb(var(--tv-accent-rgb) / 0.32);
+  background: var(--tv-plate-3);
+}
+.tv-jarvis-dock:active {
+  transform: scale(0.97);
+}
+.tv-jarvis-dock-active,
+.tv-jarvis-dock-active:hover {
+  border-color: var(--tv-border-accent);
+  background: var(--tv-plate-2);
+}
+.tv-jarvis-dock:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.tv-jarvis-dock .tv-jarvis-mark {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--tv-plate-3);
+  color: var(--tv-text-primary);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease),
+    box-shadow 160ms var(--tv-ease);
+}
+/* L'ancien anneau orbital reste dans la feuille ; on le neutralise ici. */
+.tv-jarvis-dock .tv-jarvis-mark::after {
+  content: none;
+}
+.tv-jarvis-dock:hover .tv-jarvis-mark:not(.tv-jarvis-mark-on) {
+  color: var(--tv-highlight);
+  box-shadow: inset 0 0 0 1px rgb(var(--tv-accent-rgb) / 0.32);
+}
+.tv-jarvis-dock .tv-jarvis-mark.tv-jarvis-mark-on {
+  background: var(--tv-cta);
+  color: #ffffff;
+  box-shadow: none;
+}
+.tv-jarvis-dock-title {
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  transition: color 160ms var(--tv-ease);
+}
+.tv-jarvis-dock:hover .tv-jarvis-dock-title {
+  color: var(--tv-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail-label,
+  .rail-wordmark,
+  .rail-entry,
+  .rail-entry-label,
+  .rail-entry-index,
+  .rail-entry-icon,
+  .rail-toggle,
+  .rail-collapse,
+  .rail-toggle-icon,
+  .rail-collapse-icon,
+  .tv-pager-btn {
+    transition: none;
+  }
+  .rail-subnav,
+  .rail-subnav-closing,
+  .rail-subentry,
+  .rail-subnav-closing .rail-subentry,
+  .rail-entry-active::before {
+    animation: none;
+  }
+  .rail-tree.rail-blurring .rail-entry-label,
+  .rail-tree.rail-blurring .rail-subentry-label {
+    filter: none;
+  }
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):active,
+  .btn-primary.tv-dashboard-add:not(:disabled):active {
+    transition: none;
+    translate: none;
+    scale: none;
+    transform: none;
+  }
+  .btn-primary.tv-entry-button::before,
+  .btn-primary.tv-dashboard-add::before,
+  .btn-primary::after,
+  .btn-ghost::after,
+  .btn-fill::after,
+  .macro-region::after {
+    display: none;
+  }
+  .btn-ghost,
+  .btn-fill {
+    transition: none;
+  }
+  .glass-pill-drop {
+    transition: none;
+  }
+  .rail-toggle:hover .rail-toggle-icon,
+  .rail-collapse:hover .rail-collapse-icon,
+  .rail-entry:hover:not(.rail-entry-active) .rail-entry-icon,
+  .rail-entry:active .rail-entry-icon {
+    transform: none;
+  }
+  .tv-jarvis-dock,
+  .tv-jarvis-dock:hover,
+  .tv-jarvis-dock:active {
+    transition: none;
+    transform: none;
+  }
+  .tv-pager-btn:active:not(:disabled) {
+    transform: none;
+  }
 }

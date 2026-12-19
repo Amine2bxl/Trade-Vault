@@ -2,6 +2,8 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 import { Heading } from "./Typography";
 import { density } from "./tokens";
+import "./liquid-glass.css";
+import "./liquid-glass-pages.css";
 
 /**
  * Card — la primitive de surface. Depuis la refonte, les cinq variantes rendent

@@ -1,13 +1,14 @@
-import { useState, useMemo, useEffect, type CSSProperties } from "react";
+import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import {
-  Plus,
   ArrowUpDown,
   Pencil,
   Trash2,
   Eye,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Trash,
   Download,
   Target,
@@ -89,7 +90,7 @@ type SortKey = "date" | "symbol" | "pnl" | "strategy" | "rMultiple";
 type SortDir = "asc" | "desc";
 type ResultFilter = "all" | "win" | "loss" | "be";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 25;
 const FILTERS_STORAGE_KEY = "tv.journal.filters";
 
 /* LES NOMS DE JOURS VIENNENT D'`Intl`, PAS D'UNE LISTE.
@@ -144,7 +145,6 @@ export default function Journal({
   onQuickEdit,
   onDelete,
   onDeleteAll,
-  onAdd,
   onOpenMissed,
 }: JournalProps) {
   const { t, lang } = useT();
@@ -191,7 +191,9 @@ export default function Journal({
     setFocusId(null);
     clearFocus("trade");
   };
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
+  const mobileListRef = useRef<HTMLDivElement>(null);
+  const tableScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -211,8 +213,8 @@ export default function Journal({
   }, [strategies, resultFilter, sortKey, sortDir, days]);
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [strategies, resultFilter, days, period, favoritesOnly]);
+    setPage(1);
+  }, [strategies, resultFilter, days, period, favoritesOnly, searchQuery, sortKey, sortDir]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
@@ -283,9 +285,21 @@ export default function Journal({
 
   const summary = useMemo(() => computeStats(filtered), [filtered]);
 
-  const shown = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
-  const hasMore = filtered.length > visibleCount;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const shown = useMemo(
+    () => filtered.slice(pageStart, pageStart + PAGE_SIZE),
+    [filtered, pageStart],
+  );
   const viewing = viewingIdx !== null ? (filtered[viewingIdx] ?? null) : null;
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
+  useEffect(() => {
+    mobileListRef.current?.scrollTo({ top: 0 });
+    tableScrollRef.current?.scrollTo({ top: 0 });
+  }, [safePage]);
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -391,9 +405,8 @@ export default function Journal({
   // La rangée d'onglets « List / Calendar / Missed » vivait ICI, en état
   // local : elle rendait `CalendarPage` et `MissedOpportunities` sans changer
   // l'URL, alors que ces deux écrans ONT une URL. Deux chemins pour un même
-  // écran, dont un seul mesurable et partageable. Ces onglets sont désormais
-  // ceux de la section Journal (`SectionTabs`), rendus par le shell, et ce
-  // sont de vrais liens.
+  // écran, dont un seul mesurable et partageable. Ils sont remplacés par
+  // les vrais liens de la section Journal, rendus par le shell.
 
   // Trades importés par la synchro broker et pas encore relus : la file se
   // relit dans l'ordre de la séance, le plus ancien d'abord.
@@ -447,39 +460,51 @@ export default function Journal({
             <span className="hidden md:inline">{t("missed.title")}</span>
           </Button>
         </PageControls>
-        <div className="hidden md:block">
-          <Button variant="entry" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4" /> {t("common.addTrade")}
-          </Button>
-        </div>
       </div>
     ),
-    [trades, pendingReview, onEdit, onDeleteAll, onAdd, onOpenMissed, t],
+    [trades, pendingReview, onEdit, onDeleteAll, onOpenMissed, t],
   );
   usePageActions(headerActions);
 
   /* LA PAGE NE DÉFILE PAS, LE BLOC DES TRADES SI.
-     Parcourir deux cents trades faisait défiler toute la page : les KPI et la
-     barre de filtres partaient avec, et il fallait remonter pour changer un
-     filtre. La page prend la hauteur réellement disponible (mesurée, comme le
-     calendrier) ; le bloc des trades en occupe le reste et défile seul. En
-     approchant du bas, la page suivante de trades se charge d'elle-même. */
+     La page prend la hauteur réellement disponible (mesurée, comme le
+     calendrier) ; le tableau défile seul. La liste est PAGINÉE (25 trades
+     par page) : pas de chargement automatique au défilement, donc pas de
+     défilement sans fin. Les flèches changent de page et remontent en haut. */
   const { boxRef, height } = useAvailableHeight();
-  const onListScroll = (e: React.UIEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
-      setVisibleCount((c) => c + PAGE_SIZE);
-  };
-  const loadMore = hasMore && (
-    <div className="py-3 text-center">
-      <button
-        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-        className="tv-num rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
-      >
-        {t("journal.loadMore")} ({filtered.length - visibleCount})
-      </button>
-    </div>
-  );
+  const pager =
+    filtered.length > 0 ? (
+      <nav className="tv-pager" aria-label={t("common.pagination")}>
+        <span className="tv-pager-info tv-num">
+          {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)} / {filtered.length}
+        </span>
+        <div className="tv-pager-actions">
+          <button
+            type="button"
+            className="tv-pager-btn"
+            disabled={safePage <= 1}
+            onClick={() => setPage(safePage - 1)}
+            aria-label={t("common.previous")}
+            title={t("common.previous")}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="tv-pager-page tv-num">
+            {safePage} / {pageCount}
+          </span>
+          <button
+            type="button"
+            className="tv-pager-btn"
+            disabled={safePage >= pageCount}
+            onClick={() => setPage(safePage + 1)}
+            aria-label={t("common.next")}
+            title={t("common.next")}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </nav>
+    ) : null;
 
   return (
     <PageContainer>
@@ -536,7 +561,7 @@ export default function Journal({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("journal.searchPlaceholder")}
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-9 md:max-w-sm"
+            className="h-9 min-w-0 flex-1 rounded-[10px] border border-[var(--tv-border)] bg-white/[0.03] px-3 text-[13px] text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-8 md:max-w-sm"
           />
           <FavoriteFilterToggle
             active={favoritesOnly}
@@ -650,7 +675,7 @@ export default function Journal({
 
         {/* ── Mobile: Card List ── */}
         <div
-          onScroll={onListScroll}
+          ref={mobileListRef}
           className="journal-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain md:hidden"
         >
           {trades.length === 0 ? (
@@ -658,11 +683,6 @@ export default function Journal({
               icon={<Target className="w-7 h-7" />}
               title={t("empty.title")}
               description={t("empty.subtitle")}
-              action={
-                <Button variant="accent" size="sm" onClick={onAdd}>
-                  <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                </Button>
-              }
             />
           ) : filtered.length === 0 ? (
             <EmptyState
@@ -695,7 +715,7 @@ export default function Journal({
                   <button
                     type="button"
                     className="grid min-h-14 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 pl-3 text-left transition-opacity active:opacity-70"
-                    onClick={() => setViewingIdx(i)}
+                    onClick={() => setViewingIdx(pageStart + i)}
                   >
                     <SymbolLogo symbol={trade.symbol} size="md" />
                     <span className="min-w-0">
@@ -777,8 +797,8 @@ export default function Journal({
               );
             })
           )}
-          {loadMore}
         </div>
+        <div className="md:hidden">{pager}</div>
 
         {/* ── Desktop: Table ── */}
         <Card
@@ -786,7 +806,7 @@ export default function Journal({
           style={{ "--d": "0.08s" } as CSSProperties}
         >
           <div
-            onScroll={onListScroll}
+            ref={tableScrollRef}
             className="journal-scroll min-h-0 flex-1 overflow-auto overscroll-contain"
           >
             <table className="w-full min-w-[880px]">
@@ -831,9 +851,6 @@ export default function Journal({
                         {t("empty.title")}
                       </div>
                       <p className="tv-prose text-slate-500 mb-3">{t("empty.subtitle")}</p>
-                      <Button variant="accent" size="sm" onClick={onAdd}>
-                        <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                      </Button>
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
@@ -849,7 +866,7 @@ export default function Journal({
                       <tr
                         key={trade.id}
                         className="group cursor-pointer transition-colors hover:bg-white/[0.03]"
-                        onClick={() => setViewingIdx(i)}
+                        onClick={() => setViewingIdx(pageStart + i)}
                       >
                         <td className="tv-num px-4 py-1.5 text-sm text-slate-300">
                           {formatShortDate(trade.date)}
@@ -942,10 +959,10 @@ export default function Journal({
                               onToggle={() => toggleTradeFavorite(trade.id)}
                             />
                             <button
-                              onClick={() => setViewingIdx(i)}
+                              onClick={() => setViewingIdx(pageStart + i)}
                               aria-label={t("missed.preview")}
                               title={t("missed.preview")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-amber-500/10 hover:text-amber-400"
                             >
                               <Eye className="w-3.5 h-3.5" />
                             </button>
@@ -953,7 +970,7 @@ export default function Journal({
                               onClick={() => onEdit(trade)}
                               aria-label={t("common.edit")}
                               title={t("common.edit")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-cyan-500/10 hover:text-cyan-400"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -961,7 +978,7 @@ export default function Journal({
                               onClick={() => onDelete(trade.id)}
                               aria-label={t("common.delete")}
                               title={t("common.delete")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                             </button>
@@ -973,8 +990,8 @@ export default function Journal({
                 )}
               </tbody>
             </table>
-            {loadMore}
           </div>
+          {pager}
         </Card>
       </div>
 
@@ -1002,8 +1019,8 @@ export default function Journal({
           onNavigate={(dir) => {
             const next = viewingIdx + dir;
             if (next < 0 || next >= filtered.length) return;
-            if (next >= visibleCount) setVisibleCount((c) => c + PAGE_SIZE);
             setViewingIdx(next);
+            setPage(Math.floor(next / PAGE_SIZE) + 1);
           }}
           hasPrev={viewingIdx > 0}
           hasNext={viewingIdx < filtered.length - 1}

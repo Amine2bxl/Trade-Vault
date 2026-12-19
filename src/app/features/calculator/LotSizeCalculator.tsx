@@ -538,7 +538,7 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
                   )}
                   {copied ? t("calc.copied") : t("calc.copy")}
                 </Button>
-                <Button variant="accent" onClick={onAddTrade} className="flex-1 h-10">
+                <Button variant="entry" onClick={onAddTrade} className="flex-1 !h-10">
                   <Plus className="w-3.5 h-3.5" /> {t("calc.logTrade")}
                 </Button>
               </div>

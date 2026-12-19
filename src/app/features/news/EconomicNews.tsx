@@ -25,19 +25,8 @@ import type { TKey } from "@/app/i18n/translations";
 import { startOfWeek, addDays, isoDate } from "./economicEvents";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loadUserPref, saveUserPref, USER_PREFS_EVENT } from "@/app/utils/userPrefs";
-
-const CURRENCY_FLAG: Record<string, string> = {
-  USD: "🇺🇸",
-  EUR: "🇪🇺",
-  GBP: "🇬🇧",
-  JPY: "🇯🇵",
-  CHF: "🇨🇭",
-  CAD: "🇨🇦",
-  AUD: "🇦🇺",
-  NZD: "🇳🇿",
-  CNY: "🇨🇳",
-};
-const flagOf = (currency: string) => CURRENCY_FLAG[currency] ?? "🌐";
+import MacroTerminal from "./MacroTerminal";
+import { flagOf } from "./macroRegions";
 
 const IMPACTS: EventImpact[] = ["high", "medium", "low"];
 
@@ -399,6 +388,15 @@ export default function EconomicNews() {
   );
   usePageActions(headerActions);
 
+  // Un clic sur une région (globe ou terminal) ajoute ou retire sa devise du
+  // filtre : le tableau du calendrier suit dans les deux sens.
+  const toggleCurrency = (currency: string) => {
+    const next = new Set(currencyFilter);
+    if (next.has(currency)) next.delete(currency);
+    else next.add(currency);
+    changeCurrencies(Array.from(next));
+  };
+
   const value = (v: string | null) =>
     v ? <span className="tv-figure">{v}</span> : <span className="text-slate-600">—</span>;
 
@@ -588,6 +586,18 @@ export default function EconomicNews() {
           </FilterControls>
         </div>
       </div>
+
+      {/* ── LE POSTE MACRO ── globe des régions et terminal : sessions,
+          activité par devise, flux horaire, prochaines publications. */}
+      <MacroTerminal
+        events={events}
+        now={now}
+        selected={currencyFilter}
+        onToggleCurrency={toggleCurrency}
+        locale={locale}
+        timeZone={timeZone}
+        countdown={(ms) => formatCountdown(ms, t("news.dayShort"))}
+      />
 
       {/* ── LE TABLEAU ── une ligne par publication, comme Forex Factory :
           heure · devise · impact · événement · réel · prévu · précédent. */}

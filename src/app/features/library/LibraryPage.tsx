@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AlertTriangle, ClipboardCheck, Images, Plus, Search } from "@/shared/ui/icons";
+import { AlertTriangle, ClipboardCheck, Images, Search } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -84,7 +84,7 @@ const PERIOD_PRESETS: {
  * Seules les captures de la page visible sont signées, et les suivantes se
  * chargent au défilement.
  */
-export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProps) {
+export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
   const { t, lang } = useT();
   const { boxRef, height } = useAvailableHeight();
   const {
@@ -412,13 +412,6 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
             icon={<Images className="h-7 w-7" />}
             title={t("library.emptyTitle")}
             description={t("library.emptySubtitle")}
-            action={
-              onAdd ? (
-                <Button variant="accent" size="sm" onClick={onAdd}>
-                  <Plus className="h-3.5 w-3.5" /> {t("empty.cta")}
-                </Button>
-              ) : undefined
-            }
           />
         ) : filtered.length === 0 ? (
           <EmptyState
