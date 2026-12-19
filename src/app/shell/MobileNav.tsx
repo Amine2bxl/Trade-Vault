@@ -72,7 +72,7 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
   );
 
   return (
-    <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-[var(--tv-z-float)] md:hidden">
+    <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-[var(--tv-z-float)] lg:hidden">
       <div className="bottom-nav-shell">
         {/* 2 + bouton d'ajout + 2 = cinq colonnes. */}
         <div className="grid grid-cols-5 items-center gap-1 px-1.5 py-1.5">

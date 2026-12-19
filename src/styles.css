@@ -355,7 +355,8 @@
      classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
+    Arial, sans-serif;
   /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
@@ -1543,20 +1544,18 @@ body {
  * indicator. On mobile the fixed bottom nav is ~62px tall, so the scroll
  * area only reserves exactly that plus the safe-area inset — no dead gap. */
 .app-main {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
   /* LAYOUT STABILITY: reserve the scrollbar gutter permanently. Without this,
      navigating from a long page (Journal) to a short one (Calculator) removes
      the scrollbar and every centered container jumps ~8px sideways — the single
      most visible layout shift in the product, on every navigation. */
   scrollbar-gutter: stable;
 }
-/* Sur desktop la fenêtre est encadrée et détachée : sa hauteur doit venir de
-   la RANGÉE flex (viewport moins ses marges), pas d'un `100dvh` qui la ferait
-   dépasser sous la marge basse et se faire couper par la coquille. */
-@media (min-width: 768px) {
+/* Entre 768 et 1023 px, la capsule de section n'est pas encore là : la barre
+   du bas reste visible, on lui réserve sa place. */
+@media (min-width: 768px) and (max-width: 1023px) {
   .app-main {
-    min-height: 0;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (max-width: 767px) {
@@ -2513,6 +2512,277 @@ svg.lucide {
   stroke-width: 1.75px;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ══ LA CAPSULE DE NAVIGATION — le verre d'Orbita ══
+ * Une face floutée, une pastille claire qui glisse sous le lien survolé.
+ * Partagée par la vitrine et la barre du haut de l'application : une seule
+ * matière, donc la même sensation partout. */
+.glass-pill {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+}
+.glass-pill-face {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: rgb(14 13 20 / 0.78);
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 12px 32px -14px rgb(0 0 0 / 0.8);
+  transition: background-color 300ms var(--tv-ease);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill[data-moved="oui"] .glass-pill-face {
+    -webkit-backdrop-filter: blur(10px) saturate(1.2);
+    backdrop-filter: blur(10px) saturate(1.2);
+    background: rgb(14 13 20 / 0.55);
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-pill-face {
+    background: var(--tv-plate-2);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-pill-face {
+    background: var(--tv-plate-2);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+.glass-pill-drop {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: -1;
+  width: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.32),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 6px 16px -6px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 200ms;
+}
+.glass-pill-item {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+  transition: color 250ms var(--tv-ease);
+}
+.glass-pill-item:hover,
+.glass-pill-item-on {
+  color: #ffffff;
+}
+
+/* ══ LA BARRE DU HAUT DE L'APPLICATION ══
+ * Petite, collée en haut, la même matière que la vitrine : logo à gauche,
+ * capsule de verre au centre, actions à droite. */
+.top-nav {
+  border-bottom: 1px solid var(--tv-border);
+  background: var(--tv-bg);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .top-nav {
+    background: rgb(var(--tv-bg-rgb) / 0.8);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .top-nav {
+    background: var(--tv-bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* Mise en page de la barre : logo à gauche, capsule centrée, actions à
+   droite. Trois colonnes symétriques pour que la capsule soit au milieu
+   exact de l'écran, quelle que soit la largeur des actions. */
+@media (min-width: 1024px) {
+  .top-nav-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .top-nav-wrap > :first-child {
+    justify-self: start;
+  }
+  .top-nav-wrap > :last-child {
+    justify-self: end;
+  }
+}
+.top-nav-pill .glass-pill-item {
+  height: 36px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+.top-nav .tv-account-pill {
+  max-width: 150px;
+}
+.top-nav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: var(--tv-z-nav);
+  display: grid;
+  min-width: 210px;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 14px;
+  background: var(--tv-plate-2);
+  box-shadow: var(--tv-elev-3);
+  transform: translateX(-50%);
+}
+.top-nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+  text-align: left;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
+}
+.top-nav-menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-menu-item-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+/* Visibilité des actions de la barre : des règles explicites, pour ne
+   jamais dépendre de l'ordre des utilitaires Tailwind. */
+.top-nav-on-sm,
+.top-nav-on-lg,
+.top-nav-on-xl {
+  display: none !important;
+}
+.top-nav-account,
+.top-nav-add-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .top-nav-icon.top-nav-on-sm {
+    display: grid !important;
+  }
+  .top-nav-account {
+    display: block;
+  }
+  .top-nav-add-label {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) {
+  .top-nav-icon.top-nav-on-lg {
+    display: grid !important;
+  }
+}
+@media (min-width: 1280px) {
+  .top-nav-search.top-nav-on-xl {
+    display: inline-flex !important;
+  }
+  .top-nav-icon.top-nav-off-xl {
+    display: none !important;
+  }
+}
+.top-nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-icon:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-icon-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+.top-nav-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: flex;
+  min-width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--tv-accent);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.top-nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 12.5px;
+  color: var(--tv-text-muted);
+  transition:
+    background-color 160ms var(--tv-ease),
+    border-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-search:hover {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.top-nav-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.tv-topbar-add {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
 }
 
 /* ── shared button system ── */
@@ -12460,6 +12730,9 @@ html.tv-app .tv-set-label {
   }
   .btn-ghost,
   .btn-fill {
+    transition: none;
+  }
+  .glass-pill-drop {
     transition: none;
   }
   .rail-toggle:hover .rail-toggle-icon,

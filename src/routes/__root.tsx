@@ -30,7 +30,7 @@ const ROOT_DESCRIPTION =
  *  écrans de prop firms comme MyFundedFutures. Roboto Mono sert aux rares
  *  données techniques (codes, heures). */
 const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";

@@ -31,7 +31,7 @@ import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
-import Sidebar from "@/app/shell/Sidebar";
+import TopNav from "@/app/shell/TopNav";
 import MobileNav from "@/app/shell/MobileNav";
 
 /**
@@ -296,11 +296,9 @@ function DevUiBody({
   );
   if (!withShell) return body;
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <Sidebar page={shellPage} setPage={noop} totalPnl={0} />
-      <main className="app-main app-frame relative z-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
-        {body}
-      </main>
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <TopNav page={shellPage} setPage={noop} />
+      <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">{body}</main>
       <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
     </div>
   );
