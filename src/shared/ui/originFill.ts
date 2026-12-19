@@ -1,16 +1,16 @@
 /**
- * Remplissage depuis l'origine du pointeur — pour les boutons pleins
- * (`.btn-primary`).
+ * Remplissage depuis l'origine du pointeur — pour TOUS les boutons
+ * (`.btn-primary`, `.btn-ghost`, `.btn-fill`, pastilles de région).
  *
- * Un seul écouteur délégué sur `document` sert TOUS les boutons pleins :
- * boutons React (`Button`), boutons bruts des pages et de la vitrine. Au
- * survol ou à l'appui, l'origine (le point d'entrée du pointeur) et le
- * diamètre qui couvre le bouton sont écrits en variables CSS ; la feuille de
- * style fait grandir le disque depuis ce point. Aucune dépendance, aucun
- * composant à modifier côté appelants.
+ * Un seul écouteur délégué sur `document` sert tous les boutons : boutons
+ * React (`Button`), boutons bruts des pages et de la vitrine. Au survol ou à
+ * l'appui, l'origine (le point d'entrée du pointeur) et le diamètre qui
+ * couvre le bouton sont écrits en variables CSS ; la feuille de style fait
+ * grandir le disque depuis ce point. Aucune dépendance, aucun composant à
+ * modifier côté appelants.
  */
 
-const TARGET = ".btn-primary";
+const TARGET = ".btn-primary, .btn-ghost, .btn-fill, .macro-region";
 
 function isDisabled(el: HTMLElement): boolean {
   return el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
