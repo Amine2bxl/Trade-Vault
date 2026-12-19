@@ -93,8 +93,11 @@ export function computeThemeVars(theme: ThemeDef): ThemeVars {
   const rgbStr = (hex: string) => hexToRgb(hex).join(" ");
   // Normalise chroma against a "vivid" reference (~0.14) so a muted anchor
   // (steel/graphite) yields a muted ramp and a punchy anchor stays punchy.
-  const pc = clamp(p.C / 0.14, 0.35, 1.3);
-  const sc = clamp(s.C / 0.14, 0.35, 1.3);
+  // Un accent neutre (gris, argent) n'a pas de teinte : sans ce garde-fou,
+  // `atan2(0, 0)` rendrait une teinte rouge et les dérivés oklch (rail,
+  // lueurs) prendraient une couleur que la palette n'a pas demandée.
+  const pc = p.C < 0.01 ? 0 : clamp(p.C / 0.14, 0.35, 1.3);
+  const sc = s.C < 0.01 ? 0 : clamp(s.C / 0.14, 0.35, 1.3);
   return {
     "--tv-primary-h": p.H.toFixed(1),
     "--tv-primary-c": pc.toFixed(3),
@@ -258,12 +261,13 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "lucid",
     name: "Lucid",
     builtin: true,
-    /* Le vert relevé sur le tableau de bord Lucid lui-même (aplat du bouton
-       actif, P&L positif) : un menthe un cran plus posé que l'ancien #22e08a,
-       qui « criait » à côté des chiffres. */
-    primary: "#31d68a",
-    secondary: "#1fb574",
-    highlight: "#6be3a8",
+    /* ARGENT — l'identité par défaut devient monochrome : argent brossé, acier
+       et blanc pur. Aucune teinte hors du P&L (vert/rouge) et des états
+       fonctionnels. L'id reste « lucid » pour que les appareils existants
+       basculent sur cette palette sans ressaisie de thème. */
+    primary: "#dfe3e7",
+    secondary: "#9aa1a8",
+    highlight: "#ffffff",
     /* LIQUID — le noir profond qui porte le papier peint (même valeur que `:root`). */
     background: "#050607",
   },
