@@ -1,230 +1,347 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { cn } from "@/shared/ui/cn";
+import clsx from "clsx";
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
+import type { HTMLAttributes } from "react";
+import {
+  createLogoRevealRenderer,
+  LOGO_REVEAL_LENGTH,
+  paintMark,
+  readColour,
+} from "@/shared/ui/logo-reveal-renderer";
+import type { LogoRevealRenderer } from "@/shared/ui/logo-reveal-renderer";
+import "@/shared/ui/logo-reveal.css";
 
-/* ============================================================
-   LIQUID GLASS LOGO REVEAL — adapté pour LUNEA
-   Composant d'animation "glass reveal" pour l'écran de chargement.
-   Basé sur le principe du composant 21st.dev (MIT), réimplémenté
-   en Canvas 2D pour rester léger et sans dépendance WebGL.
-   Exports : GlassIconReveal (principal), GlassReveal21st (alias).
-   ============================================================ */
+export type GlassLogoRevealPlay = "visible" | "mount";
 
-type Look = "glossy" | "matte" | "frosted" | "crystal";
+type RevealState = "waiting" | "playing" | "held" | "ended";
 
-type Tuning = {
-  frost?: number;
-  glare?: number;
-  edge?: number;
-  depth?: number;
-  ior?: number;
-  thickness?: number;
-  bevel?: number;
-  lightAngle?: number;
+export type GlassLogoRevealProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  markSrc: string;
+  label: string;
+  play?: GlassLogoRevealPlay;
+  progress?: number;
+  duration?: number;
+  onComplete?: () => void;
 };
 
-type Props = {
-  logo?: string; // markup SVG ou URL d'image
-  look?: Look;
-  background?: string;
-  logoColor?: string;
-  plateColor?: string;
-  iconPlate?: boolean;
-  keepPlate?: boolean;
-  originalColors?: boolean;
-  tileSize?: number;
-  logoScale?: number;
-  finalScale?: number;
-  logoOffset?: { x?: number; y?: number };
-  loop?: boolean;
-  hold?: number;
-  speed?: number;
-  time?: number;
-  tuning?: Tuning;
-  label?: string;
-  className?: string;
-};
+const QUALITY = {
+  low: { ratio: 1, taps: 3 },
+  medium: { ratio: 1.5, taps: 3 },
+  high: { ratio: 2, taps: 5 },
+} as const;
 
-function isMarkup(s: string): boolean {
-  return /<\w/.test(s);
-}
-
-function logoToUrl(logo: string): string {
-  if (isMarkup(logo)) {
-    const blob = new Blob([logo], { type: "image/svg+xml" });
-    return URL.createObjectURL(blob);
-  }
-  return logo;
-}
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => resolve(img);
-    img.onerror = (e) => reject(e);
-    img.src = src;
-  });
-}
-
-export function GlassIconReveal({
-  logo = "/icon-192.png",
-  look = "glossy",
-  background = "transparent",
-  tileSize = 256,
-  logoScale = 0.62,
-  finalScale = 1,
-  logoOffset,
-  loop = true,
-  hold = 1.2,
-  speed = 1,
-  label,
-  className,
-}: Props) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [ready, setReady] = useState(false);
-  const imgRef = useRef<HTMLImageElement | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    const url = logoToUrl(logo);
-    loadImage(url)
-      .then((img) => {
-        if (cancelled) return;
-        imgRef.current = img;
-        setReady(true);
-      })
-      .catch(() => {
-        // ignore load errors; canvas stays empty
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [logo]);
-
-  useEffect(() => {
-    if (!ready) return;
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-    const size = tileSize;
-    canvas.width = size;
-    canvas.height = size;
-    const img = imgRef.current!;
-
-    // pré-calcul de la taille du logo
-    const baseScale = Math.min(size / img.width, size / img.height) * logoScale;
-    const logoW = img.width * baseScale;
-    const logoH = img.height * baseScale;
-    const ox = (logoOffset?.x ?? 0) * size;
-    const oy = (logoOffset?.y ?? 0) * size;
-
-    let raf = 0;
-    const start = performance.now();
-    const cycle = (hold + 2.4) / Math.max(0.1, speed); // durée totale d'un cycle
-
-    const render = (now: number) => {
-      const elapsed = (now - start) / 1000;
-      const t = (elapsed % cycle) / cycle; // 0..1
-      // phase de révélation : 0 -> 0.5 révèle, 0.5 -> 1 hold + reset
-      const reveal = Math.min(1, t * 2);
-      const eased = 1 - Math.pow(1 - reveal, 3);
-
-      ctx.clearRect(0, 0, size, size);
-
-      // fond
-      if (background && background !== "transparent") {
-        ctx.fillStyle = background;
-        ctx.fillRect(0, 0, size, size);
-      }
-
-      const cx = size / 2;
-      const cy = size / 2;
-
-      // plaque de verre : cercle qui grandit
-      const plateR = size * 0.42 * eased * finalScale;
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, Math.max(0.001, plateR), 0, Math.PI * 2);
-      ctx.clip();
-
-      // halo verre
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, plateR);
-      grad.addColorStop(0, "rgba(255,255,255,0.18)");
-      grad.addColorStop(0.6, "rgba(200,240,255,0.08)");
-      grad.addColorStop(1, "rgba(255,255,255,0.02)");
-      ctx.fillStyle = grad;
-      ctx.fillRect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
-
-      // logo révélé
-      const logoAlpha = eased;
-      ctx.globalAlpha = logoAlpha;
-      const s = eased * finalScale;
-      ctx.drawImage(
-        img,
-        cx - (logoW * s) / 2 + ox,
-        cy - (logoH * s) / 2 + oy,
-        logoW * s,
-        logoH * s,
-      );
-      ctx.globalAlpha = 1;
-      ctx.restore();
-
-      // rebord brillant
-      if (eased > 0.05) {
-        ctx.beginPath();
-        ctx.arc(cx, cy, plateR, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255,255,255,${0.35 * eased})`;
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      }
-
-      // brillance (glare) qui traverse
-      if (eased > 0.2) {
-        const glareX = cx - plateR + plateR * 2 * ((t * 1.4) % 1);
-        const g = ctx.createLinearGradient(glareX - 20, cy - plateR, glareX + 20, cy + plateR);
-        g.addColorStop(0, "rgba(255,255,255,0)");
-        g.addColorStop(0.5, `rgba(255,255,255,${0.25 * eased})`);
-        g.addColorStop(1, "rgba(255,255,255,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(cx - plateR, cy - plateR, plateR * 2, plateR * 2);
-      }
-
-      raf = requestAnimationFrame(render);
-    };
-
-    raf = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(raf);
-  }, [
-    ready,
-    logo,
-    look,
-    background,
-    tileSize,
-    logoScale,
-    finalScale,
-    logoOffset,
-    loop,
-    hold,
-    speed,
-  ]);
-
+function stillness() {
+  const root = document.documentElement.dataset;
   return (
-    <div
-      className={cn("relative inline-flex items-center justify-center", className)}
-      aria-label={label}
-    >
-      <canvas
-        ref={canvasRef}
-        className="block"
-        style={{ width: tileSize, height: tileSize, maxWidth: "100%" }}
-      />
-    </div>
+    root.lgReduceMotion === "1" ||
+    root.lgReduceTransparency === "1" ||
+    matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    matchMedia("(prefers-reduced-transparency: reduce)").matches
   );
 }
 
-export const GlassReveal21st = GlassIconReveal;
+function luminance([r, g, b, a]: readonly number[]) {
+  return a ? (0.2126 * r + 0.7152 * g + 0.0722 * b) / a : 0;
+}
 
-export default GlassIconReveal;
+export const GlassLogoReveal = forwardRef<HTMLElement, GlassLogoRevealProps>(
+  (
+    { className, duration = 2600, label, markSrc, onComplete, play = "visible", progress, ...rest },
+    forwardedRef,
+  ) => {
+    const figureRef = useRef<HTMLElement>(null);
+    const canvasRef = useRef<HTMLCanvasElement>(null);
+    const markRef = useRef<HTMLImageElement>(null);
+    const [state, setState] = useState<RevealState>("waiting");
+    const [error, setError] = useState<string>();
+    const latest = useRef({ duration, onComplete, play, progress });
+    const controls = useRef<{ paint: () => void; update: () => void } | null>(null);
+
+    useImperativeHandle(forwardedRef, () => figureRef.current!, []);
+
+    useLayoutEffect(() => {
+      latest.current = { duration, onComplete, play, progress };
+      controls.current?.update();
+    });
+
+    useLayoutEffect(() => {
+      controls.current?.paint();
+    }, [markSrc]);
+
+    useLayoutEffect(() => {
+      const figure = figureRef.current!;
+      const canvas = canvasRef.current!;
+      const mark = markRef.current!;
+      let renderer: LogoRevealRenderer;
+
+      try {
+        renderer = createLogoRevealRenderer(canvas);
+      } catch {
+        figure.dataset.renderer = "none";
+        setState("ended");
+        return;
+      }
+
+      figure.dataset.renderer = "webgl";
+
+      let alive = true;
+      let ready = false;
+      let visible = false;
+      let begun = false;
+      let completed = false;
+      let moment = 0;
+      let frame = 0;
+      let painting = 0;
+      let last = 0;
+
+      const draw = () => {
+        if (ready) renderer.draw(moment * LOGO_REVEAL_LENGTH);
+      };
+
+      const stop = () => {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      };
+
+      const finish = () => {
+        stop();
+        moment = 1;
+        setState("ended");
+        if (!completed) {
+          completed = true;
+          latest.current.onComplete?.();
+        }
+      };
+
+      const tick = (now: number) => {
+        frame = 0;
+        if (!alive) return;
+        const step = last ? Math.min(now - last, 50) : 0;
+        last = now;
+        moment = Math.min(moment + step / Math.max(latest.current.duration, 1), 1);
+        draw();
+        if (moment >= 1) finish();
+        else frame = requestAnimationFrame(tick);
+      };
+
+      const update = () => {
+        if (!alive) return;
+        const { play: when, progress: held } = latest.current;
+        if (stillness()) {
+          finish();
+          return;
+        }
+        if (held !== undefined) {
+          stop();
+          moment = Math.min(Math.max(held, 0), 1);
+          begun = true;
+          setState(moment >= 1 ? "ended" : "held");
+          draw();
+          return;
+        }
+        if (moment >= 1) {
+          finish();
+          return;
+        }
+        if (!ready) return;
+        if (begun || when === "mount" || visible) {
+          begun = true;
+          setState("playing");
+          if (!frame) {
+            last = 0;
+            frame = requestAnimationFrame(tick);
+          }
+          return;
+        }
+        setState("waiting");
+        draw();
+      };
+
+      const paint = () => {
+        painting = 0;
+        if (!alive || !mark.complete || !mark.naturalWidth) return;
+        const width = figure.clientWidth;
+        const height = figure.clientHeight;
+        if (!width || !height) return;
+        const level = document.documentElement.dataset.lgQuality;
+        const quality = level === "low" || level === "medium" ? QUALITY[level] : QUALITY.high;
+        const ratio = Math.min(
+          window.devicePixelRatio || 1,
+          quality.ratio,
+          renderer.limit / Math.max(width, height),
+        );
+        const style = getComputedStyle(figure);
+        const backdrop = readColour(style.backgroundColor);
+        renderer.resize(width, height, ratio);
+        renderer.setTaps(quality.taps);
+        renderer.setStage({
+          backdrop,
+          dark:
+            backdrop[3] > 0.5
+              ? luminance(backdrop) < 0.5
+              : luminance(readColour(style.color)) >= 0.5,
+          thickness: Number.parseFloat(style.getPropertyValue("--lg-glass-thickness")) || 1,
+        });
+        try {
+          const pictures = paintMark(
+            figure,
+            mark,
+            canvas.width,
+            canvas.height,
+            2.5,
+            renderer.limit,
+          );
+          renderer.setMark(pictures.sharp);
+          renderer.setStill(pictures.still, pictures.layout);
+        } catch {
+          setError("The mark needs permission to load across origins.");
+          finish();
+          return;
+        }
+        ready = true;
+        update();
+        draw();
+      };
+
+      const schedule = () => {
+        if (alive && !painting) painting = requestAnimationFrame(paint);
+      };
+
+      const onError = () => {
+        setError("The mark could not load.");
+        finish();
+      };
+
+      const onLost = () => {
+        ready = false;
+        finish();
+      };
+
+      const sight = new IntersectionObserver(
+        ([entry]) => {
+          visible = entry.isIntersecting;
+          update();
+        },
+        { threshold: 0.5 },
+      );
+
+      const resize = new ResizeObserver(schedule);
+      const preferences = new MutationObserver(() => {
+        schedule();
+        update();
+      });
+
+      const queries = [
+        "(prefers-reduced-motion: reduce)",
+        "(prefers-reduced-transparency: reduce)",
+        "(prefers-color-scheme: dark)",
+      ].map((query) => matchMedia(query));
+
+      const fonts = document.fonts;
+
+      controls.current = { paint: schedule, update };
+      sight.observe(figure);
+      resize.observe(figure);
+      preferences.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: [
+          "class",
+          "style",
+          "data-lg-theme",
+          "data-lg-quality",
+          "data-lg-reduce-motion",
+          "data-lg-reduce-transparency",
+        ],
+      });
+      queries.forEach((query) => query.addEventListener("change", schedule));
+      queries.forEach((query) => query.addEventListener("change", update));
+      mark.addEventListener("load", schedule);
+      mark.addEventListener("error", onError);
+      canvas.addEventListener("webglcontextlost", onLost);
+      fonts.addEventListener("loadingdone", schedule);
+
+      if (mark.complete && !mark.naturalWidth && mark.currentSrc) onError();
+
+      void fonts.ready.then(schedule);
+      schedule();
+      update();
+
+      return () => {
+        alive = false;
+        controls.current = null;
+        stop();
+        cancelAnimationFrame(painting);
+        sight.disconnect();
+        resize.disconnect();
+        preferences.disconnect();
+        queries.forEach((query) => {
+          query.removeEventListener("change", schedule);
+          query.removeEventListener("change", update);
+        });
+        mark.removeEventListener("load", schedule);
+        mark.removeEventListener("error", onError);
+        canvas.removeEventListener("webglcontextlost", onLost);
+        fonts.removeEventListener("loadingdone", schedule);
+        renderer.dispose();
+      };
+    }, []);
+
+    return (
+      <figure
+        ref={figureRef}
+        aria-label={label}
+        className={clsx("lg-logo-reveal", className)}
+        data-state={state}
+        role="img"
+        {...rest}
+      >
+        <canvas ref={canvasRef} aria-hidden className="lg-logo-reveal-canvas" />
+        <img
+          ref={markRef}
+          alt=""
+          aria-hidden
+          className="lg-logo-reveal-mark"
+          crossOrigin="anonymous"
+          draggable={false}
+          src={markSrc}
+        />
+        {error ? <figcaption className="lg-logo-reveal-error">{error}</figcaption> : null}
+      </figure>
+    );
+  },
+);
+
+GlassLogoReveal.displayName = "GlassLogoReveal";
+
+// Back-compat alias with the previous Canvas API name.
+export function GlassIconReveal({
+  logo = "/icon-192.png",
+  label = "LUNEA",
+  tileSize,
+  speed,
+  ...rest
+}: {
+  logo?: string;
+  label?: string;
+  tileSize?: number;
+  speed?: number;
+  className?: string;
+}) {
+  // Map old props onto the new WebGL component. tileSize/speed are best-effort.
+  const style = tileSize ? { width: tileSize, height: tileSize } : undefined;
+  return (
+    <GlassLogoReveal
+      markSrc={logo}
+      label={label}
+      duration={speed ? 2600 / Math.max(0.1, speed) : 2600}
+      className={clsx("inline-block", rest.className)}
+      style={style}
+      {...rest}
+    />
+  );
+}
+
+export const GlassReveal21st = GlassLogoReveal;
+
+export default GlassLogoReveal;

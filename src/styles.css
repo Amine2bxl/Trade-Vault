@@ -10021,8 +10021,8 @@ body.tv-app-type .offer-point-icon {
      le porte. */
   display: grid;
   place-items: center;
-  width: min(150px, 40vw, 20dvh);
-  height: min(150px, 40vw, 20dvh);
+  width: min(260px, 55vw, 34dvh);
+  height: min(260px, 55vw, 34dvh);
   margin: 0 auto 18px;
 }
 /* Le mode vocal garde le même cœur et les mêmes bulles de préparation. */
