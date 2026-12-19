@@ -67,13 +67,16 @@ export function DeferredFallback({
  * class, force a reflow, add it back — which is the only reliable way to replay
  * a CSS animation without touching React's tree.
  *
- * The animation itself is defined in `styles.css` (`.page-in`): a 180ms opacity
- * fade, no movement (the cards carry the only rise), compositor-only, disabled
- * under `prefers-reduced-motion`.
+ * La tendance « Argent » : la nouvelle page arrive d'un flou (`.page-in`,
+ * surchargé dans `app/theme/argent.css`) et un voile flouté s'efface par-dessus
+ * le changement de vue. Le voile est un frère de l'enveloppe, pas un enfant :
+ * l'enveloppe animée porte un `filter`, qui deviendrait le bloc conteneur du
+ * `position: fixed`. Les deux animations sont coupées en mouvement réduit.
  */
 export function PageTransition({ page, children }: { page: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  const [veil, setVeil] = useState(0);
 
   useEffect(() => {
     // No entrance on the very first paint: on a cold load (F5) the content must
@@ -90,9 +93,17 @@ export function PageTransition({ page, children }: { page: string; children: Rea
     // is seen by the browser as a new animation rather than a no-op.
     void el.offsetWidth;
     el.classList.add("page-in");
+    // Un voile par navigation : la clé force un nouveau nœud, donc une nouvelle
+    // animation, sans jamais remonter la page elle-même.
+    setVeil((n) => n + 1);
   }, [page]);
 
-  return <div ref={ref}>{children}</div>;
+  return (
+    <>
+      <div ref={ref}>{children}</div>
+      {veil > 0 && <span key={veil} className="tv-page-veil" aria-hidden="true" />}
+    </>
+  );
 }
 
 /**
