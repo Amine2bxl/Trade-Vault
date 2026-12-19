@@ -18,8 +18,30 @@ import { StaticBust } from "./StaticBust";
 
 export type ParticleState = "idle" | "thinking" | "review" | "analyse" | "error" | "streaming";
 
+/**
+ * LES 12 MODES DU PERSONNAGE — les 8 modes de Jarvis (voir
+ * `shared/ui/neural/modes.ts`) et les 4 visages de la carte des erreurs.
+ * Tous se pilotent automatiquement : `auto` les enchaîne, ou l'activité de
+ * Jarvis choisit le bon.
+ */
+export const BUST_MODES = [
+  "breathing",
+  "listening",
+  "understanding",
+  "analyse",
+  "thinking",
+  "revising",
+  "writing",
+  "speaking",
+  "idle",
+  "review",
+  "error",
+  "streaming",
+] as const;
+export type BustMode = (typeof BUST_MODES)[number];
+
 interface FigureEngine {
-  setState(next: ParticleState): void;
+  setState(next: BustMode): void;
   /** Envoie un anneau de lumière depuis le haut du torse. */
   ripple(strength: number): void;
   /** Taille du canvas et unité (une tête) en pixels CSS. */
@@ -45,19 +67,35 @@ const PATTERN_UNIFORMS = {
 type PatternState = keyof typeof PATTERN_UNIFORMS;
 const PATTERN_NAMES = Object.keys(PATTERN_UNIFORMS) as PatternState[];
 
+interface Pose {
+  yaw: number;
+  pitch: number;
+  roll: number;
+  follow: number;
+}
+const REST: Pose = { yaw: 0, pitch: 0, roll: 0, follow: 1 };
+
 /**
- * La pose de chaque état : yaw, pitch, roll en radians, et part du suivi du
- * pointeur qui reste (la tête suit le curseur quand le buste est au repos).
+ * Chaque mode des 12 choisit un motif de lumière et une pose du buste. Aucune
+ * zone du corps ne localise une erreur : ce sont des gestes d'illustration.
  */
-const POSE: Partial<
-  Record<ParticleState, { yaw: number; pitch: number; roll: number; follow: number }>
-> = {
-  thinking: { yaw: 0.34, pitch: -0.16, roll: 0, follow: 0.15 },
-  review: { yaw: 0, pitch: 0.1, roll: 0, follow: 0.45 },
-  error: { yaw: 0, pitch: 0.04, roll: -0.1, follow: 0.3 },
-  streaming: { yaw: 0.25, pitch: -0.04, roll: 0, follow: 0.3 },
+const MODE_LOOK: Record<BustMode, { pattern: PatternState | null; pose: Pose }> = {
+  idle: { pattern: null, pose: REST },
+  breathing: { pattern: null, pose: REST },
+  listening: { pattern: "review", pose: { yaw: 0, pitch: 0.06, roll: 0, follow: 0.6 } },
+  understanding: {
+    pattern: "thinking",
+    pose: { yaw: 0.18, pitch: -0.08, roll: 0, follow: 0.3 },
+  },
+  analyse: { pattern: "analyse", pose: { yaw: 0, pitch: 0.02, roll: 0.05, follow: 0.25 } },
+  thinking: { pattern: "thinking", pose: { yaw: 0.34, pitch: -0.16, roll: 0, follow: 0.15 } },
+  revising: { pattern: "review", pose: { yaw: 0, pitch: 0.1, roll: 0, follow: 0.45 } },
+  writing: { pattern: "streaming", pose: { yaw: 0.2, pitch: -0.02, roll: 0, follow: 0.2 } },
+  speaking: { pattern: "analyse", pose: { yaw: 0, pitch: 0, roll: 0, follow: 0.3 } },
+  review: { pattern: "review", pose: { yaw: 0, pitch: 0.1, roll: 0, follow: 0.45 } },
+  error: { pattern: "error", pose: { yaw: 0, pitch: 0.04, roll: -0.1, follow: 0.3 } },
+  streaming: { pattern: "streaming", pose: { yaw: 0.25, pitch: -0.04, roll: 0, follow: 0.3 } },
 };
-const REST = { yaw: 0, pitch: 0, roll: 0, follow: 1 };
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
@@ -96,10 +134,13 @@ function createFigure(
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
 
-  // Grain fin : beaucoup de petites particules plutôt que peu de grosses.
-  // Moins sur téléphone, où la figure est dessinée plus petite.
-  const surface = window.innerWidth < 640 ? 16000 : 32000;
-  const count = surface;
+  // Grain fin : la densité suit la SURFACE du canvas. Un avatar de 40 px
+  // (Jarvis dans la barre, le chat) ne paie pas 16 000 points ; la scène de la
+  // carte garde son nuage complet.
+  const rect = canvas.getBoundingClientRect();
+  const area = Math.max(1, rect.width * rect.height);
+  const cap = window.innerWidth < 640 ? 16000 : 32000;
+  const count = Math.round(clamp(area * 0.75, 1200, cap));
   const bust = buildBust(count);
 
   const pos = new Float32Array(count * 3);
@@ -153,7 +194,7 @@ function createFigure(
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   gl.clearColor(0, 0, 0, 0);
 
-  let state: ParticleState = "idle";
+  let state: BustMode = "idle";
   let frame = { width: 0, height: 0, cx: 0, cy: 0, unit: 100 };
   let dpr = 1;
   let time = 0;
@@ -184,10 +225,11 @@ function createFigure(
 
     // Les motifs se croisent en douceur : jamais de coupure sèche.
     const ease = Math.min(1, dt * 5);
+    const look = MODE_LOOK[state];
     PATTERN_NAMES.forEach((name, i) => {
-      weights[i] += ((state === name ? 1 : 0) - weights[i]) * ease;
+      weights[i] += ((look.pattern === name ? 1 : 0) - weights[i]) * ease;
     });
-    const pose = POSE[state] ?? REST;
+    const pose = look.pose;
     headYaw += (pose.yaw - headYaw) * ease;
     headPitch += (pose.pitch - headPitch) * ease;
     headRoll += (pose.roll - headRoll) * ease;
@@ -270,10 +312,11 @@ function createFigure(
       state = next;
       if (!reduced) return;
       // Sans boucle, on saute à l'image fixe de l'état.
+      const look = MODE_LOOK[next];
       PATTERN_NAMES.forEach((name, i) => {
-        weights[i] = next === name ? 1 : 0;
+        weights[i] = look.pattern === name ? 1 : 0;
       });
-      const pose = POSE[next] ?? REST;
+      const pose = look.pose;
       headYaw = pose.yaw;
       headPitch = pose.pitch;
       headRoll = pose.roll;
@@ -325,7 +368,13 @@ function useReducedMotion(): boolean {
 export const UNITS_PER_SLOT = 2.25;
 
 export interface ParticleAgentProps {
-  state?: ParticleState;
+  /** Un des 12 modes (`BUST_MODES`) ; les états de la carte en font partie. */
+  state?: BustMode;
+  /**
+   * Enchaîne automatiquement les 12 modes (vrai par défaut : le personnage
+   * agit seul). Les avatars pilotés par une activité passent `false`.
+   */
+  auto?: boolean;
   /** La tête suit le curseur quand le buste est au repos. Défaut : oui. */
   followCursor?: boolean;
   /** Taille et position, par exemple « h-full w-full ». */
@@ -336,6 +385,7 @@ export interface ParticleAgentProps {
 
 export default function ParticleAgent({
   state = "idle",
+  auto = true,
   followCursor = true,
   className,
   fallbackLabel,
@@ -392,7 +442,25 @@ export default function ParticleAgent({
   }, [state, reduced]);
 
   // La tête ne suit le curseur qu'au repos ; sinon le pointeur est ignoré.
-  const resting = followCursor && state === "idle";
+  // Le mode suit l'état demandé (activité de Jarvis, famille d'erreur).
+  useEffect(() => {
+    engine.current?.setState(state);
+  }, [state]);
+
+  // `auto` : les 12 modes défilent seuls, en boucle douce. Un changement
+  // d'état relance le cycle à partir du mode courant.
+  useEffect(() => {
+    if (!auto) return;
+    let i = Math.max(0, BUST_MODES.indexOf(state));
+    engine.current?.setState(BUST_MODES[i]);
+    const id = window.setInterval(() => {
+      i = (i + 1) % BUST_MODES.length;
+      engine.current?.setState(BUST_MODES[i]);
+    }, 5200);
+    return () => window.clearInterval(id);
+  }, [auto, state]);
+
+  const resting = followCursor && (state === "idle" || state === "breathing");
   useEffect(() => {
     if (!resting) pointer.current = { ...pointer.current, on: false };
   }, [resting]);
