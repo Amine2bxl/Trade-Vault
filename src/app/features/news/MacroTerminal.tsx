@@ -4,7 +4,7 @@ import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import type { CalendarEvent } from "@/modules/economic-calendar";
-import MacroGlobe from "./MacroGlobe";
+import MacroGlobe from "./MacroGlobe3D";
 import {
   eventFlow,
   flagOf,

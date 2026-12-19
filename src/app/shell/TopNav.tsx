@@ -2,6 +2,8 @@ import { memo, useEffect, useState } from "react";
 import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { useGlassFx } from "@/shared/ui/glassFx";
+import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
@@ -30,9 +32,15 @@ const HIDE_KEY = "tv.hide-figures";
    Gauche : la marque et la bascule % / devise. Centre : le dock des quatre
    espaces (survol = sous-pages, clic = page d'accueil de l'espace). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
-   compte (qui porte Réglages, Apparence et Profil). */
+   compte (qui porte Réglages, Apparence et Profil).
+
+   Retirés : les deux panneaux « Séance » et « Marché » (leurs pages vivent
+   déjà dans les espaces Préparation et Analyse), le bouton Apparence (dans le
+   menu du compte) et les raccourcis en double. Moins de portes, toutes les
+   pages restent à un survol ou un ⌘K. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
+  useGlassFx();
   const { user } = useAuth();
   const unread = useUnreadCount(user?.id);
   const unit = useMoneyUnit();
