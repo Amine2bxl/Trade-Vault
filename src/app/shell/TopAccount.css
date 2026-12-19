@@ -1,0 +1,187 @@
+/* ══ LA BARRE DU HAUT : équilibre et compte ══
+   Compléments à `styles.css` pour la barre Orbita : la capsule reste au centre
+   exact même avec le compte affiché, la recherche compacte n'apparaît qu'à
+   partir de 1400 px, et le compte actif ouvre le menu des sous-comptes. */
+
+@media (min-width: 1024px) {
+  /* Colonnes symétriques : `minmax(0, 1fr)` empêche le contenu de droite de
+     décaler la capsule centrale. */
+  .top-nav .top-nav-wrap {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+}
+
+/* Entre 1280 et 1399 px, la recherche compacte laisse la place au compte :
+   on garde l'icône de recherche seule. */
+@media (min-width: 1280px) and (max-width: 1399px) {
+  .top-nav .top-nav-search.top-nav-on-xl {
+    display: none !important;
+  }
+  .top-nav .top-nav-icon.top-nav-off-xl {
+    display: grid !important;
+  }
+}
+
+/* L'orbe qui suit le pointeur n'est plus affichée (app et vitrine). */
+.cursor-orb {
+  display: none !important;
+}
+
+.top-account {
+  position: relative;
+}
+.top-account-skeleton {
+  width: 120px;
+  height: 34px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+}
+.top-account-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  max-width: 176px;
+  padding: 0 9px 0 5px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  transition:
+    background-color 160ms var(--tv-ease),
+    border-color 160ms var(--tv-ease);
+}
+.top-account-btn:hover,
+.top-account-btn[aria-expanded="true"] {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.07);
+}
+.top-account-dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+}
+.top-account-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.top-account-caret {
+  flex-shrink: 0;
+  color: var(--tv-text-muted);
+  transition: transform 200ms var(--tv-ease);
+}
+.top-account-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: var(--tv-z-nav);
+  width: 300px;
+  padding: 8px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 16px;
+  background: var(--tv-plate-2);
+  box-shadow: var(--tv-elev-3);
+}
+.top-account-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.top-account-list {
+  display: grid;
+  gap: 2px;
+}
+.top-account-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 8px;
+  border-radius: 10px;
+  text-align: left;
+  color: var(--tv-text-secondary);
+  transition: background-color 140ms var(--tv-ease);
+}
+.top-account-row:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.top-account-row-on {
+  background: rgb(var(--tv-accent-rgb) / 0.08);
+  color: var(--tv-highlight);
+}
+.top-account-row-main {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+.top-account-row-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.top-account-tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.07);
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.top-account-row-type {
+  font-size: 10.5px;
+  color: var(--tv-text-muted);
+}
+.top-account-row-bal {
+  flex-shrink: 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.top-account-manage {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 9px 8px 6px;
+  border-top: 1px solid var(--tv-border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+  transition: color 140ms var(--tv-ease);
+}
+.top-account-manage:hover {
+  color: var(--tv-text-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-account-btn,
+  .top-account-caret,
+  .top-account-row,
+  .top-account-manage {
+    transition: none;
+  }
+}
