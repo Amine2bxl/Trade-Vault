@@ -19,7 +19,7 @@ describe("marque des écrans de chargement — sigle + mot LUNEA", () => {
   test("le voile pré-hydratation porte le même couple sigle + nom", () => {
     const root = read("src/routes/__root.tsx");
     expect(root).toContain("url(/icon-192.png)");
-    expect(root).toContain('content:"TradeVault"');
+    expect(root).toContain('content:"LUNEA"');
     expect(root).toContain("tv-session-veil");
   });
 

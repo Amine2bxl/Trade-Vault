@@ -1,6 +1,7 @@
 import { memo, useEffect, useState } from "react";
 import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
+import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { useGlassFx } from "@/shared/ui/glassFx";
 import "@/shared/ui/liquid-glass.css";
@@ -168,15 +169,16 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             </button>
           </div>
 
-          <button
-            type="button"
-            className="btn-primary top-nav-cta"
+          <Button
+            variant="subtle"
+            size="sm"
+            className="top-nav-cta"
             aria-label={t("common.addTrade")}
             onClick={() => window.dispatchEvent(new CustomEvent("tv:new-trade"))}
           >
             <Plus className="h-4 w-4" strokeWidth={2.1} aria-hidden />
             <span className="top-nav-cta-label">{t("common.addTrade")}</span>
-          </button>
+          </Button>
 
           <div className="top-nav-account">
             <TopAccount
