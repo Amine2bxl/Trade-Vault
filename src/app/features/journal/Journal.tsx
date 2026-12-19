@@ -1,7 +1,6 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import {
-  Plus,
   ArrowUpDown,
   Pencil,
   Trash2,
@@ -146,7 +145,6 @@ export default function Journal({
   onQuickEdit,
   onDelete,
   onDeleteAll,
-  onAdd,
   onOpenMissed,
 }: JournalProps) {
   const { t, lang } = useT();
@@ -463,14 +461,9 @@ export default function Journal({
             <span className="hidden md:inline">{t("missed.title")}</span>
           </Button>
         </PageControls>
-        <div className="hidden md:block">
-          <Button variant="entry" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4" /> {t("common.addTrade")}
-          </Button>
-        </div>
       </div>
     ),
-    [trades, pendingReview, onEdit, onDeleteAll, onAdd, onOpenMissed, t],
+    [trades, pendingReview, onEdit, onDeleteAll, onOpenMissed, t],
   );
   usePageActions(headerActions);
 
@@ -691,11 +684,6 @@ export default function Journal({
               icon={<Target className="w-7 h-7" />}
               title={t("empty.title")}
               description={t("empty.subtitle")}
-              action={
-                <Button variant="entry" size="sm" onClick={onAdd}>
-                  <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                </Button>
-              }
             />
           ) : filtered.length === 0 ? (
             <EmptyState
@@ -864,9 +852,6 @@ export default function Journal({
                         {t("empty.title")}
                       </div>
                       <p className="tv-prose text-slate-500 mb-3">{t("empty.subtitle")}</p>
-                      <Button variant="entry" size="sm" onClick={onAdd}>
-                        <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                      </Button>
                     </td>
                   </tr>
                 ) : filtered.length === 0 ? (
