@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Layers } from "@/shared/ui/icons";
+import { Check, ChevronDown, Layers, Palette, User } from "@/shared/ui/icons";
 import { useAccounts } from "../contexts/AccountContext";
 import { useT } from "../i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
 import { TYPE_LABEL_KEY, getAccountIcon } from "./accountVisuals";
-import { formatMoney, useCurrency } from "@/shared/currency";
+import { formatMoney, setDisplayCapital, useCurrency } from "@/shared/currency";
+import type { Page } from "../types";
 
 /** La teinte du compte : celle du thème, jamais une couleur figée. */
 const TINT = {
@@ -12,17 +13,31 @@ const TINT = {
   bg: "rgb(var(--tv-accent-rgb) / 0.14)",
 };
 
+/** Initiales de l'avatar : « Compte principal » → « CP », « Amine » → « AM ». */
+function initialsOf(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "A";
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 /**
- * LE COMPTE DE LA BARRE DU HAUT — coin haut droit, façon Orbita : pastille du
- * compte actif, menu des comptes et sous-comptes (le principal en tête), puis
- * « Gérer les comptes » qui ouvre les réglages Comptes.
+ * LE COMPTE DE LA BARRE DU HAUT — avatar rond façon Orbita. Le menu donne le
+ * compte actif et les sous-comptes (le principal en tête, avec leur solde),
+ * puis « Gérer les comptes », Apparence et Profil. Le capital du compte actif
+ * est publié pour la bascule `% / $` de la barre.
  */
-export default function TopAccount({ onManage }: { onManage: () => void }) {
+export default function TopAccount({ onNavigate }: { onNavigate: (page: Page) => void }) {
   const { accounts, activeAccount, mainAccount, switchAccount } = useAccounts();
   const { t } = useT();
   useCurrency(); // redessine les soldes quand la devise change
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  const startingBalance = activeAccount?.startingBalance ?? 0;
+  useEffect(() => {
+    if (startingBalance > 0) setDisplayCapital(startingBalance);
+  }, [startingBalance]);
 
   useEffect(() => {
     if (!open) return;
@@ -44,31 +59,27 @@ export default function TopAccount({ onManage }: { onManage: () => void }) {
     return <div className="top-account-skeleton" aria-hidden="true" />;
   }
 
-  const ActiveIcon = getAccountIcon(activeAccount);
-  const balance = formatMoney(activeAccount.startingBalance, { whole: true });
+  const balance = formatMoney(activeAccount.startingBalance, { whole: true, unit: "money" });
   const ordered = mainAccount
     ? [mainAccount, ...accounts.filter((a) => a.id !== mainAccount.id)]
     : accounts;
+  const go = (page: Page) => {
+    setOpen(false);
+    onNavigate(page);
+  };
 
   return (
     <div className="top-account" ref={ref}>
       <button
         type="button"
-        className="top-account-btn"
+        className="top-account-avatar"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`${activeAccount.name} — ${balance} — ${t("account.switch")}`}
-        title={t("account.switch")}
+        title={activeAccount.name}
       >
-        <span className="top-account-dot" style={{ background: TINT.bg, color: TINT.fg }}>
-          <ActiveIcon className="h-3.5 w-3.5" aria-hidden />
-        </span>
-        <span className="top-account-name">{activeAccount.name}</span>
-        <ChevronDown
-          className={cn("top-account-caret h-3.5 w-3.5", open && "rotate-180")}
-          aria-hidden
-        />
+        {initialsOf(activeAccount.name)}
       </button>
 
       {open && (
@@ -106,24 +117,29 @@ export default function TopAccount({ onManage }: { onManage: () => void }) {
                     <span className="top-account-row-type">{t(TYPE_LABEL_KEY[a.type])}</span>
                   </span>
                   <span className="top-account-row-bal tv-figure">
-                    {formatMoney(a.startingBalance, { whole: true })}
+                    {formatMoney(a.startingBalance, { whole: true, unit: "money" })}
                   </span>
                   {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />}
                 </button>
               );
             })}
           </div>
-          <button
-            type="button"
-            className="top-account-manage"
-            onClick={() => {
-              setOpen(false);
-              onManage();
-            }}
-          >
-            <Layers className="h-3.5 w-3.5" aria-hidden />
-            {t("account.manage")}
-          </button>
+
+          <div className="top-account-foot">
+            <button type="button" className="top-account-link" onClick={() => go("settings")}>
+              <Layers className="h-3.5 w-3.5" aria-hidden />
+              {t("account.manage")}
+              <ChevronDown className="ml-auto h-3.5 w-3.5 -rotate-90" aria-hidden />
+            </button>
+            <button type="button" className="top-account-link" onClick={() => go("appearance")}>
+              <Palette className="h-3.5 w-3.5" aria-hidden />
+              {t("appearance.title")}
+            </button>
+            <button type="button" className="top-account-link" onClick={() => go("profile")}>
+              <User className="h-3.5 w-3.5" aria-hidden />
+              {t("nav.profile")}
+            </button>
+          </div>
         </div>
       )}
     </div>
