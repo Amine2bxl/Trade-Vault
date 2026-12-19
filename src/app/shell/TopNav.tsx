@@ -1,7 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { Bell, Plus, Search, Settings as SettingsIcon } from "@/shared/ui/icons";
 import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
-import { JarvisMark } from "@/shared/ui/JarvisMark";
 import { cn } from "@/shared/ui/cn";
 import logoSrc from "@/assets/tradevault-logo-128.png";
 import { SECTIONS, type Page, type SectionId } from "../types";
@@ -17,7 +16,8 @@ import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n/LanguageContext";
 import { useUnreadCount } from "../features/inbox/useUnreadCount";
 import { badgeLabel } from "@/modules/notifications";
-import AccountSwitcher from "./AccountSwitcher";
+import TopAccount from "./TopAccount";
+import "./TopAccount.css";
 
 interface TopNavProps {
   page: Page;
@@ -147,16 +147,6 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           >
             <Search className="h-[17px] w-[17px]" strokeWidth={1.9} aria-hidden />
           </button>
-          {page !== "insights" && (
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("tv:open-jarvis"))}
-              aria-label={t("assistant.open")}
-              className="top-nav-icon top-nav-on-sm"
-            >
-              <JarvisMark className="h-[17px] w-[17px]" />
-            </button>
-          )}
           <button
             type="button"
             onClick={() => setPage("inbox")}
@@ -172,7 +162,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             )}
           </button>
           <div className="top-nav-account">
-            <AccountSwitcher variant="pill" compact />
+            <TopAccount onManage={() => setPage("settings")} />
           </div>
           <button
             type="button"
