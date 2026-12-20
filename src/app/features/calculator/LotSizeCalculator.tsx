@@ -21,7 +21,6 @@ import { useAccounts } from "@/app/contexts/AccountContext";
 import { useT } from "@/app/i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
 import { PageContainer, FIELD_BASE, Button, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import type { Page } from "@/app/types";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loadUserPref, saveUserPref } from "@/app/utils/userPrefs";
@@ -62,7 +61,6 @@ function readPersisted(): Partial<PersistedState> {
 }
 
 export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps) {
-  const { boxRef, height } = useAvailableHeight();
   const { t } = useT();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
@@ -207,12 +205,12 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
   const gaugePct = Math.max(0, Math.min(100, (riskPctNum / RECOMMENDED_RISK_PCT) * 100));
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {/* Deux colonnes à partir de `lg`, et une piste `minmax(0, 1fr)`. Un `1fr`
           nu ne descend jamais sous la largeur minimale de son contenu : sur
           tablette (768px, dont ~230 pour le rail), `1fr + 320px` débordait de
           la fenêtre de 85px. */}
-      <div className="tv-grow grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
+      <div className="grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
         {/* ══ Colonne gauche : marché → capital → risque → instrument ══
             Elle défile dans sa colonne sur un écran court ; le résultat, à
             droite, reste sous les yeux. */}

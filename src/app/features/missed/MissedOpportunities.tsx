@@ -40,7 +40,6 @@ import { usePreviewMode } from "@/app/features/billing/PremiumGate";
 import { previewMissed } from "@/app/utils/previewTrades";
 import { PageContainer, Button, EmptyState, Input, Select, Kpi, KpiGrid } from "@/shared/ui";
 import { intlLocale } from "@/app/i18n/locale";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { takeHandoff } from "@/app/utils/handoff";
@@ -116,7 +115,6 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   const [monthFilter, setMonthFilter] = useState<string>("all");
   const [page, setPage] = useState(1);
   const listRef = useRef<HTMLDivElement>(null);
-  const { boxRef, height } = useAvailableHeight();
   const {
     ids: favoriteMissedIds,
     isFavorite: isMissedFavorite,
@@ -458,11 +456,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
           }
         />
       ) : (
-        <div
-          ref={boxRef}
-          style={height ? { height } : undefined}
-          className="tv-missed-workspace grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-stretch lg:gap-6"
-        >
+        <div className="tv-missed-workspace grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-stretch lg:gap-6">
           {/* ── LA SYNTHÈSE : le coût de l'hésitation, en chiffre héros ──────
               « +13.7 R laissés sur la table » est ce qui fait de cette page un
               argument et non un carnet. Dessous, le même chiffre mois par mois,

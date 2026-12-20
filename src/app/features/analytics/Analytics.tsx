@@ -58,7 +58,6 @@ import {
   ScrollArea,
   SubNav,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageView } from "@/app/hooks/usePageView";
 import {
   CHART_GREEN,
@@ -122,7 +121,6 @@ const NO_DAYS: string[] = [];
 export default function Analytics({ trades }: AnalyticsProps) {
   const chartAnimation = useChartAnimation();
   const [view, setView] = usePageView("analytics", ANALYTICS_VIEWS, "overview");
-  const { boxRef, height } = useAvailableHeight();
   const { t, lang } = useT();
   const { user } = useAuth();
   const { activeId, accounts } = useAccounts();
@@ -615,7 +613,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     );
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {/* LES TROIS VUES, VISIBLES. Le choix de la vue vivait au fond du menu
           « Filtres » : la moitié de la page n'était jamais trouvée. */}
       <SubNav
@@ -629,7 +627,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
         ]}
         className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
-      <div className="tv-fit-col space-y-3 md:space-y-4">
+      <div className="tv-col space-y-3 md:space-y-4">
         <div
           className={cn(
             "glass animate-fade-in-up stagger-1 shrink-0 rounded-2xl border px-3.5 py-3 md:px-4",
@@ -685,7 +683,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
             </div>
           </div>
         </div>
-        <ScrollArea key={view} className="tv-grow animate-fade-in">
+        <ScrollArea key={view} className="animate-fade-in">
           {view === "overview" && (
             <div
               className="space-y-3 md:space-y-4"

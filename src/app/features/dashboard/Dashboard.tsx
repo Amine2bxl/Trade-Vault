@@ -45,7 +45,6 @@ import type { TKey } from "@/app/i18n/translations";
 import { newestFirst } from "@/app/trading/tradeOrder";
 import { formatMoney } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import AccountSwitcher from "@/app/shell/AccountSwitcher";
 
 // recharts (~150-200 KB) is loaded on demand: the Dashboard shell is eager
@@ -242,50 +241,13 @@ export default function Dashboard({
   const stats = useMemo(() => computeStats(filtered), [filtered]);
   const recentTrades = useMemo(() => [...filtered].sort(newestFirst).slice(0, 12), [filtered]);
 
-  /* ── UN ÉCRAN, PAS UNE PAGE ────────────────────────────────────────────
-     Sur ordinateur, le tableau de bord tient dans la fenêtre : le héros garde
-     sa hauteur naturelle, et les deux rangées (courbe + chiffres, derniers
-     trades + objectif) se partagent ce qui reste, en PIXELS — un graphe en
-     `height: 100%` ne se dessine que si toute la chaîne de parents a une
-     hauteur définie (voir tests/fullScreenPages.test.ts). Trop court pour
-     rester lisible (moins de 200px par rangée) : la page reprend son flux
-     normal et défile, plutôt que d'écraser son contenu. */
-  const { boxRef, height: available } = useAvailableHeight();
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [heroH, setHeroH] = useState(0);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
+  /* ── LA PAGE COULE (D-025, 2026-12-20) ──────────────────────────────────
+     Le tableau de bord ne se loge plus dans ce que la fenêtre laisse : il
+     défile avec la page, comme toutes les autres. Le tableau (courbe +
+     chiffres, mois + derniers trades) garde une hauteur FIXE posée en CSS
+     (`.dash-board`) : un graphe en `height: 100%` ne se dessine que si son
+     parent a une hauteur définie (voir tests/fullScreenPages.test.ts). */
   const hasTrades = trades.length > 0 && !tradesLoading;
-  useIsoLayoutEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const read = () => setHeroH((prev) => (prev === el.offsetHeight ? prev : el.offsetHeight));
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [hasTrades]);
-  // Écart entre deux rangées : celui de `.dash-grid` (couche densité).
-  /* LE TABLEAU PREND TOUT CE QUE LE HÉROS LAISSE — au bureau comme sur
-     téléphone : la page ne défile jamais. La courbe s'étire avec l'écran ;
-     les chiffres et le mois gardent leur hauteur ; les derniers trades
-     montrent autant de lignes entières que la place en contient. */
-  const BOARD_GAP = 10;
-  /* Sous 1024 px, les trois panneaux s'empilent : les loger dans ce que le
-     héros laisse les écrasait (la courbe tombait à 26 px sur tablette). La
-     page défile alors, et chaque panneau garde sa hauteur propre. */
-  const boardH = wide && available && heroH ? Math.max(280, available - heroH - BOARD_GAP) : null;
-  const boardStyle = boardH ? ({ height: boardH } as CSSProperties) : undefined;
-  /* Fenêtre basse (≈ 768 px) : le héros se resserre — la pilule du compte,
-     déjà dans le rail, s'efface. Le mode dépend de la place disponible,
-     jamais de la hauteur du héros : pas de boucle de mesure. */
-  const short = wide && available !== undefined && available < 700;
 
   // Combien de derniers trades tiennent ENTIERS dans leur panneau.
   const recentRef = useRef<HTMLDivElement | null>(null);
@@ -497,7 +459,7 @@ export default function Dashboard({
 
   return (
     <PageContainer>
-      <div ref={boxRef} className={cn(boardH !== null && "dash-fit", short && "dash-short")}>
+      <div>
         {/* Le « Bonjour » horodaté a été retiré. C'était la PREMIÈRE chose que
           l'œil rencontrait sur la page la plus consultée du produit, et il ne
           portait aucune information : ni un chiffre, ni un état, ni une action.
@@ -621,11 +583,7 @@ export default function Dashboard({
                      portent chacun leur échantillon ;
                   3. les derniers trades (deux tiers) et l'objectif du mois ;
                   4. la discipline (copilote, série) en dessous. */}
-                <section
-                  ref={heroRef}
-                  className="dash-hero dash-arrive"
-                  aria-label={t("dashboard.netPnl")}
-                >
+                <section className="dash-hero dash-arrive" aria-label={t("dashboard.netPnl")}>
                   {/* Sous le chiffre, l'horizon : le globe en particules se
                       lève derrière le P&L et prend la couleur du résultat
                       (vert en gain, rouge en perte) — le seul vert de la scène
@@ -714,7 +672,7 @@ export default function Dashboard({
                    droite, le mois en cours puis les derniers trades. Même
                    plaque, même rayon, même en-tête : rien ne s'étire autour
                    d'un chiffre isolé, la page ne défile pas. */}
-                <div className="dash-board" style={boardStyle}>
+                <div className="dash-board">
                   <section
                     className="dash-panel dash-main dash-arrive"
                     style={{ "--d": "0.04s" } as CSSProperties}

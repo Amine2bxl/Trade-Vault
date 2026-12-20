@@ -31,7 +31,6 @@ import { stripRichText } from "@/shared/richText";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import TradeDetailModal from "./TradeDetailModal";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import {
@@ -471,7 +470,6 @@ export default function Journal({
      calendrier) ; le tableau défile seul. La liste est PAGINÉE (25 trades
      par page) : pas de chargement automatique au défilement, donc pas de
      défilement sans fin. Les flèches changent de page et remontent en haut. */
-  const { boxRef, height } = useAvailableHeight();
   const pager =
     filtered.length > 0 ? (
       <nav className="tv-pager" aria-label={t("common.pagination")}>
@@ -508,7 +506,7 @@ export default function Journal({
 
   return (
     <PageContainer>
-      <div ref={boxRef} style={height ? { height } : undefined} className="flex min-h-0 flex-col">
+      <div className="flex flex-col">
         {/* Quatre cases statiques : un libellé, un chiffre, aucune interaction.
           C'est `Kpi`, la case du produit — pas une tuile de carte réécrite
           ici. Elles suivent donc la compaction de toutes les autres. */}

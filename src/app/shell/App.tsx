@@ -2,6 +2,7 @@ import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
 import { CursorTrail } from "@/shared/ui/CursorTrail";
 import { useReveal } from "./useReveal";
+import { useGoShortcuts } from "./useGoShortcuts";
 import {
   useState,
   useCallback,
@@ -333,6 +334,8 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     if (url === `${window.location.pathname}${window.location.search}`) return;
     window.history.pushState({ page: next }, "", url);
   }, []);
+  // G puis une lettre : la page, sans la souris (lettres dans le menu « Plus »).
+  useGoShortcuts(setPage);
 
   // Réécriture des ANCIENNES URL `?p=` en chemin propre, une fois, sans entrée
   // d'historique : un lien partagé hier ne doit pas se transformer en

@@ -18,7 +18,6 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recha
 import { useT } from "@/app/i18n/LanguageContext";
 import { AXIS_TICK, BAR_RADIUS, useChartAnimation, tooltipStyle } from "@/app/trading/chartTheme";
 import { PageContainer, EmptyState, Card, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { BehaviorScenarioCard } from "./BehaviorScenarioCard";
 import { ProgressExperimentCard } from "./ProgressExperimentCard";
 import MistakeMap from "./MistakeMap";
@@ -48,7 +47,6 @@ const MISTAKE_TIP_KEYS: Record<string, string> = {
 };
 
 export default function Mistakes({ trades, embedded = false }: MistakesProps) {
-  const { boxRef, height } = useAvailableHeight();
   const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
   const locale =
@@ -179,13 +177,8 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
   }
 
   return (
-    <PageContainer
-      ref={boxRef}
-      fit={!embedded}
-      height={height}
-      className={embedded ? "max-w-none p-0 pt-2 md:p-0 md:pt-2" : undefined}
-    >
-      <ScrollArea className="tv-grow animate-fade-in space-y-3 md:space-y-4">
+    <PageContainer className={embedded ? "max-w-none p-0 pt-2 md:p-0 md:pt-2" : undefined}>
+      <ScrollArea className="animate-fade-in space-y-3 md:space-y-4">
         <MistakeMap trades={trades} report={b} tipDe={tipDe} />
         <>
           <section className="glass animate-fade-in-up overflow-hidden rounded-3xl">

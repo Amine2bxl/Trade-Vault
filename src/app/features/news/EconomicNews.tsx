@@ -17,7 +17,6 @@ import {
   MultiPicker,
   SelectPicker,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useEconomicCalendar } from "./useEconomicCalendar";
 import type { CalendarEvent, EventImpact } from "@/modules/economic-calendar";
@@ -169,7 +168,6 @@ function ImpactBars({ impact, label }: { impact: EventImpact; label: string }) {
 
 export default function EconomicNews() {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const { user } = useAuth();
   const locale = LOCALE_MAP[lang] || "en-US";
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone, []);
@@ -401,7 +399,7 @@ export default function EconomicNews() {
     v ? <span className="tv-figure">{v}</span> : <span className="text-slate-600">—</span>;
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {/* ── UNE SEULE BARRE : la semaine, le prochain événement, les filtres ── */}
       <div className="ff-toolbar dash-arrive shrink-0">
         <div className="ff-week">

@@ -142,19 +142,19 @@
 
 /* ── ANALYSE : la courbe d'equity devient la pièce maîtresse ─────────── */
 @media (min-width: 768px) {
-  .tv-fit-col > div[class*="md:grid-cols-3"] {
+  .tv-col > div[class*="md:grid-cols-3"] {
     grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
     gap: 16px;
   }
-  .tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+  .tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
     padding: 18px 20px 14px !important;
     border-radius: 24px;
   }
-  .tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] > div[class*="h-44"] {
+  .tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] > div[class*="h-44"] {
     height: 280px !important;
   }
 }
-.tv-fit-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+.tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
   position: relative;
   background:
     radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 0.055), transparent 58%),

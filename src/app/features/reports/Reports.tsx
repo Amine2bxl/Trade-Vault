@@ -41,7 +41,6 @@ import MarkdownAnswer from "@/app/components/MarkdownAnswer";
 import { cn } from "@/shared/ui/cn";
 import type { Trade } from "@/app/types";
 import { PageContainer, Button, Kpi, ScrollArea, SelectPicker, SubNav } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageView } from "@/app/hooks/usePageView";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -126,7 +125,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   const { t, lang } = useT();
   const { toast } = useToast();
   const locale = LOCALE_MAP[lang] || "en-US";
-  const { boxRef, height } = useAvailableHeight();
   const [view, setView] = usePageView("reports", REPORT_VIEWS, "summary");
 
   const [rows, setRows] = useState<MonthlyReportRow[]>([]);
@@ -285,14 +283,14 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   usePageActions(headerActions);
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {loading ? (
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-11 rounded-2xl" />
           <Skeleton className="h-[420px] rounded-3xl" />
         </div>
       ) : (
-        <div className="tv-fit-col space-y-4">
+        <div className="tv-col space-y-4">
           {/* Historique générable — tous les mois clos qui ont des trades mais
               pas encore de rapport. Hors de la feuille : ce n'est pas du
               rapport, c'est de l'administration. */}
@@ -393,7 +391,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                 </div>
               )}
 
-              <ScrollArea className="tv-grow">
+              <ScrollArea className="">
                 <ReportSheet
                   key={current.id}
                   view={view}

@@ -1,21 +1,12 @@
 import { getCurrency } from "@/shared/currency";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Eraser,
-  RotateCcw,
-  Square,
-  Volume2,
-  Zap,
-} from "@/shared/ui/icons";
+import { ArrowDown, Eraser, RotateCcw, Square, Volume2, Zap } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
 import Composer from "../Composer";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
 import { JarvisPresence } from "../components/JarvisPresence";
-import { JarvisNeural } from "@/shared/ui/JarvisNeural";
 import { jarvisMode, useElapsed } from "../neuralMode";
 import {
   getSpeechRecognition,
@@ -51,7 +42,6 @@ import { ADHERENCE_WINDOW_DAYS, computeRuleAdherence } from "@/app/trading/ruleA
 import { useVerifiedBalances } from "@/app/trading/useBalanceLedger";
 import { loadTradingRules, saveTradingRules } from "@/app/trading/tradingRules";
 import { computeBehaviorSignals } from "../behaviorSignals";
-import { computeStats } from "@/domain/tradeCalcs";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { EDGE_WINDOW_DAYS } from "@/domain/edgeScore";
@@ -280,7 +270,6 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   // Signaux comportementaux — recalculés à partir des trades du contexte, pour
   // adosser la preuve chiffrée (📊) des réponses à de vraies données.
   const signals = useMemo(() => computeBehaviorSignals(context.trades), [context.trades]);
-  const stats = useMemo(() => computeStats(context.trades), [context.trades]);
   const userId = user?.id ?? context.userId;
   // Le quota Jarvis du jour dépend du palier — jamais d'un nombre écrit ici.
   const { tier } = useSubscription();
@@ -974,22 +963,48 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     }
   }, [initialPrompt, ask, loaded, store, conversationId]);
 
+  /* LA DICTÉE EN GRAINS : résultats provisoires ET finaux, en continu, pour
+     que chaque mot sorte du monticule au moment où il est entendu
+     (`VoiceMound`). Le texte ne rejoint le champ qu'à la fin de la prise —
+     relu et corrigé avant l'envoi, jamais envoyé tout seul. */
+  const [heard, setHeard] = useState("");
+  const [dictationClosing, setDictationClosing] = useState(false);
+  const heardRef = useRef("");
   const toggleMic = useCallback(() => {
     if (!SpeechRecognitionCtor) return;
     if (listening) {
+      setDictationClosing(true);
       recognitionRef.current?.stop();
       return;
     }
     const recognition: SpeechRecognitionLike = new SpeechRecognitionCtor();
     recognition.lang = speechLangTag(lang);
-    recognition.interimResults = false;
-    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    heardRef.current = "";
+    setHeard("");
+    setDictationClosing(false);
     recognition.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript;
-      if (transcript) setQuestion((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      const parts: string[] = [];
+      for (let i = 0; i < e.results.length; i++) {
+        const part = e.results[i]?.[0]?.transcript?.trim();
+        if (part) parts.push(part);
+      }
+      heardRef.current = parts.join(" ");
+      setHeard(heardRef.current);
     };
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
+    // `onerror` puis `onend` peuvent tomber tous les deux : la seconde fois,
+    // la prise est déjà versée et vidée — rien n'est ajouté deux fois.
+    const finish = () => {
+      const said = heardRef.current.trim();
+      heardRef.current = "";
+      if (said) setQuestion((prev) => (prev ? `${prev} ${said}` : said));
+      setHeard("");
+      setDictationClosing(false);
+      setListening(false);
+    };
+    recognition.onend = finish;
+    recognition.onerror = finish;
     recognitionRef.current = recognition;
     setListening(true);
     recognition.start();
@@ -1391,6 +1406,8 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
               }}
               disabled={loading}
               listening={listening}
+              heard={heard}
+              closing={dictationClosing}
               onMic={toggleMic}
               micAvailable={!!SpeechRecognitionCtor}
               onVoice={talk.supported ? startVoice : undefined}

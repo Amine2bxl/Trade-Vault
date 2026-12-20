@@ -62,7 +62,6 @@ import {
   SelectPicker,
   SubNav,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageView } from "@/app/hooks/usePageView";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
 import { formatMoney } from "@/shared/currency";
@@ -118,12 +117,11 @@ function useMarketAssets(): SeasonalAsset[] | null {
 
 export default function Seasonality({ trades, tradesLoading }: SeasonalityProps) {
   const { t } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const market = useMarketAssets();
   const [source, setSource] = usePageView("seasonality.source", SOURCE_VIEWS, "market");
   const hasMarket = !!market && market.length > 0;
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {hasMarket && (
         <SubNav
           ariaLabel={t("common.viewMode")}
@@ -137,7 +135,7 @@ export default function Seasonality({ trades, tradesLoading }: SeasonalityProps)
         />
       )}
       {hasMarket && source === "market" ? (
-        <ScrollArea className="tv-grow">
+        <ScrollArea className="">
           <AssetSeasonality trades={trades} assets={market} />
         </ScrollArea>
       ) : (
@@ -644,7 +642,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   const { monthly, years, heatMax, weekdays, hours, best, worst, bestDay, bestHour } = data;
 
   return (
-    <div className="tv-fit-col">
+    <div className="tv-col">
       <KpiGrid cols={4} className="mb-4 shrink-0">
         <HighlightCard
           icon={<TrendingUp className="w-4 h-4" />}
@@ -689,7 +687,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
         ]}
         className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
       />
-      <ScrollArea key={view} className="tv-grow animate-fade-in">
+      <ScrollArea key={view} className="animate-fade-in">
         {view === "year" && (
           <>
             <div

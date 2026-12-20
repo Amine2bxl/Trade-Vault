@@ -35,7 +35,6 @@ import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { formatMoney } from "@/shared/currency";
 import { numericText } from "@/shared/ui/NumericText";
 import { nsKey, readJSON, writeJSON } from "@/app/utils/persistence";
@@ -96,7 +95,6 @@ function StrategyLab({
   storageKey: string;
 }) {
   const { t } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const [source, setSource] = useState<Source | null>(null),
     [strategy, setStrategy] = useState("all");
   const [csv, setCsv] = useState<{ model: StrategyModel; name: string } | null>(null),
@@ -346,7 +344,7 @@ function StrategyLab({
   return (
     // La page tient dans l'écran : la barre d'outils reste en place, la
     // colonne du graphe et celle de l'éditeur défilent chacune chez elle.
-    <PageContainer ref={boxRef} fit height={height} className="strategy-lab flex flex-col">
+    <PageContainer className="strategy-lab flex flex-col">
       <input
         ref={fileInput}
         type="file"
@@ -490,7 +488,7 @@ function StrategyLab({
           {journal.sampleSize < 5 && <p className="tv-prose text-slate-500">{t("lab.minimum")}</p>}
         </Card>
       ) : (
-        <div className="strategy-layout tv-grow">
+        <div className="strategy-layout">
           <section
             className="strategy-main tv-scroll dash-arrive"
             style={{ "--d": "0.08s" } as CSSProperties}

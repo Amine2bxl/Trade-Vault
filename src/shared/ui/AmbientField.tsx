@@ -5,19 +5,25 @@ import { deviceBudget } from "./deviceBudget";
 /**
  * LE CHAMP D'AMBIANCE — la couche vivante de l'environnement (D-024).
  *
- * Deux choses, une seule boucle :
+ * Quatre choses, une seule boucle :
  *  - la PIÈCE de la scène (crêtes, métal liquide, halo — peinte en CSS par
- *    `html[data-scene]`) suit le pointeur de quelques pixels : une parallaxe
- *    en `transform`, aucun repeint ;
+ *    `html[data-scene]`) suit le pointeur de quelques pixels et remonte un peu
+ *    quand la page descend : une parallaxe en `transform`, aucun repeint ;
+ *  - le CIEL (la tuile d'étoiles, `.tv-ambient__sky`) suit le défilement de
+ *    `<main>` à mi-vitesse (D-025) : la page descend, le fond la suit, plus
+ *    loin — la profondeur sans bloquer la page ;
  *  - la POUSSIÈRE d'argent (canvas 2D) dérive lentement, plus ou moins dense
- *    selon la scène (aucune sur Obsidienne) et selon l'appareil.
+ *    selon la scène (aucune sur Obsidienne) et selon l'appareil, et glisse
+ *    avec le ciel selon sa profondeur ;
+ *  - une ÉTOILE FILANTE, petite et lente, toutes les dix secondes environ,
+ *    seulement dans les scènes étoilées.
  *
- * Performance : la boucle ne tourne que s'il y a de la poussière à animer ou
- * une parallaxe qui n'a pas fini de rejoindre le pointeur ; elle s'arrête
- * onglet caché. DPR plafonné par le budget de l'appareil. Une seule teinte
- * par passe et `globalAlpha` par grain : aucune chaîne construite par image.
- * `prefers-reduced-motion` : une image fixe, aucune parallaxe. Aucun
- * événement de défilement n'est écouté.
+ * Performance : la boucle ne tourne que s'il y a de la poussière à animer, une
+ * étoile filante en vol ou une parallaxe qui n'a pas fini de rejoindre sa
+ * cible ; elle s'arrête onglet caché. Le défilement est écouté en passif et
+ * ne fait que réveiller la boucle. DPR plafonné par le budget de l'appareil.
+ * `prefers-reduced-motion` : une image fixe, aucune parallaxe, aucun météore ;
+ * le ciel suit alors le défilement sans inertie.
  */
 
 function mulberry32(seed: number) {
@@ -58,6 +64,31 @@ const SCENE_DUST: Record<string, number> = {
 const PARALLAX_X = 14;
 const PARALLAX_Y = 9;
 
+/** Le ciel suit la page à mi-vitesse ; la pièce, à peine, plafonnée. */
+const SKY_RATE = 0.5;
+const SKY_TILE = 720;
+const SCENE_RATE = 0.06;
+const SCENE_MAX = 48;
+
+/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,1 s de vol. */
+const METEOR_EVERY = 9000;
+const METEOR_JITTER = 4000;
+const METEOR_LIFE = 1100;
+
+/* Le décalage du ciel survit au changement de page (le champ est remonté
+   avec l'en-tête de chaque page) : les étoiles ne sautent pas. */
+let skyOffset = 0;
+
+interface Meteor {
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  len: number;
+  born: number;
+  alpha: number;
+}
+
 export function AmbientField({
   density = 1,
   className,
@@ -68,10 +99,12 @@ export function AmbientField({
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<HTMLDivElement>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = ref.current;
     const scene = sceneRef.current;
+    const sky = skyRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -81,6 +114,9 @@ export function AmbientField({
     const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const parallax = !reduce && finePointer && !budget.low;
     const root = document.documentElement;
+    // Dans l'app, le ciel quitte `body::after` (fixe) pour la tuile qui suit.
+    root.classList.add("tv-ambient-on");
+    const scroller = canvas.closest("main");
     let w = 0;
     let h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, budget.dprCap, 1.5);
@@ -127,7 +163,76 @@ export function AmbientField({
     let raf = 0;
     let last = performance.now();
 
-    const paint = (dt: number) => {
+    /* LE DÉFILEMENT. On accumule les ÉCARTS (et non la position) : un
+       changement de page remet `<main>` en haut d'un coup, et le ciel ne doit
+       pas sauter pour autant — un écart de plus d'un écran est ignoré. */
+    let lastTop = scroller?.scrollTop ?? 0;
+    let skyTarget = skyOffset;
+    let skyShown = skyOffset;
+    let sceneTarget = 0;
+    let sceneShown = 0;
+    let pendingDust = 0;
+
+    /* LES ÉTOILES FILANTES. Petites (60 à 110 px), lentes, rares ; jamais
+       sur un fond personnel sans étoiles, ni avec un appareil modeste. */
+    let meteor: Meteor | null = null;
+    let nextMeteor = performance.now() + 4000 + Math.random() * 3000;
+    const starLevel = () => {
+      if (
+        root.classList.contains("tv-wallpaper-on") &&
+        !root.classList.contains("tv-wallpaper-stars")
+      )
+        return 0;
+      const v = parseFloat(getComputedStyle(root).getPropertyValue("--lu-stars"));
+      return Number.isFinite(v) ? v : 1;
+    };
+    const meteorsOn = !reduce && !budget.low;
+    const launch = (now: number) => {
+      const level = starLevel();
+      nextMeteor = now + METEOR_EVERY + (Math.random() - 0.5) * METEOR_JITTER;
+      if (level < 0.5) return;
+      // Vers le bas et la gauche, 18 à 30° sous l'horizon.
+      const angle = ((18 + Math.random() * 12) * Math.PI) / 180;
+      const speed = 0.2 + Math.random() * 0.08; // px par ms
+      meteor = {
+        x: w * (0.3 + Math.random() * 0.65),
+        y: h * (0.04 + Math.random() * 0.34),
+        dx: -Math.cos(angle) * speed,
+        dy: Math.sin(angle) * speed,
+        len: 60 + Math.random() * 50,
+        born: now,
+        alpha: 0.55 * Math.min(1, level),
+      };
+    };
+    const paintMeteor = (now: number) => {
+      const m = meteor;
+      if (!m) return;
+      const t = (now - m.born) / METEOR_LIFE;
+      if (t >= 1) {
+        meteor = null;
+        return;
+      }
+      // Entre en fondu, file, s'éteint : jamais d'apparition sèche.
+      const fade = Math.min(1, t / 0.15) * Math.min(1, (1 - t) / 0.35);
+      const age = now - m.born;
+      const hx = m.x + m.dx * age;
+      const hy = m.y + m.dy * age;
+      const norm = Math.hypot(m.dx, m.dy) || 1;
+      const tx = hx - (m.dx / norm) * m.len;
+      const ty = hy - (m.dy / norm) * m.len;
+      const grad = ctx.createLinearGradient(hx, hy, tx, ty);
+      grad.addColorStop(0, `rgba(255,255,255,${(m.alpha * fade).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(hx, hy);
+      ctx.lineTo(tx, ty);
+      ctx.stroke();
+    };
+
+    const paint = (dt: number, now: number) => {
       ctx.clearRect(0, 0, w, h);
       for (let pass = 0; pass < 2; pass++) {
         const cool = pass === 1;
@@ -142,8 +247,17 @@ export function AmbientField({
         }
       }
       ctx.globalAlpha = 1;
+      if (meteorsOn) {
+        if (!meteor && now >= nextMeteor) launch(now);
+        paintMeteor(now);
+      }
       if (reduce) return;
+      const shift = pendingDust;
+      pendingDust = 0;
       for (const g of grains) {
+        // La poussière glisse avec le ciel, d'autant plus qu'elle est proche.
+        g.y -= shift * g.depth;
+        if (g.y > h + 6) g.y -= h + 12;
         g.x += g.vx * dt * 0.06;
         g.y += g.vy * dt * 0.06;
         g.tw += g.ts * dt;
@@ -162,20 +276,55 @@ export function AmbientField({
       last = now;
       px += (tx - px) * 0.05;
       py += (ty - py) * 0.05;
-      if (scene && parallax) {
-        scene.style.transform = `translate3d(${(-px * PARALLAX_X).toFixed(2)}px, ${(-py * PARALLAX_Y).toFixed(2)}px, 0)`;
+      // Une inertie courte : le fond rejoint la page en quelques images.
+      const ease = reduce ? 1 : 1 - Math.pow(1 - 0.2, dt / 16.7);
+      const skyStep = (skyTarget - skyShown) * ease;
+      skyShown += skyStep;
+      sceneShown += (sceneTarget - sceneShown) * ease;
+      skyOffset = skyTarget;
+      if (sky) {
+        const y = -(((skyShown % SKY_TILE) + SKY_TILE) % SKY_TILE);
+        sky.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
       }
-      paint(dt);
-      const settling = Math.abs(tx - px) + Math.abs(ty - py) > 0.0015;
-      if (!document.hidden && !reduce && (grains.length > 0 || settling)) {
+      if (scene && (parallax || sceneShown !== 0)) {
+        const sx = parallax ? -px * PARALLAX_X : 0;
+        const sy = (parallax ? -py * PARALLAX_Y : 0) - sceneShown;
+        scene.style.transform = `translate3d(${sx.toFixed(2)}px, ${sy.toFixed(2)}px, 0)`;
+      }
+      pendingDust += skyStep;
+      paint(dt, now);
+      const settling =
+        Math.abs(tx - px) + Math.abs(ty - py) > 0.0015 ||
+        Math.abs(skyTarget - skyShown) > 0.1 ||
+        Math.abs(sceneTarget - sceneShown) > 0.1;
+      // Sans poussière, la boucle se rendort et un minuteur la réveille pour
+      // la prochaine étoile filante.
+      if (!document.hidden && !reduce && (grains.length > 0 || settling || meteor)) {
         raf = requestAnimationFrame(frame);
+      } else if (!document.hidden && meteorsOn) {
+        scheduleMeteor();
       }
     };
 
+    let meteorTimer = 0;
     const wake = () => {
       if (raf || document.hidden) return;
       last = performance.now();
       raf = requestAnimationFrame(frame);
+    };
+    function scheduleMeteor() {
+      window.clearTimeout(meteorTimer);
+      meteorTimer = window.setTimeout(wake, Math.max(0, nextMeteor - performance.now()));
+    }
+
+    const onScroll = () => {
+      if (!scroller) return;
+      const top = scroller.scrollTop;
+      const delta = top - lastTop;
+      lastTop = top;
+      if (Math.abs(delta) < scroller.clientHeight) skyTarget += delta * SKY_RATE;
+      sceneTarget = Math.min(SCENE_MAX, top * SCENE_RATE);
+      wake();
     };
 
     const onMove = (e: PointerEvent) => {
@@ -187,6 +336,7 @@ export function AmbientField({
     resize();
     raf = requestAnimationFrame(frame);
     if (parallax) window.addEventListener("pointermove", onMove, { passive: true });
+    scroller?.addEventListener("scroll", onScroll, { passive: true });
 
     const onVisibility = () => {
       cancelAnimationFrame(raf);
@@ -209,6 +359,9 @@ export function AmbientField({
 
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(meteorTimer);
+      root.classList.remove("tv-ambient-on");
+      scroller?.removeEventListener("scroll", onScroll);
       sceneWatch.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("resize", onResize);
@@ -218,6 +371,9 @@ export function AmbientField({
 
   return (
     <div className={cn("tv-ambient", className)} aria-hidden="true">
+      <div className="tv-ambient__sky">
+        <div ref={skyRef} className="tv-ambient__sky-tile" />
+      </div>
       <div ref={sceneRef} className="tv-ambient__scene" />
       <canvas ref={ref} className="tv-ambient__canvas" />
     </div>

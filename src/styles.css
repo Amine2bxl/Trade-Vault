@@ -6973,7 +6973,8 @@ thead .plan-cmp-col.is-pro {
  * La courbe coiffée de ses quatre chiffres (deux tiers), le mois puis les
  * derniers trades (un tiers). Une plaque, un rayon, un en-tête : les blocs se
  * lisent comme une seule surface, aucun ne s'étire autour d'un chiffre.
- * Hauteur posée par le composant (`boardH`) : la page ne défile pas. */
+ * Hauteur FIXE en CSS (D-025) : la page défile, le tableau garde une hauteur
+ * lisible et la courbe (`height: 100%`) un parent défini. */
 .dash-board {
   display: flex;
   min-height: 0;
@@ -6986,6 +6987,7 @@ thead .plan-cmp-col.is-pro {
 @media (min-width: 1024px) {
   .dash-board {
     display: grid;
+    height: clamp(480px, 64vh, 640px);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
@@ -7336,11 +7338,6 @@ thead .plan-cmp-col.is-pro {
   font-size: var(--tv-t-body);
 }
 
-/* Fenêtre basse : le héros rend de la place (la pilule du compte vit déjà
-   dans le rail). */
-.dash-short .dash-hero .tv-account-pill {
-  display: none;
-}
 /* SUR ORDINATEUR, UN HÉROS PLUS SOBRE. La courbe est l'objet de l'écran : le
    bloc du compte (pilule, chiffre, actions) rend environ 50px à la rangée de
    l'equity, dans les mêmes proportions — chiffre 38, disques 46. */
@@ -7372,16 +7369,6 @@ thead .plan-cmp-col.is-pro {
     width: 20px;
     height: 20px;
   }
-}
-.dash-short .dash-hero-figure {
-  font-size: 38px;
-}
-.dash-short .dash-hero-actions {
-  margin-top: 4px;
-}
-.dash-short .tv-action-disc {
-  width: 44px;
-  height: 44px;
 }
 
 /* La jauge des tuiles de chiffres (`Metric`). */
@@ -10268,45 +10255,12 @@ body.tv-app-type .offer-point-icon {
   font-weight: 600;
 }
 
-/* ── LE MODE AJUSTÉ — une app, pas des pages qui défilent ──────────────────
-   `PageContainer fit` : sur ordinateur, la page prend la hauteur mesurée
-   (`--fit-h`) et se compose en colonne ; `.tv-grow` prend le reste, ce qui est
-   long vit dans `.tv-scroll`. Téléphone et fenêtres basses : flux normal. */
-@media (min-width: 1024px) and (min-height: 640px) {
-  /* `position: relative` sur le cadre et sur la région qui défile : un
-     descendant positionné en absolu (les libellés `sr-only` des tableaux)
-     s'échappait sinon de la découpe et rallongeait `<main>` — la page
-     redevenait défilable de 200px, invisibles. */
-  .tv-fit {
-    position: relative;
-    display: flex;
-    height: var(--fit-h, auto);
-    min-height: 0;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .tv-fit-col {
-    display: flex;
-    min-height: 0;
-    flex: 1 1 0;
-    flex-direction: column;
-  }
-  .tv-grow {
-    min-height: 0;
-    flex: 1 1 0;
-  }
-  .strategy-layout.tv-grow {
-    align-items: stretch;
-  }
-  .tv-scroll {
-    position: relative;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.14) transparent;
-  }
-}
+/* ── LA PAGE COULE (D-025, 2026-12-20) ────────────────────────────────────
+   Le « mode ajusté » (`.tv-fit`, `--fit-h`) logeait chaque page dans la
+   fenêtre et faisait défiler des régions internes : la page paraissait
+   bloquée. Il est retiré : `<main>` défile, la page coule avec son fond.
+   `ScrollArea` (`.tv-scroll`) reste un bloc ordinaire ; seuls Jarvis (le fil
+   et son champ) et le mur Premium gardent une hauteur mesurée. */
 
 /* ── PAGES DE RÉGLAGES — LIQUID ─────────────────────────────────────────────
    Les cinq pages de la section (Réglages, Profil, Apparence, Brokers,

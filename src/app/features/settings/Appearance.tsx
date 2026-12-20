@@ -7,13 +7,11 @@ import ThemeStudioModal from "./ThemeStudioModal";
 import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 
 export default function Appearance() {
   const { t } = useT();
   const { createTheme, active } = useTheme();
-  const { boxRef, height } = useAvailableHeight();
 
   const [studioId, setStudioId] = useState<string | null>(null);
 
@@ -65,7 +63,7 @@ export default function Appearance() {
   usePageActions(actions);
 
   return (
-    <PageContainer ref={boxRef} measure="settings" fit height={height} className="space-y-6">
+    <PageContainer measure="settings" className="space-y-6">
       {/* La carte héros commune aux réglages : le thème actif, ses trois
           couleurs dans le disque. */}
       <SettingsHero
@@ -84,7 +82,7 @@ export default function Appearance() {
       />
       {/* La grille des thèmes défile dans la colonne ; le thème actif reste
           en tête. */}
-      <ScrollArea className="tv-grow animate-fade-in-up stagger-1">
+      <ScrollArea className="animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
           <SceneSection />
           <WallpaperSection />

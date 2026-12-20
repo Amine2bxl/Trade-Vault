@@ -30,7 +30,6 @@ import { FULL_ACCESS_POINTS, LIMITS, MONTHLY_COPY, MONTHLY_PLAN } from "@/domain
 import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import SubscriptionSection from "./SubscriptionSection";
 import { etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
 import type { Trade } from "@/app/types";
@@ -75,7 +74,6 @@ export default function Subscription({
   const live = useSubscription();
   const sub = preview !== undefined ? preview : live.sub;
   const loading = preview !== undefined ? false : live.loading;
-  const { boxRef, height } = useAvailableHeight();
   const [busy, setBusy] = useState(false);
 
   const etat = useMemo(() => etatAbonnement(sub), [sub]);
@@ -167,8 +165,8 @@ export default function Subscription({
   // Pleine largeur de page, contenu CENTRÉ : la page d'achat n'est pas une
   // colonne de réglages alignée à gauche.
   return (
-    <PageContainer ref={boxRef} fit height={height}>
-      <ScrollArea className="tv-grow space-y-6 pb-4">
+    <PageContainer>
+      <ScrollArea className="space-y-6 pb-4">
         {/* ══ 1 · L'ÉTAT ═══════════════════════════════════════════════════
             Au gratuit, un BANDEAU compact (l'offre, le compteur du mois) :
             une grande carte « Gratuit · 0 € » en tête de page disait surtout

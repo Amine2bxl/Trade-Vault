@@ -46,11 +46,13 @@ import { computeQuantStats } from "@/domain/quantStats";
 import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
+import Composer from "@/app/features/jarvis/Composer";
 import { useReveal } from "@/app/shell/useReveal";
 import { CursorTrail } from "@/shared/ui/CursorTrail";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
+import { useGoShortcuts } from "@/app/shell/useGoShortcuts";
 import MobileNav from "@/app/shell/MobileNav";
 
 /**
@@ -239,6 +241,12 @@ function DevUiBody({
   useReveal(mainRef);
   const verrou = new URLSearchParams(location.search).get("locked") === "1";
   const shellPage: Page = isPage(previewPage) ? previewPage : "dashboard";
+  // La barre du banc ouvre l'écran du même nom quand il existe : la pastille
+  // du dock et les raccourcis G + lettre se règlent ici.
+  const goShell = (next: Page) => {
+    if ((IDS as readonly string[]).includes(next)) setEcran(next as EcranId);
+  };
+  useGoShortcuts(goShell);
 
   const body = (
     <PageActionsProvider setActions={setHeader}>
@@ -340,7 +348,7 @@ function DevUiBody({
   if (!withShell) return body;
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
-      <TopNav page={shellPage} setPage={noop} />
+      <TopNav page={shellPage} setPage={goShell} />
       <main
         ref={mainRef}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
@@ -348,7 +356,7 @@ function DevUiBody({
         <CursorTrail />
         {body}
       </main>
-      <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
+      <MobileNav page={shellPage} setPage={goShell} onAddTrade={noop} />
     </div>
   );
 }
@@ -721,6 +729,61 @@ function PlatformsHarness() {
   );
 }
 
+/* La dictée en grains, rejouée dans le vrai compositeur de Jarvis : une prise
+   simulée (mots toutes les 280 ms, puis arrêt), pour régler le monticule sans
+   micro. Diagnostic du banc uniquement. */
+function VoiceMoundHarness() {
+  const [question, setQuestion] = useState("");
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [closing, setClosing] = useState(false);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
+  const take = () => {
+    if (listening) return;
+    const words =
+      "Pourquoi je perds plus souvent le vendredi après une série gagnante sur le Nasdaq".split(
+        " ",
+      );
+    let i = 0;
+    setListening(true);
+    setHeard("");
+    timer.current = setInterval(() => {
+      i += 1;
+      setHeard(words.slice(0, i).join(" "));
+      if (i >= words.length && timer.current) {
+        clearInterval(timer.current);
+        setClosing(true);
+        setTimeout(() => {
+          setQuestion(words.join(" "));
+          setClosing(false);
+          setListening(false);
+          setHeard("");
+        }, 900);
+      }
+    }, 280);
+  };
+  return (
+    <div className="max-w-[720px]">
+      <Composer
+        value={question}
+        onChange={setQuestion}
+        onSubmit={() => setQuestion("")}
+        listening={listening}
+        heard={heard}
+        closing={closing}
+        onMic={take}
+        micAvailable
+      />
+    </div>
+  );
+}
+
 function ParticlesHarness() {
   const stats = regionStats([], Date.now());
   const equityData = [
@@ -735,6 +798,7 @@ function ParticlesHarness() {
       <div className="flex items-center gap-2">
         <BrandWord className="text-white" />
       </div>
+      <VoiceMoundHarness />
       <KpiGrid>
         <Kpi label="Trades" value="128" />
         <Kpi label="Win rate" value="54%" />

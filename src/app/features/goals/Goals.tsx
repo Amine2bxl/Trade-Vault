@@ -1,5 +1,4 @@
 import { Button, EmptyState, PageContainer, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthCelebration from "./MonthCelebration";
 import { Loader2, Flag } from "@/shared/ui/icons";
@@ -40,7 +39,6 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 export default function Goals({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
-  const { boxRef, height } = useAvailableHeight();
   const { activeId, accounts, switchAccount } = useAccounts();
   const { lang, t } = useT();
   const { toast } = useToast();
@@ -251,8 +249,8 @@ export default function Goals({ trades }: { trades: Trade[] }) {
   }
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
-      <ScrollArea className="tv-grow">
+    <PageContainer>
+      <ScrollArea className="">
         {loadFailed ? (
           <EmptyState
             icon={<Flag className="h-6 w-6" />}

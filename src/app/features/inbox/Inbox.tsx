@@ -28,7 +28,6 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { PageContainer, Button, FilterControls, FilterSection, MultiPicker } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { cn } from "@/shared/ui/cn";
 import { CATEGORY_LABEL, notificationTarget } from "./notificationMeta";
 import { cachedInbox, rememberInbox } from "./inboxCache";
@@ -134,7 +133,6 @@ const NO_CATEGORIES: NotificationCategory[] = [];
 export default function Inbox() {
   const { t, lang } = useT();
   const { user } = useAuth();
-  const { boxRef, height } = useAvailableHeight();
   // EN UN TEMPS : la page s'ouvre sur la liste préchargée (`inboxCache`),
   // puis se met à jour en silence. Sans cache, rien ne s'affiche le temps du
   // chargement — pas de squelette — et la liste entre d'un seul geste.
@@ -354,11 +352,7 @@ export default function Inbox() {
   }, [rest, t]);
 
   return (
-    <PageContainer
-      ref={boxRef}
-      style={height ? { height } : undefined}
-      className="tv-inbox flex h-full flex-col overflow-hidden"
-    >
+    <PageContainer className="tv-inbox flex flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="tv-inbox-list" aria-busy="true" aria-label={t("common.loading")} />

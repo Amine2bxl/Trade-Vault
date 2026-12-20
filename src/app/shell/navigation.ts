@@ -80,6 +80,56 @@ export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashbo
   brokers: { labelKey: "nav.brokers", icon: Cable },
 };
 
+/** La phrase de chaque page : ce qu'elle donne, jamais comment. */
+export const PAGE_DESC: Partial<Record<Page, TKey>> = {
+  dashboard: "page.desc.dashboard",
+  inbox: "page.desc.inbox",
+  journal: "page.desc.journal",
+  checklist: "page.desc.checklist",
+  calendar: "page.desc.calendar",
+  library: "page.desc.library",
+  analytics: "page.desc.analytics",
+  mistakes: "page.desc.mistakes",
+  missed: "page.desc.missed",
+  insights: "page.desc.insights",
+  profile: "page.desc.profile",
+  news: "page.desc.news",
+  seasonality: "page.desc.seasonality",
+  calculator: "page.desc.calculator",
+  settings: "page.desc.settings",
+  reports: "page.desc.reports",
+  goals: "page.desc.goals",
+  tradingplan: "page.desc.tradingplan",
+  appearance: "page.desc.appearance",
+  subscription: "page.desc.subscription",
+  montecarlo: "page.desc.montecarlo",
+  brokers: "page.desc.brokers",
+};
+
+/**
+ * Les raccourcis « G puis une lettre » (modèle Orbita) : une lettre par page
+ * de la barre, lue dans le menu « Plus » et dans l'infobulle du dock.
+ * `useGoShortcuts` les écoute ; une lettre ne sert qu'une fois (test).
+ */
+export const PAGE_KEYS: Partial<Record<Page, string>> = {
+  dashboard: "D",
+  checklist: "K",
+  tradingplan: "P",
+  goals: "O",
+  news: "N",
+  seasonality: "S",
+  calculator: "U",
+  journal: "J",
+  calendar: "C",
+  library: "B",
+  missed: "M",
+  analytics: "A",
+  mistakes: "E",
+  reports: "R",
+  montecarlo: "T",
+  insights: "I",
+};
+
 /** Libellé + icône de chaque section. */
 export const SECTION_META: Record<SectionId, { labelKey: TKey; icon: typeof LayoutDashboard }> = {
   dashboard: { labelKey: "nav.dashboard", icon: LayoutDashboard },

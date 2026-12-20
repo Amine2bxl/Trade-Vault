@@ -551,24 +551,21 @@ html {
    métal en relief. Préfixe `html` : ces règles passent devant les feuilles
    de composants chargées après ce thème. */
 
-/* La barre : 46 px, dock 34 px, entrées 28 px, CTA pilule 30 px. */
+/* La barre : 40 px, dock 32 px en gorge, entrées 26 px, CTA pilule 28 px
+   (D-024 : plus fine, un peu de profondeur, voir « LE DOCK » plus bas). */
 html .top-nav-wrap {
-  height: 46px;
-}
-html .top-nav .top-nav-dock {
-  height: 34px;
-  padding: 3px;
-}
-html .top-nav .top-nav-dock-item {
-  height: 28px;
-  gap: 6px;
-  padding: 0 9px;
+  height: 40px;
 }
 html .top-nav .top-nav-cta,
 html .btn-primary.top-nav-cta {
-  height: 30px;
-  padding: 0 13px 0 10px;
+  height: 28px;
+  padding: 0 12px 0 9px;
   border-radius: 999px;
+  font-size: 12.5px;
+}
+html .top-nav .top-nav-tools .top-nav-tool {
+  width: 28px;
+  height: 28px;
 }
 
 /* L'en-tête de page : titre + phrase à gauche, actions à droite. */
@@ -920,9 +917,42 @@ html body::after {
 }
 .tv-ambient__scene {
   position: absolute;
-  inset: -16px;
+  /* Plus de marge en bas : la pièce remonte de 48 px quand la page descend
+     (D-025), sans laisser voir son bord. */
+  inset: -16px -16px -72px;
   background: var(--lu-scene-piece);
   will-change: transform;
+}
+/* LE CIEL QUI SUIT LA PAGE (D-025). Dans l'app, la tuile d'étoiles quitte
+   `body::after` (fixe) pour cette couche, que `AmbientField` fait glisser à
+   mi-vitesse du défilement : la page descend, le ciel la suit, plus loin. Le
+   masque, lui, reste fixe : les étoiles s'effacent toujours vers le bas. */
+html.tv-ambient-on body::after {
+  display: none;
+}
+.tv-ambient__sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--lu-stars, 0.85);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
+}
+.tv-ambient__sky-tile {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(100% + 720px);
+  background-image: var(--tv-sky);
+  background-size: 720px 720px;
+  will-change: transform;
+}
+html.tv-wallpaper-on:not(.tv-wallpaper-stars) .tv-ambient__sky {
+  display: none;
+}
+html.tv-wallpaper-on.tv-wallpaper-stars .tv-ambient__sky {
+  opacity: 0.9;
 }
 /* La photo personnelle passe devant la scène : la pièce s'efface. */
 html.tv-wallpaper-on .tv-ambient__scene {
@@ -1036,11 +1066,382 @@ html.lu-reveal .app-main .animate-fade-in-up[data-lu-armed]:not(.lu-in) {
   }
 }
 
-/* Tableau de bord empilé (sous 1024 px) : la page défile, la courbe garde
-   une hauteur lisible au lieu de partager un reste de fenêtre. */
+/* Tableau de bord empilé (sous 1024 px) : la courbe garde une hauteur
+   lisible, les deux autres panneaux la leur (au-dessus, `.dash-board` a une
+   hauteur fixe en CSS, D-025). */
 @media (max-width: 1023px) {
   .app-main .dash-board .dash-main {
     flex: none;
     height: clamp(340px, 56vh, 480px);
+  }
+}
+
+/* ══ LA DICTÉE EN GRAINS (`VoiceMound`, D-024) ═══════════════════════════
+   Le champ de Jarvis pendant la dictée : les mots entendus en haut, le
+   monticule de points en bas, d'où chaque mot s'envole vers sa place. */
+.lu-voice-mound {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 104px;
+  overflow: hidden;
+  animation: lu-voice-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lu-voice-mound-text {
+  position: absolute;
+  inset: 4px 6px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lu-voice-mound-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  opacity: 0;
+}
+.lu-voice-mound-words {
+  margin: 0;
+  color: rgb(255 255 255 / 0.94);
+}
+.lu-voice-mound-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+@keyframes lu-voice-in {
+  from {
+    height: 32px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-voice-mound {
+    animation: none;
+  }
+}
+
+/* ══ LE DOCK (D-024) ═════════════════════════════════════════════════════
+   Une gorge creusée dans la nuit (ombre interne, arête basse claire), des
+   icônes seules, la page ouverte sur une pastille d'argent qui GLISSE d'une
+   entrée à l'autre et porte son nom. Un filet sépare deux espaces. */
+html .top-nav .top-nav-dock {
+  position: relative;
+  height: 32px;
+  gap: 1px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.028);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px rgb(255 255 255 / 0.055),
+    0 1px 0 rgb(255 255 255 / 0.045);
+}
+html .top-nav .top-nav-dock-item {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  min-width: 30px;
+  gap: 6px;
+  padding: 0 7px;
+  justify-content: center;
+  background: transparent;
+  color: rgb(255 255 255 / 0.5);
+  transition:
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  html .top-nav .top-nav-dock-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+html .top-nav .top-nav-dock-item-on,
+html .top-nav .top-nav-dock-item-on:hover {
+  padding: 0 11px 0 9px;
+  background: transparent;
+  color: #050506;
+}
+html .top-nav .top-nav-dock-label {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
+  display: inline;
+  animation: lu-dock-label 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* La pastille : argent clair, en relief (arête haute, ombre noire courte). */
+.top-nav-dock-ind {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  z-index: 0;
+  height: 26px;
+  width: 0;
+  border-radius: 999px;
+  background: #eef0f2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 6px 14px -6px rgb(0 0 0 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+.top-nav-dock-ind[data-ready] {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+.top-nav-dock-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  align-self: center;
+  background: rgb(255 255 255 / 0.1);
+}
+@keyframes lu-dock-label {
+  from {
+    opacity: 0;
+    transform: translateX(-3px);
+  }
+}
+/* L'infobulle : le nom de l'entrée, sous la barre, au survol ou au focus. */
+.top-nav-dock [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #16171a;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 20px -8px rgb(0 0 0 / 0.9);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .top-nav-dock [data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 280ms;
+  }
+}
+.top-nav-dock [data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* « Plus » et son panneau flottant (verre flottant, `glass-strong`). */
+.top-nav-more {
+  position: relative;
+  display: flex;
+  margin-left: 2px;
+}
+html .top-nav .top-nav-more-on {
+  background: rgb(255 255 255 / 0.09);
+  color: #ffffff;
+}
+.top-nav-more-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  z-index: var(--tv-z-nav);
+  width: 360px;
+  max-height: min(72vh, 620px);
+  padding: 6px;
+  overflow-y: auto;
+  border-radius: 18px;
+  outline: none;
+  scrollbar-width: thin;
+  animation: lu-more-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+@keyframes lu-more-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+}
+.top-nav-more-row {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 10px;
+  border-radius: 12px;
+  color: #ffffff;
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+.top-nav-more-row:hover:not(:disabled),
+.top-nav-more-row:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+  outline: none;
+}
+.top-nav-more-row-on {
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav-more-row:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.top-nav-more-icon {
+  width: 17px;
+  height: 17px;
+  margin-top: 1px;
+  flex-shrink: 0;
+  color: rgb(255 255 255 / 0.7);
+}
+.top-nav-more-title {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.top-nav-more-desc {
+  display: block;
+  margin-top: 2px;
+  color: var(--tv-text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.top-nav-more-keys {
+  display: flex;
+  gap: 3px;
+  flex-shrink: 0;
+}
+.top-nav-more-keys kbd {
+  display: grid;
+  min-width: 20px;
+  height: 20px;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  color: rgb(255 255 255 / 0.62);
+  font: 600 10.5px / 1 var(--font-figure);
+}
+.top-nav-more-rule {
+  height: 1px;
+  margin: 6px 10px;
+  background: rgb(255 255 255 / 0.08);
+}
+.top-nav-more-empty {
+  padding: 12px 10px 4px;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+}
+.top-nav-more-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 8px 8px 10px;
+}
+.top-nav-more-back {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.7);
+}
+.top-nav-more-back:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #ffffff;
+}
+.top-nav-more-group {
+  display: block;
+  padding: 10px 10px 4px;
+  color: var(--tv-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.top-nav-more-pin {
+  align-items: center;
+  padding-block: 8px;
+}
+.top-nav-more-pin .top-nav-more-icon {
+  margin-top: 0;
+}
+.top-nav-more-switch {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
+  color: #050506;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+.top-nav-more-switch-on {
+  background: #eef0f2;
+  box-shadow: none;
+}
+.top-nav-more-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 8px 6px 4px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.top-nav-more-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.top-nav-more-reset:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-more-done {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #eef0f2;
+  color: #050506;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-dock-ind[data-ready],
+  .top-nav-dock [data-tip]::after {
+    transition: none;
+  }
+  html .top-nav .top-nav-dock-item-on .top-nav-dock-label,
+  .top-nav-more-panel {
+    animation: none;
   }
 }

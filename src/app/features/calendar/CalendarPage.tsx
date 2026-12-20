@@ -17,7 +17,6 @@ import MissedSetupDetailModal from "@/app/features/missed/MissedSetupDetailModal
 import { useT } from "@/app/i18n/LanguageContext";
 import { PageContainer, Kpi, KpiGrid } from "@/shared/ui";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { formatMoney } from "@/shared/currency";
 import { readJSON, writeJSON } from "@/app/utils/persistence";
 import { loadUserPref, saveUserPref, USER_PREFS_EVENT } from "@/app/utils/userPrefs";
@@ -84,7 +83,6 @@ function AccountCalendarPage({
   accountId,
 }: CalendarPageProps & { userId?: string; accountId: string | null }) {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const locale = LOCALE_MAP[lang] || "en-US";
   const MONTHS = useMemo(
     () =>
@@ -373,7 +371,7 @@ function AccountCalendarPage({
           style={cellStyle}
           aria-label={summary}
           className={cn(
-            "cal-cell relative flex min-h-[2.75rem] w-full flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center transition-[filter,transform] duration-200 md:min-h-[3.5rem] md:gap-1 md:rounded-xl",
+            "cal-cell relative flex min-h-[2.75rem] w-full flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center transition-[filter,transform] duration-200 md:min-h-[5.25rem] md:gap-1 md:rounded-xl",
             out ? "cal-cell-out" : !cellStyle && "cal-cell-empty",
             !cellStyle && !out && missedCount > 0 && "border-amber-500/25",
             isToday && "ring-1 ring-inset ring-[var(--tv-border-accent)]",
@@ -479,15 +477,13 @@ function AccountCalendarPage({
   );
 
   return (
-    // LA PAGE TIENT DANS L'ÉCRAN, LA GRILLE GARDE SON PLANCHER.
+    // LA PAGE COULE, LA GRILLE GARDE SON PLANCHER (D-025).
     //
-    // La hauteur mesurée est celle de la page (`fit`) : les KPI et l'en-tête du
-    // mois restent en place. Les six lignes de semaine se partagent ce qui
-    // reste (`flex-1`) tant qu'il y a la place ; sur un écran court, chaque
-    // cellule s'arrête à son plancher lisible et c'est la CARTE du calendrier
-    // qui défile (`overflow-y-auto`), jamais la page — et jamais en écrasant
-    // le contenu des cellules (P&L, nombre de trades, pastilles).
-    <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
+    // Plus de hauteur mesurée : la page défile avec son fond. Chaque cellule a
+    // un plancher confortable (5,25 rem sur ordinateur) qui porte la date, le
+    // P&L et le nombre de trades sans jamais les écraser ; un mois de six
+    // semaines est simplement un peu plus long qu'un mois de cinq.
+    <PageContainer className="flex flex-col">
       {/* Summary Cards */}
       <KpiGrid className="tv-flat shrink-0">
         {(
@@ -568,7 +564,7 @@ function AccountCalendarPage({
           suffi à réécraser la grille, quel que soit le plancher des cellules.
           `overflow-hidden` reste — il sert les coins arrondis, plus à rogner
           un débordement. */}
-      <div className="stat-card-elevated tv-flat tv-grow mt-2 flex flex-1 flex-col overflow-x-hidden overflow-y-auto animate-fade-in-up stagger-5 md:mt-3">
+      <div className="stat-card-elevated tv-flat mt-2 flex flex-1 flex-col overflow-x-hidden overflow-y-auto animate-fade-in-up stagger-5 md:mt-3">
         {/* Compact month/year navigation; direct year jumps without 12 clicks. */}
         <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2.5 md:px-5 md:py-3">
           <h3 className="tv-title hidden tracking-tight sm:block">{t("calendar.title")}</h3>
@@ -659,10 +655,7 @@ function AccountCalendarPage({
             const weekCount = `${week.trades} ${week.trades === 1 ? t("calendar.trade") : t("calendar.trades")}`;
             return (
               // PAS de `min-h-0` : la ligne ne descend jamais sous le plancher
-              // de ses cellules, et `flex-1` l'étire dès qu'il y a la place.
-              // Plancher bas (3,5 rem) : un mois de SIX semaines tient dans la
-              // même hauteur qu'un mois de cinq, ses lignes juste un peu moins
-              // hautes — jamais de défilement.
+              // de ses cellules.
               <div
                 key={row[0].date}
                 className="pm-item flex flex-1 flex-col gap-0.5"

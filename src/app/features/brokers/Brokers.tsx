@@ -57,7 +57,6 @@ import {
   SettingsGroup,
   cn,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { currencySymbol } from "@/shared/currency";
 import tradovateLogo from "@/assets/brands/tradovate.png";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -183,7 +182,6 @@ function browserTimeZone(): string {
 }
 
 export default function Brokers() {
-  const { boxRef, height } = useAvailableHeight();
   const { user } = useAuth();
   const { accounts, activeAccount } = useAccounts();
   const { t, lang } = useT();
@@ -617,10 +615,10 @@ export default function Brokers() {
   );
 
   return (
-    <PageContainer ref={boxRef} measure="settings" fit height={height}>
+    <PageContainer measure="settings">
       {/* Page de mise en place, visitée rarement : sur ordinateur elle défile
           dans sa colonne, l'en-tête et les onglets de la section restent. */}
-      <ScrollArea className="tv-grow space-y-6">
+      <ScrollArea className="space-y-6">
         {/* ── PAS ENCORE CONNECTÉ : la promesse, le geste, la confiance ── */}
         {!hasConnections && connections !== null && (
           <Card

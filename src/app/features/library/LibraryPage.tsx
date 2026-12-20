@@ -9,7 +9,6 @@ import { useTradeFilter } from "@/app/features/journal/useTradeFilter";
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { stripRichText } from "@/shared/richText";
@@ -86,7 +85,6 @@ const PERIOD_PRESETS: {
  */
 export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const {
     filtered: deepLinked,
     filter: deepFilter,
@@ -302,7 +300,7 @@ export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
   );
 
   return (
-    <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
+    <PageContainer className="flex flex-col">
       {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
       <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
         <div className="relative min-w-0 flex-1 md:max-w-sm">
@@ -406,7 +404,7 @@ export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
         </div>
       )}
 
-      <ScrollArea onScroll={onGridScroll} className="tv-grow px-0.5 pb-1">
+      <ScrollArea onScroll={onGridScroll} className="px-0.5 pb-1">
         {trades.length === 0 ? (
           <EmptyState
             icon={<Images className="h-7 w-7" />}

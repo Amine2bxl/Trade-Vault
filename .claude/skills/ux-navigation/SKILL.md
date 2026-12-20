@@ -7,9 +7,16 @@ description: Règles UX et navigation de TradeVault — source unique `navigatio
 
 ## Source unique
 
-`src/app/shell/navigation.ts` alimente **Sidebar + MobileNav + palette ⌘K**. On
-n'ajoute jamais une destination dans une seule des trois surfaces : on l'ajoute
-là, et les trois suivent.
+`src/app/shell/navigation.ts` alimente **la barre du haut + MobileNav + palette
+⌘K**. On n'ajoute jamais une destination dans une seule des trois surfaces : on
+l'ajoute là (`PAGE_META`, sa phrase `PAGE_DESC`, sa lettre `PAGE_KEYS` — une
+lettre ne sert qu'une fois), et les trois suivent.
+
+**La barre se personnalise (D-025)** : le trader épingle les pages qu'il garde
+dans le dock (`src/app/shell/navPins.ts`, sur l'appareil, 10 au plus, ordre
+fixe de la séance) ; les autres vivent dans « Plus » avec leur phrase et leur
+raccourci G + lettre (`useGoShortcuts`, ignoré dans un champ ou sous une
+modale). Une page non épinglée allume l'entrée épinglée de son espace.
 
 Les groupes suivent **le déroulé d'une session de trading**, pas une taxonomie :
 
@@ -105,8 +112,9 @@ le détail automatiquement. Le câblage domaine se fait **en un seul endroit**
 - Toutes les pages sauf le Dashboard en `lazy()` ; idem `EquityChart`,
   `AiAssistant`, `CommandPalette`, `ImportCsvModal`, `Onboarding`.
 - Les statistiques ne déclenchent **aucune requête** : calcul pur, mémoïsé.
-- Le rail de navigation ne bouge jamais : coque `h-dvh overflow-hidden`, seul
-  `<main>` défile.
+- La barre ne bouge jamais : coque `h-dvh overflow-hidden`, seul `<main>`
+  défile — et la page COULE dedans (D-025) : plus de page logée dans la
+  fenêtre, sauf Jarvis et le mur Premium.
 - Sur la landing : le héros reste eager, les sections sous la ligne de
   flottaison sont candidates au lazy.
 

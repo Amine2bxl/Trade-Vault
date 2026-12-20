@@ -4,7 +4,7 @@ import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
+import { PAGE_DESC, PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
 import { preloadPage } from "./pageModules";
 import type { TKey } from "../i18n/translations";
 import { useT } from "../i18n/LanguageContext";
@@ -32,31 +32,6 @@ import { useT } from "../i18n/LanguageContext";
  * bord garde son chiffre héros pour titre (le nom reste lu par les lecteurs
  * d'écran).
  */
-
-/** La phrase de chaque page : ce qu'elle donne, jamais comment. */
-const PAGE_DESC: Partial<Record<Page, TKey>> = {
-  inbox: "page.desc.inbox",
-  journal: "page.desc.journal",
-  checklist: "page.desc.checklist",
-  calendar: "page.desc.calendar",
-  library: "page.desc.library",
-  analytics: "page.desc.analytics",
-  mistakes: "page.desc.mistakes",
-  missed: "page.desc.missed",
-  insights: "page.desc.insights",
-  profile: "page.desc.profile",
-  news: "page.desc.news",
-  seasonality: "page.desc.seasonality",
-  calculator: "page.desc.calculator",
-  settings: "page.desc.settings",
-  reports: "page.desc.reports",
-  goals: "page.desc.goals",
-  tradingplan: "page.desc.tradingplan",
-  appearance: "page.desc.appearance",
-  subscription: "page.desc.subscription",
-  montecarlo: "page.desc.montecarlo",
-  brokers: "page.desc.brokers",
-};
 
 /** Le nom court de chaque vue, dans les onglets d'un espace. */
 const TAB_LABEL: Partial<Record<Page, TKey>> = {
