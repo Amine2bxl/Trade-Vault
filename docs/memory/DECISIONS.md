@@ -257,8 +257,15 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Conséquences : l'étoile d'un trade est aussi dans sa fiche (bureau et feuille mobile) et celle d'un setup manqué dans sa fiche ; tests `tests/favoriteIds.test.ts` et `tests/favoriteDays.test.ts`.
 
 ## D-022 — Chiffres en Lexend, texte en Inter
-- Date : 2026-12-16 · Statut : appliquée (choix du propriétaire, référence MyFundedFutures/Lucid)
+- Date : 2026-12-16 · Statut : REMPLACÉE par D-023 (choix du propriétaire, référence MyFundedFutures/Lucid)
 - Contexte : le propriétaire veut des chiffres plus épais et raffinés, façon tableau de bord de prop firm, sans changer la police de lecture.
 - Décision : `--font-figure` passe à Lexend (Google Fonts 400–800, repli Inter) ; `--font-lucid`/`--font-display` restent Inter ; `.tv-label` reste en Inter ; poids inchangés (héros 700, valeur 600, secondaire = texte, axes 500).
 - Écartées : changer toute l'app en Lexend (lecture des phrases moins sobre) ; police monospace pour les chiffres (trop technique).
 - Conséquences : `GOOGLE_FONTS_URL` charge Lexend ; `AGENTS.md`, `DESIGN_SYSTEM.md` §3 et D-008 mis à jour ; test `tests/figureFont.test.ts`.
+
+## D-023 — Une seule police, Geist (modèle Orbita) — remplace D-022
+- Date : 2026-12-20 · Statut : appliquée (choix du propriétaire, référence orbitajournal.com)
+- Contexte : le propriétaire prend Orbita comme modèle (animations, taille, police, barre, CTA) et demande sa police.
+- Décision : `--font-sans`, `--font-lucid`, `--font-display` et `--font-figure` passent à Geist (Google Fonts 400–800), repli Inter ; chiffres tabulaires inchangés ; Lexend et Space Grotesk ne sont plus chargés.
+- Écartées : garder Lexend pour les chiffres (deux dessins sur un même écran, Orbita n'en a qu'un).
+- Conséquences : `GOOGLE_FONTS_URL` charge Geist + Inter (repli) + Roboto Mono ; `AGENTS.md`, `DESIGN_SYSTEM.md` mis à jour ; test `tests/figureFont.test.ts`.

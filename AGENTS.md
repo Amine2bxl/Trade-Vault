@@ -68,15 +68,16 @@ suite ; ne jamais affaiblir une assertion pour passer.
   dans le fond étoilé, chiffre héros, actions rondes — 2026-12-20). Thème par
   défaut **`lucid`**, identité LUNEA noir et blanc (fond `#010102`, accent
   argent `#dfe3e7`, CTA noir métallique en relief à texte blanc, KPI de ratio
-  en blanc, aucun vert hors des MONTANTS de P&L `#61f8ab`, 2026-12-20) ; décor
-  3D vivant : présence en particules (`app/shell/ParticlePresence.tsx`),
-  courbe d'equity en particules derrière le chiffre héros, Terre 3D de News.
-  Le `:root` de `src/styles.css` reste
-  identique au thème par défaut. Inter porte le texte et l'interface sur l'app
-  et la vitrine ; les chiffres sont en Lexend tabulaire (`--font-figure`,
-  repli Inter), à la graisse de leur rôle (héros 700, valeur 600, secondaire =
-  texte) — le dessin un peu plus épais des écrans de prop firms
-  (MyFundedFutures). Verre = jetons `--tv-glass-*`, flou porté par
+  en blanc, aucun vert hors des MONTANTS de P&L `#61f8ab`, 2026-12-20) ;
+  **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de 46 px à
+  dock en pilule, titre de page visible 26 px + une phrase, colonne de
+  1280 px, sections titrées en 15 px, CTA en pilule ; décor 3D vivant
+  (`shared/ui/particle/`) : Jarvis a un corps en particules sur sa page,
+  globe en particules sous le chiffre héros et sur News, courbe d'equity en
+  particules en bas de Mistakes. Le `:root` de `src/styles.css` reste
+  identique au thème par défaut. Une seule police, **Geist** (D-023), pour le
+  texte, l'interface et les chiffres tabulaires (repli Inter), à la graisse
+  de leur rôle (héros 700, valeur 600, secondaire = texte). Verre = jetons `--tv-glass-*`, flou porté par
   `::before`, replis opaques obligatoires ; **jamais** sur une carte de
   contenu. Papier peint d'ambiance fixe permis, et une lueur d'ambiance
   TRÈS légère derrière les blocs (`.tv-page::before`, `.tv-glow`, plafond

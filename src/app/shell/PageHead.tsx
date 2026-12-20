@@ -4,7 +4,8 @@ import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import { PAGE_META, SECTION_META, sectionForPage } from "./navigation";
+import { PAGE_META } from "./navigation";
+import type { TKey } from "../i18n/translations";
 import { useT } from "../i18n/LanguageContext";
 
 /**
@@ -21,7 +22,43 @@ import { useT } from "../i18n/LanguageContext";
  *   • bureau — une seule rangée : les onglets de la section (ou la ligne
  *     d'état de la page) à gauche, les actions à droite. Le rail porte déjà
  *     le compte, la cloche et les réglages.
+ *
+ * ══ LA COUPE ORBITA (2026-12-20) ══
+ * Le titre revient, visible, à la manière d'Orbita : le nom de la page en
+ * 26 px demi-gras serré, une phrase qui dit ce que la page donne au trader,
+ * les actions à droite. La barre du haut n'affiche plus que des icônes et le
+ * nom de la page active : le titre ne répète donc plus rien. Le tableau de
+ * bord garde son chiffre héros pour titre (le nom reste lu par les lecteurs
+ * d'écran).
  */
+
+/** La phrase de chaque page : ce qu'elle donne, jamais comment. */
+const PAGE_DESC: Partial<Record<Page, TKey>> = {
+  inbox: "page.desc.inbox",
+  journal: "page.desc.journal",
+  checklist: "page.desc.checklist",
+  calendar: "page.desc.calendar",
+  library: "page.desc.library",
+  analytics: "page.desc.analytics",
+  mistakes: "page.desc.mistakes",
+  missed: "page.desc.missed",
+  insights: "page.desc.insights",
+  profile: "page.desc.profile",
+  news: "page.desc.news",
+  seasonality: "page.desc.seasonality",
+  calculator: "page.desc.calculator",
+  settings: "page.desc.settings",
+  reports: "page.desc.reports",
+  goals: "page.desc.goals",
+  tradingplan: "page.desc.tradingplan",
+  appearance: "page.desc.appearance",
+  subscription: "page.desc.subscription",
+  montecarlo: "page.desc.montecarlo",
+  brokers: "page.desc.brokers",
+};
+
+/** Pages dont le titre reste réservé aux lecteurs d'écran. */
+const QUIET_TITLE = new Set<Page>(["dashboard"]);
 export default function PageHead({
   page,
   setPage,
@@ -34,8 +71,9 @@ export default function PageHead({
   lead: ReactNode;
 }) {
   const { t } = useT();
-  const section = sectionForPage(page);
-  const title = t(section ? SECTION_META[section].labelKey : PAGE_META[page].labelKey);
+  const title = t(PAGE_META[page].labelKey);
+  const descKey = PAGE_DESC[page];
+  const quiet = QUIET_TITLE.has(page);
 
   return (
     <>
@@ -44,12 +82,15 @@ export default function PageHead({
           contenu — poussière d'argent et lumière. */}
       <AmbientField />
       <div className={cn("app-page-head mx-auto w-full px-4 pt-3 md:px-6 md:pt-5", PAGE_WIDTH)}>
-        <h1 className="sr-only">{title}</h1>
         <MobileActions page={page} setPage={setPage} />
-        <div className="mt-2 flex min-h-9 items-center gap-2 md:mt-0 md:gap-3">
-          <div className="min-w-0 flex-1">{lead}</div>
-          {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        <div className="app-page-titlebar">
+          <div className="min-w-0 flex-1">
+            <h1 className={quiet ? "sr-only" : "app-page-title"}>{title}</h1>
+            {!quiet && descKey && <p className="app-page-desc">{t(descKey)}</p>}
+          </div>
+          {actions && <div className="app-page-actions">{actions}</div>}
         </div>
+        {lead && <div className="app-page-lead">{lead}</div>}
       </div>
     </>
   );

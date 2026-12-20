@@ -47,7 +47,7 @@ L'élévation est réservée aux modales et menus ; une carte de graphique ou de
 statistique ne change plus de fond au survol.
 
 `PageContainer` porte les marges communes (`px-3 py-2 md:px-5 md:py-3`) et la
-largeur unique `PAGE_WIDTH` (pleine largeur depuis le 2026-11-15, `shared/ui/tokens.ts`), partagée par l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
+largeur unique `PAGE_WIDTH` (colonne de 1280 px depuis la coupe Orbita du 2026-12-20, `shared/ui/tokens.ts`), partagée par l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
 directement). Les pages de réglages (Réglages, Profil, Apparence, Abonnement — Brokers est
 masquée, `HIDDEN_PAGES`) passent `measure="settings"` : même cadre que l'en-tête,
 et dedans `SETTINGS_WIDTH` (pleine largeur, elle aussi) ; la page Abonnement
@@ -77,15 +77,26 @@ sans champ de particules ni flash plein écran.
 3. Les **KPI de ratio ou de compte** (taux de réussite, PF, R moyen, jours
    gagnants, discipline) sont à l'encre blanche ; vert et rouge restent aux
    montants de P&L (chiffre héros, P&L du mois, meilleur trade, R total).
-4. Le **décor 3D** est vivant et honnête : présence en particules au bord
-   droit des pages (tête qui suit le curseur, anneau au clic, geste par
-   écran ; absente sur Jarvis, la carte des erreurs et sous 1024 px), courbe
-   d'equity en particules derrière le chiffre héros (vraies valeurs, aucune
-   graduation), Terre 3D noire et argent sur News.
-5. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
+4. Le **décor 3D** est vivant et honnête (`shared/ui/particle/`) : Jarvis a
+   un corps en particules sur sa page (`ParticleAgent`, le geste suit son
+   activité — écoute, réfléchit, parle ; la tête suit le curseur, anneau au
+   clic) ; globe en particules (`ParticleGlobe`) sous le chiffre héros, teinté
+   par le P&L de la période, et sur News (régions et enchaînement des
+   publications) ; courbe d'equity en particules (`ParticleEquityCurve`, vraies
+   valeurs, creux sous le plus haut en rouge) en bas de Mistakes, avec ses
+   cinq métriques et leur `n`.
+5. La **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de
+   46 px, dock en pilule de 34 px (entrées de 28 px, l'active porte son nom) ;
+   chaque page ouvre sur son titre visible (26 px, 600, -0,03 em) et une phrase
+   qui dit ce qu'elle donne (`page.desc.*`), actions à droite — le tableau de
+   bord garde son chiffre héros pour titre ; sections titrées en 15 px avec une
+   phrase de 13 px (`tv-section-*`) ; libellés en casse de phrase ; CTA et
+   boutons fantômes en pilule qui se soulèvent d'un pixel au survol. La
+   matière reste LUNEA (noir, argent, métal).
+6. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
    coloré ou surface à ~10 % d'opacité, jamais un aplat. Le P&L **ne suit aucun
    thème**.
-6. Un titre n'est jamais peint en vert (le contre-temps d'une accroche est gris).
+7. Un titre n'est jamais peint en vert (le contre-temps d'une accroche est gris).
 
 **Ce qui ne change jamais** : rien ne rayonne (ni ombre colorée, ni halo, ni
 `animate-ping`, ni dégradé sur un texte, un bouton ou une carte ; les seules
@@ -137,7 +148,11 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 ## 3. Typographie
 
-**Texte et interface : Inter**, sur l'app connectée comme sur la vitrine
+**Une seule police : Geist** (D-023, 2026-12-20, modèle Orbita) — texte,
+interface et chiffres, sur l'app comme sur la vitrine ; Inter n'est plus que
+le repli immédiat de chaque jeton. Historique ci-dessous.
+
+**Texte et interface : Inter** (historique, remplacé par Geist), sur l'app connectée comme sur la vitrine
 (décision du propriétaire, 2026-12-12 — la référence est le terminal de
 backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
 Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales
@@ -145,7 +160,7 @@ comprises, avec le dessin standard d'Inter (`font-feature-settings: normal`,
 approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
 Inter est chargé depuis Google Fonts (400–800) en non bloquant (`__root.tsx`).
 
-**Chiffres** : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
+**Chiffres** (historique, remplacé par Geist tabulaire) : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
 Google Fonts (400–800) — décision du 2026-12-16 : un dessin légèrement plus
 épais et naturel, dans l'esprit des tableaux de bord de prop firms
 (MyFundedFutures). Trois graisses pour trois rôles — le chiffre héros à 700

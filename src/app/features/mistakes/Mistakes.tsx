@@ -22,6 +22,7 @@ import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { BehaviorScenarioCard } from "./BehaviorScenarioCard";
 import { ProgressExperimentCard } from "./ProgressExperimentCard";
 import MistakeMap from "./MistakeMap";
+import { MistakesCurve } from "./MistakesCurve";
 import { Voie, BandeFamilles, ApresPerte, TON_VOIE, type VoieId } from "./MistakePlanParts";
 
 interface MistakesProps {
@@ -498,6 +499,8 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
             </div>
           )}
         </>
+        {/* En bas : la courbe d'equity en particules et ses chiffres. */}
+        <MistakesCurve trades={trades} />
       </ScrollArea>
     </PageContainer>
   );

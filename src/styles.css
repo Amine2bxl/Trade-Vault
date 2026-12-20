@@ -68,7 +68,9 @@
  * ============================================================ */
 @theme {
   /* ----------------------------------------------------------------
-   * Typographie — Inter porte le texte et l'interface, Lexend porte les
+   * Typographie — UNE police, Geist (D-023, modèle Orbita), pour le texte,
+   * l'interface ET les chiffres (tabulaires). Inter reste le repli immédiat.
+   * Historique : Inter porte le texte et l'interface, Lexend porte les
    * chiffres (`--font-figure`). La grotesque neutre Inter garde la lecture des
    * phrases et des titres ; Lexend, inspirée des écrans de prop firms comme
    * MyFundedFutures, donne aux montants, R et KPI un dessin un peu plus épais
@@ -76,7 +78,8 @@
    * Roboto Mono sert aux rares données techniques (codes, heures).
    * ---------------------------------------------------------------- */
   --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   --font-mono:
     "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
@@ -355,21 +358,20 @@
      classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica,
-    Arial, sans-serif;
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
      P&L n'avait pas le même dessin sur deux écrans. Le nom du jeton reste pour
      ne pas toucher ses ~40 points d'appel. */
   --font-lucid:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  /* Les chiffres sont en Lexend, tabulaires, à la graisse de leur rôle : un
-     dessin un peu plus épais et naturel, dans l'esprit des tableaux de bord de
-     prop firms (MyFundedFutures). Inter reste le repli immédiat. */
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  /* Les chiffres sont en Geist tabulaire (D-023), à la graisse de leur rôle.
+     Inter reste le repli immédiat. */
   --font-figure:
-    "Lexend", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
   /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
      monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
@@ -6486,28 +6488,6 @@ thead .plan-cmp-col.is-pro {
 .macro-globe-panel {
   position: relative;
   height: var(--macro-h, 250px);
-}
-.macro-globe-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  cursor: grab;
-  touch-action: pan-y;
-}
-.macro-globe-canvas:active {
-  cursor: grabbing;
-}
-.macro-globe-hint {
-  position: absolute;
-  right: 12px;
-  bottom: 10px;
-  left: 12px;
-  overflow: hidden;
-  font-size: 10px;
-  color: var(--tv-text-muted);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  pointer-events: none;
 }
 .macro-term {
   display: flex;

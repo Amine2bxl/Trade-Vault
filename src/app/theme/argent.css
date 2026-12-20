@@ -438,52 +438,219 @@ body {
   }
 }
 
-/* ── LE CHIFFRE HÉROS ET SA COURBE EN PARTICULES ──────────────────────────
-   La courbe d'equity en 3D vit DERRIÈRE le P&L du tableau de bord : elle
-   déborde un peu du bandeau, s'efface en haut et en bas, et laisse le centre
-   (le chiffre) plus sombre pour qu'il se lise toujours. */
+/* ── LE CHIFFRE HÉROS ET SON HORIZON (modèle Orbita) ──────────────────────
+   Le globe en particules se lève sous le P&L : le bandeau grandit, le globe
+   est posé bas et plus large que le contenu, si bien qu'on n'en voit que la
+   calotte — un horizon. Fondu en bas et sur les côtés : il entre dans la
+   page au lieu d'y être posé. Le texte passe devant (ordre d'empilement). */
 .dash-hero {
   position: relative;
   isolation: isolate;
+  min-height: clamp(300px, 44vh, 440px);
+  justify-content: center;
 }
-.dash-hero-field {
+.dash-hero > :not(.dash-hero-globe) {
+  position: relative;
+  z-index: 1;
+}
+.dash-hero-globe {
   position: absolute;
-  inset: -28px -3% -12px;
-  z-index: -1;
+  left: 50%;
+  top: 46%;
+  z-index: 0;
+  width: min(1180px, 130%);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
   pointer-events: none;
-  opacity: 0.9;
-  -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
-    radial-gradient(34% 30% at 50% 34%, rgb(0 0 0 / 0.35), #000 100%);
-  -webkit-mask-composite: source-in, source-in;
-  mask-image:
-    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
-    linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
-    radial-gradient(34% 30% at 50% 34%, rgb(0 0 0 / 0.35), #000 100%);
-  mask-composite: intersect, intersect;
+  opacity: 0.95;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 26%, transparent 46%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 26%, transparent 46%);
 }
 
-/* ── LA PRÉSENCE : LE PERSONNAGE EN PARTICULES DANS LE FOND ─────────────────
-   Bord droit, ancré en bas, coupé à la poitrine : il occupe vraiment la
-   place (près de la moitié de la hauteur d'écran) sans jamais recouvrir le
-   contenu — il est DESSOUS (ordre du DOM, `<main>` passe devant) et ne
-   capte aucun clic. Le fondu à gauche le laisse entrer dans la page au lieu
-   d'y être collé. Absent sous 1024 px. */
-.tv-presence {
-  position: fixed;
-  right: -2vw;
-  bottom: -10vh;
-  z-index: 0;
-  width: min(42vw, 760px);
-  height: min(96vh, 1040px);
-  pointer-events: none;
-  opacity: 0.62;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+/* ── JARVIS A UN CORPS : LA SCÈNE ET LA CONVERSATION ──────────────────────
+   Sur grand écran, la page se coupe en deux : à gauche le buste en
+   particules, ancré en bas, qui occupe toute la hauteur ; à droite la
+   conversation. Sur téléphone, le buste se pose au-dessus, plus court. */
+.jarvis-stage-layout {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
 }
-@media (max-width: 1023px) {
-  .tv-presence {
-    display: none;
+.jarvis-stage {
+  position: relative;
+  height: clamp(180px, 30vh, 260px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+}
+@media (min-width: 1024px) {
+  .jarvis-stage-layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .jarvis-stage {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+  }
+}
+
+/* ══ LA COUPE ORBITA (2026-12-20) ════════════════════════════════════════
+   Orbita (orbitajournal.com) est le modèle de structure : barre fine, dock
+   en pilule, titre de page en 26 px serré avec sa phrase, sections sans
+   plaque titrées en 15 px, libellés en casse de phrase, CTA en pilule qui
+   se soulèvent d'un pixel. La MATIÈRE reste celle de LUNEA : noir, argent,
+   métal en relief. Préfixe `html` : ces règles passent devant les feuilles
+   de composants chargées après ce thème. */
+
+/* La barre : 46 px, dock 34 px, entrées 28 px, CTA pilule 30 px. */
+html .top-nav-wrap {
+  height: 46px;
+}
+html .top-nav .top-nav-dock {
+  height: 34px;
+  padding: 3px;
+}
+html .top-nav .top-nav-dock-item {
+  height: 28px;
+  gap: 6px;
+  padding: 0 9px;
+}
+html .top-nav .top-nav-cta,
+html .btn-primary.top-nav-cta {
+  height: 30px;
+  padding: 0 13px 0 10px;
+  border-radius: 999px;
+}
+
+/* L'en-tête de page : titre + phrase à gauche, actions à droite. */
+.app-page-titlebar {
+  display: flex;
+  min-height: 36px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.app-page-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--tv-text-primary);
+}
+.app-page-desc {
+  margin-top: 4px;
+  max-width: 62ch;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tv-text-secondary);
+}
+.app-page-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.app-page-lead {
+  min-width: 0;
+  margin-top: 14px;
+}
+@media (max-width: 767px) {
+  .app-page-title {
+    font-size: 22px;
+  }
+  .app-page-desc {
+    font-size: 12.5px;
+  }
+}
+
+/* Les sections : un titre de 15 px demi-gras, une phrase grise. */
+.tv-title,
+.tv-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tv-text-primary);
+}
+.tv-section-head {
+  margin-bottom: 12px;
+}
+.tv-section-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tv-text-secondary);
+}
+
+/* Les libellés : casse de phrase, comme du texte (plus de petites
+   capitales espacées). */
+.tv-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Les CTA : pilules. La matière métal ne change pas ; au survol, le bouton
+   se soulève d'un pixel avec la courbe d'Orbita. */
+.btn-primary,
+.btn-accent,
+.btn-ghost,
+.btn-subtle,
+.tv-entry-button {
+  border-radius: 999px !important;
+  font-weight: 600;
+  transition:
+    translate 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease,
+    background 160ms ease;
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover,
+  .btn-accent:not(:disabled):hover,
+  .tv-entry-button:not(:disabled):hover,
+  .top-nav-cta:hover {
+    translate: 0 -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost,
+  .btn-subtle,
+  .tv-entry-button {
+    transition: none;
+  }
+  .btn-primary:hover,
+  .btn-accent:hover,
+  .tv-entry-button:hover,
+  .top-nav-cta:hover {
+    translate: none;
+  }
+}
+
+/* ── MISTAKES : LA COURBE EN BAS DE PAGE ──────────────────────────────── */
+.tv-mistakes-curve {
+  margin-top: 40px;
+}
+.tv-mistakes-curve-stage {
+  position: relative;
+  height: clamp(300px, 46vh, 520px);
+  margin-inline: -8px;
+}
+.tv-mistakes-curve-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  .tv-mistakes-curve-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 }

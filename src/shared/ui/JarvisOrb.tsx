@@ -1,9 +1,9 @@
 import { lazy, Suspense } from "react";
 import { cn } from "./cn";
 import { StaticBust } from "./particle/StaticBust";
-import type { BustMode } from "./particle/ParticleAgent";
+import { JARVIS_BUST_MODE, type JarvisOrbState } from "./particle/jarvisBust";
 
-export type JarvisOrbState = "idle" | "listening" | "thinking" | "speaking";
+export type { JarvisOrbState } from "./particle/jarvisBust";
 
 /**
  * JARVIS — LE BONHOMME EN PARTICULES.
@@ -19,13 +19,6 @@ export type JarvisOrbState = "idle" | "listening" | "thinking" | "speaking";
  * points SVG), donc jamais d'écran vide.
  */
 const ParticleAgent = lazy(() => import("./particle/ParticleAgent"));
-
-const STATE_MODE: Record<JarvisOrbState, BustMode> = {
-  idle: "breathing",
-  listening: "listening",
-  thinking: "thinking",
-  speaking: "speaking",
-};
 
 export function JarvisOrb({
   state = "idle",
@@ -49,7 +42,7 @@ export function JarvisOrb({
     >
       <Suspense fallback={<StaticBust className="h-full w-full" />}>
         <ParticleAgent
-          state={STATE_MODE[state]}
+          state={JARVIS_BUST_MODE[state]}
           auto={false}
           followCursor={false}
           className="h-full w-full"

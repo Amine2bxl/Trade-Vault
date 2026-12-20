@@ -30,6 +30,9 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
   bloqué, voix du Mode Terminal, setups manqués, un seul moteur de capture, l'IA lit / le domaine
   tranche, la capture n'écrit jamais dans le journal.
 - D-020 : le résultat, jamais le processus (règle universelle, `AGENTS.md`).
+- D-023 (remplace D-022) : une seule police, Geist ; coupe Orbita (barre 46 px, titre de page visible + phrase,
+  colonne 1280 px, CTA en pilule) ; Jarvis a un corps en particules, globe sous le héros et sur News,
+  courbe d'equity en particules en bas de Mistakes (2026-12-20).
 - Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
 
 ## Prochaines étapes

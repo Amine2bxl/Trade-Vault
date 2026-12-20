@@ -23,28 +23,6 @@
   ) !important;
   overflow: visible;
 }
-.macro-globe-stage {
-  position: absolute;
-  inset: 0;
-}
-.macro-globe-stage .macro-globe-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.macro-globe-overlay {
-  z-index: 1;
-}
-.macro-globe-hint {
-  z-index: 2;
-  right: 14px;
-  bottom: 12px;
-  left: 14px;
-  font-size: 10.5px;
-  letter-spacing: 0.01em;
-  color: rgb(231 233 237 / 0.55);
-}
 .macro-term {
   border-radius: 22px;
   padding: 12px 14px;
@@ -269,9 +247,6 @@
   animation-duration: 460ms;
   animation-timing-function: var(--lg-out);
   animation-fill-mode: both;
-}
-.macro-globe-panel .macro-globe-canvas {
-  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

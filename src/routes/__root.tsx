@@ -31,12 +31,11 @@ const ROOT_DESCRIPTION =
   "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
 
 /** Google Fonts — chargées en non-bloquant (preload → stylesheet après paint).
- *  Inter porte le texte et l'interface ; Lexend porte les CHIFFRES
- *  (`--font-figure`) : dessin légèrement plus épais et très lisible, celui des
- *  écrans de prop firms comme MyFundedFutures. Roboto Mono sert aux rares
+ *  Geist porte TOUT — texte, interface et chiffres tabulaires (D-023, modèle
+ *  Orbita) ; Inter n'est plus que le repli immédiat. Roboto Mono sert aux rares
  *  données techniques (codes, heures). */
 const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";

@@ -126,7 +126,10 @@ export const motion = {
 // largeur du site, pour toutes les pages ». Le cadre de l'app donne déjà les
 // marges ; une colonne plafonnée à 1400 px laissait des bandes vides sur les
 // grands écrans.
-export const PAGE_WIDTH = "max-w-none";
+// COUPE ORBITA (décision du propriétaire, 2026-12-20) : Orbita est le modèle
+// de « taille du site » — une colonne centrée de 1280 px, de l'air autour.
+// Remplace la pleine largeur du 2026-11-15.
+export const PAGE_WIDTH = "max-w-[1280px]";
 
 /* LES PAGES DE RÉGLAGES (Réglages, Profil, Apparence, Brokers, Abonnement)
    partagent UNE largeur de lecture : on passe de l'une à l'autre par les

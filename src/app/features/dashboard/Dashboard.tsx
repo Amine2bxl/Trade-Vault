@@ -52,9 +52,26 @@ import AccountSwitcher from "@/app/shell/AccountSwitcher";
 // (landing page), but the equity chart — below the fold — is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChart"));
-/* La courbe en particules 3D, décor vivant du chiffre héros : chargée à part
-   (WebGL), elle ne retarde jamais la première peinture du tableau. */
-const ParticleEquity = lazyPage(() => import("@/shared/ui/particle/ParticleEquity"));
+/* Le globe en particules, horizon du chiffre héros (modèle Orbita) : chargé
+   à part (WebGL), il ne retarde jamais la première peinture du tableau. */
+const ParticleGlobe = lazyPage(() =>
+  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
+);
+
+/* Les quatre places qui rythment la journée de trading, reliées dans l'ordre
+   où la séance passe de l'une à l'autre. Décor : aucun chiffre n'y est lu. */
+const HERO_CITIES = [
+  { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
+  { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
+  { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
+  { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
+];
+const HERO_LINKS = [
+  { from: "syd", to: "tyo", value: 0.45 },
+  { from: "tyo", to: "lon", value: 0.6 },
+  { from: "lon", to: "nyc", value: 0.95 },
+  { from: "nyc", to: "tyo", value: 0.4 },
+];
 
 interface DashboardProps {
   trades: Trade[];
@@ -410,8 +427,6 @@ export default function Dashboard({
       : t(PERIOD_LONG[period]);
 
   const gain = stats.totalPnl >= 0;
-  // La série d'equity de la période, telle que la courbe du tableau la lit.
-  const heroCurve = useMemo(() => stats.equityCurve.map((p) => p.equity), [stats.equityCurve]);
   /* `streakLabel` / `streakColor` ont été supprimés : la série s'affichait en
      pied de tuile, dans la grille de détail ET dans la carte de série — trois
      fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
@@ -611,16 +626,21 @@ export default function Dashboard({
                   className="dash-hero dash-arrive"
                   aria-label={t("dashboard.netPnl")}
                 >
-                  {/* Derrière le chiffre, SA courbe — les vraies valeurs de la
-                      période, en particules 3D. Décor seulement : la lecture
-                      exacte (axes, dates) reste le graphe du tableau. */}
-                  {heroCurve.length > 1 && (
-                    <div className="dash-hero-field" aria-hidden>
-                      <Suspense fallback={null}>
-                        <ParticleEquity values={heroCurve} />
-                      </Suspense>
-                    </div>
-                  )}
+                  {/* Sous le chiffre, l'horizon : le globe en particules se
+                      lève derrière le P&L et prend la couleur du résultat
+                      (vert en gain, rouge en perte) — le seul vert de la scène
+                      reste celui d'un montant. */}
+                  <div className="dash-hero-globe" aria-hidden>
+                    <Suspense fallback={null}>
+                      <ParticleGlobe
+                        cities={HERO_CITIES}
+                        links={HERO_LINKS}
+                        accent={gain ? "#61f8ab" : "#f87171"}
+                        spin={0.05}
+                        className="relative h-full w-full"
+                      />
+                    </Suspense>
+                  </div>
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(

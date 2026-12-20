@@ -48,7 +48,6 @@ import PageHead from "@/app/shell/PageHead";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
-import { ParticlePresence } from "@/app/shell/ParticlePresence";
 import MobileNav from "@/app/shell/MobileNav";
 
 /**
@@ -91,7 +90,19 @@ const Jarvis = lazy(() => import("@/app/features/jarvis/Jarvis"));
 
 const MonteCarlo = lazy(() => import("@/app/features/monte-carlo/MonteCarlo"));
 const Analytics = lazy(() => import("@/app/features/analytics/Analytics"));
-const MacroGlobe3D = lazy(() => import("@/app/features/news/MacroGlobe3D"));
+const ParticleGlobe = lazy(() =>
+  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
+);
+const ParticleEquityCurve = lazy(() =>
+  import("@/shared/ui/particle/ParticleEquityCurve").then((m) => ({
+    default: m.ParticleEquityCurve,
+  })),
+);
+const ParticleAnalytics = lazy(() =>
+  import("@/shared/ui/particle/ParticleAnalytics").then((m) => ({
+    default: m.ParticleAnalytics,
+  })),
+);
 const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
 const EquityChart = lazy(() => import("@/app/trading/EquityChart"));
 const Mistakes = lazy(() => import("@/app/features/mistakes/Mistakes"));
@@ -324,7 +335,6 @@ function DevUiBody({
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopNav page={shellPage} setPage={noop} />
-      <ParticlePresence page={shellPage} />
       <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">{body}</main>
       <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
     </div>
@@ -722,15 +732,26 @@ function ParticlesHarness() {
       <div className="h-[260px]">
         <EquityChart data={equityData} />
       </div>
-      <div className="h-[320px]">
-        <MacroGlobe3D
-          stats={stats}
-          selected={new Set()}
-          flow={[]}
-          focus={null}
-          label="Earth"
-          onSelect={() => {}}
+      {/* Les modules en particules : globe, courbe, colonnes. */}
+      <div className="h-[420px]">
+        <ParticleGlobe
+          cities={stats.map((r) => ({ id: r.currency, lat: r.lat, lon: r.lon, weight: 0.6 }))}
+          links={[
+            { from: "USD", to: "EUR", value: 0.9 },
+            { from: "EUR", to: "JPY", value: 0.6 },
+            { from: "GBP", to: "USD", value: 0.7 },
+          ]}
+          className="relative h-full w-full"
         />
+      </div>
+      <div className="h-[360px]">
+        <ParticleEquityCurve
+          values={[100, 104, 101, 108, 112, 106, 99, 103, 111, 118, 115, 121]}
+          className="relative h-full w-full"
+        />
+      </div>
+      <div className="h-[320px]">
+        <ParticleAnalytics values={[3, 5, 2, 7, 4, 6, 8, 5]} className="relative h-full w-full" />
       </div>
       <div className="h-[260px]">
         <ParticleAgent state="idle" />

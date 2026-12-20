@@ -1,10 +1,9 @@
-import { useMemo, useState } from "react";
+import { Suspense, lazy, useMemo, useState } from "react";
 import { Activity, Globe } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import type { CalendarEvent } from "@/modules/economic-calendar";
-import MacroGlobe from "./MacroGlobe3D";
 import {
   eventFlow,
   flagOf,
@@ -37,6 +36,11 @@ const SESSION_KEYS: Record<SessionWindow["key"], TKey> = {
    semaine), à droite le terminal (sessions ouvertes, activité par région,
    flux horaire, prochaines publications). Un clic sur une région filtre le
    tableau du calendrier, dans les deux sens. */
+/* Le globe en particules (WebGL) : son propre morceau, chargé après la page. */
+const ParticleGlobe = lazy(() =>
+  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
+);
+
 export default function MacroTerminal({
   events,
   now,
@@ -73,6 +77,42 @@ export default function MacroTerminal({
   }, [stats]);
   const focusCurrency =
     pin ?? liveTop ?? next[0]?.currency ?? (selected.size === 1 ? [...selected][0] : null);
+  /* Le globe lit les MÊMES données que le terminal : une place par région
+     (sa taille = l'activité de la semaine), un arc entre deux publications
+     qui se suivent, et la région suivie au premier plan. */
+  const cities = useMemo(
+    () =>
+      stats.map((s) => ({
+        id: s.currency,
+        lat: s.lat,
+        lon: s.lon,
+        weight: 0.25 + 0.75 * (s.weight / maxRegion),
+      })),
+    [stats, maxRegion],
+  );
+  const links = useMemo(
+    () =>
+      sequence.slice(1).map((to, i) => ({
+        from: sequence[i],
+        to,
+        value: 1 - i / Math.max(1, sequence.length),
+      })),
+    [sequence],
+  );
+  const focusPoint = stats.find((s) => s.currency === focusCurrency);
+  const globeFocus = useMemo(
+    () =>
+      focusPoint
+        ? {
+            id: focusPoint.currency,
+            lat: focusPoint.lat,
+            lon: focusPoint.lon,
+            span: 22,
+            zoom: 1.35,
+          }
+        : null,
+    [focusPoint],
+  );
   const pick = (currency: string) => {
     setPin(currency);
     onToggleCurrency(currency);
@@ -81,15 +121,15 @@ export default function MacroTerminal({
   return (
     <section className="macro-console" aria-label={t("news.macroTitle")}>
       <div className="macro-panel macro-globe-panel">
-        <MacroGlobe
-          stats={stats}
-          selected={selected}
-          flow={sequence}
-          focus={focusCurrency}
-          label={t("news.macroGlobe")}
-          onSelect={pick}
-        />
-        <span className="macro-globe-hint">{t("news.macroGlobeHint")}</span>
+        <Suspense fallback={null}>
+          <ParticleGlobe
+            cities={cities}
+            links={links}
+            focus={globeFocus}
+            ariaLabel={t("news.macroGlobe")}
+            className="relative h-full w-full"
+          />
+        </Suspense>
       </div>
 
       <div className="macro-panel macro-term">
