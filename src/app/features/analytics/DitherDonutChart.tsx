@@ -34,13 +34,6 @@ const hash = (x: number, y: number) => {
   return h - Math.floor(h);
 };
 
-const hexToRgba = (hex: string, alpha: number) => {
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
-};
-
 /** Un secteur arrondi du donut, tracé dans le repère logique de 200 × 200. */
 const drawRoundedWedge = (
   ctx: CanvasRenderingContext2D,
@@ -238,11 +231,6 @@ export default function DitherDonutChart({
 
         ctx.globalAlpha = isHovered ? 1 : isAnyHovered ? 0.3 * 0.72 : 0.72;
         ctx.fillStyle = seg.color;
-
-        if (isHovered) {
-          ctx.shadowColor = hexToRgba(seg.color, 0.55);
-          ctx.shadowBlur = 5;
-        }
 
         const cell = 4.6;
         const t2 = timeRef.current;

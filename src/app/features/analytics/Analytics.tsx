@@ -243,14 +243,15 @@ export default function Analytics({ trades }: AnalyticsProps) {
     [stats.pnlByStrategy],
   );
   const winLossData = useMemo<DonutSegment[]>(() => {
-    // Couleurs de DONNÉE, fixes comme les jetons `--tv-chart-*` : le canvas
-    // ne lit pas les variables CSS, on reprend leurs valeurs exactes.
+    // Donut LUNEA en noir, blanc et gris : le canvas ne lit pas les variables
+    // CSS, on pose directement les valeurs (gagnant clair, perdant gris,
+    // neutre gris foncé). Aucun vert hors des montants de P&L.
     const arr: DonutSegment[] = [
-      { name: t("common.win"), value: stats.wins, color: "#61f8ab" },
-      { name: t("common.loss"), value: stats.losses, color: "#f87171" },
+      { name: t("common.win"), value: stats.wins, color: "#f2f4f6" },
+      { name: t("common.loss"), value: stats.losses, color: "#7b8492" },
     ];
     if (stats.breakEven > 0)
-      arr.push({ name: t("common.be"), value: stats.breakEven, color: "#f59e0b" });
+      arr.push({ name: t("common.be"), value: stats.breakEven, color: "#3d434c" });
     return arr;
   }, [stats.wins, stats.losses, stats.breakEven, t]);
   const pnlDistribution = useMemo(() => {
