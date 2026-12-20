@@ -57,6 +57,7 @@ import TopNav from "@/app/shell/TopNav";
 import { useFiguresHidden, useMoneyUnit } from "@/shared/currency";
 import { useGoShortcuts } from "@/app/shell/useGoShortcuts";
 import MobileNav from "@/app/shell/MobileNav";
+const AppleSpotlight = lazy(() => import("@/app/shell/AppleSpotlight"));
 
 /**
  * BANC D'ESSAI VISUEL — `/dev/ui`, EN DÉVELOPPEMENT UNIQUEMENT.
@@ -158,6 +159,7 @@ const IDS = [
   "onboarding",
   "particles",
   "intro",
+  "spotlight",
 ] as const;
 type EcranId = (typeof IDS)[number];
 
@@ -345,6 +347,17 @@ function DevUiBody({
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
             {ecran === "particles" && <ParticlesHarness />}
             {ecran === "intro" && <IntroHarness />}
+            {ecran === "spotlight" && (
+              <AppleSpotlight
+                open
+                onClose={noop}
+                trades={trades}
+                setPage={noop}
+                onAddTrade={noop}
+                onOpenImport={noop}
+                onViewTrade={noop}
+              />
+            )}
           </Suspense>
         </PreviewWall>
       </div>
