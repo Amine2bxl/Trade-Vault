@@ -1,4 +1,4 @@
-import { Button, EmptyState, PageContainer, ScrollArea } from "@/shared/ui";
+import { Button, EmptyState, PageContainer } from "@/shared/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthCelebration from "./MonthCelebration";
 import { Loader2, Flag } from "@/shared/ui/icons";
@@ -257,7 +257,7 @@ export default function Goals({
 
   return (
     <Frame embedded={embedded}>
-      <ScrollArea className="">
+      <div>
         {loadFailed ? (
           <EmptyState
             icon={<Flag className="h-6 w-6" />}
@@ -300,7 +300,7 @@ export default function Goals({
             forecast={capitalForecast}
           />
         )}
-      </ScrollArea>
+      </div>
 
       {fete && (
         <MonthCelebration mois={fete.mois} total={fete.total} onDone={() => setFete(null)} />

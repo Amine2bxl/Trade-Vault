@@ -13,10 +13,13 @@ import {
   Loader2,
   X,
   Scale,
+  ChevronLeft,
+  ChevronRight,
 } from "@/shared/ui/icons";
+import type { TKey } from "@/app/i18n/translations";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
-import { PageContainer, PageToolbar, SubNav, Textarea, type SubNavItem } from "@/shared/ui";
+import { Button, PageContainer, PageToolbar, SubNav, Textarea, type SubNavItem } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import type { Page, Trade } from "@/app/types";
 import Goals from "@/app/features/goals/Goals";
@@ -285,6 +288,40 @@ export default function TradingPlan({
     [restes, t],
   );
 
+  /* La première partie qui attend encore une réponse : le seul bouton dont
+     un plan incomplet a besoin. */
+  const nextPartie = PARTIES.find((p) => p !== "rules" && restes[p][1] > restes[p][0]) ?? null;
+  /* L'essentiel du plan, toujours lisible sans ouvrir les six onglets :
+     chaque chiffre mène directement à la partie qui le règle. */
+  const essentiel: { label: TKey; value: string; partie: PartieId }[] = [
+    {
+      label: "tplan.maxRiskTrade",
+      value: plan.risk.maxRiskPerTradePct ? `${plan.risk.maxRiskPerTradePct}%` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.maxDailyLoss",
+      value: plan.risk.maxDailyLossPct ? `${plan.risk.maxDailyLossPct}%` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.minimumRR",
+      value: plan.risk.minRR ? `${plan.risk.minRR}R` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.maxTradesDay",
+      value: plan.limits.maxTradesPerDay || "—",
+      partie: "limits",
+    },
+    {
+      label: "tplan.mySetups",
+      value: `${plan.setups.length}/${MAX_SETUPS}`,
+      partie: "setups",
+    },
+  ];
+  const partieIdx = PARTIES.indexOf(partie);
+
   if (loading) {
     return (
       <PageContainer>
@@ -312,6 +349,38 @@ export default function TradingPlan({
           ariaLabel={t("tplan.planSections")}
         />
       </PageToolbar>
+
+      {/* ══ L'ESSENTIEL — la constitution du trader, lue d'un coup d'œil ══ */}
+      <div className="glass animate-fade-in-up space-y-2.5 rounded-2xl px-3.5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="tv-label text-slate-500">{t("tplan.constitution")}</span>
+          {nextPartie && (
+            <button
+              type="button"
+              onClick={() => ouvrirPartie(nextPartie)}
+              className="dash-link inline-flex items-center gap-1 text-xs font-semibold"
+            >
+              {t("tplan.completeNext").replace("{s}", t(`tplan.${nextPartie}` as TKey))}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+          {essentiel.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => ouvrirPartie(item.partie)}
+              className="group min-w-0 rounded-lg text-left"
+            >
+              <span className="tv-label block truncate text-slate-500 transition-colors group-hover:text-slate-300">
+                {t(item.label)}
+              </span>
+              <span className="tv-figure block text-sm text-white">{item.value}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       {/* ── Mission & terrain ── */}
       {partie === "mission" && (
@@ -586,6 +655,32 @@ export default function TradingPlan({
           <TradingRulesSection />
         </div>
       )}
+
+      {/* ── Passer d'une partie à la suivante sans remonter aux onglets. ── */}
+      <div className="flex items-center justify-between gap-2">
+        {partieIdx > 0 ? (
+          <button
+            type="button"
+            onClick={() => ouvrirPartie(PARTIES[partieIdx - 1])}
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+            {t(`tplan.${PARTIES[partieIdx - 1]}` as TKey)}
+          </button>
+        ) : (
+          <span />
+        )}
+        {partieIdx < PARTIES.length - 1 && (
+          <button
+            type="button"
+            onClick={() => ouvrirPartie(PARTIES[partieIdx + 1])}
+            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
+          >
+            {t(`tplan.${PARTIES[partieIdx + 1]}` as TKey)}
+            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+          </button>
+        )}
+      </div>
 
       {/* ── LES OBJECTIFS (D-027) — la même page, sous le plan : les règles
           et les cibles se lisent ensemble. L'ancienne adresse `/goals` mène
