@@ -514,13 +514,14 @@ function AccountCalendarPage({
             {
               label: t("calendar.winningDays"),
               value: `${monthlySummary.winDays}/${monthlySummary.tradingDays}`,
-              tone: monthlySummary.tradingDays === 0 ? "neutral" : "pos",
+              // Un compte de jours, pas un montant : encre blanche (2026-12-20).
+              tone: "neutral",
               delay: 2,
             },
             {
               label: t("dashboard.avgRR"),
               value: monthlySummary.avgRR === null ? "—" : monthlySummary.avgRR.toFixed(2),
-              tone: monthlySummary.avgRR === null ? "neutral" : "accent",
+              tone: "neutral",
               delay: 3,
             },
             {
@@ -543,14 +544,7 @@ function AccountCalendarPage({
                 monthlySummary.winRate === null
                   ? "\u2014"
                   : `${(monthlySummary.winRate * 100).toFixed(1)}%`,
-              tone:
-                monthlySummary.winRate === null
-                  ? "neutral"
-                  : monthlySummary.winRate > 0.5
-                    ? "pos"
-                    : monthlySummary.winRate < 0.5
-                      ? "neg"
-                      : "neutral",
+              tone: "neutral",
               delay: 5,
             },
           ] as const

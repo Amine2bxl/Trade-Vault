@@ -180,7 +180,7 @@ void main() {
   float bodySize = max(1.0, uSize * (0.8 + 0.7 * light) * persp * (0.75 + 0.5 * aSeed.y));
   gl_PointSize = bodySize;
   vAlpha = clamp(light, 0.0, 1.0);
-  // Près d'un quart des grains tirent vers le cyan glacé de LUNEA.
+  // Près d'un quart des grains tirent vers un argent plus froid.
   vCool = step(0.74, aSeed.z);
 }
 `;
@@ -193,8 +193,9 @@ varying float vCool;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.25, d) * vAlpha;
-  // Prémultiplié : argent, avec une poignée de grains en cyan glacé (#9CE1FF).
-  vec3 tint = mix(vec3(1.0), vec3(0.612, 0.882, 1.0), vCool);
+  // Prémultiplié : blanc, avec une poignée de grains d'argent froid — LUNEA
+  // est noir et blanc depuis le 2026-12-20, le cyan glacé est retiré.
+  vec3 tint = mix(vec3(1.0), vec3(0.78, 0.8, 0.84), vCool);
   gl_FragColor = vec4(tint * a, a);
 }
 `;

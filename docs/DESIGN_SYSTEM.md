@@ -62,13 +62,30 @@ sans champ de particules ni flash plein écran.
 
 **Noir et blanc, le vert réservé à la donnée (LUNEA, 2026-12-20) :**
 1. L'**accent** (`--tv-accent` `#dfe3e7`, argent) = une action : pastille
-   active blanche à texte noir, focus blanc. Les CTA sont des blocs NOIRS
-   (`--tv-cta` `#0a0a0b`) à texte blanc et liseré clair. Aucun vert ni cyan
-   hors de la donnée.
-2. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
+   active blanche à texte noir, focus blanc. Les CTA sont en **métal noir en
+   relief** (modèle : « Réglages » de Préparation) : face graphite bombée,
+   brossage presque invisible, liseré chromé clair-sombre-clair, biseau
+   intérieur, ombre portée noire courte ; texte blanc. Une seule recette pour
+   `btn-primary`, `top-nav-cta`, `tv-entry-button`, `btn-accent`,
+   `btn-ghost`, `btn-subtle` (`theme/argent.css`). Aucun vert ni cyan hors de
+   la donnée.
+2. Les **blocs** n'ont plus de plaque dans `.app-main` : `glass`,
+   `dash-panel`, `tv-kpi`, `stat-card*`… perdent fond, liseré et ombre — les
+   sections se séparent par l'espace et leurs titres. Les surfaces qui
+   flottent (modales, feuilles, menus, sélecteurs) restent opaques : elles
+   sont rendues hors de `<main>`.
+3. Les **KPI de ratio ou de compte** (taux de réussite, PF, R moyen, jours
+   gagnants, discipline) sont à l'encre blanche ; vert et rouge restent aux
+   montants de P&L (chiffre héros, P&L du mois, meilleur trade, R total).
+4. Le **décor 3D** est vivant et honnête : présence en particules au bord
+   droit des pages (tête qui suit le curseur, anneau au clic, geste par
+   écran ; absente sur Jarvis, la carte des erreurs et sous 1024 px), courbe
+   d'equity en particules derrière le chiffre héros (vraies valeurs, aucune
+   graduation), Terre 3D noire et argent sur News.
+5. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
    coloré ou surface à ~10 % d'opacité, jamais un aplat. Le P&L **ne suit aucun
    thème**.
-3. Un titre n'est jamais peint en vert (le contre-temps d'une accroche est gris).
+6. Un titre n'est jamais peint en vert (le contre-temps d'une accroche est gris).
 
 **Ce qui ne change jamais** : rien ne rayonne (ni ombre colorée, ni halo, ni
 `animate-ping`, ni dégradé sur un texte, un bouton ou une carte ; les seules

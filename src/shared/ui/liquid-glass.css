@@ -226,25 +226,13 @@
   background: rgb(255 255 255 / 0.06);
 }
 
-/* Le CTA de la barre du haut : un bloc noir plein, texte blanc, liseré
-   clair. Pas de dégradé, pas de lueur : il se distingue par son contour. */
+/* Le CTA de la barre du haut : sa matière (noir métallique en relief) vient
+   de `theme/argent.css`, comme tous les CTA ; ici, seulement sa géométrie. */
 .top-nav .top-nav-cta,
 .btn-primary.top-nav-cta {
   height: 34px;
   padding: 0 13px 0 10px;
   border-radius: 10px;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  background: #050506;
-  color: #ffffff;
-  box-shadow: none;
-  transition:
-    background-color 180ms var(--lg-out),
-    border-color 180ms var(--lg-out);
-}
-.top-nav .top-nav-cta:hover,
-.btn-primary.top-nav-cta:hover {
-  border-color: rgb(255 255 255 / 0.4);
-  background: #0e0e10;
 }
 
 /* ── ONGLETS, NAV DE PAGE, SECTIONS ──────────────────────────────────── */
@@ -274,25 +262,6 @@
 .section-tabs {
   border-radius: 999px;
   padding: 4px;
-}
-
-/* ── CTA « ajouter un trade » : noir plein, texte blanc, liseré clair ──── */
-.btn-primary.tv-entry-button,
-.btn-primary.tv-dashboard-add,
-.btn-primary.top-nav-cta,
-.top-nav-cta {
-  color: #ffffff;
-  background: #050506;
-  border: 1px solid rgb(255 255 255 / 0.2);
-  box-shadow: none;
-}
-.btn-primary.tv-entry-button:hover,
-.btn-primary.tv-dashboard-add:hover,
-.btn-primary.top-nav-cta:hover,
-.top-nav-cta:hover {
-  background: #0e0e10;
-  border-color: rgb(255 255 255 / 0.4);
-  box-shadow: none;
 }
 
 /* Animations partagées (sans flou de filtre). */

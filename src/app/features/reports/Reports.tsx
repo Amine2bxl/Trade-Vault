@@ -969,13 +969,7 @@ function ReportKpi({
   neutral?: boolean;
 }) {
   return (
-    <Kpi
-      inset
-      label={label}
-      value={value}
-      hint={sub}
-      tone={neutral ? "neutral" : good ? "pos" : "warn"}
-    />
+    <Kpi inset label={label} value={value} hint={sub} tone={neutral || good ? "neutral" : "warn"} />
   );
 }
 

@@ -4,10 +4,11 @@ import { isLand, LAND_RINGS } from "./worldLand";
  * LUNEA — LA TERRE 3D (WebGL2, sans dépendance).
  *
  * Une sphère éclairée par un fragment shader : texture équirectangulaire
- * dessinée une seule fois (océan graphite, terres en points d'argent et de
- * cyan glacé, méridiens fins), terminateur doux, reflet spéculaire sur
- * l'océan et liseré d'atmosphère Icy Cyan. La caméra est orthographique :
- * la rotation (lacet + inclinaison) vient du globe, qui gère le geste.
+ * dessinée une seule fois (océan presque noir, terres en points blancs et
+ * argent, méridiens fins), terminateur doux, reflet spéculaire sur l'océan et
+ * liseré d'atmosphère blanc — noir et blanc depuis le 2026-12-20. La caméra
+ * est orthographique : la rotation (lacet + inclinaison) vient du globe, qui
+ * gère le geste.
  */
 
 const TAU = Math.PI * 2;
@@ -42,17 +43,22 @@ uniform vec3 uLight;
 out vec4 outColor;
 void main() {
   vec3 n = normalize(vN);
+  // Caméra orthographique tournée vers −z : seul l'hémisphère z > 0 est vu.
+  // Sans ce rejet (ni profondeur ni élimination des faces), l'hémisphère
+  // arrière se peignait par-dessus et son liseré remplissait tout le disque
+  // d'un bleu pâle.
+  if (n.z < 0.0) discard;
   vec3 l = normalize(uLight);
   float ndl = dot(n, l);
   float day = smoothstep(-0.38, 0.58, ndl);
   vec3 tex = texture(uMap, vUv).rgb;
   vec3 col = tex * (0.20 + 1.02 * day);
-  col += vec3(0.16, 0.30, 0.40) * tex * (0.32 * (1.0 - day));
+  col += vec3(0.2, 0.21, 0.23) * tex * (0.32 * (1.0 - day));
   float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.1);
-  col += vec3(0.61, 0.88, 1.0) * rim * (0.4 + 0.55 * day);
+  col += vec3(0.86, 0.88, 0.92) * rim * (0.36 + 0.5 * day);
   vec3 h = normalize(l + vec3(0.0, 0.0, 1.0));
   float spec = pow(max(dot(n, h), 0.0), 46.0);
-  col += vec3(0.78, 0.93, 1.0) * spec * 0.34;
+  col += vec3(0.92, 0.93, 0.95) * spec * 0.3;
   outColor = vec4(col, 1.0);
 }`;
 
@@ -63,7 +69,7 @@ function hash(x: number, y: number): number {
 
 let cachedMap: HTMLCanvasElement | null = null;
 
-/** La carte du monde : océan graphite, terres en points, grille glacée. */
+/** La carte du monde : océan presque noir, terres en points, grille fine. */
 function buildMap(): HTMLCanvasElement {
   if (cachedMap) return cachedMap;
   const W = 1024;
@@ -76,14 +82,14 @@ function buildMap(): HTMLCanvasElement {
   const gy = (lat: number) => ((90 - lat) / 180) * H;
 
   const ocean = ctx.createLinearGradient(0, 0, 0, H);
-  ocean.addColorStop(0, "#0b1620");
-  ocean.addColorStop(0.5, "#09111a");
-  ocean.addColorStop(1, "#0c1722");
+  ocean.addColorStop(0, "#0b0c0e");
+  ocean.addColorStop(0.5, "#08090a");
+  ocean.addColorStop(1, "#0c0d0f");
   ctx.fillStyle = ocean;
   ctx.fillRect(0, 0, W, H);
 
-  // Méridiens et parallèles : un fil de cyan, presque invisible.
-  ctx.strokeStyle = "rgba(156,225,255,0.11)";
+  // Méridiens et parallèles : un fil blanc, presque invisible.
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
   ctx.lineWidth = 1;
   for (let lon = -180; lon <= 180; lon += 30) {
     const x = gx(lon);
@@ -117,8 +123,8 @@ function buildMap(): HTMLCanvasElement {
     ctx.stroke();
   }
 
-  // Les terres : une trame de points, ~26 % teintés d'Icy Cyan comme la
-  // poussière de l'application.
+  // Les terres : une trame de points blancs, ~26 % plus lumineux — le relief
+  // se lit par la densité de lumière, sans couleur.
   const step = 1.3;
   let row = 0;
   for (let lat = -58; lat <= 82; lat += step, row++) {
@@ -132,7 +138,7 @@ function buildMap(): HTMLCanvasElement {
       const h = hash(jLon * 0.71, jLat * 1.37);
       const cool = h > 0.74;
       ctx.fillStyle = cool
-        ? `rgba(156,225,255,${(0.5 + h * 0.45).toFixed(2)})`
+        ? `rgba(255,255,255,${(0.55 + h * 0.4).toFixed(2)})`
         : `rgba(224,229,234,${(0.34 + h * 0.42).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(gx(jLon), gy(jLat), 1.15 + h * 0.75, 0, TAU);

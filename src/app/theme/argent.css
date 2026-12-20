@@ -235,45 +235,113 @@ body {
     0 2px 6px rgb(0 0 0 / 0.5);
 }
 
-/* ── LE CHROME : le CTA est un bloc noir à texte blanc ──────────────── */
+/* ── LE CTA : NOIR MÉTALLIQUE EN RELIEF (2026-12-20) ─────────────────────
+   Modèle : le bouton « Réglages » de Préparation (`btn-subtle`), poussé vers
+   le métal brossé. Une seule recette pour toutes les actions pleines :
+     • une face graphite qui s'assombrit au centre (le relief d'une plaque
+       bombée), striée d'un brossage horizontal presque invisible ;
+     • un liseré chromé : arête claire en haut, sombre au milieu, reprise de
+       lumière en bas — c'est lui qui donne le « métal » ;
+     • un biseau intérieur (lumière en haut, ombre en bas) et une ombre
+       portée noire courte : le bouton est posé, pas peint.
+   `!important` parce que trois couches plus anciennes (styles.css,
+   liquid-glass.css, TopAccount.css) déclarent encore leurs fonds. */
 .btn-primary,
 .btn-primary.top-nav-cta,
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add,
+.top-nav-cta,
 .btn-accent,
-.btn-ghost {
-  background: linear-gradient(180deg, #121214 0%, #050506 100%) !important;
+.btn-ghost,
+.btn-subtle {
+  --metal-face: linear-gradient(180deg, #2b2d31 0%, #17181b 34%, #0b0c0e 64%, #151619 100%);
+  --metal-brush: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.022) 0 1px,
+    rgb(255 255 255 / 0) 1px 3px
+  );
+  --metal-edge: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.62) 0%,
+    rgb(255 255 255 / 0.16) 28%,
+    rgb(255 255 255 / 0.05) 56%,
+    rgb(255 255 255 / 0.3) 100%
+  );
+  background:
+    var(--btn-sheen, linear-gradient(transparent, transparent)) padding-box,
+    var(--metal-brush) padding-box,
+    var(--metal-face) padding-box,
+    var(--metal-edge) border-box !important;
+  border: 1px solid transparent !important;
   color: #ffffff !important;
-  border-color: rgb(255 255 255 / 0.16) !important;
-  text-shadow: none !important;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6) !important;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 8px 20px -14px rgb(0 0 0 / 0.9) !important;
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 0 -1px 0 rgb(0 0 0 / 0.75),
+    inset 0 0 0 1px rgb(0 0 0 / 0.25),
+    0 1px 1px rgb(0 0 0 / 0.7),
+    0 6px 14px -8px rgb(0 0 0 / 0.95) !important;
 }
-.btn-primary:hover,
-.btn-accent:hover,
-.btn-ghost:hover {
-  background: linear-gradient(180deg, #1a1a1d 0%, #0a0a0b 100%) !important;
-  border-color: rgb(255 255 255 / 0.3) !important;
-  filter: none;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    0 10px 24px -14px rgb(0 0 0 / 0.95) !important;
+/* Secondaires (annuler, réglages) : même métal, un cran plus mat. */
+.btn-ghost,
+.btn-subtle {
+  --metal-face: linear-gradient(180deg, #212327 0%, #131417 40%, #0a0b0d 70%, #111215 100%);
+  --metal-edge: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.12) 30%,
+    rgb(255 255 255 / 0.04) 58%,
+    rgb(255 255 255 / 0.2) 100%
+  );
+  color: #f5f5f7 !important;
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover,
+  .btn-primary.top-nav-cta:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .top-nav-cta:hover,
+  .btn-accent:not(:disabled):hover,
+  .btn-ghost:not(:disabled):hover,
+  .btn-subtle:not(:disabled):hover {
+    --metal-face: linear-gradient(180deg, #34373c 0%, #1c1d21 34%, #101114 64%, #1b1c20 100%);
+    --metal-edge: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.78) 0%,
+      rgb(255 255 255 / 0.22) 28%,
+      rgb(255 255 255 / 0.07) 56%,
+      rgb(255 255 255 / 0.4) 100%
+    );
+    filter: none;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.34),
+      inset 0 -1px 0 rgb(0 0 0 / 0.75),
+      inset 0 0 0 1px rgb(0 0 0 / 0.25),
+      0 1px 1px rgb(0 0 0 / 0.7),
+      0 12px 22px -12px rgb(0 0 0 / 1) !important;
+  }
 }
 .btn-primary:focus-visible,
 .btn-accent:focus-visible,
 .btn-ghost:focus-visible,
+.btn-subtle:focus-visible,
 .btn-outline:focus-visible,
 .top-nav-cta:focus-visible {
   outline: 2px solid rgb(255 255 255 / 0.75);
   outline-offset: 2px;
 }
-.btn-primary:active,
-.btn-accent:active,
-.btn-ghost:active {
-  background: linear-gradient(180deg, #050506 0%, #121214 100%) !important;
+/* Appui : la plaque s'enfonce — le biseau s'inverse, l'ombre portée tombe. */
+.btn-primary:not(:disabled):active,
+.top-nav-cta:active,
+.btn-accent:not(:disabled):active,
+.btn-ghost:not(:disabled):active,
+.btn-subtle:not(:disabled):active {
+  --metal-face: linear-gradient(180deg, #0a0b0d 0%, #111215 50%, #1a1b1e 100%);
   filter: none;
-  transform: var(--tv-press);
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.8),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.04) !important;
 }
 .btn-primary:disabled {
   filter: saturate(0) brightness(0.7);
@@ -319,5 +387,103 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .page-in {
     animation: none;
+  }
+}
+
+/* ── LES BLOCS SE FONDENT DANS LE FOND (2026-12-20) ───────────────────────
+   Plus de plaque derrière le contenu : cartes, panneaux, cases de KPI et
+   bandeaux perdent fond, liseré et ombre — le ciel étoilé passe dessous et
+   les sections ne sont plus séparées que par l'espace et leurs titres.
+   Portée : `.app-main` seulement. Les surfaces qui FLOTTENT (modales,
+   feuilles, menus, sélecteurs) sont rendues hors de `<main>` par portail et
+   gardent leur fond opaque ; les champs de saisie, contrôles segmentés et
+   boutons ne sont pas visés. */
+.app-main
+  :is(
+    .glass,
+    .dash-panel,
+    .tv-kpi,
+    .tv-kpi-inset,
+    .stat-card,
+    .stat-card-elevated,
+    .panel,
+    .card-premium,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-missed-leak,
+    .tv-relief,
+    .sub-strip,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .tv-toolbar,
+    .dash-month-stats,
+    .macro-panel,
+    .ff-table
+  ) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.app-main :is(.glass, .dash-panel, .stat-card-elevated, .tv-missed-board)::before {
+  display: none !important;
+}
+/* Survol d'une carte cliquable : plus de plaque qui s'allume, un voile à
+   peine perceptible suffit à dire « ceci répond ». */
+@media (hover: hover) {
+  .app-main .card-premium:hover {
+    background: rgb(255 255 255 / 0.025) !important;
+  }
+}
+
+/* ── LE CHIFFRE HÉROS ET SA COURBE EN PARTICULES ──────────────────────────
+   La courbe d'equity en 3D vit DERRIÈRE le P&L du tableau de bord : elle
+   déborde un peu du bandeau, s'efface en haut et en bas, et laisse le centre
+   (le chiffre) plus sombre pour qu'il se lise toujours. */
+.dash-hero {
+  position: relative;
+  isolation: isolate;
+}
+.dash-hero-field {
+  position: absolute;
+  inset: -28px -3% -12px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.9;
+  -webkit-mask-image:
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    radial-gradient(34% 30% at 50% 34%, rgb(0 0 0 / 0.35), #000 100%);
+  -webkit-mask-composite: source-in, source-in;
+  mask-image:
+    linear-gradient(180deg, transparent 0%, #000 22%, #000 78%, transparent 100%),
+    linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%),
+    radial-gradient(34% 30% at 50% 34%, rgb(0 0 0 / 0.35), #000 100%);
+  mask-composite: intersect, intersect;
+}
+
+/* ── LA PRÉSENCE : LE PERSONNAGE EN PARTICULES DANS LE FOND ─────────────────
+   Bord droit, ancré en bas, coupé à la poitrine : il occupe vraiment la
+   place (près de la moitié de la hauteur d'écran) sans jamais recouvrir le
+   contenu — il est DESSOUS (ordre du DOM, `<main>` passe devant) et ne
+   capte aucun clic. Le fondu à gauche le laisse entrer dans la page au lieu
+   d'y être collé. Absent sous 1024 px. */
+.tv-presence {
+  position: fixed;
+  right: -2vw;
+  bottom: -10vh;
+  z-index: 0;
+  width: min(42vw, 760px);
+  height: min(96vh, 1040px);
+  pointer-events: none;
+  opacity: 0.62;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+}
+@media (max-width: 1023px) {
+  .tv-presence {
+    display: none;
   }
 }

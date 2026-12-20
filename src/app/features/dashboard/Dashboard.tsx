@@ -24,6 +24,12 @@ import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { computeStats, formatPnl, formatPct, formatShortDate } from "@/domain/tradeCalcs";
 import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
+
+/* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
+   l'encre blanche, anneau compris : le vert et le rouge restent aux MONTANTS
+   de P&L — le chiffre héros et le P&L du mois — pour qu'ils gardent leur
+   poids (2026-12-20). */
+const KPI_INK = "#f4f5f6";
 import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
 import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -46,6 +52,9 @@ import AccountSwitcher from "@/app/shell/AccountSwitcher";
 // (landing page), but the equity chart — below the fold — is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChart"));
+/* La courbe en particules 3D, décor vivant du chiffre héros : chargée à part
+   (WebGL), elle ne retarde jamais la première peinture du tableau. */
+const ParticleEquity = lazyPage(() => import("@/shared/ui/particle/ParticleEquity"));
 
 interface DashboardProps {
   trades: Trade[];
@@ -345,9 +354,9 @@ export default function Dashboard({
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
-        tone: decided === 0 ? "" : stats.winRate >= 0.5 ? "text-emerald-400" : "text-red-400",
+        tone: "",
         pct: stats.winRate,
-        color: stats.winRate >= 0.5 ? CHART_GREEN : CHART_RED,
+        color: KPI_INK,
         icon: Target,
       },
       {
@@ -359,14 +368,9 @@ export default function Dashboard({
           decided > 0
             ? `${formatMoney(won, { whole: true })} / ${formatMoney(-lost, { whole: true })}`
             : "—",
-        tone:
-          stats.profitFactor === null
-            ? ""
-            : stats.profitFactor >= 1
-              ? "text-emerald-400"
-              : "text-red-400",
+        tone: "",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
-        color: stats.profitFactor !== null && stats.profitFactor >= 1 ? CHART_GREEN : CHART_RED,
+        color: KPI_INK,
         icon: TrendingUp,
       },
       {
@@ -380,9 +384,9 @@ export default function Dashboard({
         sub: t("dashboard.rKnown")
           .replace("{n}", String(stats.rSampleSize))
           .replace("{total}", String(stats.totalTrades)),
-        tone: stats.avgRR === null ? "" : stats.avgRR >= 0 ? "text-emerald-400" : "text-red-400",
+        tone: "",
         pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
-        color: stats.avgRR !== null && stats.avgRR < 0 ? CHART_RED : CHART_GREEN,
+        color: KPI_INK,
         icon: Gauge,
       },
       {
@@ -393,7 +397,7 @@ export default function Dashboard({
         sub: t("dashboard.sampleSessions").replace("{n}", String(edge.tradedDays)),
         tone: "",
         pct: edge.score === null ? 0 : edge.score / 100,
-        color: CHART_GREEN,
+        color: KPI_INK,
         icon: ShieldCheck,
       },
     ];
@@ -406,6 +410,8 @@ export default function Dashboard({
       : t(PERIOD_LONG[period]);
 
   const gain = stats.totalPnl >= 0;
+  // La série d'equity de la période, telle que la courbe du tableau la lit.
+  const heroCurve = useMemo(() => stats.equityCurve.map((p) => p.equity), [stats.equityCurve]);
   /* `streakLabel` / `streakColor` ont été supprimés : la série s'affichait en
      pied de tuile, dans la grille de détail ET dans la carte de série — trois
      fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
@@ -605,6 +611,16 @@ export default function Dashboard({
                   className="dash-hero dash-arrive"
                   aria-label={t("dashboard.netPnl")}
                 >
+                  {/* Derrière le chiffre, SA courbe — les vraies valeurs de la
+                      période, en particules 3D. Décor seulement : la lecture
+                      exacte (axes, dates) reste le graphe du tableau. */}
+                  {heroCurve.length > 1 && (
+                    <div className="dash-hero-field" aria-hidden>
+                      <Suspense fallback={null}>
+                        <ParticleEquity values={heroCurve} />
+                      </Suspense>
+                    </div>
+                  )}
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(

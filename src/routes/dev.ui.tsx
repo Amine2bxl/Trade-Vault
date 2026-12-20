@@ -48,6 +48,7 @@ import PageHead from "@/app/shell/PageHead";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
+import { ParticlePresence } from "@/app/shell/ParticlePresence";
 import MobileNav from "@/app/shell/MobileNav";
 
 /**
@@ -224,7 +225,9 @@ function DevUiBody({
 
   const body = (
     <PageActionsProvider setActions={setHeader}>
-      <div className="min-h-screen bg-[var(--tv-bg)]">
+      {/* Transparent comme le contenu de l'app : le ciel étoilé et la présence
+          en particules, posés dans le fond, doivent se voir sur le banc. */}
+      <div className="min-h-screen">
         <div
           data-dev-ui-navigation
           className="flex flex-wrap items-center gap-1.5 border-b border-[var(--tv-border)] px-3 py-2"
@@ -321,6 +324,7 @@ function DevUiBody({
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopNav page={shellPage} setPage={noop} />
+      <ParticlePresence page={shellPage} />
       <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">{body}</main>
       <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
     </div>

@@ -389,7 +389,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
             .replace("{n}", String(b.count))
             .replace("{wr}", b.winRate === null ? "—" : formatPct(b.winRate))
         : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE)),
-      tone: !b ? ("neutral" as const) : b.pnl >= 0 ? ("pos" as const) : ("neg" as const),
+      // La valeur est un NOM (setup, jour, heure) : encre blanche ; son P&L
+      // signé est dans la mention.
+      tone: "neutral" as const,
     });
     return [
       tile(t("analytics.s.bestSetup"), insights.setup.best, same),
@@ -639,12 +641,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
               <span className="tv-label shrink-0 text-slate-500">
                 {t("analytics.profitFactor")}
               </span>
-              <span
-                className={cn(
-                  "tv-figure text-xl leading-none md:text-2xl",
-                  profitFactorData.isProfitable ? "text-emerald-400" : "text-red-400",
-                )}
-              >
+              {/* Un ratio : encre blanche. Le verdict (rentable / perdant) reste
+                  porté par la pastille voisine (2026-12-20). */}
+              <span className="tv-figure text-xl leading-none text-white md:text-2xl">
                 {profitFactorData.profitFactor === null
                   ? "—"
                   : profitFactorData.profitFactor.toFixed(2)}
@@ -784,7 +783,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
                  reward-to-… » ne dit rien ; deux lignes de onze pixels, si. */
                     hint={m.sub}
                     wrapHint
-                    tone={m.good ? "pos" : "warn"}
+                    /* Ratios de risque : encre blanche ; l'orange reste pour dire « à
+                       surveiller », le vert est réservé aux montants (2026-12-20). */
+                    tone={m.good ? "neutral" : "warn"}
                     adornment={"info" in m && m.info ? <InfoTip text={m.info} /> : undefined}
                   />
                 ))}

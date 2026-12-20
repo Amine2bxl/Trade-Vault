@@ -63,11 +63,15 @@ suite ; ne jamais affaiblir une assertion pour passer.
   uniquement par choix explicite. Toute clé ajoutée dans `translations.ts` et
   `fr`. Aucune chaîne visible codée en dur.
 - **Design** : langage **Liquid** — verre d'iOS 27 pour la COUCHE DE
-  NAVIGATION (rail, barre mobile, en-tête collant, menus, feuilles), matière
-  Revolut pour le contenu (cartes opaques à grand rayon, chiffre héros,
-  actions rondes). Thème par défaut **`lucid`**, identité LUNEA noir et blanc
-  (fond `#010102`, accent argent `#dfe3e7`, CTA noirs à texte blanc, aucun vert
-  hors des chiffres de P&L `#61f8ab`, 2026-12-20) ; le `:root` de `src/styles.css` reste
+  NAVIGATION (rail, barre mobile, en-tête collant, menus, feuilles) ; le
+  contenu n'a PLUS de plaque dans `.app-main` (cartes, panneaux, KPI fondus
+  dans le fond étoilé, chiffre héros, actions rondes — 2026-12-20). Thème par
+  défaut **`lucid`**, identité LUNEA noir et blanc (fond `#010102`, accent
+  argent `#dfe3e7`, CTA noir métallique en relief à texte blanc, KPI de ratio
+  en blanc, aucun vert hors des MONTANTS de P&L `#61f8ab`, 2026-12-20) ; décor
+  3D vivant : présence en particules (`app/shell/ParticlePresence.tsx`),
+  courbe d'equity en particules derrière le chiffre héros, Terre 3D de News.
+  Le `:root` de `src/styles.css` reste
   identique au thème par défaut. Inter porte le texte et l'interface sur l'app
   et la vitrine ; les chiffres sont en Lexend tabulaire (`--font-figure`,
   repli Inter), à la graisse de leur rôle (héros 700, valeur 600, secondaire =
@@ -81,7 +85,9 @@ suite ; ne jamais affaiblir une assertion pour passer.
   rayonne (ni ombre colorée, ni halo, ni `animate-ping`, ni dégradé sur un
   texte, un bouton ou une carte) — seules les surfaces qui flottent portent
   une ombre, noire.
-  Boutons d'action : rectangles adoucis pleins, texte blanc. Le P&L garde ses
+  Boutons d'action : rectangles adoucis en métal noir brossé (face graphite,
+  liseré chromé, biseau ; recette unique dans `theme/argent.css`), texte
+  blanc — seule exception voulue à « pas de dégradé sur un bouton ». Le P&L garde ses
   couleurs fixes. Primitives `src/shared/ui`. Charger les skills de
   `.claude/skills/` avant tout travail d'interface. Voir [`docs/DESIGN_SYSTEM.md`](docs/DESIGN_SYSTEM.md).
 - **Champs et filtres** : contrat unique `src/shared/ui/selection.ts`, moteur

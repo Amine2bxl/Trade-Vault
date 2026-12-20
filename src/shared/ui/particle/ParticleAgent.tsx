@@ -381,6 +381,12 @@ export interface ParticleAgentProps {
   className?: string;
   /** Texte affiché avec le repli statique quand WebGL est absent. */
   fallbackLabel?: string;
+  /**
+   * Le personnage écoute TOUTE la fenêtre : la tête suit le curseur où qu'il
+   * soit, chaque clic envoie un anneau de lumière. Pour la présence de fond,
+   * posée derrière le contenu (le canevas ne capte aucun clic).
+   */
+  windowPointer?: boolean;
 }
 
 export default function ParticleAgent({
@@ -389,6 +395,7 @@ export default function ParticleAgent({
   followCursor = true,
   className,
   fallbackLabel,
+  windowPointer = false,
 }: ParticleAgentProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const slot = useRef<HTMLDivElement>(null);
@@ -462,8 +469,30 @@ export default function ParticleAgent({
 
   const resting = followCursor && (state === "idle" || state === "breathing");
   useEffect(() => {
-    if (!resting) pointer.current = { ...pointer.current, on: false };
-  }, [resting]);
+    if (!resting && !windowPointer) pointer.current = { ...pointer.current, on: false };
+  }, [resting, windowPointer]);
+
+  // Présence de fond : le pointeur et les clics sont lus sur la fenêtre. La
+  // pose du mode courant dose déjà combien la tête suit (`follow`).
+  useEffect(() => {
+    if (!windowPointer) return;
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      pointer.current = { x: event.clientX, y: event.clientY, on: true };
+    };
+    const onDown = () => engine.current?.ripple(0.85);
+    const onLeave = () => {
+      pointer.current = { ...pointer.current, on: false };
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerdown", onDown);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [windowPointer]);
 
   return (
     <div

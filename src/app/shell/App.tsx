@@ -1,6 +1,7 @@
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
 import { CursorOrb } from "@/shared/ui/CursorOrb";
+import { ParticlePresence } from "./ParticlePresence";
 import {
   useState,
   useCallback,
@@ -1347,6 +1348,8 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
           ont été retirés : de la lumière décorative, repeinte en permanence,
           qui teintait chaque carte posée devant elle. Le fond est un à-plat. */}
       <TopNav page={page} setPage={setPage} />
+      {/* Le personnage en particules, dans le fond, derrière le contenu. */}
+      <ParticlePresence page={page} />
       {/* La FENÊTRE de contenu : elle prend toute la largeur sous la barre du
           haut, sans marge latérale. */}
       <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">
