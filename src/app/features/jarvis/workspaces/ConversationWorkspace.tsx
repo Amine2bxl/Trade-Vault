@@ -1,5 +1,5 @@
 import { getCurrency } from "@/shared/currency";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUpRight,
@@ -10,8 +10,7 @@ import {
   Zap,
 } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
-import { JarvisMark, JarvisOrb, type JarvisOrbState } from "@/shared/ui";
-const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
+import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
 import Composer from "../Composer";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
@@ -1136,28 +1135,10 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
   return (
     <div className="jarvis-conversation relative flex flex-1 min-h-0 gap-4">
-      <aside className="jarvis-holo-left hidden lg:flex flex-col items-center justify-center shrink-0 w-[260px] min-h-0">
-        {neuralInThread ? (
-          <Suspense fallback={<JarvisOrb state={activity} size={84} />}>
-            <ParticleAgent
-              state={
-                activity === "thinking"
-                  ? "thinking"
-                  : activity === "speaking"
-                    ? "speaking"
-                    : activity === "listening"
-                      ? "listening"
-                      : "idle"
-              }
-              auto={false}
-              className="jarvis-accueil-core"
-              fallbackLabel={t("assistant.empty")}
-            />
-          </Suspense>
-        ) : (
-          <JarvisOrb state={activity} size={84} />
-        )}
-      </aside>
+      {/* UN SEUL CORPS (D-024) : la scène de la page Jarvis porte le buste en
+          particules, sur ordinateur comme sur téléphone. La colonne de gauche
+          et la copie mobile en montaient deux de plus — trois contextes WebGL
+          pour la même silhouette. */}
       <div className="flex flex-col flex-1 min-h-0">
         {/* LA BANDE D'OUTILS N'EXISTE QUE QUAND ELLE PORTE QUELQUE CHOSE.
           Elle occupait une hauteur pleine pour afficher le mot
@@ -1238,29 +1219,6 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
              d'avance — donc elles méritent d'être l'objet principal de
              l'écran plutôt qu'une note de bas de bloc. */
             <div className="jarvis-accueil animate-fade-in-up">
-              {/* Sur mobile, l'aside hologramme est masqué : on remet Jarvis ici. */}
-              <div className="lg:hidden mb-4">
-                {neuralInThread ? (
-                  <Suspense fallback={<JarvisOrb state={activity} size={84} className="mx-auto" />}>
-                    <ParticleAgent
-                      state={
-                        activity === "thinking"
-                          ? "thinking"
-                          : activity === "speaking"
-                            ? "speaking"
-                            : activity === "listening"
-                              ? "listening"
-                              : "idle"
-                      }
-                      auto={false}
-                      className="jarvis-accueil-core"
-                      fallbackLabel={t("assistant.empty")}
-                    />
-                  </Suspense>
-                ) : (
-                  <JarvisOrb state={activity} size={84} className="mx-auto" />
-                )}
-              </div>
               {/* À LA CLAUDE : une salutation, au nom du trader, puis une phrase.
                 Les questions descendent SOUS le compositeur — on lit, on écrit,
                 ou on choisit : dans cet ordre. */}

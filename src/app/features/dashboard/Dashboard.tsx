@@ -58,20 +58,17 @@ const ParticleGlobe = lazyPage(() =>
   import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
 );
 
-/* Les quatre places qui rythment la journée de trading, reliées dans l'ordre
-   où la séance passe de l'une à l'autre. Décor : aucun chiffre n'y est lu. */
+/* Les quatre places qui rythment la journée de trading. Décor : aucun
+   chiffre n'y est lu. */
 const HERO_CITIES = [
   { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
   { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
   { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
   { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
 ];
-const HERO_LINKS = [
-  { from: "syd", to: "tyo", value: 0.45 },
-  { from: "tyo", to: "lon", value: 0.6 },
-  { from: "lon", to: "nyc", value: 0.95 },
-  { from: "nyc", to: "tyo", value: 0.4 },
-];
+/* Pas d'arcs sous le héros : ils se levaient au-dessus de l'horizon et
+   traversaient le chiffre. Les places restent, en points lumineux. */
+const HERO_LINKS: { from: string; to: string; value: number }[] = [];
 
 interface DashboardProps {
   trades: Trade[];
@@ -280,7 +277,10 @@ export default function Dashboard({
      les chiffres et le mois gardent leur hauteur ; les derniers trades
      montrent autant de lignes entières que la place en contient. */
   const BOARD_GAP = 10;
-  const boardH = available && heroH ? Math.max(280, available - heroH - BOARD_GAP) : null;
+  /* Sous 1024 px, les trois panneaux s'empilent : les loger dans ce que le
+     héros laisse les écrasait (la courbe tombait à 26 px sur tablette). La
+     page défile alors, et chaque panneau garde sa hauteur propre. */
+  const boardH = wide && available && heroH ? Math.max(280, available - heroH - BOARD_GAP) : null;
   const boardStyle = boardH ? ({ height: boardH } as CSSProperties) : undefined;
   /* Fenêtre basse (≈ 768 px) : le héros se resserre — la pilule du compte,
      déjà dans le rail, s'efface. Le mode dépend de la place disponible,

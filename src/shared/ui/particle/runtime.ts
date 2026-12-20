@@ -15,6 +15,7 @@
  */
 
 import { useSyncExternalStore } from "react";
+import { deviceBudget } from "../deviceBudget";
 
 /* ───────────────────────────── Shaders ───────────────────────────── */
 
@@ -304,7 +305,8 @@ export function createParticleRuntime({
     const rect = canvas.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Plafond du budget de l'appareil (2 au mieux, 1,25 sur un poste modeste).
+    dpr = Math.min(window.devicePixelRatio || 1, deviceBudget().dprCap);
     const w = Math.max(1, Math.round(width * dpr));
     const h = Math.max(1, Math.round(height * dpr));
     if (canvas.width !== w || canvas.height !== h) {

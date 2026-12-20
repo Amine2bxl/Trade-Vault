@@ -9859,16 +9859,6 @@ body.tv-app-type .offer-point-icon {
     animation-delay: 320ms;
   }
 }
-/* L'accueil laisse toute la place à la sphère et à son noyau lumineux. */
-.jarvis-accueil-core {
-  /* Présente, pas envahissante : la sphère signe l'accueil, la salutation
-     le porte. */
-  display: grid;
-  place-items: center;
-  width: min(260px, 55vw, 34dvh);
-  height: min(260px, 55vw, 34dvh);
-  margin: 0 auto 18px;
-}
 /* Le mode vocal garde le même cœur et les mêmes bulles de préparation. */
 .jarvis-live {
   display: flex;

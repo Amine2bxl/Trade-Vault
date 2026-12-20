@@ -465,7 +465,7 @@ export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
                       )}`}
                       className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/35">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/[0.025]">
                         {firstShot ? (
                           <ScreenshotImage
                             path={firstShot}

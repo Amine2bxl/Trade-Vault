@@ -6,6 +6,66 @@ composant, une navigation ou un texte de landing) sont les skills de
 [`../.claude/skills/`](../.claude/skills) : `theme`, `typography`, `motion`,
 `ui-design`, `ux-navigation`, `landing-copy`, et l'orchestrateur `ship-ui`.
 
+## 0. Lunea — le système cible (D-024, 2026-12-20)
+
+Synthèse de deux références étudiées en direct (LiquidJournal : studio
+d'apparence à aperçu vivant, thèmes métal, fonds personnels ; Orbita : fonds
+monochromes immersifs, profondeur fond / contenu / flottant, apparitions au
+défilement, traînée de curseur), traduite dans l'univers Lunea : particules,
+métal liquide, IA, profondeur. **Moins d'éléments, mieux exécutés.**
+
+### Trois plans, trois matières
+
+| Plan | Matière | Où | Règle |
+| --- | --- | --- | --- |
+| **Sol** | l'environnement (`html[data-scene]`) | derrière tout, fixe | un seul par écran, jamais derrière un composant |
+| **Contenu** | le **voile** : remplissage blanc 1,8 %, arête haute d'1 px, aucun liseré complet, aucun flou | blocs de `.app-main` | un voile dans un voile redevient transparent |
+| **Solide** | `--tv-plate-0/1` opaque | champs, pistes, cellules | ce qu'on saisit ou qu'on mesure |
+| **Flottant** | verre : `--lu-float-fill` + flou 18 px, repli opaque | menus, feuilles, modales, palette, toasts | seul endroit où le flou existe |
+
+### Environnements (le sol)
+
+Cinq scènes procédurales, sans image ni réseau, choisies dans Apparence
+(survol = aperçu sur toute l'app, clic = appliquer) : **Cosmos** (étoiles et
+poussière d'argent, défaut), **Obsidienne** (minéral, grain fixe, une lumière
+haute), **Horizon** (crêtes abstraites dans la brume), **Mercure** (nappes de
+métal liquide), **Éclipse** (halo de lune, signature Lunea). La photo
+personnelle reste possible par-dessus. Une seule couche bouge : la scène suit
+le pointeur de quelques pixels (`transform`, aucun repeint).
+
+### Mouvement
+
+1. Apparition : `lu-rise` (montée 18 px, 0,56 s) ; sous la ligne de
+   flottaison, l'animation attend que le bloc entre à l'écran (un seul
+   `IntersectionObserver`, `src/app/shell/useReveal.ts`).
+2. Pages : même geste, cascade de 40 ms par rang.
+3. Survol : le voile s'éclaircit d'un cran, rien ne décolle.
+4. Curseur : traînée de mercure fine derrière le contenu
+   (`shared/ui/CursorTrail.tsx` ; pointeur fin, bureau, sans
+   `prefers-reduced-motion`, pas sur appareil modeste), boucle arrêtée à
+   l'immobilité. Elle remplace la lueur `CursorOrb` dans l'app (la vitrine la
+   garde).
+5. Parallaxe : scène seulement, amplitude ≤ 14 px.
+
+### 3D et particules — un seul langage
+
+Même runtime (`shared/ui/particle/runtime.ts`), mêmes points argentés
+additifs, mêmes uniformes. Budget par appareil (`deviceBudget()`,
+`shared/ui/deviceBudget.ts`) : cœurs, mémoire, `saveData`, écran étroit ⇒
+moins de points (buste de Jarvis × densité, géométrie allégée du globe, de la
+courbe et des barres) et DPR plafonné ; boucle
+seulement à l'écran ; image fixe sous `prefers-reduced-motion`. Placements :
+Jarvis (corps sur sa page, un seul buste : la scène de la conversation ne
+le duplique plus), globe (horizon du chiffre héros, News), courbe d'equity
+(Mistakes) — trois scènes, pas une de plus.
+
+### Ce qui a été retiré
+
+La nappe conique floutée à 40 px qui tournait en continu sur 160 % de
+l'écran, la dérive animée des lumières d'ambiance et les nappes en double
+(`body`, `body::before`, `.tv-ambient::before`) : un environnement unique les
+remplace.
+
 ## 1. Le langage Liquid — verre iOS 27 + matière Revolut
 
 Depuis le 31 octobre 2026 (spec :
@@ -288,7 +348,7 @@ Import unique : `import { … } from "@/shared/ui"`. `shared/ui` n'importe jamai
 | Structure de page | `PageHeader`, `SectionHeader`, `SubNav`, `PageToolbar` |
 | Données | `Kpi`, `KpiGrid`, `Metric`, `Table` (+ `THead`, `TBody`, `TR`, `TH`, `TD`, `TableScroll`), `Badge`, `EmptyState` |
 | Discipline | `StreakCard`, `StreakCalendar` |
-| Marque | `BrandWord`, `JarvisMark`, `JarvisOrb`, `CursorOrb` |
+| Marque | `BrandWord`, `JarvisMark`, `JarvisOrb`, `CursorOrb` (vitrine), `CursorTrail` (app) |
 | Utilitaires | `cn` (clsx + tailwind-merge), `usePopPlacement` ; jetons dans `tokens.ts` |
 
 Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +

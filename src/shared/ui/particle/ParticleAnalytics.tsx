@@ -21,6 +21,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "../cn";
+import { deviceBudget } from "../deviceBudget";
 import {
   COMMON_UNIFORMS,
   PARTICLE_FRAGMENT,
@@ -337,7 +338,8 @@ function createAnalyticsEngine(
   read: () => AnalyticsData,
   onFail: () => void,
 ): AnalyticsEngine | null {
-  const small = window.innerWidth < 640;
+  // Écran étroit ou appareil modeste : la géométrie allégée.
+  const small = window.innerWidth < 640 || deviceBudget().low;
   let unitPx = 1;
   let sizeBase = 1;
   let ptrX = 0;

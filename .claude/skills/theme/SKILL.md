@@ -12,8 +12,13 @@ description: Loi de la couleur et des surfaces de TradeVault — tokens `--tv-*`
 >
 > **Liquid (2026-10-31)** : la COUCHE DE NAVIGATION est en verre (translucide,
 > flouté, arête spéculaire blanche d'1px, ombre noire) et repose sur un papier
-> peint d'ambiance fixe. Le CONTENU reste en plaques opaques. Voir
-> `docs/DESIGN_SYSTEM.md` §1–2.
+> peint d'ambiance fixe. Voir `docs/DESIGN_SYSTEM.md` §1–2.
+>
+> **Lunea, trois plans (D-024, 2026-12-20)** : sol = un seul environnement
+> (`data-scene` : cosmos, obsidian, horizon, mercury, eclipse) ; contenu =
+> VOILE `--lu-veil` (sans flou, sans liseré) ; flottant = verre `--lu-float-*`
+> (flou 20 px, `.tv-dialog` / `.tv-selection-panel` / `.glass-strong` hors de
+> `.app-main`, repli opaque). Voir `docs/DESIGN_SYSTEM.md` §0.
 >
 > **Lueur d'ambiance (2026-11-15, décision du propriétaire)** : une lueur TRÈS
 > légère est permise DERRIÈRE les blocs — `.tv-page::before` (chaque page) et
@@ -29,7 +34,7 @@ liseré d'un pixel. C'est tout le vocabulaire de profondeur du produit.
 **Interdits absolus** : `box-shadow` coloré (halo, `glow`), `animate-ping`,
 dégradé sur un texte / bouton / carte, verre (`backdrop-filter`) sur une carte
 de contenu, fond animé, deuxième accent chromatique. Le flou n'existe que dans
-le matériau verre (`--tv-glass-*`), avec ses replis opaques
+le verre flottant (`--lu-float-blur`), avec ses replis opaques
 (`tests/liquidGlass.test.ts`).
 
 ## Les tokens (source unique : `src/styles.css`)

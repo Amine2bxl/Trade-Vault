@@ -11,6 +11,18 @@
 
 import { compressImageToDataUrl } from "./image";
 
+/**
+ * LES ENVIRONNEMENTS — le sol de l'application (D-024). Cinq scènes
+ * procédurales (dégradés et SVG en ligne : aucune image, aucun réseau),
+ * peintes par `argent.css` à partir de `html[data-scene]`. Cosmos est la
+ * scène par défaut ; la photo personnelle, si elle existe, passe devant.
+ */
+export const SCENES = ["cosmos", "obsidian", "horizon", "mercury", "eclipse"] as const;
+export type Scene = (typeof SCENES)[number];
+export const DEFAULT_SCENE: Scene = "cosmos";
+export const isScene = (v: unknown): v is Scene =>
+  typeof v === "string" && (SCENES as readonly string[]).includes(v);
+
 export interface WallpaperSettings {
   /** Image compressée en data URL, ou `null` pour le fond d'ambiance du thème. */
   image: string | null;
@@ -18,6 +30,8 @@ export interface WallpaperSettings {
   dim: number;
   /** Les étoiles de l'application par-dessus la photo. */
   stars: boolean;
+  /** L'environnement procédural (le sol quand aucune photo n'est posée). */
+  scene: Scene;
 }
 
 export const WALLPAPER_KEY = "tv-wallpaper-v1";
@@ -26,6 +40,7 @@ export const DEFAULT_WALLPAPER: WallpaperSettings = {
   image: null,
   dim: DEFAULT_WALLPAPER_DIM,
   stars: true,
+  scene: DEFAULT_SCENE,
 };
 /** Bornes du voile : en dessous la photo mange le texte, au-dessus elle disparaît. */
 export const WALLPAPER_DIM_MIN = 0.25;
@@ -53,6 +68,7 @@ export function loadWallpaper(): WallpaperSettings {
       image,
       dim: clampDim(parsed.dim),
       stars: parsed.stars !== false,
+      scene: isScene(parsed.scene) ? parsed.scene : DEFAULT_SCENE,
     };
   } catch {
     return { ...DEFAULT_WALLPAPER };
@@ -63,7 +79,8 @@ export function loadWallpaper(): WallpaperSettings {
 export function saveWallpaper(w: WallpaperSettings): boolean {
   if (typeof localStorage === "undefined") return true;
   try {
-    if (!w.image) {
+    // Rien à retenir quand tout est au défaut : la clé disparaît.
+    if (!w.image && w.scene === DEFAULT_SCENE) {
       localStorage.removeItem(WALLPAPER_KEY);
     } else {
       localStorage.setItem(WALLPAPER_KEY, JSON.stringify(w));
@@ -78,6 +95,7 @@ export function saveWallpaper(w: WallpaperSettings): boolean {
 export function applyWallpaper(w: WallpaperSettings) {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
+  applyScene(w.scene);
   root.classList.toggle("tv-wallpaper-on", !!w.image);
   root.classList.toggle("tv-wallpaper-stars", w.stars);
   if (w.image) {
@@ -87,6 +105,13 @@ export function applyWallpaper(w: WallpaperSettings) {
     root.style.removeProperty("--tv-wallpaper-image");
   }
   root.style.setProperty("--tv-wallpaper-dim", String(clampDim(w.dim)));
+}
+
+/** Pose la scène sur `<html>` — sert aussi à l'APERÇU au survol (Apparence),
+ *  qui la change sans rien enregistrer puis rend la scène retenue. */
+export function applyScene(scene: Scene) {
+  if (typeof document === "undefined") return;
+  document.documentElement.dataset.scene = isScene(scene) ? scene : DEFAULT_SCENE;
 }
 
 /** Compresse la photo choisie pour tenir dans `localStorage` (1920 px, JPEG 82 %).

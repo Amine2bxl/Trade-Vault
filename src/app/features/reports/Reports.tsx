@@ -140,7 +140,12 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   });
 
   const refresh = useCallback(async () => {
-    if (!user) return;
+    // Sans compte (déconnexion, banc d'essai) : rien à lire — on sort de
+    // l'attente au lieu de laisser le squelette tourner pour toujours.
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     try {
       setRows(await loadMonthlyReports(user.id));
     } catch (e) {

@@ -28,6 +28,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import { cn } from "../cn";
+import { deviceBudget } from "../deviceBudget";
 import { isLandAt } from "./land";
 import {
   COMMON_UNIFORMS,
@@ -683,7 +684,8 @@ function createGlobeEngine(
   read: () => GlobeData,
   onFail: () => void,
 ): GlobeEngine | null {
-  const small = window.innerWidth < 640;
+  // Écran étroit ou appareil modeste : la géométrie allégée.
+  const small = window.innerWidth < 640 || deviceBudget().low;
   let unitPx = 1;
   let sizeBase = 1;
   let spinAngle = 0.5;

@@ -15,11 +15,11 @@ Les groupes suivent **le déroulé d'une session de trading**, pas une taxonomie
 
 ```
 Accueil      → Dashboard
-Préparation  → Plan · Objectifs · Actualités éco · Calculateur · Checklist
-Journal      → Calendrier · Journal · Setups manqués
-Analyse      → Analytics · Erreurs · Rapports · Saisonnalité
+Préparation  → Checklist · Plan · Objectifs · Actualités éco · Saisonnalité · Calculateur
+Journal      → Journal · Calendrier · Bibliothèque · Setups manqués
+Analyse      → Statistiques · Erreurs · Rapports · Monte Carlo
 Jarvis       → Jarvis
-Compte       → Réglages · Profil · Apparence · Abonnement
+Compte       → Réglages · Profil · Apparence · Abonnement   (hors du dock)
 ```
 
 Une nouvelle page doit répondre à **« à quel moment de la journée du trader ? »**.

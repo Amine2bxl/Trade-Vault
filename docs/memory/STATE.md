@@ -33,6 +33,8 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
 - D-023 (remplace D-022) : une seule police, Geist ; coupe Orbita (barre 46 px, titre de page visible + phrase,
   colonne 1280 px, CTA en pilule) ; Jarvis a un corps en particules, globe sous le héros et sur News,
   courbe d'equity en particules en bas de Mistakes (2026-12-20).
+- D-024 : trois plans (sol, voile, verre flottant), cinq environnements de fond (Apparence), apparition au
+  défilement, traînée de mercure, budget d'appareil sur la 3D, un seul buste Jarvis (2026-12-20).
 - Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
 
 ## Prochaines étapes

@@ -269,3 +269,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : `--font-sans`, `--font-lucid`, `--font-display` et `--font-figure` passent à Geist (Google Fonts 400–800), repli Inter ; chiffres tabulaires inchangés ; Lexend et Space Grotesk ne sont plus chargés.
 - Écartées : garder Lexend pour les chiffres (deux dessins sur un même écran, Orbita n'en a qu'un).
 - Conséquences : `GOOGLE_FONTS_URL` charge Geist + Inter (repli) + Roboto Mono ; `AGENTS.md`, `DESIGN_SYSTEM.md` mis à jour ; test `tests/figureFont.test.ts`.
+
+## D-024 — Lunea : trois plans, cinq environnements, un mouvement
+- Date : 2026-12-20 · Statut : appliquée (brief du propriétaire « design system refinement & performance »)
+- Contexte : huit couches d'ambiance empilées (dont une nappe conique floutée à 40 px qui tournait en continu), blocs noirs ou plaques selon les pages, effets de curseur et 3D sans budget d'appareil. Références étudiées : LiquidJournal (studio de thèmes, fonds « Liquid ») et Orbita (studio d'apparence, arrière-plans monochromes, traînée d'encre).
+- Décision : trois plans — sol (environnement unique, fixe), contenu en VOILE (`--lu-veil`, aucun flou, aucun liseré), flottant en verre (`--lu-float-*`, flou 20 px uniquement sur `.tv-dialog`, `.tv-selection-panel`, `.glass-strong` hors de `.app-main`, repli opaque). Cinq environnements choisis dans Apparence avec aperçu au survol (Cosmos, Obsidienne, Horizon, Mercure, Éclipse ; `data-scene` posé avant la peinture). Mouvement : apparition au défilement (`useReveal`), traînée de mercure (`CursorTrail`), parallaxe de scène ≤ 14 px. 3D : `deviceBudget()` sur les cinq modules, un seul buste Jarvis par écran.
+- Écartées : image 4K par environnement (poids, réseau) — les scènes sont des dégradés et des SVG en ligne ; flou sur les cartes de contenu ; traînée sur écran tactile.
+- Conséquences : `tests/liquidGlass.test.ts` garde le flou au seul verre flottant avec son repli ; `DESIGN_SYSTEM.md` §0 ; `AGENTS.md` (Design) ; tableau de bord empilé sous 1024 px (la page défile au lieu d'écraser la courbe).
+

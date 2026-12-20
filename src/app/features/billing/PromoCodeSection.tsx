@@ -166,7 +166,7 @@ export default function PromoCodeSection() {
   };
 
   return (
-    <div className="glass-strong space-y-4 rounded-3xl p-5">
+    <div className="glass space-y-4 rounded-3xl p-5">
       <div className="flex items-center gap-2.5">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500">
           <Tag className="h-4 w-4 text-white" />

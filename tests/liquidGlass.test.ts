@@ -63,10 +63,22 @@ describe("le langage Liquid", () => {
     expect(fautives.map((r) => r.selector)).toEqual([]);
   });
 
-  test("aucun flou d'arrière-plan ne subsiste dans les feuilles de style", () => {
-    /* La refonte LUNEA a supprimé le glassmorphisme : plus aucune surface ne
-       floute ce qui est derrière elle. On balaie toutes les feuilles pour
-       qu'un `backdrop-filter: blur(...)` ne revienne pas par une surcouche. */
+  test("le flou ne vit que sur le verre flottant, avec son repli", () => {
+    /* D-024 (2026-12-20) : le flou revient, mais pour la seule COUCHE
+       FLOTTANTE (menus, sélecteurs, feuilles, modales), déclarée une fois
+       dans `argent.css`, sous `@supports` et avec un repli opaque quand le
+       système demande moins de transparence. Ailleurs — contenu, coque,
+       vitrine — aucun `backdrop-filter` ne doit revenir par une surcouche. */
+    const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
+    const flottant =
+      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*\)$/;
+    const floues = rules(argent).filter((r) =>
+      /backdrop-filter\s*:\s*var\(--lu-float-blur\)/.test(r.body),
+    );
+    expect(floues.length).toBeGreaterThan(0);
+    for (const r of floues) expect(r.selector, r.selector).toMatch(flottant);
+    expect(argent).toMatch(/@supports \(\(-webkit-backdrop-filter: blur\(1px\)\)/);
+    expect(argent).toMatch(/@media \(prefers-reduced-transparency: reduce\)/);
     const files = [
       "../src/styles.css",
       "../src/shared/ui/selection.css",
@@ -82,9 +94,13 @@ describe("le langage Liquid", () => {
     const coupables: string[] = [];
     for (const f of files) {
       const src = stripComments(readSource(import.meta.dir, f));
-      for (const m of src.matchAll(/(?:-webkit-)?backdrop-filter\s*:\s*([^;]+)/g)) {
+      // Une requête `@supports (backdrop-filter: …)` teste le flou, elle n'en pose pas.
+      const declarations = src.replace(/@supports[^{]*\{/g, "{");
+      for (const m of declarations.matchAll(/(?:-webkit-)?backdrop-filter\s*:\s*([^;]+)/g)) {
         const valeur = m[1].trim().toLowerCase();
-        if (!valeur.startsWith("none")) coupables.push(`${f}: backdrop-filter ${valeur}`);
+        const flottant = f.endsWith("argent.css") && valeur === "var(--lu-float-blur)";
+        if (!valeur.startsWith("none") && !flottant)
+          coupables.push(`${f}: backdrop-filter ${valeur}`);
       }
     }
     expect(coupables).toEqual([]);

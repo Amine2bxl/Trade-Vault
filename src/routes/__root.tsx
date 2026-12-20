@@ -140,7 +140,11 @@ const SESSION_VEIL_SCRIPT =
  */
 const WALLPAPER_SCRIPT =
   "(function(){try{var raw=localStorage.getItem('tv-wallpaper-v1');if(!raw)return;" +
-  "var w=JSON.parse(raw)||{};if(typeof w.image!=='string'||" +
+  "var w=JSON.parse(raw)||{};" +
+  // L'environnement (liste blanche : aucune valeur libre n'atteint le DOM).
+  "if(/^(obsidian|horizon|mercury|eclipse)$/.test(w.scene))" +
+  "document.documentElement.setAttribute('data-scene',w.scene);" +
+  "if(typeof w.image!=='string'||" +
   "!/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(w.image))return;" +
   "var r=document.documentElement;r.classList.add('tv-wallpaper-on');" +
   "if(w.stars!==false)r.classList.add('tv-wallpaper-stars');" +

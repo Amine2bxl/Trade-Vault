@@ -290,7 +290,10 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
   }
 
   return (
-    <PageContainer className="max-w-[1000px] space-y-3">
+    /* Colonne de lecture de 1000 px, ALIGNÉE À GAUCHE sous le titre : un
+       `max-w` posé sur le conteneur le centrait, et le plan flottait décalé
+       de 140 px par rapport à l'en-tête et aux onglets. */
+    <PageContainer className="space-y-3 [&>*]:max-w-[1000px]">
       {/* ══ LA BARRE DU PLAN ═════════════════════════════════════════════
           Les six parties à gauche, l'état d'enregistrement à droite. Elle est
           collante : on passe de « Risque » à « Setups » depuis n'importe quel

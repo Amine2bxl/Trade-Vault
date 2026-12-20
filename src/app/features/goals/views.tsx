@@ -188,7 +188,7 @@ export function GoalPicker({
                 "overflow-hidden rounded-xl border transition",
                 d.selected
                   ? "border-white/20 bg-white/[0.08]"
-                  : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] hover:border-[var(--tv-border-strong)]",
+                  : "border-white/[0.06] bg-white/[0.02] hover:border-[var(--tv-border-strong)]",
               )}
             >
               {/* UNE RANGÉE, PAS UNE CARTE. Sept choix à 62px de haut, c'est

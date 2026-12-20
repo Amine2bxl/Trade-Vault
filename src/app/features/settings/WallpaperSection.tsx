@@ -54,10 +54,7 @@ export default function WallpaperSection() {
   };
 
   return (
-    <section
-      aria-label={t("appearance.wallpaper")}
-      className="rounded-3xl border border-[var(--tv-border)] bg-[var(--tv-plate-1)] p-4 sm:p-5"
-    >
+    <section aria-label={t("appearance.wallpaper")} className="glass rounded-3xl p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--tv-plate-3)] text-[var(--tv-highlight)]">

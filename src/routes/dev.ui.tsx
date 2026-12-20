@@ -27,6 +27,7 @@ import {
   useLayoutEffect,
   useMemo,
   useCallback,
+  useRef,
   type ReactNode,
 } from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
@@ -45,6 +46,8 @@ import { computeQuantStats } from "@/domain/quantStats";
 import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
+import { useReveal } from "@/app/shell/useReveal";
+import { CursorTrail } from "@/shared/ui/CursorTrail";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
@@ -231,6 +234,9 @@ function DevUiBody({
   /* `&shell=1` monte le rail et la barre mobile autour de l'écran, comme dans
      `App` : la coque se vérifie avec la page, pas à part. */
   const withShell = new URLSearchParams(location.search).get("shell") === "1";
+  // Comme `App` : apparition au défilement dans la fenêtre de contenu.
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef);
   const verrou = new URLSearchParams(location.search).get("locked") === "1";
   const shellPage: Page = isPage(previewPage) ? previewPage : "dashboard";
 
@@ -335,7 +341,13 @@ function DevUiBody({
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopNav page={shellPage} setPage={noop} />
-      <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">{body}</main>
+      <main
+        ref={mainRef}
+        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
+      >
+        <CursorTrail />
+        {body}
+      </main>
       <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
     </div>
   );

@@ -4,6 +4,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import ThemeSettings from "./ThemeSettings";
 import ThemeStudioModal from "./ThemeStudioModal";
+import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
 import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
@@ -85,6 +86,7 @@ export default function Appearance() {
           en tête. */}
       <ScrollArea className="tv-grow animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
+          <SceneSection />
           <WallpaperSection />
           <ThemeSettings />
         </div>

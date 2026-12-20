@@ -49,19 +49,26 @@ export type Page = (typeof PAGES)[number];
  * `inbox` n'appartient à aucune section : c'est une surface de notification
  * (cloche dans l'en-tête), pas une destination de navigation.
  */
-/* Quatre destinations principales, comme un poste de trading : le tableau de
-   bord, la préparation de séance (checklist, calculateur, news, plan, objectifs),
-   le journal (trades, calendrier, bibliothèque, erreurs, occasions manquées) et
-   l'analyse (stats, Jarvis, saisonnalité, rapports, Monte-Carlo). Les réglages
-   vivent dans l'engrenage de la barre du haut, pas dans la navigation. */
+/* CINQ ESPACES, PAS VINGT PAGES (modèle Orbita, 2026-12-20). Le dock du haut
+   n'affiche que cinq portes ; dans chaque espace, ses vues sont des onglets en
+   pilule sous le titre (`PageHead`) — on change de vue sans quitter l'espace.
+   Les vues suivent la journée du trader :
+     • Préparation — avant l'ouverture : checklist, plan, objectifs, le
+       calendrier économique, la saisonnalité des marchés, la taille de position ;
+     • Journal — ce qui s'est passé : trades, calendrier, captures, setups manqués ;
+     • Analyse — ce qu'on en apprend : statistiques, erreurs (avec la courbe
+       d'equity), rapports, Monte-Carlo ;
+     • Jarvis — le coach, à part entière.
+   Les réglages vivent dans le compte (barre du haut), pas dans le dock. */
 export const SECTIONS = [
   { id: "dashboard", pages: ["dashboard"] },
   {
     id: "preparation",
-    pages: ["checklist", "calculator", "news", "tradingplan", "goals"],
+    pages: ["checklist", "tradingplan", "goals", "news", "seasonality", "calculator"],
   },
-  { id: "journal", pages: ["journal", "calendar", "library", "mistakes", "missed"] },
-  { id: "analysis", pages: ["analytics", "insights", "seasonality", "reports", "montecarlo"] },
+  { id: "journal", pages: ["journal", "calendar", "library", "missed"] },
+  { id: "analysis", pages: ["analytics", "mistakes", "reports", "montecarlo"] },
+  { id: "jarvis", pages: ["insights"] },
   { id: "settings", pages: ["settings", "profile", "appearance", "subscription"] },
 ] as const satisfies readonly { id: string; pages: readonly Page[] }[];
 

@@ -1,6 +1,7 @@
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
-import { CursorOrb } from "@/shared/ui/CursorOrb";
+import { CursorTrail } from "@/shared/ui/CursorTrail";
+import { useReveal } from "./useReveal";
 import {
   useState,
   useCallback,
@@ -305,6 +306,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
 
   const pageRef = useRef(page);
   pageRef.current = page;
+  // La fenêtre de contenu : ses blocs apparaissent quand ils entrent à l'écran.
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef);
 
   /**
    * Navigation : l'état ET l'URL changent ensemble, dans le même geste.
@@ -1349,10 +1353,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       <TopNav page={page} setPage={setPage} />
       {/* La FENÊTRE de contenu : elle prend toute la largeur sous la barre du
           haut, sans marge latérale. */}
-      <main className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto">
-        {/* La lueur qui suit le pointeur — le geste de la vitrine, repris tel
-            quel. Bureau et pointeur fin uniquement ; derrière les cartes. */}
-        <CursorOrb />
+      <main
+        ref={mainRef}
+        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
+      >
+        {/* La traînée de mercure qui suit le pointeur (D-024). Bureau et
+            pointeur fin uniquement ; derrière les blocs. */}
+        <CursorTrail />
         <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (

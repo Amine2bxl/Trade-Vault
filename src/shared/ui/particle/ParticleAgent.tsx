@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "../cn";
+import { deviceBudget } from "../deviceBudget";
 import { FRAG, VERT } from "./shader";
 import { buildBust } from "./shapes";
 import { StaticBust } from "./StaticBust";
@@ -139,7 +140,9 @@ function createFigure(
   // carte garde son nuage complet.
   const rect = canvas.getBoundingClientRect();
   const area = Math.max(1, rect.width * rect.height);
-  const cap = window.innerWidth < 640 ? 16000 : 32000;
+  // Le budget de l'appareil réduit le nuage : la physique des ressorts tourne
+  // sur le processeur, point par point, à chaque image.
+  const cap = (window.innerWidth < 640 ? 16000 : 32000) * deviceBudget().density;
   const count = Math.round(clamp(area * 0.75, 1200, cap));
   const bust = buildBust(count);
 
@@ -329,7 +332,7 @@ function createFigure(
       rippleStrength = strength;
     },
     setFrame(width, height, cx, cy, unit) {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, deviceBudget().dprCap);
       const w = Math.max(1, Math.round(width * dpr));
       const h = Math.max(1, Math.round(height * dpr));
       if (canvas.width !== w || canvas.height !== h) {

@@ -4,7 +4,8 @@ import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import { PAGE_META } from "./navigation";
+import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
+import { preloadPage } from "./pageModules";
 import type { TKey } from "../i18n/translations";
 import { useT } from "../i18n/LanguageContext";
 
@@ -57,6 +58,69 @@ const PAGE_DESC: Partial<Record<Page, TKey>> = {
   brokers: "page.desc.brokers",
 };
 
+/** Le nom court de chaque vue, dans les onglets d'un espace. */
+const TAB_LABEL: Partial<Record<Page, TKey>> = {
+  checklist: "space.tab.checklist",
+  tradingplan: "space.tab.tradingplan",
+  goals: "space.tab.goals",
+  news: "space.tab.news",
+  seasonality: "space.tab.seasonality",
+  calculator: "space.tab.calculator",
+  journal: "space.tab.journal",
+  calendar: "space.tab.calendar",
+  library: "space.tab.library",
+  missed: "space.tab.missed",
+  analytics: "space.tab.analytics",
+  mistakes: "space.tab.mistakes",
+  reports: "space.tab.reports",
+  montecarlo: "space.tab.montecarlo",
+  settings: "space.tab.settings",
+  profile: "space.tab.profile",
+  appearance: "space.tab.appearance",
+  subscription: "space.tab.subscription",
+};
+
+/**
+ * LES VUES D'UN ESPACE — une piste en pilule, comme les sélecteurs d'Orbita
+ * (« Liste · Jours · Mois »). Ce sont des liens entre pages (chaque vue garde
+ * son adresse) : `aria-current`, pas un `tablist`. Sur téléphone la piste
+ * défile à l'horizontale ; c'est la seule porte vers ces vues sur mobile.
+ */
+function SpaceTabs({
+  page,
+  pages,
+  label,
+  setPage,
+}: {
+  page: Page;
+  pages: readonly Page[];
+  label: string;
+  setPage: (page: Page) => void;
+}) {
+  const { t } = useT();
+  return (
+    <nav className="space-tabs" aria-label={label}>
+      {pages.map((view) => {
+        const active = view === page;
+        const key = TAB_LABEL[view] ?? PAGE_META[view].labelKey;
+        return (
+          <button
+            key={view}
+            type="button"
+            className={cn("space-tab", active && "space-tab-on")}
+            aria-current={active ? "page" : undefined}
+            onPointerEnter={() => preloadPage(view)}
+            onFocus={() => preloadPage(view)}
+            onClick={() => setPage(view)}
+          >
+            {t(key)}
+          </button>
+        );
+      })}
+    </nav>
+  );
+}
+
 /** Pages dont le titre reste réservé aux lecteurs d'écran. */
 const QUIET_TITLE = new Set<Page>(["dashboard"]);
 export default function PageHead({
@@ -71,7 +135,12 @@ export default function PageHead({
   lead: ReactNode;
 }) {
   const { t } = useT();
-  const title = t(PAGE_META[page].labelKey);
+  const section = sectionForPage(page);
+  const views = section ? pagesOfSection(section) : [];
+  const multi = section !== null && views.length > 1;
+  // Un espace à plusieurs vues porte le nom de l'espace ; la phrase dit ce
+  // que la vue ouverte donne.
+  const title = t(multi ? SECTION_META[section].labelKey : PAGE_META[page].labelKey);
   const descKey = PAGE_DESC[page];
   const quiet = QUIET_TITLE.has(page);
 
@@ -90,6 +159,7 @@ export default function PageHead({
           </div>
           {actions && <div className="app-page-actions">{actions}</div>}
         </div>
+        {multi && <SpaceTabs page={page} pages={views} label={title} setPage={setPage} />}
         {lead && <div className="app-page-lead">{lead}</div>}
       </div>
     </>

@@ -64,8 +64,11 @@ suite ; ne jamais affaiblir une assertion pour passer.
   `fr`. Aucune chaîne visible codée en dur.
 - **Design** : langage **Liquid** — verre d'iOS 27 pour la COUCHE DE
   NAVIGATION (rail, barre mobile, en-tête collant, menus, feuilles) ; le
-  contenu n'a PLUS de plaque dans `.app-main` (cartes, panneaux, KPI fondus
-  dans le fond étoilé, chiffre héros, actions rondes — 2026-12-20). Thème par
+  contenu n'a PLUS de plaque dans `.app-main` : un VOILE à peine visible
+  (`--lu-veil`, sans flou ni liseré), chiffre héros, actions rondes ; le flou
+  ne vit que sur le verre FLOTTANT (`--lu-float-*`, avec repli opaque) ; un
+  seul environnement de fond, au choix parmi cinq (Apparence, `data-scene`) ;
+  D-024, 2026-12-20. Thème par
   défaut **`lucid`**, identité LUNEA noir et blanc (fond `#010102`, accent
   argent `#dfe3e7`, CTA noir métallique en relief à texte blanc, KPI de ratio
   en blanc, aucun vert hors des MONTANTS de P&L `#61f8ab`, 2026-12-20) ;
