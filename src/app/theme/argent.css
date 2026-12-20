@@ -1625,50 +1625,162 @@ html .top-nav .top-nav-more-on {
     animation: none;
   }
 }
-
 /* ═══════════════════════════════════════════════════════════════════════
-   RÉGLAGES — LA MATIÈRE ASTRA, LA POLICE LUNEA (2026-12-20)
+   LA MATIÈRE DU DASHBOARD, PARTOUT (2026-12-20)
    -----------------------------------------------------------------------
-   Quatre sous-pages dans une seule page : Général, Compte, Notifications,
-   Données (la zone de danger et l'admin compris). Les surfaces reprennent la
-   grammaire d'Astra : carte en dégradé graphite (#1b1b21 → #111115), anneau
-   de bord en dégradé clair, rayons de 22 px, pastilles à anneau bleu-violet
-   et halo discret. Le reste de l'app garde l'identité LUNEA : ce bloc ne
-   touche que la section Réglages et ses pilules d'espace.
+   Le panneau du Dashboard est un bloc noir légèrement plus clair que la
+   page, traversé d'un dégradé blanc très doux et coiffé d'une arête claire.
+   C'est la surface de TOUS les blocs de l'app : cartes, listes, tableaux,
+   réglages. Un bloc posé dans un bloc reste nu (plus de cadre dans le cadre).
+   Aucune couleur : noir, blanc, gris — comme les trois disques d'action.
    ═══════════════════════════════════════════════════════════════════════ */
 
-.tv-page--settings {
-  --set-fill: linear-gradient(180deg, #1b1b21, #111115);
-  --set-ring: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.22),
-    rgb(255 255 255 / 0.06) 45%,
-    rgb(255 255 255 / 0.1)
-  );
-  --set-cool: #c9cfff;
-  --set-lilac: #8b98ff;
-  --set-blue: #5b6bff;
-  --set-deep: #4353f3;
-  position: relative;
+html
+  .app-main
+  :is(
+    .glass,
+    .dash-panel,
+    .stat-card,
+    .stat-card-elevated,
+    .panel,
+    .card-premium,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-relief,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .calc-market,
+    .tv-mm-stage,
+    .tv-set-hero,
+    .tv-set-list,
+    .tv-set-search
+  ) {
+  border: 1px solid rgb(255 255 255 / 0.07) !important;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.055), transparent 62%),
+    linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.04),
+      rgb(255 255 255 / 0.015) 48%,
+      rgb(255 255 255 / 0.024)
+    ) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 24px 60px -48px rgb(0 0 0 / 0.9) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
-/* Une lueur bleue très douce derrière la page : la lumière d'Astra, sans
-   plaque et sans halo sur les cartes. */
-.tv-page--settings::before {
-  content: "";
-  position: absolute;
-  inset: -32px 0 auto;
-  height: 420px;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    60% 100% at 50% 0%,
-    rgb(67 83 243 / 0.16),
-    rgb(67 83 243 / 0.05) 45%,
-    transparent 72%
-  );
+/* Le panneau du tableau de bord garde son grand rayon. */
+html .app-main .dash-main {
+  border-radius: 26px;
 }
 
-/* ── LA GRILLE : rail à gauche, sous-page à droite ── */
+/* ── LES ONGLETS D'ESPACE : LES BOUTONS DU FILTRE TEMPOREL ──────────────
+   Plus de piste en rectangle : chaque vue est une pilule flottante. Même
+   matière que « Jour · Semaine · Mois · Année · Tout » du Dashboard : au
+   repos sourde, au survol le texte s'allume, ouverte elle passe sur blanc
+   à 14 % avec une arête haute claire. */
+.space-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  max-width: 100%;
+  margin-top: 12px;
+  padding: 0;
+  overflow-x: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  scrollbar-width: none;
+}
+.space-tabs::-webkit-scrollbar {
+  display: none;
+}
+.space-tab {
+  flex-shrink: 0;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 28px;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+@media (hover: hover) {
+  .space-tab:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--tv-text-primary);
+  }
+}
+.space-tab-on,
+.space-tab-on:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+/* ── LES PARTIES D'UNE VUE (`SubNav`) : MÊME PILULE FLOTTANTE ─────────── */
+html .tv-subnav {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html .tv-subnav-item {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+html .tv-subnav-item::after {
+  content: none;
+  display: none;
+}
+@media (hover: hover) {
+  html .tv-subnav-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--tv-text-primary);
+  }
+}
+html .tv-subnav-item-active,
+html .tv-subnav-item-active:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+/* La barre d'outils qui porte ces onglets n'est plus un rectangle : elle
+   s'efface et laisse les pilules flotter sur la page. */
+html .app-main .tv-toolbar {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── RÉGLAGES — LES QUATRE SOUS-PAGES SANS LE BLEU ─────────────────────
+   Le rail reprend la pilule du filtre temporel : blanche à 14 % pour la
+   sous-page ouverte, un voile léger au survol. Les cartes viennent du bloc
+   commun ci-dessus. Les pastilles restent gris/blanc, sans anneau bleu. */
 .set-layout {
   display: grid;
   gap: 20px;
@@ -1703,46 +1815,32 @@ html .top-nav .top-nav-more-on {
 }
 .set-rail-item {
   display: flex;
-  min-height: 38px;
+  min-height: 34px;
   align-items: center;
   gap: 10px;
   padding: 0 14px;
-  border: 1px solid transparent;
-  border-radius: 999px;
+  border: 0;
+  border-radius: 9999px;
   background: transparent;
   color: var(--tv-text-secondary);
   font-size: 13px;
   font-weight: 600;
   white-space: nowrap;
   transition:
-    color 160ms var(--tv-ease),
-    background-color 160ms var(--tv-ease);
+    color 120ms ease,
+    background-color 120ms ease;
 }
-.set-rail-item:hover {
-  background: rgb(255 255 255 / 0.04);
-  color: var(--tv-text-primary);
+@media (hover: hover) {
+  .set-rail-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--tv-text-primary);
+  }
 }
-.set-rail-item[aria-selected="true"] {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, #1d1d24, #121216) padding-box,
-    linear-gradient(
-        180deg,
-        #fff,
-        var(--set-cool) 28%,
-        var(--set-lilac) 58%,
-        var(--set-blue) 82%,
-        var(--set-deep)
-      )
-      border-box;
-  color: #fff;
-  box-shadow: 0 10px 26px -16px rgb(91 107 255 / 0.85);
-}
-.set-rail-item[data-danger="true"][aria-selected="true"] {
-  background:
-    linear-gradient(180deg, #1d1d24, #121216) padding-box,
-    linear-gradient(180deg, #fca5a5, #ef4444) border-box;
-  box-shadow: 0 10px 26px -16px rgb(239 68 68 / 0.7);
+.set-rail-item[aria-selected="true"],
+.set-rail-item[aria-selected="true"]:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
 }
 .set-pane {
   min-width: 0;
@@ -1751,121 +1849,32 @@ html .top-nav .top-nav-more-on {
   display: grid;
   gap: 20px;
 }
-
-/* ── LES CARTES ── dégradé graphite, anneau clair, rayon 22 px. */
-.tv-page--settings .tv-set-list,
-.tv-page--settings .tv-set-hero,
+/* Les champs de recherche du rail : la pilule mate, sans anneau coloré. */
 .tv-page--settings .tv-set-search {
-  border: 1px solid transparent;
-  border-radius: 22px;
-  background:
-    var(--set-fill) padding-box,
-    var(--set-ring) border-box;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 24px 60px -48px #000;
+  border-radius: 9999px;
+  padding-inline: 14px;
 }
-.tv-page--settings .tv-set-search {
-  border-radius: 999px;
-  padding-inline: 12px;
-}
-.tv-page--settings .tv-set-row + .tv-set-row::before {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgb(255 255 255 / 0.07) 18%,
-    rgb(255 255 255 / 0.07) 82%,
-    transparent
-  );
-}
-
-/* ── LES PASTILLES ── anneau dégradé, intérieur graphite, halo léger : la
-   forme des badges d'Astra, appliquée aux états de Réglages. */
 .set-badge {
   display: inline-flex;
   height: 22px;
   align-items: center;
   gap: 6px;
   padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, #1b1b21, #111115) padding-box,
-    linear-gradient(180deg, #24242b, #6d6f7d 55%, #fff) border-box;
-  color: var(--tv-text-secondary);
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
   font-size: 11px;
   font-weight: 600;
   white-space: nowrap;
 }
 .set-badge-cool {
-  color: #e4e7ff;
-  background:
-    linear-gradient(180deg, #1a1a24, #12121a) padding-box,
-    linear-gradient(
-        180deg,
-        #fff,
-        var(--set-cool) 28%,
-        var(--set-lilac) 58%,
-        var(--set-blue) 82%,
-        var(--set-deep)
-      )
-      border-box;
-  box-shadow: 0 0 16px -6px rgb(91 107 255 / 0.7);
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
 }
 .tv-page--settings .tv-set-hero-eyebrow {
-  display: inline-flex;
-  height: 22px;
-  align-items: center;
-  padding: 0 10px;
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, #1b1b21, #111115) padding-box,
-    linear-gradient(180deg, #24242b, #6d6f7d 55%, #fff) border-box;
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.05);
   color: var(--tv-text-secondary);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
-/* ── LES ONGLETS D'ESPACE ── la même pastille, pour toute l'app. L'onglet
-   ouvert porte l'anneau bleu-violet ; les autres restent des pilules mates. */
-.space-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 12px;
-}
-.space-tab {
-  height: 28px;
-  padding: 0 12px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.03);
-  color: var(--tv-text-secondary);
-  font-size: 12px;
-  font-weight: 600;
-  transition:
-    color 160ms var(--tv-ease),
-    border-color 160ms var(--tv-ease),
-    background-color 160ms var(--tv-ease);
-}
-.space-tab:hover {
-  border-color: rgb(255 255 255 / 0.16);
-  color: var(--tv-text-primary);
-}
-.space-tab-on {
-  border-color: transparent;
-  background:
-    linear-gradient(180deg, #1b1b21, #111115) padding-box,
-    linear-gradient(
-        180deg,
-        #fff,
-        var(--set-cool, #c9cfff) 28%,
-        var(--set-lilac, #8b98ff) 58%,
-        var(--set-blue, #5b6bff) 82%,
-        var(--set-deep, #4353f3)
-      )
-      border-box;
-  color: #fff;
-  box-shadow: 0 0 18px -8px rgb(91 107 255 / 0.75);
 }
