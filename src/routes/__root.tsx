@@ -1,4 +1,4 @@
-import { lazyPage, reloadForStaleChunk } from "@/shared/lazy-page";
+import { isChunkError, lazyPage, reloadForStaleChunk } from "@/shared/lazy-page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ClientOnly,
@@ -23,6 +23,7 @@ import { reportAppError, installGlobalErrorReporting } from "../shared/error-rep
 import { installOriginFill } from "@/shared/ui/originFill";
 import introCss from "../app/shell/lunea-intro.css?url";
 import { LuneaIntro } from "../app/shell/LuneaIntro";
+import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -60,7 +61,11 @@ const App = lazyPage(loadApp);
 const isAppPath = (pathname: string) => pageFromPath(pathname) !== null;
 // Le code de l'application part dès l'évaluation de ce module, en parallèle de
 // l'hydratation — pas après elle.
-if (typeof window !== "undefined" && isAppPath(window.location.pathname)) void loadApp();
+// Son échec éventuel est rattrapé ici : `lazyPage` le reprend au rendu (le
+// rejet restait sinon « Uncaught (in promise) » dans la console).
+if (typeof window !== "undefined" && isAppPath(window.location.pathname)) {
+  loadApp().catch(() => {});
+}
 
 function AppHost({ pathname }: { pathname: string }) {
   // Sur `/`, le contenu serveur EST la vitrine : l'application la reprend
@@ -189,6 +194,13 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
       title="Something broke on our end"
       subtitle="A gear slipped while loading this page. Your data is safe — try again, or head back to your dashboard."
       onRetry={() => {
+        // Un fichier de code qui n'a pas pu être chargé reste en échec dans ce
+        // document (React garde l'import rejeté) : « Réessayer » rejouait la
+        // même erreur. Seul un rechargement complet le redemande.
+        if (isChunkError(error)) {
+          window.location.reload();
+          return;
+        }
         router.invalidate();
         reset();
       }}
@@ -418,7 +430,11 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
       {/* Une seule intro pour toute l'application (voir `LuneaIntro`). */}
-      {isAppPath(pathname) && <LuneaIntro />}
+      {isAppPath(pathname) && (
+        <PageErrorBoundary label="lunea_intro" resetKey="lunea-intro">
+          <LuneaIntro />
+        </PageErrorBoundary>
+      )}
     </QueryClientProvider>
   );
 }

@@ -14,6 +14,16 @@ describe("journalOutlook", () => {
     expect(journalOutlook(trades(40), 0)).toBeNull();
   });
 
+  // Un compte grillé (< 100) ou très gros (> 1 000 000) sort des bornes du
+  // moteur : `projectStrategy` levait INVALID_PROJECTION et la page Analyses
+  // tombait. Aucun chiffre plutôt qu'une panne.
+  test("capital hors des bornes du moteur : aucun chiffre, jamais d'exception", () => {
+    expect(() => journalOutlook(trades(40), 50)).not.toThrow();
+    expect(journalOutlook(trades(40), 50)).toBeNull();
+    expect(() => journalOutlook(trades(40), 2_000_000)).not.toThrow();
+    expect(journalOutlook(trades(40), 2_000_000)).toBeNull();
+  });
+
   test("les exemples ne comptent pas dans l'échantillon", () => {
     const list = [...trades(OUTLOOK_MIN_TRADES - 1), { pnl: 500, isExample: true }];
     expect(journalOutlook(list, 25_000)).toBeNull();

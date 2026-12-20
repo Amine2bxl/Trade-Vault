@@ -1,6 +1,5 @@
 import {
   Suspense,
-  lazy,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -8,6 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import { Eraser } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -34,7 +34,7 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
 import ConversationWorkspace from "./workspaces/ConversationWorkspace";
 
 /* Le corps de Jarvis : le buste en particules, chargé à part (WebGL). */
-const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
+const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"));
 
 /**
  * JARVIS — LA PAGE EST LA CONVERSATION.

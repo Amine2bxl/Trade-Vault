@@ -69,6 +69,10 @@ export function NextTradesPanel({
   }, [outlook]);
   const realCount = trades.filter((x) => !x.isExample).length;
   const pct = (v: number) => `${(v * 100).toFixed(v > 0 && v < 0.01 ? 1 : 0)}%`;
+  // Assez de trades mais aucun chiffre (capital hors des bornes du moteur,
+  // issues non mesurables) : « pas assez de trades » serait faux. Le panneau
+  // se retire plutôt que de mentir.
+  if (!outlook && realCount >= OUTLOOK_MIN_TRADES) return null;
 
   return (
     <Card className={cn("p-3 md:p-4 animate-fade-in-up", className)}>

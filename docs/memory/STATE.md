@@ -13,6 +13,8 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
 - Base : migrations de #256 (`plan_vs_execution`, `missed_setup_model`, `lifetime_license`,
   `capture_items`) et de #257 (`backtest_platforms`, `backtest_any_site`) appliquées en production.
 - Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites (affiché dans le panneau).
+- PR #264 (refonte UI) : filets d'erreur par zone, « Try again » qui recharge sur code introuvable, Analyses
+  sans exception hors bornes (branche `claude/jolly-gauss-v7zku4`, PR brouillon vers la branche de #264).
 - PR #254 (Neural Brain) : non fusionnée, exclue de #256 à la demande du propriétaire ; affiche la
   provenance et la méthode des découvertes, contraire à D-020.
 
@@ -52,6 +54,7 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
 7. Jarvis : recherche avec liens, journal vocal ; rattachement trade ↔ séance ; revue de séance.
 
 ## Questions ouvertes
+- Service worker `sw-push.js` : repli sans cache cassé, cache des fichiers sans limite — corriger ? (accord requis)
 - Exempter le compte de backtest de la limite de comptes de l'offre gratuite ? (aujourd'hui : non)
 - Clips français du Mode Terminal : ElevenLabs (payant) ou F5-TTS local ?
 - Bougies OHLC réelles / MAE-MFE : fournisseur intraday payant ?

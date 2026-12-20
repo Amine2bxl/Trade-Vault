@@ -1,13 +1,5 @@
-import {
-  Component,
-  Suspense,
-  lazy,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import type { Trade } from "@/app/types";
 import { navigateTo, openTrades } from "@/app/utils/navigate";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -42,7 +34,7 @@ import type { MapKey } from "./mistakeMapStrings";
 import "./mistake-map.css";
 
 /** Le chunk WebGL n'est chargé que lorsque la carte doit s'afficher. */
-const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
+const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"));
 
 type FamilyKey = MistakeClusterId | "other";
 

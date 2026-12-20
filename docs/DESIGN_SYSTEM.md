@@ -408,7 +408,9 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
 - **Pages à hauteur mesurée** : Jarvis et le mur Premium seulement
   (`hooks/useAvailableHeight`) ; toutes les autres pages coulent (D-025).
 - **États** : chargement **en un temps**, sans squelette (2026-11-15) — place réservée, données lues tout de suite quand elles sont locales (conversations Jarvis) ou préchargées (boîte de réception), et au-delà de 320 ms un seul anneau (`PageLoader`) ; état vide qui
-  guide vers l'action ; erreur honnête (un `PageErrorBoundary` par page).
+  guide vers l'action ; erreur honnête (un `PageErrorBoundary` par page et par zone du
+  cadre — barre du haut, barre mobile, chaque modale : seule la zone en panne s'efface,
+  une modale en panne se ferme).
 - **Formulaires** : écriture optimiste, brouillons autosauvegardés
   (`useDraftAutosave`), aucune perte silencieuse.
 - **Mobile** : barre flottante (onglets de 44 px), densité de l'app (§3), zéro
