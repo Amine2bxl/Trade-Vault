@@ -150,6 +150,7 @@ function Contenu() {
         <div className="mt-12">
           <PricingPlans
             lang={lang}
+            label={t("pricing.tag")}
             currentPlan={abo.charge ? undefined : abo.plan}
             onChoose={(plan) => {
               /* L'offre choisie mène à SON paiement : retenue sur l'appareil,
