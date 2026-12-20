@@ -11,11 +11,20 @@ import {
 } from "recharts";
 import type { Trade } from "@/app/types";
 import { formatMoney } from "@/shared/currency";
+import { Card } from "@/shared/ui";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { cn } from "@/shared/ui/cn";
 import { numericText } from "@/shared/ui/NumericText";
 import { useT } from "@/app/i18n/LanguageContext";
-import { AXIS_TICK, CHART_GREEN, CHART_RED, tooltipStyle } from "@/app/trading/chartTheme";
+import {
+  AXIS_TICK,
+  BAR_RADIUS,
+  CHART_GREEN,
+  CHART_RED,
+  EQUITY_GRID,
+  tooltipStyle,
+  useChartAnimation,
+} from "@/app/trading/chartTheme";
 import { journalOutlook, OUTLOOK_MIN_TRADES, OUTLOOK_TRADES } from "@/modules/probability/outlook";
 import { histogram } from "../monte-carlo/monteCarloViz";
 
@@ -38,6 +47,7 @@ export function NextTradesPanel({
   className?: string;
 }) {
   const { t } = useT();
+  const chartAnimation = useChartAnimation();
   const outlook = useMemo(() => journalOutlook(trades, balance), [trades, balance]);
   const view = useMemo(() => {
     if (!outlook) return null;
@@ -61,11 +71,11 @@ export function NextTradesPanel({
   const pct = (v: number) => `${(v * 100).toFixed(v > 0 && v < 0.01 ? 1 : 0)}%`;
 
   return (
-    <section className={cn("dash-panel", className)}>
-      <div className="dash-panel-head">
-        <h2 className="dash-panel-title">
+    <Card className={cn("p-3 md:p-4 animate-fade-in-up", className)}>
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <h3 className="tv-title">
           {t("analytics.s.next100").replace("{n}", String(OUTLOOK_TRADES))}
-        </h2>
+        </h3>
         {outlook && (
           <InfoTip text={t("analytics.s.nextHow").replace("{n}", String(outlook.sample))} />
         )}
@@ -75,7 +85,7 @@ export function NextTradesPanel({
           <div className="ana-chart">
             <ResponsiveContainer debounce={100} width="100%" height="100%">
               <BarChart data={view.bins} margin={{ left: 0, right: 6, top: 6, bottom: 0 }}>
-                <CartesianGrid vertical={false} stroke="var(--tv-border)" />
+                <CartesianGrid {...EQUITY_GRID} />
                 <XAxis
                   dataKey="center"
                   tick={AXIS_TICK}
@@ -90,7 +100,7 @@ export function NextTradesPanel({
                   labelFormatter={(v) => formatMoney(Number(v))}
                   formatter={(v: number) => [`${v.toFixed(1)}%`, t("analytics.s.chance")]}
                 />
-                <Bar dataKey="share" radius={[3, 3, 0, 0]} isAnimationActive={false}>
+                <Bar dataKey="share" radius={BAR_RADIUS} {...chartAnimation}>
                   {view.bins.map((b, i) => (
                     <Cell key={i} fill={b.center < 0 ? CHART_RED : CHART_GREEN} />
                   ))}
@@ -135,13 +145,15 @@ export function NextTradesPanel({
         </>
       ) : (
         <div className="ana-empty">
-          {numericText(
-            t("analytics.ob.notEnough")
-              .replace("{n}", String(OUTLOOK_MIN_TRADES))
-              .replace("{have}", String(realCount)),
-          )}
+          <p className="tv-prose">
+            {numericText(
+              t("analytics.ob.notEnough")
+                .replace("{n}", String(OUTLOOK_MIN_TRADES))
+                .replace("{have}", String(realCount)),
+            )}
+          </p>
         </div>
       )}
-    </section>
+    </Card>
   );
 }

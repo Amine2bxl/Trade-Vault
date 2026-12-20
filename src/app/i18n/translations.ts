@@ -1612,6 +1612,13 @@ const en = {
 
   // Quant metrics
   "quant.expectancy": "Expectancy",
+  "quant.payoff": "Payoff ratio",
+  "quant.maxDdSub": "Peak-to-trough decline",
+  "quant.infoAvgWin": "Average gain on a winning trade, before losing trades are counted.",
+  "quant.infoAvgLoss": "Average loss on a losing trade, before winning trades are counted.",
+  "quant.infoPayoff":
+    "Average win divided by average loss. Above 1 means one winner pays for more than one loser.",
+  "quant.infoMaxDd": "Largest fall from an equity high to the next low, in money.",
   "quant.cleanTrades": "Clean trades",
   "quant.needTenDays": "needs ≥10 trading days",
   "quant.noDownside": "no downside variation observed",

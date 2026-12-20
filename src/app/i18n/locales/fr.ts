@@ -1574,6 +1574,14 @@ const fr: Dict = {
   "empty.example": "Exemple de trade",
 
   "quant.expectancy": "Espérance",
+  "quant.payoff": "Ratio gain / perte",
+  "quant.maxDdSub": "Baisse du sommet au creux",
+  "quant.infoAvgWin": "Gain moyen d'un trade gagnant, avant de compter les pertes.",
+  "quant.infoAvgLoss": "Perte moyenne d'un trade perdant, avant de compter les gains.",
+  "quant.infoPayoff":
+    "Gain moyen divisé par la perte moyenne. Au-dessus de 1, un gagnant paie plus d'un perdant.",
+  "quant.infoMaxDd":
+    "Plus grande baisse d'un sommet de la courbe jusqu'au creux suivant, en argent.",
   "quant.cleanTrades": "Trades sans erreur",
   "quant.needTenDays": "≥10 jours de trading requis",
   "quant.noDownside": "aucune variation baissière observée",
