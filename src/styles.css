@@ -6451,7 +6451,10 @@ thead .plan-cmp-col.is-pro {
 @media (min-width: 1024px) {
   .dash-board {
     display: grid;
-    height: clamp(480px, 64vh, 640px);
+    /* Le tableau entier (courbe, mois, derniers trades) reste sous le héros
+       dans la même fenêtre : hauteur réduite, plancher bas pour les écrans
+       de portable. */
+    height: clamp(300px, 50vh, 560px);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
@@ -11272,11 +11275,10 @@ html.tv-app .tv-set-label {
   transition-property: opacity, transform, max-width, color;
   transition-duration: 220ms, 280ms, 300ms, 140ms;
   transition-timing-function:
-    cubic-bezier(0.22, 1, 0.36, 1),
-    cubic-bezier(0.22, 1, 0.36, 1),
-    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1),
     var(--tv-ease);
-  transition-delay: calc(var(--i, 0) * 18ms + 70ms), calc(var(--i, 0) * 18ms + 70ms),
+  transition-delay:
+    calc(var(--i, 0) * 18ms + 70ms), calc(var(--i, 0) * 18ms + 70ms),
     calc(var(--i, 0) * 18ms + 70ms), 0ms;
 }
 .rail-wordmark {

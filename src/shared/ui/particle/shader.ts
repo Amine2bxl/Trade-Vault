@@ -170,7 +170,9 @@ void main() {
   light += glow + near * 0.45;
   light *= fade;
   light *= mix(0.1, 1.0, smoothstep(-0.2, 0.15, facing));
-  float hem = smoothstep(-1.0, -0.3, aPos.y);
+  // Le bas du torse se dissout dans la poussière au lieu de finir sur une
+  // ligne droite : la coupure est plus longue et ne se lit plus.
+  float hem = smoothstep(-1.06, -0.04, aPos.y);
   hem = mix(hem, smoothstep(-0.92, -0.62, aPos.y), uRows);
   light *= hem;
   light *= 0.85 + 0.15 * sin(uTime * 1.3 + aSeed.x * 40.0);

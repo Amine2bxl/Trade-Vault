@@ -70,10 +70,11 @@ const SKY_TILE = 720;
 const SCENE_RATE = 0.06;
 const SCENE_MAX = 48;
 
-/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,1 s de vol. */
+/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,7 s de vol — un peu
+ *  plus longues, aussi discrètes (même luminosité, traînée en fondu doux). */
 const METEOR_EVERY = 9000;
 const METEOR_JITTER = 4000;
-const METEOR_LIFE = 1100;
+const METEOR_LIFE = 1700;
 
 /* Le décalage du ciel survit au changement de page (le champ est remonté
    avec l'en-tête de chaque page) : les étoiles ne sautent pas. */
@@ -191,15 +192,16 @@ export function AmbientField({
       const level = starLevel();
       nextMeteor = now + METEOR_EVERY + (Math.random() - 0.5) * METEOR_JITTER;
       if (level < 0.5) return;
-      // Vers le bas et la gauche, 18 à 30° sous l'horizon.
+      // Vers le bas et la gauche, 18 à 30° sous l'horizon. La vitesse baisse
+      // avec la durée : la course reste courte et l'étoile glisse doucement.
       const angle = ((18 + Math.random() * 12) * Math.PI) / 180;
-      const speed = 0.2 + Math.random() * 0.08; // px par ms
+      const speed = 0.13 + Math.random() * 0.055; // px par ms
       meteor = {
         x: w * (0.3 + Math.random() * 0.65),
         y: h * (0.04 + Math.random() * 0.34),
         dx: -Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        len: 60 + Math.random() * 50,
+        len: 66 + Math.random() * 54,
         born: now,
         alpha: 0.55 * Math.min(1, level),
       };
@@ -213,15 +215,18 @@ export function AmbientField({
         return;
       }
       // Entre en fondu, file, s'éteint : jamais d'apparition sèche.
-      const fade = Math.min(1, t / 0.15) * Math.min(1, (1 - t) / 0.35);
+      const fade = Math.min(1, t / 0.12) * Math.min(1, (1 - t) / 0.4);
       const age = now - m.born;
       const hx = m.x + m.dx * age;
       const hy = m.y + m.dy * age;
       const norm = Math.hypot(m.dx, m.dy) || 1;
       const tx = hx - (m.dx / norm) * m.len;
       const ty = hy - (m.dy / norm) * m.len;
+      // Traînée en trois paliers : la tête reste fine, la queue s'évapore
+      // sans cassure — plus longue à regarder, toujours discrète.
       const grad = ctx.createLinearGradient(hx, hy, tx, ty);
       grad.addColorStop(0, `rgba(255,255,255,${(m.alpha * fade).toFixed(3)})`);
+      grad.addColorStop(0.45, `rgba(255,255,255,${(m.alpha * fade * 0.32).toFixed(3)})`);
       grad.addColorStop(1, "rgba(255,255,255,0)");
       ctx.strokeStyle = grad;
       ctx.lineWidth = 1;

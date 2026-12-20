@@ -462,8 +462,24 @@ html {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  min-height: clamp(300px, 44vh, 440px);
+  /* Le héros prend la hauteur de son contenu : le tableau tient sous lui
+     dans le même écran, sans défilement sur ordinateur. */
+  min-height: 0;
   justify-content: center;
+}
+/* L'en-tête du tableau de bord est déjà son chiffre héros : on resserre
+   l'en-tête de page au-dessus pour que tout tienne sans défilement. */
+html .app-main:has(.dash-hero) .app-page-head {
+  padding-top: 10px;
+}
+html .app-main:has(.dash-hero) .app-page-titlebar {
+  min-height: 0;
+}
+html .app-main:has(.dash-hero) .app-page-lead {
+  margin-top: 6px;
+}
+html .app-main:has(.dash-hero) .dash-lead {
+  margin: 0;
 }
 .dash-hero > :not(.dash-hero-globe) {
   position: relative;
@@ -511,7 +527,10 @@ html {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
-.jarvis-stage {
+/* La scène du buste seulement — le nom `.jarvis-stage` est aussi porté par
+   la coque de la fenêtre Jarvis, qui ne doit ni être masquée ni changer de
+   hauteur. */
+.jarvis-stage-layout > .jarvis-stage {
   position: relative;
   height: clamp(180px, 30vh, 260px);
   pointer-events: none;
@@ -524,10 +543,10 @@ html {
     grid-template-rows: minmax(0, 1fr);
     column-gap: 8px;
   }
-  .jarvis-stage {
+  .jarvis-stage-layout > .jarvis-stage {
     height: 100%;
-    -webkit-mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 82%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
   }
 }
 

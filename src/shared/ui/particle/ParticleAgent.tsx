@@ -369,6 +369,10 @@ function useReducedMotion(): boolean {
 
 /** Hauteur de la boîte en unités (le buste fait ~2,1 têtes). */
 export const UNITS_PER_SLOT = 2.25;
+/** Largeur minimale couverte par le buste (épaules + dérive), en têtes. Elle
+ *  borne l'échelle sur un écran large ou haut : sinon les épaules sortent du
+ *  cadre et sont coupées en ligne droite sur les côtés. */
+export const UNITS_PER_WIDTH = 2.35;
 
 export interface ParticleAgentProps {
   /** Un des 12 modes (`BUST_MODES`) ; les états de la carte en font partie. */
@@ -424,12 +428,16 @@ export default function ParticleAgent({
       const c = el.getBoundingClientRect();
       const s = home.getBoundingClientRect();
       if (!c.width || !c.height) return;
+      // « Contenir » dans la boîte : la hauteur règle l'échelle, la largeur
+      // la plafonne. Le buste reste entier sur tous les formats d'écran,
+      // épaules rondes comprises.
+      const unit = Math.min(s.height / UNITS_PER_SLOT, c.width / UNITS_PER_WIDTH);
       figure.setFrame(
         c.width,
         c.height,
         s.left - c.left + s.width / 2,
         s.top - c.top + s.height / 2,
-        s.height / UNITS_PER_SLOT,
+        unit,
       );
     };
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
