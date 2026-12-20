@@ -2007,6 +2007,9 @@ const en = {
   "settings.noResults": "No settings match your search",
 
   // Pre-market checklist
+  "chk.links": "Shortcuts",
+  "chk.progress": "Plan checklist",
+  "chk.auto": "Checked for you",
   "chk.phasePlan": "Plan",
   "chk.phaseLive": "Session",
   "chk.phaseReview": "Review",

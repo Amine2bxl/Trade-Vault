@@ -1,4 +1,7 @@
 import { useState, type CSSProperties } from "react";
+import { Check } from "@/shared/ui/icons";
+import { cn } from "@/shared/ui/cn";
+import type { TKey } from "@/app/i18n/translations";
 import {
   Button,
   Card,
@@ -21,6 +24,7 @@ import {
   MAX_TRADES_CHOICES,
   missingFields,
   planRR,
+  planSteps,
   planWarnings,
   RISKY_MOODS,
   type AltScenario,
@@ -86,6 +90,32 @@ export default function PlanCard({
   const warnings = planWarnings(plan, minRR);
   const [altOpen, setAltOpen] = useState(() => altStarted(plan.alt));
 
+  /* La checklist du plan : chaque étape se coche quand elle est écrite, et
+     un clic amène au champ manquant. L'avancement est celui que lisent déjà
+     le tableau de bord et la série (`checked`, voir `planSteps`). */
+  const steps = planSteps(plan, mood);
+  const stepList: { label: TKey; target: string }[] =
+    plan.bias === "none"
+      ? [
+          { label: "chk.fBias", target: "chk-step-bias" },
+          { label: "chk.fMood", target: "chk-step-mood" },
+        ]
+      : [
+          { label: "chk.fBias", target: "chk-step-bias" },
+          { label: "chk.fNarrative", target: "chk-step-narrative" },
+          { label: "chk.fTarget", target: "chk-step-target" },
+          { label: "chk.fEntry", target: "chk-step-entry" },
+          { label: "chk.fInvalidation", target: "chk-step-invalidation" },
+          { label: "chk.fRisk", target: "chk-step-risk" },
+          { label: "chk.fMood", target: "chk-step-mood" },
+        ];
+  const jumpTo = (id: string) => {
+    const root = document.getElementById(id);
+    if (!root) return;
+    root.scrollIntoView({ block: "center", behavior: "smooth" });
+    root.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+  };
+
   const warningText = (w: PlanWarning) => {
     const bias = biasWord(plan.bias);
     switch (w) {
@@ -129,10 +159,46 @@ export default function PlanCard({
         )}
       </aside>
 
-      <Card variant="glass" pad="default" className="space-y-5 lg:order-1">
+      <Card variant="glass" pad="default" className="space-y-4 lg:order-1">
         <div>
           <h2 className="tv-title">{t("chk.planTitle")}</h2>
           <p className="tv-row-label">{t("chk.planHint")}</p>
+        </div>
+
+        {/* La checklist du plan : cochée à mesure que le plan s'écrit. */}
+        <div
+          role="group"
+          aria-label={t("chk.progress")}
+          className="flex flex-wrap items-center gap-1.5"
+        >
+          <span className="tv-label mr-1 text-slate-500">{t("chk.progress")}</span>
+          {stepList.map((s, i) => {
+            const done = !!steps[i];
+            return (
+              <button
+                key={s.target}
+                type="button"
+                aria-pressed={done}
+                onClick={() => jumpTo(s.target)}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                  done
+                    ? "border-[var(--tv-border-strong)] bg-white/[0.08] text-white"
+                    : "border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200",
+                )}
+              >
+                {done ? (
+                  <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="h-1.5 w-1.5 rounded-full border border-current opacity-70"
+                  />
+                )}
+                {t(s.label)}
+              </button>
+            );
+          })}
         </div>
 
         {/* ══ Contexte ══ */}
@@ -154,31 +220,35 @@ export default function PlanCard({
               <span className="tv-num text-xs text-slate-500">+{news.length - 3}</span>
             )}
           </div>
-          <Field label={t("chk.bias")}>
-            <ChoiceGroup<Bias>
-              label={t("chk.bias")}
-              value={plan.bias}
-              options={[
-                { value: "long", label: t("common.long"), tone: "positive" },
-                { value: "short", label: t("common.short"), tone: "negative" },
-                { value: "none", label: t("chk.biasNone") },
-              ]}
-              onChange={(bias) => set({ bias })}
-            />
-          </Field>
+          <div id="chk-step-bias">
+            <Field label={t("chk.bias")}>
+              <ChoiceGroup<Bias>
+                label={t("chk.bias")}
+                value={plan.bias}
+                options={[
+                  { value: "long", label: t("common.long"), tone: "positive" },
+                  { value: "short", label: t("common.short"), tone: "negative" },
+                  { value: "none", label: t("chk.biasNone") },
+                ]}
+                onChange={(bias) => set({ bias })}
+              />
+            </Field>
+          </div>
           {plan.bias === "none" && (
             <p className="tv-prose text-slate-400">{t("chk.observeNote")}</p>
           )}
           {directional && (
-            <Field label={t("chk.narrative")} htmlFor="chk-narrative">
-              <Textarea
-                id="chk-narrative"
-                rows={2}
-                value={plan.narrative}
-                placeholder={t("chk.narrativePh")}
-                onChange={(e) => set({ narrative: e.target.value })}
-              />
-            </Field>
+            <div id="chk-step-narrative">
+              <Field label={t("chk.narrative")} htmlFor="chk-narrative">
+                <Textarea
+                  id="chk-narrative"
+                  rows={2}
+                  value={plan.narrative}
+                  placeholder={t("chk.narrativePh")}
+                  onChange={(e) => set({ narrative: e.target.value })}
+                />
+              </Field>
+            </div>
           )}
         </section>
 
@@ -188,30 +258,36 @@ export default function PlanCard({
             <section className="space-y-3">
               <SectionLabel>{t("chk.secPlanA")}</SectionLabel>
               <div className="grid gap-3 sm:grid-cols-3">
-                <Field label={t("chk.target")} htmlFor="chk-target">
-                  <Input
-                    id="chk-target"
-                    value={plan.target}
-                    placeholder={t("chk.targetPh")}
-                    onChange={(e) => set({ target: e.target.value })}
-                  />
-                </Field>
-                <Field label={t("chk.entry")} htmlFor="chk-entry">
-                  <Input
-                    id="chk-entry"
-                    value={plan.entry}
-                    placeholder={t("chk.entryPh")}
-                    onChange={(e) => set({ entry: e.target.value })}
-                  />
-                </Field>
-                <Field label={t("chk.invalidation")} htmlFor="chk-inv">
-                  <Input
-                    id="chk-inv"
-                    value={plan.invalidation}
-                    placeholder={t("chk.invalidationPh")}
-                    onChange={(e) => set({ invalidation: e.target.value })}
-                  />
-                </Field>
+                <div id="chk-step-target">
+                  <Field label={t("chk.target")} htmlFor="chk-target">
+                    <Input
+                      id="chk-target"
+                      value={plan.target}
+                      placeholder={t("chk.targetPh")}
+                      onChange={(e) => set({ target: e.target.value })}
+                    />
+                  </Field>
+                </div>
+                <div id="chk-step-entry">
+                  <Field label={t("chk.entry")} htmlFor="chk-entry">
+                    <Input
+                      id="chk-entry"
+                      value={plan.entry}
+                      placeholder={t("chk.entryPh")}
+                      onChange={(e) => set({ entry: e.target.value })}
+                    />
+                  </Field>
+                </div>
+                <div id="chk-step-invalidation">
+                  <Field label={t("chk.invalidation")} htmlFor="chk-inv">
+                    <Input
+                      id="chk-inv"
+                      value={plan.invalidation}
+                      placeholder={t("chk.invalidationPh")}
+                      onChange={(e) => set({ invalidation: e.target.value })}
+                    />
+                  </Field>
+                </div>
               </div>
               {/* La carte se dessine pendant la saisie : une cible du mauvais
                 côté se voit avant le verrou, pas après le stop. */}
@@ -283,15 +359,17 @@ export default function PlanCard({
             <section className="space-y-3">
               <SectionLabel>{t("chk.secRisk")}</SectionLabel>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                <Field label={t("chk.risk")} htmlFor="chk-risk">
-                  <Input
-                    id="chk-risk"
-                    inputMode="decimal"
-                    value={plan.risk}
-                    placeholder="250"
-                    onChange={(e) => set({ risk: e.target.value })}
-                  />
-                </Field>
+                <div id="chk-step-risk">
+                  <Field label={t("chk.risk")} htmlFor="chk-risk">
+                    <Input
+                      id="chk-risk"
+                      inputMode="decimal"
+                      value={plan.risk}
+                      placeholder="250"
+                      onChange={(e) => set({ risk: e.target.value })}
+                    />
+                  </Field>
+                </div>
                 <Field label={t("chk.maxTrades")}>
                   <ChoiceGroup<number>
                     label={t("chk.maxTrades")}
@@ -320,7 +398,7 @@ export default function PlanCard({
         </div>
 
         {/* ══ État ══ */}
-        <section className="space-y-3">
+        <section id="chk-step-mood" className="space-y-3">
           <SectionLabel>{t("chk.secState")}</SectionLabel>
           <div className={CHIP_ROW}>
             {EMOTIONAL_STATES.map((m) => (

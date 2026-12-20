@@ -1952,6 +1952,9 @@ const fr: Dict = {
   "settings.noResults": "Aucun réglage ne correspond à ta recherche",
 
   // Checklist pré-market
+  "chk.links": "Accès rapides",
+  "chk.progress": "Checklist du plan",
+  "chk.auto": "Vérifié pour toi",
   "chk.phasePlan": "Plan",
   "chk.phaseLive": "Séance",
   "chk.phaseReview": "Bilan",

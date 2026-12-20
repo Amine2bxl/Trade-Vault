@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { ChevronRight } from "@/shared/ui/icons";
 import { Button, Card, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -276,6 +277,19 @@ export default function LiveCard({
             <Button variant="subtle" size="sm" className="w-full" onClick={onLogTrade}>
               {t("chk.logTradeQuick")}
             </Button>
+            {/* La taille se calcule juste avant d'entrer, sur la même page. */}
+            <button
+              type="button"
+              onClick={() =>
+                document
+                  .getElementById("sizing")
+                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="dash-link mx-auto inline-flex items-center gap-1 text-xs"
+            >
+              {t("merged.sizing")}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </button>
           </div>
         )}
 

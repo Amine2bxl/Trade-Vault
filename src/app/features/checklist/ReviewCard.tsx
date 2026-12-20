@@ -233,7 +233,7 @@ export function ClosedCard({
     <Card
       variant="glass"
       pad="default"
-      className="dash-arrive space-y-4"
+      className="dash-arrive space-y-3"
       style={{ "--d": "0.08s" } as CSSProperties}
     >
       <div className="flex items-center gap-2.5">

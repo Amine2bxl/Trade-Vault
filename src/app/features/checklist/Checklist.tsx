@@ -38,7 +38,8 @@ import TerminalMode from "./TerminalMode";
 import PlanCard from "./PlanCard";
 import LiveCard from "./LiveCard";
 import { ClosedCard, ReviewCard } from "./ReviewCard";
-import { PhaseSteps } from "./checklistParts";
+import { PhaseSteps, SessionStateChip } from "./checklistParts";
+import type { TKey } from "@/app/i18n/translations";
 import { BREACH_KEYS, END_KEYS, useBiasWord } from "./checklistLabels";
 import { lastTrade, missedPrefill, tradePrefill, tradeReviewPrefill } from "./sessionHandoff";
 import { assessTrade } from "./executionReview";
@@ -693,8 +694,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   return (
     <PageContainer className="space-y-3 md:space-y-4">
       {/* Le contexte : lu une fois en arrivant. */}
-      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="tv-figure tv-figure-secondary text-xs text-slate-400">{dateStr}</span>
+        <SessionStateChip state={state} />
         <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
         <span
           className={cn(
@@ -720,6 +722,19 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
             </span>
           </>
         )}
+        {/* Ce que l'application vérifie toute seule, sans rien demander. */}
+        <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
+        <span className="inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-400">
+          <span className="tv-label text-slate-500">{t("chk.auto")}</span>
+          <span>
+            {t("chk.news")} <span className="tv-num text-slate-300">{news.length}</span>
+          </span>
+          {minRR !== null && (
+            <span>
+              {t("chk.rr")} min <span className="tv-figure text-slate-300">{minRR}</span>
+            </span>
+          )}
+        </span>
       </div>
 
       <PageToolbar
@@ -760,6 +775,39 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           }}
         />
       </PageToolbar>
+
+      {/* Les portes de la page : ce qui prépare, ce qui archive, ce qui règle. */}
+      <nav className="dash-arrive flex flex-wrap items-center gap-1.5" aria-label={t("chk.links")}>
+        <span className="tv-label mr-1 text-slate-500">{t("chk.links")}</span>
+        {(
+          [
+            ["chk.journal", "journal"],
+            ["space.tab.missed", "missed"],
+            ["space.tab.tradingplan", "tradingplan"],
+            ["space.tab.news", "news"],
+          ] as [TKey, Page][]
+        ).map(([key, target]) => (
+          <button
+            key={target}
+            type="button"
+            onClick={() => setPage(target)}
+            className="rounded-full border border-[var(--tv-border)] px-3 py-1 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
+          >
+            {t(key)}
+          </button>
+        ))}
+        <button
+          type="button"
+          onClick={() =>
+            document
+              .getElementById("sizing")
+              ?.scrollIntoView({ behavior: "smooth", block: "start" })
+          }
+          className="rounded-full border border-[var(--tv-border)] px-3 py-1 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
+        >
+          {t("merged.sizing")}
+        </button>
+      </nav>
 
       {day.phase === "plan" && (
         <PlanCard
@@ -854,7 +902,10 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
         id="sizing"
         className="scroll-mt-24 space-y-3 border-t border-[var(--tv-border)] pt-5"
       >
-        <h2 className="tv-title">{t("merged.sizing")}</h2>
+        <div>
+          <h2 className="tv-title">{t("merged.sizing")}</h2>
+          <p className="tv-prose text-slate-500">{t("calc.subtitle")}</p>
+        </div>
         <LotSizeCalculator onAddTrade={onAddTrade} setPage={setPage} embedded />
       </section>
 
