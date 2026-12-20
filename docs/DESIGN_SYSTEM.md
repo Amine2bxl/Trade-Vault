@@ -60,10 +60,11 @@ plein cadre dans Jarvis. Les navigations segmentées et barres d'outils partagen
 les angles adoucis du calendrier. La checklist utilise le même fond calme,
 sans champ de particules ni flash plein écran.
 
-**Deux verts qui ne se confondent pas :**
-1. L'**accent** (`--tv-accent` `#31d68a`, relevé pixel par pixel sur le
-   tableau de bord Lucid) = une action : aplat plein (bouton,
-   onglet actif, `+`, focus) avec texte quasi noir.
+**Noir et blanc, le vert réservé à la donnée (LUNEA, 2026-12-20) :**
+1. L'**accent** (`--tv-accent` `#dfe3e7`, argent) = une action : pastille
+   active blanche à texte noir, focus blanc. Les CTA sont des blocs NOIRS
+   (`--tv-cta` `#0a0a0b`) à texte blanc et liseré clair. Aucun vert ni cyan
+   hors de la donnée.
 2. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
    coloré ou surface à ~10 % d'opacité, jamais un aplat. Le P&L **ne suit aucun
    thème**.
@@ -95,12 +96,12 @@ plancher de lisibilité 10 px (12 px pour du texte à lire) ;
   identique au thème par défaut. Changer le défaut = changer les deux.
 - Stockage par appareil : `tv-themes-v2` (thèmes) et `tv-theme-vars-v2`
   (variables résolues), purgés à la déconnexion.
-- Palette `lucid` (Liquid) : fond `#050607` · carte `--tv-plate-1` `#141517` ·
-  tuile `--tv-plate-2` `#1c1d20` · creux `--tv-plate-0` `#0c0d0f` · accent `#31d68a`
-  (foncé `#1fb574`, clair `#6be3a8`) · P&L `--tv-chart-green` `#61f8ab` /
-  `--tv-chart-red` `#f87171`. La vitrine garde son émeraude verrouillée
-  (`#22e08a`, `.landing-root`) · texte `#f2f4f5` · liseré
-  `rgb(255 255 255 / .05)`.
+- Palette `lucid` (LUNEA) : fond `#010102` · carte `--tv-plate-1` `#08080a` ·
+  tuile `--tv-plate-2` `#0e0e10` · creux `--tv-plate-0` `#050506` · accent
+  argent `#dfe3e7` (clair `#ffffff`) · CTA noir `#0a0a0b` · P&L
+  `--tv-chart-green` `#61f8ab` / `--tv-chart-red` `#f87171`. La vitrine suit
+  la même palette (`.landing-root`) · liseré `rgb(255 255 255 / .08)`. Couche
+  de surcharge : `src/app/theme/argent.css`.
 
 **Grammaire de surface** : `.glass`, `.panel`, `.stat-card*` rendent la
 **même** plaque opaque de contenu (le nom historique `.glass` ne veut plus dire

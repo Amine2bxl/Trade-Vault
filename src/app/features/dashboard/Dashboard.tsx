@@ -570,13 +570,13 @@ export default function Dashboard({
                 >
                   <div className="tv-label text-slate-500 mb-2">{t("empty.example")}</div>
                   <div className="glass rounded-xl px-4 py-3 flex items-center gap-3 border-dashed">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
                       <ArrowUpRight className="w-4 h-4 text-emerald-400" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-bold text-white">NQ</span>
-                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
+                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-emerald-400">
                           L
                         </span>
                         <span className="text-[10px] text-slate-600">Silver Bullet</span>
@@ -629,9 +629,7 @@ export default function Dashboard({
                       <span
                         className={cn(
                           "tv-figure tv-figure-secondary dash-hero-pct",
-                          gain
-                            ? "bg-emerald-500/10 text-emerald-400"
-                            : "bg-red-500/10 text-red-400",
+                          gain ? "bg-white/[0.06] text-emerald-400" : "bg-red-500/10 text-red-400",
                         )}
                       >
                         {periodPct >= 0 ? "+" : ""}

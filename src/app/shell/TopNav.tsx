@@ -3,7 +3,6 @@ import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
-import { useGlassFx } from "@/shared/ui/glassFx";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
 import { preloadPage } from "./pageModules";
@@ -41,7 +40,6 @@ const HIDE_KEY = "tv.hide-figures";
    pages restent à un survol ou un ⌘K. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
-  useGlassFx();
   const { user } = useAuth();
   const unread = useUnreadCount(user?.id);
   const unit = useMoneyUnit();

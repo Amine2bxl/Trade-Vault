@@ -12,7 +12,7 @@ export type BadgeVariant = "neutral" | "profit" | "loss" | "warning" | "accent";
 
 const VARIANT: Record<BadgeVariant, string> = {
   neutral: "bg-[var(--tv-plate-2)] border-[var(--tv-border-strong)] text-slate-300",
-  profit: "bg-emerald-500/15 border-emerald-500/25 text-emerald-400",
+  profit: "bg-white/10 border-white/12 text-emerald-400",
   loss: "bg-red-500/15 border-red-500/25 text-red-400",
   warning: "bg-amber-500/10 border-amber-500/25 text-amber-400",
   accent:

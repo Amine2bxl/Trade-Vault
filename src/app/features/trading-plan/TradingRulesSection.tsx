@@ -134,13 +134,13 @@ export default function TradingRulesSection() {
     <div className="glass rounded-2xl p-3 md:p-4 space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-cyan-400" />
+          <ShieldCheck className="w-4 h-4 text-white/70" />
           {t("rules.title")}
         </h2>
         {!adding && (
           <button
             onClick={() => setAdding(true)}
-            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-cyan-500/10 border border-cyan-500/25 text-xs font-bold text-cyan-300 hover:bg-cyan-500/15 transition"
+            className="flex items-center gap-1.5 h-8 px-3 rounded-lg bg-white/10 border border-white/12 text-xs font-bold text-white hover:bg-white/15 transition"
           >
             <Plus className="w-3.5 h-3.5" /> {t("rules.add")}
           </button>
@@ -167,7 +167,7 @@ export default function TradingRulesSection() {
                   : "bg-white/[0.015] border-white/[0.04] opacity-55",
               )}
             >
-              <span className="w-8 h-8 rounded-lg bg-cyan-500/10 flex items-center justify-center text-cyan-400 shrink-0">
+              <span className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-white/70 shrink-0">
                 <Icon className="w-4 h-4" />
               </span>
               <div className="flex-1 min-w-0">
@@ -183,7 +183,7 @@ export default function TradingRulesSection() {
                 aria-label={r.enabled ? t("rules.disable") : t("rules.enable")}
                 className={cn(
                   "w-10 h-5.5 rounded-full p-0.5 shrink-0 transition-colors",
-                  r.enabled ? "bg-cyan-500" : "bg-white/[0.12]",
+                  r.enabled ? "bg-white/10" : "bg-white/[0.12]",
                 )}
               >
                 <div
@@ -207,9 +207,9 @@ export default function TradingRulesSection() {
 
       {/* Add form */}
       {adding && (
-        <div className="rounded-2xl border border-cyan-500/25 bg-cyan-500/[0.04] p-4 space-y-3">
+        <div className="rounded-2xl border border-white/12 bg-white/[0.03] p-4 space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-cyan-300 uppercase tracking-wider">
+            <span className="text-xs font-bold text-white uppercase tracking-wider">
               {t("rules.new")}
             </span>
             <button
@@ -233,7 +233,7 @@ export default function TradingRulesSection() {
                   className={cn(
                     "flex items-center gap-2 rounded-xl px-3 py-2 border text-left text-xs font-semibold transition",
                     kind === k
-                      ? "bg-cyan-500/15 border-cyan-400/50 text-white"
+                      ? "bg-white/15 border-white/25 text-white"
                       : "bg-white/[0.04] border-white/[0.08] text-slate-400 hover:border-white/20",
                   )}
                 >
@@ -250,7 +250,7 @@ export default function TradingRulesSection() {
               value={value}
               onChange={(e) => setValue(e.target.value)}
               placeholder={KIND_META[kind].needsValue === "time" ? "18:00" : "1"}
-              className="w-full h-10 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+              className="w-full h-10 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
             />
           )}
           <input
@@ -260,7 +260,7 @@ export default function TradingRulesSection() {
               kind === "custom" ? t("rules.customPlaceholder") : defaultText(kind, value || "…")
             }
             maxLength={120}
-            className="w-full h-10 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+            className="w-full h-10 bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
           />
           <Button onClick={add}>{t("rules.save")}</Button>
         </div>

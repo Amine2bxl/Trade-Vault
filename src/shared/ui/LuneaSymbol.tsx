@@ -9,7 +9,7 @@ import { cn } from "./cn";
  * image bitmap, pour rester net à toutes les tailles (26 px dans la barre,
  * 128 px sur un écran de chargement, favicon).
  *
- * Les dégradés sont en `silver` (blanc ↔ acier) et `ice` (cyan glacé #9CE1FF)
+ * Les dégradés sont en `silver` (blanc ↔ acier) et `ice` (blanc glacé)
  * avec UNIQUEMENT ces teintes : pas de vert (celui de la carte neuronale de
  * Jarvis reste à Jarvis). Les identifiants de dégradés sont uniques par
  * instance (`useId`) pour que plusieurs symboles coexistent sur un écran.
@@ -57,9 +57,9 @@ export function LuneaSymbol({
           <stop offset="1" stopColor="#6f767d" />
         </radialGradient>
         <radialGradient id={ice} cx="0.5" cy="0.5" r="0.5">
-          <stop stopColor="#9ce1ff" stopOpacity="0.85" />
-          <stop offset="0.6" stopColor="#9ce1ff" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#9ce1ff" stopOpacity="0" />
+          <stop stopColor="#ffffff" stopOpacity="0.85" />
+          <stop offset="0.6" stopColor="#e7ecf1" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#e7ecf1" stopOpacity="0" />
         </radialGradient>
         <radialGradient id={halo} cx="0.5" cy="0.5" r="0.5">
           <stop stopColor="#ffffff" stopOpacity="0.35" />
@@ -102,7 +102,7 @@ export function LuneaSymbol({
           cy="32"
           rx="22"
           ry="13"
-          stroke="#9ce1ff"
+          stroke="#e7ecf1"
           strokeOpacity="0.35"
           strokeWidth="0.8"
         />
@@ -112,12 +112,12 @@ export function LuneaSymbol({
       <circle cx="32" cy="32" r="9.5" fill={`url(#${core})`} />
       <circle cx="32" cy="32" r="9.5" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.8" />
       <ellipse cx="28.6" cy="28.2" rx="3.2" ry="2.1" fill="#ffffff" fillOpacity="0.8" />
-      <circle cx="35.6" cy="35.2" r="1.6" fill="#9ce1ff" fillOpacity="0.55" />
+      <circle cx="35.6" cy="35.2" r="1.6" fill="#ffffff" fillOpacity="0.55" />
 
       {/* Gouttes en suspension. */}
       <circle cx="52.5" cy="17.5" r="1.9" fill="#e7e9ed" />
       <circle cx="12" cy="45" r="1.6" fill="#aeb5ba" />
-      <circle cx="48" cy="49.5" r="1.2" fill="#9ce1ff" fillOpacity="0.85" />
+      <circle cx="48" cy="49.5" r="1.2" fill="#ffffff" fillOpacity="0.85" />
     </svg>
   );
 }

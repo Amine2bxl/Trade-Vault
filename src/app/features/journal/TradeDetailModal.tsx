@@ -268,7 +268,7 @@ export default function TradeDetailModal({
         // son contenu au lieu de laisser un grand vide sous les chiffres.
         activeHasShots ? "md:h-[min(88dvh,780px)] md:max-h-[88vh]" : "md:max-h-[88vh]",
       )}
-      backdropClassName="bg-black/70 backdrop-blur-md"
+      backdropClassName="bg-black/80"
     >
       <div
         className="flex h-full min-h-0 flex-col"
@@ -472,7 +472,7 @@ export default function TradeDetailModal({
                         {directionLabel(trade.direction)}
                       </span>
                       {session && (
-                        <span className="tv-label rounded-md bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
+                        <span className="tv-label rounded-md bg-white/10 px-1.5 py-0.5 text-white/70">
                           {t(`session.${session}` as never)}
                         </span>
                       )}

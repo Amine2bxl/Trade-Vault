@@ -491,7 +491,7 @@ export function checkoutBranding(): Record<string, string> {
   return {
     "branding_settings[display_name]": "TradeVault",
     "branding_settings[background_color]": "#050607",
-    "branding_settings[button_color]": "#31d68a",
+    "branding_settings[button_color]": "#111214",
     "branding_settings[border_style]": "rounded",
     "branding_settings[font_family]": "inter",
     "branding_settings[icon][type]": "url",

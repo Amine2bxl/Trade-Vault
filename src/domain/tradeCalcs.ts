@@ -274,7 +274,7 @@ export function directionLabel(d: "long" | "short" | "be"): string {
 }
 
 export function directionBadgeClass(d: "long" | "short" | "be"): string {
-  if (d === "long") return "bg-emerald-500/15 text-emerald-400";
+  if (d === "long") return "bg-white/10 text-emerald-400";
   if (d === "short") return "bg-red-500/15 text-red-400";
   return "bg-slate-500/15 text-slate-300";
 }

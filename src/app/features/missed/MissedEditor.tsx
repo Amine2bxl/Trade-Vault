@@ -104,7 +104,7 @@ export function ScreenshotsView({
               dragIndex.current = null;
             }}
             className={cn(
-              "relative group aspect-video overflow-hidden bg-white/[0.04] border border-white/[0.08] hover:border-cyan-500/30 transition",
+              "relative group aspect-video overflow-hidden bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition",
               onReorder && "cursor-grab active:cursor-grabbing",
               size === "lg" ? "rounded-2xl shadow-lg shadow-black/20" : "rounded-xl",
             )}
@@ -163,7 +163,7 @@ export function ScreenshotsView({
               <button
                 type="button"
                 onClick={() => onRemove(p)}
-                className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/70 hover:bg-red-500/80 text-white flex items-center justify-center backdrop-blur"
+                className="absolute top-1.5 right-1.5 w-7 h-7 rounded-full bg-black/85 hover:bg-red-500/80 text-white flex items-center justify-center"
                 aria-label={t("common.remove")}
               >
                 <X className="w-3.5 h-3.5" />

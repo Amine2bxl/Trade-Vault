@@ -144,17 +144,17 @@
    * ---------------------------------------------------------------- */
   /* Toute la rampe émeraude suit le vert du CTA « Get Started » : aucune
      teinte de l'ancien vert ne peut plus s'afficher par une classe oubliée. */
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d3fbe7;
-  --color-emerald-200: #a6f7cf;
-  --color-emerald-300: #5bf0ab;
+  --color-emerald-50: #f7f8f9;
+  --color-emerald-100: #eef0f2;
+  --color-emerald-200: #dfe3e7;
+  --color-emerald-300: #d0d5da;
   --color-emerald-400: var(--tv-chart-green);
-  --color-emerald-500: #12b981;
-  --color-emerald-600: #0e9f6e;
-  --color-emerald-700: #0b7f58;
-  --color-emerald-800: #0a6247;
-  --color-emerald-900: #084a37;
-  --color-emerald-950: #042a1f;
+  --color-emerald-500: #e7e9ed;
+  --color-emerald-600: #b4bac0;
+  --color-emerald-700: #838a91;
+  --color-emerald-800: #50565c;
+  --color-emerald-900: #2c2f33;
+  --color-emerald-950: #141618;
   --color-red-400: var(--tv-chart-red);
 
   /* ----------------------------------------------------------------
@@ -180,9 +180,9 @@
      thème lui-même — #22e08a sur le thème par défaut — et le texte blanc est
      porté par une ombre courte (`.tv-accent-fill`), exactement comme sur la
      vitrine. */
-  --tv-cta: var(--tv-accent);
-  --tv-cta-hover: var(--tv-highlight);
-  --tv-cta-active: var(--tv-accent-2);
+  --tv-cta: #0a0a0b;
+  --tv-cta-hover: #151517;
+  --tv-cta-active: #050506;
 
   /* ----------------------------------------------------------------
    * Themeable accent ramps.
@@ -403,7 +403,7 @@
    * ──────────────────────────────────────────────────────────────── */
   /* LIQUID — un noir plus profond : c'est lui qui fait ressortir le papier
      peint d'ambiance et le verre de la couche de navigation. */
-  --tv-bg: #050607;
+  --tv-bg: #010102;
   /* Le même noir, en triplet : un dégradé qui doit s'ÉTEINDRE dans le fond a
      besoin de la couleur avec alpha 0, et `transparent` vaut du noir
      transparent — ce qui donne un voile gris sur toute couleur de fond qui
@@ -434,16 +434,16 @@
      l'estime. */
   /* Recalculé par `computeThemeVars(lucid)` après le passage au vert Lucid
      (#31d68a, relevé sur l'aplat du bouton actif du tableau de bord Lucid). */
-  --tv-primary-h: 157.4;
-  --tv-primary-c: 1.22;
-  --tv-secondary-h: 158;
-  --tv-secondary-c: 1.092;
-  --tv-accent: #31d68a;
-  --tv-accent-2: #1fb574;
-  --tv-highlight: #6be3a8;
-  --tv-accent-rgb: 49 214 138;
-  --tv-accent-2-rgb: 31 181 116;
-  --tv-highlight-rgb: 107 227 168;
+  --tv-primary-h: 247.9;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 248;
+  --tv-secondary-c: 0.35;
+  --tv-accent: #dfe3e7;
+  --tv-accent-2: #9aa1a8;
+  --tv-highlight: #ffffff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 154 161 168;
+  --tv-highlight-rgb: 255 255 255;
 
   /* ── LE VERT DE LA DONNÉE ──
    *
@@ -495,11 +495,11 @@
    * superposition, et deux cartes côte à côte ne se ressemblent plus. */
   /* LIQUID — matière Revolut : des cartes opaques un cran plus détachées du
      fond, pour que la carte se lise comme un objet posé sur le papier peint. */
-  --tv-plate-0: #0c0d0f;
-  --tv-plate-1: #141517;
-  --tv-plate-1-rgb: 20 21 23;
-  --tv-plate-2: #1c1d20;
-  --tv-plate-3: #25272a;
+  --tv-plate-0: #050506;
+  --tv-plate-1: #08080a;
+  --tv-plate-1-rgb: 8 8 10;
+  --tv-plate-2: #0e0e10;
+  --tv-plate-3: #151517;
 
   /* ══════════════════════════════════════════════════════════════════
    * SEMANTIC LAYER — the TradeVault visual language.
@@ -520,7 +520,7 @@
   --tv-surface-1: var(--tv-plate-1);
   --tv-surface-2: var(--tv-plate-2);
   --tv-surface-3: var(--tv-plate-3);
-  --tv-surface-hover: #2a2c30;
+  --tv-surface-hover: #18181b;
   /* ── LE RAIL ──
    *
    * C'est la seule surface de l'application qui n'est PAS neutre, et c'est
@@ -582,10 +582,10 @@
   --tv-text-muted: #8f959b;
 
   /* L5 data emphasis / L6 risk / L7 discipline */
-  --tv-success: #31d68a;
+  --tv-success: #e7e9ed;
   --tv-warning: #f59e0b;
   --tv-danger: #ef4444;
-  --tv-success-rgb: 16 185 129;
+  --tv-success-rgb: 231 233 237;
   --tv-warning-rgb: 245 158 11;
   --tv-danger-rgb: 239 68 68;
 
@@ -671,11 +671,11 @@
    *   fill-strong  menus, modales, feuilles : du texte dense se lit dessus
    *   specular     l'arête haute éclairée d'1px — blanche, jamais colorée
    *   shadow       l'ombre NOIRE d'un objet qui flotte réellement */
-  --tv-glass-fill: rgb(28 30 34 / 0.52);
-  --tv-glass-fill-solid: rgb(19 20 22 / 0.9);
-  --tv-glass-fill-strong: rgb(22 24 27 / 0.94);
-  --tv-glass-blur: 28px;
-  --tv-glass-saturate: 170%;
+  --tv-glass-fill: #08080a;
+  --tv-glass-fill-solid: #070708;
+  --tv-glass-fill-strong: #0b0b0d;
+  --tv-glass-blur: 0px;
+  --tv-glass-saturate: 100%;
   --tv-glass-edge: rgb(255 255 255 / 0.09);
   --tv-glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --tv-glass-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.9);
@@ -1357,9 +1357,8 @@ body {
   position: relative;
   border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+  background: var(--tv-plate-1);
   padding: 2.25rem 1.5rem 2rem;
-  backdrop-filter: blur(6px);
 }
 .err-carte::before {
   content: "";
@@ -1768,8 +1767,6 @@ input[type="number"] {
      papier peint et la page se devinent derrière, avec l'arête spéculaire
      d'1px. Repli opaque plus bas (`@supports not` et transparence réduite). */
   background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   border: 1px solid var(--tv-glass-edge);
 }
 /* Même réponse que les cellules du calendrier : le liseré répond,
@@ -1823,31 +1820,10 @@ input[type="number"] {
   z-index: -1;
   border-radius: inherit;
   background: var(--tv-glass-fill);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   pointer-events: none;
 }
 .tv-glass-solid::before {
   background: var(--tv-glass-fill-solid);
-}
-
-/* Replis : sans flou (navigateur ancien) ou transparence réduite demandée par
-   le système, le verre devient une plaque opaque — jamais un voile illisible. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-strong,
-  .tv-glass::before,
-  .tv-glass-solid::before {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass-strong,
-  .tv-glass::before,
-  .tv-glass-solid::before {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* ── Cartes de chiffres (KPI du dashboard, résumé mensuel du calendrier) ──
@@ -2166,21 +2142,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   z-index: -1;
   border-radius: inherit;
   background: var(--tv-glass-fill-solid);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
   pointer-events: none;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav-shell::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .bottom-nav-shell::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 /* Bulles flottantes (dock Jarvis + pilule sous-comptes) : la MÊME surface que
    la barre de navigation — même dégradé (opacité renforcée), même liseré
@@ -2349,7 +2311,7 @@ button:active > .bottom-nav-add {
 }
 
 .tv-orb {
-  --orb: 34 224 138;
+  --orb: 206 211 216;
   position: relative;
   display: inline-grid;
   flex-shrink: 0;
@@ -2387,7 +2349,7 @@ button:active > .bottom-nav-add {
   width: 34%;
   height: 34%;
   border-radius: 9999px;
-  background: radial-gradient(circle at 34% 30%, #d4fdea, rgb(var(--orb)) 55%, #12b981);
+  background: radial-gradient(circle at 34% 30%, #ffffff, rgb(var(--orb)) 55%, #3a3e43);
 }
 .tv-orb-wave {
   width: 46%;
@@ -2531,31 +2493,12 @@ svg.lucide {
   inset: 0;
   z-index: -2;
   border-radius: inherit;
-  background: rgb(14 13 20 / 0.78);
+  background: #0e0f11;
   box-shadow:
     inset 0 1px 1px rgb(255 255 255 / 0.16),
     inset 0 0 0 1px rgb(255 255 255 / 0.08),
     0 12px 32px -14px rgb(0 0 0 / 0.8);
   transition: background-color 300ms var(--tv-ease);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-pill[data-moved="oui"] .glass-pill-face {
-    -webkit-backdrop-filter: blur(10px) saturate(1.2);
-    backdrop-filter: blur(10px) saturate(1.2);
-    background: rgb(14 13 20 / 0.55);
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-pill-face {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass-pill-face {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 .glass-pill-drop {
   position: absolute;
@@ -2603,20 +2546,6 @@ svg.lucide {
 .top-nav {
   border-bottom: 1px solid var(--tv-border);
   background: var(--tv-bg);
-}
-@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .top-nav {
-    background: rgb(var(--tv-bg-rgb) / 0.8);
-    -webkit-backdrop-filter: blur(18px) saturate(140%);
-    backdrop-filter: blur(18px) saturate(140%);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .top-nav {
-    background: var(--tv-bg);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 /* Mise en page de la barre : logo à gauche, capsule centrée, actions à
    droite. Trois colonnes symétriques pour que la capsule soit au milieu
@@ -2960,16 +2889,16 @@ svg.lucide {
   height: 22px;
 }
 .tv-action-primary .tv-action-disc {
-  /* Le dégradé + reflet diagonal du CTA LiquidJournal, en vert TradeVault. */
+  /* CTA noir, texte blanc, liseré clair. */
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
-  border-color: transparent;
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(160deg, #1c1e22 0%, #0b0c0e 100%);
+  border-color: rgb(255 255 255 / 0.18);
   color: #fff;
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 8px 18px -10px rgb(6 78 52 / 0.9);
+    inset 0 1px rgb(255 255 255 / 0.22),
+    inset 0 -1px rgb(0 0 0 / 0.6),
+    0 8px 18px -10px rgb(0 0 0 / 0.9);
 }
 .tv-action-primary .tv-action-disc > svg {
   filter: drop-shadow(0 1px 1px rgb(4 18 11 / 0.45));
@@ -2988,7 +2917,8 @@ svg.lucide {
   .tv-action-primary:hover .tv-action-disc {
     background:
       linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-      linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+      linear-gradient(160deg, #26292e 0%, #111214 100%);
+    border-color: rgb(255 255 255 / 0.28);
     scale: 1.035;
   }
   .tv-action:hover .tv-action-label {
@@ -3124,22 +3054,8 @@ a:focus-visible,
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(15 16 19 / 0.88);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
-  backdrop-filter: blur(24px) saturate(125%);
+  background: #0c0d0f;
   pointer-events: none;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rail::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .rail::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 .rail-shell {
@@ -3781,20 +3697,20 @@ a:focus-visible,
 .landing-root,
 .err-ecran,
 .tv-public {
-  --tv-primary-h: 156.4;
-  --tv-primary-c: 1.3;
-  --tv-secondary-h: 162.4;
-  --tv-secondary-c: 1.063;
-  --tv-accent: #22e08a;
-  --tv-accent-2: #12b981;
-  --tv-highlight: #5bf0ab;
-  --tv-accent-rgb: 34 224 138;
-  --tv-accent-2-rgb: 18 185 129;
-  --tv-highlight-rgb: 91 240 171;
-  --tv-border-accent: rgb(34 224 138 / 0.35);
-  --tv-cta: #22e08a;
-  --tv-cta-hover: #5bf0ab;
-  --tv-cta-active: #12b981;
+  --tv-primary-h: 247.9;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 248;
+  --tv-secondary-c: 0.35;
+  --tv-accent: #dfe3e7;
+  --tv-accent-2: #9aa1a8;
+  --tv-highlight: #ffffff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 154 161 168;
+  --tv-highlight-rgb: 255 255 255;
+  --tv-border-accent: rgb(255 255 255 / 0.35);
+  --tv-cta: #0a0a0b;
+  --tv-cta-hover: #151517;
+  --tv-cta-active: #050506;
 }
 
 /* Le texte blanc sur l'émeraude clair ne tient que porté : 2,3:1 à nu, une
@@ -4871,8 +4787,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     --tv-border-strong: rgba(255, 255, 255, 0.16);
     --tv-chart-green: #61f8ab;
     --tv-chart-green-rgb: 97 248 171;
-    --tv-accent: #31d68a;
-    --tv-accent-rgb: 49 214 138;
+    --tv-accent: #dfe3e7;
+    --tv-accent-rgb: 223 227 231;
 
     display: block !important;
     width: 100% !important;
@@ -4883,7 +4799,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     /* UNE seule lueur, en haut à droite — la signature de la vitrine. La
        seconde, en bas à gauche, en faisait une nappe décorative. */
     background:
-      radial-gradient(55% 22% at 100% 0%, rgba(34, 224, 138, 0.09), transparent 72%), #0a0b0d !important;
+      radial-gradient(55% 22% at 100% 0%, rgba(255, 255, 255, 0.07), transparent 72%), #0a0b0d !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     color: #f4f6f8 !important;
@@ -4968,7 +4884,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     flex-direction: column;
     gap: 0.55rem;
     padding: 0.2rem 0.2rem 0.75rem;
-    border-bottom: 1px solid rgba(34, 224, 138, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
   .rp-mast-row {
     display: flex;
@@ -4981,7 +4897,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #22e08a;
+    color: #dfe3e7;
   }
   .rp-mast-meta {
     display: grid;
@@ -5006,14 +4922,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-cover-status {
     display: inline-block;
     padding: 0.15rem 0.55rem;
-    border: 1px solid rgba(34, 224, 138, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
-    background: rgba(34, 224, 138, 0.08);
+    background: rgba(255, 255, 255, 0.06);
     font-size: 7pt;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #22e08a;
+    color: #dfe3e7;
   }
   .rp-cover-status-live {
     border-color: rgba(251, 191, 36, 0.45);
@@ -5041,7 +4957,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-paper-domain {
     font-weight: 700;
     letter-spacing: 0.02em;
-    color: #22e08a;
+    color: #dfe3e7;
   }
 
   /* Une section ne se coupe pas en deux entre deux pages tant qu'elle tient
@@ -6927,21 +6843,7 @@ thead .plan-cmp-col.is-pro {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--tv-glass-fill);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .dash-period::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .dash-period::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  background: var(--tv-plate-1);
 }
 .dash-period-btn {
   height: 32px;
@@ -7536,12 +7438,8 @@ body::after {
    animation, aucun repeint au défilement. */
 body::before {
   background:
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(
-      48rem 36rem at -6% 104%,
-      rgb(var(--tv-accent-2-rgb, var(--tv-accent-rgb)) / 0.08),
-      transparent 60%
-    ),
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.1), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.055), transparent 60%),
     radial-gradient(40rem 30rem at 50% 45%, rgb(255 255 255 / 0.025), transparent 70%);
 }
 /* Le ciel lui-même : une tuile SVG de points fixes, portée par `body` (et
@@ -7572,12 +7470,8 @@ html.tv-wallpaper-on body::before {
       )
       center / cover no-repeat,
     var(--tv-wallpaper-image, none) center / cover no-repeat,
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(
-      48rem 36rem at -6% 104%,
-      rgb(var(--tv-accent-2-rgb, var(--tv-accent-rgb)) / 0.08),
-      transparent 60%
-    );
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.1), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.055), transparent 60%);
 }
 html.tv-wallpaper-on:not(.tv-wallpaper-stars) body::after {
   display: none;
@@ -7672,9 +7566,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   display: none;
 }
 .tv-dialog-backdrop {
-  background: rgb(3 4 6 / 0.62);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(3 4 6 / 0.78);
 }
 .tv-dialog {
   max-height: calc(
@@ -7683,10 +7575,8 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   /* LIQUID — une FEUILLE de verre fort : rayon de feuille (28), papier peint
      et page devinés derrière, arête spéculaire, ombre noire large. */
   border-radius: var(--radius-3xl);
-  border-color: var(--tv-glass-edge);
-  background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  border-color: var(--tv-border-strong);
+  background: #101113;
   box-shadow:
     var(--tv-glass-specular),
     0 30px 80px -24px rgb(0 0 0 / 0.85);
@@ -7706,18 +7596,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tv-dialog {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .tv-dialog {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -7845,27 +7723,13 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   gap: 2px;
   padding: 6px;
   /* LIQUID — verre fort, comme les menus d'iOS. */
-  border: 1px solid var(--tv-glass-edge);
+  border: 1px solid var(--tv-border-strong);
   border-radius: 20px;
-  background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  background: #101113;
   box-shadow:
     var(--tv-glass-specular),
     0 24px 60px -20px rgb(0 0 0 / 0.85);
   transform-origin: top center;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .section-menu {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .section-menu {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .section-menu {
@@ -10120,15 +9984,15 @@ body.tv-app-type .offer-point-icon {
   gap: 6px;
   border-radius: 999px;
   font-weight: 600;
-  text-shadow: 0 1px 1px rgb(4 18 11 / 0.35);
+  text-shadow: none;
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 1px 2px #0412484d,
-    0 14px 26px -12px rgb(6 78 52 / 0.85);
+    inset 0 1px rgb(255 255 255 / 0.18),
+    inset 0 -1px rgb(0 0 0 / 0.6),
+    0 14px 26px -12px rgb(0 0 0 / 0.85);
   transition:
     scale 0.24s var(--tv-ease),
     opacity 0.15s ease,
@@ -10137,14 +10001,14 @@ body.tv-app-type .offer-point-icon {
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
   background:
     linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%);
+  border-color: rgb(255 255 255 / 0.28);
   scale: 1.035;
   opacity: 1;
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 1px 2px #0412484d,
-    0 18px 34px -14px rgb(34 224 138 / 0.5);
+    inset 0 1px rgb(255 255 255 / 0.22),
+    inset 0 -1px rgb(0 0 0 / 0.55),
+    0 18px 34px -14px rgb(0 0 0 / 0.9);
 }
 .btn-primary.tv-dashboard-add:not(:disabled):active {
   scale: 0.97;
@@ -12242,17 +12106,17 @@ html.tv-app .tv-set-label {
   border: 1px solid transparent;
   border-radius: 10px;
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
-    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%) padding-box,
-    linear-gradient(155deg, #ffffff66 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff38 100%) border-box;
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%) padding-box,
+    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%) padding-box,
+    linear-gradient(155deg, #ffffff45 0%, #ffffff16 34%, #ffffff0d 58%, #ffffff26 100%) border-box;
   color: #ffffff;
   font-size: 12.5px;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.45);
+  text-shadow: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3),
-    inset 0 -1px 0 rgb(4 18 72 / 0.35),
-    0 1px 2px rgb(4 18 72 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.3),
     0 8px 20px -10px rgb(0 0 0 / 0.7);
   transition:
     translate 0.24s var(--tv-ease),
@@ -12297,14 +12161,14 @@ html.tv-app .tv-set-label {
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
   background:
     linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
-    linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%) padding-box,
-    linear-gradient(155deg, #ffffff66 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff38 100%) border-box;
+    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%) padding-box,
+    linear-gradient(155deg, #ffffff5c 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff2e 100%) border-box;
   translate: 0 -1px;
   scale: 1.02;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.34),
-    inset 0 -1px 0 rgb(4 18 72 / 0.35),
-    0 1px 2px rgb(4 18 72 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.3),
     0 12px 26px -10px rgb(0 0 0 / 0.8);
 }
 .btn-primary.tv-entry-button:not(:disabled):active,

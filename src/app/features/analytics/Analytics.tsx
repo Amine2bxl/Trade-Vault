@@ -271,8 +271,8 @@ export default function Analytics({ trades }: AnalyticsProps) {
       { range: `${m(-200)}~${m(0)}`, count: 0, fill: "#fca5a5" },
       { range: t("common.be"), count: 0, fill: "#f59e0b" },
       { range: `${m(0)}~${m(200)}`, count: 0, fill: "#86efac" },
-      { range: `${m(200)}~${m(500)}`, count: 0, fill: "#5bf0ab" },
-      { range: `> ${m(500)}`, count: 0, fill: "#22e08a" },
+      { range: `${m(200)}~${m(500)}`, count: 0, fill: "#b8bfc6" },
+      { range: `> ${m(500)}`, count: 0, fill: "#ffffff" },
     ];
     for (const trade of cutoffTrades) {
       if (isBreakEven(trade)) b[3].count++;
@@ -631,7 +631,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
         <div
           className={cn(
             "glass animate-fade-in-up stagger-1 shrink-0 rounded-2xl border px-3.5 py-3 md:px-4",
-            profitFactorData.isProfitable ? "border-emerald-500/15" : "border-red-500/15",
+            profitFactorData.isProfitable ? "border-white/10" : "border-red-500/15",
           )}
         >
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -656,7 +656,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 className={cn(
                   "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
                   profitFactorData.isProfitable
-                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
+                    ? "border-white/10 bg-white/[0.06] text-emerald-400"
                     : "border-red-500/20 bg-red-500/10 text-red-400",
                 )}
               >
@@ -1329,7 +1329,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                                   <span
                                     className={cn(
                                       "max-w-full truncate px-0.5",
-                                      cell.pnl >= 0 ? "text-emerald-300" : "text-red-300",
+                                      cell.pnl >= 0 ? "text-white" : "text-red-300",
                                     )}
                                   >
                                     <span className="tv-num md:hidden">

@@ -1,8 +1,8 @@
 import { lazyPage } from "@/shared/lazy-page";
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check } from "lucide-react";
-import { LiquidCta } from "@/shared/ui";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { BrandWord, LiquidCta } from "@/shared/ui";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { Icon, type IName } from "./Icon";
 import { ShotOuVisuel } from "./ProductShot";
 import { shot } from "./shots";
@@ -89,16 +89,8 @@ function Logo() {
       href="/"
       className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tv-accent)] rounded-sm"
     >
-      <img
-        src={logoSrc}
-        alt="TradeVault"
-        width={30}
-        height={30}
-        className="h-8 w-8 object-contain"
-      />
-      <span className="font-display font-bold tracking-[-0.02em] text-white leading-none hidden sm:block text-[1.15rem]">
-        TradeVault
-      </span>
+      <LuneaSymbol size={30} className="h-8 w-8" title="LUNEA" />
+      <BrandWord className="text-[15px] text-white hidden sm:block" />
     </a>
   );
 }
@@ -676,7 +668,7 @@ function LandingPage() {
               <div className="fade-up d4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {[t("hero.t1"), t("hero.t2"), t("hero.t3")].map((s) => (
                   <span key={s} className="flex items-center gap-1.5 text-[13px] text-slate-400">
-                    <Check className="h-3.5 w-3.5 text-[var(--tv-chart-green)]" />
+                    <Check className="h-3.5 w-3.5 text-white" />
                     {s}
                   </span>
                 ))}
@@ -911,7 +903,7 @@ function LandingPage() {
                   key={k}
                   className="flex items-center gap-2 text-[13px] font-medium text-slate-500"
                 >
-                  <Icon n={ic} cls="h-4 w-4 text-[var(--tv-chart-green)]" />
+                  <Icon n={ic} cls="h-4 w-4 text-white" />
                   {t(k)}
                 </span>
               ))}

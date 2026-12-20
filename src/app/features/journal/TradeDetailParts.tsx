@@ -220,7 +220,7 @@ export function TradeConfluences({ trade, label = true }: LabeledProps) {
             key={c}
             onClick={() => openTrades({ confluence: c })}
             title={t("links.tradesWith").replace("{v}", c)}
-            className="rounded-md border border-cyan-500/15 bg-cyan-500/10 px-2.5 py-1 text-[11px] font-medium text-cyan-400 transition-colors hover:border-cyan-400/40"
+            className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/70 transition-colors hover:border-white/20"
           >
             {c}
           </button>
@@ -293,7 +293,7 @@ export function TradeIntentFlow({
       <div className={cn("grid grid-cols-1 gap-4", !stacked && "sm:grid-cols-2")}>
         {intent ? (
           <div className="tv-flow-col" data-tone="cyan">
-            <div className="tv-label mb-1.5 text-cyan-300">{t("tradeDetail.intent")}</div>
+            <div className="tv-label mb-1.5 text-white">{t("tradeDetail.intent")}</div>
             <dl className="text-xs text-slate-300 space-y-1">
               {intent.setup && (
                 <div className="flex justify-between gap-2">

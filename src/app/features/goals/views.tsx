@@ -187,7 +187,7 @@ export function GoalPicker({
               className={cn(
                 "overflow-hidden rounded-xl border transition",
                 d.selected
-                  ? "border-cyan-400/40 bg-cyan-500/[0.08]"
+                  ? "border-white/20 bg-white/[0.08]"
                   : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] hover:border-[var(--tv-border-strong)]",
               )}
             >
@@ -204,7 +204,7 @@ export function GoalPicker({
                 <span
                   className={cn(
                     "grid h-7 w-7 shrink-0 place-items-center rounded-lg transition-colors",
-                    d.selected ? "bg-cyan-500/20 text-cyan-300" : "bg-white/[0.04] text-slate-400",
+                    d.selected ? "bg-white/20 text-white" : "bg-white/[0.04] text-slate-400",
                   )}
                 >
                   <Icon className="h-4 w-4" />
@@ -232,7 +232,7 @@ export function GoalPicker({
                   className={cn(
                     "grid h-5 w-5 shrink-0 place-items-center rounded-md border transition",
                     d.selected
-                      ? "border-cyan-400 bg-cyan-500 text-white"
+                      ? "border-white/25 bg-white/10 text-white"
                       : "border-white/[0.15] text-transparent",
                   )}
                 >
@@ -248,13 +248,13 @@ export function GoalPicker({
                         value={d.label}
                         onChange={(e) => patch(k, { label: e.target.value })}
                         placeholder={t("goals.nameEGBacktest")}
-                        className="col-span-2 h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+                        className="col-span-2 h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
                       />
                       <input
                         value={d.unit}
                         onChange={(e) => patch(k, { unit: e.target.value })}
                         placeholder={t("goals.unitHTrades")}
-                        className="h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+                        className="h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
                       />
                       <div className="flex rounded-xl overflow-hidden border border-white/[0.1]">
                         {(["up", "down"] as const).map((dir) => (
@@ -264,7 +264,7 @@ export function GoalPicker({
                             className={cn(
                               "flex-1 text-xs font-bold transition-colors",
                               d.direction === dir
-                                ? "bg-cyan-500/20 text-cyan-300"
+                                ? "bg-white/20 text-white"
                                 : "bg-white/[0.03] text-slate-500",
                             )}
                           >
@@ -278,7 +278,7 @@ export function GoalPicker({
                         value={d.current}
                         onChange={(e) => patch(k, { current: e.target.value })}
                         placeholder={t("goals.currentValue2")}
-                        className="col-span-2 h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm font-bold text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+                        className="col-span-2 h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 text-sm font-bold text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
                       />
                     </div>
                   )}
@@ -289,7 +289,7 @@ export function GoalPicker({
                       value={d.target}
                       onChange={(e) => patch(k, { target: e.target.value })}
                       placeholder={m.ph}
-                      className="w-full h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 pr-16 text-sm font-bold text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40"
+                      className="w-full h-11 bg-white/[0.05] border border-white/[0.1] rounded-xl px-3.5 pr-16 text-sm font-bold text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20"
                     />
                     <span className="tv-label absolute right-3 top-1/2 -translate-y-1/2 text-slate-500">
                       {t("goals.6MoTarget")}
@@ -451,7 +451,7 @@ export function PlanView({
                 className="rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-3 py-2.5"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-cyan-500/15 text-cyan-300">
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/15 text-white">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -460,7 +460,7 @@ export function PlanView({
                     </div>
                     <div className="tv-figure tv-figure-secondary truncate text-[11px] text-slate-500">
                       {fmtVal(g, g.startValue)} →{" "}
-                      <span className="text-cyan-300 font-bold">{fmtVal(g, g.targetValue)}</span>
+                      <span className="text-white font-bold">{fmtVal(g, g.targetValue)}</span>
                       {" · "}
                       {t("goals.now")}:{" "}
                       <span className="text-slate-300 font-semibold">
@@ -472,8 +472,8 @@ export function PlanView({
                     <ManualValueInput goal={g} onCommit={(v) => onManualValue(g.id, v)} />
                   )}
                   {finalReached && (
-                    <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                      <Check className="w-3.5 h-3.5 text-emerald-300" />
+                    <span className="shrink-0 w-6 h-6 rounded-full bg-white/10 flex items-center justify-center">
+                      <Check className="w-3.5 h-3.5 text-white" />
                     </span>
                   )}
                 </div>
@@ -534,10 +534,7 @@ export function PlanView({
             const taskCompletion = monthTaskCompletion(plan, i);
             const tasks = tasksForMonth(plan, i, lang, personal);
             return (
-              <div
-                key={i}
-                className={cn(i === cur && "bg-cyan-500/[0.04]", locked && "opacity-60")}
-              >
+              <div key={i} className={cn(i === cur && "bg-white/[0.03]", locked && "opacity-60")}>
                 <button
                   onClick={() => !locked && setOpenMonth((m) => (m === i ? -1 : i))}
                   disabled={locked}
@@ -548,9 +545,9 @@ export function PlanView({
                     className={cn(
                       "grid h-7 w-7 shrink-0 place-items-center rounded-full text-[11px] font-bold",
                       past && taskCompletion === 1
-                        ? "bg-emerald-500/20 text-emerald-300"
+                        ? "bg-white/10 text-white"
                         : i === cur
-                          ? "bg-cyan-500/20 text-cyan-300"
+                          ? "bg-white/20 text-white"
                           : "bg-white/[0.05] text-slate-500",
                     )}
                   >
@@ -573,7 +570,7 @@ export function PlanView({
                       {t("goals.month")} {i + 1} · {monthLabel(monthOf(plan, i))}
                     </span>
                     {i === cur && (
-                      <span className="tv-label ml-2 rounded-full border border-cyan-500/25 bg-cyan-500/15 px-1.5 py-0.5 text-cyan-300">
+                      <span className="tv-label ml-2 rounded-full border border-white/12 bg-white/15 px-1.5 py-0.5 text-white">
                         {t("goals.current2")}
                       </span>
                     )}
@@ -663,10 +660,8 @@ export function PlanView({
                     {/* Tasks checklist */}
                     <div>
                       <div className="flex items-center gap-1.5 mb-2">
-                        <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-                        <span className="tv-label text-cyan-300">
-                          {t("goals.thisMonthSActions")}
-                        </span>
+                        <Sparkles className="w-3.5 h-3.5 text-white" />
+                        <span className="tv-label text-white">{t("goals.thisMonthSActions")}</span>
                       </div>
                       <div className="grid gap-2">
                         {tasks.map((task) => {
@@ -678,7 +673,7 @@ export function PlanView({
                               className={cn(
                                 "flex items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition",
                                 done
-                                  ? "bg-emerald-500/[0.06] border-emerald-500/25"
+                                  ? "bg-white/[0.04] border-white/12"
                                   : "bg-white/[0.03] border-white/[0.05] hover:border-white/[0.14]",
                               )}
                             >
@@ -686,7 +681,7 @@ export function PlanView({
                                 className={cn(
                                   "mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition",
                                   done
-                                    ? "bg-emerald-500 border-emerald-400 text-white"
+                                    ? "bg-white border-white text-black"
                                     : "border-white/[0.2] text-transparent",
                                 )}
                               >
@@ -741,7 +736,7 @@ function ManualValueInput({ goal, onCommit }: { goal: GoalDef; onCommit: (v: num
       onBlur={commit}
       onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
       aria-label={t("goals.currentValue")}
-      className="tv-figure tv-figure-secondary w-20 h-9 shrink-0 bg-white/[0.05] border border-white/[0.1] rounded-lg px-2 text-xs text-white text-right focus:outline-none focus:border-cyan-500/40"
+      className="tv-figure tv-figure-secondary w-20 h-9 shrink-0 bg-white/[0.05] border border-white/[0.1] rounded-lg px-2 text-xs text-white text-right focus:outline-none focus:border-white/20"
     />
   );
 }

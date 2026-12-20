@@ -15,7 +15,7 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.22), transparent);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18), transparent);
     transform: translateX(-100%);
     animation: fade-in var(--duration-base) var(--ease-out);
   }

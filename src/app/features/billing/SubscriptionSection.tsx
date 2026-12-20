@@ -214,7 +214,7 @@ export default function SubscriptionSection({
             type="button"
             onClick={() => setPromo(undefined)}
             aria-label={t("billing.promoRemove")}
-            className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-emerald-300/70 transition hover:text-emerald-200"
+            className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white/70 transition hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>

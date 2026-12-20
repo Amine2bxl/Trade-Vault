@@ -103,8 +103,9 @@ export default function TopNavDock({ page, setPage }: { page: Page; setPage: (p:
             onClick={() => go(defaultPageOfSection(section.id))}
           >
             <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden />
-            {active && <span className="top-nav-dock-label">{label}</span>}
-            {active && <span className="top-nav-dock-dot" aria-hidden />}
+            {/* Libellé toujours rendu : la feuille le masque pour les espaces
+                inactifs sur écran étroit (`liquid-glass.css`). */}
+            <span className="top-nav-dock-label">{label}</span>
           </button>
         );
       })}

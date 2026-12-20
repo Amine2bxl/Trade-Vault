@@ -415,7 +415,7 @@ function SheetTrade({
               {directionLabel(trade.direction)}
             </span>
             {session && (
-              <span className="tv-label shrink-0 rounded bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
+              <span className="tv-label shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-white/70">
                 {t(`session.${session}` as never)}
               </span>
             )}

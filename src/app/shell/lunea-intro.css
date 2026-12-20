@@ -1,0 +1,276 @@
+/*
+ * L'INTRO LUNEA — un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
+ *
+ * Feuille liée dans le <head> (`__root.tsx`, comme `styles.css`) et non importée
+ * par un module : le voile pré-hydratation rend cet écran visible AVANT que le
+ * JavaScript n'arrive, il faut donc que ses règles soient là dès la première
+ * peinture. Tout ce qui bouge anime `transform` et `opacity` uniquement.
+ *
+ * Visibilité :
+ *   • `<style id="lunea-intro-on">` — posé dans <head> par le script du voile :
+ *     l'écran est servi caché dans le HTML et se montre sans attendre React ;
+ *   • `[data-phase="loading" | "leaving"]` — piloté par `LuneaIntro` ensuite.
+ */
+
+.lunea-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+  contain: strict;
+  color: #fff;
+}
+html:has(#lunea-intro-on) .lunea-intro,
+.lunea-intro[data-phase="loading"],
+.lunea-intro[data-phase="leaving"] {
+  display: grid;
+  pointer-events: auto;
+}
+
+/* Le fond : noir plein, une lueur blanche très douce derrière le symbole et
+   quelques étoiles fixes — le même ciel que l'app, pour qu'à la sortie on
+   passe d'un noir étoilé à un noir étoilé. */
+.lunea-intro__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(42vmin 42vmin at 50% 44%, rgb(255 255 255 / 0.07), transparent 70%),
+    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent 60%),
+    radial-gradient(1px 1px at 78% 14%, rgb(255 255 255 / 0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 62%, rgb(255 255 255 / 0.5), transparent 60%),
+    radial-gradient(1px 1px at 22% 78%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1px 1px at 61% 86%, rgb(255 255 255 / 0.35), transparent 60%),
+    radial-gradient(1.2px 1.2px at 40% 9%, rgb(255 255 255 / 0.4), transparent 60%),
+    radial-gradient(1px 1px at 6% 55%, rgb(255 255 255 / 0.3), transparent 60%),
+    radial-gradient(1px 1px at 95% 35%, rgb(255 255 255 / 0.3), transparent 60%), #000;
+}
+
+.lunea-intro__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 40%;
+}
+
+/* Le symbole : grand, carré, sans plaque. */
+.lunea-intro__logo {
+  position: relative;
+  width: clamp(260px, 60vmin, 540px);
+  aspect-ratio: 1;
+}
+.lunea-intro__canvas,
+.lunea-intro__poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lunea-intro__canvas {
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lunea-intro__logo[data-live="true"] .lunea-intro__canvas {
+  opacity: 1;
+}
+/* Repli (pas de WebGL, mouvement réduit) : le symbole vectoriel, fixe. */
+.lunea-intro__poster {
+  padding: 16%;
+  opacity: 0;
+  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lunea-intro__logo[data-fallback="true"] .lunea-intro__poster {
+  opacity: 1;
+}
+
+/* La graine : la lueur blanche d'où naît le noyau. Elle respire tant que le
+   JavaScript n'est pas là, puis s'efface pendant que le noyau 3D se forme —
+   rien n'apparaît puis ne disparaît, tout se transforme. */
+.lunea-intro__seed {
+  position: absolute;
+  inset: 34%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.9) 0%,
+    rgb(255 255 255 / 0.35) 32%,
+    transparent 70%
+  );
+  animation: lunea-seed 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.lunea-intro__logo[data-live="true"] .lunea-intro__seed,
+.lunea-intro__logo[data-fallback="true"] .lunea-intro__seed {
+  opacity: 0;
+}
+@keyframes lunea-seed {
+  0%,
+  100% {
+    transform: scale(0.82);
+    opacity: 0.55;
+  }
+  50% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+}
+
+/* Le mot : chromé, espacé, et un reflet qui le traverse lentement. */
+.lunea-intro__word {
+  margin-top: clamp(-28px, -3vmin, -12px);
+  font:
+    600 clamp(24px, 3.9vmin, 38px) / 1 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.46em;
+  padding-left: 0.46em; /* recentre : l'espacement s'ajoute aussi après la dernière lettre */
+  text-transform: uppercase;
+  color: #e9ecef;
+  background: linear-gradient(
+    100deg,
+    #8d949b 0%,
+    #f4f6f8 30%,
+    #ffffff 42%,
+    #aab1b8 55%,
+    #e7eaee 75%,
+    #9aa1a8 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    lunea-word-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    lunea-sheen 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes lunea-word-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lunea-sheen {
+  0%,
+  100% {
+    background-position: 100% 0;
+  }
+  50% {
+    background-position: 0% 0;
+  }
+}
+
+/* La barre : fine, blanche, qui avance vite au début puis ralentit sans
+   jamais s'arrêter (courbe asymptotique), et qu'une lueur parcourt. Sa fin
+   (de la valeur courante à 100 %) est jouée par `LuneaIntro` au moment
+   d'entrer : aucune remise à zéro, aucun saut. */
+.lunea-intro__foot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(48px, 12vh, 120px);
+  transform: translateX(-50%);
+  animation: lunea-word-in 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.lunea-intro__track {
+  position: relative;
+  width: clamp(160px, 22vmin, 220px);
+  height: 2px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.09);
+  overflow: hidden;
+}
+.lunea-intro__bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.45), #ffffff);
+  transform-origin: 0 50%;
+  overflow: hidden; /* la lueur ne parcourt que la partie remplie */
+  transform: scaleX(0.02);
+  animation: lunea-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards;
+  will-change: transform;
+}
+.lunea-intro__shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  transform: translateX(-100%);
+  animation: lunea-shine 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes lunea-load {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@keyframes lunea-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* LA SORTIE — on « entre » dans le symbole : il grandit en accélérant et se
+   dissout pendant que le ciel noir s'ouvre sur l'application. */
+.lunea-intro[data-phase="leaving"] {
+  pointer-events: none;
+}
+.lunea-intro[data-phase="leaving"] .lunea-intro__stage {
+  animation: lunea-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity;
+}
+.lunea-intro[data-phase="leaving"] .lunea-intro__sky {
+  animation: lunea-fade-out 760ms 160ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+.lunea-intro[data-phase="leaving"] .lunea-intro__foot {
+  animation: lunea-fade-out 260ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes lunea-enter {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+@keyframes lunea-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lunea-intro__seed,
+  .lunea-intro__shine,
+  .lunea-intro__word,
+  .lunea-intro__foot {
+    animation: none;
+  }
+  .lunea-intro__bar {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+  .lunea-intro[data-phase="leaving"] .lunea-intro__stage {
+    animation: lunea-fade-out 240ms ease forwards;
+  }
+  .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
+    animation: lunea-fade-out 240ms ease forwards;
+  }
+}

@@ -311,9 +311,9 @@ export default function Journal({
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (sortKey !== col) return <ArrowUpDown className="w-3 h-3 text-slate-700" />;
     return sortDir === "asc" ? (
-      <ChevronUp className="w-3 h-3 text-cyan-400" />
+      <ChevronUp className="w-3 h-3 text-white/70" />
     ) : (
-      <ChevronDown className="w-3 h-3 text-cyan-400" />
+      <ChevronDown className="w-3 h-3 text-white/70" />
     );
   };
 
@@ -536,8 +536,8 @@ export default function Journal({
 
         {/* Deep-link filter actif — un chip qui permet de revenir à la vue complète */}
         {deepFilter.trades && deepFilter.trades.length > 0 && (
-          <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.06] px-3 py-2 text-xs">
-            <span className="tv-num text-cyan-300 font-semibold">
+          <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
+            <span className="tv-num text-white font-semibold">
               {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
             </span>
             <button
@@ -789,7 +789,7 @@ export default function Journal({
                   <button
                     onClick={() => onEdit(trade)}
                     aria-label={t("common.edit")}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors active:bg-cyan-500/10 active:text-cyan-400"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors active:bg-white/10 active:text-white"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -970,7 +970,7 @@ export default function Journal({
                               onClick={() => onEdit(trade)}
                               aria-label={t("common.edit")}
                               title={t("common.edit")}
-                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-cyan-500/10 hover:text-cyan-400"
+                              className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-white/10 hover:text-white"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -1100,7 +1100,7 @@ function QuickEditCell({
           if (e.key === "Escape") setEditing(false);
         }}
         className={cn(
-          "w-20 bg-white/[0.06] border border-cyan-500/50 rounded-md px-1.5 py-0.5",
+          "w-20 bg-white/[0.06] border border-white/25 rounded-md px-1.5 py-0.5",
           "tv-figure text-sm text-white focus:outline-none",
         )}
       />
@@ -1124,8 +1124,8 @@ function QuickEditCell({
         "tv-num",
         className,
         "-mx-1 -my-1 inline-flex h-8 items-center rounded-md px-1 text-left transition-colors",
-        "hover:bg-white/[0.08] hover:ring-1 hover:ring-cyan-500/30",
-        "focus:outline-none focus:ring-1 focus:ring-cyan-500/60",
+        "hover:bg-white/[0.08] hover:ring-1 hover:ring-white/20",
+        "focus:outline-none focus:ring-1 focus:ring-white/20",
       )}
     >
       {prefix}

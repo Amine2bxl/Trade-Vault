@@ -86,8 +86,6 @@ describe("l'inventaire de ce qui reste en dur", () => {
      * elle s'affiche avant toute connexion, donc avant tout thème.
      */
     const DELIBERATE: Record<string, string> = {
-      "utils/themes.ts":
-        "la définition des thèmes intégrés — c'est la SOURCE des variables, elle ne peut pas s'y référer",
       "store/accounts.ts":
         "la couleur par défaut d'un COMPTE, écrite en base : une donnée, pas un style",
     };

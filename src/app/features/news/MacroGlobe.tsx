@@ -141,8 +141,8 @@ export default function MacroGlobe({
     let phase = 0;
     let w = 1;
     let h = 1;
-    let accent = "#31d68a";
-    let highlight = "#6be3a8";
+    let accent = "#dfe3e7";
+    let highlight = "#ffffff";
     let land = "#98a2b3";
     let border = "rgba(255,255,255,0.16)";
     let themeReadAt = 0;

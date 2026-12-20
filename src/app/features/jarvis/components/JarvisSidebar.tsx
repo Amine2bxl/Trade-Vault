@@ -88,7 +88,7 @@ export default function JarvisSidebar({
                   <button
                     onClick={commitRename}
                     aria-label={t("common.save")}
-                    className="w-6 h-6 rounded-md flex items-center justify-center text-emerald-400 hover:bg-emerald-500/10"
+                    className="w-6 h-6 rounded-md flex items-center justify-center text-emerald-400 hover:bg-white/[0.06]"
                   >
                     <Check className="w-3.5 h-3.5" />
                   </button>

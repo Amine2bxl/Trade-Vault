@@ -462,7 +462,7 @@ export default function AccountSwitcher({
           className={cn(
             "flex-1 flex items-center gap-2.5 rounded-2xl border transition",
             compact ? "px-2.5 py-1.5" : "px-3 py-2.5",
-            "bg-white/[0.04] border-white/[0.08] hover:border-cyan-500/30 hover:bg-white/[0.06]",
+            "bg-white/[0.04] border-white/[0.08] hover:border-white/15 hover:bg-white/[0.06]",
           )}
         >
           <span
@@ -492,7 +492,7 @@ export default function AccountSwitcher({
               {fmtBalance} · {t(TYPE_LABEL_KEY[activeAccount.type])}
             </span>
           </span>
-          <span className="tv-label flex items-center gap-1 text-cyan-400/80 shrink-0">
+          <span className="tv-label flex items-center gap-1 text-white/80 shrink-0">
             {t("account.switchShort")}
             <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-180")} />
           </span>
@@ -679,7 +679,7 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
         <h2 id="create-account-title" className="tv-title flex items-center gap-2.5">
-          <Layers className="w-4.5 h-4.5 text-cyan-400 shrink-0" />
+          <Layers className="w-4.5 h-4.5 text-white/70 shrink-0" />
           {edit ? t("account.editTitle") : t("account.new")}
         </h2>
         <button
@@ -734,7 +734,7 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
                   className={cn(
                     "h-10 rounded-lg flex items-center justify-center transition",
                     selected
-                      ? "bg-cyan-500/15 border border-cyan-400/60 text-cyan-300"
+                      ? "bg-white/15 border border-white/30 text-white"
                       : "bg-white/[0.04] border border-white/[0.06] text-slate-400 hover:border-white/15 hover:text-white hover:bg-white/[0.06]",
                   )}
                 >

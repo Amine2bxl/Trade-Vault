@@ -1,26 +1,11 @@
 /* Contrat visuel commun à tous les champs et sélecteurs.
    Comportement : SelectionPanel.tsx. API : selection.ts. */
 .tv-pop {
-  /* LIQUID — le panneau de sélection est du verre fort (menus d'iOS) :
-     opaque à 94 %, flouté, arête spéculaire. Repli opaque sans flou. */
+  /* Plaque opaque, filet clair, aucun flou d'arrière-plan. */
   border-radius: 20px;
-  border: 1px solid var(--tv-glass-edge);
-  background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  border: 1px solid var(--tv-border-strong);
+  background: #111214;
   box-shadow: var(--tv-glass-specular), var(--tv-elev-3);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tv-pop {
-    background: var(--tv-plate-3);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .tv-pop {
-    background: var(--tv-plate-3);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* ══ LES SÉLECTEURS (`shared/ui/Picker.tsx`) ══════════════════════════════
@@ -703,23 +688,20 @@
   padding: 4px 8px;
   font-size: var(--tv-t-caption);
 }
-.tv-direction .tv-choice[data-tone="positive"] svg {
-  color: var(--tv-chart-green);
+/* Long / Short : un choix comme un autre, en noir et blanc (2026-12-20). Le
+   vert et le rouge restent aux CHIFFRES de P&L ; un bouton sélectionné n'est
+   ni un gain ni une perte. */
+.tv-direction .tv-choice svg {
+  color: var(--tv-text-muted);
 }
-.tv-direction .tv-choice[data-tone="negative"] svg {
-  color: var(--tv-chart-red);
-}
-.tv-direction .tv-choice[data-tone="positive"][aria-checked="true"] {
-  border-color: var(--tv-chart-green);
-  background: color-mix(in srgb, var(--tv-chart-green) 8%, var(--tv-plate-1));
-  color: var(--tv-chart-green);
+.tv-direction .tv-choice[aria-checked="true"] {
+  border-color: rgb(255 255 255 / 0.55);
+  background: var(--tv-plate-2);
+  color: #ffffff;
   box-shadow: none;
 }
-.tv-direction .tv-choice[data-tone="negative"][aria-checked="true"] {
-  border-color: var(--tv-chart-red);
-  background: color-mix(in srgb, var(--tv-chart-red) 8%, var(--tv-plate-1));
-  color: var(--tv-chart-red);
-  box-shadow: none;
+.tv-direction .tv-choice[aria-checked="true"] svg {
+  color: #ffffff;
 }
 .tv-draft-badge {
   display: inline-flex;

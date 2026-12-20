@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../shared/ui/button-liquid.css";
@@ -21,8 +21,8 @@ import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../sha
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
 import { installOriginFill } from "@/shared/ui/originFill";
-import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
-import { BrandWord } from "@/shared/ui";
+import introCss from "../app/shell/lunea-intro.css?url";
+import { LuneaIntro } from "../app/shell/LuneaIntro";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -120,15 +120,15 @@ const SESSION_VEIL_SCRIPT =
   "if(/[?&#](code|access_token)=/.test(location.search+location.hash))s=true;" +
   "for(var i=0;!s&&i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k))s=true}" +
   "if(!s)return;var st=document.createElement('style');st.id='tv-session-veil';" +
-  "st.textContent='.landing-root,.public-shell{visibility:hidden!important}" +
-  // Le même couple que `LoadingScreen` : le sigle au-dessus du mot, pour que
-  // la marque ne change pas entre le voile pré-hydratation et l'écran React.
-  'body::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;' +
-  "background:url(/branding/lunea-symbol.svg) no-repeat center calc(50% - 16px)/34px 34px}" +
-  'body::after{content:"LUNEA";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
-  "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
-  "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
-  "document.head.appendChild(st);setTimeout(function(){st.remove()},10000)}catch(e){}})()";
+  "st.textContent='.landing-root,.public-shell{visibility:hidden!important}';" +
+  // L'intro LUNEA (rendue cachée par le serveur, `LuneaIntro`) se montre dès
+  // la première peinture : graine de lumière, mot, barre déjà en mouvement.
+  // React reprend ensuite le MÊME nœud — aucun relais d'un écran à l'autre.
+  // Marqueur dans <head> plutôt qu'une classe sur <html> : React rend <html>,
+  // une classe ajoutée avant lui serait une divergence d'hydratation.
+  "var m=document.createElement('style');m.id='lunea-intro-on';" +
+  "document.head.appendChild(st);document.head.appendChild(m);" +
+  "setTimeout(function(){st.remove();m.remove()},10000)}catch(e){}})()";
 
 /**
  * LE FOND D'ÉCRAN PERSONNEL AVANT LE PREMIER RENDU.
@@ -204,7 +204,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // (`styles.css`, « iOS focus-zoom guard »).
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#050607" },
+      { name: "theme-color", content: "#010102" },
       {
         name: "trustpilot-one-time-domain-verification-id",
         content: "3a2800eb-0ad2-4c9a-bda2-1d3833f70ef0",
@@ -244,6 +244,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         rel: "stylesheet",
         href: appCss,
+      },
+      {
+        // L'intro doit être stylée AVANT le JavaScript : le voile la montre
+        // dès la première peinture.
+        rel: "stylesheet",
+        href: introCss,
       },
       { rel: "manifest", href: "/manifest.webmanifest" },
       // LE LOGO VERT, SANS CARRÉ DE FOND. Les icônes portaient une plaque
@@ -346,19 +352,9 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [showIntro, setShowIntro] = useState(false);
-
-  useEffect(() => {
-    const handler = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "r") {
-        e.preventDefault();
-        setShowIntro(true);
-        window.setTimeout(() => window.location.reload(), 2600);
-      }
-    };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, []);
+  /* Plus d'interception de Ctrl+R : l'ancienne intro retardait le
+     rechargement de 2,8 s puis en rejouait une seconde après. Le
+     rechargement est natif, et c'est le voile qui ouvre l'intro LUNEA. */
 
   // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
@@ -418,28 +414,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
-      {showIntro && (
-        <div
-          style={{
-            position: "fixed",
-            inset: 0,
-            zIndex: 2147483647,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "#050607",
-          }}
-        >
-          <GlassIconReveal
-            logo="/branding/lunea-symbol.svg"
-            speed={1}
-            tileSize={240}
-            className="lg-logo-reveal--bare"
-          />
-          <BrandWord className="mt-2 text-[0.95rem] text-white" />
-        </div>
-      )}
+      {/* Une seule intro pour toute l'application (voir `LuneaIntro`). */}
+      {isAppPath(pathname) && <LuneaIntro />}
     </QueryClientProvider>
   );
 }

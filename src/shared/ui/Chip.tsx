@@ -22,7 +22,7 @@ const SELECTED: Record<ChipTone, string> = {
     "bg-[rgb(var(--tv-accent-rgb)/0.16)] border-[var(--tv-border-accent)] text-[var(--tv-highlight)]",
   danger: "bg-red-500/15 border-red-500/25 text-red-400",
   warning: "bg-amber-500/15 border-amber-500/25 text-amber-400",
-  success: "bg-emerald-500/15 border-emerald-500/25 text-emerald-400",
+  success: "bg-white/10 border-white/12 text-emerald-400",
 };
 
 const IDLE =

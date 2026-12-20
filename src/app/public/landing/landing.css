@@ -196,28 +196,6 @@
     drop-shadow(0 0 30px rgb(var(--tv-accent-rgb) / 0.42));
 }
 
-/* ── LE MOT-SYMBOLE, JUSTE TEINTÉ ──
- *
- * Un dégradé qui part du blanc et finit à peine coloré : la première
- * syllabe reste blanche, la fin attrape le vert de la marque. À cette
- * amplitude on ne lit pas « du texte en dégradé », on lit un blanc qui
- * n'est pas tout à fait neutre — ce qui est le but. Le point d'arrivée est
- * un blanc mentholé, pas l'accent pur : l'accent sur un mot de 18px le
- * rendrait moins lisible que le reste de la barre, et un logotype ne doit
- * jamais être ce qui se lit le moins bien.
- *
- * `color: transparent` ne vaut que si le découpage sur le texte est
- * réellement pris en charge — sinon le mot disparaîtrait. La règle vit donc
- * sous `@supports`, et le `text-white` du balisage reste le repli. */
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .landing-root .lp-mot {
-    background: linear-gradient(104deg, #ffffff 42%, #cffbe9 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-}
-
 /* ══ LA JAUGE DE DÉFILEMENT ══
  *
  * Elle traversait le bord HAUT de la barre, d'un coin arrondi à l'autre. Un
@@ -459,7 +437,7 @@
   pointer-events: none;
   background:
     radial-gradient(60% 46% at 50% 18%, rgb(var(--tv-accent-rgb) / 0.13), transparent 70%),
-    radial-gradient(52% 40% at 50% 88%, rgb(var(--tv-chart-green-rgb) / 0.075), transparent 72%);
+    radial-gradient(52% 40% at 50% 88%, rgb(255 255 255 / 0.05), transparent 72%);
   filter: blur(56px);
 }
 .landing-root .shot-frame > img {
@@ -841,7 +819,7 @@
  * vitrine : la graisse et l'ombre du texte. */
 .landing-root .btn-primary {
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
+  text-shadow: none;
 }
 
 /* ══ LE SURLIGNEUR ══
@@ -888,13 +866,14 @@
  * sombre ne sert plus qu'au survol d'appui, où l'assombrissement dit
  * « enfoncé ». */
 .landing-root .tv-accent-fill {
-  background: var(--tv-accent);
+  background: linear-gradient(180deg, #1d2024 0%, #0c0d0f 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   color: #ffffff;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
+  text-shadow: none;
 }
 .landing-root .tv-accent-fill:hover {
-  background: var(--tv-highlight);
+  background: linear-gradient(180deg, #272b30 0%, #111214 100%);
 }
 
 /* Les nappes de fond gagnent en présence. Elles étaient calibrées quand
@@ -1015,8 +994,7 @@
   overflow: hidden;
   border: 1px solid var(--tv-border-strong);
   border-radius: 14px;
-  background: rgb(12 14 13 / 0.96);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: #0c0e0d;
   box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.95);
   transform-origin: top right;
 }
@@ -1171,12 +1149,11 @@
   align-items: center;
   border-radius: 999px;
   border: 1px solid var(--tv-border);
-  background: rgb(10 12 11 / 0.72);
+  background: #0a0c0b;
   padding: 0.45rem 0.55rem;
   font-size: 11px;
   font-weight: 600;
   color: var(--tv-text-muted);
-  backdrop-filter: blur(10px);
   transition:
     border-color 180ms ease,
     color 180ms ease,
@@ -1184,7 +1161,7 @@
 }
 .landing-root .cookie-pastille:hover {
   border-color: rgb(var(--tv-accent-rgb) / 0.4);
-  background: rgb(10 12 11 / 0.88);
+  background: #111312;
   color: #fff;
 }
 .landing-root .cookie-pastille[data-accepte="oui"] {
@@ -1386,8 +1363,8 @@
 /* ── Le papier peint : celui de l'app (spec §3.1), fixe, sans animation. ── */
 .landing-root::before {
   background:
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(48rem 36rem at -6% 104%, rgb(var(--tv-accent-2-rgb) / 0.08), transparent 60%),
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.09), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.05), transparent 60%),
     radial-gradient(40rem 30rem at 50% 45%, rgb(255 255 255 / 0.025), transparent 70%);
 }
 .landing-root::after {
@@ -1604,8 +1581,8 @@
   width: 24px;
   height: 24px;
   margin-top: 1px;
-  background: rgb(var(--tv-chart-green-rgb) / 0.12);
-  color: var(--tv-chart-green);
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
 }
 
 /* ── LE HÉROS — centré, comme l'accueil de l'app ── */
@@ -1720,7 +1697,8 @@
   color: var(--tv-text-primary);
 }
 .landing-root .lq-action--primary {
-  background: var(--tv-cta);
+  background: linear-gradient(180deg, #1d2024 0%, #0c0d0f 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   color: #fff;
 }
 .landing-root .lq-step-num {

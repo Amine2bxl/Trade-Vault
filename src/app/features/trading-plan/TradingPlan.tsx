@@ -283,7 +283,7 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
     return (
       <PageContainer>
         <div className="glass rounded-3xl p-10 flex justify-center">
-          <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+          <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
         </div>
       </PageContainer>
     );
@@ -633,7 +633,7 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
 /* ───────────────────────── building blocks ───────────────────────── */
 
 const inputCls =
-  "w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40 transition-colors";
+  "w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20 transition-colors";
 
 /**
  * UNE PARTIE DU PLAN.
@@ -740,14 +740,14 @@ function Toggle({
       className={cn(
         "flex items-center gap-3 rounded-xl px-3.5 py-3 border text-left transition",
         checked
-          ? "bg-cyan-500/10 border-cyan-500/30"
+          ? "bg-white/10 border-white/15"
           : "bg-white/[0.03] border-white/[0.07] hover:border-white/[0.14]",
       )}
     >
       <span
         className={cn(
           "w-9 h-5 rounded-full relative transition-colors shrink-0",
-          checked ? "bg-cyan-500" : "bg-white/[0.1]",
+          checked ? "bg-white/10" : "bg-white/[0.1]",
         )}
       >
         <span
@@ -780,11 +780,11 @@ function MarketChips({
     setDraft("");
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-cyan-500/40 transition-colors">
+    <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-white/20 transition-colors">
       {markets.map((m) => (
         <span
           key={m}
-          className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 border border-cyan-500/25 px-2 py-0.5 text-[11px] font-bold text-cyan-300"
+          className="inline-flex items-center gap-1 rounded-lg bg-white/15 border border-white/12 px-2 py-0.5 text-[11px] font-bold text-white"
         >
           {m}
           <button
@@ -830,7 +830,7 @@ function SetupCard({
   return (
     <div className="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-2.5">
       <div className="flex items-center gap-2.5">
-        <span className="tv-num w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-300 text-[11px] font-bold flex items-center justify-center shrink-0">
+        <span className="tv-num w-6 h-6 rounded-lg bg-white/15 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
           {index + 1}
         </span>
         <input

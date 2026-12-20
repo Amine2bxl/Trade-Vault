@@ -325,8 +325,8 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
           {allRows.length === 0 || !current ? (
             <div className="glass animate-fade-in-up stagger-2 rounded-3xl p-10 text-center md:p-14">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10">
-                <FileText className="h-6 w-6 text-cyan-400" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10">
+                <FileText className="h-6 w-6 text-white/70" />
               </div>
               <h2 className="tv-title mb-1.5">{t("reports.empty")}</h2>
               <p className="mx-auto max-w-sm text-sm text-slate-500">{t("reports.emptySub")}</p>
@@ -411,7 +411,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
               {missing.length === 0 && !rows.some((r) => isLegacyMonthlyReport(r.report)) && (
                 <p className="tv-row-label flex shrink-0 items-center justify-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500/70" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-white/70" />
                   {t("reports.upToDate")}
                 </p>
               )}

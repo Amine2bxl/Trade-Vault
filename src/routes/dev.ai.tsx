@@ -267,7 +267,7 @@ function DevAiPage() {
                     <button
                       onClick={() => test(p.id)}
                       disabled={testing !== null}
-                      className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-50"
+                      className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-50"
                     >
                       {testing === p.id ? "Test…" : "Tester"}
                     </button>
@@ -282,7 +282,7 @@ function DevAiPage() {
                 className={
                   "mt-2 rounded-2xl border px-4 py-3 text-sm " +
                   (r.ok
-                    ? "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-200"
+                    ? "border-white/12 bg-white/[0.04] text-white"
                     : "border-red-500/25 bg-red-500/[0.06] text-red-300")
                 }
               >

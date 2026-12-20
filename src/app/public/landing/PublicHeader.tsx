@@ -1,6 +1,6 @@
-import { LiquidCta } from "@/shared/ui";
+import { BrandWord, LiquidCta } from "@/shared/ui";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
-import logoSrc from "@/assets/tradevault-logo-128.png";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
 
@@ -27,16 +27,8 @@ export function PublicHeader({ onLogin, onSignup }: { onLogin: () => void; onSig
             href="/"
             className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0 lg:justify-self-start"
           >
-            <img
-              src={logoSrc}
-              alt="TradeVault"
-              width={30}
-              height={30}
-              className="lp-logo h-[30px] w-[30px] object-contain"
-            />
-            <span className="lp-mot hidden text-[19px] font-semibold leading-none tracking-[-0.03em] text-white sm:block">
-              TradeVault
-            </span>
+            <LuneaSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="LUNEA" />
+            <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
 
           <GlassPillNav

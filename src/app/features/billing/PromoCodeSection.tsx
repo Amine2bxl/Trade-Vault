@@ -263,9 +263,7 @@ export default function PromoCodeSection() {
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        p.active
-                          ? "bg-emerald-400/10 text-emerald-300"
-                          : "bg-white/[0.05] text-slate-500"
+                        p.active ? "bg-emerald-400/10 text-white" : "bg-white/[0.05] text-slate-500"
                       }`}
                     >
                       {p.active ? t("promo.active") : t("promo.paused")}
@@ -298,7 +296,7 @@ export default function PromoCodeSection() {
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition disabled:opacity-50 ${
                     p.active
                       ? "text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
-                      : "text-emerald-400 hover:bg-emerald-500/10"
+                      : "text-emerald-400 hover:bg-white/[0.06]"
                   }`}
                 >
                   <Power className="h-4 w-4" />

@@ -1,6 +1,6 @@
 // Lifecycle email templates — self-contained HTML (inline styles only, email
 // clients strip <style> support unevenly). Charte identique au produit : fond
-// #0a0b0d, plaque #13151a, émeraude #22e08a du bouton « Get Started », logo
+// #050607, plaque #13151a, CTA noir #111214 à texte blanc, logo
 // réel en tête (l'ancienne charte cyan était la dernière trace de l'identité
 // d'avant, avec un mot-symbole en texte à la place du logo).
 //
@@ -17,8 +17,8 @@ export interface OnboardingProfile {
   pain?: string | null;
 }
 
-const ACCENT = "#22e08a";
-const BG = "#0a0b0d";
+const ACCENT = "#dfe3e7";
+const BG = "#050607";
 const CARD = "#13151a";
 const BORDER = "rgba(255,255,255,0.08)";
 const TEXT = "#cbd5e1";
@@ -106,7 +106,7 @@ export function welcomeEmail(p: OnboardingProfile, siteUrl: string) {
     </p>
     ${painLine}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-      <tr><td style="background:rgba(34,211,238,0.06);border:1px solid rgba(34,211,238,0.2);border-radius:12px;padding:18px 20px;">
+      <tr><td style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.2);border-radius:12px;padding:18px 20px;">
         <p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${ACCENT};">Tes 3 premières étapes</p>
         <p style="margin:0;font-size:14px;color:${TEXT};line-height:2;">
           ✅ &nbsp;Découvre ta <strong style="color:#ffffff;">checklist personnalisée</strong><br>
@@ -120,7 +120,7 @@ export function welcomeEmail(p: OnboardingProfile, siteUrl: string) {
     </p>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-      <tr><td style="background:rgba(34,211,238,0.05);border:1px solid rgba(34,211,238,0.18);border-radius:12px;padding:18px 20px;">
+      <tr><td style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.18);border-radius:12px;padding:18px 20px;">
         <p style="margin:0 0 10px;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:${ACCENT};">Ta première session — en 3 étapes</p>
         <p style="margin:0;font-size:14px;color:${TEXT};line-height:2;">
           1️⃣ &nbsp;Ouvre ta <strong style="color:#ffffff;">checklist sur-mesure</strong> et lance la session<br>
@@ -182,7 +182,7 @@ export function winbackEmail(p: OnboardingProfile, siteUrl: string) {
       Pour te remettre en selle, voici <strong style="color:#ffffff;">-20% sur ton premier abonnement</strong>, mensuel ou annuel :
     </p>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 24px;">
-      <tr><td align="center" style="background:rgba(34,211,238,0.08);border:2px dashed rgba(34,211,238,0.4);border-radius:12px;padding:20px;">
+      <tr><td align="center" style="background:rgba(255,255,255,0.08);border:2px dashed rgba(255,255,255,0.4);border-radius:12px;padding:20px;">
         <p style="margin:0 0 4px;font-size:12px;color:${MUTED};text-transform:uppercase;letter-spacing:1px;">Ton code promo</p>
         <p style="margin:0;font-size:28px;font-weight:800;letter-spacing:4px;color:${ACCENT};">VAULT20</p>
       </td></tr>

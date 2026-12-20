@@ -378,7 +378,7 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
         style={{ "--d": "0.2s" } as CSSProperties}
       >
         <div className="flex items-center gap-2 mb-4">
-          <Layers className="w-4 h-4 text-cyan-400/70" />
+          <Layers className="w-4 h-4 text-white/70" />
           <div>
             <h3 className="tv-title">
               {CATEGORY_LABELS[category]} — {t("seasonality.heatmapAll")}
@@ -399,7 +399,7 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
                   key={i}
                   className={cn(
                     "tv-label text-center pb-1",
-                    i === currentMonth ? "text-cyan-300" : "text-slate-500",
+                    i === currentMonth ? "text-white" : "text-slate-500",
                   )}
                 >
                   {MONTHS_SHORT[i]}
@@ -421,8 +421,8 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
       </div>
 
       {/* Disclaimer — moved to the bottom, out of the way of the data. */}
-      <Card className="px-4 py-3 mt-4 flex items-start gap-2.5 border border-cyan-500/10">
-        <Info className="w-4 h-4 text-cyan-400/80 shrink-0 mt-0.5" />
+      <Card className="px-4 py-3 mt-4 flex items-start gap-2.5 border border-white/[0.06]">
+        <Info className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-slate-400">
           {t("seasonality.assetDisclaimer")}
         </p>
@@ -463,7 +463,7 @@ function AssetHeatRow({
         onClick={onSelect}
         className={cn(
           "tv-figure tv-figure-secondary flex items-center text-[10px] truncate pr-1 transition-colors",
-          selected ? "text-cyan-300" : "text-slate-400 hover:text-white",
+          selected ? "text-white" : "text-slate-400 hover:text-white",
         )}
       >
         {asset.symbol}
@@ -481,7 +481,7 @@ function AssetHeatRow({
             title={`${asset.symbol} ${MONTHS_SHORT[i]}: ${v >= 0 ? "+" : ""}${v.toFixed(1)}%`}
             className={cn(
               "tv-figure tv-figure-secondary h-8 rounded-md flex items-center justify-center text-[11px] cursor-default transition-transform hover:scale-[1.08]",
-              i === currentMonth && "ring-1 ring-cyan-400/50",
+              i === currentMonth && "ring-1 ring-white/20",
             )}
             style={{ background: bg, color: "#f1f5f9" }}
           >
@@ -632,8 +632,8 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   if (trades.length < 5) {
     return (
       <div className="glass rounded-3xl p-14 text-center animate-fade-in">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5">
-          <CalendarRange className="w-7 h-7 text-cyan-400" />
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center mb-5">
+          <CalendarRange className="w-7 h-7 text-white/70" />
         </div>
         <h3 className="tv-title mb-1.5">{t("seasonality.empty")}</h3>
         <p className="text-sm text-slate-500 max-w-sm mx-auto">{t("seasonality.emptySub")}</p>

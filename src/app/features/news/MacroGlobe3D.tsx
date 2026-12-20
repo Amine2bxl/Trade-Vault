@@ -113,7 +113,7 @@ export default function MacroGlobe3D(props: MacroGlobe3DProps) {
     let phase = 0;
     let w = 1;
     let h = 1;
-    let accent = "#9ce1ff";
+    let accent = "#dfe3e7";
     let highlight = "#e7e9ed";
     let themeReadAt = 0;
     const view = { cx: 0, cy: 0, r: 1 };

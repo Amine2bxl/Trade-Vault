@@ -90,12 +90,11 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
             <span
               className={cn(
                 "tv-label shrink-0 px-2 py-0.5 rounded-full",
-                n.severity === "success" &&
-                  "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+                n.severity === "success" && "bg-white/[0.06] text-white border border-white/10",
                 n.severity === "warning" &&
                   "bg-amber-500/10 text-amber-300 border border-amber-500/20",
                 n.severity === "error" && "bg-red-500/10 text-red-300 border border-red-500/20",
-                n.severity === "info" && "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20",
+                n.severity === "info" && "bg-white/10 text-white border border-white/10",
               )}
             >
               {catLabel}
@@ -138,10 +137,10 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
         )}
 
         {/* Plan d'action — quoi faire ensuite, en une phrase. */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.05] px-3.5 py-3">
-          <Lightbulb className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+          <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
           <div>
-            <div className="tv-label text-cyan-400/80 mb-0.5">{t("inbox.plan")}</div>
+            <div className="tv-label text-white/80 mb-0.5">{t("inbox.plan")}</div>
             <p className="text-[13px] text-slate-300 leading-relaxed">{plan}</p>
           </div>
         </div>

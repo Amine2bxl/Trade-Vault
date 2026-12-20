@@ -1,15 +1,13 @@
 /* ══════════════════════════════════════════════════════════════════════
- * LUNEA — LIQUID GLASS
+ * LUNEA — COUCHE MONOCHROME (noir / blanc / argent)
  *
- * La matière de verre des cartes, boutons, barre du haut, onglets et panneaux,
- * inspirée du kit open-source bilalgursen/liquid-glass (MIT) : rebord qui
- * réfracte la lumière, reflet spéculaire qui suit le pointeur, gonflement
- * élastique au survol, lentille qui glisse sur l'onglet actif.
  * Chargée après `styles.css`, `argent.css` et `button-liquid.css`.
+ * Aucune surface translucide, aucun flou d'arrière-plan : les cartes sont des
+ * plaques opaques à filet clair, la barre du haut est une île noire posée sur
+ * le fond, et les CTA sont noirs à texte blanc.
  * ══════════════════════════════════════════════════════════════════════ */
 
 :root:root {
-  --lg-ice: 156 225 255;
   --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --lg-out: cubic-bezier(0.16, 1, 0.3, 1);
   --lg-rim: rgb(255 255 255 / 0.42);
@@ -18,7 +16,7 @@
   --lg-y: 0%;
 }
 
-/* ── LES SURFACES : du verre qui réfracte le rebord ──────────────────── */
+/* ── LES SURFACES : des plaques opaques, un filet clair ──────────────── */
 .glass,
 .stat-card,
 .stat-card-elevated,
@@ -29,188 +27,33 @@
   position: relative;
   isolation: isolate;
   border: 1px solid rgb(255 255 255 / 0.08);
-  background:
-    linear-gradient(
-      160deg,
-      rgb(255 255 255 / 0.05) 0%,
-      rgb(255 255 255 / 0.015) 50%,
-      rgb(255 255 255 / 0.03) 100%
-    );
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
-    0 18px 40px -28px rgb(0 0 0 / 0.9);
-  -webkit-backdrop-filter: blur(14px) saturate(110%);
-  backdrop-filter: blur(14px) saturate(110%);
+  background: var(--tv-plate-1, #0d0e10);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   transition:
-    border-color 280ms var(--lg-out),
-    box-shadow 320ms var(--lg-out),
-    background-color 280ms var(--lg-out);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass,
-  .stat-card,
-  .stat-card-elevated,
-  .panel,
-  .dash-panel,
-  .macro-panel,
-  .ff-table {
-    background: rgb(17 19 22 / 0.96);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass,
-  .stat-card,
-  .stat-card-elevated,
-  .panel,
-  .dash-panel,
-  .macro-panel,
-  .ff-table {
-    background: #0f1113;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-/* Le rebord réfracté : un filet de lumière qui suit le pointeur. */
-.glass::before,
-.stat-card::before,
-.stat-card-elevated::before,
-.panel::before,
-.dash-panel::before,
-.macro-panel::before,
-.ff-table::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  padding: 1px;
-  border-radius: inherit;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.03));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  opacity: 0.22;
-  pointer-events: none;
-  transition: opacity 320ms var(--lg-out);
+    border-color 220ms var(--lg-out),
+    background-color 220ms var(--lg-out);
 }
 @media (hover: hover) {
-  .glass:hover::before,
-  .stat-card:hover::before,
-  .panel:hover::before,
-  .dash-panel:hover::before,
-  .macro-panel:hover::before,
-  .ff-table:hover::before {
-    opacity: 0.4;
-  }
   .card-premium:hover {
-    border-color: rgb(255 255 255 / 0.2);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.4),
-      inset 0 0 0 1px rgb(156 225 255 / 0.12),
-      0 30px 70px -32px rgb(0 0 0 / 0.95);
+    border-color: rgb(255 255 255 / 0.18);
+    background: var(--tv-plate-2, #141518);
+    box-shadow: none;
   }
 }
-/* Les fenêtres et menus restent plus denses, mais deviennent du verre. */
+/* Les fenêtres et menus : plaque opaque, filet clair. */
 .glass-strong {
   border: 1px solid rgb(255 255 255 / 0.14);
-  background:
-    linear-gradient(160deg, rgb(22 24 28 / 0.92), rgb(9 10 12 / 0.96));
+  background: #101113;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.12),
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
     0 24px 60px -28px rgb(0 0 0 / 0.95);
-  -webkit-backdrop-filter: blur(20px) saturate(110%);
-  backdrop-filter: blur(20px) saturate(110%);
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-strong {
-    background: #0f1113;
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass-strong {
-    background: #0f1113;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
-/* ── LES BOUTONS : pression liquide et éclat spéculaire ──────────────── */
-.btn-primary,
-.btn-accent,
-.btn-ghost,
-.btn-subtle,
-.btn-danger,
-.btn-fill,
-.top-nav-cta,
-.tv-entry-button,
-.tv-dashboard-add {
-  position: relative;
-  border-radius: 999px;
-  scale: 1;
-  transition-property: scale, box-shadow, filter, opacity, translate;
-  transition-duration: 380ms, 300ms, 300ms, 200ms, 380ms;
-  transition-timing-function: var(--lg-spring), var(--lg-out), var(--lg-out), ease, var(--lg-spring);
-}
-.btn-primary::before,
-.btn-accent::before,
-.btn-ghost::before,
-.btn-subtle::before,
-.btn-danger::before,
-.btn-fill::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  border-radius: inherit;
-  background: radial-gradient(
-    120px circle at var(--mx, var(--lg-x, 50%)) var(--my, var(--lg-y, 0%)),
-    rgb(255 255 255 / 0.2),
-    rgb(255 255 255 / 0.04) 45%,
-    transparent 70%
-  );
-  mix-blend-mode: soft-light;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 260ms var(--lg-out);
-}
-@media (hover: hover) {
-  .btn-primary:hover,
-  .btn-accent:hover,
-  .btn-ghost:hover,
-  .btn-subtle:hover,
-  .btn-danger:hover,
-  .btn-fill:hover,
-  .top-nav-cta:hover,
-  .tv-entry-button:hover,
-  .tv-dashboard-add:hover {
-    scale: 1.04;
-  }
-  .btn-primary:hover::before,
-  .btn-accent:hover::before,
-  .btn-ghost:hover::before,
-  .btn-subtle:hover::before,
-  .btn-danger:hover::before,
-  .btn-fill:hover::before {
-    opacity: 0.35;
-  }
-}
-.btn-primary:active,
-.btn-accent:active,
-.btn-ghost:active,
-.btn-subtle:active,
-.btn-danger:active,
-.btn-fill:active,
-.top-nav-cta:active,
-.tv-entry-button:active,
-.tv-dashboard-add:active {
-  scale: 0.965;
-}
+/* ── LES BOUTONS : le geste reste sobre (voir `button-liquid.css`) ───── */
 .btn-primary:focus-visible,
 .btn-accent:focus-visible,
 .btn-ghost:focus-visible,
@@ -218,281 +61,278 @@
 .btn-danger:focus-visible,
 .btn-fill:focus-visible,
 .top-nav-cta:focus-visible {
-  outline: 2px solid rgb(156 225 255 / 0.8);
+  outline: 2px solid rgb(255 255 255 / 0.8);
   outline-offset: 3px;
 }
 
-/* ── LA BARRE DU HAUT : une île de verre flottante ───────────────────── */
+/* ── LA BARRE DU HAUT : une bande noire, un seul filet (2026-12-20) ────
+ * L'île flottante empilait cinq capsules cerclées (la barre, la bascule
+ * %/$, le dock, les outils, le CTA) : des cadres dans un cadre. La barre
+ * devient une bande noire posée sur un filet ; seul le dock garde une piste,
+ * parce que c'est lui qu'on lit. L'état actif est une pastille BLANCHE à
+ * texte noir — le même geste que la bascule %/$ : noir et blanc, rien d'autre. */
 .top-nav {
+  padding: 0;
   border-bottom: 1px solid rgb(255 255 255 / 0.06);
-  background: linear-gradient(180deg, rgb(9 11 13 / 0.82), rgb(5 6 7 / 0.7));
-  -webkit-backdrop-filter: blur(16px) saturate(105%);
-  backdrop-filter: blur(16px) saturate(105%);
+  background: #010102;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
-/* pas de ligne de lueur sous la navbar */
-.top-nav-brand {
+.top-nav-wrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.top-nav .top-nav-brand {
   border-radius: 999px;
   padding: 4px 8px 4px 4px;
   transition:
-    scale 380ms var(--lg-spring),
-    background-color 240ms var(--lg-out);
-}
-.top-nav-brand:hover {
-  background: rgb(255 255 255 / 0.05);
-  scale: 1.02;
-}
-.top-nav-brand svg {
-  transition: transform 600ms var(--lg-spring), filter 300ms var(--lg-out);
-}
-.top-nav-brand:hover svg {
-  transform: rotate(-8deg) scale(1.06);
-}
-.top-nav-dock {
-  height: 38px;
-  padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.13);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.03) 52%, rgb(255 255 255 / 0.055));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.36),
-    inset 0 -1px 0 rgb(0 0 0 / 0.55),
-    0 10px 26px -14px rgb(0 0 0 / 0.9);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
-}
-.top-nav-dock-item {
-  height: 30px;
-  border-radius: 999px;
-  transition:
-    scale 360ms var(--lg-spring),
     background-color 200ms var(--lg-out),
-    color 200ms var(--lg-out),
-    box-shadow 260ms var(--lg-out);
+    transform 200ms var(--lg-out);
 }
-@media (hover: hover) {
-  .top-nav-dock-item:hover {
-    scale: 1.06;
-    background: rgb(255 255 255 / 0.08);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
-  }
+.top-nav .top-nav-brand:hover {
+  background: rgb(255 255 255 / 0.05);
 }
-.top-nav-dock-item:active {
-  scale: 0.94;
+.top-nav .top-nav-brand svg {
+  transition: transform 420ms var(--lg-spring);
 }
-.top-nav-dock-item-on,
-.top-nav-dock-item-on:hover {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.07));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.4),
-    inset 0 0 0 1px rgb(255 255 255 / 0.12);
-  color: #ffffff;
-  animation: lg-lens-in 420ms var(--lg-spring);
-}
-.top-nav-dock-label {
-  padding-right: 0;
-}
-.top-nav-dock-dot {
-  background: var(--tv-highlight);
-}
-.top-nav-tool {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgb(255 255 255 / 0.09);
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.075), rgb(255 255 255 / 0.02));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
-  transition:
-    scale 360ms var(--lg-spring),
-    border-color 200ms var(--lg-out),
-    box-shadow 260ms var(--lg-out);
-}
-@media (hover: hover) {
-  .top-nav-tool:hover {
-    scale: 1.08;
-    border-color: rgb(255 255 255 / 0.24);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.36);
-  }
-}
-.top-nav-tool:active {
-  scale: 0.93;
-}
-.top-nav-tool-on {
-  border-color: rgb(255 255 255 / 0.3);
-  color: var(--tv-highlight);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-.top-nav-scope {
-  border-radius: 999px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  background: rgb(255 255 255 / 0.03);
-}
-.top-nav-scope-btn {
-  border-radius: 999px;
-  transition:
-    background-color 240ms var(--lg-out),
-    color 200ms var(--lg-out),
-    scale 320ms var(--lg-spring);
-}
-.top-nav-scope-btn[aria-checked="true"] {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.28), rgb(255 255 255 / 0.1));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    0 3px 10px -4px rgb(0 0 0 / 0.7);
-}
-.top-nav-scope-btn:active {
-  scale: 0.92;
-}
-.top-nav-menu,
-.top-nav-account-menu,
-.top-nav-pop {
-  border-radius: 18px;
-  border: 1px solid rgb(255 255 255 / 0.13);
-  background:
-    linear-gradient(165deg, rgb(24 26 30 / 0.96), rgb(9 10 12 / 0.98));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.24),
-    0 30px 70px -24px rgb(0 0 0 / 0.95);
-  -webkit-backdrop-filter: blur(28px) saturate(160%);
-  backdrop-filter: blur(28px) saturate(160%);
-  transform-origin: top center;
-  animation: lg-drop 280ms var(--lg-out) both;
-}
-.top-nav .top-nav-menu-item {
-  border-radius: 10px;
-  transition:
-    background-color 180ms var(--lg-out),
-    transform 260ms var(--lg-spring);
-}
-.top-nav .top-nav-menu-item:hover {
-  transform: translateX(3px);
+.top-nav .top-nav-brand:hover svg {
+  transform: rotate(-8deg) scale(1.05);
 }
 
-/* ── ONGLETS, NAV DE PAGE, SECTIONS : la lentille qui glisse ─────────── */
+.top-nav .top-nav-dock {
+  height: 38px;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 999px;
+  background: #050506;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.top-nav .top-nav-dock-item {
+  height: 30px;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.52);
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav .top-nav-dock-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+.top-nav .top-nav-dock-item[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav .top-nav-dock-item-on,
+.top-nav .top-nav-dock-item-on:hover,
+.top-nav .top-nav-dock-item-on[aria-expanded="true"] {
+  background: #f4f5f6;
+  box-shadow: none;
+  color: #050506;
+}
+.top-nav .top-nav-dock-label {
+  padding-right: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Les libellés de tous les espaces sur grand écran (une icône seule ne dit
+   pas où elle mène) ; en dessous, seul l'espace courant garde le sien. */
+@media (max-width: 1179px) {
+  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) {
+    padding: 0 8px;
+  }
+  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) .top-nav-dock-label {
+    display: none;
+  }
+}
+
+/* Les outils : des icônes nues, sans cercle ni piste ; le survol seul les
+   dessine. Préfixés `.top-nav` : `TopAccount.css`, chargée après, porte
+   l'ancienne piste cerclée. */
+.top-nav .top-nav-tools {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.top-nav .top-nav-tools .top-nav-tool {
+  width: 32px;
+  height: 32px;
+}
+.top-nav .top-nav-tool {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.6);
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav .top-nav-tool:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+.top-nav .top-nav-tool-on,
+.top-nav .top-nav-tool-on:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+.top-nav .top-nav-scope {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav .top-nav-scope-btn {
+  border-radius: 999px;
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+.top-nav .top-nav-scope-btn[aria-checked="true"] {
+  background: #f4f5f6;
+  color: #050506;
+  box-shadow: none;
+}
+.top-nav .top-nav-menu,
+.top-nav .top-nav-account-menu,
+.top-nav .top-nav-pop {
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #0b0b0d;
+  box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.95);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: top center;
+  animation: lg-drop 200ms var(--lg-out) both;
+}
+.top-nav .top-nav-menu-item {
+  border-radius: 9px;
+  transition:
+    background-color 150ms var(--lg-out),
+    color 150ms var(--lg-out);
+}
+.top-nav .top-nav-menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* Le CTA de la barre du haut : un bloc noir plein, texte blanc, liseré
+   clair. Pas de dégradé, pas de lueur : il se distingue par son contour. */
+.top-nav .top-nav-cta,
+.btn-primary.top-nav-cta {
+  height: 34px;
+  padding: 0 13px 0 10px;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: #050506;
+  color: #ffffff;
+  box-shadow: none;
+  transition:
+    background-color 180ms var(--lg-out),
+    border-color 180ms var(--lg-out);
+}
+.top-nav .top-nav-cta:hover,
+.btn-primary.top-nav-cta:hover {
+  border-color: rgb(255 255 255 / 0.4);
+  background: #0e0e10;
+}
+
+/* ── ONGLETS, NAV DE PAGE, SECTIONS ──────────────────────────────────── */
 .tv-subnav,
 .section-tabs {
-  border: 1px solid rgb(255 255 255 / 0.11);
+  border: 1px solid rgb(255 255 255 / 0.09);
   border-radius: 999px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.02));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.24),
-    0 8px 22px -14px rgb(0 0 0 / 0.9);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
+  background: #0b0c0e;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 .tv-subnav-item,
 .section-tab {
   border-radius: 999px;
   transition:
-    color 220ms var(--lg-out),
-    background-color 220ms var(--lg-out),
-    box-shadow 280ms var(--lg-out),
-    scale 340ms var(--lg-spring);
-}
-@media (hover: hover) {
-  .tv-subnav-item:hover,
-  .section-tab-idle:hover {
-    scale: 1.03;
-  }
-}
-.tv-subnav-item:active,
-.section-tab:active {
-  scale: 0.96;
+    color 180ms var(--lg-out),
+    background-color 180ms var(--lg-out);
 }
 .tv-subnav-item-active,
 .tv-subnav-item-active:hover,
 .section-tab-active {
-  color: #ffffff;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.06));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.5),
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    0 5px 16px -6px rgb(0 0 0 / 0.85);
-  animation: lg-lens-in 420ms var(--lg-spring);
+  color: #0a0b0d;
+  background: #f4f5f6;
+  box-shadow: none;
 }
 .section-tabs {
   border-radius: 999px;
   padding: 4px;
 }
 
-/* ── CTA « ajouter un trade » : noir brillant, texte blanc ─────────────── */
+/* ── CTA « ajouter un trade » : noir plein, texte blanc, liseré clair ──── */
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add,
 .btn-primary.top-nav-cta,
 .top-nav-cta {
   color: #ffffff;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02)),
-    linear-gradient(160deg, #1a1c20 0%, #0b0c0f 100%);
-  border: 1px solid rgb(255 255 255 / 0.14);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 8px 22px -12px rgb(0 0 0 / 0.9);
+  background: #050506;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: none;
 }
 .btn-primary.tv-entry-button:hover,
 .btn-primary.tv-dashboard-add:hover,
 .btn-primary.top-nav-cta:hover,
 .top-nav-cta:hover {
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.04)),
-    linear-gradient(160deg, #23252a 0%, #0f1014 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.26),
-    0 12px 28px -12px rgb(0 0 0 / 0.95);
+  background: #0e0e10;
+  border-color: rgb(255 255 255 / 0.4);
+  box-shadow: none;
 }
 
-/* ══ NAVBAR REDESIGN — flottante, épurée ══ */
-.top-nav {
-  border-bottom: none !important;
-  padding: 8px 0;
-  background: transparent !important;
+/* Animations partagées (sans flou de filtre). */
+@keyframes lg-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.top-nav-wrap {
-  border-radius: 18px;
-  border: 1px solid var(--tv-border-strong, rgba(255,255,255,0.08));
-  background: rgb(var(--tv-bg-rgb, 5 6 7) / 0.55);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
-  box-shadow: 0 8px 32px -16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.06);
-  transition: background 200ms ease, box-shadow 200ms ease;
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
-.top-nav-wrap:hover {
-  background: rgb(var(--tv-bg-rgb, 5 6 7) / 0.7);
+.animate-fade-in-up {
+  animation-name: lg-rise;
+  animation-duration: 460ms;
+  animation-timing-function: var(--lg-out);
+  animation-fill-mode: both;
 }
-.top-nav-brand {
-  transition: transform 180ms ease;
-}
-.top-nav-brand:hover {
-  transform: translateY(-1px);
-}
-.top-nav-dock-item {
-  transition: transform 180ms ease, background 180ms ease;
-}
-.top-nav-dock-item:hover {
-  transform: translateY(-1px);
-}
-.top-nav-dock-item-on {
-  background: rgb(var(--tv-accent-rgb, 0 200 255) / 0.12);
-}
-.top-nav-cta {
-  transition: transform 180ms ease, box-shadow 180ms ease;
-}
-.top-nav-cta:hover {
-  transform: translateY(-1px);
-}
-
-/* ── CTA haut-droite : noir brillant, texte blanc (prioritaire) ─────────── */
-.btn-primary.top-nav-cta {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02)), linear-gradient(160deg, #1a1c20 0%, #0b0c0f 100%) !important;
-  color: #ffffff !important;
-  border: 1px solid rgb(255 255 255 / 0.14) !important;
-}
-.btn-primary.top-nav-cta:hover {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.04)), linear-gradient(160deg, #23252a 0%, #0f1014 100%) !important;
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .top-nav-menu,
+  .top-nav-account-menu,
+  .top-nav-pop {
+    animation: none;
+  }
+  .top-nav-brand,
+  .top-nav-dock-item,
+  .top-nav-tool,
+  .top-nav-cta {
+    transition: none;
+  }
 }

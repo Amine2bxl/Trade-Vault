@@ -41,12 +41,12 @@ Aucune valeur ci-dessous ne se recopie dans le JSX. On écrit
 
 | Token | Valeur | Rôle |
 | --- | --- | --- |
-| `--tv-bg` | `#050607` | Fond de page (html + body), sous le papier peint |
-| `--tv-plate-0` | `#0c0d0f` | Creux : champ, piste de barre, cellule vide |
-| `--tv-plate-1` | `#141517` | **La carte par défaut** |
-| `--tv-plate-2` | `#1c1d20` | Élément posé DANS une carte, carte mise en avant |
-| `--tv-plate-3` | `#25272a` | Troisième niveau — rare, à justifier |
-| `--tv-surface-hover` | `#2a2c30` | Survol d'une ligne cliquable |
+| `--tv-bg` | `#010102` | Fond de page (html + body), presque noir absolu, sous le ciel étoilé |
+| `--tv-plate-0` | `#050506` | Creux : champ, piste de barre, cellule vide |
+| `--tv-plate-1` | `#08080a` | **La carte par défaut** |
+| `--tv-plate-2` | `#0e0e10` | Élément posé DANS une carte, carte mise en avant |
+| `--tv-plate-3` | `#151517` | Troisième niveau — rare, à justifier |
+| `--tv-surface-hover` | `#18181b` | Survol d'une ligne cliquable |
 
 ### Verre (couche de navigation uniquement)
 
@@ -86,8 +86,8 @@ Tailwind d'origine.
 
 | Token | Valeur | Rôle |
 | --- | --- | --- |
-| `--tv-accent` | `#31d68a` (lucid par défaut, relevé sur Lucid) | Accent de marque, themeable à chaud |
-| `--tv-highlight` | `#6be3a8` | Le cran clair : mot accentué d'un titre, icône active |
+| `--tv-accent` | `#dfe3e7` (argent LUNEA, lucid par défaut) | Accent de marque, themeable à chaud |
+| `--tv-highlight` | `#ffffff` | Le cran clair : mot accentué d'un titre, icône active |
 | `--tv-cta` / `-hover` / `-active` | oklch dérivé | **La seule surface pleinement colorée** |
 | `.tv-accent-fill` | `--tv-cta` + texte blanc | Bouton primaire, pastille active, vignette d'icône qui compte |
 

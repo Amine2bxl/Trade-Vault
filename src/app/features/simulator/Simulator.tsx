@@ -231,7 +231,7 @@ export default function Simulator({ trades }: { trades: Trade[] }) {
 
   return (
     <div className="space-y-5">
-      <PageHeader icon={<Dices className="w-5 h-5 text-cyan-400" />} title={t("sim.title")} />
+      <PageHeader icon={<Dices className="w-5 h-5 text-white/70" />} title={t("sim.title")} />
 
       <div className="grid gap-4 lg:grid-cols-[minmax(0,340px)_minmax(0,1fr)]">
         {/* ── Colonne des paramètres ─────────────────────────────────────── */}
@@ -306,7 +306,7 @@ export default function Simulator({ trades }: { trades: Trade[] }) {
                     className={cn(
                       "flex items-center gap-2 rounded-lg border px-2.5 py-2",
                       compared.includes(s.id)
-                        ? "border-cyan-500/40 bg-cyan-500/[0.06]"
+                        ? "border-white/20 bg-white/[0.04]"
                         : "border-white/5 bg-white/[0.02]",
                     )}
                   >
@@ -333,7 +333,7 @@ export default function Simulator({ trades }: { trades: Trade[] }) {
                       title={t("sim.compareToggle")}
                       className={cn(
                         "shrink-0 min-h-11 min-w-11 grid place-items-center rounded-lg text-[11px]",
-                        compared.includes(s.id) ? "text-cyan-400" : "text-slate-600",
+                        compared.includes(s.id) ? "text-white/70" : "text-slate-600",
                         s.seed === null && "opacity-30",
                       )}
                     >

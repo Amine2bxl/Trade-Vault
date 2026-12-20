@@ -156,7 +156,7 @@ function ResetPasswordPage() {
 
           {phase === "done" && (
             <div
-              className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 px-4 py-3 text-center text-sm text-emerald-400"
+              className="rounded-xl border border-white/10 bg-white/[0.06] px-4 py-3 text-center text-sm text-emerald-400"
               role="status"
             >
               {t("reset.done")}

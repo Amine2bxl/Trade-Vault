@@ -48,20 +48,20 @@ export const font = {
 export const color = {
   // Les noms de rampe restent `cyan`/`teal` — ce sont les utilitaires Tailwind
   // que ~700 appels portent déjà — mais leurs valeurs sont RÉGÉNÉRÉES depuis
-  // l'accent du thème (émeraude par défaut). Écrire `text-cyan-400` revient
+  // l'accent du thème (émeraude par défaut). Écrire `text-white/70` revient
   // donc à écrire « la couleur d'accent, cran 400 ».
   brand: "cyan", // primary accent ramp (regenerated from --tv-primary-*)
   brandAlt: "teal", // secondary accent ramp (--tv-secondary-*)
-  profit: "emerald-500",
+  profit: "white",
   loss: "red-500",
   warning: "amber-500",
 } as const;
 
 /** Brand accent CSS variables (themeable at runtime by the ThemeProvider). */
 export const accentVar = {
-  accent: "var(--tv-accent)", // #22e08a par défaut
-  accentAlt: "var(--tv-accent-2)", // #12b981 par défaut
-  highlight: "var(--tv-highlight)", // #5bf0ab par défaut
+  accent: "var(--tv-accent)", // #dfe3e7 par défaut
+  accentAlt: "var(--tv-accent-2)", // #9aa1a8 par défaut
+  highlight: "var(--tv-highlight)", // #ffffff par défaut
 } as const;
 
 /** Surfaces — les plaques opaques partagées par la landing et le produit. */

@@ -65,8 +65,9 @@ suite ; ne jamais affaiblir une assertion pour passer.
 - **Design** : langage **Liquid** — verre d'iOS 27 pour la COUCHE DE
   NAVIGATION (rail, barre mobile, en-tête collant, menus, feuilles), matière
   Revolut pour le contenu (cartes opaques à grand rayon, chiffre héros,
-  actions rondes). Thème par défaut **`lucid`** (fond `#050607`, accent menthe
-  `#31d68a`, profit `#61f8ab`) ; le `:root` de `src/styles.css` reste
+  actions rondes). Thème par défaut **`lucid`**, identité LUNEA noir et blanc
+  (fond `#010102`, accent argent `#dfe3e7`, CTA noirs à texte blanc, aucun vert
+  hors des chiffres de P&L `#61f8ab`, 2026-12-20) ; le `:root` de `src/styles.css` reste
   identique au thème par défaut. Inter porte le texte et l'interface sur l'app
   et la vitrine ; les chiffres sont en Lexend tabulaire (`--font-figure`,
   repli Inter), à la graisse de leur rôle (héros 700, valeur 600, secondaire =

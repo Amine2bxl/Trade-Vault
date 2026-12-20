@@ -176,7 +176,7 @@ function Contenu() {
               key={s}
               className="flex items-center gap-2 text-[13px] font-medium text-slate-500"
             >
-              <Check className="h-4 w-4 text-[var(--tv-chart-green)]" />
+              <Check className="h-4 w-4 text-white" />
               {s}
             </span>
           ))}

@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { readSource, stripComments } from "./helpers/source";
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from "../src/app/utils/themes";
 
@@ -35,8 +37,8 @@ const all = [...rules(css), ...rules(selection)];
 describe("le langage Liquid", () => {
   test("le fond SSR est celui du thème par défaut", () => {
     const lucid = BUILTIN_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID);
-    expect(lucid?.background).toBe("#050607");
-    expect(css).toMatch(/--tv-bg:\s*#050607;/);
+    expect(lucid?.background).toBe("#010102");
+    expect(css).toMatch(/--tv-bg:\s*#010102;/);
   });
 
   test("le matériau verre est déclaré une fois, en jetons", () => {
@@ -61,14 +63,48 @@ describe("le langage Liquid", () => {
     expect(fautives.map((r) => r.selector)).toEqual([]);
   });
 
-  test("chaque matériau flouté a son repli opaque", () => {
-    const sansFlou = css.match(
-      /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/g,
-    );
-    const transparenceReduite = css.match(/@media \(prefers-reduced-transparency: reduce\)/g);
-    expect(sansFlou?.length ?? 0).toBeGreaterThanOrEqual(5);
-    expect(transparenceReduite?.length ?? 0).toBeGreaterThanOrEqual(5);
-    expect(selection).toContain("prefers-reduced-transparency: reduce");
+  test("aucun flou d'arrière-plan ne subsiste dans les feuilles de style", () => {
+    /* La refonte LUNEA a supprimé le glassmorphisme : plus aucune surface ne
+       floute ce qui est derrière elle. On balaie toutes les feuilles pour
+       qu'un `backdrop-filter: blur(...)` ne revienne pas par une surcouche. */
+    const files = [
+      "../src/styles.css",
+      "../src/shared/ui/selection.css",
+      "../src/shared/ui/liquid-glass.css",
+      "../src/shared/ui/liquid-glass-pages.css",
+      "../src/shared/ui/liquid-cta.css",
+      "../src/shared/ui/button-liquid.css",
+      "../src/app/shell/lunea-intro.css",
+      "../src/app/theme/argent.css",
+      "../src/app/public/landing/landing.css",
+      "../src/app/shell/TopAccount.css",
+    ];
+    const coupables: string[] = [];
+    for (const f of files) {
+      const src = stripComments(readSource(import.meta.dir, f));
+      for (const m of src.matchAll(/(?:-webkit-)?backdrop-filter\s*:\s*([^;]+)/g)) {
+        const valeur = m[1].trim().toLowerCase();
+        if (!valeur.startsWith("none")) coupables.push(`${f}: backdrop-filter ${valeur}`);
+      }
+    }
+    expect(coupables).toEqual([]);
+  });
+
+  test("aucun composant ne pose de classe Tailwind de flou d'arrière-plan", () => {
+    const src = resolve(import.meta.dir, "../src");
+    const coupables: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(full)) {
+          const code = stripComments(readSource(import.meta.dir, full));
+          if (/\bbackdrop-blur(?:-\w+)?\b/.test(code)) coupables.push(full.slice(src.length + 1));
+        }
+      }
+    };
+    walk(src);
+    expect(coupables).toEqual([]);
   });
 
   test("aucune ombre ne rayonne dans la couleur de l'accent", () => {

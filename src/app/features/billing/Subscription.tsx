@@ -459,11 +459,11 @@ function Pastille({ etat, t }: { etat: EtatId; t: TFn }) {
     free: "bg-white/[0.05] border-white/[0.08] text-slate-400",
     trialing:
       "bg-[rgb(var(--tv-accent-rgb)/0.12)] border-[var(--tv-border-accent)] text-[var(--tv-highlight)]",
-    active: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
+    active: "bg-white/[0.06] border-white/12 text-white",
     cancelling: "bg-amber-500/10 border-amber-500/30 text-amber-300",
     pastDue: "bg-red-500/10 border-red-500/25 text-red-300",
     expired: "bg-white/[0.05] border-white/[0.08] text-slate-400",
-    lifetime: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
+    lifetime: "bg-white/[0.06] border-white/12 text-white",
   };
   const mot: Record<EtatId, string> = {
     free: t("billing.freePlan"),

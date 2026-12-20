@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail } from "lucide-react";
-import logoSrc from "@/assets/tradevault-logo-128.png";
 import type { Lang } from "../i18n/translations";
 import { SUPPORT_EMAIL } from "../types";
 import { LEGAL_ROUTES, legalBlurb, legalChrome, legalLabel, type LegalDoc } from "./legal-content";
 import { usePublicLang } from "./usePersistedLang";
 import { breadcrumbJsonLd } from "@/shared/seo";
-import { LiquidCta } from "@/shared/ui";
+import { BrandWord, LiquidCta } from "@/shared/ui";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import "./landing/landing.css";
 
 /**
@@ -121,20 +121,12 @@ export default function LegalPage({
           il s'agissait. Le nom du document y est répété après le logo, comme
           un fil d'Ariane — c'est la réponse la moins coûteuse à « je suis
           où ? ». */}
-      <header className="sticky top-0 z-[var(--tv-z-nav)] border-b border-white/[.06] bg-[rgb(10_12_11/0.82)] backdrop-blur-md">
+      <header className="sticky top-0 z-[var(--tv-z-nav)] border-b border-white/[.06] bg-[#0a0b0d]">
         <div className="lp-container flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <a href="/" className="flex shrink-0 items-center gap-2.5">
-              <img
-                src={logoSrc}
-                alt="TradeVault"
-                width={30}
-                height={30}
-                className="h-7 w-7 object-contain"
-              />
-              <span className="font-display text-[1.05rem] font-bold leading-none tracking-[-0.02em] text-white">
-                TradeVault
-              </span>
+              <LuneaSymbol size={30} className="h-7 w-7" title="LUNEA" />
+              <BrandWord className="text-[15px] text-white" />
             </a>
             <span className="hidden text-slate-700 sm:inline" aria-hidden>
               /

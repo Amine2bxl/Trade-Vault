@@ -99,12 +99,12 @@ export default function TrustpilotPrompt({
       className={cn(
         "fixed z-[var(--tv-z-modal)] left-4 right-4 md:left-auto md:right-6 md:w-[360px]",
         "bottom-[calc(env(safe-area-inset-bottom,0px)+96px)] md:bottom-6",
-        "glass-strong rounded-2xl border border-emerald-500/20 shadow-2xl shadow-black/50 p-4 animate-slide-up",
+        "glass-strong rounded-2xl border border-white/10 shadow-2xl shadow-black/50 p-4 animate-slide-up",
       )}
     >
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center shrink-0">
-          <Star className="w-5 h-5 text-emerald-400 fill-emerald-400/60" />
+        <div className="w-10 h-10 rounded-xl bg-white/[0.06] border border-white/12 flex items-center justify-center shrink-0">
+          <Star className="w-5 h-5 text-white fill-white" />
         </div>
         <div className="flex-1 min-w-0">
           <div className="text-sm font-bold text-white">{t("trustpilot.title")}</div>
@@ -121,7 +121,7 @@ export default function TrustpilotPrompt({
       <div className="flex items-center gap-2 mt-3">
         <button
           onClick={rate}
-          className="flex-1 h-11 rounded-xl text-xs font-bold text-white bg-emerald-500 hover:bg-emerald-400 transition"
+          className="flex-1 h-11 rounded-xl text-xs font-bold text-white bg-[#15171a] border border-white/20 hover:bg-[#1f2226] transition"
         >
           {t("trustpilot.cta")}
         </button>

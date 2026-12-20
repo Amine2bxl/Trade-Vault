@@ -182,7 +182,7 @@ describe("checkout", () => {
     await checkout("lifetime");
     const p = session()!;
     expect(p.get("branding_settings[background_color]")).toBe("#050607");
-    expect(p.get("branding_settings[button_color]")).toBe("#31d68a");
+    expect(p.get("branding_settings[button_color]")).toBe("#111214");
     expect(p.get("branding_settings[font_family]")).toBe("inter");
     expect(p.get("branding_settings[display_name]")).toBe("TradeVault");
     expect(p.get("branding_settings[icon][url]")).toBe("https://tradevault.test/icon-512.png");

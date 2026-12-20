@@ -244,7 +244,7 @@ export default function Goals({ trades }: { trades: Trade[] }) {
     return (
       <PageContainer>
         <div className="glass rounded-3xl p-10 flex justify-center">
-          <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+          <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
         </div>
       </PageContainer>
     );

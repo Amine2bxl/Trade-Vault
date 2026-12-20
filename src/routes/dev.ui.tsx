@@ -1,4 +1,6 @@
 import { TradeExecution } from "@/app/features/journal/TradeExecution";
+import { LuneaIntro } from "@/app/shell/LuneaIntro";
+import { holdLuneaIntro } from "@/app/shell/luneaIntroStore";
 import { assessCompliance, assessExecution } from "@/modules/discipline";
 import {
   PageContainer,
@@ -17,7 +19,16 @@ import {
   type RangeValue,
 } from "@/shared/ui";
 import { PAGE_META } from "@/app/shell/navigation";
-import { lazy, Suspense, useState, useEffect, useMemo, useCallback, type ReactNode } from "react";
+import {
+  lazy,
+  Suspense,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useCallback,
+  type ReactNode,
+} from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { ThemeProvider } from "@/app/contexts/ThemeContext";
 import { AuthProvider } from "@/app/contexts/AuthContext";
@@ -126,6 +137,7 @@ const IDS = [
   "inbox",
   "onboarding",
   "particles",
+  "intro",
 ] as const;
 type EcranId = (typeof IDS)[number];
 
@@ -299,6 +311,7 @@ function DevUiBody({
             {ecran === "inbox" && <Inbox />}
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
             {ecran === "particles" && <ParticlesHarness />}
+            {ecran === "intro" && <IntroHarness />}
           </Suspense>
         </PreviewWall>
       </div>
@@ -723,4 +736,11 @@ function ParticlesHarness() {
       </div>
     </PageContainer>
   );
+}
+
+/* L'intro LUNEA, retenue à l'écran tant que ce banc est ouvert : on règle le
+   symbole 3D et la barre sans recharger l'application. */
+function IntroHarness() {
+  useLayoutEffect(() => holdLuneaIntro("intro"), []);
+  return <LuneaIntro />;
 }

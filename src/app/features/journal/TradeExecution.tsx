@@ -128,7 +128,7 @@ export function TradeExecution({
 }
 
 const COMPLIANCE_TONE: Record<ComplianceVerdict, string> = {
-  respected: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
+  respected: "border-white/12 bg-white/[0.06] text-white",
   partial: "border-amber-500/25 bg-amber-500/10 text-amber-300",
   violated: "border-red-500/25 bg-red-500/10 text-red-300",
   undetermined: "border-[var(--tv-border)] text-slate-400",

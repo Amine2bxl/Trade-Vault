@@ -47,7 +47,7 @@ export default function Lightbox({ paths, index, onClose, onIndexChange }: Light
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[var(--tv-z-top)] bg-black/80 backdrop-blur-md animate-fade-in"
+      className="fixed inset-0 z-[var(--tv-z-top)] bg-black/85 animate-fade-in"
       onClick={onClose}
     >
       {/* Controls are anchored to the viewport, not the image, so they stay put

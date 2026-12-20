@@ -410,7 +410,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     (sourceMode !== "orders" ||
       ((orderAnalysis?.missingMultipliers.length ?? 0) === 0 && anchorsReviewed && confirmedData));
   const selectClass =
-    "w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500/40 cursor-pointer";
+    "w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-white/20 cursor-pointer";
 
   return (
     <Modal
@@ -420,7 +420,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
         <h2 className="tv-title flex items-center gap-2">
-          <Upload className="w-4 h-4 text-cyan-400" />
+          <Upload className="w-4 h-4 text-white/70" />
           {t("import.title")}
         </h2>
         <button
@@ -436,7 +436,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
           /* Progression réelle : le compteur vient des lots effectivement
              écrits, pas d'une animation décorative. */
           <div className="py-10 text-center">
-            <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 text-white/70 animate-spin mx-auto mb-4" />
             <div className="text-sm font-semibold text-white mb-3">
               {t("import.importing")
                 .replace("{done}", String(progress.done))
@@ -457,7 +457,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             <div
               className={cn(
                 "w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4",
-                result.imported > 0 ? "bg-emerald-500/10" : "bg-red-500/10",
+                result.imported > 0 ? "bg-white/[0.06]" : "bg-red-500/10",
               )}
             >
               {result.imported > 0 ? (
@@ -526,12 +526,12 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               className={cn(
                 "rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition",
                 dragOver
-                  ? "border-cyan-500/50 bg-cyan-500/[0.05]"
-                  : "border-white/[0.08] hover:border-cyan-500/30 hover:bg-cyan-500/[0.02]",
+                  ? "border-white/25 bg-white/[0.03]"
+                  : "border-white/[0.08] hover:border-white/15 hover:bg-white/[0.02]",
               )}
             >
               {reading ? (
-                <Loader2 className="w-10 h-10 text-cyan-400 animate-spin mx-auto mb-3" />
+                <Loader2 className="w-10 h-10 text-white/70 animate-spin mx-auto mb-3" />
               ) : (
                 <FileSpreadsheet className="w-10 h-10 text-slate-600 mx-auto mb-3" />
               )}
@@ -577,7 +577,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               <div className="tv-num text-xs text-slate-400">
                 {parsed.rows.length} {t("import.rowsDetected")}
                 {parsed.format && (
-                  <span className="ml-2 px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-[10px] font-bold">
+                  <span className="ml-2 px-2 py-0.5 rounded-lg bg-white/10 text-white/70 text-[10px] font-bold">
                     {parsed.format}
                   </span>
                 )}
@@ -590,7 +590,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </button>
             </div>
 
-            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-3 text-xs text-slate-300 space-y-1">
+            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-300 space-y-1">
               <p className="font-semibold text-white">
                 {sourceMode === "orders"
                   ? tr("Étape 1 — Reconstruction des exécutions", "Step 1 — Reconstruct fills")
@@ -667,7 +667,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                           recovery.fragments[fragmentIndex].match(/\b\d{4}-\d{2}-\d{2}\b/);
                         if (candidate) setManualForm((v) => ({ ...v, date: candidate[0] }));
                       }}
-                      className="ml-auto text-xs rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2 py-1 text-cyan-300"
+                      className="ml-auto text-xs rounded-lg border border-white/10 bg-white/10 px-2 py-1 text-white"
                     >
                       {tr("Saisir ce trade", "Enter this trade")}
                     </button>
@@ -816,7 +816,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={cn(
                           "rounded-lg border p-2 text-xs",
                           anchorDecision[anchor.symbol] === "exclude"
-                            ? "border-cyan-500 text-cyan-300"
+                            ? "border-white/15 text-white"
                             : "border-white/10 text-slate-300",
                         )}
                       >
@@ -834,7 +834,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={cn(
                           "rounded-lg border p-2 text-xs",
                           anchorDecision[anchor.symbol] === "keep"
-                            ? "border-cyan-500 text-cyan-300"
+                            ? "border-white/15 text-white"
                             : "border-white/10 text-slate-300",
                         )}
                       >
@@ -883,7 +883,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                       <button
                         type="button"
                         onClick={() => startManual(problems[0])}
-                        className="text-xs rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-2 text-cyan-300"
+                        className="text-xs rounded-lg bg-white/10 border border-white/10 p-2 text-white"
                       >
                         {tr("Corriger ensemble", "Guide me through repairs")}
                       </button>
@@ -957,7 +957,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                       <button
                         type="button"
                         onClick={saveManual}
-                        className="rounded-lg bg-cyan-500 text-slate-950 font-semibold px-3 py-2 text-xs"
+                        className="rounded-lg bg-white/10 text-slate-950 font-semibold px-3 py-2 text-xs"
                       >
                         {tr("Enregistrer cette ligne", "Save this trade")}
                       </button>
@@ -979,7 +979,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 <button
                   type="button"
                   onClick={() => startManual(null)}
-                  className="text-xs text-cyan-300 hover:text-cyan-200"
+                  className="text-xs text-white hover:text-white"
                 >
                   {tr("+ Ajouter un trade manuellement", "+ Add a trade manually")}
                 </button>
@@ -1030,7 +1030,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             {/* Confirmation chiffrée AVANT écriture : l'utilisateur voit
                 exactement ce qui sera ajouté et ce qui sera ignoré. */}
             {confirming ? (
-              <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4 space-y-3">
+              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
                 <p className="text-sm font-semibold text-white">{t("import.confirmTitle")}</p>
                 <ul className="text-xs text-slate-400 space-y-1">
                   <li>
