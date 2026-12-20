@@ -11,7 +11,9 @@ export const CURSOR_STYLES = ["trail", "orb3d", "glow", "off"] as const;
 export type CursorStyle = (typeof CURSOR_STYLES)[number];
 export const DEFAULT_CURSOR_STYLE: CursorStyle = "orb3d";
 
-export const CURSOR_STYLE_KEY = "tv-cursor-style-v1";
+/* v2 : la sphère 3D devient le défaut ; les anciens choix « trail » du banc
+   ne doivent pas garder le pointeur natif sur les appareils de test. */
+export const CURSOR_STYLE_KEY = "tv-cursor-style-v2";
 export const CURSOR_STYLE_EVENT = "tv:cursor-style";
 
 const isCursorStyle = (v: unknown): v is CursorStyle =>
