@@ -27,10 +27,7 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
   Cell,
-  Legend,
   ComposedChart,
   Line,
   ReferenceLine,
@@ -42,6 +39,7 @@ import { NextTradesPanel } from "./AnalyticsPanels";
 import { analyticsInsights, type InsightBucket } from "@/domain/analyticsInsights";
 import { EdgeLabCard } from "./EdgeLabCard";
 import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
+import DitherDonutChart, { type DonutSegment } from "./DitherDonutChart";
 import {
   EmptyState,
   PageContainer,
@@ -135,7 +133,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
   /** Jours retenus (1 = lundi … 5 = vendredi) — vide : tous. */
   const days = usePersistedValue<string[]>(daysKey, NO_DAYS);
   const setDays = (v: string[]) => writeJSON(daysKey, v);
-  const [activePieIndex, setActivePieIndex] = useState<number | null>(null);
   const [startingBalance, setStartingBalance] = useState(0);
 
   /** Premier axe : la PÉRIODE — un raccourci, ou des bornes choisies. Les
@@ -245,10 +242,12 @@ export default function Analytics({ trades }: AnalyticsProps) {
         .sort((a, b) => b.pnl - a.pnl),
     [stats.pnlByStrategy],
   );
-  const winLossData = useMemo(() => {
-    const arr = [
-      { name: t("common.win"), value: stats.wins, color: CHART_GREEN },
-      { name: t("common.loss"), value: stats.losses, color: CHART_RED },
+  const winLossData = useMemo<DonutSegment[]>(() => {
+    // Couleurs de DONNÉE, fixes comme les jetons `--tv-chart-*` : le canvas
+    // ne lit pas les variables CSS, on reprend leurs valeurs exactes.
+    const arr: DonutSegment[] = [
+      { name: t("common.win"), value: stats.wins, color: "#61f8ab" },
+      { name: t("common.loss"), value: stats.losses, color: "#f87171" },
     ];
     if (stats.breakEven > 0)
       arr.push({ name: t("common.be"), value: stats.breakEven, color: "#f59e0b" });
@@ -780,55 +779,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
               </div>
               <Card className="p-3 md:p-4 animate-fade-in-up stagger-3">
                 <h3 className="tv-title mb-3">{t("analytics.winLoss")}</h3>
-                <div className="h-36 md:h-48">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <PieChart>
-                      <Pie
-                        data={winLossData}
-                        cx="50%"
-                        cy="45%"
-                        innerRadius={45}
-                        outerRadius={65}
-                        paddingAngle={4}
-                        cornerRadius={6}
-                        dataKey="value"
-                        stroke="none"
-                        onMouseEnter={(_, i) => setActivePieIndex(i)}
-                        onMouseLeave={() => setActivePieIndex(null)}
-                        {...chartAnimation}
-                        animationEasing="ease-out"
-                      >
-                        {winLossData.map((e, i) => (
-                          <Cell
-                            key={i}
-                            // Le secteur est un `role="img"` : sans nom, un lecteur d'écran
-                            // n'annonce rien (axe `svg-img-alt`, constat du lot 0).
-                            aria-label={`${e.name} : ${e.value}`}
-                            fill={e.color}
-                            style={{
-                              opacity: activePieIndex === null || activePieIndex === i ? 1 : 0.45,
-                              transform: activePieIndex === i ? "scale(1.04)" : "scale(1)",
-                              transformOrigin: "center",
-                              transformBox: "fill-box",
-                              transition: "transform 200ms ease-out, filter 200ms ease-out",
-                            }}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip {...tooltipStyle} />
-                      <Legend
-                        verticalAlign="bottom"
-                        formatter={(v) => <span className="text-[10px] text-slate-400">{v}</span>}
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="text-center mt-1">
-                  <div className="tv-figure text-xl md:text-2xl text-white">
-                    {stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
-                  </div>
-                  <div className="text-[10px] text-slate-500">{t("analytics.winRateLabel")}</div>
-                </div>
+                <DitherDonutChart
+                  segments={winLossData}
+                  centerValue={stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
+                  centerLabel={t("analytics.winRateLabel")}
+                />
               </Card>
             </div>
             <Card className="p-3 md:p-4 animate-fade-in-up stagger-4">
