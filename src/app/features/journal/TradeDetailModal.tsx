@@ -1,6 +1,16 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { openTrades } from "@/app/utils/navigate";
-import { X, Trash2, Target, ChevronLeft, ChevronRight, Star, Images, Eye } from "@/shared/ui/icons";
+import {
+  X,
+  Trash2,
+  Target,
+  ChevronLeft,
+  ChevronRight,
+  Star,
+  Images,
+  Eye,
+  Pencil,
+} from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -58,6 +68,8 @@ interface TradeDetailModalProps {
   positionLabel?: string;
   /** Deletes one of the shown trades (confirm handled by the caller). */
   onDelete?: (id: string) => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEdit?: (trade: Trade) => void;
   /** Journée favorite (calendrier) : l'étoile est optionnelle. */
   favorite?: boolean;
   onToggleFavorite?: () => void;
@@ -89,6 +101,7 @@ export default function TradeDetailModal({
   hasNext,
   positionLabel,
   onDelete,
+  onEdit,
   favorite = false,
   onToggleFavorite,
 }: TradeDetailModalProps) {
@@ -239,6 +252,7 @@ export default function TradeDetailModal({
         hasNext={hasNext}
         positionLabel={positionLabel}
         onDelete={onDelete}
+        onEdit={onEdit}
         intents={intents}
         reflections={reflections}
         assessments={assessments}
@@ -330,14 +344,14 @@ export default function TradeDetailModal({
           </div>
           <div className="flex shrink-0 items-center gap-1.5 md:gap-2.5">
             {onNavigate && (
-              <div className="flex items-center gap-0.5">
+              <div className="flex items-center gap-0.5 rounded-xl border border-[var(--tv-border)] p-0.5">
                 <button
                   type="button"
                   onClick={() => onNavigate(-1)}
                   disabled={!hasPrev}
                   aria-label={t("common.previous")}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
                     hasPrev
                       ? "text-slate-400 hover:bg-white/5 hover:text-white"
                       : "cursor-not-allowed text-slate-700",
@@ -356,7 +370,7 @@ export default function TradeDetailModal({
                   disabled={!hasNext}
                   aria-label={t("common.next")}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
                     hasNext
                       ? "text-slate-400 hover:bg-white/5 hover:text-white"
                       : "cursor-not-allowed text-slate-700",
@@ -365,6 +379,18 @@ export default function TradeDetailModal({
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
+            )}
+            {onEdit && activeTrade && (
+              <button
+                type="button"
+                onClick={() => onEdit(activeTrade)}
+                aria-label={t("common.edit")}
+                title={t("common.edit")}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--tv-border)] px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[var(--tv-border-strong)] hover:bg-white/5 hover:text-white"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden sm:inline">{t("common.edit")}</span>
+              </button>
             )}
             {/* Le P&L de la journée n'a de sens QUE s'il y a plusieurs trades :
                 sur un trade seul, le montrer ici ET dans la fiche le répétait. */}

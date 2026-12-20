@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AlertTriangle, ClipboardCheck, Images, Search } from "@/shared/ui/icons";
+import { AlertTriangle, ClipboardCheck, Images, Search, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -37,8 +37,10 @@ interface LibraryPageProps {
   trades: Trade[];
   /** Supprime un trade depuis la fiche ouverte (confirmation gérée par l'appelant). */
   onDelete?: (id: string) => void;
-  /** Ouvre le formulaire de saisie depuis l'état vide. */
+  /** Ouvre le formulaire de saisie depuis l'état vide ou la barre. */
   onAdd?: () => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEditTrade?: (trade: Trade) => void;
 }
 
 type PeriodPreset = "all" | "7d" | "30d" | "90d" | "1y";
@@ -83,7 +85,7 @@ const PERIOD_PRESETS: {
  * Seules les captures de la page visible sont signées, et les suivantes se
  * chargent au défilement.
  */
-export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
+export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: LibraryPageProps) {
   const { t, lang } = useT();
   const {
     filtered: deepLinked,
@@ -387,6 +389,12 @@ export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
         <span className="tv-num ml-auto shrink-0 text-xs text-slate-500" aria-live="polite">
           {filtered.length} {t("common.trades")}
         </span>
+        {onAdd && (
+          <Button variant="accent" size="sm" onClick={onAdd} className="shrink-0">
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            {t("common.addTrade")}
+          </Button>
+        )}
       </div>
 
       {deepFilter.trades && deepFilter.trades.length > 0 && (
@@ -629,6 +637,14 @@ export default function LibraryPage({ trades, onDelete }: LibraryPageProps) {
               ? (id) => {
                   onDelete(id);
                   setViewingId(null);
+                }
+              : undefined
+          }
+          onEdit={
+            onEditTrade
+              ? (tr) => {
+                  setViewingId(null);
+                  onEditTrade(tr);
                 }
               : undefined
           }

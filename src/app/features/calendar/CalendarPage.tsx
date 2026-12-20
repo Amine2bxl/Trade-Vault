@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Star, Target } from "@/shared/ui/icons";
+import { ChevronDown, ChevronLeft, ChevronRight, Star, Target, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade, type MissedOpportunity } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { loadMissedOpportunities } from "@/app/store";
@@ -15,7 +15,7 @@ import { todayLocalDate } from "@/shared/calendar-date";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
 import MissedSetupDetailModal from "@/app/features/missed/MissedSetupDetailModal";
 import { useT } from "@/app/i18n/LanguageContext";
-import { PageContainer, Kpi, KpiGrid } from "@/shared/ui";
+import { Button, PageContainer, Kpi, KpiGrid } from "@/shared/ui";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { formatMoney } from "@/shared/currency";
 import { readJSON, writeJSON } from "@/app/utils/persistence";
@@ -41,6 +41,10 @@ interface CalendarPageProps {
   trades: Trade[];
   /** Deletes a trade from the day-detail modal (confirm handled by caller). */
   onDelete?: (id: string) => void;
+  /** Ouvre la saisie d'un trade sans quitter le calendrier. */
+  onAddTrade?: () => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEditTrade?: (trade: Trade) => void;
 }
 
 const LOCALE_MAP: Record<string, string> = {
@@ -62,7 +66,12 @@ const LOCALE_MAP: Record<string, string> = {
  * A keyed account calendar: switching sub-accounts remounts the month, day and
  * week state, so neither navigation nor an open trade leaks into another one.
  */
-export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
+export default function CalendarPage({
+  trades,
+  onDelete,
+  onAddTrade,
+  onEditTrade,
+}: CalendarPageProps) {
   const { user } = useAuth();
   const { activeId } = useAccounts();
   return (
@@ -70,6 +79,8 @@ export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
       key={`${user?.id ?? "anon"}:${activeId ?? "none"}`}
       trades={trades}
       onDelete={onDelete}
+      onAddTrade={onAddTrade}
+      onEditTrade={onEditTrade}
       userId={user?.id}
       accountId={activeId}
     />
@@ -79,6 +90,8 @@ export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
 function AccountCalendarPage({
   trades,
   onDelete,
+  onAddTrade,
+  onEditTrade,
   userId,
   accountId,
 }: CalendarPageProps & { userId?: string; accountId: string | null }) {
@@ -625,6 +638,12 @@ function AccountCalendarPage({
             >
               {t("calendar.today")}
             </button>
+            {onAddTrade && (
+              <Button variant="accent" size="sm" onClick={onAddTrade} className="shrink-0">
+                <Plus className="h-3.5 w-3.5" aria-hidden />
+                <span className="hidden sm:inline">{t("common.addTrade")}</span>
+              </Button>
+            )}
           </div>
         </div>
         {/* Tout tient sur une page : 7 colonnes de jours sur mobile (la
@@ -876,6 +895,14 @@ function AccountCalendarPage({
             }
           }}
           onDelete={onDelete}
+          onEdit={
+            onEditTrade
+              ? (tr) => {
+                  setSelectedDate(null);
+                  onEditTrade(tr);
+                }
+              : undefined
+          }
           missed={missedByDate[selectedDate] || []}
           onOpenMissed={(m) => {
             setSelectedDate(null);

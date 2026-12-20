@@ -1470,10 +1470,20 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                       />
                     )}
                     {page === "calendar" && (
-                      <CalendarPage trades={trades} onDelete={handleDelete} />
+                      <CalendarPage
+                        trades={trades}
+                        onDelete={handleDelete}
+                        onAddTrade={handleAdd}
+                        onEditTrade={handleEdit}
+                      />
                     )}
                     {page === "library" && (
-                      <LibraryPage trades={trades} onDelete={handleDelete} onAdd={handleAdd} />
+                      <LibraryPage
+                        trades={trades}
+                        onDelete={handleDelete}
+                        onAdd={handleAdd}
+                        onEditTrade={handleEdit}
+                      />
                     )}
                     {page === "analytics" && <Analytics trades={shownTrades} />}
                     {page === "mistakes" && <Mistakes trades={shownTrades} />}
@@ -1569,6 +1579,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
             onDelete={(id) => {
               handleDelete(id);
               setViewingTrade(null);
+            }}
+            onEdit={(tr) => {
+              setViewingTrade(null);
+              handleEdit(tr);
             }}
           />
         )}
