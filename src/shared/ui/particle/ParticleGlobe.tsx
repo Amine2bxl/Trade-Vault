@@ -870,11 +870,14 @@ function createGlobeEngine(
       // Vol de caméra : ~1 s pour amener la zone au centre.
       const ease = Math.min(1, dt * 2.4);
       if (f) {
-        const targetTilt = clamp(f.lat * DEG, -1.2, 1.2);
+        // La zone reste vivante : une lente respiration l'oscille autour de
+        // son centre au lieu de figer la Terre dès qu'elle est visée.
+        const sway = Math.sin(clock * 0.45) * 0.07;
+        const targetTilt = clamp(f.lat * DEG + Math.sin(clock * 0.32) * 0.035, -1.2, 1.2);
         // La main prime : la caméra ne revient sur la zone qu'une fois la
         // Terre rendue, par le même vol doux.
         if (!held) {
-          spinAngle += shortestAngle(-f.lon * DEG - spinAngle) * ease;
+          spinAngle += shortestAngle(-f.lon * DEG + sway - spinAngle) * ease;
           tilt += (targetTilt - tilt) * ease;
         }
         const targetZoom = clamp(f.zoom ?? FOCUS_ZOOM_DEFAULT, FOCUS_ZOOM_MIN, FOCUS_ZOOM_MAX);

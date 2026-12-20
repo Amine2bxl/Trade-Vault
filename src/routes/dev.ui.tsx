@@ -21,6 +21,7 @@ import {
 import { PAGE_META } from "@/app/shell/navigation";
 import {
   lazy,
+  Fragment,
   Suspense,
   useState,
   useEffect,
@@ -53,6 +54,7 @@ import { CursorTrail } from "@/shared/ui/CursorTrail";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
+import { useFiguresHidden, useMoneyUnit } from "@/shared/currency";
 import { useGoShortcuts } from "@/app/shell/useGoShortcuts";
 import MobileNav from "@/app/shell/MobileNav";
 
@@ -240,6 +242,8 @@ function DevUiBody({
   // Comme `App` : apparition au défilement dans la fenêtre de contenu.
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef);
+  const moneyUnit = useMoneyUnit();
+  const figuresHidden = useFiguresHidden();
   const verrou = new URLSearchParams(location.search).get("locked") === "1";
   const shellPage: Page = isPage(previewPage) ? previewPage : "dashboard";
   // La barre du banc ouvre l'écran du même nom quand il existe : la pastille
@@ -334,7 +338,7 @@ function DevUiBody({
             {ecran === "mistakes" && <Mistakes trades={trades} />}
             {ecran === "goals" && <Goals trades={trades} />}
             {ecran === "goalsplan" && <PlanHarness trades={trades} />}
-            {ecran === "tradingplan" && <TradingPlan setPage={noop} />}
+            {ecran === "tradingplan" && <TradingPlan setPage={noop} trades={trades} />}
             {ecran === "subscription" && <Subscription trades={trades} preview={apercu} />}
             {ecran === "platforms" && <PlatformsHarness />}
             {ecran === "inbox" && <Inbox />}
@@ -347,6 +351,7 @@ function DevUiBody({
     </PageActionsProvider>
   );
   if (!withShell) return body;
+  const swapKey = `${moneyUnit}:${figuresHidden ? 1 : 0}`;
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
       <TopNav page={shellPage} setPage={goShell} />
@@ -355,7 +360,8 @@ function DevUiBody({
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
       >
         <CursorTrail />
-        {body}
+        {/* Même clé que l'App : % / $ et l'œil redessinent la page d'un coup. */}
+        <Fragment key={swapKey}>{body}</Fragment>
       </main>
       <MobileNav page={shellPage} setPage={goShell} onAddTrade={noop} />
     </div>

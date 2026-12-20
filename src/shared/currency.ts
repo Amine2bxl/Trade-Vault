@@ -129,6 +129,32 @@ export function setDisplayCapital(value: number): void {
   if (changed) for (const l of listeners) l();
 }
 
+/* ── LES CHIFFRES MASQUÉS — l'œil de la barre du haut ────────────────────
+   Masqués, les montants (P&L, soldes, objectifs, axes) s'écrivent « ••••• »
+   au lieu d'être floutés : rien ne se devine, ni la valeur ni son signe
+   (la couleur reste neutre, voir `.tv-masked`). Même état de module que
+   l'unité : tout passe par `formatMoney`. */
+const HIDE_KEY = "tv.hide-figures";
+export const MASK = "•••••";
+let figuresHidden = false;
+
+export function getFiguresHidden(): boolean {
+  return figuresHidden;
+}
+
+export function setFiguresHidden(next: boolean): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(HIDE_KEY, next ? "1" : "0");
+    } catch {
+      /* best-effort : le masquage reste actif pour la session */
+    }
+  }
+  if (next === figuresHidden) return;
+  figuresHidden = next;
+  for (const l of listeners) l();
+}
+
 export function getMoneyUnit(): MoneyUnit {
   return currentUnit;
 }
@@ -152,6 +178,7 @@ export function setMoneyUnit(next: MoneyUnit): void {
  * en JPY → « ¥1,235 ».
  */
 export function formatMoney(value: number, opts: MoneyOptions = {}): string {
+  if (figuresHidden) return MASK;
   const currency = opts.currency ?? getCurrency();
   const v = Number.isFinite(value) ? value : 0;
   const abs = Math.abs(v);
@@ -200,6 +227,7 @@ if (typeof window !== "undefined") {
   try {
     current = parseCurrency(window.localStorage.getItem(STORAGE_KEY));
     currentUnit = window.localStorage.getItem(UNIT_KEY) === "percent" ? "percent" : "money";
+    figuresHidden = window.localStorage.getItem(HIDE_KEY) === "1";
     const storedCapital = Number(window.localStorage.getItem(CAPITAL_KEY));
     if (Number.isFinite(storedCapital) && storedCapital > 0) displayCapital = storedCapital;
   } catch {
@@ -251,4 +279,9 @@ export function useCurrency(): CurrencyCode {
 /** L'unité d'affichage courante (`%` ou `$`). */
 export function useMoneyUnit(): MoneyUnit {
   return useSyncExternalStore(subscribe, getMoneyUnit, () => "money");
+}
+
+/** Les montants sont-ils masqués (l'œil barré) ? */
+export function useFiguresHidden(): boolean {
+  return useSyncExternalStore(subscribe, getFiguresHidden, () => false);
 }

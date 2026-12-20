@@ -1,5 +1,5 @@
-import { memo, useEffect, useState } from "react";
-import { Bell, Eye, Plus, Search } from "@/shared/ui/icons";
+import { memo, useEffect } from "react";
+import { Bell, Eye, EyeOff, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
@@ -12,13 +12,16 @@ import { useUnreadCount } from "../features/inbox/useUnreadCount";
 import { badgeLabel } from "@/modules/notifications";
 import {
   currencySymbol,
+  setFiguresHidden,
   setMoneyUnit,
   useCurrency,
+  useFiguresHidden,
   useMoneyUnit,
   type MoneyUnit,
 } from "@/shared/currency";
 import TopAccount from "./TopAccount";
 import TopNavDock from "./TopNavDock";
+import ScenePicker from "./ScenePicker";
 import "./TopAccount.css";
 
 interface TopNavProps {
@@ -26,7 +29,14 @@ interface TopNavProps {
   setPage: (p: Page) => void;
 }
 
-const HIDE_KEY = "tv.hide-figures";
+/** Bascule SANS rechargement : la page se redessine d'un coup (l'App la
+ *  remonte sur la nouvelle clé), sans rejouer ses entrées animées. */
+function swapInstantly(apply: () => void) {
+  const root = document.documentElement;
+  root.classList.add("tv-swap");
+  apply();
+  window.setTimeout(() => root.classList.remove("tv-swap"), 420);
+}
 
 /* LA BARRE DU HAUT — dépouillée.
    Gauche : la marque et la bascule % / devise. Centre : le dock des quatre
@@ -45,14 +55,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const unit = useMoneyUnit();
   useCurrency();
   const symbol = currencySymbol();
-  const [hideFigures, setHideFigures] = useState(() => {
-    if (typeof window === "undefined") return false;
-    try {
-      return window.localStorage.getItem(HIDE_KEY) === "1";
-    } catch {
-      return false;
-    }
-  });
+  const hideFigures = useFiguresHidden();
 
   useEffect(() => {
     document.documentElement.dataset.hideFigures = hideFigures ? "true" : "";
@@ -63,25 +66,14 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     setPage(p);
   };
 
+  // Tous les écrans lisent `formatMoney` : la page est remontée sur la
+  // nouvelle unité (ou le masque) d'un seul geste — plus de rechargement.
   const changeUnit = (next: MoneyUnit) => {
     if (next === unit) return;
-    setMoneyUnit(next);
-    // Tous les écrans lisent `formatMoney` : on recharge pour qu'ils passent
-    // à la nouvelle unité d'un seul geste, sans état intermédiaire.
-    window.location.reload();
+    swapInstantly(() => setMoneyUnit(next));
   };
 
-  const toggleFigures = () => {
-    setHideFigures((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(HIDE_KEY, next ? "1" : "0");
-      } catch {
-        /* stockage indisponible : le masquage reste actif pour la session */
-      }
-      return next;
-    });
-  };
+  const toggleFigures = () => swapInstantly(() => setFiguresHidden(!hideFigures));
 
   return (
     <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
@@ -143,13 +135,18 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             <button
               type="button"
               className={cn("top-nav-tool top-nav-tool-opt", hideFigures && "top-nav-tool-on")}
-              aria-label={t("common.viewMode")}
-              title={t("common.viewMode")}
+              aria-label={hideFigures ? t("nav.showFigures") : t("nav.hideFigures")}
+              title={hideFigures ? t("nav.showFigures") : t("nav.hideFigures")}
               aria-pressed={hideFigures}
               onClick={toggleFigures}
             >
-              <Eye className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+              {hideFigures ? (
+                <EyeOff className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+              ) : (
+                <Eye className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
+              )}
             </button>
+            <ScenePicker onNavigate={pick} />
             <button
               type="button"
               className={cn("top-nav-tool", page === "inbox" && "top-nav-tool-on")}

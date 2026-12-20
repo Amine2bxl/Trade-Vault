@@ -45,7 +45,6 @@ import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
 import {
   EmptyState,
   PageContainer,
-  SelectPicker,
   FilterControls,
   FilterSection,
   Card,
@@ -525,28 +524,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
           count={days.length + (period.kind === "custom" || period.preset !== "all" ? 1 : 0)}
         >
           <FilterSection
-            label={t("common.viewMode")}
-            summary={t(
-              view === "overview"
-                ? "analytics.viewOverview"
-                : view === "execution"
-                  ? "analytics.viewExecution"
-                  : "analytics.viewTiming",
-            )}
-          >
-            <SelectPicker
-              inline
-              label={t("common.viewMode")}
-              value={view}
-              onChange={setView}
-              options={[
-                { value: "overview", label: t("analytics.viewOverview") },
-                { value: "execution", label: t("analytics.viewExecution") },
-                { value: "timing", label: t("analytics.viewTiming") },
-              ]}
-            />
-          </FilterSection>
-          <FilterSection
             label={t("common.period")}
             summary={
               period.kind === "custom"
@@ -601,7 +578,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
         </FilterControls>
       </div>
     ),
-    [view, t, days, period, locale, jours, periodDayCount],
+    [t, days, period, locale, jours, periodDayCount],
   );
   usePageActions(trades.length > 0 ? pageControls : null);
 
@@ -653,8 +630,8 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 className={cn(
                   "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
                   profitFactorData.isProfitable
-                    ? "border-white/10 bg-white/[0.06] text-emerald-400"
-                    : "border-red-500/20 bg-red-500/10 text-red-400",
+                    ? "border-white/12 bg-white/[0.06] text-white"
+                    : "border-amber-500/20 bg-amber-500/[0.08] text-amber-300",
                 )}
               >
                 {profitFactorData.isProfitable ? t("analytics.profitable") : t("analytics.losing")}
@@ -674,7 +651,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               <div
                 className={cn(
                   "h-full rounded-full",
-                  profitFactorData.isProfitable ? "bg-emerald-400/70" : "bg-red-400/70",
+                  profitFactorData.isProfitable ? "bg-white/55" : "bg-amber-400/60",
                 )}
                 style={{
                   width: `${profitFactorData.profitFactor === null ? 0 : Math.min((profitFactorData.profitFactor / 3) * 100, 100)}%`,
@@ -1096,23 +1073,14 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             <span
                               className={cn(
                                 "font-semibold",
-                                row.winRate === null
-                                  ? "text-slate-500"
-                                  : row.winRate >= 0.5
-                                    ? "text-emerald-400"
-                                    : "text-red-400",
+                                row.winRate === null ? "text-slate-500" : "text-slate-200",
                               )}
                             >
                               {row.winRate === null ? "—" : formatPct(row.winRate)}
                             </span>
                           </td>
                           <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                row.expectancy >= 0 ? "text-emerald-400" : "text-red-400",
-                              )}
-                            >
+                            <span className="font-semibold text-slate-200">
                               {formatPnl(row.expectancy)}
                             </span>
                           </td>
@@ -1125,12 +1093,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             {row.avgR === null ? (
                               <span className="text-slate-600">—</span>
                             ) : (
-                              <span
-                                className={cn(
-                                  "font-semibold",
-                                  row.avgR >= 0 ? "text-emerald-400" : "text-red-400",
-                                )}
-                              >
+                              <span className="font-semibold text-slate-200">
                                 {row.avgR >= 0 ? "+" : ""}
                                 {row.avgR.toFixed(2)}R
                               </span>

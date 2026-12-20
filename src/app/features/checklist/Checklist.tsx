@@ -33,6 +33,7 @@ import {
 } from "./checklistDefaults";
 import { getTimeInZone, hydrateConfig, pad, windowState } from "./helpers";
 import ChecklistSettings from "./ChecklistSettings";
+import LotSizeCalculator from "@/app/features/calculator/LotSizeCalculator";
 import TerminalMode from "./TerminalMode";
 import PlanCard from "./PlanCard";
 import LiveCard from "./LiveCard";
@@ -845,6 +846,17 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           onPause={pause}
         />
       )}
+
+      {/* ── LA TAILLE DE POSITION (D-027) — la même page, sous la checklist :
+          on la calcule juste avant d'entrer. L'ancienne adresse `/calculator`
+          mène ici, à cette ancre. */}
+      <section
+        id="sizing"
+        className="scroll-mt-24 space-y-3 border-t border-[var(--tv-border)] pt-5"
+      >
+        <h2 className="tv-title">{t("merged.sizing")}</h2>
+        <LotSizeCalculator onAddTrade={onAddTrade} setPage={setPage} embedded />
+      </section>
 
       <ChecklistSettings
         open={showSettings}

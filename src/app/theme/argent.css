@@ -685,6 +685,121 @@ html .top-nav .top-nav-tools .top-nav-tool {
   }
 }
 
+/* Les repères des erreurs, posés sur les grains de la courbe : un anneau sur
+   la journée concernée, un trait vers le bas, la fiche au survol. */
+.mst-mark {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.mst-mark-ring {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.mst-mark.is-neg .mst-mark-ring {
+  border-color: rgb(248 113 113 / 0.8);
+  background: rgb(248 113 113 / 0.18);
+}
+.mst-mark:hover .mst-mark-ring,
+.mst-mark.is-on .mst-mark-ring,
+.mst-mark:focus-visible .mst-mark-ring {
+  transform: scale(1.35);
+  border-color: rgb(255 255 255 / 0.9);
+}
+.mst-mark:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.45);
+  outline-offset: 2px;
+}
+.mst-mark-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.42), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mst-mark-pop {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  width: 230px;
+  max-width: 70vw;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  text-align: left;
+  pointer-events: none;
+}
+.mst-mark-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mst-mark-pop-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.mst-mark-pop-count {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.mst-mark-pop-pnl {
+  font-size: 15px;
+}
+.mst-mark-pop-names {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--tv-text-secondary);
+}
+.mst-clean {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mst-mark-ring {
+    transition: none;
+  }
+}
+
 /* ── UNE SEULE NUIT : LA BARRE SE FOND DANS LE CIEL (2026-12-20) ─────────
    La barre du haut était un bandeau noir opaque sur un filet : elle coupait
    le ciel étoilé (fixé sur `body`) et posait un « bloc noir » au-dessus de
@@ -1251,6 +1366,83 @@ html .top-nav .top-nav-more-on {
   background: rgb(255 255 255 / 0.09);
   color: #ffffff;
 }
+/* La palette des environnements (D-027) : même verre que « Plus ». */
+.top-nav-palette {
+  position: relative;
+}
+.top-nav-palette-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  z-index: var(--tv-z-nav);
+  width: 300px;
+  padding: 10px;
+  border-radius: 18px;
+  animation: lu-more-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+.top-nav-palette-head {
+  padding: 2px 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.top-nav-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.top-nav-palette-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--tv-text-secondary);
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.top-nav-palette-item:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav-palette-item.is-on {
+  border-color: rgb(255 255 255 / 0.32);
+  color: var(--tv-text-primary);
+}
+.top-nav-palette-item .lu-scene-thumb {
+  display: block;
+  height: 46px;
+  border-radius: 8px;
+}
+.top-nav-palette-name {
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.top-nav-palette-more {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 6px 3px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+  text-align: left;
+}
+.top-nav-palette-more:hover {
+  color: var(--tv-text-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-palette-panel {
+    animation: none;
+  }
+}
+
 .top-nav-more-panel {
   position: absolute;
   top: calc(100% + 12px);

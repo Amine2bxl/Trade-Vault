@@ -159,6 +159,7 @@ export const Shield = adapt(P.Shield, "Shield");
 export const Lock = adapt(P.LockSimple, "Lock");
 export const LockOpen = adapt(P.LockSimpleOpen, "LockOpen");
 export const Eye = adapt(P.Eye, "Eye");
+export const EyeOff = adapt(P.EyeSlash, "EyeOff");
 export const Bell = adapt(P.Bell, "Bell");
 export const BellRing = adapt(P.BellRinging, "BellRing");
 export const BellOff = adapt(P.BellSlash, "BellOff");

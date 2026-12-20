@@ -39,6 +39,7 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
   filantes discrètes ; barre personnalisable (épingles `navPins.ts`, « Plus », G + lettre) ; dictée Jarvis en grains.
 - D-026 : News = la Terre libre (sans cadre, se tourne à la main) + fil à droite, trois filtres (importance, devises,
   date) ; réponses de Jarvis qui s'écrivent en se décodant (2026-12-20).
+- D-027 (2026-12-20) : chiffres masqués « ••••• » (œil barré), bascule $/% sans rechargement, palette des cinq environnements dans la barre du haut ; pages fusionnées — Taille de position sous la Checklist (`#sizing`), Objectifs sous le Plan (`#goals`), anciennes adresses redirigées vers l'ancre de l'hôte.
 - Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
 
 ## Prochaines étapes

@@ -37,7 +37,14 @@ import { GoalPicker, PlanView } from "./views";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
-export default function Goals({ trades }: { trades: Trade[] }) {
+export default function Goals({
+  trades,
+  embedded,
+}: {
+  trades: Trade[];
+  /** Imbriqué sous le plan (D-027) : pas de second cadre de page. */
+  embedded?: boolean;
+}) {
   const { user } = useAuth();
   const { activeId, accounts, switchAccount } = useAccounts();
   const { lang, t } = useT();
@@ -240,16 +247,16 @@ export default function Goals({ trades }: { trades: Trade[] }) {
 
   if (loading) {
     return (
-      <PageContainer>
+      <Frame embedded={embedded}>
         <div className="glass rounded-3xl p-10 flex justify-center">
           <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
         </div>
-      </PageContainer>
+      </Frame>
     );
   }
 
   return (
-    <PageContainer>
+    <Frame embedded={embedded}>
       <ScrollArea className="">
         {loadFailed ? (
           <EmptyState
@@ -298,7 +305,16 @@ export default function Goals({ trades }: { trades: Trade[] }) {
       {fete && (
         <MonthCelebration mois={fete.mois} total={fete.total} onDone={() => setFete(null)} />
       )}
-    </PageContainer>
+    </Frame>
+  );
+}
+
+/** Le cadre de la page, ou rien quand les objectifs vivent sous le plan. */
+function Frame({ embedded, children }: { embedded?: boolean; children: React.ReactNode }) {
+  return embedded ? (
+    <div className="min-w-0">{children}</div>
+  ) : (
+    <PageContainer>{children}</PageContainer>
   );
 }
 

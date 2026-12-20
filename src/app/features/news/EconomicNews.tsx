@@ -415,44 +415,50 @@ export default function EconomicNews() {
             )}
           </div>
 
-          {!ready ? (
-            <div className="nw-wait">
-              <PageLoader />
-            </div>
-          ) : days.length === 0 ? (
-            <div className="nw-empty">
-              <p>{t("news.noEvents")}</p>
-              {(impactFilter.size > 0 || currencyFilter.size > 0 || datePreset !== "week") && (
-                <button type="button" className="nw-reset" onClick={resetFilters}>
-                  {t("common.reset")}
-                </button>
-              )}
-            </div>
-          ) : (
-            <NewsFeed
-              days={days}
-              todayIso={todayIso}
-              statusOf={(e) => statusOf(e, now)}
-              nextId={nextEvent?.id ?? null}
-              activeId={focusEvent?.id ?? null}
-              pinnedId={pinnedId}
-              onHover={setHoverId}
-              onPick={(id) => setPinnedId((p) => (p === id ? null : id))}
-              dayLabel={(d) => dayFmt.format(d)}
-              timeLabel={(e) =>
-                e.allDay ? t("news.allDay") : timeFmt.format(new Date(e.startsAt))
-              }
-              countdown={countdownOf}
-            />
-          )}
+          {/* LE FIL SEUL DÉFILE : la page reste posée, la Terre et les filtres
+              ne bougent pas. */}
+          <div className="nw-feed-scroll">
+            {!ready ? (
+              <div className="nw-wait">
+                <PageLoader />
+              </div>
+            ) : days.length === 0 ? (
+              <div className="nw-empty">
+                <p>{t("news.noEvents")}</p>
+                {(impactFilter.size > 0 || currencyFilter.size > 0 || datePreset !== "week") && (
+                  <button type="button" className="nw-reset" onClick={resetFilters}>
+                    {t("common.reset")}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <NewsFeed
+                days={days}
+                todayIso={todayIso}
+                statusOf={(e) => statusOf(e, now)}
+                nextId={nextEvent?.id ?? null}
+                activeId={focusEvent?.id ?? null}
+                pinnedId={pinnedId}
+                onHover={setHoverId}
+                onPick={(id) => setPinnedId((p) => (p === id ? null : id))}
+                dayLabel={(d) => dayFmt.format(d)}
+                timeLabel={(e) =>
+                  e.allDay ? t("news.allDay") : timeFmt.format(new Date(e.startsAt))
+                }
+                countdown={countdownOf}
+              />
+            )}
 
-          <p className="nw-foot">
-            <span>{t("news.timezone").replace("{zone}", timeZone)}</span>
-            <span aria-hidden>·</span>
-            <span>
-              {freshness ? t("news.updated").replace("{value}", freshness) : t("news.updatedNever")}
-            </span>
-          </p>
+            <p className="nw-foot">
+              <span>{t("news.timezone").replace("{zone}", timeZone)}</span>
+              <span aria-hidden>·</span>
+              <span>
+                {freshness
+                  ? t("news.updated").replace("{value}", freshness)
+                  : t("news.updatedNever")}
+              </span>
+            </p>
+          </div>
         </div>
       </div>
     </PageContainer>

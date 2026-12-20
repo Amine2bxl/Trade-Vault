@@ -564,9 +564,20 @@
   display: none !important;
 }
 
-/* L'œil de la barre du haut masque les chiffres (flou) sans quitter l'écran. */
-html[data-hide-figures="true"] .tv-figure,
-html[data-hide-figures="true"] .tv-num {
-  filter: blur(6px);
+/* L'œil de la barre du haut : les montants s'écrivent « ••••• » (voir
+   `formatMoney`), plus de flou. Un chiffre masqué ne trahit pas son signe :
+   les figures passent à l'encre neutre tant que l'œil est barré. */
+html[data-hide-figures="true"] .tv-figure {
+  color: var(--tv-text-primary) !important;
   user-select: none;
+}
+
+/* Bascule % / $ ou œil : la page est remontée d'un coup, sans rejouer ses
+   entrées animées ni ses transitions (classe posée ~0,4 s par la barre). */
+html.tv-swap .app-main *,
+html.tv-swap .app-main *::before,
+html.tv-swap .app-main *::after {
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  transition: none !important;
 }

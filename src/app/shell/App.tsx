@@ -41,10 +41,8 @@ import {
   MissedOpportunities,
   EconomicNews,
   Seasonality,
-  LotSizeCalculator,
   Settings,
   Reports,
-  Goals,
   TradingPlan,
   Appearance,
   Subscription,
@@ -70,7 +68,7 @@ const TradeDetailModal = lazyPage(() => import("../features/journal/TradeDetailM
 const NotificationDetailModal = lazyPage(() => import("../features/inbox/NotificationDetailModal"));
 import TrustpilotPrompt from "./TrustpilotPrompt";
 import LiveStatus from "./LiveStatus";
-import { Trade, isPage, type Page } from "../types";
+import { Trade, canonicalPage, isPage, type Page } from "../types";
 import { resolveLocation, buildPageUrl, DEFAULT_PAGE } from "../utils/pageUrl";
 import {
   upsertTrade,
@@ -150,7 +148,13 @@ import { useVerifiedBalances } from "../trading/useBalanceLedger";
 import type { MorphOrigin, OnboardingAction } from "../features/onboarding/Onboarding";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { hasLikelySession } from "../utils/sessionHint";
-import { clearCurrencyCache, setCurrency, useCurrency } from "@/shared/currency";
+import {
+  clearCurrencyCache,
+  setCurrency,
+  useCurrency,
+  useFiguresHidden,
+  useMoneyUnit,
+} from "@/shared/currency";
 import { AccountProvider, useAccounts } from "../contexts/AccountContext";
 import { PageActionsProvider } from "../contexts/PageActionsContext";
 const Landing = lazyPage(() => import("../public/landing/Landing"));
@@ -214,6 +218,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
      déconnexion. La page est remontée quand elle change : chaque montant,
      y compris ceux calculés une fois dans un `useMemo`, se réécrit. */
   const currency = useCurrency();
+  // La devise, l'unité (% / $) et le masque des montants remontent la page
+  // sur une nouvelle clé : tous les montants passent par `formatMoney`.
+  const moneyUnit = useMoneyUnit();
+  const figuresHidden = useFiguresHidden();
   useEffect(() => {
     if (!user?.id) {
       clearCurrencyCache();
@@ -293,12 +301,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const [page, setPageState] = useState<Page>(() => {
     if (typeof window === "undefined") return DEFAULT_PAGE;
     const { page: resolved } = resolveLocation(window.location.pathname, window.location.search);
-    if (resolved) return resolved;
+    // Une page fusionnée (D-027 : `/calculator`, `/goals`) mène à sa page hôte.
+    if (resolved) return canonicalPage(resolved).page;
     // Reprise unique de l'ancien emplacement : un trader dont l'onglet est
     // ouvert au moment du déploiement reste sur sa page.
     try {
       const saved = sessionStorage.getItem("tv.page");
-      if (isPage(saved)) return saved;
+      if (isPage(saved)) return canonicalPage(saved).page;
     } catch {
       /* sessionStorage indisponible */
     }
@@ -310,6 +319,23 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // La fenêtre de contenu : ses blocs apparaissent quand ils entrent à l'écran.
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef);
+
+  /** Fait défiler `<main>` jusqu'à l'ancre d'une page fusionnée (D-027).
+   *  La cible peut arriver avec le chunk différé : on réessaie quelques
+   *  instants au lieu de rater le bloc. */
+  const scrollToAnchor = useCallback((anchor: string) => {
+    if (typeof window === "undefined") return;
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById(anchor);
+      if (el) {
+        el.scrollIntoView({ block: "start", behavior: "smooth" });
+        return;
+      }
+      if (tries++ < 40) window.setTimeout(tick, 60);
+    };
+    window.requestAnimationFrame(tick);
+  }, []);
 
   /**
    * Navigation : l'état ET l'URL changent ensemble, dans le même geste.
@@ -323,17 +349,24 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
    * d'historique qui fait fonctionner le bouton retour ; sans elle, « retour »
    * quitte l'application sur Android.
    */
-  const setPage = useCallback((next: Page) => {
-    // Transition React : l'ancienne page reste affichée pendant que le chunk de
-    // la suivante charge, au lieu de laisser le Suspense remplacer le contenu
-    // par un squelette à chaque navigation (le « chargement comme la première
-    // fois »).
-    startTransition(() => setPageState(next));
-    if (typeof window === "undefined") return;
-    const url = buildPageUrl(next, window.location.search);
-    if (url === `${window.location.pathname}${window.location.search}`) return;
-    window.history.pushState({ page: next }, "", url);
-  }, []);
+  const setPage = useCallback(
+    (next: Page) => {
+      // Page fusionnée (D-027) : on affiche l'hôte et on vise son ancre.
+      const { page: host, anchor } = canonicalPage(next);
+      // Transition React : l'ancienne page reste affichée pendant que le chunk
+      // de la suivante charge, au lieu de laisser le Suspense remplacer le
+      // contenu par un squelette à chaque navigation (le « chargement comme la
+      // première fois »).
+      startTransition(() => setPageState(host));
+      if (anchor) scrollToAnchor(anchor);
+      if (typeof window === "undefined") return;
+      const url = buildPageUrl(host, window.location.search) + (anchor ? `#${anchor}` : "");
+      if (url === `${window.location.pathname}${window.location.search}${window.location.hash}`)
+        return;
+      window.history.pushState({ page: host }, "", url);
+    },
+    [scrollToAnchor],
+  );
   // G puis une lettre : la page, sans la souris (lettres dans le menu « Plus »).
   useGoShortcuts(setPage);
 
@@ -345,7 +378,15 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       window.location.pathname,
       window.location.search,
     );
-    if (redirectTo && resolved) window.history.replaceState({ page: resolved }, "", redirectTo);
+    if (!resolved) return;
+    const { page: host, anchor } = canonicalPage(resolved);
+    if (redirectTo || host !== resolved) {
+      const url = buildPageUrl(host, window.location.search) + (anchor ? `#${anchor}` : "");
+      window.history.replaceState({ page: host }, "", url);
+    }
+    if (anchor) scrollToAnchor(anchor);
+    // Une seule fois au montage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Préchargement des pages les plus visitées ──
@@ -384,13 +425,16 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
 
   // Bouton retour / avant du navigateur.
   useEffect(() => {
-    const onPop = () =>
-      setPageState(
-        resolveLocation(window.location.pathname, window.location.search).page ?? DEFAULT_PAGE,
-      );
+    const onPop = () => {
+      const raw =
+        resolveLocation(window.location.pathname, window.location.search).page ?? DEFAULT_PAGE;
+      const { page: host, anchor } = canonicalPage(raw);
+      setPageState(host);
+      if (anchor) scrollToAnchor(anchor);
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [scrollToAnchor]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null);
   /* LA FILE DE RELECTURE BROKER. Un trade clôturé chez Tradovate arrive ici
@@ -1366,7 +1410,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
-            <PageErrorBoundary key={currency} resetKey={page}>
+            <PageErrorBoundary
+              key={`${currency}:${moneyUnit}:${figuresHidden ? 1 : 0}`}
+              resetKey={page}
+            >
               {/* PLUS DE SQUELETTE (2026-11-15) : rien pendant 320 ms, la place
               réservée ; au-delà, un seul anneau (`PageLoader`). Le morceau est
               presque toujours déjà là (préchargement au survol +
@@ -1439,9 +1486,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                     {page === "seasonality" && (
                       <Seasonality trades={shownTrades} tradesLoading={tradesLoading} />
                     )}
-                    {page === "calculator" && (
-                      <LotSizeCalculator onAddTrade={handleAdd} setPage={setPage} />
-                    )}
                     {page === "settings" && (
                       <Settings
                         trades={trades}
@@ -1451,8 +1495,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                       />
                     )}
                     {page === "reports" && <Reports trades={shownTrades} />}
-                    {page === "goals" && <Goals trades={shownTrades} />}
-                    {page === "tradingplan" && <TradingPlan setPage={setPage} />}
+                    {page === "tradingplan" && (
+                      <TradingPlan setPage={setPage} trades={shownTrades} />
+                    )}
                     {page === "appearance" && <Appearance />}
                     {page === "subscription" && <Subscription trades={shownTrades} />}
                     {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}

@@ -12,14 +12,14 @@ import {
   Check,
   Loader2,
   X,
-  ChevronRight,
   Scale,
 } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
 import { PageContainer, PageToolbar, SubNav, Textarea, type SubNavItem } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
-import type { Page } from "@/app/types";
+import type { Page, Trade } from "@/app/types";
+import Goals from "@/app/features/goals/Goals";
 import {
   EMPTY_PLAN,
   loadTradingPlan,
@@ -44,7 +44,13 @@ const PARTIES = ["mission", "risk", "setups", "limits", "routine", "rules"] as c
 type PartieId = (typeof PARTIES)[number];
 const PARTIE_KEY = "tv.planSection";
 
-export default function TradingPlan({ setPage }: { setPage: (p: Page) => void }) {
+export default function TradingPlan({
+  setPage: _setPage,
+  trades,
+}: {
+  setPage: (p: Page) => void;
+  trades: Trade[];
+}) {
   const { user } = useAuth();
   const { t } = useT();
   const MAX_SETUPS = 5;
@@ -293,7 +299,7 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
     /* Colonne de lecture de 1000 px, ALIGNÉE À GAUCHE sous le titre : un
        `max-w` posé sur le conteneur le centrait, et le plan flottait décalé
        de 140 px par rapport à l'en-tête et aux onglets. */
-    <PageContainer className="space-y-3 [&>*]:max-w-[1000px]">
+    <PageContainer className="space-y-5 [&>*:not(#goals)]:max-w-[1000px]">
       {/* ══ LA BARRE DU PLAN ═════════════════════════════════════════════
           Les six parties à gauche, l'état d'enregistrement à droite. Elle est
           collante : on passe de « Risque » à « Setups » depuis n'importe quel
@@ -581,20 +587,19 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
         </div>
       )}
 
-      {/* ── Passerelle vers les objectifs ──
-          Elle reste visible dans TOUTES les parties : c'est la suite naturelle
-          du plan, pas une septième partie. Une ligne, pas une carte de 72px. */}
-      <button
-        onClick={() => setPage("goals")}
-        className="tv-row-toggle glass flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left"
+      {/* ── LES OBJECTIFS (D-027) — la même page, sous le plan : les règles
+          et les cibles se lisent ensemble. L'ancienne adresse `/goals` mène
+          ici, à cette ancre. */}
+      <section
+        id="goals"
+        className="scroll-mt-24 space-y-3 border-t border-[var(--tv-border)] pt-5"
       >
-        <Target className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-white">{t("tplan.myGoals")}</span>
-          <span className="tv-row-label block truncate">{t("tplan.setYourGoalsTradevault")}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
-      </button>
+        <h2 className="tv-title flex items-center gap-2">
+          <Target className="h-4 w-4 text-[var(--tv-highlight)]" aria-hidden />
+          {t("merged.goals")}
+        </h2>
+        <Goals trades={trades} embedded />
+      </section>
     </PageContainer>
   );
 }

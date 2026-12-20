@@ -18,7 +18,159 @@
   .nw-globe-col {
     position: sticky;
     top: 20px;
+    height: clamp(520px, calc(100dvh - 250px), 860px);
   }
+  .nw-globe {
+    height: 100%;
+  }
+  /* LE FIL SEUL DÉFILE : la page des news ne défile pas, les filtres et la
+     Terre restent posés. */
+  .nw-feed-col {
+    display: flex;
+    height: clamp(520px, calc(100dvh - 250px), 860px);
+    min-height: 0;
+    flex-direction: column;
+  }
+  .nw-feed-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+  }
+  .nw-feed-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .nw-feed-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.14);
+  }
+  .nw-feed-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ── LES VILLES AUTOUR DE LA TERRE ── nom toujours lisible, données au
+   survol : la semaine de la place, la prochaine publication et son heure. */
+.nw-cities {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.nw-city-slot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.nw-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--tv-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color 160ms var(--lg-out),
+    background-color 160ms var(--lg-out),
+    border-color 160ms var(--lg-out);
+}
+.nw-city:hover,
+.nw-city.is-on {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.nw-city:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.4);
+  outline-offset: 2px;
+}
+.nw-city-name {
+  letter-spacing: 0.01em;
+}
+.nw-city-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--tv-highlight);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+}
+.nw-city-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: left;
+}
+.nw-city-slot[data-side="right"] .nw-city-pop {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.nw-city-slot[data-side="left"] .nw-city-pop {
+  left: 0;
+  transform: none;
+}
+.nw-city-slot[data-low="true"] .nw-city-pop {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.nw-city-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.nw-city-pop-city {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.nw-city-pop-cur {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+.nw-city-pop-row {
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+}
+.nw-city-pop-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.nw-city-pop-k {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.nw-city-pop-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tv-text-primary);
+  line-height: 1.35;
+}
+.nw-city-pop-when {
+  font-size: 11px;
+  color: var(--tv-text-secondary);
 }
 .nw-globe-col,
 .nw-feed-col {

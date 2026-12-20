@@ -27,6 +27,8 @@ export function flagOf(currency: string): string {
 /** Position de chaque place financière sur le globe (degrés). */
 export interface RegionPoint {
   currency: string;
+  /** La ville de la place, écrite autour de la Terre. */
+  city: string;
   lat: number;
   lon: number;
 }
@@ -35,15 +37,15 @@ export interface RegionPoint {
    globe : on les écarte un peu pour que chaque marqueur reste lisible. */
 export const REGION_POINTS: RegionPoint[] = [
   // USD : New York, place de cotation des news américaines.
-  { currency: "USD", lat: 40.71, lon: -74.01 },
-  { currency: "EUR", lat: 47.0, lon: 2.5 },
-  { currency: "GBP", lat: 52.2, lon: -2.5 },
-  { currency: "CHF", lat: 44.4, lon: 8.6 },
-  { currency: "JPY", lat: 35.7, lon: 139.7 },
-  { currency: "CAD", lat: 45.4, lon: -75.7 },
-  { currency: "AUD", lat: -33.9, lon: 151.2 },
-  { currency: "NZD", lat: -41.3, lon: 174.8 },
-  { currency: "CNY", lat: 39.9, lon: 116.4 },
+  { currency: "USD", city: "New York", lat: 40.71, lon: -74.01 },
+  { currency: "EUR", city: "Paris", lat: 47.0, lon: 2.5 },
+  { currency: "GBP", city: "London", lat: 52.2, lon: -2.5 },
+  { currency: "CHF", city: "Zurich", lat: 44.4, lon: 8.6 },
+  { currency: "JPY", city: "Tokyo", lat: 35.7, lon: 139.7 },
+  { currency: "CAD", city: "Toronto", lat: 45.4, lon: -75.7 },
+  { currency: "AUD", city: "Sydney", lat: -33.9, lon: 151.2 },
+  { currency: "NZD", city: "Wellington", lat: -41.3, lon: 174.8 },
+  { currency: "CNY", city: "Beijing", lat: 39.9, lon: 116.4 },
 ];
 
 export function pointFor(currency: string): RegionPoint | null {

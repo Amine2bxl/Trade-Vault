@@ -29,6 +29,8 @@ import { useUserPrefsChange } from "@/app/hooks/useUserPrefsChange";
 interface LotSizeCalculatorProps {
   onAddTrade: () => void;
   setPage: (p: Page) => void;
+  /** Imbriqué sous la checklist (D-027) : pas de second cadre de page. */
+  embedded?: boolean;
 }
 
 type Mode = "forex" | "futures";
@@ -60,7 +62,7 @@ function readPersisted(): Partial<PersistedState> {
   }
 }
 
-export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps) {
+export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalculatorProps) {
   const { t } = useT();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
@@ -204,8 +206,8 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
   const fiveLossDrawdown = `${Math.min(100, riskPctNum * 5).toFixed(0)}%`;
   const gaugePct = Math.max(0, Math.min(100, (riskPctNum / RECOMMENDED_RISK_PCT) * 100));
 
-  return (
-    <PageContainer>
+  const body = (
+    <>
       {/* Deux colonnes à partir de `lg`, et une piste `minmax(0, 1fr)`. Un `1fr`
           nu ne descend jamais sous la largeur minimale de son contenu : sur
           tablette (768px, dont ~230 pour le rail), `1fr + 320px` débordait de
@@ -544,8 +546,9 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
           )}
         </div>
       </div>
-    </PageContainer>
+    </>
   );
+  return embedded ? body : <PageContainer>{body}</PageContainer>;
 }
 
 function ResultRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
