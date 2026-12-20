@@ -1,6 +1,6 @@
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
-import { CursorTrail } from "@/shared/ui/CursorTrail";
+import { CursorLayer } from "@/shared/ui/CursorLayer";
 import { useReveal } from "./useReveal";
 import { useGoShortcuts } from "./useGoShortcuts";
 import {
@@ -1406,7 +1406,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       >
         {/* La traînée de mercure qui suit le pointeur (D-024). Bureau et
             pointeur fin uniquement ; derrière les blocs. */}
-        <CursorTrail />
+        <CursorLayer />
         <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (

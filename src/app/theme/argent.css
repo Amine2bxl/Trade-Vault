@@ -1626,24 +1626,41 @@ html .top-nav .top-nav-more-on {
   }
 }
 /* ═══════════════════════════════════════════════════════════════════════
-   LA MATIÈRE DU DASHBOARD, PARTOUT (2026-12-20)
+   LA MATIÈRE DU DASHBOARD, PAR DOSES (2026-12-20)
    -----------------------------------------------------------------------
-   Le panneau du Dashboard est un bloc noir légèrement plus clair que la
-   page, traversé d'un dégradé blanc très doux et coiffé d'une arête claire.
-   C'est la surface de TOUS les blocs de l'app : cartes, listes, tableaux,
-   réglages. Un bloc posé dans un bloc reste nu (plus de cadre dans le cadre).
-   Aucune couleur : noir, blanc, gris — comme les trois disques d'action.
+   Le panneau du Dashboard reste la référence : noir à peine plus clair que
+   la page, voile blanc discret, arête haute. Appliqué à l'identique sur
+   chaque bloc de chaque page, il devenait un papier peint : le même halo
+   blanc partout, lu comme du remplissage. La matière se décline donc en
+   trois doses, selon le rôle du bloc :
+
+     • LE PANNEAU (grandes surfaces : cartes, tableaux, listes, réglages) —
+       voile vertical à peine plus clair en haut, filet blanc à 6 %, arête
+       d'1 px, rayon 22. Pas de lueur radiale.
+     • LA TUILE (petites surfaces : stats, cartes de thème, encarts) — un
+       aplat presque nu (blanc 2,2 %), filet à 5 %, rayon 16, aucune arête :
+       elle se pose sur la page sans concurrencer le panneau.
+     • LE VERRE DE NAVIGATION (barres, menus) — inchangé, il garde sa
+       recette flottante.
+
+   Seul le Dashboard garde le voile d'origine (`--lu-veil`), sans dégradé.
    ═══════════════════════════════════════════════════════════════════════ */
 
+/* Le Dashboard garde exactement sa surface : voile discret, pas de dégradé. */
+html .app-main :is(.dash-panel, .dash-main) {
+  border: 1px solid transparent !important;
+  background: var(--lu-veil) !important;
+  box-shadow: var(--lu-veil-edge) !important;
+}
+html .app-main .dash-main {
+  border-radius: 26px;
+}
+
+/* LES PANNEAUX — le voile vertical doux, sans halo. */
 html
   .app-main
   :is(
     .glass,
-    .dash-panel,
-    .stat-card,
-    .stat-card-elevated,
-    .panel,
-    .card-premium,
     .tv-missed-board,
     .tv-missed-hero,
     .tv-relief,
@@ -1656,25 +1673,27 @@ html
     .tv-set-list,
     .tv-set-search
   ) {
-  border: 1px solid rgb(255 255 255 / 0.07) !important;
+  border: 1px solid rgb(255 255 255 / 0.06) !important;
   border-radius: 22px;
-  background:
-    radial-gradient(120% 90% at 50% 0%, rgb(255 255 255 / 0.055), transparent 62%),
-    linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.04),
-      rgb(255 255 255 / 0.015) 48%,
-      rgb(255 255 255 / 0.024)
-    ) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.07),
-    0 24px 60px -48px rgb(0 0 0 / 0.9) !important;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.03),
+    rgb(255 255 255 / 0.012) 42%,
+    rgb(255 255 255 / 0.018)
+  ) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-/* Le panneau du tableau de bord garde son grand rayon. */
-html .app-main .dash-main {
-  border-radius: 26px;
+
+/* LES TUILES — l'aplat nu, un rayon plus court, aucun voile. */
+html .app-main :is(.stat-card, .stat-card-elevated, .panel, .card-premium) {
+  border: 1px solid rgb(255 255 255 / 0.05) !important;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.022) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
 }
 
 /* ── LES ONGLETS D'ESPACE : LES BOUTONS DU FILTRE TEMPOREL ──────────────
@@ -1877,4 +1896,185 @@ html .app-main .tv-toolbar {
   border-color: rgb(255 255 255 / 0.1);
   background: rgb(255 255 255 / 0.05);
   color: var(--tv-text-secondary);
+}
+
+/* ── LES CURSEURS PERSONNELS (Apparence) ─────────────────────────────────
+   Trois styles en plus du curseur système, qui reste TOUJOURS actif :
+   • `.lu-cursor3d`  la bille chromée en volume, qui s'incline et s'étire avec
+     la vitesse (façon Liquid Trading Journal) ;
+   • `.lu-cursor-glow` le halo blanc diffus derrière le pointeur.
+   Les deux ne vivent que sur pointeur fin, sans mouvement réduit et sur un
+   appareil à l'aise (`deviceBudget`), comme la traînée de mercure. */
+.lu-cursor3d {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 70;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  will-change: transform;
+}
+.lu-cursor3d[data-on="1"] {
+  opacity: 1;
+}
+.lu-cursor3d-ball {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      #ffffff 0%,
+      #f1f3f5 14%,
+      #b6bdc5 36%,
+      #454a52 64%,
+      #0a0b0d 94%
+    ),
+    radial-gradient(circle at 72% 84%, rgb(255 255 255 / 0.45), transparent 58%);
+  box-shadow:
+    inset -2px -3px 6px rgb(0 0 0 / 0.75),
+    inset 1px 2px 3px rgb(255 255 255 / 0.65),
+    0 4px 10px -3px rgb(0 0 0 / 0.8);
+}
+.lu-cursor3d-ring {
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+.lu-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.035) 34%,
+    transparent 68%
+  );
+  will-change: transform;
+}
+.lu-cursor-glow[data-on="1"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-cursor3d,
+  .lu-cursor-glow {
+    display: none;
+  }
+}
+
+/* Le choix du curseur, dans Apparence : quatre vignettes, la retenue cerclée. */
+.lu-cursor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.lu-cursor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 10px;
+  border-radius: 18px;
+  text-align: left;
+  color: #ffffff;
+  transition: background-color 200ms ease;
+}
+@media (hover: hover) {
+  .lu-cursor-card:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.lu-cursor-prev {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 10;
+  place-items: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #0b0c0e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: box-shadow 200ms ease;
+}
+.lu-cursor-card-on .lu-cursor-prev {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 2px #010102,
+    0 0 0 3px #dfe3e7;
+}
+.lu-cursor-card:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.lu-cursor-prev-mark {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.45);
+}
+.lu-cursor-prev[data-cursor-prev="trail"] .lu-cursor-prev-mark {
+  width: 46%;
+  height: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75));
+  transform: rotate(-18deg);
+}
+.lu-cursor-prev[data-cursor-prev="orbit"] .lu-cursor-prev-mark {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      #ffffff 0%,
+      #f1f3f5 14%,
+      #b6bdc5 36%,
+      #454a52 64%,
+      #0a0b0d 94%
+    ),
+    radial-gradient(circle at 72% 84%, rgb(255 255 255 / 0.45), transparent 58%);
+  box-shadow:
+    inset -2px -3px 5px rgb(0 0 0 / 0.75),
+    inset 1px 2px 2px rgb(255 255 255 / 0.6);
+}
+.lu-cursor-prev[data-cursor-prev="glow"] .lu-cursor-prev-mark {
+  width: 76px;
+  height: 76px;
+  border: 0;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.07) 34%,
+    transparent 68%
+  );
+}
+.lu-cursor-name {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lu-cursor-desc {
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.5);
 }

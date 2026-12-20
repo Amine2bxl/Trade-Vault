@@ -50,7 +50,7 @@ import PageHead from "@/app/shell/PageHead";
 import Composer from "@/app/features/jarvis/Composer";
 import TypedAnswer from "@/app/features/jarvis/TypedAnswer";
 import { useReveal } from "@/app/shell/useReveal";
-import { CursorTrail } from "@/shared/ui/CursorTrail";
+import { CursorLayer } from "@/shared/ui/CursorLayer";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
@@ -359,7 +359,7 @@ function DevUiBody({
         ref={mainRef}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
       >
-        <CursorTrail />
+        <CursorLayer />
         {/* Même clé que l'App : % / $ et l'œil redessinent la page d'un coup. */}
         <Fragment key={swapKey}>{body}</Fragment>
       </main>

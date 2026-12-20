@@ -6,6 +6,7 @@ import ThemeSettings from "./ThemeSettings";
 import ThemeStudioModal from "./ThemeStudioModal";
 import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
+import CursorSection from "./CursorSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 
@@ -68,6 +69,7 @@ export default function Appearance() {
       <ScrollArea className="animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
           <SceneSection />
+          <CursorSection />
           <WallpaperSection />
           <ThemeSettings />
         </div>
