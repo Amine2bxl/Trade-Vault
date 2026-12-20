@@ -4,7 +4,7 @@ import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import { PAGE_DESC, PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
+import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
 import { preloadPage } from "./pageModules";
 import type { TKey } from "../i18n/translations";
 import { useT } from "../i18n/LanguageContext";
@@ -116,7 +116,6 @@ export default function PageHead({
   // Un espace à plusieurs vues porte le nom de l'espace ; la phrase dit ce
   // que la vue ouverte donne.
   const title = t(multi ? SECTION_META[section].labelKey : PAGE_META[page].labelKey);
-  const descKey = PAGE_DESC[page];
   const quiet = QUIET_TITLE.has(page);
 
   return (
@@ -129,8 +128,10 @@ export default function PageHead({
         <MobileActions page={page} setPage={setPage} />
         <div className="app-page-titlebar">
           <div className="min-w-0 flex-1">
+            {/* Le titre seul : aucune phrase d'accroche sous lui (demande du
+                propriétaire, 2026-12-20). La phrase de chaque page reste dans
+                le menu « Plus » et la palette. */}
             <h1 className={quiet ? "sr-only" : "app-page-title"}>{title}</h1>
-            {!quiet && descKey && <p className="app-page-desc">{t(descKey)}</p>}
           </div>
           {actions && <div className="app-page-actions">{actions}</div>}
         </div>

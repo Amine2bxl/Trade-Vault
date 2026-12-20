@@ -7,7 +7,7 @@ import ThemeStudioModal from "./ThemeStudioModal";
 import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
-import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
+import { usePageActions } from "@/app/contexts/PageActionsContext";
 
 export default function Appearance() {
   const { t } = useT();
@@ -33,22 +33,6 @@ export default function Appearance() {
     });
     setStudioId(id);
   };
-
-  /* MÊME TRAITEMENT QUE RÉGLAGES, PROFIL ET ABONNEMENT : le titre et l'action
-     de la page vivent dans la barre de tête, pas dans un bandeau de pleine
-     largeur au-dessus d'une carte qui répète le même mot. */
-  const lead = useMemo(
-    () => (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Palette className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-        <span className="tv-label shrink-0 text-slate-400">{t("appearance.title")}</span>
-        <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-white/[0.12] md:block" />
-        <span className="tv-row-label hidden truncate md:block">{t("appearance.subtitle")}</span>
-      </div>
-    ),
-    [t],
-  );
-  usePageLead(lead);
 
   const actions = useMemo(
     () => (
@@ -78,7 +62,6 @@ export default function Appearance() {
         }
         eyebrow={t("appearance.active")}
         title={active.name}
-        subtitle={t("appearance.subtitle")}
       />
       {/* La grille des thèmes défile dans la colonne ; le thème actif reste
           en tête. */}

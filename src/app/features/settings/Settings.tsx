@@ -14,7 +14,6 @@ import {
   AlertTriangle,
   FileText,
   ShieldCheck,
-  Plug,
 } from "@/shared/ui/icons";
 import type { IconComponent } from "@/shared/ui/icons";
 import { Trade, LANGUAGES } from "@/app/types";
@@ -61,35 +60,29 @@ import {
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * Réglages en DEUX VOLETS : le rail des rubriques à gauche, une seule à droite.
+ * RÉGLAGES — QUATRE SOUS-PAGES, UNE SEULE LOGIQUE.
  *
- * L'ancienne page empilait quatre cartes dans une colonne. Ça marche à quatre ;
- * ça se dégrade à chaque ajout, et la zone de danger finissait par se trouver à
- * un coup de molette d'un menu déroulant de langue. Le rail impose une
- * séparation nette : on ne tombe pas sur « Supprimer mon compte » en cherchant
- * autre chose.
+ * Le rail ne porte plus sept rubriques éclatées : quatre sujets, dans l'ordre
+ * où on les cherche —
+ *   1. Général        langue, devise, capital de départ, objectif mensuel ;
+ *   2. Compte         comptes et registre du compte, plateformes connectées ;
+ *   3. Notifications  catégories et appareil ;
+ *   4. Données        export, import, rapports, recalibrage, puis la zone de
+ *                     danger (supprimer les trades, supprimer le compte).
  *
- * ── LA RECHERCHE PILOTE LE RAIL ────────────────────────────────────────────
- * Taper filtre les rubriques ET bascule sur la première qui correspond. Une
- * recherche qui laisse le panneau de droite vide pendant que le résultat existe
- * à gauche est une recherche qui ment.
- *
- * ── MOBILE ─────────────────────────────────────────────────────────────────
- * Sous `lg`, le rail devient une rangée de puces défilante au-dessus du
- * contenu : la même structure, sans imposer une colonne de 240 px à un écran
- * qui en fait 390.
+ * Le propriétaire (`ADMIN_EMAILS`) garde une cinquième entrée, jamais visible
+ * pour le public. La recherche filtre les rubriques ET bascule sur la première
+ * qui correspond.
  */
-type PaneId = "general" | "account" | "platforms" | "notifications" | "data" | "danger" | "admin";
+type PaneId = "general" | "account" | "notifications" | "data" | "admin";
 
 /** Rubrique du rail : son icône, sa clé de libellé, sa clé de recherche. */
 const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: IconComponent }[] =
   [
     { id: "general", section: "prefs", labelKey: "settings.preferences", icon: SlidersHorizontal },
     { id: "account", section: "account", labelKey: "settings.paneAccount", icon: Wallet },
-    { id: "platforms", section: "platforms", labelKey: "settings.panePlatforms", icon: Plug },
     { id: "notifications", section: "notifs", labelKey: "push.title", icon: Bell },
     { id: "data", section: "data", labelKey: "settings.data", icon: Database },
-    { id: "danger", section: "danger", labelKey: "settings.dangerZone", icon: AlertTriangle },
     // Réservé au propriétaire (`ADMIN_EMAILS`) — n'apparaît jamais pour le public.
     { id: "admin", section: "admin", labelKey: "settings.admin", icon: ShieldCheck },
   ];
@@ -97,10 +90,8 @@ const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: 
 interface SearchSections {
   prefs: boolean;
   account: boolean;
-  platforms: boolean;
   notifs: boolean;
   data: boolean;
-  danger: boolean;
   admin: boolean;
 }
 
@@ -130,27 +121,34 @@ export default function Settings({
   const [query, setQuery] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // `?pane=platforms` : l'extension ouvre directement les plateformes connectées.
-  const [pane, setPane] = useState<PaneId>(() =>
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("pane") === "platforms"
-      ? "platforms"
-      : "general",
-  );
+  // `?pane=platforms` : l'extension ouvre directement le compte (où vivent
+  // désormais les plateformes connectées).
+  const [pane, setPane] = useState<PaneId>(() => {
+    if (typeof window === "undefined") return "general";
+    const p = new URLSearchParams(window.location.search).get("pane");
+    if (p === "platforms") return "account";
+    if (p === "danger") return "data";
+    if (p === "data" || p === "notifications" || p === "account") return p;
+    return "general";
+  });
 
   // Search: each section declares its searchable text; non-matching sections hide.
   const sections = useMemo<SearchSections>(() => {
     const q = query.trim().toLowerCase();
     const match = (...texts: string[]) => !q || texts.some((s) => s.toLowerCase().includes(q));
     return {
-      account: match(t("settings.paneAccount"), "compte", "account", "sous-compte", "solde"),
-      platforms: match(
-        t("settings.panePlatforms"),
+      account: match(
+        t("settings.paneAccount"),
+        "compte",
+        "account",
+        "sous-compte",
+        "solde",
         "alltra",
         "backtest",
         "extension",
         "chrome",
         "optimizer",
+        "plateforme",
       ),
       prefs: match(
         t("settings.preferences"),
@@ -169,20 +167,17 @@ export default function Settings({
         t("settings.exportCsv"),
         t("settings.importCsv"),
         t("settings.reports"),
+        t("settings.dangerZone"),
+        t("profile.deleteAllTrades"),
+        t("settings.deleteAccount"),
         "csv",
         "export",
         "import",
         "report",
         "rapport",
-      ),
-      danger: match(
-        t("settings.dangerZone"),
-        t("profile.deleteAllTrades"),
-        t("settings.deleteAccount"),
+        "recalibr",
         "delete",
         "supprimer",
-        "account",
-        "compte",
       ),
       admin: match(t("settings.admin"), "admin", "codes promo", "accès offert", "comp"),
     };
@@ -197,9 +192,7 @@ export default function Settings({
   const anyVisible = visiblePanes.length > 0;
 
   // La recherche ne cache pas seulement des lignes : si le volet ouvert ne
-  // correspond plus, elle bascule sur le premier qui correspond. Sans ça, taper
-  // « export » depuis l'onglet Général laissait un panneau vide à droite alors
-  // que le résultat existait à gauche.
+  // correspond plus, elle bascule sur le premier qui correspond.
   useEffect(() => {
     if (visiblePanes.length > 0 && !visiblePanes.includes(pane)) setPane(visiblePanes[0]);
   }, [visiblePanes, pane]);
@@ -232,8 +225,7 @@ export default function Settings({
   }, [user?.id]);
 
   /* Solde de départ, objectif ou langue changés sur un autre appareil : la
-     valeur affichée suit, SAUF si le trader est en train de la modifier ici
-     (champ différent de la dernière valeur chargée). */
+     valeur affichée suit, SAUF si le trader est en train de la modifier ici. */
   const loadedRef = useRef({ equity: "", monthly: "" });
   useLiveTable("profiles", () => {
     if (!user) return;
@@ -279,8 +271,8 @@ export default function Settings({
     }
   };
 
-  /* LA DEVISE. Appliquée tout de suite (chaque montant de l'app se réécrit),
-     puis enregistrée sur le profil ; un échec d'écriture remet l'ancienne. */
+  /* LA DEVISE. Appliquée tout de suite, puis enregistrée sur le profil ; un
+     échec d'écriture remet l'ancienne. */
   const currency = useCurrency();
   const handleCurrency = async (val: string) => {
     if (!user) return;
@@ -308,9 +300,6 @@ export default function Settings({
     }
   };
 
-  /* L'OBJECTIF MENSUEL, le même que celui du plan de trading et du copilote :
-     un seul point d'écriture (`saveMonthlyTarget`), qui prévient le tableau
-     de bord. Vide = pas d'objectif. */
   const handleTargetBlur = async () => {
     if (!user) return;
     const raw = monthlyTarget.trim();
@@ -324,27 +313,19 @@ export default function Settings({
     }
   };
 
-  // Les onglets « General / Profile / Theme / Plan » vivaient ici, en état
-  // local, et rendaient trois PAGES entières sans changer l'URL. Ce sont
-  // maintenant des pages à part : Profil, Apparence et Abonnement se gèrent
-  // ailleurs (nav + page Abonnement), Réglages garde le reste.
-
   if (!user) return null;
 
   const saved = (k: string) =>
     savedFlash === k ? (
-      <span className="flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-        <Check className="h-3 w-3" /> {t("common.saved")}
+      <span className="set-badge set-badge-cool">
+        <Check className="h-3 w-3" aria-hidden /> {t("common.saved")}
       </span>
     ) : null;
 
   return (
     <PageContainer measure="settings">
-      {/* DEUX COLONNES, AUCUN CADRE AUTOUR. Le rail des rubriques à gauche,
-          les réglages de la rubrique à droite, en rangées « nom · commande ».
-          Plus de carte vitrée qui en contient d'autres. */}
-      <div className="grid gap-5 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
-        <nav className="dash-arrive space-y-3" aria-label={t("nav.settings")}>
+      <div className="set-layout">
+        <nav className="set-rail dash-arrive" aria-label={t("nav.settings")}>
           <div className="tv-set-search">
             <Search aria-hidden />
             <input
@@ -356,11 +337,7 @@ export default function Settings({
             />
           </div>
           {anyVisible && (
-            <div
-              className="grid grid-cols-2 gap-1 sm:grid-cols-3 lg:flex lg:flex-col"
-              role="tablist"
-              aria-orientation="vertical"
-            >
+            <div className="set-rail-list" role="tablist" aria-orientation="vertical">
               {PANES.filter((p) => (p.id !== "admin" || isAdmin) && sections[p.section]).map(
                 ({ id, labelKey, icon: Ico }) => (
                   <button
@@ -368,9 +345,8 @@ export default function Settings({
                     type="button"
                     role="tab"
                     aria-selected={pane === id}
-                    data-danger={id === "danger"}
                     onClick={() => setPane(id)}
-                    className="tv-set-rail-item"
+                    className="set-rail-item"
                   >
                     <Ico className="h-4 w-4 shrink-0" strokeWidth={1.9} />
                     <span className="truncate">{t(labelKey)}</span>
@@ -381,7 +357,7 @@ export default function Settings({
           )}
         </nav>
 
-        <div className="min-w-0 space-y-5">
+        <div className="set-pane min-w-0">
           {!anyVisible && (
             <p className="py-6 text-center text-sm text-slate-500">{t("settings.noResults")}</p>
           )}
@@ -468,76 +444,75 @@ export default function Settings({
           )}
 
           {pane === "account" && sections.account && (
-            /* Le gestionnaire porte déjà sa propre liste : pas de second cadre. */
-            <>
+            <div className="set-stack">
+              {/* Le gestionnaire porte déjà sa propre liste : pas de second cadre. */}
               <section className="tv-set-group animate-fade-in-up">
                 <h2 className="tv-set-title">{t("settings.paneAccount")}</h2>
                 <AccountsManager trades={trades} />
               </section>
               <AccountLedger trades={trades} />
-            </>
+              <ConnectedPlatforms />
+            </div>
           )}
-
-          {pane === "platforms" && sections.platforms && <ConnectedPlatforms />}
 
           {pane === "notifications" && sections.notifs && <PushNotificationSettings />}
 
           {isAdmin && pane === "admin" && sections.admin && (
-            <div className="space-y-4">
+            <div className="set-stack">
               <CompAccessSection />
               <PromoCodeSection />
             </div>
           )}
 
           {pane === "data" && sections.data && (
-            <SettingsGroup title={t("settings.data")}>
-              <SettingsAction
-                icon={<Download className="h-4 w-4" />}
-                label={t("settings.exportCsv")}
-                onClick={() => exportTradesCSV(trades)}
-                disabled={trades.length === 0}
-              />
-              <SettingsAction
-                icon={<Upload className="h-4 w-4" />}
-                label={t("settings.importCsv")}
-                onClick={onOpenImport}
-              />
-              {activeId && (
+            <div className="set-stack">
+              <SettingsGroup title={t("settings.data")}>
                 <SettingsAction
-                  icon={<Scale className="h-4 w-4" />}
-                  label={t("recal.action")}
-                  hint={canRecal ? undefined : t("recal.proNote")}
-                  onClick={() => setRecalOpen(true)}
+                  icon={<Download className="h-4 w-4" />}
+                  label={t("settings.exportCsv")}
+                  onClick={() => exportTradesCSV(trades)}
+                  disabled={trades.length === 0}
                 />
-              )}
-              <SettingsAction
-                icon={<FileText className="h-4 w-4" />}
-                label={t("settings.reports")}
-                onClick={onOpenReports}
-              />
-            </SettingsGroup>
-          )}
+                <SettingsAction
+                  icon={<Upload className="h-4 w-4" />}
+                  label={t("settings.importCsv")}
+                  onClick={onOpenImport}
+                />
+                {activeId && (
+                  <SettingsAction
+                    icon={<Scale className="h-4 w-4" />}
+                    label={t("recal.action")}
+                    hint={canRecal ? undefined : t("recal.proNote")}
+                    onClick={() => setRecalOpen(true)}
+                  />
+                )}
+                <SettingsAction
+                  icon={<FileText className="h-4 w-4" />}
+                  label={t("settings.reports")}
+                  onClick={onOpenReports}
+                />
+              </SettingsGroup>
 
-          {/* La zone de danger a sa rubrique : on n'y tombe pas en cherchant
-              autre chose. */}
-          {pane === "danger" && sections.danger && (
-            <SettingsGroup title={t("settings.dangerZone")} tone="danger">
-              <SettingsAction
-                danger
-                icon={<Trash2 className="h-4 w-4" />}
-                label={t("profile.deleteAllTrades")}
-                hint={t("settings.deleteAllSub")}
-                onClick={onDeleteAll}
-                disabled={trades.length === 0}
-              />
-              <SettingsAction
-                danger
-                icon={<UserX className="h-4 w-4" />}
-                label={t("settings.deleteAccount")}
-                hint={t("settings.deleteAccountSub")}
-                onClick={() => setDeleteOpen(true)}
-              />
-            </SettingsGroup>
+              {/* La zone de danger vit en bas de Données, dans son propre cadre
+                  rouge : on ne la croise pas en réglant autre chose. */}
+              <SettingsGroup title={t("settings.dangerZone")} tone="danger">
+                <SettingsAction
+                  danger
+                  icon={<Trash2 className="h-4 w-4" />}
+                  label={t("profile.deleteAllTrades")}
+                  hint={t("settings.deleteAllSub")}
+                  onClick={onDeleteAll}
+                  disabled={trades.length === 0}
+                />
+                <SettingsAction
+                  danger
+                  icon={<UserX className="h-4 w-4" />}
+                  label={t("settings.deleteAccount")}
+                  hint={t("settings.deleteAccountSub")}
+                  onClick={() => setDeleteOpen(true)}
+                />
+              </SettingsGroup>
+            </div>
           )}
         </div>
       </div>
@@ -579,7 +554,6 @@ function DeleteAccountModal({
       setBusy(false);
       return;
     }
-    // Success: the AuthContext cleared the session, which unmounts this screen.
   };
 
   return (

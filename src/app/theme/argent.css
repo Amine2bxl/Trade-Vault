@@ -1625,3 +1625,247 @@ html .top-nav .top-nav-more-on {
     animation: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════════════════
+   RÉGLAGES — LA MATIÈRE ASTRA, LA POLICE LUNEA (2026-12-20)
+   -----------------------------------------------------------------------
+   Quatre sous-pages dans une seule page : Général, Compte, Notifications,
+   Données (la zone de danger et l'admin compris). Les surfaces reprennent la
+   grammaire d'Astra : carte en dégradé graphite (#1b1b21 → #111115), anneau
+   de bord en dégradé clair, rayons de 22 px, pastilles à anneau bleu-violet
+   et halo discret. Le reste de l'app garde l'identité LUNEA : ce bloc ne
+   touche que la section Réglages et ses pilules d'espace.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+.tv-page--settings {
+  --set-fill: linear-gradient(180deg, #1b1b21, #111115);
+  --set-ring: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.22),
+    rgb(255 255 255 / 0.06) 45%,
+    rgb(255 255 255 / 0.1)
+  );
+  --set-cool: #c9cfff;
+  --set-lilac: #8b98ff;
+  --set-blue: #5b6bff;
+  --set-deep: #4353f3;
+  position: relative;
+}
+/* Une lueur bleue très douce derrière la page : la lumière d'Astra, sans
+   plaque et sans halo sur les cartes. */
+.tv-page--settings::before {
+  content: "";
+  position: absolute;
+  inset: -32px 0 auto;
+  height: 420px;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 100% at 50% 0%,
+    rgb(67 83 243 / 0.16),
+    rgb(67 83 243 / 0.05) 45%,
+    transparent 72%
+  );
+}
+
+/* ── LA GRILLE : rail à gauche, sous-page à droite ── */
+.set-layout {
+  display: grid;
+  gap: 20px;
+}
+@media (min-width: 1024px) {
+  .set-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 32px;
+    align-items: start;
+  }
+  .set-rail {
+    position: sticky;
+    top: 20px;
+  }
+}
+.set-rail-list {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.set-rail-list::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .set-rail-list {
+    flex-direction: column;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+}
+.set-rail-item {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease);
+}
+.set-rail-item:hover {
+  background: rgb(255 255 255 / 0.04);
+  color: var(--tv-text-primary);
+}
+.set-rail-item[aria-selected="true"] {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, #1d1d24, #121216) padding-box,
+    linear-gradient(
+        180deg,
+        #fff,
+        var(--set-cool) 28%,
+        var(--set-lilac) 58%,
+        var(--set-blue) 82%,
+        var(--set-deep)
+      )
+      border-box;
+  color: #fff;
+  box-shadow: 0 10px 26px -16px rgb(91 107 255 / 0.85);
+}
+.set-rail-item[data-danger="true"][aria-selected="true"] {
+  background:
+    linear-gradient(180deg, #1d1d24, #121216) padding-box,
+    linear-gradient(180deg, #fca5a5, #ef4444) border-box;
+  box-shadow: 0 10px 26px -16px rgb(239 68 68 / 0.7);
+}
+.set-pane {
+  min-width: 0;
+}
+.set-stack {
+  display: grid;
+  gap: 20px;
+}
+
+/* ── LES CARTES ── dégradé graphite, anneau clair, rayon 22 px. */
+.tv-page--settings .tv-set-list,
+.tv-page--settings .tv-set-hero,
+.tv-page--settings .tv-set-search {
+  border: 1px solid transparent;
+  border-radius: 22px;
+  background:
+    var(--set-fill) padding-box,
+    var(--set-ring) border-box;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 24px 60px -48px #000;
+}
+.tv-page--settings .tv-set-search {
+  border-radius: 999px;
+  padding-inline: 12px;
+}
+.tv-page--settings .tv-set-row + .tv-set-row::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(255 255 255 / 0.07) 18%,
+    rgb(255 255 255 / 0.07) 82%,
+    transparent
+  );
+}
+
+/* ── LES PASTILLES ── anneau dégradé, intérieur graphite, halo léger : la
+   forme des badges d'Astra, appliquée aux états de Réglages. */
+.set-badge {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #1b1b21, #111115) padding-box,
+    linear-gradient(180deg, #24242b, #6d6f7d 55%, #fff) border-box;
+  color: var(--tv-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.set-badge-cool {
+  color: #e4e7ff;
+  background:
+    linear-gradient(180deg, #1a1a24, #12121a) padding-box,
+    linear-gradient(
+        180deg,
+        #fff,
+        var(--set-cool) 28%,
+        var(--set-lilac) 58%,
+        var(--set-blue) 82%,
+        var(--set-deep)
+      )
+      border-box;
+  box-shadow: 0 0 16px -6px rgb(91 107 255 / 0.7);
+}
+.tv-page--settings .tv-set-hero-eyebrow {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #1b1b21, #111115) padding-box,
+    linear-gradient(180deg, #24242b, #6d6f7d 55%, #fff) border-box;
+  color: var(--tv-text-secondary);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+}
+
+/* ── LES ONGLETS D'ESPACE ── la même pastille, pour toute l'app. L'onglet
+   ouvert porte l'anneau bleu-violet ; les autres restent des pilules mates. */
+.space-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.space-tab {
+  height: 28px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  color: var(--tv-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    color 160ms var(--tv-ease),
+    border-color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease);
+}
+.space-tab:hover {
+  border-color: rgb(255 255 255 / 0.16);
+  color: var(--tv-text-primary);
+}
+.space-tab-on {
+  border-color: transparent;
+  background:
+    linear-gradient(180deg, #1b1b21, #111115) padding-box,
+    linear-gradient(
+        180deg,
+        #fff,
+        var(--set-cool, #c9cfff) 28%,
+        var(--set-lilac, #8b98ff) 58%,
+        var(--set-blue, #5b6bff) 82%,
+        var(--set-deep, #4353f3)
+      )
+      border-box;
+  color: #fff;
+  box-shadow: 0 0 18px -8px rgb(91 107 255 / 0.75);
+}
