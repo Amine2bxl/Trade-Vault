@@ -6,14 +6,25 @@ import { readCursorStyle, subscribeCursorStyle, type CursorStyle } from "./curso
 /**
  * LA COUCHE DE CURSEUR — un seul point de montage pour les styles.
  *
- * `trail` : la traînée de mercure (défaut). `orb3d` : la sphère chromée en
- * relief. `glow` : le halo blanc derrière le pointeur. `off` : rien.
+ * `orb3d` (défaut) : la sphère chromée en relief — elle REMPLACE le pointeur
+ * système, qui est masqué tant qu'elle vit. `trail` : la traînée de mercure.
+ * `glow` : le halo blanc derrière le pointeur. `off` : rien (pointeur natif).
  * Le choix vit dans Apparence, sur l'appareil ; changer le style le remplace
  * en direct, sans recharger.
  */
 export function CursorLayer() {
   const [style, setStyle] = useState<CursorStyle>(() => readCursorStyle());
   useEffect(() => subscribeCursorStyle(setStyle), []);
+
+  // La sphère 3D est le curseur : le natif s'efface, sur pointeur fin
+  // seulement. Tactile, mouvement réduit ou appareil modeste : rien n'est
+  // masqué, le pointeur système reste.
+  useEffect(() => {
+    const root = document.documentElement;
+    const custom = style === "orb3d" && cursorAllowed();
+    root.classList.toggle("tv-cursor-custom", custom);
+    return () => root.classList.remove("tv-cursor-custom");
+  }, [style]);
 
   if (style === "trail") return <CursorTrail />;
   if (style === "orb3d") return <Cursor3D />;
@@ -31,11 +42,11 @@ function cursorAllowed(): boolean {
 /**
  * LA SPHÈRE 3D — le curseur en volume, façon Liquid Trading Journal.
  *
- * Une petite bille chromée suit le pointeur avec un léger retard : le
- * décalage crée la masse. Sa rotation suit la vitesse du déplacement et la
- * bille s'aplatit un peu dans l'axe du mouvement (squash & stretch), comme
- * une goutte de métal. `transform` seulement, boucle arrêtée au repos.
- * Le curseur système reste actif : on ne cache aucun pointeur.
+ * C'est LE curseur : le natif est masqué par `html.tv-cursor-custom` (voir
+ * `CursorLayer`). Une petite bille chromée suit le pointeur de près — un
+ * léger retard crée la masse. Sa rotation suit la vitesse du déplacement et
+ * la bille s'aplatit un peu dans l'axe du mouvement (squash & stretch),
+ * comme une goutte de métal. `transform` seulement, boucle arrêtée au repos.
  */
 export function Cursor3D() {
   const ref = useRef<HTMLDivElement>(null);
@@ -57,8 +68,9 @@ export function Cursor3D() {
     const boucle = () => {
       const dx = cibleX - x;
       const dy = cibleY - y;
-      x += dx * 0.22;
-      y += dy * 0.22;
+      // Rattrapage rapide : le curseur reste précis sous la main.
+      x += dx * 0.45;
+      y += dy * 0.45;
       vx = vx * 0.82 + dx * 0.18;
       vy = vy * 0.82 + dy * 0.18;
       const speed = Math.min(1, Math.hypot(vx, vy) / 44);

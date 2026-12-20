@@ -1404,9 +1404,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         ref={mainRef}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
       >
-        {/* La traînée de mercure qui suit le pointeur (D-024). Bureau et
-            pointeur fin uniquement ; derrière les blocs. */}
-        <CursorLayer />
         <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
@@ -1598,6 +1595,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
           }}
         />
       )}
+      {/* Le curseur personnel (sphère 3D par défaut) : au-dessus de tout,
+          hors de la fenêtre de contenu pour ne jamais passer sous la barre
+          du haut ni être rogné par un conteneur. */}
+      <CursorLayer />
     </div>
   );
 }

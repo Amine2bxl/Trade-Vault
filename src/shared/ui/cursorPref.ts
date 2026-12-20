@@ -1,14 +1,15 @@
 /**
  * LE CURSEUR PERSONNEL — choix de style, gardé sur l'appareil.
  *
- * Quatre styles : la traînée de mercure (défaut, D-024), la sphère 3D, le
- * halo lumineux, ou aucun. C'est une préférence d'affichage : `localStorage`,
- * comme les thèmes et la scène. Changer le style dans Apparence prévient tout
- * de suite la couche de curseur montée dans l'app (événement `tv:cursor-style`).
+ * Quatre styles : la sphère 3D (défaut — elle remplace le pointeur système),
+ * la traînée de mercure, le halo lumineux, ou aucun (pointeur système seul).
+ * C'est une préférence d'affichage : `localStorage`, comme les thèmes et la
+ * scène. Changer le style dans Apparence prévient tout de suite la couche de
+ * curseur montée dans l'app (événement `tv:cursor-style`).
  */
 export const CURSOR_STYLES = ["trail", "orb3d", "glow", "off"] as const;
 export type CursorStyle = (typeof CURSOR_STYLES)[number];
-export const DEFAULT_CURSOR_STYLE: CursorStyle = "trail";
+export const DEFAULT_CURSOR_STYLE: CursorStyle = "orb3d";
 
 export const CURSOR_STYLE_KEY = "tv-cursor-style-v1";
 export const CURSOR_STYLE_EVENT = "tv:cursor-style";

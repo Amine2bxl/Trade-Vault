@@ -388,11 +388,13 @@ const en = {
   "appearance.scene": "Environment",
   "appearance.sceneHint": "The space behind every page. Hover to preview, click to keep.",
   "appearance.cursor": "Cursor",
-  "appearance.cursorHint": "How the pointer follows you. The system pointer always stays active.",
+  "appearance.cursorHint":
+    "Your pointer, restyled. The 3D sphere replaces the system pointer; the other styles add to it.",
   "appearance.cursor.trail": "Mercury trail",
   "appearance.cursor.trail.desc": "A thin silver streak that fades behind the pointer",
   "appearance.cursor.orbit": "3D sphere",
-  "appearance.cursor.orbit.desc": "A chrome ball that tilts and stretches with speed",
+  "appearance.cursor.orbit.desc":
+    "Replaces the pointer: a chrome ball that tilts and stretches with speed",
   "appearance.cursor.glow": "Soft glow",
   "appearance.cursor.glow.desc": "A white halo that drifts behind the pointer",
   "appearance.cursor.off": "None",

@@ -12,8 +12,8 @@ import type { TKey } from "@/app/i18n/translations";
 /**
  * LE CURSEUR — quatre styles, gardés sur l'appareil (comme la scène).
  *
- * Choisir remplace le curseur en direct : pas de rechargement. Le pointeur
- * système reste toujours actif ; ces styles s'ajoutent par-dessus.
+ * Choisir remplace le curseur en direct : pas de rechargement. La sphère 3D
+ * (défaut) remplace le pointeur système ; la traînée et le halo s'y ajoutent.
  */
 const LABEL: Record<CursorStyle, TKey> = {
   trail: "appearance.cursor.trail",

@@ -359,11 +359,11 @@ function DevUiBody({
         ref={mainRef}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
       >
-        <CursorLayer />
         {/* Même clé que l'App : % / $ et l'œil redessinent la page d'un coup. */}
         <Fragment key={swapKey}>{body}</Fragment>
       </main>
       <MobileNav page={shellPage} setPage={goShell} onAddTrade={noop} />
+      <CursorLayer />
     </div>
   );
 }

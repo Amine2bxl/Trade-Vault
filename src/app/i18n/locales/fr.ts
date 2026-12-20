@@ -351,11 +351,12 @@ const fr: Dict = {
     "L'espace derrière chaque page. Survole pour l'essayer, clique pour le garder.",
   "appearance.cursor": "Curseur",
   "appearance.cursorHint":
-    "La façon dont le pointeur te suit. Le pointeur système reste toujours actif.",
+    "Ton pointeur, restylé. La sphère 3D remplace le pointeur système ; les autres styles s'y ajoutent.",
   "appearance.cursor.trail": "Traînée de mercure",
   "appearance.cursor.trail.desc": "Un filet d'argent qui s'efface derrière le pointeur",
   "appearance.cursor.orbit": "Sphère 3D",
-  "appearance.cursor.orbit.desc": "Une bille chromée qui s'incline et s'étire avec la vitesse",
+  "appearance.cursor.orbit.desc":
+    "Remplace le pointeur : une bille chromée qui s'incline et s'étire avec la vitesse",
   "appearance.cursor.glow": "Halo lumineux",
   "appearance.cursor.glow.desc": "Une lueur blanche douce qui flotte derrière le pointeur",
   "appearance.cursor.off": "Aucun",

@@ -595,6 +595,7 @@ export default function Dashboard({
                         links={HERO_LINKS}
                         accent={gain ? "#61f8ab" : "#f87171"}
                         spin={0.05}
+                        stateKey="dashboard-hero"
                         className="relative h-full w-full"
                       />
                     </Suspense>

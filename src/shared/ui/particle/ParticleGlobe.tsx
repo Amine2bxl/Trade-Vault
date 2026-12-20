@@ -102,6 +102,9 @@ export interface ParticleGlobeProps {
   /** La Terre se tourne à la main : on la saisit, elle suit le geste, garde
    *  son élan, puis revient d'elle-même à sa zone (ou à sa rotation). */
   draggable?: boolean;
+  /** Clé de continuité : la rotation, l'inclinaison et l'horloge sont gardées
+   *  entre deux montages (l'écran remonte quand l'unité % / $ ou l'œil change). */
+  stateKey?: string;
   className?: string;
   ariaLabel?: string;
 }
@@ -120,6 +123,15 @@ const HAND_HOLD = 3.2;
 const HAND_FRICTION = 2.6;
 /** Vitesse d'élan maximale (rad/s) : au plus un quart de tour de glisse. */
 const HAND_MAX_SPEED = 4;
+
+/** Rotation gardée au-delà du montage : la Terre ne revient pas en arrière
+ *  quand la page est remontée (bascule % / $ ou œil de la barre du haut). */
+interface GlobeMotion {
+  spin: number;
+  tilt: number;
+  clock: number;
+}
+const globeMotion = new Map<string, GlobeMotion>();
 
 /* ───────────────────────────── Shader ───────────────────────────── */
 
@@ -700,17 +712,22 @@ function createGlobeEngine(
   reduced: boolean,
   pointer: { readonly current: PointerState },
   drag: { readonly current: DragState },
+  stateKey: string | undefined,
   read: () => GlobeData,
   onFail: () => void,
 ): GlobeEngine | null {
   // Écran étroit ou appareil modeste : la géométrie allégée.
   const small = window.innerWidth < 640 || deviceBudget().low;
+  const savedMotion = stateKey ? globeMotion.get(stateKey) : undefined;
   let unitPx = 1;
   let sizeBase = 1;
-  let spinAngle = 0.5;
-  let tilt = IDLE_TILT;
+  let spinAngle = savedMotion?.spin ?? 0.5;
+  let tilt = savedMotion?.tilt ?? IDLE_TILT;
   let zoom = 1;
-  let clock = 0;
+  let clock = savedMotion?.clock ?? 0;
+  const keepMotion = () => {
+    if (stateKey) globeMotion.set(stateKey, { spin: spinAngle, tilt, clock });
+  };
   let pulseAge = 99;
   let ptrX = 0;
   let ptrY = 0;
@@ -897,6 +914,7 @@ function createGlobeEngine(
         zoom += (1 - zoom) * ease;
         focusAmt += (0 - focusAmt) * Math.min(1, dt * 2.2);
       }
+      keepMotion();
     },
     onDraw: drawFrame,
     onContextLost: onFail,
@@ -985,6 +1003,7 @@ function createGlobeEngine(
           tilt = IDLE_TILT;
         }
         focusAge = 0;
+        keepMotion();
         drawFrame(0);
       }
     },
@@ -992,6 +1011,7 @@ function createGlobeEngine(
       runtime?.refresh();
     },
     destroy() {
+      keepMotion();
       const g = runtime?.gl;
       if (g) {
         for (const name of ATTRIBUTES) {
@@ -1021,6 +1041,7 @@ export function ParticleGlobe({
   spin = 0.1,
   atmosphere = true,
   draggable = false,
+  stateKey,
   className,
   ariaLabel,
 }: ParticleGlobeProps) {
@@ -1042,6 +1063,7 @@ export function ParticleGlobe({
       reduced,
       pointerRef,
       dragRef,
+      stateKey,
       () => dataRef.current,
       () => setFailed(true),
     );
@@ -1054,7 +1076,7 @@ export function ParticleGlobe({
       engineRef.current = null;
       engine.destroy();
     };
-  }, [reduced]);
+  }, [reduced, stateKey]);
 
   useEffect(() => {
     engineRef.current?.applyData();
