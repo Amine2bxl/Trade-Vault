@@ -904,7 +904,6 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
       >
         <div>
           <h2 className="tv-title">{t("merged.sizing")}</h2>
-          <p className="tv-prose text-slate-500">{t("calc.subtitle")}</p>
         </div>
         <LotSizeCalculator onAddTrade={onAddTrade} setPage={setPage} embedded />
       </section>

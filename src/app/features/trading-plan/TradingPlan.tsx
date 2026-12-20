@@ -6,7 +6,6 @@ import {
   Layers,
   Ban,
   SunMedium,
-  Target,
   Plus,
   Trash2,
   Check,
@@ -19,7 +18,15 @@ import {
 import type { TKey } from "@/app/i18n/translations";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
-import { Button, PageContainer, PageToolbar, SubNav, Textarea, type SubNavItem } from "@/shared/ui";
+import {
+  Button,
+  Disclosure,
+  PageContainer,
+  PageToolbar,
+  SubNav,
+  Textarea,
+  type SubNavItem,
+} from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import type { Page, Trade } from "@/app/types";
 import Goals from "@/app/features/goals/Goals";
@@ -227,6 +234,7 @@ export default function TradingPlan({
 
      Le choix survit au changement de page : rouvrir le plan pour finir « Mes
      setups » ne doit pas rendre la main sur « Mission ». */
+  const [showGoals, setShowGoals] = useState(false);
   const [partie, setPartie] = useState<PartieId>(() => {
     try {
       const v = localStorage.getItem(PARTIE_KEY);
@@ -682,18 +690,13 @@ export default function TradingPlan({
         )}
       </div>
 
-      {/* ── LES OBJECTIFS (D-027) — la même page, sous le plan : les règles
-          et les cibles se lisent ensemble. L'ancienne adresse `/goals` mène
+      {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne
+          pas noyer le plan dans les détails. L'ancienne adresse `/goals` mène
           ici, à cette ancre. */}
-      <section
-        id="goals"
-        className="scroll-mt-24 space-y-3 border-t border-[var(--tv-border)] pt-5"
-      >
-        <h2 className="tv-title flex items-center gap-2">
-          <Target className="h-4 w-4 text-[var(--tv-highlight)]" aria-hidden />
-          {t("merged.goals")}
-        </h2>
-        <Goals trades={trades} embedded />
+      <section id="goals" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-5">
+        <Disclosure title={t("merged.goals")} open={showGoals} onChange={setShowGoals}>
+          <Goals trades={trades} embedded />
+        </Disclosure>
       </section>
     </PageContainer>
   );

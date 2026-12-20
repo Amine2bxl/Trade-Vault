@@ -500,7 +500,7 @@ html .app-main:has(.dash-hero) .dash-lead {
   width: var(--g);
   aspect-ratio: 1 / 1;
   transform: translateX(-50%);
-  pointer-events: none;
+  pointer-events: auto;
   opacity: 0.95;
   mask-image: linear-gradient(
     180deg,

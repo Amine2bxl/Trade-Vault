@@ -57,17 +57,39 @@ const ParticleGlobe = lazyPage(() =>
   import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
 );
 
-/* Les quatre places qui rythment la journée de trading. Décor : aucun
-   chiffre n'y est lu. */
+/* Les places qui rythment la journée de trading, et d'autres villes du monde :
+   on les relie entre elles pour que le globe vive. Décor : aucun chiffre n'y
+   est lu. */
 const HERO_CITIES = [
   { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
   { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
   { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
   { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
+  { id: "dxb", lat: 25.2, lon: 55.3, weight: 0.7 },
+  { id: "jnb", lat: -26.2, lon: 28.0, weight: 0.6 },
+  { id: "lax", lat: 34.05, lon: -118.24, weight: 0.75 },
+  { id: "sgp", lat: 1.35, lon: 103.82, weight: 0.7 },
+  { id: "sao", lat: -23.55, lon: -46.63, weight: 0.65 },
+  { id: "bue", lat: -34.6, lon: -58.38, weight: 0.6 },
+  { id: "msk", lat: 55.75, lon: 37.62, weight: 0.7 },
 ];
-/* Pas d'arcs sous le héros : ils se levaient au-dessus de l'horizon et
-   traversaient le chiffre. Les places restent, en points lumineux. */
-const HERO_LINKS: { from: string; to: string; value: number }[] = [];
+/* Arcs entre les villes : un maillage léger, pour animer la Terre sans la
+   surcharger. */
+const HERO_LINKS: { from: string; to: string; value: number }[] = (() => {
+  const out: { from: string; to: string; value: number }[] = [];
+  for (let i = 0; i < HERO_CITIES.length; i++) {
+    for (let j = i + 1; j < HERO_CITIES.length; j++) {
+      // On garde ~ la moitié des paires, pour ne pas saturer le globe.
+      if ((i * 7 + j * 13) % 3 !== 0) continue;
+      out.push({
+        from: HERO_CITIES[i].id,
+        to: HERO_CITIES[j].id,
+        value: 0.3 + ((i + j) % 5) * 0.12,
+      });
+    }
+  }
+  return out;
+})();
 
 interface DashboardProps {
   trades: Trade[];
@@ -595,6 +617,7 @@ export default function Dashboard({
                         links={HERO_LINKS}
                         accent={gain ? "#61f8ab" : "#f87171"}
                         spin={0.05}
+                        draggable
                         stateKey="dashboard-hero"
                         className="relative h-full w-full"
                       />

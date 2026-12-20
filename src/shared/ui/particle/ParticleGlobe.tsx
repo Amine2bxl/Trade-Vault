@@ -443,8 +443,8 @@ interface BeaconGeometry {
   count: number;
 }
 
-/** Inclinaison au repos : le pôle Sud est offert à la caméra, l'Antarctique se lit. */
-const IDLE_TILT = -0.32;
+/** Inclinaison au repos : vue entre l'Europe et l'Amérique, pas l'Australie. */
+const IDLE_TILT = 0.42;
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
 
@@ -721,7 +721,7 @@ function createGlobeEngine(
   const savedMotion = stateKey ? globeMotion.get(stateKey) : undefined;
   let unitPx = 1;
   let sizeBase = 1;
-  let spinAngle = savedMotion?.spin ?? 0.5;
+  let spinAngle = savedMotion?.spin ?? 0.62;
   let tilt = savedMotion?.tilt ?? IDLE_TILT;
   let zoom = 1;
   let clock = savedMotion?.clock ?? 0;
