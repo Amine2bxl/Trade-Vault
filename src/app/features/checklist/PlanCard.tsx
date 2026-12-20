@@ -162,7 +162,6 @@ export default function PlanCard({
       <Card variant="glass" pad="default" className="space-y-4 lg:order-1">
         <div>
           <h2 className="tv-title">{t("chk.planTitle")}</h2>
-          <p className="tv-row-label">{t("chk.planHint")}</p>
         </div>
 
         {/* La checklist du plan : cochée à mesure que le plan s'écrit. */}

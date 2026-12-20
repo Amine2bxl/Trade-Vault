@@ -40,8 +40,7 @@ export default function CursorSection() {
   return (
     <section aria-label={t("appearance.cursor")} className="glass rounded-3xl p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-white">{t("appearance.cursor")}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{t("appearance.cursorHint")}</p>
-      <div className="lu-cursor-grid mt-4" role="radiogroup" aria-label={t("appearance.cursor")}>
+      <div className="lu-cursor-grid mt-3" role="radiogroup" aria-label={t("appearance.cursor")}>
         {CURSOR_STYLES.map((id) => {
           const on = id === style;
           return (

@@ -689,49 +689,53 @@ function ReportSheet({
         {/* ── L'ESSENTIEL — les constats, juste sous le verdict ──────────────
           Ils fermaient la feuille, après huit sections : la valeur du rapport
           arrivait en dernier. Tirés des chiffres, jamais inventés. */}
-        {takeaways.length > 0 && (
-          <section className="rp-section rp-essentials">
-            <SectionTitle>{t("reports.takeaways")}</SectionTitle>
-            <ul className="rp-takeaways">
-              {takeaways.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* Constats et chiffres de tête côte à côte dès 1024px (`.rp-duo`) :
+            trois lignes courtes ne valent pas une rangée pleine (D-028). */}
+        <div className="rp-duo">
+          {takeaways.length > 0 && (
+            <section className="rp-section rp-essentials">
+              <SectionTitle>{t("reports.takeaways")}</SectionTitle>
+              <ul className="rp-takeaways">
+                {takeaways.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {/* ── LES CHIFFRES DE TÊTE ───────────────────────────────────────── */}
-        <div className="rp-section rp-kpis">
-          <ReportKpi
-            label={t("stats.winRate")}
-            value={formatPct(r.winRate)}
-            sub={`${r.wins}W / ${r.losses}L${r.breakEven ? ` / ${r.breakEven}BE` : ""}`}
-            good={r.winRate >= 0.5}
-          />
-          <ReportKpi
-            label={t("quant.expectancy")}
-            value={formatPnl(r.expectancy)}
-            sub={
-              r.expectancyR === null
-                ? "—"
-                : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
-            }
-            good={r.expectancy >= 0}
-          />
-          <ReportKpi
-            label={t("reports.profitFactor")}
-            value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
-            sub={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
-            good={r.profitFactor !== null && r.profitFactor >= 1}
-            neutral={r.profitFactor === null}
-          />
-          <ReportKpi
-            label={t("reports.maxDrawdown")}
-            value={r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
-            sub={t("dashboard.peakToTrough")}
-            good={false}
-            neutral
-          />
+          {/* ── LES CHIFFRES DE TÊTE ───────────────────────────────────────── */}
+          <div className="rp-section rp-kpis">
+            <ReportKpi
+              label={t("stats.winRate")}
+              value={formatPct(r.winRate)}
+              sub={`${r.wins}W / ${r.losses}L${r.breakEven ? ` / ${r.breakEven}BE` : ""}`}
+              good={r.winRate >= 0.5}
+            />
+            <ReportKpi
+              label={t("quant.expectancy")}
+              value={formatPnl(r.expectancy)}
+              sub={
+                r.expectancyR === null
+                  ? "—"
+                  : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
+              }
+              good={r.expectancy >= 0}
+            />
+            <ReportKpi
+              label={t("reports.profitFactor")}
+              value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
+              sub={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
+              good={r.profitFactor !== null && r.profitFactor >= 1}
+              neutral={r.profitFactor === null}
+            />
+            <ReportKpi
+              label={t("reports.maxDrawdown")}
+              value={r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
+              sub={t("dashboard.peakToTrough")}
+              good={false}
+              neutral
+            />
+          </div>
         </div>
 
         {/* ── LA COURBE DU MOIS ──────────────────────────────────────────── */}

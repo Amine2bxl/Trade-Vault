@@ -68,9 +68,15 @@ export default function Appearance() {
           en tête. */}
       <ScrollArea className="animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
-          <SceneSection />
-          <CursorSection />
-          <WallpaperSection />
+          {/* Très large (2xl) : environnement et curseur à gauche, photo à
+              droite — une rangée au lieu de trois (D-028). */}
+          <div className="grid gap-5 2xl:grid-cols-2">
+            <div className="space-y-5">
+              <SceneSection />
+              <CursorSection />
+            </div>
+            <WallpaperSection />
+          </div>
           <ThemeSettings />
         </div>
       </ScrollArea>

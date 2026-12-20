@@ -124,7 +124,12 @@ export default function PageHead({
           de <main> (contexte d'empilement z-0) : il se peint derrière tout le
           contenu — poussière d'argent et lumière. */}
       <AmbientField />
-      <div className={cn("app-page-head mx-auto w-full px-4 pt-3 md:px-6 md:pt-5", PAGE_WIDTH)}>
+      <div
+        className={cn(
+          "app-page-head mx-auto w-full px-4 pt-3 md:px-6 md:pt-5 2xl:px-11",
+          PAGE_WIDTH,
+        )}
+      >
         <MobileActions page={page} setPage={setPage} />
         <div className="app-page-titlebar">
           <div className="min-w-0 flex-1">

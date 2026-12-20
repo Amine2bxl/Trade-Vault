@@ -5,6 +5,8 @@
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { Plugin } from "vite";
+import { PHOSPHOR_DEFS_ID, keepPhosphorWeights } from "./src/shared/ui/phosphorWeights";
 
 /**
  * Découpage des dépendances du chunk `index` — MESURE D'ABORD, GAIN ENSUITE.
@@ -44,7 +46,26 @@ function manualChunks(id: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Les icônes ne gardent que les deux graisses dessinées (regular, fill) :
+ * Phosphor en publie six par icône, et c'était l'essentiel du chunk `index`
+ * mesuré au build (D-028). Détail et garde-fous : `phosphorWeights.ts`.
+ * Au build seulement : en dev, les dépendances sont pré-empaquetées.
+ */
+function phosphorWeights(): Plugin {
+  return {
+    name: "tv-phosphor-weights",
+    enforce: "pre",
+    transform(code, id) {
+      if (!PHOSPHOR_DEFS_ID.test(id)) return null;
+      const out = keepPhosphorWeights(code);
+      return out === null ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [phosphorWeights()],
   vite: {
     environments: {
       client: {

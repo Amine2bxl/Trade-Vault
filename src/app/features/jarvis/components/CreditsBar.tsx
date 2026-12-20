@@ -55,7 +55,6 @@ export default function CreditsBar() {
           <Crown className="h-3 w-3" aria-hidden />
           {t(`credits.plan.${tier}`)}
         </span>
-        <span className="tv-row-label truncate">{t("credits.unlimited")}</span>
       </div>
     );
   }

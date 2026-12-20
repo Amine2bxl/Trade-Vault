@@ -234,7 +234,14 @@ export default function TradingPlan({
 
      Le choix survit au changement de page : rouvrir le plan pour finir « Mes
      setups » ne doit pas rendre la main sur « Mission ». */
-  const [showGoals, setShowGoals] = useState(false);
+  // Ouverts d'emblée en très large (2xl), où ils ont leur colonne (D-028).
+  const [showGoals, setShowGoals] = useState(() => {
+    try {
+      return window.matchMedia("(min-width: 1536px)").matches;
+    } catch {
+      return false;
+    }
+  });
   const [partie, setPartie] = useState<PartieId>(() => {
     try {
       const v = localStorage.getItem(PARTIE_KEY);
@@ -343,357 +350,353 @@ export default function TradingPlan({
   return (
     /* Colonne de lecture de 1000 px, ALIGNÉE À GAUCHE sous le titre : un
        `max-w` posé sur le conteneur le centrait, et le plan flottait décalé
-       de 140 px par rapport à l'en-tête et aux onglets. */
-    <PageContainer className="space-y-5 [&>*:not(#goals)]:max-w-[1000px]">
-      {/* ══ LA BARRE DU PLAN ═════════════════════════════════════════════
+       de 140 px par rapport à l'en-tête et aux onglets. En très large (2xl),
+       les objectifs prennent la colonne de droite au lieu de passer dessous
+       (D-028). */
+    <PageContainer className="space-y-5 2xl:grid 2xl:grid-cols-[minmax(0,1000px)_minmax(0,1fr)] 2xl:items-start 2xl:gap-6 2xl:space-y-0">
+      <div className="min-w-0 max-w-[1000px] space-y-5">
+        {/* ══ LA BARRE DU PLAN ═════════════════════════════════════════════
           Les six parties à gauche, l'état d'enregistrement à droite. Elle est
           collante : on passe de « Risque » à « Setups » depuis n'importe quel
           point du formulaire, sans remonter. */}
-      <PageToolbar actions={<EtatSauvegarde etat={saveState} />}>
-        <SubNav
-          items={onglets}
-          value={partie}
-          onChange={ouvrirPartie}
-          ariaLabel={t("tplan.planSections")}
-        />
-      </PageToolbar>
+        <PageToolbar actions={<EtatSauvegarde etat={saveState} />}>
+          <SubNav
+            items={onglets}
+            value={partie}
+            onChange={ouvrirPartie}
+            ariaLabel={t("tplan.planSections")}
+          />
+        </PageToolbar>
 
-      {/* ══ L'ESSENTIEL — la constitution du trader, lue d'un coup d'œil ══ */}
-      <div className="glass animate-fade-in-up space-y-2.5 rounded-2xl px-3.5 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="tv-label text-slate-500">{t("tplan.constitution")}</span>
-          {nextPartie && (
+        {/* ══ L'ESSENTIEL — la constitution du trader, lue d'un coup d'œil ══ */}
+        <div className="glass animate-fade-in-up space-y-2.5 rounded-2xl px-3.5 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="tv-label text-slate-500">{t("tplan.constitution")}</span>
+            {nextPartie && (
+              <button
+                type="button"
+                onClick={() => ouvrirPartie(nextPartie)}
+                className="dash-link inline-flex items-center gap-1 text-xs font-semibold"
+              >
+                {t("tplan.completeNext").replace("{s}", t(`tplan.${nextPartie}` as TKey))}
+                <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            )}
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+            {essentiel.map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                onClick={() => ouvrirPartie(item.partie)}
+                className="group min-w-0 rounded-lg text-left"
+              >
+                <span className="tv-label block truncate text-slate-500 transition-colors group-hover:text-slate-300">
+                  {t(item.label)}
+                </span>
+                <span className="tv-figure block text-sm text-white">{item.value}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* ── Mission & terrain ── */}
+        {partie === "mission" && (
+          <Section icon={Compass} title={t("tplan.missionPlayingField")}>
+            <Field label={t("tplan.myMissionReRead")}>
+              <Textarea
+                value={plan.mission}
+                onChange={(e) => update({ mission: e.target.value })}
+                placeholder={t("tplan.eGBecomeConsistent")}
+                rows={3}
+                className={inputCls}
+              />
+            </Field>
+            <div className="grid gap-3 md:grid-cols-2">
+              <Field label={t("tplan.marketsTraded")}>
+                <MarketChips
+                  markets={plan.markets}
+                  onChange={(m) => update({ markets: m })}
+                  placeholder={t("tplan.nqEurusdEnter")}
+                />
+              </Field>
+              <Field label={t("tplan.tradingWindow")}>
+                <input
+                  value={plan.sessions}
+                  onChange={(e) => update({ sessions: e.target.value })}
+                  placeholder={t("tplan.eG930")}
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Risk management ── */}
+        {partie === "risk" && (
+          <Section icon={ShieldAlert} title={t("tplan.riskManagement")}>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <NumField
+                label={t("tplan.maxRiskTrade")}
+                unit="%"
+                value={plan.risk.maxRiskPerTradePct}
+                onChange={(v) =>
+                  update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))
+                }
+                placeholder="1"
+              />
+              <NumField
+                label={t("tplan.maxDailyLoss")}
+                unit="%"
+                value={plan.risk.maxDailyLossPct}
+                onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
+                placeholder="3"
+              />
+              <NumField
+                label={t("tplan.maxWeeklyLoss")}
+                unit="%"
+                value={plan.risk.maxWeeklyLossPct}
+                onChange={(v) =>
+                  update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))
+                }
+                placeholder="6"
+              />
+              <NumField
+                label={t("tplan.minimumRR")}
+                unit="R"
+                value={plan.risk.minRR}
+                onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
+                placeholder="2"
+              />
+            </div>
+            {/* L'objectif du mois : tant qu'il est vide, la ligne le signale —
+              c'est lui qui remplit la jauge « Objectif mensuel » du copilote. */}
+            <div
+              className={cn(
+                "mt-3 grid items-end gap-3 rounded-2xl border px-3 py-3 sm:grid-cols-[minmax(0,180px)_1fr]",
+                monthly
+                  ? "border-[var(--tv-border)]"
+                  : "border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)]",
+              )}
+            >
+              <NumField
+                label={t("tplan.monthlyTarget")}
+                unit="%"
+                value={monthly}
+                onChange={updateMonthly}
+                placeholder="4"
+              />
+              <p className="pb-2.5 text-[12px] leading-snug text-slate-500">
+                {monthly ? t("tplan.trackedEveryMonthIn") : t("tplan.notSetYetSet")}
+              </p>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Setups ── */}
+        {partie === "setups" && (
+          <Section
+            icon={Layers}
+            title={t("tplan.mySetups")}
+            action={
+              <span
+                className={cn(
+                  "tv-figure tv-figure-secondary inline-flex h-6 shrink-0 items-center rounded-lg border px-2 text-[11px]",
+                  plan.setups.length >= MAX_SETUPS
+                    ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
+                    : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
+                )}
+              >
+                {plan.setups.length}/{MAX_SETUPS}
+              </span>
+            }
+          >
+            <div className="space-y-3">
+              {plan.setups.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
+                  {t("tplan.noSetupDefinedYet")}
+                </div>
+              )}
+
+              {/* Le rappel de concentration n'apparaît qu'à partir du troisième
+                setup — avant, il n'a rien à dire. */}
+              {plan.setups.length >= 3 && (
+                <p
+                  className={cn(
+                    "tv-prose flex items-start gap-2 rounded-xl border px-3 py-2",
+                    plan.setups.length >= MAX_SETUPS
+                      ? "border-amber-500/20 bg-amber-500/[0.07] text-amber-200/90"
+                      : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
+                  )}
+                >
+                  <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                  <span>
+                    {plan.setups.length >= MAX_SETUPS
+                      ? t("tplan.setupLimit").split("{n}").join(String(MAX_SETUPS))
+                      : t("tplan.alreadyASetupB")
+                          .replace("{a}", String(plan.setups.length))
+                          .replace("{b}", String(plan.setups.length > 1 ? "s" : ""))}
+                  </span>
+                </p>
+              )}
+
+              {plan.setups.map((s, i) => (
+                <SetupCard
+                  key={s.id}
+                  setup={s}
+                  index={i}
+                  onChange={(next) =>
+                    update((p) => ({
+                      ...p,
+                      setups: p.setups.map((x) => (x.id === next.id ? next : x)),
+                    }))
+                  }
+                  onDelete={() =>
+                    update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
+                  }
+                />
+              ))}
+
+              {plan.setups.length < MAX_SETUPS && (
+                <button
+                  onClick={() =>
+                    update((p) => ({
+                      ...p,
+                      setups: [
+                        ...p.setups,
+                        { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
+                      ],
+                    }))
+                  }
+                  className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--tv-border-accent)] text-sm font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.07)]"
+                >
+                  <Plus className="h-4 w-4" /> {t("tplan.addASetup")}
+                </button>
+              )}
+            </div>
+          </Section>
+        )}
+
+        {/* ── Limits & discipline ── */}
+        {partie === "limits" && (
+          <Section icon={Ban} title={t("tplan.limitsDiscipline")}>
+            <div className="mb-3 grid grid-cols-2 gap-3">
+              <NumField
+                label={t("tplan.maxTradesDay")}
+                unit=""
+                value={plan.limits.maxTradesPerDay}
+                onChange={(v) =>
+                  update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))
+                }
+                placeholder="3"
+              />
+              <NumField
+                label={t("tplan.stopAfterXLosses")}
+                unit=""
+                value={plan.limits.stopAfterLosses}
+                onChange={(v) =>
+                  update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))
+                }
+                placeholder="2"
+              />
+            </div>
+            <div className="grid gap-2.5 md:grid-cols-2">
+              <Toggle
+                checked={plan.limits.noNews}
+                onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
+                label={t("tplan.noTradingDuringHigh")}
+              />
+              <Toggle
+                checked={plan.limits.noRevenge}
+                onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
+                label={t("tplan.noRevengeTradingEver")}
+              />
+            </div>
+          </Section>
+        )}
+
+        {/* ── Routine ── */}
+        {partie === "routine" && (
+          <Section icon={SunMedium} title={t("tplan.routine")}>
+            <div className="grid gap-3 md:grid-cols-3">
+              <Field label={t("tplan.preMarket")}>
+                <Textarea
+                  value={plan.routine.preMarket}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
+                  }
+                  placeholder={t("tplan.checklistKeyLevelsNews")}
+                  rows={4}
+                  className={inputCls}
+                />
+              </Field>
+              <Field label={t("tplan.postMarket")}>
+                <Textarea
+                  value={plan.routine.postMarket}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
+                  }
+                  placeholder={t("tplan.journalScreenshotsGrade10")}
+                  rows={4}
+                  className={inputCls}
+                />
+              </Field>
+              <Field label={t("tplan.weekly")}>
+                <Textarea
+                  value={plan.routine.weekly}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
+                  }
+                  placeholder={t("tplan.tradeReviewStatsLessons")}
+                  rows={4}
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+          </Section>
+        )}
+
+        {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
+        {partie === "rules" && (
+          <div className="animate-fade-in-up">
+            <TradingRulesSection />
+          </div>
+        )}
+
+        {/* ── Passer d'une partie à la suivante sans remonter aux onglets. ── */}
+        <div className="flex items-center justify-between gap-2">
+          {partieIdx > 0 ? (
             <button
               type="button"
-              onClick={() => ouvrirPartie(nextPartie)}
-              className="dash-link inline-flex items-center gap-1 text-xs font-semibold"
+              onClick={() => ouvrirPartie(PARTIES[partieIdx - 1])}
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
             >
-              {t("tplan.completeNext").replace("{s}", t(`tplan.${nextPartie}` as TKey))}
+              <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
+              {t(`tplan.${PARTIES[partieIdx - 1]}` as TKey)}
+            </button>
+          ) : (
+            <span />
+          )}
+          {partieIdx < PARTIES.length - 1 && (
+            <button
+              type="button"
+              onClick={() => ouvrirPartie(PARTIES[partieIdx + 1])}
+              className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
+            >
+              {t(`tplan.${PARTIES[partieIdx + 1]}` as TKey)}
               <ChevronRight className="h-3.5 w-3.5" aria-hidden />
             </button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
-          {essentiel.map((item) => (
-            <button
-              key={item.label}
-              type="button"
-              onClick={() => ouvrirPartie(item.partie)}
-              className="group min-w-0 rounded-lg text-left"
-            >
-              <span className="tv-label block truncate text-slate-500 transition-colors group-hover:text-slate-300">
-                {t(item.label)}
-              </span>
-              <span className="tv-figure block text-sm text-white">{item.value}</span>
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* ── Mission & terrain ── */}
-      {partie === "mission" && (
-        <Section
-          icon={Compass}
-          title={t("tplan.missionPlayingField")}
-          sub={t("tplan.whyYouTradeWhat")}
-        >
-          <Field label={t("tplan.myMissionReRead")}>
-            <Textarea
-              value={plan.mission}
-              onChange={(e) => update({ mission: e.target.value })}
-              placeholder={t("tplan.eGBecomeConsistent")}
-              rows={3}
-              className={inputCls}
-            />
-          </Field>
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label={t("tplan.marketsTraded")}>
-              <MarketChips
-                markets={plan.markets}
-                onChange={(m) => update({ markets: m })}
-                placeholder={t("tplan.nqEurusdEnter")}
-              />
-            </Field>
-            <Field label={t("tplan.tradingWindow")}>
-              <input
-                value={plan.sessions}
-                onChange={(e) => update({ sessions: e.target.value })}
-                placeholder={t("tplan.eG930")}
-                className={inputCls}
-              />
-            </Field>
-          </div>
-        </Section>
-      )}
-
-      {/* ── Risk management ── */}
-      {partie === "risk" && (
-        <Section
-          icon={ShieldAlert}
-          title={t("tplan.riskManagement")}
-          sub={t("tplan.theNumbersThatKeep")}
-        >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <NumField
-              label={t("tplan.maxRiskTrade")}
-              unit="%"
-              value={plan.risk.maxRiskPerTradePct}
-              onChange={(v) =>
-                update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))
-              }
-              placeholder="1"
-            />
-            <NumField
-              label={t("tplan.maxDailyLoss")}
-              unit="%"
-              value={plan.risk.maxDailyLossPct}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
-              placeholder="3"
-            />
-            <NumField
-              label={t("tplan.maxWeeklyLoss")}
-              unit="%"
-              value={plan.risk.maxWeeklyLossPct}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))}
-              placeholder="6"
-            />
-            <NumField
-              label={t("tplan.minimumRR")}
-              unit="R"
-              value={plan.risk.minRR}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
-              placeholder="2"
-            />
-          </div>
-          {/* L'objectif du mois : tant qu'il est vide, la ligne le signale —
-              c'est lui qui remplit la jauge « Objectif mensuel » du copilote. */}
-          <div
-            className={cn(
-              "mt-3 grid items-end gap-3 rounded-2xl border px-3 py-3 sm:grid-cols-[minmax(0,180px)_1fr]",
-              monthly
-                ? "border-[var(--tv-border)]"
-                : "border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)]",
-            )}
-          >
-            <NumField
-              label={t("tplan.monthlyTarget")}
-              unit="%"
-              value={monthly}
-              onChange={updateMonthly}
-              placeholder="4"
-            />
-            <p className="pb-2.5 text-[12px] leading-snug text-slate-500">
-              {monthly ? t("tplan.trackedEveryMonthIn") : t("tplan.notSetYetSet")}
-            </p>
-          </div>
-        </Section>
-      )}
-
-      {/* ── Setups ── */}
-      {partie === "setups" && (
-        <Section
-          icon={Layers}
-          title={t("tplan.mySetups")}
-          sub={t("tplan.onlyTheSetupsWritten")}
-          action={
-            <span
-              className={cn(
-                "tv-figure tv-figure-secondary inline-flex h-6 shrink-0 items-center rounded-lg border px-2 text-[11px]",
-                plan.setups.length >= MAX_SETUPS
-                  ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
-                  : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-              )}
-            >
-              {plan.setups.length}/{MAX_SETUPS}
-            </span>
-          }
-        >
-          <div className="space-y-3">
-            {plan.setups.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
-                {t("tplan.noSetupDefinedYet")}
-              </div>
-            )}
-
-            {/* Le rappel de concentration n'apparaît qu'à partir du troisième
-                setup — avant, il n'a rien à dire. */}
-            {plan.setups.length >= 3 && (
-              <p
-                className={cn(
-                  "tv-prose flex items-start gap-2 rounded-xl border px-3 py-2",
-                  plan.setups.length >= MAX_SETUPS
-                    ? "border-amber-500/20 bg-amber-500/[0.07] text-amber-200/90"
-                    : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-                )}
-              >
-                <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {plan.setups.length >= MAX_SETUPS
-                    ? t("tplan.setupLimit").split("{n}").join(String(MAX_SETUPS))
-                    : t("tplan.alreadyASetupB")
-                        .replace("{a}", String(plan.setups.length))
-                        .replace("{b}", String(plan.setups.length > 1 ? "s" : ""))}
-                </span>
-              </p>
-            )}
-
-            {plan.setups.map((s, i) => (
-              <SetupCard
-                key={s.id}
-                setup={s}
-                index={i}
-                onChange={(next) =>
-                  update((p) => ({
-                    ...p,
-                    setups: p.setups.map((x) => (x.id === next.id ? next : x)),
-                  }))
-                }
-                onDelete={() =>
-                  update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
-                }
-              />
-            ))}
-
-            {plan.setups.length < MAX_SETUPS && (
-              <button
-                onClick={() =>
-                  update((p) => ({
-                    ...p,
-                    setups: [
-                      ...p.setups,
-                      { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
-                    ],
-                  }))
-                }
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--tv-border-accent)] text-sm font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.07)]"
-              >
-                <Plus className="h-4 w-4" /> {t("tplan.addASetup")}
-              </button>
-            )}
-          </div>
-        </Section>
-      )}
-
-      {/* ── Limits & discipline ── */}
-      {partie === "limits" && (
-        <Section
-          icon={Ban}
-          title={t("tplan.limitsDiscipline")}
-          sub={t("tplan.theGuardrailsThatStop")}
-        >
-          <div className="mb-3 grid grid-cols-2 gap-3">
-            <NumField
-              label={t("tplan.maxTradesDay")}
-              unit=""
-              value={plan.limits.maxTradesPerDay}
-              onChange={(v) =>
-                update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))
-              }
-              placeholder="3"
-            />
-            <NumField
-              label={t("tplan.stopAfterXLosses")}
-              unit=""
-              value={plan.limits.stopAfterLosses}
-              onChange={(v) =>
-                update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))
-              }
-              placeholder="2"
-            />
-          </div>
-          <div className="grid gap-2.5 md:grid-cols-2">
-            <Toggle
-              checked={plan.limits.noNews}
-              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
-              label={t("tplan.noTradingDuringHigh")}
-            />
-            <Toggle
-              checked={plan.limits.noRevenge}
-              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
-              label={t("tplan.noRevengeTradingEver")}
-            />
-          </div>
-        </Section>
-      )}
-
-      {/* ── Routine ── */}
-      {partie === "routine" && (
-        <Section icon={SunMedium} title={t("tplan.routine")} sub={t("tplan.whatYouDoBefore")}>
-          <div className="grid gap-3 md:grid-cols-3">
-            <Field label={t("tplan.preMarket")}>
-              <Textarea
-                value={plan.routine.preMarket}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
-                }
-                placeholder={t("tplan.checklistKeyLevelsNews")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-            <Field label={t("tplan.postMarket")}>
-              <Textarea
-                value={plan.routine.postMarket}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
-                }
-                placeholder={t("tplan.journalScreenshotsGrade10")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-            <Field label={t("tplan.weekly")}>
-              <Textarea
-                value={plan.routine.weekly}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
-                }
-                placeholder={t("tplan.tradeReviewStatsLessons")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-          </div>
-        </Section>
-      )}
-
-      {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
-      {partie === "rules" && (
-        <div className="animate-fade-in-up">
-          <TradingRulesSection />
-        </div>
-      )}
-
-      {/* ── Passer d'une partie à la suivante sans remonter aux onglets. ── */}
-      <div className="flex items-center justify-between gap-2">
-        {partieIdx > 0 ? (
-          <button
-            type="button"
-            onClick={() => ouvrirPartie(PARTIES[partieIdx - 1])}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-            {t(`tplan.${PARTIES[partieIdx - 1]}` as TKey)}
-          </button>
-        ) : (
-          <span />
-        )}
-        {partieIdx < PARTIES.length - 1 && (
-          <button
-            type="button"
-            onClick={() => ouvrirPartie(PARTIES[partieIdx + 1])}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
-          >
-            {t(`tplan.${PARTIES[partieIdx + 1]}` as TKey)}
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          </button>
-        )}
       </div>
 
       {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne
-          pas noyer le plan dans les détails. L'ancienne adresse `/goals` mène
-          ici, à cette ancre. */}
-      <section id="goals" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-5">
+          pas noyer le plan dans les détails ; en très large, à sa droite et
+          ouverts. L'ancienne adresse `/goals` mène ici, à cette ancre. */}
+      <section
+        id="goals"
+        className="scroll-mt-24 border-t border-[var(--tv-border)] pt-5 2xl:border-t-0 2xl:pt-0"
+      >
         <Disclosure title={t("merged.goals")} open={showGoals} onChange={setShowGoals}>
           <Goals trades={trades} embedded />
         </Disclosure>
@@ -756,29 +759,22 @@ const inputCls =
 function Section({
   icon: Icon,
   title,
-  sub,
   action,
   children,
 }: {
   icon: typeof Map;
   title: string;
-  sub: string;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="glass animate-fade-in-up rounded-3xl p-3 md:p-4">
-      <div className="mb-4 flex items-start gap-3">
+      <div className="mb-3 flex items-center gap-3">
         <span className="card-header-icon shrink-0">
           <Icon className="h-4 w-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="tv-title">{title}</h2>
-            {action}
-          </div>
-          <p className="tv-row-label mt-0.5">{sub}</p>
-        </div>
+        <h2 className="tv-title min-w-0 flex-1">{title}</h2>
+        {action}
       </div>
       <div className="space-y-3">{children}</div>
     </div>

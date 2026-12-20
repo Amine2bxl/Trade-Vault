@@ -179,3 +179,13 @@ solution), commandes utiles, leçons.
 - Sept `lazy()` bruts (décor en particules, transfert de trades) passés à `lazyPage` ; garde-fou `tests/lazyPageOnly.test.ts` (les routes `/dev/*` restent libres).
 - Vérifié : pannes injectées dans le navigateur (barre du haut, statut, formulaire de trade, fichier `App.tsx` refusé) à 1440 et 390 px : plus d'écran 500 pour une zone ; pour le fichier refusé, « Try again » recharge.
 - Non corrigé (accord demandé) : `public/sw-push.js` rend `undefined` à `respondWith` quand le réseau échoue sans copie en cache, et garde les fichiers de chaque déploiement sans limite.
+
+## 2026-12-20 — Refonte des échelles (D-028) : largeur, condensation, poids
+- Largeur : `PAGE_WIDTH` 1920 px + `PAGE_GUTTER` partagé par `TopNav`, `PageHead` et `PageContainer`.
+- Condensation à `xl`/`2xl` sur Statistiques, Erreurs, Bibliothèque, Apparence, Rapports, Plan ; textes d'explication retirés (D-020) sur une vingtaine d'écrans.
+- Mesures (hauteur de page en écrans, 1920 px) : Statistiques 4,0 → 2,7 ; Bibliothèque 3,1 → 1,7 ; Apparence 2,2 → 1,1 ; Erreurs 3,1 → 2,8.
+- Poids : cause racine des 422 Ko d'icônes = chaque fichier `@phosphor-icons/react/dist/defs/*.es.js` contient une `Map` des six graisses ; seule `regular`/`fill` sert. Plugin Vite `tv-phosphor-weights` (`src/shared/ui/phosphorWeights.ts`) : paquet principal 737 → 454 Ko.
+- Erreur : `tests/reachability.test.ts` refuse un fichier de `src` importé seulement par `vite.config.ts` → `icons.tsx` importe le type `PhosphorWeightKept`.
+- Erreur : `Bun.Transpiler` dans un test casse le typecheck (`types/bun-test.d.ts` ne déclare pas `Bun`) → vérification par `new Function(body)` sans l'appeler.
+- Piège : la règle globale `button:focus-visible` (hors couche) bat les utilitaires Tailwind → `focus-visible:-outline-offset-4!` pour un anneau intérieur.
+- Environnement : `bun run dev` échoue (EAFNOSUPPORT) dans le conteneur → `bunx vite dev --host 127.0.0.1 --port 8080` avec un `.env.local` factice, supprimé avant commit.

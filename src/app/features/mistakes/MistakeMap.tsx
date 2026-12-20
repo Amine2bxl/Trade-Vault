@@ -214,7 +214,6 @@ export default function MistakeMap({ trades, report, tipDe }: MistakeMapProps) {
             <MapIcon aria-hidden className="h-4 w-4 text-[var(--tv-highlight)]" />
             {mt("title")}
           </h2>
-          <p className="tv-row-label mt-1 max-w-2xl">{mt("subtitle")}</p>
         </div>
         <p className="tv-row-label inline-flex max-w-[270px] items-start gap-1.5">
           <Info aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -236,7 +235,6 @@ export default function MistakeMap({ trades, report, tipDe }: MistakeMapProps) {
           <div className="min-w-0">
             <div className="mb-2">
               <h3 className="tv-label text-slate-500">{mt("listTitle")}</h3>
-              <p className="tv-row-label mt-0.5">{mt("listHint")}</p>
             </div>
             <div className="tv-mm-list grid max-h-[250px] grid-cols-1 gap-1 overflow-y-auto pr-0.5 sm:grid-cols-2 lg:max-h-[500px] lg:grid-cols-1">
               {data.items.map((item) => {

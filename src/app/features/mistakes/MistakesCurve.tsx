@@ -136,7 +136,6 @@ export function MistakesCurve({ trades }: { trades: Trade[] }) {
         <h2 id="mistakes-curve-title" className="tv-section-title">
           {t("mistakes.curveTitle")}
         </h2>
-        <p className="tv-section-sub">{t("mistakes.curveSub")}</p>
       </header>
 
       <div className="tv-mistakes-curve-stage" ref={stageRef}>

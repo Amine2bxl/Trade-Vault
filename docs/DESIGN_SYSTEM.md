@@ -139,13 +139,17 @@ jetons `--tv-relief-*` restent compatibles mais ne peignent plus de relief.
 L'élévation est réservée aux modales et menus ; une carte de graphique ou de
 statistique ne change plus de fond au survol.
 
-`PageContainer` porte les marges communes (`px-3 py-2 md:px-5 md:py-3`) et la
-largeur unique `PAGE_WIDTH` (colonne de 1280 px depuis la coupe Orbita du 2026-12-20, `shared/ui/tokens.ts`), partagée par l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
+`PageContainer` porte les marges communes (`px-3 py-2 md:px-5 md:py-3 2xl:px-10`, même gouttière
+`PAGE_GUTTER` que la barre du haut) et la
+largeur unique `PAGE_WIDTH` (pleine largeur jusqu'à 1920 px depuis D-028, `shared/ui/tokens.ts`), partagée par l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
 directement). Les pages de réglages (Réglages, Profil, Apparence, Abonnement — Brokers est
 masquée, `HIDDEN_PAGES`) passent `measure="settings"` : même cadre que l'en-tête,
 et dedans `SETTINGS_WIDTH` (pleine largeur, elle aussi) ; la page Abonnement
 centre sa carte d'achat (1040 px) — le bord
-gauche ne bouge pas d'un onglet à l'autre. La disposition reste propre à l'usage : courbe dominante au Dashboard,
+gauche ne bouge pas d'un onglet à l'autre. **Pages condensées (D-028)** : sur grand écran, une page se
+répartit en colonnes au lieu de s'allonger — grilles à `xl` (1280 px) et `2xl` (1536 px), rangée de huit
+KPI sur une ligne (`.tv-kpi-grid-4` à huit enfants), panneau secondaire à droite (Objectifs du Plan) ;
+sous 1280 px la page reste empilée. Pas de sous-titre qui explique : le titre de section suffit (D-020). La disposition reste propre à l'usage : courbe dominante au Dashboard,
 tableau sur ordinateur et cartes à deux rangées sur mobile dans le Journal
 (instrument et P&L au-dessus, contexte et actions dessous), colonnes de saisie
 dans le Calculateur, conversation

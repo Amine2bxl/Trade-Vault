@@ -25,7 +25,6 @@ export function NewsDaysCard({ trades }: { trades: Trade[] }) {
     <Card className="p-3 md:p-4 animate-fade-in-up stagger-6">
       <div className="mb-3">
         <h3 className="tv-title">{t("analytics.newsDays")}</h3>
-        <p className="tv-hint mt-0.5">{t("analytics.newsDaysSub")}</p>
       </div>
       {loading ? (
         <div className="h-24 rounded-xl bg-white/[0.02] animate-pulse" />

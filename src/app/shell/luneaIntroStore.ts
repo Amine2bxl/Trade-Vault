@@ -49,3 +49,47 @@ export function subscribeLuneaIntro(listener: () => void): () => void {
 
 export const getLuneaIntroSnapshot = (): LuneaIntroSnapshot => snapshot;
 export const getLuneaIntroServerSnapshot = (): LuneaIntroSnapshot => SERVER;
+
+/* ── QUAND L'INTRO PEUT PARTIR ───────────────────────────────────────────
+   La première entrée de l'onglet garde la mise en scène entière : présence
+   minimale, puis le symbole construit (ou l'attente plafonnée). Une fois vue
+   dans cet onglet, l'intro ne retient plus rien : elle part dès que
+   l'application est prête — même image, aucune seconde imposée (D-028). */
+
+/** Présence minimale, depuis l'apparition : le symbole a le temps de se construire. */
+export const INTRO_MIN_VISIBLE_MS = 1700;
+/** Au-delà, on entre même si le rendu 3D n'a jamais signalé la fin de sa construction. */
+export const INTRO_MAX_WAIT_FOR_BUILD_MS = 4200;
+
+const SEEN_KEY = "tv:intro-seen";
+
+export function introCanLeave(s: {
+  /** Plus aucune porte de chargement, plus de voile de session. */
+  free: boolean;
+  elapsedMs: number;
+  built: boolean;
+  /** L'intro a déjà été jouée en entier dans cet onglet. */
+  seen: boolean;
+}): boolean {
+  if (!s.free) return false;
+  if (s.seen) return true;
+  return (
+    s.elapsedMs >= INTRO_MIN_VISIBLE_MS && (s.built || s.elapsedMs >= INTRO_MAX_WAIT_FOR_BUILD_MS)
+  );
+}
+
+export function introSeenThisTab(): boolean {
+  try {
+    return sessionStorage.getItem(SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+export function markIntroSeen(): void {
+  try {
+    sessionStorage.setItem(SEEN_KEY, "1");
+  } catch {
+    /* stockage indisponible : l'intro rejouera sa mise en scène, rien de plus */
+  }
+}

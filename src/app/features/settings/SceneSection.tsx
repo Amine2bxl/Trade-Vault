@@ -44,9 +44,8 @@ export default function SceneSection() {
   return (
     <section aria-label={t("appearance.scene")} className="glass rounded-3xl p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-white">{t("appearance.scene")}</h2>
-      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{t("appearance.sceneHint")}</p>
       <div
-        className="lu-scene-grid mt-4"
+        className="lu-scene-grid mt-3"
         onPointerLeave={restore}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) restore();

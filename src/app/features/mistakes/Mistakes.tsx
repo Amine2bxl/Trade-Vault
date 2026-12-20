@@ -282,12 +282,13 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               </div>
             )}
           </section>
-
+        </>
+        {/* Large (xl) : les cartes de suivi vont par deux au lieu de
+            s'empiler sur toute la largeur — la page raccourcit (D-028). */}
+        <div className="grid gap-3 md:gap-4 xl:grid-cols-2">
           <section className="glass animate-fade-in-up stagger-1 rounded-3xl px-4 py-4 sm:px-5">
             <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
               <h2 className="tv-title">{t("mistakes.progressTitle")}</h2>
-
-              <p className="tv-row-label">{t("mistakes.declared")}</p>
             </div>
 
             <div className="mt-4 grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[auto_auto_minmax(0,1fr)] lg:gap-8">
@@ -381,10 +382,8 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               )}
             </div>
           </section>
-        </>
-        <BehaviorScenarioCard trades={trades} />
-        <ProgressExperimentCard trades={trades} />
-        <>
+          <BehaviorScenarioCard trades={trades} />
+          <ProgressExperimentCard trades={trades} />
           {adherence.length > 0 && (
             <Card className="p-3 md:p-4">
               <h3 className="tv-title mb-1">{t("mistakes.adherence")}</h3>
@@ -440,7 +439,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           )}
 
           {b.totalIncidents > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 xl:grid-cols-1">
               <Card className="p-3 md:p-4 animate-fade-in-up stagger-6 space-y-4">
                 <div>
                   <h3 className="tv-title mb-2">{t("mistakes.bySession")}</h3>
@@ -491,7 +490,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               </Card>
             </div>
           )}
-        </>
+        </div>
         {/* En bas : la courbe d'equity en particules et ses chiffres. */}
         <MistakesCurve trades={trades} />
       </ScrollArea>

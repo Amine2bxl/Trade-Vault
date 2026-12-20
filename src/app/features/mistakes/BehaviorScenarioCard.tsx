@@ -29,7 +29,6 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
             {t("behavior.title")}
             <Badge variant="warning">{t("behavior.hypothetical")}</Badge>
           </h3>
-          <p className="tv-row-label mt-1 max-w-xl">{t("behavior.subtitle")}</p>
         </div>
         <SelectPicker
           label={t("behavior.after")}
