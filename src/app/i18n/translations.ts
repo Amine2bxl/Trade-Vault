@@ -2239,6 +2239,8 @@ const en = {
   "news.tomorrow": "Tomorrow",
   "news.nextEvent": "Next event",
   "news.dayShort": "d",
+  "news.importance": "Importance",
+  "news.date": "Date",
   "news.thisWeek": "This week",
   "news.all": "All",
   "news.impactHoliday": "Holiday",

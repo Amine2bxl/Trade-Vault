@@ -2768,15 +2768,13 @@ svg.lucide {
    du fond mais sous le texte et les icônes. */
 .btn-primary,
 .btn-ghost,
-.btn-fill,
-.macro-region {
+.btn-fill {
   isolation: isolate;
   overflow: hidden;
 }
 .btn-primary::after,
 .btn-ghost::after,
-.btn-fill::after,
-.macro-region::after {
+.btn-fill::after {
   content: "";
   position: absolute;
   left: var(--fill-x, 50%);
@@ -2796,15 +2794,13 @@ svg.lucide {
 }
 .btn-primary[data-fill="on"]::after,
 .btn-ghost[data-fill="on"]::after,
-.btn-fill[data-fill="on"]::after,
-.macro-region[data-fill="on"]::after {
+.btn-fill[data-fill="on"]::after {
   opacity: 1;
   transform: scale(1);
 }
 .btn-primary[data-press="on"]::after,
 .btn-ghost[data-press="on"]::after,
-.btn-fill[data-press="on"]::after,
-.macro-region[data-press="on"]::after {
+.btn-fill[data-press="on"]::after {
   background: rgb(255 255 255 / 0.3);
 }
 .btn-primary:disabled::after,
@@ -3722,8 +3718,7 @@ a:focus-visible,
 .tv-accent-fill,
 .btn-primary,
 .btn-ghost,
-.btn-fill,
-.macro-region {
+.btn-fill {
   font-weight: 700;
   text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
 }
@@ -5540,7 +5535,9 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   overflow-wrap: anywhere;
 }
 
-/* ── L'ÉCRITURE EN DIRECT ── un curseur au bout du texte qui s'écrit. */
+/* ── L'ÉCRITURE EN DIRECT ── un curseur de terminal au bout du texte qui
+   s'écrit et se décode (voir `TypedAnswer`) ; il bat plus bas
+   (`jarvis-caret`), en deux temps nets, sans fondu ni lueur. */
 .jarvis-typing .insights-md > :last-child::after {
   content: "";
   display: inline-block;
@@ -6179,541 +6176,8 @@ thead .plan-cmp-col.is-pro {
   }
 }
 
-/* ══ LE CALENDRIER ÉCONOMIQUE — façon Forex Factory ══
- * Un TABLEAU dense, pas une liste de cartes : on doit lire d'un coup d'œil
- * l'heure, la devise, l'impact, l'événement et les trois valeurs (réel,
- * prévu, précédent). Sur téléphone la ligne passe sur deux étages. */
-.ff-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.ff-week {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-0);
-}
-.ff-week-btn {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  color: var(--tv-text-secondary);
-}
-.ff-week-btn:hover {
-  background: var(--tv-plate-2);
-  color: var(--tv-text-primary);
-}
-.ff-week-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tv-text-primary);
-  white-space: nowrap;
-}
-.ff-today {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border-accent);
-  background: rgb(var(--tv-accent-rgb) / 0.1);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tv-highlight);
-}
-.ff-next {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 560px;
-  flex: 1 1 260px;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-1);
-}
-.ff-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--tv-border);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ff-source-ok {
-  border-color: rgb(var(--tv-accent-rgb) / 0.3);
-  background: rgb(var(--tv-accent-rgb) / 0.08);
-  color: var(--tv-highlight);
-}
-.ff-source-warn {
-  border-color: rgb(245 158 11 / 0.3);
-  background: rgb(245 158 11 / 0.08);
-  color: #fcd34d;
-}
-.ff-source-time {
-  font-weight: 500;
-  color: var(--tv-text-secondary);
-}
-.ff-table {
-  overflow: hidden;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-1);
-}
-.ff-row {
-  display: grid;
-  grid-template-columns: 76px 72px 64px minmax(0, 1fr) 92px 92px 92px;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 18px;
-  border-top: 1px solid var(--tv-border);
-  font-size: 13px;
-  color: var(--tv-text-primary);
-}
-/* Dans le tableau qui défile, l'en-tête de colonnes reste en haut. */
-.ff-table.tv-scroll .ff-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--tv-plate-1);
-}
-.ff-head {
-  min-height: 38px;
-  border-top: 0;
-  background: var(--tv-plate-0);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tv-text-muted);
-}
-.ff-day {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-top: 1px solid var(--tv-border-strong);
-  background: var(--tv-plate-2);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--tv-text-secondary);
-}
-/* Aujourd'hui se lit par le texte clair et la pastille « Aujourd'hui » :
-   plus de liseré latéral, motif d'interface générée. */
-.ff-day-today {
-  color: var(--tv-text-primary);
-}
-.ff-day-tag {
-  padding: 1px 7px;
-  border-radius: 9999px;
-  background: rgb(var(--tv-accent-rgb) / 0.14);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
-.ff-time {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tv-text-secondary);
-}
-.ff-cur {
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.ff-title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ff-num {
-  text-align: right;
-  white-space: nowrap;
-  color: var(--tv-text-secondary);
-}
-.ff-actual {
-  color: var(--tv-text-primary);
-}
-.ff-num-label {
-  display: none;
-}
-.ff-impact {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-.ff-impact-bar {
-  width: 4px;
-  border-radius: 1px;
-  background: rgb(255 255 255 / 0.1);
-}
-.ff-impact-bar[data-on="high"] {
-  background: #ef4444;
-}
-.ff-impact-bar[data-on="medium"] {
-  background: #f97316;
-}
-.ff-impact-bar[data-on="low"] {
-  background: #eab308;
-}
-.ff-impact-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--tv-text-muted);
-}
-.ff-past {
-  opacity: 0.55;
-}
-.ff-live {
-  background: rgb(var(--tv-accent-rgb) / 0.06);
-}
-/* La prochaine publication : son heure passe à l'accent, sans liseré. */
-.ff-isnext .ff-time {
-  color: var(--tv-accent);
-}
-.ff-live-pill {
-  padding: 0 5px;
-  border-radius: 4px;
-  background: rgb(var(--tv-accent-rgb) / 0.16);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
-@media (max-width: 767px) {
-  .ff-head {
-    display: none;
-  }
-  .ff-row {
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "time cur impact ."
-      "title title title title"
-      "act fc prev prev";
-    row-gap: 4px;
-    padding: 10px 14px;
-  }
-  .ff-row > :nth-child(1) {
-    grid-area: time;
-  }
-  .ff-row > :nth-child(2) {
-    grid-area: cur;
-  }
-  .ff-row > :nth-child(3) {
-    grid-area: impact;
-  }
-  .ff-row > :nth-child(4) {
-    grid-area: title;
-    white-space: normal;
-  }
-  .ff-row > :nth-child(5) {
-    grid-area: act;
-  }
-  .ff-row > :nth-child(6) {
-    grid-area: fc;
-  }
-  .ff-row > :nth-child(7) {
-    grid-area: prev;
-  }
-  .ff-num {
-    display: inline-flex;
-    gap: 4px;
-    text-align: left;
-    font-size: 12px;
-  }
-  .ff-num-label {
-    display: inline;
-    color: var(--tv-text-muted);
-  }
-  .ff-day {
-    padding: 9px 14px;
-  }
-}
-
-/* ══ LE POSTE MACRO — carte du globe et terminal ══
- * Un bandeau au-dessus du tableau : le globe situe les news de la semaine
- * par région, le terminal résume les sessions ouvertes, l'activité de chaque
- * devise et le flux des prochaines 24 h. Masqué sous 1024 px ou sur une
- * fenêtre basse : le tableau garde sa place. */
-.macro-console {
-  display: none;
-}
-@media (min-width: 1024px) and (min-height: 720px) {
-  .macro-console {
-    --macro-h: clamp(280px, 36vh, 440px);
-    display: grid;
-    /* Le globe occupe la grande colonne de gauche ; le terminal se range à droite. */
-    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-    gap: 12px;
-    flex-shrink: 0;
-    margin-bottom: 12px;
-  }
-}
-.macro-panel {
-  overflow: hidden;
-  border: 1px solid var(--tv-border);
-  border-radius: var(--radius-2xl);
-  background: var(--tv-plate-1);
-}
-.macro-globe-panel {
-  position: relative;
-  height: var(--macro-h, 250px);
-}
-.macro-term {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  height: var(--macro-h, 250px);
-  min-width: 0;
-  padding: 10px 12px;
-}
-.macro-term-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-width: 0;
-}
-.macro-term-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tv-text-secondary);
-  white-space: nowrap;
-}
-.macro-term-title svg {
-  color: var(--tv-highlight);
-}
-.macro-sessions {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 10px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--tv-text-muted);
-  white-space: nowrap;
-}
-.macro-session {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-.macro-session i {
-  width: 5px;
-  height: 5px;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.16);
-}
-.macro-session-on {
-  color: var(--tv-text-primary);
-}
-.macro-session-on i {
-  background: var(--tv-highlight);
-}
-.macro-term-body {
-  display: grid;
-  flex: 1;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 12px;
-  min-height: 0;
-}
-.macro-regions {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-auto-rows: 1fr;
-  gap: 6px;
-  min-height: 0;
-}
-.macro-region {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-content: center;
-  gap: 3px 4px;
-  min-width: 0;
-  padding: 5px 7px;
-  border: 1px solid var(--tv-border);
-  border-radius: 10px;
-  background: var(--tv-plate-0);
-  text-align: left;
-  transition:
-    border-color 140ms var(--tv-ease),
-    background-color 140ms var(--tv-ease);
-}
-.macro-region:hover {
-  background: var(--tv-plate-2);
-  border-color: var(--tv-border-strong);
-}
-.macro-region-on {
-  border-color: var(--tv-border-accent);
-  background: rgb(var(--tv-accent-rgb) / 0.08);
-}
-.macro-region-live {
-  border-color: rgb(245 158 11 / 0.4);
-}
-.macro-region-code {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  overflow: hidden;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--tv-text-primary);
-  white-space: nowrap;
-}
-.macro-region-count {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--tv-text-muted);
-  text-align: right;
-}
-.macro-region-meter {
-  grid-column: 1 / -1;
-  height: 2px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.07);
-}
-.macro-region-meter i {
-  display: block;
-  height: 100%;
-  border-radius: 9999px;
-  background: var(--tv-accent);
-  opacity: 0.75;
-}
-.macro-region-on .macro-region-meter i {
-  background: var(--tv-highlight);
-  opacity: 1;
-}
-.macro-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  min-height: 0;
-}
-.macro-flow-label {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tv-text-muted);
-}
-.macro-flow-bars {
-  display: flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 34px;
-  padding: 0 1px;
-  border-bottom: 1px solid var(--tv-border);
-}
-.macro-flow-slot {
-  display: flex;
-  flex: 1;
-  align-items: flex-end;
-  height: 100%;
-}
-.macro-flow-slot i {
-  display: block;
-  width: 100%;
-  border-radius: 2px 2px 0 0;
-  background: var(--tv-accent);
-  opacity: 0.7;
-}
-.macro-flow-slot i[data-empty] {
-  opacity: 0.16;
-}
-.macro-feed {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.macro-feed-row {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 11px;
-  color: var(--tv-text-secondary);
-  white-space: nowrap;
-}
-.macro-feed-time {
-  flex-shrink: 0;
-  color: var(--tv-text-muted);
-}
-.macro-feed-impact {
-  width: 5px;
-  height: 5px;
-  flex-shrink: 0;
-  border-radius: 9999px;
-  background: var(--tv-text-muted);
-}
-.macro-feed-impact.is-high {
-  background: #ef4444;
-}
-.macro-feed-impact.is-medium {
-  background: #f97316;
-}
-.macro-feed-impact.is-low {
-  background: #eab308;
-}
-.macro-feed-cur {
-  flex-shrink: 0;
-  font-weight: 600;
-  color: var(--tv-text-primary);
-}
-.macro-feed-title {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.macro-feed-empty {
-  font-size: 11px;
-  color: var(--tv-text-muted);
-}
+/* ══ LE CALENDRIER ÉCONOMIQUE ══ la Terre libre et le fil vivent dans
+ * `shared/ui/liquid-glass-pages.css` (bloc « NEWS »). */
 
 /* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
  * Le héros, les panneaux puis les tuiles montent dans l'ordre où l'œil les
@@ -11598,14 +11062,6 @@ html.tv-app .tv-set-label {
   html.tv-app .tv-subnav-item {
     min-height: 34px;
   }
-  /* Calendrier économique : une annonce sur deux lignes serrées. */
-  html.tv-app .ff-row {
-    row-gap: 1px;
-    padding: 6px 12px;
-  }
-  html.tv-app .ff-day {
-    padding: 6px 12px;
-  }
   /* Les champs suivent la densité (le zoom de saisie d'iOS est coupé par la
      balise viewport de l'app, voir `shell/App.tsx`). Spécificité d'un simple
      sélecteur d'élément : une classe de champ garde la main. */
@@ -12512,8 +11968,7 @@ html.tv-app .tv-set-label {
   .btn-primary.tv-dashboard-add::before,
   .btn-primary::after,
   .btn-ghost::after,
-  .btn-fill::after,
-  .macro-region::after {
+  .btn-fill::after {
     display: none;
   }
   .btn-ghost,

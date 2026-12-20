@@ -47,6 +47,7 @@ import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
 import Composer from "@/app/features/jarvis/Composer";
+import TypedAnswer from "@/app/features/jarvis/TypedAnswer";
 import { useReveal } from "@/app/shell/useReveal";
 import { CursorTrail } from "@/shared/ui/CursorTrail";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
@@ -784,6 +785,27 @@ function VoiceMoundHarness() {
   );
 }
 
+/* La réponse de Jarvis qui s'écrit et se décode, rejouable d'un clic.
+   Diagnostic du banc uniquement. */
+const TYPED_SAMPLE = `**Ton vendredi te coûte cher.** Sur les 40 derniers trades, le vendredi après-midi pèse -1 240 $ (n = 11).
+
+- Win rate le vendredi : 36 % contre 58 % les autres jours.
+- Trois des quatre plus grosses pertes arrivent après 15 h.
+
+Garde le vendredi pour la revue de la semaine, pas pour chasser un dernier setup.`;
+
+function TypedAnswerHarness() {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="jarvis-thread max-w-[720px] space-y-3">
+      <button type="button" className="btn-ghost btn-sm" onClick={() => setRun((n) => n + 1)}>
+        Rejouer l'écriture
+      </button>
+      <TypedAnswer key={run} content={TYPED_SAMPLE} />
+    </div>
+  );
+}
+
 function ParticlesHarness() {
   const stats = regionStats([], Date.now());
   const equityData = [
@@ -799,6 +821,7 @@ function ParticlesHarness() {
         <BrandWord className="text-white" />
       </div>
       <VoiceMoundHarness />
+      <TypedAnswerHarness />
       <KpiGrid>
         <Kpi label="Trades" value="128" />
         <Kpi label="Win rate" value="54%" />

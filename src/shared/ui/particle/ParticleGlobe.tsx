@@ -99,9 +99,27 @@ export interface ParticleGlobeProps {
   spin?: number;
   /** Grille de latitude/longitude et liseré d'atmosphère. Défaut true. */
   atmosphere?: boolean;
+  /** La Terre se tourne à la main : on la saisit, elle suit le geste, garde
+   *  son élan, puis revient d'elle-même à sa zone (ou à sa rotation). */
+  draggable?: boolean;
   className?: string;
   ariaLabel?: string;
 }
+
+/** Le geste en cours : déplacements cumulés depuis le dernier tic. */
+interface DragState {
+  active: boolean;
+  dx: number;
+  dy: number;
+}
+
+/** Après un geste, la main garde la Terre ce temps-là (s) avant que le focus
+ *  ou la rotation libre ne reprennent la main. */
+const HAND_HOLD = 3.2;
+/** Frottement de l'élan (par seconde) : un lancer s'éteint en ~1 s. */
+const HAND_FRICTION = 2.6;
+/** Vitesse d'élan maximale (rad/s) : au plus un quart de tour de glisse. */
+const HAND_MAX_SPEED = 4;
 
 /* ───────────────────────────── Shader ───────────────────────────── */
 
@@ -681,6 +699,7 @@ function createGlobeEngine(
   canvas: HTMLCanvasElement,
   reduced: boolean,
   pointer: { readonly current: PointerState },
+  drag: { readonly current: DragState },
   read: () => GlobeData,
   onFail: () => void,
 ): GlobeEngine | null {
@@ -698,6 +717,10 @@ function createGlobeEngine(
   let presence = 0;
   let lookX = 0;
   let lookY = 0;
+  // La main : élan du dernier geste et temps restant avant de rendre la Terre.
+  let velSpin = 0;
+  let velTilt = 0;
+  let handHold = 0;
 
   // État du focus de zone (tout est lissé dans onTick).
   let focusDir: [number, number, number] = [0, 0, 1];
@@ -796,7 +819,38 @@ function createGlobeEngine(
       clock += dt;
       pulseAge += dt;
       focusAge += dt;
-      const { x, y, on } = pointer.current;
+      const { x, y, on: hovering } = pointer.current;
+      const hand = drag.current;
+      // La surface suit le doigt : un pixel de geste = un pixel d'arc au
+      // limbe (rayon `unitPx × zoom`). Glisser à droite fait tourner vers la
+      // droite, glisser vers le bas amène le Nord.
+      if (hand.active || hand.dx !== 0 || hand.dy !== 0) {
+        const k = 1 / (unitPx * zoom);
+        const dSpin = hand.dx * k;
+        const dTilt = hand.dy * k;
+        hand.dx = 0;
+        hand.dy = 0;
+        spinAngle += dSpin;
+        tilt = clamp(tilt + dTilt, -1.2, 1.2);
+        if (dt > 0) {
+          // Élan borné : un coup sec lance la Terre, il ne la fait pas
+          // tourner sur elle-même pendant des secondes.
+          velSpin = clamp(velSpin * 0.6 + (dSpin / dt) * 0.4, -HAND_MAX_SPEED, HAND_MAX_SPEED);
+          velTilt = clamp(velTilt * 0.6 + (dTilt / dt) * 0.4, -HAND_MAX_SPEED, HAND_MAX_SPEED);
+        }
+        if (hand.active) handHold = HAND_HOLD;
+      }
+      if (!hand.active) {
+        spinAngle += velSpin * dt;
+        tilt = clamp(tilt + velTilt * dt, -1.2, 1.2);
+        const decay = Math.exp(-dt * HAND_FRICTION);
+        velSpin *= decay;
+        velTilt *= decay;
+        handHold = Math.max(0, handHold - dt);
+      }
+      const held = hand.active || handHold > 0;
+      // Pendant le geste, le regard du curseur se tait : un seul maître.
+      const on = hovering && !held;
       const rect = canvas.getBoundingClientRect();
       // Le zoom grossit aussi l'espace de forme : on divise par `zoom` pour
       // que le curseur reste aligné sur les grains.
@@ -816,21 +870,27 @@ function createGlobeEngine(
       // Vol de caméra : ~1 s pour amener la zone au centre.
       const ease = Math.min(1, dt * 2.4);
       if (f) {
-        const yaw = -f.lon * DEG;
-        spinAngle += shortestAngle(yaw - spinAngle) * ease;
         const targetTilt = clamp(f.lat * DEG, -1.2, 1.2);
+        // La main prime : la caméra ne revient sur la zone qu'une fois la
+        // Terre rendue, par le même vol doux.
+        if (!held) {
+          spinAngle += shortestAngle(-f.lon * DEG - spinAngle) * ease;
+          tilt += (targetTilt - tilt) * ease;
+        }
         const targetZoom = clamp(f.zoom ?? FOCUS_ZOOM_DEFAULT, FOCUS_ZOOM_MIN, FOCUS_ZOOM_MAX);
         const targetSpan =
           clamp(f.span ?? FOCUS_SPAN_DEFAULT, FOCUS_SPAN_MIN, FOCUS_SPAN_MAX) * DEG;
-        tilt += (targetTilt - tilt) * ease;
         zoom += (targetZoom - zoom) * ease;
         focusSpan += (targetSpan - focusSpan) * ease;
         focusAmt += (1 - focusAmt) * Math.min(1, dt * 2.6);
       } else {
         // Retour à la rotation libre, depuis l'angle courant (aucun saut).
-        spinAngle += dt * d.spin * (1 - 0.55 * presence);
-        const idleTilt = IDLE_TILT + Math.sin(clock * 0.27) * 0.05;
-        tilt += (idleTilt - tilt) * Math.min(1, dt * 1.6);
+        // Tenue en main, la Terre ne tourne que par le geste et son élan.
+        if (!held) {
+          spinAngle += dt * d.spin * (1 - 0.55 * presence);
+          const idleTilt = IDLE_TILT + Math.sin(clock * 0.27) * 0.05;
+          tilt += (idleTilt - tilt) * Math.min(1, dt * 0.8);
+        }
         zoom += (1 - zoom) * ease;
         focusAmt += (0 - focusAmt) * Math.min(1, dt * 2.2);
       }
@@ -957,12 +1017,15 @@ export function ParticleGlobe({
   accent = "#31d68a",
   spin = 0.1,
   atmosphere = true,
+  draggable = false,
   className,
   ariaLabel,
 }: ParticleGlobeProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<GlobeEngine | null>(null);
   const pointerRef = useRef<PointerState>({ x: 0, y: 0, on: false });
+  const dragRef = useRef<DragState>({ active: false, dx: 0, dy: 0 });
+  const lastRef = useRef<{ id: number; x: number; y: number } | null>(null);
   const dataRef = useRef<GlobeData>({ cities, links, focus, accent, spin, atmosphere });
   dataRef.current = { cities, links, focus, accent, spin, atmosphere };
   const reduced = useReducedMotion();
@@ -975,6 +1038,7 @@ export function ParticleGlobe({
       canvas,
       reduced,
       pointerRef,
+      dragRef,
       () => dataRef.current,
       () => setFailed(true),
     );
@@ -993,9 +1057,38 @@ export function ParticleGlobe({
     engineRef.current?.applyData();
   }, [cities, links, focus, accent, atmosphere, reduced]);
 
+  // Mouvement réduit : la Terre ne s'anime pas, elle ne se tourne donc pas.
+  const canDrag = draggable && !reduced && !failed;
+
   const handleMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const last = lastRef.current;
+    if (last && last.id === event.pointerId) {
+      dragRef.current.dx += event.clientX - last.x;
+      dragRef.current.dy += event.clientY - last.y;
+      last.x = event.clientX;
+      last.y = event.clientY;
+    }
     if (event.pointerType === "touch") return;
     pointerRef.current = { x: event.clientX, y: event.clientY, on: true };
+  };
+  const handleDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (!canDrag || (event.pointerType === "mouse" && event.button !== 0)) return;
+    try {
+      // Le geste continue hors de la Terre ; sans capture (pointeur déjà
+      // relâché), il s'arrête simplement au bord.
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* rien : le geste reste local */
+    }
+    event.currentTarget.style.cursor = "grabbing";
+    lastRef.current = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    dragRef.current.active = true;
+  };
+  const handleEnd = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (lastRef.current?.id !== event.pointerId) return;
+    lastRef.current = null;
+    dragRef.current.active = false;
+    event.currentTarget.style.cursor = "grab";
   };
 
   return (
@@ -1003,6 +1096,13 @@ export function ParticleGlobe({
       role={ariaLabel ? "img" : undefined}
       aria-label={ariaLabel}
       className={cn("overflow-hidden", className ?? "relative h-[520px] w-full")}
+      // Le geste horizontal tourne la Terre ; le vertical, sur un écran
+      // tactile, reste au défilement de la page.
+      style={canDrag ? { cursor: "grab", touchAction: "pan-y" } : undefined}
+      onPointerDown={canDrag ? handleDown : undefined}
+      onPointerUp={canDrag ? handleEnd : undefined}
+      onPointerCancel={canDrag ? handleEnd : undefined}
+      onLostPointerCapture={canDrag ? handleEnd : undefined}
       onPointerMove={handleMove}
       onPointerLeave={() => {
         pointerRef.current = { ...pointerRef.current, on: false };

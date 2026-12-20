@@ -21,9 +21,7 @@
 .stat-card,
 .stat-card-elevated,
 .panel,
-.dash-panel,
-.macro-panel,
-.ff-table {
+.dash-panel {
   position: relative;
   isolation: isolate;
   border: 1px solid rgb(255 255 255 / 0.08);

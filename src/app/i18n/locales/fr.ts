@@ -2163,6 +2163,8 @@ const fr: Dict = {
   "news.tomorrow": "Demain",
   "news.nextEvent": "Prochain événement",
   "news.dayShort": "j",
+  "news.importance": "Importance",
+  "news.date": "Date",
   "news.thisWeek": "Cette semaine",
   "news.all": "Tout",
   "news.impactHoliday": "Férié",

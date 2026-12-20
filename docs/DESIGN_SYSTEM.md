@@ -174,8 +174,9 @@ sans champ de particules ni flash plein écran.
    un corps en particules sur sa page (`ParticleAgent`, le geste suit son
    activité — écoute, réfléchit, parle ; la tête suit le curseur, anneau au
    clic) ; globe en particules (`ParticleGlobe`) sous le chiffre héros, teinté
-   par le P&L de la période, et sur News (régions et enchaînement des
-   publications) ; courbe d'equity en particules (`ParticleEquityCurve`, vraies
+   par le P&L de la période, et sur News, LIBRE (sans carte ni liseré, bords
+   fondus, collée à gauche du fil, elle se tourne à la main avec élan puis
+   revient sur la région de la publication visée ; accent argent) ; courbe d'equity en particules (`ParticleEquityCurve`, vraies
    valeurs, creux sous le plus haut en rouge) en bas de Mistakes, avec ses
    cinq métriques et leur `n`.
 5. La **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de
@@ -523,8 +524,11 @@ la valeur. Les minutes importées hors du pas restent disponibles. Pas de
    accepter `09:47` sans arrondi ni attente.
 
 **Filtres de page :** `FilterControls.tsx` est le point d’assemblage commun au
-Journal, à Analytics, aux actualités économiques, à la saisonnalité et à
-l’Inbox. Le déclencheur affiche le résumé actif (nom complet accessible, texte
+Journal, à Analytics, à la saisonnalité et à l’Inbox. Exception voulue : le
+calendrier économique n'a que **trois** filtres (importance, devises, date),
+posés directement en pastilles `MultiPicker` / `SelectPicker` sur une seule
+barre au-dessus du fil (2026-12-20) ; au-delà de trois, on revient à
+`FilterControls`. Le déclencheur affiche le résumé actif (nom complet accessible, texte
 tronqué si nécessaire) et son nombre. Toutes les `FilterSection` s’ouvrent
 avec le panneau (plus d’accordéon) : un filtre est à **deux gestes** au plus,
 et tout se règle d’un coup ; chaque section affiche sa valeur active à droite

@@ -37,6 +37,8 @@ le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
   défilement, traînée de mercure, budget d'appareil sur la 3D, un seul buste Jarvis (2026-12-20).
 - D-025 : la page coule (mode ajusté retiré, sauf Jarvis et mur Premium), le fond suit le défilement, étoiles
   filantes discrètes ; barre personnalisable (épingles `navPins.ts`, « Plus », G + lettre) ; dictée Jarvis en grains.
+- D-026 : News = la Terre libre (sans cadre, se tourne à la main) + fil à droite, trois filtres (importance, devises,
+  date) ; réponses de Jarvis qui s'écrivent en se décodant (2026-12-20).
 - Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
 
 ## Prochaines étapes

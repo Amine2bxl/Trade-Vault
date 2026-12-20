@@ -6,7 +6,7 @@ import { cn } from "./cn";
  *
  * Depuis D-025 (2026-12-20), la page coule : la région s'allonge avec elle et
  * c'est `<main>` qui défile, le fond avec. Le nom et la classe `tv-scroll`
- * restent comme repère (en-têtes collants des tableaux, `.ff-table`).
+ * restent comme repère (en-têtes collants des tableaux).
  */
 export function ScrollArea({ className, children, ...rest }: ComponentProps<"div">) {
   return (

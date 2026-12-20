@@ -368,7 +368,6 @@ html {
     .tv-account-list,
     .tv-disclosure,
     .strategy-welcome,
-    .macro-panel,
     .calc-market,
     .tv-mm-stage,
     .tv-set-hero
@@ -381,16 +380,7 @@ html {
 }
 /* Nues : les cellules et bandeaux qui vivent DANS un bloc, et tout voile
    posé dans un autre voile. */
-.app-main
-  :is(
-    .tv-kpi,
-    .tv-kpi-inset,
-    .tv-missed-leak,
-    .sub-strip,
-    .tv-toolbar,
-    .dash-month-stats,
-    .ff-table
-  ),
+.app-main :is(.tv-kpi, .tv-kpi-inset, .tv-missed-leak, .sub-strip, .tv-toolbar, .dash-month-stats),
 .app-main
   :is(
     .glass,
@@ -405,7 +395,6 @@ html {
     .tv-account-list,
     .tv-disclosure,
     .strategy-welcome,
-    .macro-panel,
     .calc-market,
     .tv-mm-stage,
     .tv-set-hero
@@ -423,7 +412,6 @@ html {
     .tv-account-list,
     .tv-disclosure,
     .strategy-welcome,
-    .macro-panel,
     .calc-market,
     .tv-mm-stage,
     .tv-set-hero
