@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BrandWord } from "@/shared/ui";
 import { createLuneaLogoRenderer } from "@/shared/ui/lunea-logo-3d";
 import {
@@ -164,11 +164,35 @@ export function LuneaIntro() {
     return () => window.clearTimeout(id);
   }, [phase]);
 
+  // Un champ d'étoiles déterministe — l'« astra » de l'intro, qui scintille.
+  const stars = useMemo(() => {
+    const out: { x: number; y: number; r: number; o: number }[] = [];
+    let s = 1337;
+    const rnd = () => {
+      s = (s * 9301 + 49297) % 233280;
+      return s / 233280;
+    };
+    for (let i = 0; i < 110; i++) {
+      out.push({ x: rnd() * 100, y: rnd() * 100, r: 0.04 + rnd() * 0.22, o: 0.15 + rnd() * 0.7 });
+    }
+    return out;
+  }, []);
+
   if (phase === "done") return null;
 
   return (
     <div className="lunea-intro" data-phase={phase} aria-busy={active || undefined}>
       <div className="lunea-intro__sky" aria-hidden />
+      <svg
+        className="lunea-intro__astra"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden
+      >
+        {stars.map((s, i) => (
+          <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#ffffff" opacity={s.o} />
+        ))}
+      </svg>
       <div className="lunea-intro__stage" aria-hidden>
         <div
           className="lunea-intro__logo"

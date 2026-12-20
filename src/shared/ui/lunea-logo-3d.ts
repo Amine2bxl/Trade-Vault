@@ -93,8 +93,9 @@ float sdTorus(vec3 p, float R, float r) {
 float sdCore(vec3 p) {
   float s = max(uCoreS, 0.0001);
   float wob = sin(p.x * 7.0 + uTime * 1.3) * sin(p.y * 6.0 - uTime * 1.1) * sin(p.z * 7.0 + uTime * 0.9);
-  float breathe = 1.0 + 0.025 * sin(uTime * 1.7);
-  return length(p) - RC * s * breathe + 0.006 * wob * s;
+  float breathe = 1.0 + 0.04 * sin(uTime * 1.7);
+  float morph = 1.0 + 0.03 * sin(uTime * 0.9) * cos(p.x * 4.0 + p.y * 3.0);
+  return length(p) - RC * s * breathe * morph + 0.012 * wob * s;
 }
 
 /* Identifiant de matière : 0 noyau, 1 anneau A, 2 anneau B, 3 gouttes. */
@@ -279,11 +280,11 @@ function ringPose(t: number, spinIn: number) {
   const deg = Math.PI / 180;
   const worldA = mul(
     rz(-28 * deg + Math.sin(t * 0.21) * 10 * deg),
-    mul(rx(26 * deg + t * 0.55 + spinIn), ry(t * 0.9)),
+    mul(rx(26 * deg + t * 0.85 + spinIn), ry(t * 1.25)),
   );
   const worldB = mul(
     rz(42 * deg + Math.sin(t * 0.17 + 1.3) * 12 * deg),
-    mul(rx(36 * deg - t * 0.42 - spinIn * 0.8), ry(-t * 0.7)),
+    mul(rx(36 * deg - t * 0.62 - spinIn * 0.8), ry(-t * 0.95)),
   );
   return { worldA, worldB };
 }
@@ -388,8 +389,8 @@ export function createLuneaLogoRenderer(
     const spinIn = Math.pow(1 - ringA, 2) * 3.2;
 
     const { worldA, worldB } = ringPose(t, spinIn);
-    const dA = 0.94 * ringA;
-    const dB = 0.74 * ringB;
+    const dA = 0.94 * ringA * (1 + 0.035 * Math.sin(t * 2.3));
+    const dB = 0.74 * ringB * (1 + 0.03 * Math.sin(t * 1.9 + 1.1));
     const pA = t * 1.1;
     const pB = -t * 0.85 + 2.1;
     const drop0 = apply(worldA, [dA * Math.cos(pA), 0, dA * Math.sin(pA)]);

@@ -53,6 +53,37 @@ html:has(#lunea-intro-on) .lunea-intro,
   flex-direction: column;
   align-items: center;
   transform-origin: 50% 40%;
+  animation: lunea-stage-drift 18s ease-in-out infinite alternate;
+}
+
+/* Astra : un champ d'étoiles qui scintille, pour que l'intro soit un ciel. */
+.lunea-intro__astra {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+  animation: lunea-astra-twinkle 6s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+  filter: blur(0.3px);
+}
+@keyframes lunea-astra-twinkle {
+  0%, 100% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.02);
+  }
+}
+@keyframes lunea-stage-drift {
+  0% {
+    transform: rotate(-1.5deg) translateY(0);
+  }
+  100% {
+    transform: rotate(1.5deg) translateY(-6px);
+  }
 }
 
 /* Le symbole : grand, carré, sans plaque. */
