@@ -22,6 +22,7 @@ import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
 import { installOriginFill } from "@/shared/ui/originFill";
 import { GlassIconReveal } from "@/shared/ui/liquid-glass-logo-reveal";
+import { BrandWord } from "@/shared/ui";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
@@ -123,7 +124,7 @@ const SESSION_VEIL_SCRIPT =
   // Le même couple que `LoadingScreen` : le sigle au-dessus du mot, pour que
   // la marque ne change pas entre le voile pré-hydratation et l'écran React.
   'body::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;' +
-  "background:url(/icon-192.png) no-repeat center calc(50% - 16px)/34px 34px}" +
+  "background:url(/branding/lunea-symbol.svg) no-repeat center calc(50% - 16px)/34px 34px}" +
   'body::after{content:"LUNEA";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
   "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
   "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
@@ -423,12 +424,20 @@ function RootComponent() {
             position: "fixed",
             inset: 0,
             zIndex: 2147483647,
-            display: "grid",
-            placeItems: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
             background: "#050607",
           }}
         >
-          <GlassIconReveal logo="/icon-192.png" speed={0.45} tileSize={160} />
+          <GlassIconReveal
+            logo="/branding/lunea-symbol.svg"
+            speed={1}
+            tileSize={240}
+            className="lg-logo-reveal--bare"
+          />
+          <BrandWord className="mt-2 text-[0.95rem] text-white" />
         </div>
       )}
     </QueryClientProvider>

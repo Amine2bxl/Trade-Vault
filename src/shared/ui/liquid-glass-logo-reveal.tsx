@@ -2,7 +2,7 @@
 
 import clsx from "clsx";
 import { forwardRef, useImperativeHandle, useLayoutEffect, useRef, useState } from "react";
-import type { HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes } from "react";
 import {
   createLogoRevealRenderer,
   LOGO_REVEAL_LENGTH,
@@ -316,10 +316,12 @@ GlassLogoReveal.displayName = "GlassLogoReveal";
 
 // Back-compat alias with the previous Canvas API name.
 export function GlassIconReveal({
-  logo = "/icon-192.png",
+  logo = "/branding/lunea-symbol.svg",
   label = "LUNEA",
   tileSize,
   speed,
+  className,
+  style,
   ...rest
 }: {
   logo?: string;
@@ -327,17 +329,17 @@ export function GlassIconReveal({
   tileSize?: number;
   speed?: number;
   className?: string;
+  style?: CSSProperties;
 }) {
   // Map old props onto the new WebGL component. tileSize/speed are best-effort.
-  const style = tileSize ? { width: tileSize, height: tileSize } : undefined;
   return (
     <GlassLogoReveal
+      {...rest}
       markSrc={logo}
       label={label}
       duration={speed ? 2600 / Math.max(0.1, speed) : 2600}
-      className={clsx("inline-block", rest.className)}
-      style={style}
-      {...rest}
+      className={className}
+      style={{ ...(tileSize ? { width: tileSize, height: tileSize } : null), ...style }}
     />
   );
 }

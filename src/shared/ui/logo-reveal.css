@@ -24,9 +24,19 @@
     color: var(--lg-logo-reveal-ink);
   }
 
-  [data-lg-theme='light'] .lg-logo-reveal {
+  [data-lg-theme="light"] .lg-logo-reveal {
     --lg-logo-reveal-stage: #faf9f7;
     --lg-logo-reveal-ink: #222224;
+  }
+
+  /* Sur l'écran de chargement LUNEA, pas de plaque sombre autour du logo :
+     le verre et le symbole flottent directement sur le fond de la page. */
+  .lg-logo-reveal.lg-logo-reveal--bare {
+    --lg-logo-reveal-stage: transparent;
+    --lg-logo-reveal-ink: #f5f5f7;
+    --lg-logo-reveal-size: 40cqmin;
+    background-color: transparent;
+    color: #f5f5f7;
   }
 
   /* The glass tile grows to a little under twice the mark, so nearly half the stage leaves room. */
@@ -47,26 +57,26 @@
     user-select: none;
   }
 
-  .lg-logo-reveal[data-state='ended'] .lg-logo-reveal-canvas {
+  .lg-logo-reveal[data-state="ended"] .lg-logo-reveal-canvas {
     opacity: 0;
     transition: opacity 240ms var(--lg-ease-out, cubic-bezier(0.32, 0.72, 0, 1));
   }
 
   /* With scripting the canvas draws everything until the glass has gone. */
   @media (scripting: enabled) {
-    .lg-logo-reveal:not([data-state='ended']) .lg-logo-reveal-mark {
+    .lg-logo-reveal:not([data-state="ended"]) .lg-logo-reveal-mark {
       visibility: hidden;
     }
   }
 
   /* Reduced motion and reduced transparency keep the mark and drop the glass. */
-  html[data-lg-reduce-motion='1'] .lg-logo-reveal-mark,
-  html[data-lg-reduce-transparency='1'] .lg-logo-reveal-mark {
+  html[data-lg-reduce-motion="1"] .lg-logo-reveal-mark,
+  html[data-lg-reduce-transparency="1"] .lg-logo-reveal-mark {
     visibility: visible;
   }
 
-  html[data-lg-reduce-motion='1'] .lg-logo-reveal-canvas,
-  html[data-lg-reduce-transparency='1'] .lg-logo-reveal-canvas {
+  html[data-lg-reduce-motion="1"] .lg-logo-reveal-canvas,
+  html[data-lg-reduce-transparency="1"] .lg-logo-reveal-canvas {
     visibility: hidden;
   }
 
