@@ -331,9 +331,17 @@ prolongé, 30 images/s pour respirer, densité adaptée à l'appareil et réduit
 en direct si les images arrivent en retard, image fixe sous
 `prefers-reduced-motion`, repli sur `JarvisOrb` sans WebGL.
 
-**Changement de page** : un seul mouvement. L'enveloppe (`.page-in`) fond en
-180 ms sans se déplacer ; seules les cartes portent `fade-in-up` (6 px). Deux
-glissements superposés se lisaient comme un « zoom en deux temps ». Jarvis et
+**Changement de page** : un seul mouvement, mais un geste par espace
+(2026-12-21). `PageTransition` pose `data-enter` et `data-enter-scope` sur
+l'enveloppe : `rise` (Dashboard, Jarvis), `slide` (Journal, Calendrier,
+Bibliothèque, Setups manqués), `zoom` (Analytics, Erreurs, Rapports,
+Monte-Carlo, Saisonnalité), `drop` (Checklist, Plan, Objectifs, News,
+Calculateur), `fade` (Réglages, compte). Tous durent 300 ms, en `transform` +
+`opacité` uniquement. Sur les pages sans blocs animés, c'est l'enveloppe
+(`.page-in`, `tv-enter-*` dans `theme/argent.css`) qui porte le geste ; sur
+celles dont les blocs portent `.dash-arrive`, l'enveloppe ne fait que fondre
+(180 ms) et le geste est porté par les blocs (`--enter-kf`). Jamais deux
+voyages superposés, réduits en `prefers-reduced-motion`. Jarvis et
 le mur Premium mesurent leur hauteur AVANT la peinture (`useAvailableHeight` :
 effet de mise en page, `offsetTop` insensible aux `transform`,
 `ResizeObserver` synchrone) et la barre de tête se remplit avant la peinture
