@@ -49,14 +49,15 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
     <meta name="theme-color" content="${FOND}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" />
     <style>
       :root { --bg:${FOND}; --accent:${ACCENT};
-        --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+        --font-body:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }
       html,body { margin:0; height:100%; }
       body {
         font: 15px/1.6 var(--font-body); letter-spacing:-.01em;
+        font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
         color:#d7dbe0; background:var(--bg);
         display:grid; place-items:center; min-height:100dvh; padding:1.5rem;
         overflow:hidden; position:relative; -webkit-font-smoothing:antialiased;

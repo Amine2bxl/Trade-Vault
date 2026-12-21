@@ -27,7 +27,6 @@ import {
   rangeBounds,
   type RangeValue,
 } from "@/shared/ui";
-import LibraryHoverPreview, { type HoverAnchor } from "./LibraryHoverPreview";
 import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
@@ -107,7 +106,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<{ trade: Trade; anchor: HoverAnchor } | null>(null);
 
   const dayFmt = useMemo(
     () =>
@@ -212,21 +210,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
   const viewingIdx = viewingId ? filtered.findIndex((tr) => tr.id === viewingId) : -1;
   const viewing = viewingIdx >= 0 ? filtered[viewingIdx] : null;
 
-  // L'aperçu flottant ne doit jamais rester figé pendant qu'on fait défiler
-  // ou qu'on redimensionne (que le défilement soit dans la grille ou la page).
-  useEffect(() => {
-    if (!hovered) return;
-    const clear = () => setHovered(null);
-    window.addEventListener("scroll", clear, true);
-    window.addEventListener("resize", clear);
-    return () => {
-      window.removeEventListener("scroll", clear, true);
-      window.removeEventListener("resize", clear);
-    };
-  }, [hovered]);
-
   const onGridScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    setHovered(null);
     const el = e.currentTarget;
     if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
       setVisibleCount((c) => c + PAGE_SIZE);
@@ -285,7 +269,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
   };
 
   const openTrade = (id: string) => {
-    setHovered(null);
     setViewingId(id);
   };
 
@@ -443,7 +426,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                     key={trade.id}
                     variant="plain"
                     hover
-                    className="pm-item group relative overflow-hidden"
+                    className="pm-item relative overflow-hidden"
                     style={{ "--d": `${Math.min(i, 8) * 0.035}s` } as CSSProperties}
                   >
                     <FavoriteButton
@@ -454,18 +437,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                     <button
                       type="button"
                       onClick={() => openTrade(trade.id)}
-                      onPointerEnter={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setHovered({
-                          trade,
-                          anchor: { left: rect.left, right: rect.right, top: rect.top },
-                        });
-                      }}
-                      onPointerLeave={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        setHovered((prev) => (prev?.trade.id === trade.id ? null : prev));
-                      }}
                       aria-label={`${t("library.openTrade")} ${trade.symbol} · ${dayFmt.format(
                         new Date(`${trade.date}T12:00:00`),
                       )}`}
@@ -478,7 +449,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                             url={screenshotUrls[firstShot] ?? ""}
                             alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
                             boxClassName="absolute inset-0 h-full w-full"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            className="h-full w-full object-cover"
                           />
                         ) : (
                           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
@@ -624,8 +595,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           </>
         )}
       </ScrollArea>
-
-      {hovered && <LibraryHoverPreview trade={hovered.trade} anchor={hovered.anchor} />}
 
       {viewing && (
         <TradeDetailModal

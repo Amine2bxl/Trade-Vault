@@ -1410,6 +1410,13 @@ const fr: Dict = {
   "mistakes.afterLossFlat":
     "Les trades qui suivent une perte ne portent pas plus d'erreurs que les autres.",
   "mistakes.observed": "Observé sur {n} trades. Une association, pas une cause.",
+  "mistakes.rankingSub":
+    "Chaque erreur cochée, avec son nombre d'occurrences et le P&L des trades concernés.",
+  "mistakes.rankFrequent": "Plus fréquentes",
+  "mistakes.rankCostly": "Les plus coûteuses",
+  "mistakes.colMistake": "Erreur",
+  "mistakes.colTimes": "Fois",
+  "mistakes.colPnl": "P&L",
   "trade.editTitle": "Modifier le trade",
   "trade.newTitle": "Nouveau trade",
   "trade.secTrade": "Le trade",
@@ -1681,6 +1688,21 @@ const fr: Dict = {
   "analytics.byHourSub": "Barres PnL et courbe de réussite (ET)",
   "analytics.timeZoneUnverified":
     "Les heures broker et CSV non relues sont exclues des sessions ET tant que leur fuseau source n’est pas vérifié.",
+
+  "analytics.activity": "Activité de trading",
+  "analytics.activitySub": "P&L par jour, par mois et par année",
+  "analytics.heatMonth": "Mois",
+  "analytics.heatYear": "Année",
+  "analytics.heatLess": "Moins",
+  "analytics.heatMore": "Plus",
+  "analytics.heatLoss": "Jour perdant",
+  "analytics.heatDays": "{n} jours tradés",
+  "analytics.heatPrev": "Période précédente",
+  "analytics.heatNext": "Période suivante",
+  "analytics.radarTitle": "Profil de trading",
+  "analytics.radarSub": "Tes six indicateurs clés, notés de 0 à 100",
+  "analytics.radarYou": "Toi",
+  "analytics.radarClean": "Trades propres",
 
   "session.london": "Londres",
   "session.newyork": "New York",

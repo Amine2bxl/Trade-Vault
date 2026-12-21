@@ -1536,9 +1536,19 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
+  /* TOUS LES CHIFFRES, MÊME DESSIN QUE LE CHIFFRE HÉROS DU DASHBOARD (2026-12-21).
+     Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Geist
+     tabulaire (`tnum`). Les chiffres mêlés au texte — dates, compteurs,
+     mentions, libellés — n'avaient pas ces réglages et prenaient les chiffres
+     proportionnels de Geist : deux dessins de chiffres sur le même écran.
+     `tabular-nums` est héréditaire : posé ici, tout chiffre de l'écosystème
+     (app, vitrine, pages publiques) suit le même dessin, sans changer la
+     graisse ni la taille de son rôle. */
+  font-variant-numeric: tabular-nums;
   /* Inter : glyphes alternatifs de désambiguïsation (1 vs l, etc.) déjà
-     activés dans l'ancienne pile Inter — on les conserve. */
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+     activés dans l'ancienne pile Inter — on les conserve ; `tnum` en plus pour
+     les chiffres tabulaires. */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
 }
 
 /* Full-height app shell that respects the notch/status bar and the home
@@ -1610,7 +1620,9 @@ body {
  * vitrine. Approche à 0 : à 13–14 px sur fond noir, Inter serré colle. */
 body.tv-app-type {
   font-family: var(--font-lucid);
-  font-feature-settings: normal;
+  /* `tnum` seul : le dessin tabulaire du chiffre héros du Dashboard s'applique
+     à tous les chiffres de l'app, y compris ceux du texte courant. */
+  font-feature-settings: "tnum";
   letter-spacing: 0;
 }
 body.tv-app-type :is(h1, h2, h3, h4, h5, h6, .font-display) {
@@ -2113,11 +2125,19 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   }
 }
 
-/* ══ LA BARRE MOBILE — LIQUID, version SOLIDE ══
+/* ══ LA BARRE MOBILE — LE DOCK À ENCOCHE ══
  *
- * Une barre détachée, presque opaque (90 % + flou) : le contenu qui défile
- * dessous ne la traverse plus, il s'y estompe. Le voile en dégradé sous la
- * barre dissout la dernière ligne avant qu'elle n'atteigne le bord. */
+ * Une pilule de verre détachée du bord, presque opaque : le contenu qui
+ * défile dessous ne la traverse plus, il s'y estompe. Au-dessus de l'onglet
+ * ouvert, l'arête haute s'interrompt : une encoche descend dans la barre, et
+ * l'onglet actif devient une bulle assise dedans.
+ *
+ * La position de l'encoche (`--dock-x`) est posée par `MobileNav` sur la
+ * barre, d'après le bouton ouvert — même principe que la pastille du dock
+ * du haut.
+ *
+ * Le voile en dégradé sous la barre dissout la dernière ligne avant le bord.
+ * Uniquement sous 1024 px : au-dessus, c'est la barre du haut. */
 .bottom-nav {
   padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
   background: linear-gradient(
@@ -2131,21 +2151,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .bottom-nav-shell {
   pointer-events: auto;
   position: relative;
-  isolation: isolate;
-  border-radius: 24px;
+  border-radius: 9999px;
   border: 1px solid var(--tv-glass-edge);
-  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
-  overflow: visible;
-}
-.bottom-nav-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
   background: var(--tv-glass-fill-solid);
-  pointer-events: none;
+  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
 }
+/* L'ENCOCHE — un anneau de la couleur du fond autour de la bulle de
+   l'onglet ouvert : la barre s'interrompt sur trois pixels, la bulle se
+   pose dans la découpe. Aucun élément à positionner, donc aucun coin cassé
+   quand l'onglet ouvert est le premier ou le dernier. */
+
 /* Bulles flottantes (dock Jarvis + pilule sous-comptes) : la MÊME surface que
    la barre de navigation — même dégradé (opacité renforcée), même liseré
    accent, mêmes ombres internes, même blur. La forme est posée sur l'élément
@@ -2158,6 +2173,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .bottom-nav-item {
   position: relative;
+  z-index: 1;
   min-width: 44px;
   min-height: 54px;
   width: 100%;
@@ -2165,31 +2181,54 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  border-radius: 16px;
+  gap: 2px;
+  border-radius: 9999px;
   color: rgb(255 255 255 / 0.5);
-  transition:
-    color var(--tv-dur-2) var(--tv-ease),
-    background-color var(--tv-dur-2) var(--tv-ease),
-    transform var(--tv-dur-1) var(--tv-ease);
+  transition: color var(--tv-dur-2) var(--tv-ease);
   -webkit-tap-highlight-color: transparent;
 }
-.bottom-nav-item:active {
+/* La case de l'icône : 40 px, transparente au repos. Sa taille ne change
+   pas quand l'onglet s'ouvre — le libellé ne saute donc jamais. */
+.bottom-nav-orb {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--tv-dur-2) var(--tv-ease),
+    border-color var(--tv-dur-2) var(--tv-ease),
+    box-shadow var(--tv-dur-2) var(--tv-ease),
+    transform var(--tv-dur-2) var(--tv-ease);
+}
+.bottom-nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.bottom-nav-item:active .bottom-nav-orb {
   transform: var(--tv-press);
 }
 .bottom-nav-item:focus-visible {
   outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
   outline-offset: -2px;
 }
-/* L'ONGLET ACTIF — une tuile sombre posée dans la barre, l'icône à l'accent,
-   le libellé en blanc. Un état qui se lit d'un coup d'œil, sans trait ni
-   point à chercher. */
+/* L'ONGLET OUVERT — une bulle de verre remontée dans l'encoche, icône à
+   l'accent, libellé en blanc. Un état qui se lit d'un coup d'œil, sans trait
+   décoratif ni lueur. */
 .bottom-nav-item-on {
   color: #fff;
-  background: rgb(255 255 255 / 0.07);
 }
-.bottom-nav-item-on > svg {
+.bottom-nav-item-on .bottom-nav-orb {
+  transform: translateY(-9px);
+  background: var(--tv-plate-3);
+  border-color: var(--tv-glass-edge);
+  box-shadow: 0 0 0 3px var(--tv-bg), var(--tv-glass-specular);
   color: var(--tv-accent);
+}
+.bottom-nav-item-on:active .bottom-nav-orb {
+  transform: translateY(-9px) var(--tv-press);
 }
 
 /* L'AJOUT — LE bouton d'action de la barre : un carré adouci plein, à
@@ -2200,7 +2239,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   height: 48px;
   width: 48px;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 9999px;
   background: var(--tv-cta);
   color: #fff;
   box-shadow:
@@ -7269,12 +7308,10 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   transform: scale(0.94);
 }
 .cal-dow {
-  padding: 0.4rem 0;
-  border-radius: 0.5rem;
-  background: var(--tv-plate-2);
+  padding: 0.4rem 0 0.3rem;
   text-align: center;
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--tv-text-muted);
@@ -7284,13 +7321,43 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 @media (min-width: 768px) {
   .cal-dow {
-    padding: 0.55rem 0;
+    padding: 0.55rem 0 0.45rem;
     font-size: 0.68rem;
   }
 }
+/* LA LIGNE D'UNE SEMAINE (bureau) : sept jours + le total de la semaine.
+   L'en-tête des jours suit exactement les mêmes colonnes et le même écart.
+   `display` n'est PAS posé ici : une règle non calée sur une couche l'emporte
+   sur l'utilitaire `hidden` de Tailwind, et l'en-tête de bureau s'affichait
+   sur téléphone. `md:grid` sur l'en-tête et `display: grid` sur la ligne
+   (dont le parent est déjà masqué sur téléphone) suffisent. */
+.cal-dow-row,
+.cal-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 0.9fr);
+  gap: 0.4rem;
+}
+.cal-row {
+  display: grid;
+}
+@media (min-width: 1280px) {
+  .cal-dow-row,
+  .cal-row {
+    gap: 0.5rem;
+  }
+}
+/* LA HAUTEUR D'UNE CASE SUIT L'ÉCRAN. Un mois de 5 semaines respire sur un
+   grand écran ; un mois de 6 semaines tient encore dans la fenêtre. Entre
+   92 px et 152 px : la case porte toujours la date, le montant et le nombre
+   de trades sans les écraser. */
+@media (min-width: 768px) {
+  .cal-cell,
+  .cal-week {
+    min-height: clamp(5.75rem, calc((100dvh - 25rem) / var(--cal-rows, 5)), 9.5rem);
+  }
+}
 .cal-cell-empty {
-  border-color: rgb(255 255 255 / 0.03);
-  background: var(--tv-plate-2);
+  border-color: rgb(255 255 255 / 0.045);
+  background: var(--tv-plate-1);
 }
 /* UN JOUR D'UN MOIS VOISIN — daté, lisible, mais en retrait : pas de plaque,
    un liseré pointillé, le numéro éteint. On comprend d'un coup d'œil « ce
@@ -7301,7 +7368,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: transparent;
 }
 /* La case de semaine (bureau) et sa ligne (téléphone) : même plaque que les
-   jours, un cran plus sombre — c'est un total, pas une journée. */
+   jours, sans teinte de résultat — c'est un total, pas une journée. */
 .cal-week {
   border: 1px solid var(--tv-border);
   background: var(--tv-plate-1);
@@ -7415,6 +7482,68 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
    blocs choisis de la vitrine (`.tv-glow`). Aucune ombre colorée sur une
    carte, un texte ou un bouton ; aucune animation ; rien à l'impression.
    Intensité unique : `--tv-glow-alpha`. */
+/* ══ LE CADRE COMMUN — UN PALIER PAR FAMILLE D'ÉCRAN ══
+   En-tête de page, barre du haut et contenu partagent ce cadre : même
+   largeur, mêmes marges, donc mêmes bords à toutes les résolutions. Chaque
+   palier a été réglé pour la famille d'écran qu'il vise (voir aussi le
+   `max-width` de `.tv-frame` plus bas). Le padding horizontal vit ici :
+   aucun appelant n'a à le répéter. */
+.tv-frame {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+}
+@media (min-width: 768px) {
+  .tv-frame {
+    padding-inline: 1.5rem;
+  }
+}
+/* MacBook 13" / 1280 : le contenu remplit la fenêtre moins les marges. */
+@media (min-width: 1280px) {
+  .tv-frame {
+    max-width: 1296px;
+    padding-inline: 2rem;
+  }
+}
+/* MacBook Air/Pro 14" (1440–1512) : ~1336 px utiles au lieu de 1240. */
+@media (min-width: 1440px) {
+  .tv-frame {
+    max-width: 1416px;
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 1600px) {
+  .tv-frame {
+    max-width: 1520px;
+  }
+}
+/* MacBook Pro 16" (1728) : ~1536 px utiles. */
+@media (min-width: 1728px) {
+  .tv-frame {
+    max-width: 1632px;
+    padding-inline: 3rem;
+  }
+}
+/* Écran externe 1920 : ~1664 px utiles. */
+@media (min-width: 1920px) {
+  .tv-frame {
+    max-width: 1760px;
+  }
+}
+@media (min-width: 2304px) {
+  .tv-frame {
+    max-width: 1920px;
+    padding-inline: 3.5rem;
+  }
+}
+/* Écran 2560 : ~1920 px utiles, jamais collé aux bords. */
+@media (min-width: 2560px) {
+  .tv-frame {
+    max-width: 2048px;
+    padding-inline: 4rem;
+  }
+}
 .tv-page {
   position: relative;
   /* Son propre contexte d'empilement : la lueur (`z-index: -1`) se peint

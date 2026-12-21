@@ -245,7 +245,11 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 **Une seule police : Geist** (D-023, 2026-12-20, modèle Orbita) — texte,
 interface et chiffres, sur l'app comme sur la vitrine ; Inter n'est plus que
-le repli immédiat de chaque jeton. Historique ci-dessous.
+le repli immédiat de chaque jeton. **Tous les chiffres sont tabulaires**
+(2026-12-21) : `font-variant-numeric: tabular-nums` + `tnum` sont posés sur
+`body` (et `.landing-root`), donc un chiffre mêlé au texte — date, compteur,
+mention — a le même dessin que le chiffre héros du Dashboard, sans changer sa
+graisse ni sa taille. Historique ci-dessous.
 
 **Texte et interface : Inter** (historique, remplacé par Geist), sur l'app connectée comme sur la vitrine
 (décision du propriétaire, 2026-12-12 — la référence est le terminal de

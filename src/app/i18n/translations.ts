@@ -1440,6 +1440,12 @@ const en = {
     "{a}% of the trades that follow a loss carry a mistake — against {b}% of the others.",
   "mistakes.afterLossFlat": "Trades that follow a loss carry no more mistakes than the others.",
   "mistakes.observed": "Observed over {n} trades. An association, not a cause.",
+  "mistakes.rankingSub": "Each mistake you ticked, with its count and the P&L of those trades.",
+  "mistakes.rankFrequent": "Most frequent",
+  "mistakes.rankCostly": "Costliest",
+  "mistakes.colMistake": "Mistake",
+  "mistakes.colTimes": "Times",
+  "mistakes.colPnl": "P&L",
 
   // Trade Modal (add/edit trade)
   "trade.editTitle": "Edit Trade",
@@ -1720,6 +1726,22 @@ const en = {
   "analytics.byHourSub": "PnL bars and win-rate line (ET)",
   "analytics.timeZoneUnverified":
     "Broker and unreviewed CSV times are excluded from ET session charts until their timezone is verified.",
+
+  // Trading activity heatmap and profile radar
+  "analytics.activity": "Trading activity",
+  "analytics.activitySub": "Daily P&L, by month and by year",
+  "analytics.heatMonth": "Month",
+  "analytics.heatYear": "Year",
+  "analytics.heatLess": "Less",
+  "analytics.heatMore": "More",
+  "analytics.heatLoss": "Losing day",
+  "analytics.heatDays": "{n} trading days",
+  "analytics.heatPrev": "Previous period",
+  "analytics.heatNext": "Next period",
+  "analytics.radarTitle": "Trading profile",
+  "analytics.radarSub": "Your six key indicators, scored 0 to 100",
+  "analytics.radarYou": "You",
+  "analytics.radarClean": "Clean trades",
 
   // Trading sessions
   "session.london": "London",

@@ -77,7 +77,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
 
   return (
     <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
-      <div className="top-nav-wrap mx-auto flex h-[50px] max-w-[1440px] items-center gap-3 px-3 md:h-[54px] md:px-5">
+      <div className="top-nav-wrap tv-frame flex h-[50px] items-center gap-3 md:h-[54px]">
         <div className="top-nav-start">
           <button
             type="button"

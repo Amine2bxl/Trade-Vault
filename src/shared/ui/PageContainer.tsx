@@ -26,11 +26,7 @@ export function PageContainer({
   if (measure === "settings") {
     return (
       <div
-        className={cn(
-          "tv-page tv-page--settings mx-auto w-full min-w-0",
-          PAGE_WIDTH,
-          density.pagePad,
-        )}
+        className={cn("tv-page tv-page--settings w-full min-w-0", PAGE_WIDTH, density.pagePad)}
         {...rest}
       >
         <div className={cn("w-full min-w-0", SETTINGS_WIDTH, className)}>{children}</div>
@@ -38,10 +34,7 @@ export function PageContainer({
     );
   }
   return (
-    <div
-      className={cn("tv-page mx-auto w-full min-w-0", PAGE_WIDTH, density.pagePad, className)}
-      {...rest}
-    >
+    <div className={cn("tv-page w-full min-w-0", PAGE_WIDTH, density.pagePad, className)} {...rest}>
       {children}
     </div>
   );
