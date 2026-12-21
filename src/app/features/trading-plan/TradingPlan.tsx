@@ -12,8 +12,8 @@ import {
   Loader2,
   X,
   Scale,
-  ChevronLeft,
   ChevronRight,
+  Sparkles,
 } from "@/shared/ui/icons";
 import type { TKey } from "@/app/i18n/translations";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -32,6 +32,7 @@ import type { Page, Trade } from "@/app/types";
 import Goals from "@/app/features/goals/Goals";
 import {
   EMPTY_PLAN,
+  applyStarterPlan,
   loadTradingPlan,
   planCompletion,
   planSectionCompletion,
@@ -40,6 +41,7 @@ import {
   type TradingPlanData,
 } from "@/app/trading/tradingPlan";
 import TradingRulesSection from "./TradingRulesSection";
+import "./tradingplan.css";
 import { loadOnboarding, saveMonthlyTarget } from "@/app/store";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -55,7 +57,7 @@ type PartieId = (typeof PARTIES)[number];
 const PARTIE_KEY = "tv.planSection";
 
 export default function TradingPlan({
-  setPage: _setPage,
+  setPage,
   trades,
 }: {
   setPage: (p: Page) => void;
@@ -328,7 +330,41 @@ export default function TradingPlan({
       partie: "setups",
     },
   ];
-  const partieIdx = PARTIES.indexOf(partie);
+  /* Les marchés du plan de départ : les symboles réels du journal, les plus
+     fréquents d'abord. Le plan reste ancré sur ce que le trader trade vraiment. */
+  const marketSeeds = useMemo(() => {
+    // `Map` est l'icône importée plus haut : un objet simple porte le compte.
+    const counts: Record<string, number> = {};
+    trades.forEach((tr) => {
+      const sym = tr.symbol?.trim().toUpperCase();
+      if (sym) counts[sym] = (counts[sym] ?? 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([sym]) => sym);
+  }, [trades]);
+
+  /* Le bouton du plan vierge : tout ce qui est vide se remplit d'un coup.
+     Sans setup écrit, on ouvre la partie Setups — c'est le seul champ qui
+     reste à nommer.
+   */
+  const applyStarter = () => {
+    update((p) =>
+      applyStarterPlan(
+        p,
+        {
+          mission: t("tplan.starterMission"),
+          session: t("tplan.starterSession"),
+          preMarket: t("tplan.starterPre"),
+          postMarket: t("tplan.starterPost"),
+          weekly: t("tplan.starterWeekly"),
+        },
+        marketSeeds,
+      ),
+    );
+    if (plan.setups.length === 0) ouvrirPartie("setups");
+  };
 
   if (loading) {
     return (
@@ -358,33 +394,57 @@ export default function TradingPlan({
         />
       </PageToolbar>
 
-      {/* ══ L'ESSENTIEL — la constitution du trader, lue d'un coup d'œil ══ */}
-      <div className="glass animate-fade-in-up space-y-2.5 rounded-2xl px-3.5 py-3">
+      {/* ══ LE PLAN EN UN COUP D'ŒIL — les chiffres qui agissent ailleurs, et
+          les pages où ils agissent. Un clic mène à la partie qui les règle,
+          un clic sur une page ouvre la page. Rien d'autre à lire. ══ */}
+      <div className="glass dash-arrive space-y-2.5 rounded-2xl px-3 py-3 md:px-3.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="tv-label text-slate-500">{t("tplan.constitution")}</span>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="tv-label mr-1 text-slate-500">{t("tplan.usedIn")}</span>
+            {(
+              [
+                ["space.tab.checklist", "checklist"],
+                ["nav.journal", "journal"],
+                ["nav.dashboard", "dashboard"],
+              ] as [TKey, Page][]
+            ).map(([key, target]) => (
+              <button
+                key={target}
+                type="button"
+                onClick={() => setPage(target)}
+                className="tvplan-link"
+              >
+                {t(key)}
+                <ChevronRight className="h-3 w-3" aria-hidden />
+              </button>
+            ))}
+          </div>
           {nextPartie && (
-            <button
-              type="button"
-              onClick={() => ouvrirPartie(nextPartie)}
-              className="dash-link inline-flex items-center gap-1 text-xs font-semibold"
-            >
-              {t("tplan.completeNext").replace("{s}", t(`tplan.${nextPartie}` as TKey))}
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </button>
+            <Button size="sm" onClick={applyStarter} className="shrink-0">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              {t("tplan.applyStarter")}
+            </Button>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
           {essentiel.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={() => ouvrirPartie(item.partie)}
-              className="group min-w-0 rounded-lg text-left"
+              className="tvplan-kpi"
             >
-              <span className="tv-label block truncate text-slate-500 transition-colors group-hover:text-slate-300">
+              <span className="tv-label block max-w-full truncate text-slate-500">
                 {t(item.label)}
               </span>
-              <span className="tv-figure block text-sm text-white">{item.value}</span>
+              <span
+                className={cn(
+                  "tv-figure block text-base",
+                  item.value === "—" ? "text-slate-500" : "text-white",
+                )}
+              >
+                {item.value}
+              </span>
             </button>
           ))}
         </div>
@@ -392,11 +452,7 @@ export default function TradingPlan({
 
       {/* ── Mission & terrain ── */}
       {partie === "mission" && (
-        <Section
-          icon={Compass}
-          title={t("tplan.missionPlayingField")}
-          sub={t("tplan.whyYouTradeWhat")}
-        >
+        <Section icon={Compass} title={t("tplan.mission")}>
           <Field label={t("tplan.myMissionReRead")}>
             <Textarea
               value={plan.mission}
@@ -428,12 +484,8 @@ export default function TradingPlan({
 
       {/* ── Risk management ── */}
       {partie === "risk" && (
-        <Section
-          icon={ShieldAlert}
-          title={t("tplan.riskManagement")}
-          sub={t("tplan.theNumbersThatKeep")}
-        >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Section icon={ShieldAlert} title={t("tplan.risk")}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
             <NumField
               label={t("tplan.maxRiskTrade")}
               unit="%"
@@ -464,17 +516,8 @@ export default function TradingPlan({
               onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
               placeholder="2"
             />
-          </div>
-          {/* L'objectif du mois : tant qu'il est vide, la ligne le signale —
-              c'est lui qui remplit la jauge « Objectif mensuel » du copilote. */}
-          <div
-            className={cn(
-              "mt-3 grid items-end gap-3 rounded-2xl border px-3 py-3 sm:grid-cols-[minmax(0,180px)_1fr]",
-              monthly
-                ? "border-[var(--tv-border)]"
-                : "border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)]",
-            )}
-          >
+            {/* L'objectif du mois vit sur le profil (lu par le Dashboard) :
+                il se règle ici, au même titre que le risque. */}
             <NumField
               label={t("tplan.monthlyTarget")}
               unit="%"
@@ -482,10 +525,8 @@ export default function TradingPlan({
               onChange={updateMonthly}
               placeholder="4"
             />
-            <p className="pb-2.5 text-[12px] leading-snug text-slate-500">
-              {monthly ? t("tplan.trackedEveryMonthIn") : t("tplan.notSetYetSet")}
-            </p>
           </div>
+          <RiskScale risk={plan.risk} />
         </Section>
       )}
 
@@ -494,17 +535,22 @@ export default function TradingPlan({
         <Section
           icon={Layers}
           title={t("tplan.mySetups")}
-          sub={t("tplan.onlyTheSetupsWritten")}
           action={
             <span
-              className={cn(
-                "tv-figure tv-figure-secondary inline-flex h-6 shrink-0 items-center rounded-lg border px-2 text-[11px]",
-                plan.setups.length >= MAX_SETUPS
-                  ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
-                  : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-              )}
+              className="flex shrink-0 items-center gap-1.5"
+              role="img"
+              aria-label={`${plan.setups.length}/${MAX_SETUPS}`}
             >
-              {plan.setups.length}/{MAX_SETUPS}
+              {Array.from({ length: MAX_SETUPS }).map((_, i) => (
+                <span
+                  key={i}
+                  className="tvplan-slot"
+                  data-on={i < plan.setups.length ? "" : undefined}
+                />
+              ))}
+              <span className="tv-figure tv-figure-secondary pl-1 text-xs text-slate-400">
+                {plan.setups.length}/{MAX_SETUPS}
+              </span>
             </span>
           }
         >
@@ -513,28 +559,6 @@ export default function TradingPlan({
               <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
                 {t("tplan.noSetupDefinedYet")}
               </div>
-            )}
-
-            {/* Le rappel de concentration n'apparaît qu'à partir du troisième
-                setup — avant, il n'a rien à dire. */}
-            {plan.setups.length >= 3 && (
-              <p
-                className={cn(
-                  "tv-prose flex items-start gap-2 rounded-xl border px-3 py-2",
-                  plan.setups.length >= MAX_SETUPS
-                    ? "border-amber-500/20 bg-amber-500/[0.07] text-amber-200/90"
-                    : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-                )}
-              >
-                <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {plan.setups.length >= MAX_SETUPS
-                    ? t("tplan.setupLimit").split("{n}").join(String(MAX_SETUPS))
-                    : t("tplan.alreadyASetupB")
-                        .replace("{a}", String(plan.setups.length))
-                        .replace("{b}", String(plan.setups.length > 1 ? "s" : ""))}
-                </span>
-              </p>
             )}
 
             {plan.setups.map((s, i) => (
@@ -576,11 +600,7 @@ export default function TradingPlan({
 
       {/* ── Limits & discipline ── */}
       {partie === "limits" && (
-        <Section
-          icon={Ban}
-          title={t("tplan.limitsDiscipline")}
-          sub={t("tplan.theGuardrailsThatStop")}
-        >
+        <Section icon={Ban} title={t("tplan.limits")}>
           <div className="mb-3 grid grid-cols-2 gap-3">
             <NumField
               label={t("tplan.maxTradesDay")}
@@ -618,7 +638,7 @@ export default function TradingPlan({
 
       {/* ── Routine ── */}
       {partie === "routine" && (
-        <Section icon={SunMedium} title={t("tplan.routine")} sub={t("tplan.whatYouDoBefore")}>
+        <Section icon={SunMedium} title={t("tplan.routine")}>
           <div className="grid gap-3 md:grid-cols-3">
             <Field label={t("tplan.preMarket")}>
               <Textarea
@@ -663,32 +683,6 @@ export default function TradingPlan({
           <TradingRulesSection />
         </div>
       )}
-
-      {/* ── Passer d'une partie à la suivante sans remonter aux onglets. ── */}
-      <div className="flex items-center justify-between gap-2">
-        {partieIdx > 0 ? (
-          <button
-            type="button"
-            onClick={() => ouvrirPartie(PARTIES[partieIdx - 1])}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" aria-hidden />
-            {t(`tplan.${PARTIES[partieIdx - 1]}` as TKey)}
-          </button>
-        ) : (
-          <span />
-        )}
-        {partieIdx < PARTIES.length - 1 && (
-          <button
-            type="button"
-            onClick={() => ouvrirPartie(PARTIES[partieIdx + 1])}
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--tv-border)] px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
-          >
-            {t(`tplan.${PARTIES[partieIdx + 1]}` as TKey)}
-            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-          </button>
-        )}
-      </div>
 
       {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne
           pas noyer le plan dans les détails. L'ancienne adresse `/goals` mène
@@ -756,31 +750,60 @@ const inputCls =
 function Section({
   icon: Icon,
   title,
-  sub,
   action,
   children,
 }: {
   icon: typeof Map;
   title: string;
-  sub: string;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <div className="glass animate-fade-in-up rounded-3xl p-3 md:p-4">
-      <div className="mb-4 flex items-start gap-3">
+      <div className="mb-3 flex items-center gap-2.5">
         <span className="card-header-icon shrink-0">
           <Icon className="h-4 w-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="tv-title">{title}</h2>
-            {action}
-          </div>
-          <p className="tv-row-label mt-0.5">{sub}</p>
-        </div>
+        <h2 className="tv-title min-w-0 flex-1 truncate">{title}</h2>
+        {action}
       </div>
       <div className="space-y-3">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * L'ÉCHELLE DU RISQUE — trois limites (trade, jour, semaine) à la même
+ * échelle : d'un coup d'œil on voit que la perte du jour pèse trois fois le
+ * risque d'un trade, et la semaine deux fois le jour. Rendue seulement quand
+ * au moins une limite est chiffrée.
+ */
+function RiskScale({ risk }: { risk: TradingPlanData["risk"] }) {
+  const { t } = useT();
+  const rows = (
+    [
+      ["tplan.maxRiskTrade", risk.maxRiskPerTradePct],
+      ["tplan.maxDailyLoss", risk.maxDailyLossPct],
+      ["tplan.maxWeeklyLoss", risk.maxWeeklyLossPct],
+    ] as [TKey, string][]
+  )
+    .map(([key, raw]) => ({ key, raw: raw.trim(), v: Number.parseFloat(raw.replace(",", ".")) }))
+    .filter((r) => Number.isFinite(r.v) && r.v > 0);
+  if (rows.length === 0) return null;
+  const max = Math.max(...rows.map((r) => r.v));
+  return (
+    <div className="space-y-1.5" aria-hidden>
+      {rows.map((r) => (
+        <div key={r.key} className="tvplan-bar-row">
+          <span className="tv-label w-28 shrink-0 truncate text-slate-500">{t(r.key)}</span>
+          <span className="tvplan-bar">
+            <span className="tvplan-bar-fill" style={{ transform: `scaleX(${r.v / max})` }} />
+          </span>
+          <span className="tv-figure tv-figure-secondary w-10 shrink-0 text-right text-slate-300">
+            {r.raw}%
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
