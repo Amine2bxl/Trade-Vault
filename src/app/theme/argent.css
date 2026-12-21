@@ -941,6 +941,18 @@ html .top-nav {
   outline: 2px solid rgb(255 255 255 / 0.7);
   outline-offset: 2px;
 }
+/* PAS DE DOUBLON (2026-12-21) : dès que le dock du haut est là (≥ 1024 px),
+   une page épinglée quitte les onglets de son espace ; dépinglée, elle y
+   revient. Sous 1024 px le dock n'existe pas : la piste garde toutes les vues
+   (seule porte vers elles sur téléphone). */
+@media (min-width: 1024px) {
+  .space-tab[data-pinned] {
+    display: none;
+  }
+  .space-tabs:not(:has(.space-tab:not([data-pinned]))) {
+    display: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .space-tab {
     transition: none;

@@ -1,4 +1,12 @@
-import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from "react";
 import { cn } from "@/shared/ui/cn";
 import {
   Check,
@@ -20,6 +28,7 @@ import {
 } from "./navPins";
 import { preloadPage } from "./pageModules";
 import { useT } from "../i18n/LanguageContext";
+import NavFlight, { NAV_FLIGHT_MS } from "./NavFlight";
 
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -42,7 +51,73 @@ export default function TopNavDock({ page, setPage }: { page: Page; setPage: (p:
   const dockRef = useRef<HTMLElement>(null);
   const indRef = useRef<HTMLSpanElement>(null);
   const items = useRef(new Map<Page, HTMLButtonElement>());
+  const moreBtnRef = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
+  /** Le vol d'épingle en cours : une « fenêtre » qui rejoint son nouveau logement. */
+  const [flight, setFlight] = useState<{
+    page: Page;
+    dir: "pin" | "unpin";
+    from: DOMRect;
+    to?: DOMRect;
+  } | null>(null);
+
+  /* Épingler ou dépingler : on enregistre le choix TOUT DE SUITE, et la
+     tuile de la page s'envole de son ancienne place vers sa nouvelle (onglet
+     de l'espace → dock, ou icône du dock → onglet / « Plus »).
+     La source est mesurée avant le changement ; la destination après, quand
+     la liste des épingles a été relue. Aucun vol sous mouvement réduit. */
+  const togglePinWithFlight = useCallback(
+    (id: Page, rowRect: DOMRect) => {
+      const pinning = !pins.includes(id);
+      const next = togglePin(pins, id);
+      const changed = pinning ? next.includes(id) : !next.includes(id);
+      if (!changed) return; // plafond atteint ou dernière page verrouillée
+      const reduce =
+        typeof window !== "undefined" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce) {
+        const dockEl = items.current.get(id);
+        const tabEl = document.querySelector<HTMLElement>(`[data-space-tab="${id}"]`);
+        const source = pinning ? tabEl : dockEl;
+        const from = source?.getBoundingClientRect() ?? rowRect;
+        setFlight({ page: id, dir: pinning ? "pin" : "unpin", from });
+      }
+      savePins(next);
+    },
+    [pins],
+  );
+
+  /* La destination : le DOM vient de changer, on la mesure une seule fois.
+     Une impulsion d'arrivée sur la cible (l'onglet ou l'icône du dock) fait
+     coïncider sa naissance avec l'atterrissage de la tuile. */
+  useIsoLayoutEffect(() => {
+    if (!flight || flight.to) return;
+    const destEl =
+      flight.dir === "pin"
+        ? items.current.get(flight.page)
+        : (document.querySelector<HTMLElement>(`[data-space-tab="${flight.page}"]`) ??
+          moreBtnRef.current);
+    const rect = destEl?.getBoundingClientRect();
+    if (!destEl || !rect || rect.width === 0) {
+      setFlight(null);
+      return;
+    }
+    if (destEl !== moreBtnRef.current) {
+      destEl.animate(
+        [
+          { opacity: 0.3, transform: "scale(0.78)" },
+          { opacity: 1, transform: "none" },
+        ],
+        {
+          duration: 240,
+          delay: NAV_FLIGHT_MS - 110,
+          easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+          fill: "backwards",
+        },
+      );
+    }
+    setFlight({ ...flight, to: rect });
+  }, [flight, pins]);
 
   const go = useCallback(
     (target: Page) => {
@@ -125,11 +200,22 @@ export default function TopNavDock({ page, setPage }: { page: Page; setPage: (p:
         current={active === null}
         open={open}
         setOpen={setOpen}
+        moreBtnRef={moreBtnRef}
+        onToggle={togglePinWithFlight}
         onGo={(target) => {
           setOpen(false);
           go(target);
         }}
       />
+      {flight?.to && (
+        <NavFlight
+          page={flight.page}
+          dir={flight.dir}
+          from={flight.from}
+          to={flight.to}
+          onDone={() => setFlight(null)}
+        />
+      )}
     </nav>
   );
 }
@@ -141,6 +227,8 @@ function DockMore({
   current,
   open,
   setOpen,
+  moreBtnRef,
+  onToggle,
   onGo,
 }: {
   page: Page;
@@ -148,6 +236,9 @@ function DockMore({
   current: boolean;
   open: boolean;
   setOpen: (v: boolean) => void;
+  moreBtnRef: RefObject<HTMLButtonElement | null>;
+  /** Épingle / dépingle une page, avec le rectangle de la ligne comme repli. */
+  onToggle: (id: Page, rowRect: DOMRect) => void;
   onGo: (page: Page) => void;
 }) {
   const { t } = useT();
@@ -181,6 +272,7 @@ function DockMore({
   return (
     <div className="top-nav-more" ref={ref}>
       <button
+        ref={moreBtnRef}
         type="button"
         className={cn("top-nav-dock-item top-nav-more-btn", (open || current) && "top-nav-more-on")}
         aria-label={t("nav.more")}
@@ -290,7 +382,11 @@ function DockMore({
                         aria-checked={pinned}
                         disabled={locked}
                         className="top-nav-more-row top-nav-more-pin"
-                        onClick={() => savePins(togglePin(pins, id))}
+                        onClick={(e) => {
+                          const row = e.currentTarget;
+                          const icon = row.querySelector<HTMLElement>(".top-nav-more-icon") ?? row;
+                          onToggle(id, icon.getBoundingClientRect());
+                        }}
                       >
                         <Icon className="top-nav-more-icon" aria-hidden />
                         <span className="top-nav-more-title min-w-0 flex-1">

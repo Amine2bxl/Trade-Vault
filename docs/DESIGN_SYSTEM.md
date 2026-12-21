@@ -77,6 +77,16 @@ raccourci (G puis une lettre, `PAGE_KEYS`), puis « Personnaliser ton menu »
 (`src/app/shell/navPins.ts`), ordre fixe de la séance. Une page non épinglée
 allume l'entrée de son espace, sinon « Plus ».
 
+**Pas de doublon (2026-12-21)** : sur grand écran (dock visible, ≥ 1024 px),
+une page épinglée quitte les onglets de son espace (`SpaceTabs`, `PageHead`)
+et y revient dès qu'elle est dépinglée ; sur téléphone, où le dock n'existe
+pas, la piste garde toutes les vues. Épingler ou dépingler joue un **vol** :
+la tuile de la page (icône + libellé décodé en glyphes blancs, même brouillage
+que la réponse de Jarvis) quitte l'onglet ou le dock pour l'autre en se
+contractant comme une fenêtre macOS qui se range, et la cible naît à son
+atterrissage (`shell/NavFlight.tsx`, `NAV_FLIGHT_MS` 460 ms, `transform` +
+`opacité` seulement, aucun vol en mouvement réduit).
+
 ### 3D et particules — un seul langage
 
 Même runtime (`shared/ui/particle/runtime.ts`), mêmes points argentés
