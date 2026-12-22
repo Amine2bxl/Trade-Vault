@@ -7643,6 +7643,11 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     transparent 70%
   );
 }
+/* Dans l'app, la page défile dans `.app-main` : un halo plus large que le bloc
+   y ouvrait un défilement horizontal. */
+.app-main .tv-glow::before {
+  inset-inline: 0;
+}
 @media print {
   .tv-page::before,
   .tv-glow::before {

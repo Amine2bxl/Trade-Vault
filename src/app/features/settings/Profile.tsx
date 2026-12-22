@@ -68,7 +68,7 @@ export default function Profile({ trades }: ProfileProps) {
               tone={stats.totalPnl >= 0 ? "pos" : "neg"}
             />
             <SettingsFact label={t("stats.trades")} value={String(stats.totalTrades)} />
-            <SettingsFact label={t("stats.winRate")} value={formatPct(stats.winRate)} />
+            <SettingsFact label={t("dashboard.winRateShort")} value={formatPct(stats.winRate)} />
           </>
         }
       />

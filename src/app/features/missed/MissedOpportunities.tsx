@@ -717,12 +717,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                               <span className="flex w-[64px] justify-end sm:w-[80px]">
                                 <MissedRCell m={m} />
                               </span>
-                              <span
-                                className={cn(
-                                  "w-[36px] justify-end sm:flex",
-                                  m.screenshots?.length ? "flex" : "hidden",
-                                )}
-                              >
+                              <span className="flex w-[36px] justify-end max-sm:hidden">
                                 {m.screenshots && m.screenshots.length > 0 && (
                                   <span className="tv-figure inline-flex items-center gap-1 text-[11px] text-slate-500">
                                     {m.screenshots.length}
