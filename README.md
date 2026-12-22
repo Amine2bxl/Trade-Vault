@@ -16,4 +16,3 @@ bun test                 # + bun run typecheck, lint, build avant tout push
 ```
 
 - Documentation : [`docs/README.md`](docs/README.md)
-- Instructions pour les agents IA et les contributeurs : [`AGENTS.md`](AGENTS.md)

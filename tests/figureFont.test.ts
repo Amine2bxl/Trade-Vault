@@ -26,7 +26,6 @@ describe("figure typeface — Lexend for numbers, Inter for text", () => {
   });
 
   test("the design docs record the split", () => {
-    expect(read("AGENTS.md")).toContain("Lexend");
     expect(read("docs/DESIGN_SYSTEM.md")).toContain("Lexend");
     expect(read("docs/memory/DECISIONS.md")).toContain("D-022");
   });
