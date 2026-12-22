@@ -729,7 +729,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
             className="scroll-mt-24 space-y-3 md:space-y-4"
             aria-label={t("analytics.viewOverview")}
           >
-            <SectionHead title={t("analytics.viewOverview")} sub={t("analytics.overviewSub")} />
+            <SectionHead title={t("analytics.viewOverview")} />
             <KpiGrid cols={4}>
               {[
                 {
@@ -829,39 +829,27 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 />
               ))}
             </KpiGrid>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {/* Large (xl) : les trois graphiques tiennent sur une rangée au
+                lieu de deux — la page se lit de gauche à droite (D-028). */}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-6 xl:grid-cols-12">
               <ChartCard
                 title={t("analytics.equityCurve")}
-                className="md:col-span-2 stagger-2 overflow-hidden"
+                className="md:col-span-4 stagger-2 overflow-hidden"
               >
                 <div className="h-44 md:h-56 chart-draw">
                   <EquityChart data={stats.equityCurve} />
                 </div>
               </ChartCard>
-              <ChartCard title={t("analytics.winLoss")} className="stagger-3">
+              <ChartCard title={t("analytics.winLoss")} className="md:col-span-2 stagger-3">
                 <DitherDonutChart
                   segments={winLossData}
                   centerValue={stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
                   centerLabel={t("analytics.winRateLabel")}
                 />
               </ChartCard>
-            </div>
-
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-              <ActivityHeatmap trades={cutoffTrades} locale={locale} className="stagger-2" />
-              <TradingRadar
-                stats={stats}
-                quant={quant}
-                payoffRatio={payoffRatio}
-                className="stagger-3"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4">
               <ChartCard
                 title={t("analytics.monthlyPerformance")}
-                hint={t("analytics.monthlyPerformanceSub")}
-                className="stagger-4"
+                className="md:col-span-6 stagger-4"
                 legend={[
                   { label: t("journal.colPnl"), kind: "pnl" },
                   { label: t("analytics.winRateLabel"), kind: "line" },
@@ -925,6 +913,16 @@ export default function Analytics({ trades }: AnalyticsProps) {
               </ChartCard>
             </div>
 
+            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+              <ActivityHeatmap trades={cutoffTrades} locale={locale} className="stagger-2" />
+              <TradingRadar
+                stats={stats}
+                quant={quant}
+                payoffRatio={payoffRatio}
+                className="stagger-3"
+              />
+            </div>
+
             {/* CE QUI MARCHE — meilleur et pire setup, marché, jour, heure de
                   New York ; au moins cinq trades par case, avec leur n. */}
             <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
@@ -954,14 +952,14 @@ export default function Analytics({ trades }: AnalyticsProps) {
             className="scroll-mt-24 space-y-3 md:space-y-4"
             aria-label={t("analytics.viewExecution")}
           >
-            <SectionHead title={t("analytics.viewExecution")} sub={t("analytics.executionSub")} />
+            <SectionHead title={t("analytics.viewExecution")} />
             <Card className="overflow-hidden animate-fade-in-up stagger-2">
               <div className="px-4 md:px-5 py-3 border-b border-white/[0.06]">
                 <h3 className="tv-title">{t("analytics.setupTable")}</h3>
               </div>
               {/* Sur téléphone, le tableau garde ses quatre colonnes essentielles
-              (setup, trades, win rate, P&L) au lieu d'imposer 640px de large
-              et de faire défiler la carte de côté. */}
+                (setup, trades, win rate, P&L) au lieu d'imposer 640px de large
+                et de faire défiler la carte de côté. */}
               <div>
                 <table className="w-full sm:min-w-[640px]">
                   <thead>
@@ -992,13 +990,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
                     {setupTable.map((row) => (
                       <tr key={row.strategy} className="hover:bg-white/[0.02] transition-colors">
                         {/* Un nom de setup long élargissait le tableau au-delà de
-                        l'écran : il se tronque, le nom complet reste au survol. */}
+                          l'écran : il se tronque, le nom complet reste au survol. */}
                         <td
                           title={row.strategy}
                           className="px-3 py-2.5 text-xs font-bold text-white sm:px-4"
                         >
                           {/* `max-width` n'est pas tenu sur une cellule de tableau :
-                          la borne vit sur un bloc intérieur. */}
+                            la borne vit sur un bloc intérieur. */}
                           <button
                             type="button"
                             onClick={() => openTrades({ strategy: row.strategy })}
@@ -1035,7 +1033,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                         </td>
                         <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right text-slate-300 sm:table-cell">
                           {/* « — » sous l'échantillon minimum : ne rien affirmer vaut
-                          mieux qu'affirmer sur trois trades. */}
+                            mieux qu'affirmer sur trois trades. */}
                           {row.profitFactor === null ? "—" : row.profitFactor.toFixed(2)}
                         </td>
                         <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
@@ -1066,7 +1064,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 </table>
               </div>
             </Card>
-            <div className="grid gap-3 md:grid-cols-2 md:gap-4">
+            <div className="grid gap-3 md:grid-cols-2 md:gap-4 2xl:grid-cols-4">
               <ExecutionMatrixCard trades={cutoffTrades} />
               <ChartCard title={t("analytics.pnlDistribution")} className="stagger-3">
                 <div className="h-40 md:h-48">
@@ -1098,8 +1096,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   </ResponsiveContainer>
                 </div>
               </ChartCard>
-            </div>
-            <div className="grid gap-3 md:grid-cols-2 md:gap-4">
               <ChartCard
                 title={t("analytics.pnlByStrategy")}
                 className="stagger-6"
@@ -1199,16 +1195,15 @@ export default function Analytics({ trades }: AnalyticsProps) {
             className="scroll-mt-24 space-y-3 md:space-y-4"
             aria-label={t("analytics.viewTiming")}
           >
-            <SectionHead title={t("analytics.viewTiming")} sub={t("analytics.timingSub")} />
+            <SectionHead title={t("analytics.viewTiming")} />
             {unverifiedTimeCount > 0 && (
               <p className="tv-hint" role="status">
                 {t("analytics.timeZoneUnverified")} ({unverifiedTimeCount})
               </p>
             )}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               <ChartCard
                 title={t("analytics.heatmap")}
-                hint={t("analytics.heatmapSub")}
                 className="stagger-2"
                 legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
               >
@@ -1332,8 +1327,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   <ChartEmpty label={t("analytics.noData")} className="h-40 md:h-48" />
                 )}
               </ChartCard>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <ChartCard
                 title={t("analytics.pnlWinRateByDay")}
                 className="stagger-5"
@@ -1384,12 +1377,12 @@ export default function Analytics({ trades }: AnalyticsProps) {
   );
 }
 
-/** Le titre d'une partie de la page : un nom, une phrase, un filet. */
-function SectionHead({ title, sub }: { title: string; sub: string }) {
+/** Le titre d'une partie de la page, seul sur son filet : la phrase qui le
+ *  suivait redisait le titre (D-028). */
+function SectionHead({ title }: { title: string }) {
   return (
-    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-[var(--tv-border)] pb-2">
+    <div className="border-b border-[var(--tv-border)] pb-2">
       <h2 className="tv-title">{title}</h2>
-      <p className="tv-row-label">{sub}</p>
     </div>
   );
 }

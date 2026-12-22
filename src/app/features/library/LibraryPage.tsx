@@ -413,7 +413,8 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {/* Six colonnes en très large : 24 cartes par page = quatre rangées pleines (D-028). */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
               {shown.map((trade, i) => {
                 const be = isBreakEven(trade);
                 const r = measuredR(trade);

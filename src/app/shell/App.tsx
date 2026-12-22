@@ -1391,20 +1391,33 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         if (morph && e.target === e.currentTarget) setMorph(null);
       }}
     >
-      <FirstSessionWelcome />
+      {/* CHAQUE ZONE DU CADRE A SON FILET (2026-12-20). Hors des deux frontières
+          de la page et de Jarvis, une panne de rendu (barre du haut, modale,
+          curseur…) remontait à la racine : tout l'écran tombait en « Error
+          500 ». Désormais seule la zone fautive s'efface ; une modale en panne
+          se ferme et se rouvre saine. */}
+      <PageErrorBoundary label="first_session_welcome" resetKey={page}>
+        <FirstSessionWelcome />
+      </PageErrorBoundary>
       {/* Les dégradés des histogrammes, montés une fois pour toute l'app. */}
-      <ChartDefs />
+      <PageErrorBoundary label="chart_defs" resetKey="chart-defs">
+        <ChartDefs />
+      </PageErrorBoundary>
       {/* Le halo qui suivait le curseur et les deux orbes cyan/teal d'ambiance
           ont été retirés : de la lumière décorative, repeinte en permanence,
           qui teintait chaque carte posée devant elle. Le fond est un à-plat. */}
-      <TopNav page={page} setPage={setPage} />
+      <PageErrorBoundary label="top_nav" resetKey={page}>
+        <TopNav page={page} setPage={setPage} />
+      </PageErrorBoundary>
       {/* La FENÊTRE de contenu : elle prend toute la largeur sous la barre du
           haut, sans marge latérale. */}
       <main
         ref={mainRef}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
       >
-        <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
+        <PageErrorBoundary label="page_head" resetKey={page}>
+          <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
+        </PageErrorBoundary>
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
             <PageErrorBoundary
@@ -1524,95 +1537,149 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         </PageActionsProvider>
       </main>
       {/* Discreet review nudge — self-gating, never during an active flow */}
-      <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
+      <PageErrorBoundary label="trustpilot_prompt" resetKey={page}>
+        <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
+      </PageErrorBoundary>
       {/* Hors ligne ou synchro en direct qui se reconnecte : dit, sinon muet. */}
-      <LiveStatus />
+      <PageErrorBoundary label="live_status" resetKey={page}>
+        <LiveStatus />
+      </PageErrorBoundary>
       {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
           choisit dans l'en-tête (`MobileActions`), à côté de Jarvis. Les deux
           bulles réservaient 140 px sous chaque page. */}
-      <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
-      <PageErrorBoundary resetKey={`jarvis-${page}`}>
+      <PageErrorBoundary label="mobile_nav" resetKey={page}>
+        <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
+      </PageErrorBoundary>
+      <PageErrorBoundary label="ai_assistant" resetKey={`jarvis-${page}`}>
         <Suspense fallback={null}>
           <AiAssistant trades={trades} page={page} />
         </Suspense>
       </PageErrorBoundary>
+      {/* Modales : la clé suit l'ouverture, la panne ferme la modale — la
+          rouvrir repart d'un état sain. */}
+      <PageErrorBoundary
+        label="trade_modal"
+        resetKey={`trade-modal-${modalOpen}`}
+        onError={handleCloseModal}
+      >
+        <Suspense fallback={null}>
+          {modalOpen && (
+            <TradeModal
+              trade={editingTrade}
+              usedSymbols={usedSymbols}
+              onClose={handleCloseModal}
+              onSave={handleSave}
+            />
+          )}
+        </Suspense>
+      </PageErrorBoundary>
       <Suspense fallback={null}>
-        {modalOpen && (
-          <TradeModal
-            trade={editingTrade}
-            usedSymbols={usedSymbols}
-            onClose={handleCloseModal}
-            onSave={handleSave}
-          />
-        )}
-      </Suspense>
-      <Suspense fallback={null}>
-        {paletteOpen && (
-          <CommandPalette
-            open={paletteOpen}
-            onClose={() => setPaletteOpen(false)}
-            trades={trades}
-            setPage={setPage}
-            onAddTrade={handleAdd}
-            onOpenImport={() => setImportOpen(true)}
-            onViewTrade={setViewingTrade}
-          />
-        )}
-        {importOpen && (
-          <ImportCsvModal
-            existing={trades}
-            onClose={() => setImportOpen(false)}
-            onImport={handleImportTrades}
-          />
-        )}
+        <PageErrorBoundary
+          label="command_palette"
+          resetKey={`palette-${paletteOpen}`}
+          onError={() => setPaletteOpen(false)}
+        >
+          {paletteOpen && (
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              trades={trades}
+              setPage={setPage}
+              onAddTrade={handleAdd}
+              onOpenImport={() => setImportOpen(true)}
+              onViewTrade={setViewingTrade}
+            />
+          )}
+        </PageErrorBoundary>
+        <PageErrorBoundary
+          label="import_csv_modal"
+          resetKey={`import-${importOpen}`}
+          onError={() => setImportOpen(false)}
+        >
+          {importOpen && (
+            <ImportCsvModal
+              existing={trades}
+              onClose={() => setImportOpen(false)}
+              onImport={handleImportTrades}
+            />
+          )}
+        </PageErrorBoundary>
       </Suspense>
       {/* Repli `null` : la modale s'affiche dès que son chunk est là. Il l'est
           déjà dans le cas normal (préchargé au repos), et sur une connexion
           lente un écran inchangé pendant 100 ms vaut mieux qu'un squelette de
           modale qui clignote. */}
       <Suspense fallback={null}>
-        {viewingTrade && (
-          <TradeDetailModal
-            trades={[viewingTrade]}
-            date={viewingTrade.date}
-            onClose={() => setViewingTrade(null)}
-            onDelete={(id) => {
-              handleDelete(id);
-              setViewingTrade(null);
-            }}
-            onEdit={(tr) => {
-              setViewingTrade(null);
-              handleEdit(tr);
-            }}
-          />
-        )}
-        {detailNotification && (
-          <NotificationDetailModal
-            notification={detailNotification}
-            onClose={closeNotification}
-            onMarkRead={markNotifRead}
-          />
-        )}
+        <PageErrorBoundary
+          label="trade_detail_modal"
+          resetKey={`trade-detail-${viewingTrade?.id ?? "none"}`}
+          onError={() => setViewingTrade(null)}
+        >
+          {viewingTrade && (
+            <TradeDetailModal
+              trades={[viewingTrade]}
+              date={viewingTrade.date}
+              onClose={() => setViewingTrade(null)}
+              onDelete={(id) => {
+                handleDelete(id);
+                setViewingTrade(null);
+              }}
+              onEdit={(tr) => {
+                setViewingTrade(null);
+                handleEdit(tr);
+              }}
+            />
+          )}
+        </PageErrorBoundary>
+        {/* En panne, la notification se ferme SANS être écartée : elle
+            reviendra, rien n'est écrit pour elle. */}
+        <PageErrorBoundary
+          label="notification_detail_modal"
+          resetKey={`notification-${detailNotification?.id ?? "none"}`}
+          onError={() => setDetailNotification(null)}
+        >
+          {detailNotification && (
+            <NotificationDetailModal
+              notification={detailNotification}
+              onClose={closeNotification}
+              onMarkRead={markNotifRead}
+            />
+          )}
+        </PageErrorBoundary>
       </Suspense>
 
       {/* Passer Pro — la modale ouverte par chaque « Go Pro » (mur d'aperçu,
           quota Jarvis, cadenas multi-comptes…). */}
-      <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+      <PageErrorBoundary
+        label="upgrade_modal"
+        resetKey={`upgrade-${upgradeOpen}`}
+        onError={() => setUpgradeOpen(false)}
+      >
+        <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+      </PageErrorBoundary>
 
       {/* Confirmation d'abonnement — confettis + carte à l'arrivée. */}
-      {showUpgradeSuccess && (
-        <UpgradeSuccessOverlay
-          onClose={() => setShowUpgradeSuccess(false)}
-          onExplore={() => {
-            setShowUpgradeSuccess(false);
-            setPage("analytics");
-          }}
-        />
-      )}
+      <PageErrorBoundary
+        label="upgrade_success_overlay"
+        resetKey={`upgrade-success-${showUpgradeSuccess}`}
+        onError={() => setShowUpgradeSuccess(false)}
+      >
+        {showUpgradeSuccess && (
+          <UpgradeSuccessOverlay
+            onClose={() => setShowUpgradeSuccess(false)}
+            onExplore={() => {
+              setShowUpgradeSuccess(false);
+              setPage("analytics");
+            }}
+          />
+        )}
+      </PageErrorBoundary>
       {/* Le curseur personnel (sphère 3D par défaut) : au-dessus de tout,
           hors de la fenêtre de contenu pour ne jamais passer sous la barre
           du haut ni être rogné par un conteneur. */}
-      <CursorLayer />
+      <PageErrorBoundary label="cursor_layer" resetKey="cursor-layer">
+        <CursorLayer />
+      </PageErrorBoundary>
     </div>
   );
 }

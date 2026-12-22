@@ -1721,8 +1721,7 @@ const en = {
   "analytics.newsDaysAvgR": "Avg R",
   "analytics.newsDaysTooFew": "Fewer than {n} trades: not enough to show a figure.",
   "analytics.newsDaysNone": "No trade can be matched to the economic calendar yet.",
-  "analytics.newsDaysUncovered":
-    "{n} trades left aside: their week isn't in the calendar yet (being fetched).",
+  "analytics.newsDaysUncovered": "{n} trades not matched yet",
   "analytics.byHourSub": "PnL bars and win-rate line (ET)",
   "analytics.timeZoneUnverified":
     "Broker and unreviewed CSV times are excluded from ET session charts until their timezone is verified.",
@@ -3439,8 +3438,7 @@ const en = {
   "execMatrix.loss": "Loser",
   "execMatrix.goodLossHint": "the plan was right to take",
   "execMatrix.badWinHint": "won despite the plan",
-  "execMatrix.unassessed":
-    "{n} trades not assessed (no written plan, no answer) or flat — never counted as good.",
+  "execMatrix.unassessed": "{n} trades not assessed or flat",
   "compliance.title": "Plan compliance",
   "compliance.verdict.respected": "Plan respected",
   "compliance.verdict.partial": "Partly respected",

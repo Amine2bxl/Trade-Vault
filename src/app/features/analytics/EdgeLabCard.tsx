@@ -124,7 +124,6 @@ export function EdgeLabCard({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] px-4 py-3 md:px-5">
         <div className="min-w-0">
           <h3 className="tv-title">{t("edge.title")}</h3>
-          <p className="tv-hint mt-0.5 max-w-xl">{t("edge.subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <SelectPicker
@@ -236,16 +235,6 @@ export function EdgeLabCard({
                 : n.protocol.cellKey
         }
       />
-
-      <p className="tv-hint border-t border-white/[0.06] px-4 py-3 md:px-5">
-        {t("edge.method")
-          .replace("{iterations}", String(report.iterations || 2000))
-          .replace("{alpha}", String(Math.round(report.alpha * 100)))
-          .replace("{tests}", String(report.tests))
-          .replace("{coverage}", String(Math.round(report.coverage * 100)))
-          .replace("{unknown}", String(report.unknown))
-          .replace("{version}", String(report.version))}
-      </p>
     </Card>
   );
 }

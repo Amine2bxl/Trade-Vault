@@ -694,10 +694,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
               className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-4"
               style={{ "--d": "0.06s" } as CSSProperties}
             >
-              <h3 className="tv-title mb-0.5">{t("seasonality.monthly")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.monthlySub")}
-              </p>
+              <h3 className="tv-title mb-3">{t("seasonality.monthly")}</h3>
               <div className="h-56 md:h-64">
                 <ResponsiveContainer debounce={100} width="100%" height="100%">
                   <BarChart data={monthly} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
@@ -745,10 +742,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
               className="glass dash-arrive rounded-3xl p-3 md:p-4"
               style={{ "--d": "0.12s" } as CSSProperties}
             >
-              <h3 className="tv-title mb-0.5">{t("seasonality.heatmap")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.heatmapSub")}
-              </p>
+              <h3 className="tv-title mb-3">{t("seasonality.heatmap")}</h3>
               <div className="space-y-3">
                 {monthRows.map((months) => (
                   <div

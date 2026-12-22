@@ -436,143 +436,148 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           )}
         </Card>
 
-        {/* ── 3 · EST-CE QUE ÇA S'AMÉLIORE ? ── */}
-        <Card className="animate-fade-in-up stagger-1 px-4 py-4 md:px-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 className="tv-title">{t("mistakes.progressTitle")}</h2>
-            <p className="tv-row-label">{t("mistakes.weeklyTrendSub")}</p>
-          </div>
+        {/* Large (xl) : les cartes de suivi vont par deux au lieu de
+            s'empiler sur toute la largeur — la page raccourcit (D-028). */}
+        <div className="grid items-start gap-3 md:gap-4 xl:grid-cols-2">
+          {/* ── 3 · EST-CE QUE ÇA S'AMÉLIORE ? ── */}
+          <Card className="animate-fade-in-up stagger-1 px-4 py-4 md:px-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <h2 className="tv-title">{t("mistakes.progressTitle")}</h2>
+              <p className="tv-row-label">{t("mistakes.weeklyTrendSub")}</p>
+            </div>
 
-          <div className="mt-4 grid gap-x-4 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8">
-            <div className="min-w-0">
-              <div className="tv-label text-slate-500">{t("mistakes.ratePerTrade")}</div>
-              {rate.recent ? (
-                <>
-                  <div className="tv-figure mt-1.5 text-[2rem] leading-none text-white md:text-[2.5rem]">
-                    {(rate.recent.incidents / rate.recent.trades).toFixed(2)}
+            <div className="mt-4 grid gap-x-4 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8">
+              <div className="min-w-0">
+                <div className="tv-label text-slate-500">{t("mistakes.ratePerTrade")}</div>
+                {rate.recent ? (
+                  <>
+                    <div className="tv-figure mt-1.5 text-[2rem] leading-none text-white md:text-[2.5rem]">
+                      {(rate.recent.incidents / rate.recent.trades).toFixed(2)}
+                    </div>
+                    {rate.deltaPct === null ? (
+                      <p className="tv-row-label mt-1.5 max-w-[190px]">
+                        {t("mistakes.rateNoBase")}
+                      </p>
+                    ) : (
+                      <p
+                        className={cn(
+                          "mt-1.5 flex max-w-[190px] items-baseline gap-1.5 text-xs font-bold",
+                          rate.deltaPct < 0
+                            ? "text-slate-200"
+                            : rate.deltaPct > 0
+                              ? "text-[var(--tv-chart-red)]"
+                              : "text-slate-400",
+                        )}
+                      >
+                        <span className="tv-figure">
+                          {rate.deltaPct > 0 ? "+" : ""}
+                          {rate.deltaPct}%
+                        </span>
+                        <span className="font-normal text-slate-500">
+                          {rate.deltaPct < 0
+                            ? t("mistakes.rateImproving")
+                            : rate.deltaPct > 0
+                              ? t("mistakes.rateWorsening")
+                              : t("mistakes.rateStable")}
+                        </span>
+                      </p>
+                    )}
+                  </>
+                ) : (
+                  <p className="tv-row-label mt-1.5 max-w-[190px]">{t("mistakes.rateNoBase")}</p>
+                )}
+              </div>
+
+              {b.weeklyTrend.length > 1 && (
+                <div className="min-w-0">
+                  <div className="tv-label mb-1.5 text-slate-500">{t("mistakes.weeklyTrend")}</div>
+                  <div className="h-[104px]">
+                    <ResponsiveContainer debounce={100} width="100%" height="100%">
+                      <BarChart
+                        data={b.weeklyTrend}
+                        margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
+                      >
+                        <XAxis dataKey="week" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                        <YAxis hide allowDecimals={false} />
+                        <Tooltip
+                          {...tooltipStyle}
+                          cursor={{ fill: "rgba(148,163,184,.06)" }}
+                          formatter={(value: number | string) => [
+                            `${value}`,
+                            t("mistakes.incidents"),
+                          ]}
+                        />
+                        <Bar
+                          dataKey="count"
+                          radius={BAR_RADIUS}
+                          fill="rgba(255,255,255,0.30)"
+                          {...chartAnimation}
+                        />
+                      </BarChart>
+                    </ResponsiveContainer>
                   </div>
-                  {rate.deltaPct === null ? (
-                    <p className="tv-row-label mt-1.5 max-w-[190px]">{t("mistakes.rateNoBase")}</p>
-                  ) : (
-                    <p
-                      className={cn(
-                        "mt-1.5 flex max-w-[190px] items-baseline gap-1.5 text-xs font-bold",
-                        rate.deltaPct < 0
-                          ? "text-slate-200"
-                          : rate.deltaPct > 0
-                            ? "text-[var(--tv-chart-red)]"
-                            : "text-slate-400",
-                      )}
-                    >
-                      <span className="tv-figure">
-                        {rate.deltaPct > 0 ? "+" : ""}
-                        {rate.deltaPct}%
-                      </span>
-                      <span className="font-normal text-slate-500">
-                        {rate.deltaPct < 0
-                          ? t("mistakes.rateImproving")
-                          : rate.deltaPct > 0
-                            ? t("mistakes.rateWorsening")
-                            : t("mistakes.rateStable")}
-                      </span>
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="tv-row-label mt-1.5 max-w-[190px]">{t("mistakes.rateNoBase")}</p>
+                </div>
               )}
             </div>
-
-            {b.weeklyTrend.length > 1 && (
-              <div className="min-w-0">
-                <div className="tv-label mb-1.5 text-slate-500">{t("mistakes.weeklyTrend")}</div>
-                <div className="h-[104px]">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <BarChart
-                      data={b.weeklyTrend}
-                      margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
-                    >
-                      <XAxis dataKey="week" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                      <YAxis hide allowDecimals={false} />
-                      <Tooltip
-                        {...tooltipStyle}
-                        cursor={{ fill: "rgba(148,163,184,.06)" }}
-                        formatter={(value: number | string) => [
-                          `${value}`,
-                          t("mistakes.incidents"),
-                        ]}
-                      />
-                      <Bar
-                        dataKey="count"
-                        radius={BAR_RADIUS}
-                        fill="rgba(255,255,255,0.30)"
-                        {...chartAnimation}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <BehaviorScenarioCard trades={trades} />
-        <ProgressExperimentCard trades={trades} />
-
-        {adherence.length > 0 && (
-          <Card className="p-3 md:p-4">
-            <h3 className="tv-title mb-1">{t("mistakes.adherence")}</h3>
-            <p className="tv-row-label mb-3">
-              {t("mistakes.adherenceSub").replace("{n}", String(ADHERENCE_WINDOW_DAYS))}
-            </p>
-            <div className="space-y-2.5">
-              {adherence.map((a) => (
-                <div key={a.ruleId} className="flex items-center gap-3">
-                  <span className="min-w-0 flex-1 truncate text-[11px] text-slate-400">
-                    {a.text}
-                  </span>
-                  <div className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-white/[0.06] md:w-28">
-                    <div
-                      className={cn(
-                        "h-full rounded-full transition-[width] duration-150",
-                        a.ratePct === null
-                          ? "bg-slate-500"
-                          : a.ratePct >= 80
-                            ? "bg-white/65"
-                            : a.ratePct >= 50
-                              ? "bg-white/35"
-                              : "bg-[var(--tv-chart-red)]/70",
-                      )}
-                      style={{ width: `${a.ratePct ?? 0}%` }}
-                    />
-                  </div>
-                  <div className="flex w-20 shrink-0 flex-col items-end gap-0.5">
-                    <span
-                      className={cn(
-                        "tv-figure tv-figure-secondary text-right text-[11px]",
-                        a.ratePct === null
-                          ? "text-slate-500"
-                          : a.ratePct >= 80
-                            ? "text-slate-200"
-                            : a.ratePct >= 50
-                              ? "text-slate-400"
-                              : "text-[var(--tv-chart-red)]",
-                      )}
-                    >
-                      {a.ratePct === null ? "—" : `${a.kept}/${a.applicable}`}
-                    </span>
-                    {a.unknown > 0 && (
-                      <span className="text-[10px] text-slate-500">
-                        {t("mistakes.verifiedPct").replace("{pct}", String(a.coveragePct))}
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
           </Card>
-        )}
 
+          <BehaviorScenarioCard trades={trades} />
+          <ProgressExperimentCard trades={trades} />
+
+          {adherence.length > 0 && (
+            <Card className="p-3 md:p-4">
+              <h3 className="tv-title mb-1">{t("mistakes.adherence")}</h3>
+              <p className="tv-row-label mb-3">
+                {t("mistakes.adherenceSub").replace("{n}", String(ADHERENCE_WINDOW_DAYS))}
+              </p>
+              <div className="space-y-2.5">
+                {adherence.map((a) => (
+                  <div key={a.ruleId} className="flex items-center gap-3">
+                    <span className="min-w-0 flex-1 truncate text-[11px] text-slate-400">
+                      {a.text}
+                    </span>
+                    <div className="h-1.5 w-20 shrink-0 overflow-hidden rounded-full bg-white/[0.06] md:w-28">
+                      <div
+                        className={cn(
+                          "h-full rounded-full transition-[width] duration-150",
+                          a.ratePct === null
+                            ? "bg-slate-500"
+                            : a.ratePct >= 80
+                              ? "bg-white/65"
+                              : a.ratePct >= 50
+                                ? "bg-white/35"
+                                : "bg-[var(--tv-chart-red)]/70",
+                        )}
+                        style={{ width: `${a.ratePct ?? 0}%` }}
+                      />
+                    </div>
+                    <div className="flex w-20 shrink-0 flex-col items-end gap-0.5">
+                      <span
+                        className={cn(
+                          "tv-figure tv-figure-secondary text-right text-[11px]",
+                          a.ratePct === null
+                            ? "text-slate-500"
+                            : a.ratePct >= 80
+                              ? "text-slate-200"
+                              : a.ratePct >= 50
+                                ? "text-slate-400"
+                                : "text-[var(--tv-chart-red)]",
+                        )}
+                      >
+                        {a.ratePct === null ? "—" : `${a.kept}/${a.applicable}`}
+                      </span>
+                      {a.unknown > 0 && (
+                        <span className="text-[10px] text-slate-500">
+                          {t("mistakes.verifiedPct").replace("{pct}", String(a.coveragePct))}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+        </div>
         {/* En bas : la courbe d'equity en particules et ses chiffres. */}
         <MistakesCurve trades={trades} />
       </ScrollArea>

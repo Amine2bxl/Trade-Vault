@@ -459,7 +459,6 @@ function StrategyLab({
             <Dices className="h-6 w-6" />
           </span>
           <h3>{t("lab.welcomeTitle")}</h3>
-          <p>{t("lab.welcomeBody")}</p>
           <div className="strategy-welcome-actions">
             <Button onClick={chooseJournal} disabled={journal.sampleSize < 5}>
               {t("lab.runJournal").replace("{n}", String(journal.sampleSize))}

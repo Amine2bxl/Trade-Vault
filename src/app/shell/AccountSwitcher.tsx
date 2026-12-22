@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import {
   Check,
   ChevronDown,
@@ -31,7 +32,7 @@ import { currencySymbol, formatMoney, useCurrency } from "@/shared/currency";
 
 // Chargée à la demande : la modale de transfert n'a rien à faire dans le
 // premier rendu du rail.
-const TransferTradesModal = lazy(() => import("./TransferTradesModal"));
+const TransferTradesModal = lazyPage(() => import("./TransferTradesModal"));
 
 /**
  * LA TEINTE D'UN COMPTE — celle du THÈME, pas une couleur figée.

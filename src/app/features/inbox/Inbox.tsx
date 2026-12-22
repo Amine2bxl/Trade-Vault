@@ -551,9 +551,6 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       <p className="text-sm font-semibold text-slate-200">
         {filtered ? t("inbox.emptyFiltered") : t("inbox.caughtUpTitle")}
       </p>
-      {!filtered && (
-        <p className="tv-hint mt-1.5 max-w-sm leading-relaxed">{t("inbox.caughtUpBody")}</p>
-      )}
     </div>
   );
 }

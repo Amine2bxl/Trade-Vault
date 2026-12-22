@@ -1,10 +1,11 @@
-import { Suspense, lazy, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { CalendarEvent } from "@/modules/economic-calendar";
 import { flagOf, flowSequence, pointFor, regionStats } from "./macroRegions";
 
 /* Le globe en particules (WebGL) : son propre morceau, chargé après la page. */
-const ParticleGlobe = lazy(() =>
+const ParticleGlobe = lazyPage(() =>
   import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
 );
 

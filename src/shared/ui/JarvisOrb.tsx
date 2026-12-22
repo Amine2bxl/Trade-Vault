@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import { cn } from "./cn";
 import { StaticBust } from "./particle/StaticBust";
 import { JARVIS_BUST_MODE, type JarvisOrbState } from "./particle/jarvisBust";
@@ -18,7 +19,7 @@ export type { JarvisOrbState } from "./particle/jarvisBust";
  * `Suspense` et l'absence de WebGL retombent sur `StaticBust` (même buste en
  * points SVG), donc jamais d'écran vide.
  */
-const ParticleAgent = lazy(() => import("./particle/ParticleAgent"));
+const ParticleAgent = lazyPage(() => import("./particle/ParticleAgent"));
 
 export function JarvisOrb({
   state = "idle",

@@ -74,8 +74,9 @@ suite ; ne jamais affaiblir une assertion pour passer.
   en blanc, aucun vert hors des MONTANTS de P&L `#61f8ab`, 2026-12-20) ;
   **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de 40 px à
   dock en gorge personnalisable (pages épinglées, menu « Plus », raccourcis
-  G + lettre, D-025), titre de page visible 26 px + une phrase, colonne de
-  1280 px, sections titrées en 15 px, CTA en pilule ; décor 3D vivant
+  G + lettre, D-025), titre de page visible 26 px + une phrase, pleine
+  largeur jusqu'à 1920 px avec pages condensées en colonnes à `xl`/`2xl`
+  (D-028), sections titrées en 15 px, CTA en pilule ; décor 3D vivant
   (`shared/ui/particle/`) : Jarvis a un corps en particules sur sa page,
   globe en particules sous le chiffre héros et sur News, courbe d'equity en
   particules en bas de Mistakes ; la page COULE (plus de page logée dans la

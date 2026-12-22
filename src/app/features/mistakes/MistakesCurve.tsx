@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import type { Trade } from "@/app/types";
 import { computeStats, formatPct, formatPnl } from "@/domain/tradeCalcs";
 import { formatMoney } from "@/shared/currency";
@@ -8,7 +9,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { Kpi } from "@/shared/ui";
 
 /* Le moteur en particules (WebGL) part dans son propre morceau. */
-const ParticleEquityCurve = lazy(() =>
+const ParticleEquityCurve = lazyPage(() =>
   import("@/shared/ui/particle/ParticleEquityCurve").then((m) => ({
     default: m.ParticleEquityCurve,
   })),
@@ -135,7 +136,6 @@ export function MistakesCurve({ trades }: { trades: Trade[] }) {
         <h2 id="mistakes-curve-title" className="tv-section-title">
           {t("mistakes.curveTitle")}
         </h2>
-        <p className="tv-section-sub">{t("mistakes.curveSub")}</p>
       </header>
 
       <div className="tv-mistakes-curve-stage" ref={stageRef}>

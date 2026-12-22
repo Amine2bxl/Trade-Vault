@@ -4338,6 +4338,13 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* À côté des constats (`.rp-duo`), la demi-feuille est étroite jusqu'à
+   1536px : les quatre cases passent en 2 × 2 (D-028). */
+@media (min-width: 1024px) and (max-width: 1535.98px) {
+  .rp-duo > .rp-kpis:not(:only-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 /* `.rp-kpi` A DISPARU : c'était `.tv-kpi-inset` réécrit — même plaque, même
    liseré, même rayon, à 0.05rem de rembourrage près. Le rapport porte
    maintenant la case du produit ; il ne garde en propre que la GRILLE
@@ -4891,6 +4898,9 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .tv-print-sheet .rp-kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
+  .tv-print-sheet .rp-duo > .rp-kpis:not(:only-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
   .tv-print-sheet .rp-curve {
     height: 132px !important;
   }
@@ -5157,6 +5167,13 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 @media (min-width: 640px) {
   .tv-kpi-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Large (D-028) : une rangée de huit cases tient sur UNE ligne au lieu de
+   deux. Sans `:has`, la grille garde ses quatre colonnes. */
+@media (min-width: 1280px) {
+  .tv-kpi-grid-4:has(> :nth-child(8):last-child) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 /* La rangée de cases entre en cascade comme les tuiles du Dashboard

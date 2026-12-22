@@ -2,6 +2,7 @@
 import { forwardRef } from "react";
 import * as P from "@phosphor-icons/react";
 import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
+import type { PhosphorWeightKept } from "./phosphorWeights";
 import {
   TvAnalytics,
   TvCalculator,
@@ -46,11 +47,13 @@ function adapt(Icon: PhosphorIcon, name: string) {
     ref,
   ) {
     const labelled = rest["aria-label"] != null || rest["aria-labelledby"] != null;
+    // Seules ces graisses sont embarquées au build (`phosphorWeights.ts`).
+    const weight: PhosphorWeightKept = className && FILLED.test(className) ? "fill" : "regular";
     return (
       <Icon
         ref={ref}
         size={size}
-        weight={className && FILLED.test(className) ? "fill" : "regular"}
+        weight={weight}
         aria-hidden={labelled ? undefined : true}
         className={className}
         {...(rest as Omit<IconProps, "size">)}

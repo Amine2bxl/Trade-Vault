@@ -4,6 +4,9 @@ import { createLuneaLogoRenderer } from "@/shared/ui/lunea-logo-3d";
 import {
   getLuneaIntroServerSnapshot,
   getLuneaIntroSnapshot,
+  introCanLeave,
+  introSeenThisTab,
+  markIntroSeen,
   subscribeLuneaIntro,
 } from "./luneaIntroStore";
 
@@ -28,10 +31,7 @@ import {
 
 type Phase = "idle" | "loading" | "leaving" | "done";
 
-/** Présence minimale, depuis l'apparition : le symbole a le temps de se construire. */
-const MIN_VISIBLE_MS = 1700;
-/** Au-delà, on entre même si le rendu 3D n'a jamais signalé la fin de sa construction. */
-const MAX_WAIT_FOR_BUILD_MS = 4200;
+/* Présence minimale et attente du symbole : `introCanLeave` (luneaIntroStore). */
 /** Durée de la sortie (zoom + ouverture du ciel), alignée sur `lunea-intro.css`. */
 const LEAVE_MS = 920;
 const BAR_FINISH_MS = 380;
@@ -119,6 +119,8 @@ export function LuneaIntro() {
     let raf = 0;
     let cancelled = false;
     let finishing = false;
+    // Lu une fois par passage : déjà vue dans l'onglet, l'intro n'impose rien.
+    const seen = introSeenThisTab();
 
     const finish = () => {
       finishing = true;
@@ -141,11 +143,14 @@ export function LuneaIntro() {
 
     const tick = () => {
       if (cancelled || finishing) return;
-      const elapsed = performance.now() - shownAt.current;
       const free =
         getLuneaIntroSnapshot().holds === 0 && !document.getElementById("tv-session-veil");
-      const ready =
-        free && elapsed >= MIN_VISIBLE_MS && (built.current || elapsed >= MAX_WAIT_FOR_BUILD_MS);
+      const ready = introCanLeave({
+        free,
+        elapsedMs: performance.now() - shownAt.current,
+        built: built.current,
+        seen,
+      });
       if (ready) finish();
       else raf = requestAnimationFrame(tick);
     };
@@ -159,6 +164,7 @@ export function LuneaIntro() {
   // La sortie : le voile n'a plus d'objet, et l'écran se retire à la fin du zoom.
   useEffect(() => {
     if (phase !== "leaving") return;
+    markIntroSeen();
     document.getElementById("lunea-intro-on")?.remove();
     const id = window.setTimeout(() => setPhase("done"), LEAVE_MS);
     return () => window.clearTimeout(id);

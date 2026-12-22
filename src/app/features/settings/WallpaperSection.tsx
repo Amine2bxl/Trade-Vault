@@ -60,12 +60,7 @@ export default function WallpaperSection() {
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-[var(--tv-plate-3)] text-[var(--tv-highlight)]">
             <ImageIcon className="h-4.5 w-4.5" aria-hidden />
           </span>
-          <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-white">{t("appearance.wallpaper")}</h2>
-            <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
-              {t("appearance.wallpaperHint")}
-            </p>
-          </div>
+          <h2 className="min-w-0 text-sm font-semibold text-white">{t("appearance.wallpaper")}</h2>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <input
@@ -118,9 +113,15 @@ export default function WallpaperSection() {
           {wallpaper.image ? (
             wallpaper.stars && <span aria-hidden className="tv-wallpaper-preview-stars" />
           ) : (
-            <span className="px-4 text-center text-[11.5px] leading-relaxed text-slate-500">
-              {t("appearance.wallpaperEmpty")}
-            </span>
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => inputRef.current?.click()}
+              aria-label={t("appearance.wallpaperAdd")}
+              className="absolute inset-0 grid place-items-center rounded-2xl text-slate-500 transition-colors hover:text-slate-200 focus-visible:-outline-offset-4!"
+            >
+              <ImagePlus className="h-6 w-6" aria-hidden />
+            </button>
           )}
         </div>
 
@@ -145,14 +146,9 @@ export default function WallpaperSection() {
             />
           </label>
           <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <span className="block text-xs font-semibold text-slate-300">
-                {t("appearance.wallpaperStars")}
-              </span>
-              <span className="mt-0.5 block text-[11px] leading-relaxed text-slate-500">
-                {t("appearance.wallpaperStarsHint")}
-              </span>
-            </div>
+            <span className="min-w-0 text-xs font-semibold text-slate-300">
+              {t("appearance.wallpaperStars")}
+            </span>
             <Toggle
               on={wallpaper.stars}
               onChange={(stars) => setWallpaper({ stars })}

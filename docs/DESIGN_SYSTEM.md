@@ -149,13 +149,16 @@ jetons `--tv-relief-*` restent compatibles mais ne peignent plus de relief.
 L'élévation est réservée aux modales et menus ; une carte de graphique ou de
 statistique ne change plus de fond au survol.
 
-`PageContainer` porte les marges communes (`px-3 py-2 md:px-5 md:py-3`) et la
-largeur unique `PAGE_WIDTH` (colonne de 1280 px depuis la coupe Orbita du 2026-12-20, `shared/ui/tokens.ts`), partagée par l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
+`PageContainer` porte la marge verticale commune et le cadre unique `PAGE_WIDTH` (classe
+`.tv-frame` : un palier de largeur et de marge par famille d'écran, `styles.css`), partagé par la barre du haut, l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
 directement). Les pages de réglages (Réglages, Profil, Apparence, Abonnement — Brokers est
 masquée, `HIDDEN_PAGES`) passent `measure="settings"` : même cadre que l'en-tête,
 et dedans `SETTINGS_WIDTH` (pleine largeur, elle aussi) ; la page Abonnement
 centre sa carte d'achat (1040 px) — le bord
-gauche ne bouge pas d'un onglet à l'autre. La disposition reste propre à l'usage : courbe dominante au Dashboard,
+gauche ne bouge pas d'un onglet à l'autre. **Pages condensées (D-028)** : sur grand écran, une page se
+répartit en colonnes au lieu de s'allonger — grilles à `xl` (1280 px) et `2xl` (1536 px), rangée de huit
+KPI sur une ligne (`.tv-kpi-grid-4` à huit enfants), panneau secondaire à droite (Objectifs du Plan) ;
+sous 1280 px la page reste empilée. Pas de sous-titre qui explique : le titre de section suffit (D-020). La disposition reste propre à l'usage : courbe dominante au Dashboard,
 tableau sur ordinateur et cartes à deux rangées sur mobile dans le Journal
 (instrument et P&L au-dessus, contexte et actions dessous), colonnes de saisie
 dans le Calculateur, conversation
@@ -430,7 +433,9 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
 - **Pages à hauteur mesurée** : Jarvis et le mur Premium seulement
   (`hooks/useAvailableHeight`) ; toutes les autres pages coulent (D-025).
 - **États** : chargement **en un temps**, sans squelette (2026-11-15) — place réservée, données lues tout de suite quand elles sont locales (conversations Jarvis) ou préchargées (boîte de réception), et au-delà de 320 ms un seul anneau (`PageLoader`) ; état vide qui
-  guide vers l'action ; erreur honnête (un `PageErrorBoundary` par page).
+  guide vers l'action ; erreur honnête (un `PageErrorBoundary` par page et par zone du
+  cadre — barre du haut, barre mobile, chaque modale : seule la zone en panne s'efface,
+  une modale en panne se ferme).
 - **Formulaires** : écriture optimiste, brouillons autosauvegardés
   (`useDraftAutosave`), aucune perte silencieuse.
 - **Mobile** : barre flottante (onglets de 44 px), densité de l'app (§3), zéro

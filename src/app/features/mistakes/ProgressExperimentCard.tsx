@@ -111,7 +111,6 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
         {t("experiment.title")}
         {active && <Badge variant="accent">{t("experiment.running")}</Badge>}
       </h3>
-      <p className="tv-row-label mt-1 max-w-xl">{t("experiment.subtitle")}</p>
 
       {!active || !result ? (
         <div className="mt-3 space-y-3">

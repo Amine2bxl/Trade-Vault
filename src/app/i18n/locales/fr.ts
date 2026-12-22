@@ -1683,8 +1683,7 @@ const fr: Dict = {
   "analytics.newsDaysAvgR": "R moyen",
   "analytics.newsDaysTooFew": "Moins de {n} trades : pas assez pour afficher un chiffre.",
   "analytics.newsDaysNone": "Aucun trade ne peut encore être rapproché du calendrier économique.",
-  "analytics.newsDaysUncovered":
-    "{n} trades mis de côté : leur semaine n'est pas encore au calendrier (récupération en cours).",
+  "analytics.newsDaysUncovered": "{n} trades pas encore rapprochés",
   "analytics.byHourSub": "Barres PnL et courbe de réussite (ET)",
   "analytics.timeZoneUnverified":
     "Les heures broker et CSV non relues sont exclues des sessions ET tant que leur fuseau source n’est pas vérifié.",
@@ -3383,8 +3382,7 @@ const fr: Dict = {
   "execMatrix.loss": "Perdant",
   "execMatrix.goodLossHint": "le plan avait raison de le prendre",
   "execMatrix.badWinHint": "gagné malgré le plan",
-  "execMatrix.unassessed":
-    "{n} trades non évalués (sans plan écrit ni réponse) ou nuls — jamais comptés comme bons.",
+  "execMatrix.unassessed": "{n} trades non évalués ou nuls",
   "compliance.title": "Respect du plan",
   "compliance.verdict.respected": "Plan respecté",
   "compliance.verdict.partial": "Partiellement respecté",
