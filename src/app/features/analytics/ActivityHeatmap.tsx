@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import type { Trade } from "@/app/types";
 import { Card } from "@/shared/ui";
@@ -260,14 +261,12 @@ export function ActivityHeatmap({
                     {formatMoney(hover.pnl, { signed: true })}
                   </span>
                   <span className="text-slate-600"> · </span>
-                  {hover.count} {t("common.trades")}
+                  {fill(t("count.trades"), { n: hover.count })}
                 </>
               )}
             </>
           ) : (
-            <span className="tv-num">
-              {t("analytics.heatDays").replace("{n}", String(summary.days))}
-            </span>
+            <span className="tv-num">{fill(t("analytics.heatDays"), { n: summary.days })}</span>
           )}
         </p>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -327,7 +326,7 @@ export function ActivityHeatmap({
                         onMouseEnter={() => cell && setHover(cell)}
                         title={
                           cell && cell.count > 0
-                            ? `${dayFmt.format(new Date(`${cell.date}T12:00:00`))} · ${formatMoney(cell.pnl, { signed: true })} · ${cell.count} ${t("common.trades")}`
+                            ? `${dayFmt.format(new Date(`${cell.date}T12:00:00`))} · ${formatMoney(cell.pnl, { signed: true })} · ${fill(t("count.trades"), { n: cell.count })}`
                             : cell
                               ? dayFmt.format(new Date(`${cell.date}T12:00:00`))
                               : undefined
@@ -361,7 +360,7 @@ export function ActivityHeatmap({
                     onMouseEnter={() => setHover(cell)}
                     title={
                       traded
-                        ? `${dayFmt.format(new Date(`${cell.date}T12:00:00`))} · ${formatMoney(cell.pnl, { signed: true })} · ${cell.count} ${t("common.trades")}`
+                        ? `${dayFmt.format(new Date(`${cell.date}T12:00:00`))} · ${formatMoney(cell.pnl, { signed: true })} · ${fill(t("count.trades"), { n: cell.count })}`
                         : dayFmt.format(new Date(`${cell.date}T12:00:00`))
                     }
                     className="flex h-12 flex-col justify-between rounded-lg p-1.5"
@@ -419,7 +418,7 @@ export function ActivityHeatmap({
           </span>
         </div>
         <span className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
-          {t("analytics.heatDays").replace("{n}", String(summary.days))}
+          {fill(t("analytics.heatDays"), { n: summary.days })}
           {summary.days > 0 && (
             <>
               {" · "}

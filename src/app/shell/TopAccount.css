@@ -357,6 +357,47 @@
   }
 }
 
+/* ── Téléphone : une seule barre ────────────────────────────────────────── */
+.top-nav-phone-account,
+.top-nav-tool-phone {
+  display: none;
+}
+@media (max-width: 767px) {
+  .top-nav-wordmark {
+    display: none;
+  }
+  .top-nav .top-nav-start {
+    flex: 1 1 0;
+    gap: 6px;
+  }
+  .top-nav-phone-account {
+    display: flex;
+    min-width: 0;
+  }
+  .top-nav .top-nav-right {
+    flex-shrink: 0;
+    gap: 6px;
+  }
+  .top-nav-tools {
+    gap: 0;
+  }
+  .top-nav-tool,
+  .top-nav-tool-phone {
+    display: grid;
+    width: 34px;
+    height: 34px;
+  }
+  .top-nav-tool-opt {
+    display: none;
+  }
+}
+/* Très étroit : la palette reste dans le menu de l'avatar (Apparence). */
+@media (max-width: 359px) {
+  .top-nav-palette {
+    display: none;
+  }
+}
+
 .top-nav-cta {
   display: inline-flex;
   height: 32px;

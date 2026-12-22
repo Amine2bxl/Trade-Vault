@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import {
   useCallback,
   useMemo,
@@ -369,17 +370,17 @@ function StrategyLab({
             <span>
               {source === "csv"
                 ? csv
-                  ? `${csv.name} · ${t("lab.sample").replace("{n}", String(model?.sampleSize ?? 0))}`
+                  ? `${csv.name} · ${fill(t("lab.sample"), { n: model?.sampleSize ?? 0 })}`
                   : t("lab.csv")
                 : source === "manual"
                   ? reference.length
-                    ? t("lab.calibratedSample").replace("{n}", String(reference.length))
+                    ? fill(t("lab.calibratedSample"), { n: reference.length })
                     : t("lab.fixedOutcomes")
-                  : t("lab.sample").replace("{n}", String(journal.sampleSize))}
+                  : fill(t("lab.sample"), { n: journal.sampleSize })}
             </span>
             {model && model.estimated > 0 && (
               <span className="strategy-estimate">
-                {t("lab.estimatedR").replace("{n}", String(model.estimated))}
+                {fill(t("lab.estimatedR"), { n: model.estimated })}
               </span>
             )}
             {source === "journal" && (
@@ -461,7 +462,7 @@ function StrategyLab({
           <h3>{t("lab.welcomeTitle")}</h3>
           <div className="strategy-welcome-actions">
             <Button onClick={chooseJournal} disabled={journal.sampleSize < 5}>
-              {t("lab.runJournal").replace("{n}", String(journal.sampleSize))}
+              {fill(t("lab.runJournal"), { n: journal.sampleSize })}
               <ArrowRight className="h-4 w-4" />
             </Button>
             <Button
@@ -495,7 +496,7 @@ function StrategyLab({
           >
             {model && model.kind === "historical" && model.sampleSize < 30 && (
               <p className="strategy-small-sample">
-                {t("lab.smallSample").replace("{n}", String(model.sampleSize))}
+                {fill(t("lab.smallSample"), { n: model.sampleSize })}
               </p>
             )}
             {!model ? (

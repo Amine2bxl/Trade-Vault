@@ -2224,7 +2224,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   transform: translateY(-9px);
   background: var(--tv-plate-3);
   border-color: var(--tv-glass-edge);
-  box-shadow: 0 0 0 3px var(--tv-bg), var(--tv-glass-specular);
+  box-shadow:
+    0 0 0 3px var(--tv-bg),
+    var(--tv-glass-specular);
   color: var(--tv-accent);
 }
 .bottom-nav-item-on:active .bottom-nav-orb {
@@ -6306,6 +6308,9 @@ thead .plan-cmp-col.is-pro {
   gap: 6px;
   font-size: var(--tv-t-body-sm);
   color: var(--tv-text-secondary);
+  border-radius: 9999px;
+  /* Posé sur les arcs du globe, comme les libellés d'action. */
+  background: rgb(5 6 7 / 0.72);
 }
 .dash-hero-pct {
   padding: 2px 8px;
@@ -6322,6 +6327,15 @@ thead .plan-cmp-col.is-pro {
   .dash-hero-actions {
     gap: 26px;
   }
+}
+
+/* Les libellés sont posés sur le globe : chacun porte son fond, sinon les
+   particules passent derrière les lettres. */
+.dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(5 6 7 / 0.86);
+  color: var(--tv-text-primary);
 }
 
 /* Le sélecteur de période — Jour · Semaine · Mois · Année · Tout. Une
@@ -7634,7 +7648,8 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   position: relative;
 }
 .tv-glow::before {
-  inset: -12% -8%;
+  /* Pas de débord latéral : il rendait la page défilable de côté. */
+  inset: -12% 0;
   background: radial-gradient(
     50% 50% at 50% 50%,
     rgb(var(--tv-accent-rgb) / var(--tv-glow-alpha)),

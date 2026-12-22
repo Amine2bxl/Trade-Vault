@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Upload, FileSpreadsheet, Check, Loader2, AlertCircle } from "@/shared/ui/icons";
 import { Trade } from "@/app/types";
@@ -467,7 +468,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               )}
             </div>
             <div className="tv-num text-sm font-bold text-white mb-1">
-              {result.imported} {t("import.imported")}
+              {fill(t("count.tradesImported"), { n: result.imported })}
             </div>
             <div className="text-xs text-slate-500">
               {result.duplicates > 0 && (
@@ -494,7 +495,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             {/* Un échec silencieux ferait croire que tout est passé. */}
             {result.failed > 0 && (
               <p className="mt-3 tv-prose text-red-400">
-                {t("import.failedRows").replace("{n}", String(result.failed))}
+                {fill(t("import.failedRows"), { n: result.failed })}
               </p>
             )}
             <Button onClick={onClose} className="mt-6">
@@ -804,7 +805,11 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         "Les premières exécutions pourraient clôturer une position antérieure absente du CSV. Confirme ce qu'il faut en faire ; aucune opération n'est masquée automatiquement.",
                         "The first fills may close a position opened before this export. Choose explicitly; nothing is hidden automatically.",
                       )}{" "}
-                      ({anchor.initialExecutions} {tr("exécution(s)", "fill(s)")})
+                      (
+                      {fill(tr("{n} [exécution~exécutions]", "{n} [fill|fills]"), {
+                        n: anchor.initialExecutions,
+                      })}
+                      )
                     </p>
                     <div className="flex gap-2 flex-wrap">
                       <button
@@ -873,10 +878,12 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-amber-300">
                       {tr("Étape 2 — ", "Step 2 — ")}
-                      {problems.length}{" "}
-                      {tr(
-                        "ligne(s) à compléter, sans les perdre.",
-                        "row(s) need your help, not discarded.",
+                      {fill(
+                        tr(
+                          "{n} [ligne~lignes] à compléter, rien n'est perdu.",
+                          "{n} [row needs|rows need] your help, nothing is discarded.",
+                        ),
+                        { n: problems.length },
                       )}
                     </p>
                     {!showManual && (
@@ -985,8 +992,13 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 </button>
                 {manualTrades.length > 0 && (
                   <p className="text-xs text-slate-400">
-                    {manualTrades.length}{" "}
-                    {tr("trade(s) ajoutés manuellement", "trade(s) entered manually")}
+                    {fill(
+                      tr(
+                        "{n} [trade ajouté~trades ajoutés] manuellement",
+                        "{n} [trade|trades] entered manually",
+                      ),
+                      { n: manualTrades.length },
+                    )}
                   </p>
                 )}
               </div>

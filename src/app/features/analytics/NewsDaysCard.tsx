@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import { Card } from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -43,7 +44,7 @@ export function NewsDaysCard({ trades }: { trades: Trade[] }) {
       )}
       {!loading && split.uncovered > 0 && (
         <p className="tv-hint mt-2">
-          {t("analytics.newsDaysUncovered").replace("{n}", String(split.uncovered))}
+          {fill(t("analytics.newsDaysUncovered"), { n: split.uncovered })}
         </p>
       )}
     </Card>

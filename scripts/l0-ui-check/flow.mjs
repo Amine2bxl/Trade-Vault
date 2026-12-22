@@ -106,11 +106,16 @@ check(
 await page.goto(BASE + "/reports", { waitUntil: "domcontentloaded" });
 await introDone(page);
 await page.waitForTimeout(6000);
-await page
-  .getByRole("button", { name: /Previous month/i })
-  .first()
-  .click()
-  .catch(() => {});
+// Le rapport hérité est celui de septembre 2026 : on recule jusqu'à lui, quel
+// que soit le mois où la vérification tourne.
+for (let i = 0; i < 24; i++) {
+  if (/September 2026/i.test(await page.locator("main").innerText())) break;
+  await page
+    .getByRole("button", { name: /Previous month/i })
+    .first()
+    .click();
+  await page.waitForTimeout(400);
+}
 await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/15-report-legacy.png`, fullPage: true });
 let t = await page.locator("body").innerText();

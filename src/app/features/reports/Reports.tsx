@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
@@ -317,7 +318,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                       <Plus className="h-3.5 w-3.5" aria-hidden />
                       <span className="capitalize">{monthLabel(month, locale)}</span>
                       <span className="tv-figure text-slate-500">
-                        {tradesByMonth.get(month) ?? 0} {t("common.trades")}
+                        {fill(t("count.trades"), { n: tradesByMonth.get(month) ?? 0 })}
                       </span>
                     </button>
                   ))}
@@ -507,10 +508,11 @@ export function ReportSheet({
       );
     if (r.mistakes[0] && r.mistakes[0].cost < 0)
       out.push(
-        t("reports.tkMistakeObserved")
-          .replace("{mistake}", r.mistakes[0].name)
-          .replace("{n}", String(r.mistakes[0].count))
-          .replace("{pnl}", formatPnl(r.mistakes[0].cost)),
+        fill(t("reports.tkMistakeObserved"), {
+          mistake: r.mistakes[0].name,
+          n: r.mistakes[0].count,
+          pnl: formatPnl(r.mistakes[0].cost),
+        }),
       );
     if (r.prev && r.trades > 0 && r.prev.trades > 0)
       out.push(
@@ -626,9 +628,7 @@ export function ReportSheet({
             {monthLabel(row.month, locale)}
           </h2>
           <p className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="tv-num">
-              {r.trades} {t("common.trades")}
-            </span>
+            <span className="tv-num">{fill(t("count.trades"), { n: r.trades })}</span>
             <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
             <span className="tv-num">
               {formatWinRate(r)} {t("stats.winRate")}
@@ -770,7 +770,7 @@ export function ReportSheet({
                     {formatPnl(w.pnl)}
                   </div>
                   <div className="tv-num tv-row-label mt-0.5">
-                    {w.trades} {t("common.trades")}
+                    {fill(t("count.trades"), { n: w.trades })}
                   </div>
                   <span className="rp-weekbar" aria-hidden>
                     <span

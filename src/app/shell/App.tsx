@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
 import { CursorLayer } from "@/shared/ui/CursorLayer";
@@ -20,6 +21,7 @@ import { cn } from "@/shared/ui/cn";
 import { reportAppError } from "@/shared/error-reporting";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
+import { usePageTitle } from "./pageTitle";
 import TopNav from "./TopNav";
 import ChartDefs from "../trading/ChartDefs";
 import MobileNav from "./MobileNav";
@@ -274,7 +276,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       // comme s'il avait été saisi — sans attendre que le trader le relise.
       if (user) void runImportedThroughAutomation(user.id, imported);
     },
-    onOtherAccount: (n) => toast(t("brokers.importedElsewhere").replace("{n}", String(n)), "info"),
+    onOtherAccount: (n) => toast(fill(t("brokers.importedElsewhere"), { n }), "info"),
     // Une connexion qui vient de passer « à reconnecter » : dit une fois, au
     // moment où ça arrive, plutôt que découvert des jours plus tard.
     onActionNeeded: (code) =>
@@ -367,6 +369,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     },
     [scrollToAnchor],
   );
+  usePageTitle(page, t);
   // G puis une lettre : la page, sans la souris (lettres dans le menu « Plus »).
   useGoShortcuts(setPage);
 
@@ -1269,7 +1272,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
               }
             }
             if (generated > 0) {
-              toast(t("reports.backfilled").replace("{n}", String(generated)), "success");
+              toast(fill(t("reports.backfilled"), { n: generated }), "success");
             }
           } catch (e) {
             console.error("Report backfill failed", e);
@@ -1413,7 +1416,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
           haut, sans marge latérale. */}
       <main
         ref={mainRef}
-        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
+        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         <PageErrorBoundary label="page_head" resetKey={page}>
           <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
@@ -1545,7 +1548,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         <LiveStatus />
       </PageErrorBoundary>
       {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
-          choisit dans l'en-tête (`MobileActions`), à côté de Jarvis. Les deux
+          choisit dans l'en-tête (`TopNav`), à côté de Jarvis. Les deux
           bulles réservaient 140 px sous chaque page. */}
       <PageErrorBoundary label="mobile_nav" resetKey={page}>
         <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />

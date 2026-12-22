@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -416,7 +417,7 @@ export default function Brokers() {
       else
         toast(
           res.inserted.length
-            ? t("brokers.syncedNew").replace("{n}", String(res.inserted.length))
+            ? fill(t("brokers.syncedNew"), { n: res.inserted.length })
             : t("brokers.syncedNothing"),
           "success",
         );

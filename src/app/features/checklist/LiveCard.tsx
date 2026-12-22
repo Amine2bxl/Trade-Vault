@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useState, type CSSProperties } from "react";
 import { ChevronRight } from "@/shared/ui/icons";
 import { Button, Card, Textarea } from "@/shared/ui";
@@ -421,7 +422,7 @@ function ReasonPanel({
       <div className="flex flex-wrap items-center gap-2">
         <span className="tv-num flex-1 text-xs text-slate-400">
           {short > 0
-            ? t("chk.changeTooShort").replace("{n}", String(short))
+            ? fill(t("chk.changeTooShort"), { n: short })
             : left > 0
               ? t("chk.changeWait").replace("{s}", String(left))
               : ""}

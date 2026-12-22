@@ -53,6 +53,8 @@ const hi: Dict = {
   "common.exportCsv": "CSV निर्यात करें",
   "common.deleteAll": "सभी हटाएं",
   "common.addTrade": "ट्रेड जोड़ें",
+  "count.trades": "{n} ट्रेड",
+  "count.missed": "{n} · छूटे सेटअप",
   "common.trades": "ट्रेड",
   "common.risk": "जोखिम",
   "common.side": "दिशा",

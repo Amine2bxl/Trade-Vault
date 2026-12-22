@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2, X } from "@/shared/ui/icons";
@@ -125,7 +126,7 @@ export default function AccountLedger({ trades }: { trades: Trade[] }) {
         </ul>
         {!!quarantined && (
           <p className="tv-prose mt-3 border-t border-[var(--tv-border)] pt-3 text-amber-300">
-            {t("ledger.quarantined").replace("{n}", String(quarantined))}
+            {fill(t("ledger.quarantined"), { n: quarantined })}
           </p>
         )}
         {gaps.length > 0 && (

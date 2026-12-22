@@ -34,7 +34,7 @@ import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";
 import SubscriptionSection from "./SubscriptionSection";
-import { etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
+import { estOffert, etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
 import type { Trade } from "@/app/types";
 
 type TFn = (k: TKey) => string;
@@ -84,6 +84,7 @@ export default function Subscription({
   const paid = etat !== "free";
   const lifetime = sub?.plan === LIFETIME_PLAN;
   const meta = ETATS[etat];
+  const offert = paid && estOffert(sub);
 
   const nomOffre = !paid
     ? TIER_BY_ID.free.name[lg]
@@ -124,7 +125,7 @@ export default function Subscription({
           <Crown className="h-3.5 w-3.5" />
         </span>
         <span className="font-display shrink-0 text-sm font-bold tracking-tight text-white">
-          {loading ? "TradeVault" : `TradeVault · ${nomOffre}`}
+          {loading ? "LUNEA" : `LUNEA · ${nomOffre}`}
         </span>
         {!loading && aUnAbonnement && <Pastille etat={etat} t={t} />}
       </div>
@@ -134,27 +135,31 @@ export default function Subscription({
   );
   usePageLead(lead);
 
-  const prix = paid && sub ? eur(planPrice(sub.plan as PaidPlan), lang) : eur(0, lang);
+  const prix = offert
+    ? t("sub.payComp")
+    : paid && sub
+      ? eur(planPrice(sub.plan as PaidPlan), lang)
+      : eur(0, lang);
   const rythme = !paid
     ? t("sub.forever")
-    : lifetime
-      ? LIFETIME_COPY.priceNote[lg]
-      : intervalOf(sub?.plan ?? "free") === "yearly"
-        ? t("billing.perYear")
-        : t("billing.perMonth");
+    : offert
+      ? fin
+        ? null
+        : t("sub.noEnd")
+      : lifetime
+        ? LIFETIME_COPY.priceNote[lg]
+        : intervalOf(sub?.plan ?? "free") === "yearly"
+          ? t("billing.perYear")
+          : t("billing.perMonth");
 
   /* Les faits d'un abonnement, sur UNE ligne de texte — plus trois cases. */
   const faits =
-    sub && paid && !lifetime
+    sub && paid && !lifetime && !offert
       ? [
           fin
             ? `${sub.cancelAtPeriodEnd ? t("billing.accessUntil") : t("sub.nextBilling")} ${fin}`
             : null,
-          sub.source === "crypto"
-            ? t("sub.payCrypto")
-            : sub.source === "stripe"
-              ? t("sub.payCard")
-              : t("sub.payComp"),
+          sub.source === "crypto" ? t("sub.payCrypto") : t("sub.payCard"),
           sub.cancelAtPeriodEnd
             ? t("sub.renewStopped")
             : sub.source === "stripe"
@@ -195,14 +200,14 @@ export default function Subscription({
                     <span className="inline-block h-7 w-48" aria-hidden />
                   ) : (
                     <>
-                      {paid && "TradeVault "}
+                      {paid && "LUNEA "}
                       <span className={paid ? "sub-hero-tier" : undefined}>{nomOffre}</span>
                     </>
                   )}
                 </h1>
                 {!loading && (
                   <p className="mt-2 max-w-xl text-[13px] leading-6 text-slate-400">
-                    {meta.body(t, fin)}
+                    {offert && fin ? t("sub.giftUntil").replace("{date}", fin) : meta.body(t, fin)}
                   </p>
                 )}
               </div>
@@ -211,7 +216,7 @@ export default function Subscription({
                   <div className="tv-figure text-3xl leading-none text-white md:text-4xl">
                     {prix}
                   </div>
-                  <div className="tv-row-label mt-1.5">{rythme}</div>
+                  {rythme && <div className="tv-row-label mt-1.5">{rythme}</div>}
                 </div>
               )}
             </div>

@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -285,7 +286,13 @@ export default function SubscriptionSection({
           <h2 id="pw-title" className="pw-title">
             {upgrade ? t("subpage.upsell.title") : t("subpage.pw.title")}
           </h2>
-          <p className="pw-sub">{upgrade ? t("subpage.upsell.sub") : t("subpage.pw.sub")}</p>
+          <p className="pw-sub">
+            {!upgrade
+              ? t("subpage.pw.sub")
+              : sub?.plan === MONTHLY_PLAN
+                ? t("subpage.upsell.sub")
+                : t("subpage.upsell.subOther")}
+          </p>
         </header>
       )}
 
@@ -301,7 +308,7 @@ export default function SubscriptionSection({
           >
             {formatPnl(erreurs.totalCost)}
           </span>
-          <span>{t("subpage.pw.teaser").replace("{n}", String(erreurs.tradesWithMistakes))}</span>
+          <span>{fill(t("subpage.pw.teaser"), { n: erreurs.tradesWithMistakes })}</span>
         </p>
       )}
 

@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { Fragment, useEffect, useMemo, useReducer, useState } from "react";
 import { openTrades } from "@/app/utils/navigate";
 import { InfoTip } from "@/shared/ui/InfoTip";
@@ -362,10 +363,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
       label,
       value: b ? name(b.key) : "—",
       hint: b
-        ? t("analytics.s.tileHint")
-            .replace("{pnl}", formatMoney(b.pnl, { signed: true }))
-            .replace("{n}", String(b.count))
-            .replace("{wr}", b.winRate === null ? "—" : formatPct(b.winRate))
+        ? fill(t("analytics.s.tileHint"), {
+            pnl: formatMoney(b.pnl, { signed: true }),
+            n: b.count,
+            wr: b.winRate === null ? "—" : formatPct(b.winRate),
+          })
         : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE)),
       // La valeur est un NOM (setup, jour, heure) : encre blanche ; son P&L
       // signé est dans la mention.
@@ -381,13 +383,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
       {
         label: t("analytics.s.winStreak"),
         value: String(insights.longestWinStreak),
-        hint: t("analytics.ob.nTrades").replace("{n}", String(cutoffTrades.length)),
+        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
         tone: "neutral" as const,
       },
       {
         label: t("analytics.s.lossStreak"),
         value: String(insights.longestLossStreak),
-        hint: t("analytics.ob.nTrades").replace("{n}", String(cutoffTrades.length)),
+        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
         tone: "neutral" as const,
       },
     ];
@@ -617,7 +619,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 {formatPnl(stats.totalPnl)}
               </div>
               <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>{t("analytics.ob.nTrades").replace("{n}", String(cutoffTrades.length))}</span>
+                <span>{fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length })}</span>
                 <span className="text-slate-600">·</span>
                 <span>
                   {stats.wins} {t("common.win")}
@@ -730,9 +732,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   value: stats.avgRR === null ? "—" : `${stats.avgRR.toFixed(2)}R`,
                   // Le n du R moyen n'est pas celui de la période : seuls les
                   // trades au risque initial connu le portent.
-                  sub: t("quant.rSample")
-                    .replace("{n}", String(stats.rSampleSize))
-                    .replace("{total}", String(stats.totalTrades)),
+                  sub: fill(t("quant.rSample"), { n: stats.rSampleSize, total: stats.totalTrades }),
                   tone: "neutral" as const,
                   info: t("quant.infoAvgRR"),
                 },
@@ -1117,7 +1117,8 @@ export default function Analytics({ trades }: AnalyticsProps) {
                         formatter={(value: any, _name: any, item: any) => {
                           const row = item?.payload;
                           const bits = [formatMoney(Number(value))];
-                          if (row?.trades != null) bits.push(`${row.trades} ${t("common.trades")}`);
+                          if (row?.trades != null)
+                            bits.push(fill(t("count.trades"), { n: row.trades }));
                           if (row?.winRate != null) bits.push(`${row.winRate}%`);
                           return [bits.join(" · "), t("journal.colPnl")];
                         }}
@@ -1224,7 +1225,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             key={`${s}-${d}`}
                             title={
                               cell
-                                ? `${formatPnl(cell.pnl)} · ${cell.count} ${t("common.trades")}`
+                                ? `${formatPnl(cell.pnl)} · ${fill(t("count.trades"), { n: cell.count })}`
                                 : ""
                             }
                             className={cn(

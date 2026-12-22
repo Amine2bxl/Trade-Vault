@@ -335,12 +335,13 @@ export function niceEquityScale(
  * Un axe se survole, il ne se déchiffre pas. Le jour et le mois abrégé se
  * lisent d'un coup d'œil là où une date à trois nombres demande de décoder
  * quel champ est lequel — et l'ordre de ces champs change avec la langue.
- * `toLocaleDateString` s'en charge selon la langue du navigateur.
+ * `lang` est la langue du COMPTE : avec celle du navigateur, un écran français
+ * affichait « Oct 20 ».
  */
-export function formatAxisDate(iso: string): string {
+export function formatAxisDate(iso: string, lang: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   if (!y || !m || !d) return iso;
-  return new Date(y, m - 1, d).toLocaleDateString(undefined, {
+  return new Date(y, m - 1, d).toLocaleDateString(lang, {
     day: "numeric",
     month: "short",
   });

@@ -659,18 +659,25 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const questions = useMemo(() => {
     const p = activePlan(day);
     const values = {
-      // Biais pas encore choisi : « — », pas « observation » (ce serait un choix).
+      // Biais pas encore choisi : vide, pas « observation » (ce serait un choix).
       bias: p.bias ? biasWord(p.bias) : "",
       target: p.target,
       entry: p.entry,
       inv: p.invalidation,
       risk: p.risk,
     };
+    const blanks = {
+      bias: t("chk.blank.bias"),
+      target: t("chk.blank.target"),
+      entry: t("chk.blank.entry"),
+      inv: t("chk.blank.inv"),
+      risk: t("chk.blank.risk"),
+    };
     return gateQuestions(config.items.filter(isItemOn).map((it) => it.title)).map((q) => ({
       ...q,
-      text: fillGate(q.text, values),
+      text: fillGate(q.text, values, blanks),
     }));
-  }, [config.items, day, biasWord]);
+  }, [config.items, day, biasWord, t]);
 
   const windowLine =
     win.phase === "before"

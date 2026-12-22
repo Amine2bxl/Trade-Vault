@@ -55,7 +55,7 @@ type EquityPoint = { date: string; equity: number };
 /* `legend={false}` : l'appelant pose la légende ailleurs (en-tête de carte du
    tableau de bord) pour rendre toute la hauteur au tracé. */
 function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: boolean }) {
-  const { t } = useT();
+  const { t, lang } = useT();
 
   // LE ZÉRO — toujours zéro, jamais la valeur du premier jour.
   //
@@ -216,7 +216,7 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
               padding={EQUITY_X_PADDING}
               tick={AXIS_TICK}
               minTickGap={40}
-              tickFormatter={(v) => formatAxisDate(v as string)}
+              tickFormatter={(v) => formatAxisDate(v as string, lang)}
               axisLine={false}
               tickLine={false}
             />

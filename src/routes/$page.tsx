@@ -1,6 +1,8 @@
 import { createFileRoute, redirect, notFound } from "@tanstack/react-router";
 import PublicShell from "@/app/public/PublicShell";
-import { pageSeo } from "../shared/seo";
+import { pageSeo, SITE_NAME } from "../shared/seo";
+import { pageTitle } from "@/app/shell/pageTitle";
+import { en } from "@/app/i18n/translations";
 import { isPage } from "@/app/types";
 import { resolveLocation, pathForPage } from "@/app/utils/pageUrl";
 
@@ -47,7 +49,7 @@ export const Route = createFileRoute("/$page")({
     // suivante, et `pathForPage` n'accepte qu'une page réelle.
     const path = isPage(params.page) ? pathForPage(params.page) : "/";
     return pageSeo({
-      title: "TradeVault",
+      title: isPage(params.page) ? pageTitle(params.page, en) : SITE_NAME,
       description: "Journal de trading et coach IA.",
       path,
       index: false,

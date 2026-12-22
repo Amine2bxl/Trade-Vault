@@ -29,6 +29,7 @@ import {
   type SessionDay,
   type SessionPlan,
 } from "../sessionPlan";
+import { planQuestions } from "../checklistDefaults";
 
 const DEF = { risk: "250", maxTrades: 1 };
 const DATE = "2026-10-30";
@@ -515,13 +516,37 @@ describe("la porte d'entrée", () => {
     risk: "250",
   };
 
-  test("les variables prennent les valeurs du plan, un champ vide devient un tiret", () => {
-    expect(fillGate("Prix dans ta zone : {entry} ?", values)).toBe(
+  const blanks = {
+    bias: "le sens de ton plan",
+    target: "ta cible",
+    entry: "ta zone d'entrée",
+    inv: "ton invalidation",
+    risk: "le risque de ton plan",
+  };
+  const vide = { bias: "", target: "", entry: " ", inv: "", risk: "" };
+
+  test("plan vide : chaque question d'usine reste une phrase entière", () => {
+    expect(planQuestions("fr").map((x) => fillGate(x.title, vide, blanks))).toEqual([
+      "Dans le sens du plan ?",
+      "Prix dans ta zone ?",
+      "Stop là où l'idée est fausse ?",
+      "Taille = le risque de ton plan, pas plus ?",
+    ]);
+    for (const lang of ["fr", "en"])
+      for (const x of planQuestions(lang)) {
+        const text = fillGate(x.title, vide, blanks);
+        expect(text).not.toMatch(/[—{}]|:\s*\?/);
+        expect(text).toMatch(/^[A-Z].*\?$/);
+      }
+  });
+
+  test("les variables prennent les valeurs du plan, un champ vide se dit en mots", () => {
+    expect(fillGate("Prix dans ta zone : {entry} ?", values, blanks)).toBe(
       "Prix dans ta zone : FVG 21 520 ?",
     );
-    expect(fillGate("{bias} vers {target}", values)).toBe("SHORT vers 21 450 EQL");
-    expect(fillGate("Stop {inv}", { ...values, inv: " " })).toBe("Stop —");
-    expect(fillGate("{inconnue} reste", values)).toBe("{inconnue} reste");
+    expect(fillGate("{bias} vers {target}", values, blanks)).toBe("SHORT vers 21 450 EQL");
+    expect(fillGate("Stop {inv}", { ...values, inv: " " }, blanks)).toBe("Stop ton invalidation");
+    expect(fillGate("{inconnue} reste", values, blanks)).toBe("{inconnue} reste");
   });
 
   const qs = gateQuestions(["A ?", "  ", "B ?"]);

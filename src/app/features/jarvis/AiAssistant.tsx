@@ -282,7 +282,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
           chose sur le tableau de bord : Jarvis y a son action ronde, et la
           bulle recouvrait la dernière ligne des derniers trades. */}
       {/* Jarvis flottant supprimé : l'ouverture se fait via la nav et les
-          points d'entrée des pages (Dashboard, Erreurs, MobileActions). Le
+          points d'entrée des pages (Dashboard, Erreurs, TopNav). Le
           module reste monté pour écouter `tv:open-jarvis` / `tv:ask-coach`. */}
 
       {/* Workspace actif : la fenêtre espace de travail (le chat est un module). */}

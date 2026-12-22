@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { researchNotesKey } from "./useResearchNotes";
@@ -105,9 +106,7 @@ export function ResearchNotes({
                   )}
                 </span>
                 <span className="tv-figure">
-                  {t("research.progress")
-                    .replace("{n}", String(e.holdoutN))
-                    .replace("{sessions}", String(e.holdoutSessions))}
+                  {fill(t("research.progress"), { n: e.holdoutN, sessions: e.holdoutSessions })}
                 </span>
                 {e.holdoutExpectancy !== null && (
                   <span
@@ -122,9 +121,10 @@ export function ResearchNotes({
               </p>
               {e.verdict === "insufficient" && (
                 <p className="tv-hint">
-                  {t("research.missing")
-                    .replace("{trades}", String(e.missingTrades))
-                    .replace("{sessions}", String(e.missingSessions))}
+                  {fill(t("research.missing"), {
+                    trades: e.missingTrades,
+                    sessions: e.missingSessions,
+                  })}
                 </p>
               )}
               {(e.trainingChanged || e.methodChanged) && (

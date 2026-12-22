@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import {
@@ -418,7 +419,7 @@ export default function Journal({
               variant="subtle"
               size="sm"
               onClick={() => onEdit(pendingReview[0])}
-              title={t("journal.reviewPending").replace("{n}", String(pendingReview.length))}
+              title={fill(t("journal.reviewPending"), { n: pendingReview.length })}
               className="border-[var(--tv-border-accent)] text-[var(--tv-accent)]"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
@@ -528,7 +529,7 @@ export default function Journal({
         {deepFilter.trades && deepFilter.trades.length > 0 && (
           <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
             <span className="tv-num text-white font-semibold">
-              {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
+              {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
             </span>
             <button
               onClick={() => setDeepFilter({})}

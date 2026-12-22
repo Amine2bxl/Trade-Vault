@@ -53,6 +53,8 @@ const ja: Dict = {
   "common.exportCsv": "CSVエクスポート",
   "common.deleteAll": "すべて削除",
   "common.addTrade": "トレードを追加",
+  "count.trades": "{n} 件",
+  "count.missed": "{n} · 逃したセットアップ",
   "common.trades": "件",
   "common.risk": "リスク",
   "common.side": "方向",

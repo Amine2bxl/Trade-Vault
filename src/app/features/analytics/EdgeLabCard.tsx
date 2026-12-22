@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -82,9 +83,10 @@ export function EdgeLabCard({
   };
   const verdictText = (c: EdgeCell) => {
     if (c.verdict === "insufficient") {
-      return t("edge.verdict.insufficient")
-        .replace("{trades}", String(Math.max(0, MIN_TRADES - c.n)))
-        .replace("{sessions}", String(Math.max(0, MIN_SESSIONS - c.sessions)));
+      return fill(t("edge.verdict.insufficient"), {
+        trades: Math.max(0, MIN_TRADES - c.n),
+        sessions: Math.max(0, MIN_SESSIONS - c.sessions),
+      });
     }
     const base = t(`edge.verdict.${c.verdict}`);
     return c.fragile ? `${base} · ${t("edge.fragile")}` : base;
@@ -160,9 +162,7 @@ export function EdgeLabCard({
                     {label(c.key)}
                   </span>
                   <span className="tv-figure text-slate-400">
-                    {t("edge.sample")
-                      .replace("{n}", String(c.n))
-                      .replace("{sessions}", String(c.sessions))}
+                    {fill(t("edge.sample"), { n: c.n, sessions: c.sessions })}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">

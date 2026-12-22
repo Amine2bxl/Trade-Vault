@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPage } from "@/shared/lazy-page";
 import type { Trade } from "@/app/types";
@@ -191,7 +192,7 @@ export function MistakesCurve({ trades }: { trades: Trade[] }) {
         <Kpi
           label={t("dashboard.netPnl")}
           value={formatMoney(stats.totalPnl, { signed: true })}
-          hint={`${stats.totalTrades} ${t("common.trades")}`}
+          hint={fill(t("count.trades"), { n: stats.totalTrades })}
           tone={pnlTone}
         />
         <Kpi label={t("stats.winRate")} value={formatWinRate(stats)} tone="neutral" />

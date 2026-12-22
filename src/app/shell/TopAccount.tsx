@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Layers, Palette, User } from "@/shared/ui/icons";
+import { Check, ChevronDown, Layers, Palette, Settings, User } from "@/shared/ui/icons";
 import { useAccounts } from "../contexts/AccountContext";
 import { useT } from "../i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
@@ -130,6 +130,10 @@ export default function TopAccount({ onNavigate }: { onNavigate: (page: Page) =>
               <Layers className="h-3.5 w-3.5" aria-hidden />
               {t("account.manage")}
               <ChevronDown className="ml-auto h-3.5 w-3.5 -rotate-90" aria-hidden />
+            </button>
+            <button type="button" className="top-account-link" onClick={() => go("settings")}>
+              <Settings className="h-3.5 w-3.5" aria-hidden />
+              {t("nav.settings")}
             </button>
             <button type="button" className="top-account-link" onClick={() => go("appearance")}>
               <Palette className="h-3.5 w-3.5" aria-hidden />

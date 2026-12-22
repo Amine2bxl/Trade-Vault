@@ -123,7 +123,7 @@ function ResetPasswordPage() {
             <div className="relative w-14 h-14 mx-auto mb-4">
               <img
                 src={logoSrc}
-                alt="TradeVault"
+                alt="LUNEA"
                 width={56}
                 height={56}
                 className="relative w-14 h-14 rounded-2xl"

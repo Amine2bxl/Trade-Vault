@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
 import {
@@ -382,7 +383,7 @@ export default function Dashboard({
         short: t("dashboard.discipline"),
         subShort: `n ${edge.tradedDays}`,
         value: edge.score === null ? "—" : `${Math.round(edge.score)}/100`,
-        sub: t("dashboard.sampleSessions").replace("{n}", String(edge.tradedDays)),
+        sub: fill(t("dashboard.sampleSessions"), { n: edge.tradedDays }),
         tone: "",
         pct: edge.score === null ? 0 : edge.score / 100,
         color: KPI_INK,
@@ -628,7 +629,7 @@ export default function Dashboard({
                     <span>{periodLabel}</span>
                     <span aria-hidden>·</span>
                     <span className="tv-num">
-                      {t("dashboard.periodTrades").replace("{n}", String(stats.totalTrades))}
+                      {fill(t("dashboard.periodTrades"), { n: stats.totalTrades })}
                     </span>
                     {periodPct !== null && (
                       <span

@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -36,7 +37,7 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
           onChange={setN}
           options={OPTIONS.map((o) => ({
             value: o,
-            label: t("behavior.afterN").replace("{n}", o),
+            label: fill(t("behavior.afterN"), { n: o }),
           }))}
         />
       </div>
@@ -71,9 +72,7 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
             </p>
           )}
           {r.sessionsUnknown > 0 && (
-            <p className="tv-hint">
-              {t("behavior.excluded").replace("{n}", String(r.sessionsUnknown))}
-            </p>
+            <p className="tv-hint">{fill(t("behavior.excluded"), { n: r.sessionsUnknown })}</p>
           )}
           <p className="tv-hint">{t("behavior.caveat")}</p>
         </div>

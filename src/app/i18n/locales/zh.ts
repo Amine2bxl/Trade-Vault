@@ -53,6 +53,8 @@ const zh: Dict = {
   "common.exportCsv": "导出 CSV",
   "common.deleteAll": "全部删除",
   "common.addTrade": "添加交易",
+  "count.trades": "{n} 笔交易",
+  "count.missed": "{n} · 错过的机会",
   "common.trades": "笔交易",
   "common.risk": "风险",
   "common.side": "方向",

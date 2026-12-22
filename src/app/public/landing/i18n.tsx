@@ -416,6 +416,8 @@ const M: Record<string, Msg> = {
      hésite entre les deux ; là, le premier ouvre une session existante, le
      second en crée une. La modale laisse basculer de l'un à l'autre, donc se
      tromper ne coûte rien. */
+  "nav.menu": { en: "Menu", fr: "Menu" },
+  "nav.groupNavigate": { en: "Main navigation", fr: "Navigation principale" },
   "nav.signin": { en: "Log in", fr: "Se connecter" },
   "nav.cta": { en: "Get Started", fr: "Commencer" },
   "nav.cta.plan": { en: "Get Started", fr: "Commencer" },

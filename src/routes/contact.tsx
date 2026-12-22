@@ -5,9 +5,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/contact")({
   head: () =>
     pageSeo({
-      title: "Contact — TradeVault",
+      title: "Contact · LUNEA",
       description:
-        "Contacter l'équipe TradeVault : support produit, facturation, demandes RGPD et signalements de sécurité. Un humain répond sous 48 h ouvrées.",
+        "Contacter l'équipe LUNEA : support produit, facturation, demandes RGPD et signalements de sécurité. Un humain répond sous 48 h ouvrées.",
       path: "/contact",
     }),
   component: ContactPage,

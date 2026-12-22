@@ -53,6 +53,8 @@ const ru: Dict = {
   "common.exportCsv": "Экспорт CSV",
   "common.deleteAll": "Удалить все",
   "common.addTrade": "Добавить сделку",
+  "count.trades": "{n} сделок",
+  "count.missed": "{n} · Упущенные сетапы",
   "common.trades": "сделок",
   "common.risk": "Риск",
   "common.side": "Сторона",

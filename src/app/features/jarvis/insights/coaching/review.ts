@@ -1,3 +1,4 @@
+import { enCount, frCount } from "@/shared/plural";
 import type { Trade, TradeStats } from "@/app/types";
 import type { BehaviorSignals } from "@/app/features/jarvis/behaviorSignals";
 import type { RuleAdherence } from "@/app/trading/ruleAdherence";
@@ -61,14 +62,14 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
 
   if (dayStats.totalPnl > 0) {
     well.push({
-      fr: `Journée verte : ${signedMoney(dayStats.totalPnl, "fr")} sur ${day.length} trade(s).`,
-      en: `Green day: ${signedMoney(dayStats.totalPnl, "en")} over ${day.length} trade(s).`,
+      fr: `Journée verte : ${signedMoney(dayStats.totalPnl, "fr")} sur ${frCount(day.length, "trade", "trades")}.`,
+      en: `Green day: ${signedMoney(dayStats.totalPnl, "en")} over ${enCount(day.length, "trade", "trades")}.`,
     });
   }
   if (clean > 0) {
     well.push({
-      fr: `${clean}/${day.length} trade(s) journalisé(s) sans erreur cochée.`,
-      en: `${clean}/${day.length} trade(s) logged with no mistake flagged.`,
+      fr: `${clean}/${frCount(day.length, "trade journalisé", "trades journalisés")} sans erreur cochée.`,
+      en: `${clean}/${enCount(day.length, "trade", "trades")} logged with no mistake flagged.`,
     });
   }
   const held = input.adherence.find((a) => a.ratePct >= 80 && a.applicable >= 3);
@@ -88,8 +89,8 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   if (reflected.length >= 2) {
     const low = reflected.length < 3;
     well.push({
-      fr: `Plan respecté sur ${respectedCount}/${reflected.length} trade(s) réfléchi(s).${low ? " Signal faible." : ""}`,
-      en: `Plan respected on ${respectedCount}/${reflected.length} reflected trade(s).${low ? " Weak signal." : ""}`,
+      fr: `Plan respecté sur ${respectedCount}/${frCount(reflected.length, "trade réfléchi", "trades réfléchis")}.${low ? " Signal faible." : ""}`,
+      en: `Plan respected on ${respectedCount}/${enCount(reflected.length, "reflected trade", "reflected trades")}.${low ? " Weak signal." : ""}`,
     });
   }
   const lowConfidence = day.find((t) => {
@@ -167,8 +168,8 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   }
 
   const summary = {
-    fr: `${day.length} trade(s), ${signedMoney(dayStats.totalPnl, "fr")} au total.`,
-    en: `${day.length} trade(s), ${signedMoney(dayStats.totalPnl, "en")} net.`,
+    fr: `${frCount(day.length, "trade", "trades")}, ${signedMoney(dayStats.totalPnl, "fr")} au total.`,
+    en: `${enCount(day.length, "trade", "trades")}, ${signedMoney(dayStats.totalPnl, "en")} net.`,
   };
 
   const evidence = {

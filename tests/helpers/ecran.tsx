@@ -9,6 +9,7 @@
  */
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { AuthContext } from "../../src/app/contexts/AuthContext";
 import { LanguageCtx } from "../../src/app/i18n/LanguageContext";
 import { en, type Lang } from "../../src/app/i18n/translations";
 import fr from "../../src/app/i18n/locales/fr";
@@ -33,7 +34,8 @@ export function rendre(node: ReactNode, lang: "fr" | "en" = "en"): string {
         langName: lang,
       }}
     >
-      {node}
+      {/* Personne de connecté : l'écran ne lit que ce qu'on lui donne. */}
+      <AuthContext.Provider value={{ user: null } as never}>{node}</AuthContext.Provider>
     </LanguageCtx.Provider>,
   );
 }

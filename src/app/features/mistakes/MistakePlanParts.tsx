@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useState } from "react";
 import { openTrades } from "@/app/utils/navigate";
 import {
@@ -378,7 +379,7 @@ export function ApresPerte({
         </p>
       </div>
       <p className="tv-row-label mt-2">
-        {t("mistakes.observed").replace("{n}", String(data.apres.total + data.autres.total))}
+        {fill(t("mistakes.observed"), { n: data.apres.total + data.autres.total })}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { Button, EmptyState, PageContainer } from "@/shared/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthCelebration from "./MonthCelebration";
@@ -157,9 +158,7 @@ export default function Goals({
         sendPush({
           data: {
             title: t("goals.yourActionPlanIs"),
-            body: t("goals.aGoalSB")
-              .replace("{a}", String(goals.length))
-              .replace("{b}", String(HORIZON)),
+            body: fill(t("goals.aGoalSB"), { a: goals.length, b: HORIZON }),
             url: "/",
           },
         }).catch(() => {});

@@ -2,7 +2,14 @@ import { describe, expect, test } from "bun:test";
 import { JournalSeasonality } from "../src/app/features/seasonality/Seasonality";
 import { ReportSheet } from "../src/app/features/reports/Reports";
 import PricingPlans from "../src/app/features/billing/PricingPlans";
-import { EQUITY_CURVE_TYPE } from "../src/app/trading/chartTheme";
+import Subscription from "../src/app/features/billing/Subscription";
+import type { Subscription as Sub } from "../src/app/hooks/useSubscription";
+import { pageTitle } from "../src/app/shell/pageTitle";
+import { PAGES } from "../src/app/types";
+import { en } from "../src/app/i18n/translations";
+import fr from "../src/app/i18n/locales/fr";
+import { seed } from "../scripts/l0-ui-check/seed.mjs";
+import { EQUITY_CURVE_TYPE, formatAxisDate } from "../src/app/trading/chartTheme";
 import { computeStats } from "../src/domain/tradeCalcs";
 import { buildMonthlyReport } from "../src/domain/monthlyReport";
 import { monthlyObjective } from "../src/domain/monthlyObjective";
@@ -159,4 +166,52 @@ describe("Rapports : un mois sans trade n'affiche pas de résultat", () => {
     expect(t).toContain(`${s.totalTrades} trades`);
     expect(t).toContain(`${(s.winRate * 100).toFixed(1)}%`);
   });
+});
+
+describe("Abonnement : un accès offert n'a pas de prix", () => {
+  const row = seed.tables.subscriptions[0];
+  const sub = {
+    plan: row.plan,
+    status: row.status,
+    source: row.source,
+    trialEndsAt: null,
+    currentPeriodEnd: new Date(row.current_period_end),
+    cancelAtPeriodEnd: false,
+    hasStripeCustomer: false,
+  } as unknown as Sub;
+
+  for (const [lang, word, until] of [
+    ["fr", "Offert", "Accès offert jusqu'au 1 septembre 2027."],
+    ["en", "Complimentary", "Complimentary access until"],
+  ] as const)
+    test(`en ${lang} : « ${word} » et la date de fin, ni tarif ni échéance`, () => {
+      const html = rendre(<Subscription trades={seedTrades} preview={sub} />, lang);
+      const hero = texte(html.slice(html.indexOf("sub-hero"), html.indexOf("pw-card")));
+      expect(hero).toContain(word);
+      expect(hero).toContain(until);
+      expect(hero).toContain("LUNEA");
+      expect(hero).not.toMatch(/€|\/ an|year|Next billing|Prochaine échéance|TradeVault/);
+    });
+
+  test("un abonné mensuel par carte garde son prix et son échéance", () => {
+    const paid = { ...sub, plan: "elite_monthly", source: "stripe" } as Sub;
+    const t = texte(rendre(<Subscription trades={seedTrades} preview={paid} />, "fr"));
+    expect(t).toContain("Prochaine échéance 1 septembre 2027");
+    expect(t).toMatch(/\d+ €/);
+  });
+});
+
+describe("le titre de l'onglet nomme la page et LUNEA", () => {
+  test("en français et en anglais", () => {
+    expect(pageTitle("journal", en)).toBe("Journal · LUNEA");
+    expect(pageTitle("settings", { ...en, ...fr })).toBe("Réglages · LUNEA");
+  });
+  test("chaque page a un titre à elle", () => {
+    expect(new Set(PAGES.map((p) => pageTitle(p, en))).size).toBe(PAGES.length);
+  });
+});
+
+test("les dates des courbes suivent la langue du compte", () => {
+  expect(formatAxisDate("2026-10-20", "fr")).toBe("20 oct.");
+  expect(formatAxisDate("2026-10-20", "en")).toBe("Oct 20");
 });

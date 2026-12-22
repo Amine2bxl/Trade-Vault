@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useState } from "react";
 import { Gift, Plus, Trash2, ShieldCheck } from "@/shared/ui/icons";
 import { supabase } from "@/integrations/supabase/client";
@@ -81,7 +82,7 @@ export default function CompAccessSection() {
       toast(t("comp.convertFailed"), "error");
       return;
     }
-    toast(t("comp.convertDone").replace("{n}", String(r.converted)), "success");
+    toast(fill(t("comp.convertDone"), { n: r.converted }), "success");
   };
 
   const reload = useCallback(async () => {

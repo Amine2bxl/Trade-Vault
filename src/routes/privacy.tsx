@@ -6,9 +6,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/privacy")({
   head: () =>
     pageSeo({
-      title: "Politique de confidentialité — TradeVault",
+      title: "Politique de confidentialité · LUNEA",
       description:
-        "Quelles données TradeVault collecte, pourquoi, où elles sont stockées, ce qui est transmis à l'IA, et comment supprimer ton compte et toutes tes données à tout moment.",
+        "Quelles données LUNEA collecte, pourquoi, où elles sont stockées, ce qui est transmis à l'IA, et comment supprimer ton compte et toutes tes données à tout moment.",
       path: "/privacy",
       type: "article",
     }),

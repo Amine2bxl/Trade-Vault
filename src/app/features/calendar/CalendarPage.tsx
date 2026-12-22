@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, Star, Target, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade, type MissedOpportunity } from "@/app/types";
@@ -399,7 +400,7 @@ function AccountCalendarPage({
                 "absolute right-1 top-1 flex items-center gap-0.5 text-[10px] font-bold text-amber-300 md:right-1.5 md:top-1.5",
                 out && "opacity-60",
               )}
-              title={`${missedCount} ${t("missed.title")}`}
+              title={fill(t("count.missed"), { n: missedCount })}
             >
               <Target className="h-2.5 w-2.5" />
               <span className="tv-num hidden md:inline">{missedCount}</span>

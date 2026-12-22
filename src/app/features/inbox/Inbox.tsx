@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { numericText } from "@/shared/ui/NumericText";
 import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "react";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -260,9 +261,7 @@ export default function Inbox() {
             unreadTotal > 0 && "font-semibold text-[var(--tv-highlight)]",
           )}
         >
-          {unreadTotal > 0
-            ? t("inbox.unreadCount").replace("{n}", String(unreadTotal))
-            : t("inbox.allRead")}
+          {unreadTotal > 0 ? fill(t("inbox.unreadCount"), { n: unreadTotal }) : t("inbox.allRead")}
         </span>
       </div>
     ),

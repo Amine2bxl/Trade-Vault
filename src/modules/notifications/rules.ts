@@ -11,6 +11,7 @@
  * (dedup in localStorage) — no inbox spam.
  */
 
+import { enCount, frCount } from "@/shared/plural";
 import type { NotificationInput } from "./types";
 import { localDateOf, todayLocalDate } from "@/shared/calendar-date";
 import type { CalendarEvent } from "../economic-calendar/types";
@@ -246,8 +247,8 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         // étiquette. « t'a coûté X » transformait une association en cause.
         title: fr ? "L'erreur aux trades les plus déficitaires" : "Mistake on your weakest trades",
         body: fr
-          ? `Trades marqués « ${worst.name} » : ${formatMoney(Math.round(worst.totalPnl), { signed: true })} de P&L sur ${worst.count} trade(s). Une association observée, pas un coût démontré.`
-          : `Trades tagged "${worst.name}": ${formatMoney(Math.round(worst.totalPnl), { signed: true })} P&L across ${worst.count} trade(s). An observed association, not a proven cost.`,
+          ? `Trades marqués « ${worst.name} » : ${formatMoney(Math.round(worst.totalPnl), { signed: true })} de P&L sur ${frCount(worst.count, "trade", "trades")}. Une association observée, pas un coût démontré.`
+          : `Trades tagged "${worst.name}": ${formatMoney(Math.round(worst.totalPnl), { signed: true })} P&L across ${enCount(worst.count, "trade", "trades")}. An observed association, not a proven cost.`,
         severity: "warning",
         url: "/mistakes",
         category: "risk",
@@ -351,8 +352,8 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         kind: "weekly_review",
         title: fr ? "Ta revue de la semaine" : "Your weekly review",
         body: fr
-          ? `${ctx.stats.tradeCount} trades, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% gagnés, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} au total.`
-          : `${ctx.stats.tradeCount} trades, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% win rate, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} net.`,
+          ? `${frCount(ctx.stats.tradeCount, "trade", "trades")}, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% gagnés, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} au total.`
+          : `${enCount(ctx.stats.tradeCount, "trade", "trades")}, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% win rate, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} net.`,
         severity: "info",
         url: "/reports",
         category: "jarvis",
@@ -379,8 +380,8 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
     const money = formatMoney(Math.round(dayPnl), { signed: true });
     const body = fr
-      ? `${dayTrades.length} trade(s), ${money}.${top ? ` Point à corriger : « ${top[0]} » (${top[1]}×).` : ""}`
-      : `${dayTrades.length} trade(s), ${money}.${top ? ` Fix this: "${top[0]}" (${top[1]}×).` : ""}`;
+      ? `${frCount(dayTrades.length, "trade", "trades")}, ${money}.${top ? ` Point à corriger : « ${top[0]} » (${top[1]}×).` : ""}`
+      : `${enCount(dayTrades.length, "trade", "trades")}, ${money}.${top ? ` Fix this: "${top[0]}" (${top[1]}×).` : ""}`;
     rules.push({
       once: true,
       key: `daily_review:${last}`,
@@ -422,7 +423,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         title: fr ? "Une de tes fuites recule" : "One of your leaks is receding",
         body: fr
           ? `« ${improving.mistake} » : ${improving.previous} fois sur la période précédente, ${improving.recent} sur la récente — ${pct} % de moins.`
-          : `"${improving.mistake}": ${improving.previous} times last period, ${improving.recent} now — ${pct}% fewer.`,
+          : `"${improving.mistake}": ${enCount(improving.previous, "time", "times")} last period, ${improving.recent} now — ${pct}% fewer.`,
         severity: "success",
         url: "/mistakes",
         category: "discipline",
@@ -454,7 +455,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         title: fr ? "Une règle t'échappe" : "A rule is slipping",
         body: fr
           ? `« ${slipping.text} » : tenue ${slipping.kept} fois sur ${slipping.applicable}.`
-          : `"${slipping.text}": kept ${slipping.kept} of ${slipping.applicable} times.`,
+          : `"${slipping.text}": kept ${slipping.kept} of ${enCount(slipping.applicable, "time", "times")}.`,
         severity: "warning",
         url: "/checklist",
         category: "discipline",

@@ -3,6 +3,7 @@
  * Sans appel réseau/IA, sans positions ou P&L inventés.
  * Les scénarios ambigus restent visibles et exigent une décision humaine.
  */
+import { frCount } from "@/shared/plural";
 import type { Trade } from "@/app/types";
 import { generateId } from "@/domain";
 import { parseCsv, parseDateTime, parseMoney } from "./csvImport";
@@ -123,7 +124,10 @@ export function parseCsvWithRescue(input: string): RescuedCsv {
     warnings: [
       "Le fichier présentait des lignes endommagées : seules les colonnes et lignes lisibles ont été conservées.",
       ...(discarded
-        ? [discarded + " ligne(s) écartée(s), à vérifier dans le fichier original."]
+        ? [
+            frCount(discarded, "ligne écartée", "lignes écartées") +
+              ", à vérifier dans le fichier original.",
+          ]
         : []),
     ],
   };
@@ -330,8 +334,8 @@ export function analyzeTradingViewOrders(
       warnings.push(
         symbol +
           " : " +
-          ignoreUntil +
-          " exécution(s) initiale(s) exclue(s) avec ton accord (position antérieure inconnue).",
+          frCount(ignoreUntil, "exécution initiale exclue", "exécutions initiales exclues") +
+          " avec ton accord (position antérieure inconnue).",
       );
     }
 

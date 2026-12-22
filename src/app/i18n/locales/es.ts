@@ -53,6 +53,8 @@ const es: Dict = {
   "common.exportCsv": "Exportar CSV",
   "common.deleteAll": "Eliminar todo",
   "common.addTrade": "Añadir Trade",
+  "count.trades": "{n} trades",
+  "count.missed": "{n} · Setups perdidos",
   "common.trades": "trades",
   "common.risk": "Riesgo",
   "common.side": "Lado",

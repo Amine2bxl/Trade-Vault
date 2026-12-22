@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import {
   Area,
@@ -281,7 +282,7 @@ export function SeasonalEquity({
             {/* Le n et les symboles comptés ; plus de phrase quand il n'y a rien. */}
             {mine.points.length > 0 && (
               <p className="tv-hint truncate">
-                {`${mine.points.length} ${t("seasonality.trades")} · ${mine.symbols.join(", ")}`}
+                {`${fill(t("count.trades"), { n: mine.points.length })} · ${mine.symbols.join(", ")}`}
               </p>
             )}
           </div>
@@ -335,7 +336,7 @@ export function SeasonalEquity({
                       ((_l: unknown, p: { payload?: { date?: string; i?: number } }[]) => {
                         const d = p?.[0]?.payload;
                         return d?.date
-                          ? `#${d.i} · ${formatAxisDate(d.date)}`
+                          ? `#${d.i} · ${formatAxisDate(d.date, lang)}`
                           : t("seasonality.curveStart");
                       }) as never
                     }
@@ -366,9 +367,10 @@ export function SeasonalEquity({
                 <span className="tv-label text-slate-500">{t("seasonality.mineVsSeason")}</span>
                 {alignment.active > 0 && (
                   <span className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
-                    {t("seasonality.mineAligned")
-                      .replace("{n}", String(alignment.aligned))
-                      .replace("{total}", String(alignment.active))}
+                    {fill(t("seasonality.mineAligned"), {
+                      n: alignment.aligned,
+                      total: alignment.active,
+                    })}
                   </span>
                 )}
               </div>
@@ -378,7 +380,7 @@ export function SeasonalEquity({
                   return (
                     <div
                       key={i}
-                      title={`${MONTHS_SHORT[i]} · ${formatPnl(m.pnl)} · ${m.trades} ${t("seasonality.trades")} · ${t("seasonality.avgReturn")} ${pct(bias)}`}
+                      title={`${MONTHS_SHORT[i]} · ${formatPnl(m.pnl)} · ${fill(t("count.trades"), { n: m.trades })} · ${t("seasonality.avgReturn")} ${pct(bias)}`}
                       className={cn(
                         "flex flex-col items-center rounded-md bg-[var(--tv-plate-2)] px-0.5 py-1.5",
                         i === currentMonth && "ring-1 ring-[var(--tv-border-accent)]",

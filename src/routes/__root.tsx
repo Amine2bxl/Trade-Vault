@@ -27,7 +27,7 @@ import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
-const ROOT_TITLE = "TradeVault — Ton coach IA de trading personnel";
+const ROOT_TITLE = "LUNEA — Ton coach IA de trading personnel";
 const ROOT_DESCRIPTION =
   "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
 
@@ -85,7 +85,7 @@ function AppHost({ pathname }: { pathname: string }) {
  *
  * La session vit dans `localStorage` : le serveur ne peut pas la voir, et il
  * sert donc la vitrine (`/`) ou son squelette public (`/journal`…) à tout le
- * monde. Un trader connecté qui rouvrait TradeVault voyait ainsi la page de
+ * monde. Un trader connecté qui rouvrait LUNEA voyait ainsi la page de
  * vente une fraction de seconde, puis son application la remplaçait.
  *
  * Ce script lit la présence d'une session (sans réseau) et, sur les seules
@@ -227,7 +227,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "TradeVault" },
+      { name: "apple-mobile-web-app-title", content: "LUNEA" },
       // Exact product name for OS/browser surfaces — must match the OAuth
       // consent screen name character for character.
       { name: "application-name", content: SITE_NAME },

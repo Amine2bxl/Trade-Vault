@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AlertTriangle, ClipboardCheck, Images, Search, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
@@ -370,7 +371,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           </FilterSection>
         </FilterControls>
         <span className="tv-num ml-auto shrink-0 text-xs text-slate-500" aria-live="polite">
-          {filtered.length} {t("common.trades")}
+          {fill(t("count.trades"), { n: filtered.length })}
         </span>
         {onAdd && (
           <Button variant="accent" size="sm" onClick={onAdd} className="shrink-0">
@@ -383,7 +384,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       {deepFilter.trades && deepFilter.trades.length > 0 && (
         <div className="mb-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)] px-3 py-2 text-xs md:mb-3">
           <span className="tv-num font-semibold text-[var(--tv-highlight)]">
-            {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
+            {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
           </span>
           <button
             type="button"

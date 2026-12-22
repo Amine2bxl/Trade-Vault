@@ -53,6 +53,8 @@ const nl: Dict = {
   "common.exportCsv": "CSV exporteren",
   "common.deleteAll": "Alles verwijderen",
   "common.addTrade": "Trade toevoegen",
+  "count.trades": "{n} trades",
+  "count.missed": "{n} · Gemiste setups",
   "common.trades": "trades",
   "common.risk": "Risico",
   "common.side": "Richting",

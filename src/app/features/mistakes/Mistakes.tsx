@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useMemo, useState } from "react";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useTradingRules } from "@/app/trading/useTradingRules";
@@ -173,7 +174,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           <Kpi
             label={t("mistakes.flaggedPnl")}
             value={formatMoney(b.totalCost, { signed: true })}
-            hint={`${b.tradesWithMistakes} / ${trades.length} ${t("common.trades")}`}
+            hint={`${b.tradesWithMistakes} / ${fill(t("count.trades"), { n: trades.length })}`}
             tone={costTone}
             wrapHint
           />

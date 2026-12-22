@@ -53,6 +53,8 @@ const ar: Dict = {
   "common.exportCsv": "تصدير CSV",
   "common.deleteAll": "حذف الكل",
   "common.addTrade": "إضافة صفقة",
+  "count.trades": "{n} صفقات",
+  "count.missed": "{n} · الإعدادات الفائتة",
   "common.trades": "صفقات",
   "common.risk": "المخاطرة",
   "common.side": "الاتجاه",

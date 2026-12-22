@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import {
   Bar,
@@ -80,9 +81,7 @@ export function NextTradesPanel({
         <h3 className="tv-title">
           {t("analytics.s.next100").replace("{n}", String(OUTLOOK_TRADES))}
         </h3>
-        {outlook && (
-          <InfoTip text={t("analytics.s.nextHow").replace("{n}", String(outlook.sample))} />
-        )}
+        {outlook && <InfoTip text={fill(t("analytics.s.nextHow"), { n: outlook.sample })} />}
       </div>
       {outlook && view ? (
         <>

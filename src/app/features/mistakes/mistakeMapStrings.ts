@@ -1,3 +1,5 @@
+import { fill } from "@/shared/plural";
+
 import type { Lang } from "@/app/i18n/translations";
 
 /**
@@ -19,7 +21,7 @@ export const en = {
   stageLabel: "Particle figure, illustrative only",
   webglFallback: "Static view: 3D is not available on this device.",
   listTitle: "Errors in your journal",
-  occurrences: "{n} occurrences",
+  occurrences: "{n} [occurrence|occurrences]",
   emptyTitle: "No error is ticked in your journal yet.",
   emptyDesc: "Tick mistakes on your trades to fill the map.",
   facts: "Facts from your trades",
@@ -41,7 +43,7 @@ export const en = {
   declarations: "What you declared",
   declarationsLoading: "Loading your reflections…",
   declarationsNone: "No reflection filled on these trades.",
-  declarationsCount: "{n} trades with a reflection.",
+  declarationsCount: "{n} [trade|trades] with a reflection.",
   declarationsMin: "Breakdown shown from {min} reflections.",
   reasons: "Declared reasons",
   planRespected: "Plan respected",
@@ -61,7 +63,7 @@ export const en = {
   hypothesesNote: "A hypothesis is a lead to check, not a fact.",
   askJarvis: "Ask Jarvis",
   jarvisPrompt:
-    'Mistake Map: "{mistake}" is logged {n} times in my journal. Give me one hypothesis to check and one simple action. Do not present it as a cause.',
+    'Mistake Map: "{mistake}" is logged {n} [time|times] in my journal. Give me one hypothesis to check and one simple action. Do not present it as a cause.',
   seeTrades: "See these trades",
   recentTrades: "Trades with this error",
   openTrade: "Open trade",
@@ -81,10 +83,7 @@ export type MapStrings = Record<MapKey, string>;
 
 /** Remplace les `{variables}` d'un texte sans dépendre d'une lib i18n. */
 export function fillMapText(template: string, vars?: Record<string, string | number>): string {
-  if (!vars) return template;
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    key in vars ? String(vars[key]) : match,
-  );
+  return vars ? fill(template, vars) : template;
 }
 
 const fr: MapStrings = {
@@ -94,7 +93,7 @@ const fr: MapStrings = {
   stageLabel: "Silhouette en particules, illustrative uniquement",
   webglFallback: "Vue statique : la 3D n'est pas disponible sur cet appareil.",
   listTitle: "Erreurs de ton journal",
-  occurrences: "{n} occurrences",
+  occurrences: "{n} [occurrence~occurrences]",
   emptyTitle: "Aucune erreur n'est cochée dans ton journal.",
   emptyDesc: "Coche des erreurs sur tes trades pour remplir la carte.",
   facts: "Faits issus de tes trades",
@@ -116,7 +115,7 @@ const fr: MapStrings = {
   declarations: "Ce que tu as déclaré",
   declarationsLoading: "Chargement de tes réflexions…",
   declarationsNone: "Aucune réflexion remplie sur ces trades.",
-  declarationsCount: "{n} trades avec une réflexion.",
+  declarationsCount: "{n} [trade~trades] avec une réflexion.",
   declarationsMin: "Ventilation affichée à partir de {min} réflexions.",
   reasons: "Raisons déclarées",
   planRespected: "Plan respecté",
@@ -158,7 +157,7 @@ const es: MapStrings = {
   stageLabel: "Figura de partículas, solo ilustrativa",
   webglFallback: "Vista estática: la 3D no está disponible en este dispositivo.",
   listTitle: "Errores en tu diario",
-  occurrences: "{n} ocurrencias",
+  occurrences: "{n} [ocurrencia|ocurrencias]",
   emptyTitle: "Aún no hay errores marcados en tu diario.",
   emptyDesc: "Marca errores en tus trades para llenar el mapa.",
   facts: "Hechos de tus trades",
@@ -222,7 +221,7 @@ const pt: MapStrings = {
   stageLabel: "Figura de partículas, apenas ilustrativa",
   webglFallback: "Vista estática: o 3D não está disponível neste dispositivo.",
   listTitle: "Erros no teu diário",
-  occurrences: "{n} ocorrências",
+  occurrences: "{n} [ocorrência|ocorrências]",
   emptyTitle: "Ainda não há erros assinalados no teu diário.",
   emptyDesc: "Assinala erros nos teus trades para preencher o mapa.",
   facts: "Factos dos teus trades",
@@ -350,7 +349,7 @@ const it: MapStrings = {
   stageLabel: "Figura di particelle, solo illustrativa",
   webglFallback: "Vista statica: il 3D non è disponibile su questo dispositivo.",
   listTitle: "Errori nel tuo diario",
-  occurrences: "{n} occorrenze",
+  occurrences: "{n} [occorrenza|occorrenze]",
   emptyTitle: "Nel tuo diario non è ancora segnato alcun errore.",
   emptyDesc: "Segna gli errori sui tuoi trade per riempire la mappa.",
   facts: "Fatti dai tuoi trade",

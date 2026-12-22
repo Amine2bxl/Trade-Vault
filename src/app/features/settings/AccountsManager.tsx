@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { Suspense, useState, type ReactNode } from "react";
 import { lazyPage } from "@/shared/lazy-page";
 import {
@@ -60,10 +61,8 @@ export default function AccountsManager({ trades }: { trades: Trade[] }) {
 
   const count =
     Number.isFinite(accountLimit) && accounts.length <= accountLimit
-      ? t("account.limitCount")
-          .replace("{n}", String(accounts.length))
-          .replace("{max}", String(accountLimit))
-      : t("account.count").replace("{n}", String(accounts.length));
+      ? fill(t("account.limitCount"), { n: accounts.length, max: accountLimit })
+      : fill(t("account.count"), { n: accounts.length });
 
   return (
     <div className="tv-accounts space-y-3">

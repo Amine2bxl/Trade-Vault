@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from "@/shared/ui/icons";
 import { Badge, Button, Chip, CHIP_ROW, FIELD_BASE, Modal, SelectPicker, cn } from "@/shared/ui";
@@ -127,7 +128,7 @@ export default function RecalibrateAccountModal({
       const converted = await recalibrate(account.id, to);
       // Le nombre réellement converti : c'est la preuve que seuls les trades
       // déjà encodés ont bougé.
-      toast(t("recal.done").replace("{n}", String(converted)), "success");
+      toast(fill(t("recal.done"), { n: converted }), "success");
       onClose();
     } catch (e) {
       if (isPlanLimitError(e) && e.kind === "pro") {

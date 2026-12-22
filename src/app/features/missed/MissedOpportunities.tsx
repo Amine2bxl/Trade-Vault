@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, useCallback, useRef, type CSSProperties } from "react";
 import {
   Plus,
@@ -470,9 +471,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                 <span>R</span>
               </div>
               <p className="text-xs text-slate-500">
-                {t("missed.countedOf")
-                  .replace("{n}", String(summary.counted))
-                  .replace("{total}", String(summary.count))}
+                {fill(t("missed.countedOf"), { n: summary.counted, total: summary.count })}
               </p>
               <div className="tv-missed-bars" role="group" aria-label={t("missed.byMonth")}>
                 {months.map((mo, i) => {
@@ -533,9 +532,10 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                 </span>
                 <div className="mt-1.5 flex items-end justify-between gap-3">
                   <p className="text-[11px] leading-relaxed text-slate-500">
-                    {t("missed.topLeakSub")
-                      .replace("{pct}", String(Math.round(topLeak.share * 100)))
-                      .replace("{n}", String(topLeak.top.n))}
+                    {fill(t("missed.topLeakSub"), {
+                      pct: Math.round(topLeak.share * 100),
+                      n: topLeak.top.n,
+                    })}
                   </p>
                   {topLeak.top.key !== "other" && (
                     <button
@@ -624,10 +624,11 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
               </div>
               <p className="tv-missed-count" aria-live="polite">
                 {filtering
-                  ? t("missed.resultsFiltered")
-                      .replace("{n}", String(visibleItems.length))
-                      .replace("{total}", String(items.length))
-                  : t("missed.resultsAll").replace("{n}", String(items.length))}
+                  ? fill(t("missed.resultsFiltered"), {
+                      n: visibleItems.length,
+                      total: items.length,
+                    })
+                  : fill(t("missed.resultsAll"), { n: items.length })}
               </p>
             </div>
             <div ref={listRef} className="tv-missed-scroll min-h-0 flex-1 overflow-y-auto">

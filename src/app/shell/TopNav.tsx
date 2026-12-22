@@ -19,6 +19,8 @@ import {
   useMoneyUnit,
   type MoneyUnit,
 } from "@/shared/currency";
+import { JarvisMark } from "@/shared/ui/JarvisMark";
+import AccountSwitcher from "./AccountSwitcher";
 import TopAccount from "./TopAccount";
 import TopNavDock from "./TopNavDock";
 import ScenePicker from "./ScenePicker";
@@ -43,6 +45,11 @@ function swapInstantly(apply: () => void) {
    espaces (survol = sous-pages, clic = page d'accueil de l'espace). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
    compte (qui porte Réglages, Apparence et Profil).
+
+   Téléphone : la même barre, et la SEULE. Le compte actif prend la place du
+   mot LUNEA et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
+   et Profil sont dans le menu de l'avatar. Deux barres se superposaient,
+   chacune avec sa cloche.
 
    Retirés : les deux panneaux « Séance » et « Marché » (leurs pages vivent
    déjà dans les espaces Préparation et Analyse), le bouton Apparence (dans le
@@ -88,6 +95,9 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             <LuneaSymbol className="h-[26px] w-[26px]" />
             <span className="top-nav-wordmark">LUNEA</span>
           </button>
+          <div className="top-nav-phone-account">
+            <AccountSwitcher variant="pill" compact />
+          </div>
           <div
             className="top-nav-scope"
             role="radiogroup"
@@ -123,6 +133,17 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
 
         <div className="top-nav-right">
           <div className="top-nav-tools">
+            {page !== "insights" && (
+              <button
+                type="button"
+                className="top-nav-tool top-nav-tool-phone"
+                aria-label={t("assistant.open")}
+                title={t("assistant.open")}
+                onClick={() => window.dispatchEvent(new CustomEvent("tv:open-jarvis"))}
+              >
+                <JarvisMark className="h-[17px] w-[17px]" />
+              </button>
+            )}
             <button
               type="button"
               className="top-nav-tool"

@@ -33,9 +33,15 @@ async function shoot(ctx, tag, name) {
     if (m.type() === "error") errors.push(m.text().slice(0, 240));
   });
   await go(page, `/${name}`);
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-  );
+  // La page défile dans <main> : c'est lui qui rogne ce qui dépasse, sans que
+  // le document s'élargisse. On mesure les deux.
+  const overflow = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    return Math.max(
+      document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      main ? main.scrollWidth - main.clientWidth : 0,
+    );
+  });
   // La page défile dans <main> : on agrandit la fenêtre pour tout voir d'un coup.
   const { width } = page.viewportSize();
   const height = await page.evaluate(() => {
