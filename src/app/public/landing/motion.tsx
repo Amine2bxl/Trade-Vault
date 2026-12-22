@@ -267,7 +267,7 @@ export function allerVers(lenis: { scrollTo: Lenis["scrollTo"] }, cible: HTMLEle
  *   • `.reveal-visible` est toujours posée : le tracé de `.tv-draw-path` s'y
  *     accroche.
  *
- * `transform` et `opacity` uniquement, conformément à `.claude/skills/motion`.
+ * `transform` et `opacity` uniquement, conformément à `docs/DESIGN_SYSTEM.md`.
  */
 
 /** L'easing maison — l'équivalent GSAP de `cubic-bezier(0.16, 1, 0.3, 1)`. */
@@ -297,7 +297,7 @@ function gesteDu(bloc: HTMLElement): Geste {
 /**
  * Les enfants directs qui valent d'être décalés. En dessous de deux il n'y a
  * rien à décaler ; au-delà de six l'escalier se voit et le lecteur attend
- * (`.claude/skills/motion` : « un moment, pas un par carte »).
+ * (« un moment, pas un par carte »).
  */
 function lignesDu(bloc: HTMLElement): HTMLElement[] {
   const enfants = Array.from(bloc.children) as HTMLElement[];

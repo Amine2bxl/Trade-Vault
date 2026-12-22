@@ -418,7 +418,7 @@
      CES QUATRE NOMBRES SONT CEUX QUE `computeThemeVars()` CALCULE, PAS UNE
      APPROXIMATION À L'ŒIL.
 
-     `AGENTS.md` pose la règle : « the :root palette in styles.css is the
+     `docs/DESIGN_SYSTEM.md` pose la règle : « the :root palette in styles.css is the
      SSR/no-JS fallback and must match the default theme ». Elle ne l'était
      pas. Ce bloc annonçait H 210 / C 0.02 — des valeurs plausibles pour un
      gris — alors que le moteur de thème, nourri des ancres réelles du graphite

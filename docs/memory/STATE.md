@@ -29,7 +29,7 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
 - D-010 : un trade par ordre d'entrée. D-011 : revue dans la page, adaptateurs déclarés non vérifiés.
 - D-012 à D-019 : checklist (un cerveau, deux peaux), le calculé ne se stocke pas, journal jamais bloqué, voix du
   Mode Terminal, setups manqués, un moteur de capture, l'IA lit / le domaine tranche, la capture n'écrit pas au journal.
-- D-020 : le résultat, jamais le processus (règle universelle, `AGENTS.md`).
+- D-020 : le résultat, jamais le processus (règle universelle, `docs/PRODUCT.md`).
 - D-023 (remplace D-022) : une seule police, Geist ; coupe Orbita (barre 40 px depuis D-025, titre de page visible + phrase,
   colonne 1280 px remplacée par D-028, CTA en pilule) ; Jarvis a un corps en particules, globe sous le héros et sur News,
   courbe d'equity en particules en bas de Mistakes (2026-12-20).

@@ -9,7 +9,7 @@
 // Chromium en 2x et réduit dans le navigateur : le texte reste net au format
 // natif de chaque réseau.
 //
-// Règles tenues (AGENTS.md, skill landing-copy) :
+// Règles tenues (docs/PRODUCT.md) :
 //   - aucune promesse de gain, aucun chiffre ni avis inventé ;
 //   - les captures portent « Vraie app · données d'exemple », un chiffre
 //     d'illustration porte « Exemple illustratif » ;
