@@ -443,7 +443,13 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                       )}`}
                       className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/[0.025]">
+                      <div
+                        className={cn(
+                          "relative w-full overflow-hidden bg-white/[0.025] sm:aspect-[16/10]",
+                          // Téléphone : une carte par ligne, sans image à montrer.
+                          firstShot ? "aspect-[16/10]" : "h-24 sm:h-auto",
+                        )}
+                      >
                         {firstShot ? (
                           <ScreenshotImage
                             path={firstShot}

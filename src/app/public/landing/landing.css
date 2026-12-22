@@ -1623,7 +1623,9 @@
    haut : on n'en garde que le haut, ce qu'un pouce verrait. */
 @media (max-width: 639px) {
   .landing-root .lq-hero-stage .shot-frame > picture > img {
-    max-height: 620px;
+    width: 100%;
+    max-width: none;
+    height: 620px;
     object-fit: cover;
     object-position: top;
   }

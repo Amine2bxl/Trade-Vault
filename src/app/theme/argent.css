@@ -1908,6 +1908,7 @@ html .app-main .tv-toolbar {
    commun ci-dessus. Les pastilles restent gris/blanc, sans anneau bleu. */
 .set-layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 @media (min-width: 1024px) {

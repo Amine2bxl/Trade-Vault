@@ -347,7 +347,7 @@ export default function Dashboard({
     return [
       {
         label: t("stats.winRate"),
-        short: t("stats.winRate"),
+        short: t("dashboard.winRateShort"),
         subShort: `${stats.wins}·${stats.losses}`,
         value: decided > 0 ? formatPct(stats.winRate) : "—",
         sub: t("dashboard.winLoss")

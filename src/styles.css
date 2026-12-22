@@ -2224,7 +2224,9 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   transform: translateY(-9px);
   background: var(--tv-plate-3);
   border-color: var(--tv-glass-edge);
-  box-shadow: 0 0 0 3px var(--tv-bg), var(--tv-glass-specular);
+  box-shadow:
+    0 0 0 3px var(--tv-bg),
+    var(--tv-glass-specular);
   color: var(--tv-accent);
 }
 .bottom-nav-item-on:active .bottom-nav-orb {

@@ -889,8 +889,8 @@ const M: Record<string, Msg> = {
     fr: "C'est encore un journal de trading ?",
   },
   "faq.a1": {
-    en: "A journal records. LUNEA diagnoses: it checks your own rules on every trade, prices your recurring mistakes, scores your discipline out of 100 and gives you one thing to fix.",
-    fr: "Un journal enregistre. LUNEA diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, note ta discipline sur 100 et te donne une seule chose à corriger.",
+    en: "A journal records. LUNEA diagnoses: it checks your own rules on every trade, prices your recurring mistakes, shows the share of trades you took without a mistake and gives you one thing to fix.",
+    fr: "Un journal enregistre. LUNEA diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, montre la part de tes trades pris sans erreur et te donne une seule chose à corriger.",
   },
   "faq.q2": {
     en: "Does it predict the market or give signals?",
@@ -905,8 +905,8 @@ const M: Record<string, Msg> = {
     fr: "Je suis en challenge prop firm. Concrètement, ça me sert à quoi ?",
   },
   "faq.a3": {
-    en: "It watches the behaviours that end challenges: size drift after a loss, over-traded days, off-plan entries. You get what each one costs you, a discipline score out of 100, and one rule for the next session.",
-    fr: "Il surveille les comportements qui font échouer un challenge : dérive de taille après une perte, journées sur-tradées, entrées hors plan. Tu obtiens le coût de chacun, un score de discipline sur 100, et une règle pour la séance suivante.",
+    en: "It watches the behaviours that end challenges: size drift after a loss, over-traded days, off-plan entries. You get what each one costs you, the share of trades taken without a mistake, and one rule for the next session.",
+    fr: "Il surveille les comportements qui font échouer un challenge : dérive de taille après une perte, journées sur-tradées, entrées hors plan. Tu obtiens le coût de chacun, la part de trades pris sans erreur, et une règle pour la séance suivante.",
   },
 
   "faq.q5": {

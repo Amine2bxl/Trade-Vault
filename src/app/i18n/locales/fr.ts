@@ -1129,6 +1129,7 @@ const fr: Dict = {
   "dashboard.daysShort": "Jours restants",
   "dashboard.avgR": "R moyen",
   "dashboard.cleanTrades": "Trades propres",
+  "dashboard.winRateShort": "Réussite",
   "dashboard.cleanShort": "Propres",
   "dashboard.actionTrade": "Trade",
   "dashboard.actionImport": "Importer",
@@ -2959,8 +2960,7 @@ const fr: Dict = {
     "Là où s'écrivent les trades de backtest synchronisés. Seuls les comptes de backtest sont proposés.",
   "platforms.createAccount": "Créer un compte de backtest",
   "platforms.install": "Installer l'extension",
-  "platforms.installHint":
-    "Ajoute « LUNEA Backtest Sync » à Chrome, puis recharge cette page.",
+  "platforms.installHint": "Ajoute « LUNEA Backtest Sync » à Chrome, puis recharge cette page.",
   "platforms.linkedTo": "Reliée à {account}",
   "platforms.tokenHint":
     "L'accès de l'extension se prolonge à chaque synchro et expire le {date} s'il n'est pas utilisé.",
@@ -3156,8 +3156,7 @@ const fr: Dict = {
   "tplan.weekly": "Chaque semaine",
   "tplan.tradeReviewStatsLessons": "Revue des trades, stats, leçons…",
   "tplan.myGoals": "Mes objectifs",
-  "tplan.setYourGoalsTradevault":
-    "Fixe tes objectifs — LUNEA génère ton plan d'action mensuel.",
+  "tplan.setYourGoalsTradevault": "Fixe tes objectifs — LUNEA génère ton plan d'action mensuel.",
   "tplan.saved": "Enregistré",
   "tplan.saving": "Enregistrement…",
   "tplan.setupNameEG": "Nom du setup (ex : FVG London)",

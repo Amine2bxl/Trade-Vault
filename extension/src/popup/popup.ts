@@ -279,8 +279,7 @@ function itemFromTrade(t: JournalTrade, reviews: Map<string, LocalReview>): Item
 /** Où en est la revue de ce trade — dit sans détour. */
 function reviewState(i: Item): { text: string; tone: string } {
   if (i.open) return { text: "Open", tone: "open" };
-  if (i.review?.sync === "conflict")
-    return { text: "Edited in LUNEA — kept there", tone: "warn" };
+  if (i.review?.sync === "conflict") return { text: "Edited in LUNEA — kept there", tone: "warn" };
   if (i.review?.sync === "error")
     return { text: "Validation not accepted — Retry in Settings", tone: "warn" };
   if (i.review?.sync === "pending") return { text: "Validated · syncing", tone: "ok" };
@@ -879,8 +878,7 @@ $("capture-all").addEventListener("click", async () => {
 
 // ── État général ─────────────────────────────────────────────────────────
 const ERROR_LABEL: Record<string, string> = {
-  token_expired:
-    "Your connection expired. Reconnect from LUNEA → Settings → Connected platforms.",
+  token_expired: "Your connection expired. Reconnect from LUNEA → Settings → Connected platforms.",
   unauthorized: "LUNEA no longer recognises this extension. Reconnect it from LUNEA.",
   plan_limit:
     "Your plan's monthly trade limit is reached: closed backtests wait until you upgrade.",

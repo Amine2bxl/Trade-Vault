@@ -302,7 +302,8 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
                 tick={AXIS_TICK}
                 axisLine={false}
                 tickLine={false}
-                interval={0}
+                interval="preserveStartEnd"
+                minTickGap={4}
               />
               <YAxis
                 tick={AXIS_TICK}
@@ -704,7 +705,8 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
                       tick={AXIS_TICK}
                       axisLine={false}
                       tickLine={false}
-                      interval={0}
+                      interval="preserveStartEnd"
+                      minTickGap={4}
                     />
                     <YAxis {...moneyAxisProps(monthly.map((d) => d.pnl))} />
                     <Tooltip

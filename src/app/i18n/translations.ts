@@ -66,7 +66,7 @@ const en = {
   "sim.compareToggle": "Add to the comparison",
   "sim.compareHint":
     "Best value per column, on your own history. No overall winner — it depends on what you're after.",
-  "sim.quality": "Journal complété à {score}/100 - certaines analyses restent limitées.",
+  "sim.quality": "Journal {score}/100 complete - some analyses stay limited.",
   "sim.gap.risk":
     "{pct}% de tes trades n'ont pas de risque saisi : les scénarios en R sont approximatifs.",
   "sim.gap.direction":
@@ -1165,6 +1165,7 @@ const en = {
   "dashboard.daysShort": "Days left",
   "dashboard.avgR": "Avg R",
   "dashboard.cleanTrades": "Clean trades",
+  "dashboard.winRateShort": "Win Rate",
   "dashboard.cleanShort": "Clean",
   "dashboard.actionTrade": "Trade",
   "dashboard.actionImport": "Import",
@@ -2916,8 +2917,7 @@ const en = {
   "brokers.how4":
     "A trade you delete is not re-imported. Disconnecting deletes LUNEA's access token.",
   "brokers.err.crypto": "Broker sync is not configured on the server (encryption key missing).",
-  "brokers.err.oauth":
-    "Tradovate sign-in isn't open on LUNEA yet. Nothing to set up on your side.",
+  "brokers.err.oauth": "Tradovate sign-in isn't open on LUNEA yet. Nothing to set up on your side.",
   "brokers.err.rateLimited":
     "Tradovate is limiting connection attempts — wait a minute and try again.",
   "brokers.err.unreachable": "Tradovate didn't answer. We'll retry automatically.",
@@ -2931,8 +2931,7 @@ const en = {
   "brokers.heroTitle": "Your trades, journaled on their own.",
   "brokers.heroBody":
     "Connect Tradovate once. Every closed trade lands in your journal with date, times, contracts, prices, fees and net P&L already filled in. Prop firm accounts hosted on Tradovate included.",
-  "brokers.redirectNote":
-    "You sign in on Tradovate's own page. LUNEA never sees your password.",
+  "brokers.redirectNote": "You sign in on Tradovate's own page. LUNEA never sees your password.",
   "brokers.options": "Options",
   "brokers.step1Title": "Sign in at Tradovate",
   "brokers.step1Body": "On their page, with their security.",
