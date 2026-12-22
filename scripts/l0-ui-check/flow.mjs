@@ -1,12 +1,5 @@
-import { createRequire } from "node:module";
-// Playwright est préinstallé globalement dans les conteneurs d'agent ; ailleurs,
-// `PLAYWRIGHT_ROOT` désigne le dossier node_modules qui le contient.
-const { chromium } = createRequire(process.env.PLAYWRIGHT_ROOT ?? "/opt/node22/lib/node_modules/")(
-  "playwright",
-);
 import { mkdirSync, writeFileSync } from "node:fs";
-const BASE = process.env.L0_BASE ?? "http://127.0.0.1:5181";
-const STUB = process.env.L0_STUB ?? "http://127.0.0.1:5199";
+import { BASE, STUB, chromium, introDone, login, newContext } from "./session.mjs";
 const OUT = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 const results = [];
@@ -16,37 +9,16 @@ const check = (name, ok, detail = "") => {
 };
 const state = async () => (await fetch(`${STUB}/__state`)).json();
 
-const browser = await chromium.launch({ args: ["--no-sandbox"] });
-const ctx = await browser.newContext({
-  viewport: { width: 1440, height: 900 },
-  colorScheme: "dark",
-});
-await ctx.addInitScript(() => {
-  localStorage.setItem("tv.cookies.choice", "accepted");
-  localStorage.setItem("tv.trustpilot.dismissed", "1");
-  localStorage.setItem("tv.dashboard.period", "all");
-  localStorage.setItem("tv.lang", "en");
-});
+const browser = await chromium.launch();
+const ctx = await newContext(browser);
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
-await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 90000 });
-await page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
-await page
-  .getByRole("button", { name: /^(Log in|Sign in)$/ })
-  .first()
-  .click({ timeout: 45000 });
-await page.locator('input[type="email"]').fill("tv-l0-ui@test.dev");
-await page.locator('input[type="password"]').fill("stub-password");
-await page
-  .getByRole("button", { name: /^(Sign in|Log in)$/ })
-  .last()
-  .click();
-await page.waitForTimeout(8000);
-await page.keyboard.press("Escape").catch(() => {});
+await login(page);
 
 // ── 1. Import CSV par l'interface ─────────────────────────────────────────
 await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
+await introDone(page);
 await page.waitForTimeout(5000);
 const before = (await state()).trades.length;
 await page.evaluate(() => window.dispatchEvent(new CustomEvent("tv:open-import")));
@@ -101,6 +73,7 @@ await page
 
 // ── 2. Relecture d'un import sans risque : le P&L observé survit ──────────
 await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
+await introDone(page);
 await page.waitForTimeout(5000);
 const row = page.locator("tr", { hasText: "21/10/26" }).first();
 await row.hover();
@@ -131,6 +104,7 @@ check(
 
 // ── 3. Rapport hérité : masqué, puis recalcul explicite ───────────────────
 await page.goto(BASE + "/reports", { waitUntil: "domcontentloaded" });
+await introDone(page);
 await page.waitForTimeout(6000);
 await page
   .getByRole("button", { name: /Previous month/i })

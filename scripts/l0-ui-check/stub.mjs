@@ -8,6 +8,7 @@
  *   SUPABASE_URL=http://127.0.0.1:5199 SUPABASE_PUBLISHABLE_KEY=stub \
  *     bunx vite dev --host 127.0.0.1 --port 5181 &
  *   node scripts/l0-ui-check/render.mjs /tmp/l0-shots   # pages, bureau + mobile
+ *   node scripts/l0-ui-check/pages.mjs /tmp/l0-pages fr  # toutes les pages, 1440 et 390
  *   curl http://127.0.0.1:5199/__reset
  *   node scripts/l0-ui-check/flow.mjs /tmp/l0-shots     # import CSV → relecture → rapports
  *
