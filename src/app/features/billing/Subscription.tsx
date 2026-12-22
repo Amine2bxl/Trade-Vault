@@ -17,16 +17,19 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { useSubscription, type Subscription as Sub } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
+import { eur } from "@/app/utils/pricing";
 import {
+  FULL_ACCESS_POINTS,
+  LIMITS,
+  MONTHLY_COPY,
+  MONTHLY_PLAN,
   LIFETIME_COPY,
   LIFETIME_PLAN,
   TIER_BY_ID,
-  eur,
   intervalOf,
   planPrice,
   type PaidPlan,
-} from "@/app/utils/pricing";
-import { FULL_ACCESS_POINTS, LIMITS, MONTHLY_COPY, MONTHLY_PLAN } from "@/domain/plans";
+} from "@/domain/plans";
 import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";

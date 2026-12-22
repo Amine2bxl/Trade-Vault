@@ -4,15 +4,15 @@ import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
+import { PAGE_TIER, PAGE_VALUE, eur } from "@/app/utils/pricing";
 import {
-  PAGE_TIER,
-  PAGE_VALUE,
+  LIFETIME_COPY,
+  LIFETIME_EUR,
+  MONTHLY_EUR,
   TIER_BY_ID,
-  eur,
   tierAtLeast,
   type Tier,
-} from "@/app/utils/pricing";
-import { LIFETIME_COPY, LIFETIME_EUR, MONTHLY_EUR } from "@/domain/plans";
+} from "@/domain/plans";
 import type { Page } from "@/app/types";
 
 /**

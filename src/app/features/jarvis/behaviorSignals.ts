@@ -7,6 +7,7 @@ import {
   winRateOf,
   type BucketStat,
 } from "@/domain/quantStats";
+import { weekdayNames } from "@/shared/weekday";
 
 /**
  * Behaviour signals — the deterministic "why" behind the numbers.
@@ -80,7 +81,7 @@ export interface BehaviorSignals {
   recentForm?: { last: SignalBucket; previous: SignalBucket };
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS = weekdayNames("en-US", "long");
 
 function bucketOf(key: string, trades: Trade[]): SignalBucket {
   const decisive = trades.filter((t) => !isBreakEven(t));

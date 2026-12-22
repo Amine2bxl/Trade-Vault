@@ -20,6 +20,7 @@ import {
   type HoldoutStatus,
 } from "@/modules/research";
 import { Button, Card, SelectPicker, cn } from "@/shared/ui";
+import { weekdayNames } from "@/shared/weekday";
 
 /**
  * CONDITIONS DE PERFORMANCE — EdgeLab (lot 2), dans Analytics.
@@ -72,15 +73,10 @@ export function EdgeLabCard({
   const oosByKey = new Map(oos.cells.map((c) => [c.key, c]));
 
   // Libellés existants du produit : sessions (`session.*`) et jours via Intl.
-  const weekdayFmt = new Intl.DateTimeFormat(intlLocale(lang), {
-    weekday: "long",
-    timeZone: "UTC",
-  });
+  const dayNames = weekdayNames(intlLocale(lang), "long");
   const label = (key: string) => {
     if (dimension === "session") return t(`session.${key as "asia" | "london" | "newyork"}`);
-    // Le 4 janvier 2026 est un dimanche (jour 0).
-    if (dimension === "weekday")
-      return weekdayFmt.format(new Date(Date.UTC(2026, 0, 4 + Number(key))));
+    if (dimension === "weekday") return dayNames[Number(key)] ?? key;
     if (dimension === "account") return accountName(key);
     return key;
   };
@@ -229,7 +225,7 @@ export function EdgeLabCard({
           n.protocol.dimension === "session"
             ? t(`session.${n.protocol.cellKey as "asia" | "london" | "newyork"}`)
             : n.protocol.dimension === "weekday"
-              ? weekdayFmt.format(new Date(Date.UTC(2026, 0, 4 + Number(n.protocol.cellKey))))
+              ? (dayNames[Number(n.protocol.cellKey)] ?? n.protocol.cellKey)
               : n.protocol.dimension === "account"
                 ? accountName(n.protocol.cellKey)
                 : n.protocol.cellKey

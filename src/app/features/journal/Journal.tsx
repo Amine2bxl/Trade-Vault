@@ -19,7 +19,7 @@ import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import {
   computeStats,
-  formatPct,
+  formatWinRate,
   formatPnl,
   formatShortDate,
   directionLabel,
@@ -58,6 +58,7 @@ import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
+import { weekdayNames } from "@/shared/weekday";
 
 interface JournalProps {
   trades: Trade[];
@@ -92,16 +93,6 @@ type ResultFilter = "all" | "win" | "loss" | "be";
 
 const PAGE_SIZE = 25;
 const FILTERS_STORAGE_KEY = "tv.journal.filters";
-
-/* LES NOMS DE JOURS VIENNENT D'`Intl`, PAS D'UNE LISTE.
-   Ils étaient écrits en français en dur — « Dim, Lun, Mar… » — dans une
-   application traduite en douze langues. `Intl` les donne dans la langue de
-   l'utilisateur, et l'index 0 y désigne bien le dimanche, comme
-   `Date.getDay()`. La semaine de référence part du dimanche 2023-01-01. */
-function dayNames(locale: string): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));
-}
 
 interface StoredFilters {
   /** Setups retenus — vide : tous. (Anciennement une chaîne unique.) */
@@ -317,7 +308,7 @@ export default function Journal({
     );
   };
 
-  const jours = useMemo(() => dayNames(intlLocale(lang)), [lang]);
+  const jours = useMemo(() => weekdayNames(intlLocale(lang)), [lang]);
 
   /* Le compteur du bouton « Filtres » ne compte QUE ce qui est dans la
      feuille. La recherche et le segment Résultat restent visibles à l'écran :
@@ -518,7 +509,7 @@ export default function Journal({
               value={formatPnl(summary.totalPnl)}
               tone={summary.totalPnl >= 0 ? "pos" : "neg"}
             />
-            <Kpi label={t("stats.winRate")} value={formatPct(summary.winRate)} />
+            <Kpi label={t("stats.winRate")} value={formatWinRate(summary)} />
             <Kpi
               label={t("dashboard.avgRR")}
               value={summary.avgRR === null ? "—" : `${summary.avgRR.toFixed(2)}R`}

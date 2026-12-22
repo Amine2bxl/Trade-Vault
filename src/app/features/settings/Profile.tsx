@@ -7,7 +7,7 @@ import {
 } from "@/shared/ui";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { Trade, SUPPORT_EMAIL } from "@/app/types";
-import { computeStats, formatPnl, formatPct } from "@/domain/tradeCalcs";
+import { computeStats, formatPnl, formatWinRate } from "@/domain/tradeCalcs";
 import { LogOut, Mail, RotateCcw, MessageSquare, Handshake, Lightbulb } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
 
@@ -68,7 +68,7 @@ export default function Profile({ trades }: ProfileProps) {
               tone={stats.totalPnl >= 0 ? "pos" : "neg"}
             />
             <SettingsFact label={t("stats.trades")} value={String(stats.totalTrades)} />
-            <SettingsFact label={t("stats.winRate")} value={formatPct(stats.winRate)} />
+            <SettingsFact label={t("stats.winRate")} value={formatWinRate(stats)} />
           </>
         }
       />

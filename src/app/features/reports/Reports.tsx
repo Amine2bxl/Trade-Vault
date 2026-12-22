@@ -34,7 +34,7 @@ import { statsBySession, MIN_BUCKET_SAMPLE } from "@/domain/quantStats";
 import { currencySymbol, formatMoney, useCurrency } from "@/shared/currency";
 import { missingReportMonths } from "./reportMonths";
 import { generateMyMonthlyReport } from "@/backend/reports.functions";
-import { formatPnl, formatPct } from "@/domain/tradeCalcs";
+import { formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
 import { Skeleton } from "@/app/components/Skeleton";
 import EquityChart from "@/app/trading/EquityChart";
 import MarkdownAnswer from "@/app/components/MarkdownAnswer";
@@ -430,7 +430,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
    LA FEUILLE
    ──────────────────────────────────────────────────────────────────────────*/
 
-function ReportSheet({
+export function ReportSheet({
   row,
   view,
   locale,
@@ -451,6 +451,8 @@ function ReportSheet({
   const currency = useCurrency();
   const r = row.report;
   const gain = r.totalPnl >= 0;
+  // Un mois sans trade n'a ni résultat, ni taux, ni moyenne : « — », pas « 0 ».
+  const empty = r.trades === 0;
 
   /* OÙ EN EST LE MOIS. Pour le mois en cours : le jour atteint sur le nombre de
      jours du mois, et la date jusqu'à laquelle les données vont. */
@@ -510,7 +512,7 @@ function ReportSheet({
           .replace("{n}", String(r.mistakes[0].count))
           .replace("{pnl}", formatPnl(r.mistakes[0].cost)),
       );
-    if (r.prev)
+    if (r.prev && r.trades > 0 && r.prev.trades > 0)
       out.push(
         t(r.totalPnl >= r.prev.totalPnl ? "reports.tkMomUp" : "reports.tkMomDown").replace(
           "{pnl}",
@@ -554,7 +556,7 @@ function ReportSheet({
     [locale, generatedAt],
   );
 
-  const momDelta = r.prev ? r.totalPnl - r.prev.totalPnl : null;
+  const momDelta = r.prev && !empty && r.prev.trades > 0 ? r.totalPnl - r.prev.totalPnl : null;
   const maxWeek = Math.max(0, ...weekly.map((w) => Math.abs(w.pnl)));
   /* Le débrief de Jarvis est replié à l'écran (le rapport se lit en
      chiffres d'abord) et toujours déplié sur le papier. */
@@ -629,7 +631,7 @@ function ReportSheet({
             </span>
             <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
             <span className="tv-num">
-              {formatPct(r.winRate)} {t("stats.winRate")}
+              {formatWinRate(r)} {t("stats.winRate")}
             </span>
             <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
             <span className="tv-num">
@@ -652,13 +654,15 @@ function ReportSheet({
         </div>
 
         <div className="rp-verdict">
-          <div className={cn("rp-hero-figure", gain ? "rp-pos" : "rp-neg")}>
-            {formatPnl(r.totalPnl)}
+          <div
+            className={cn("rp-hero-figure", empty ? "text-slate-500" : gain ? "rp-pos" : "rp-neg")}
+          >
+            {empty ? "—" : formatPnl(r.totalPnl)}
           </div>
           <div className="mt-2 flex items-center justify-end gap-2">
             {/* Un mois en cours n'a pas encore de verdict : « mois positif »
                 sur un 12 du mois serait une conclusion prématurée. */}
-            {!inProgress && (
+            {!inProgress && !empty && (
               <span className={cn("rp-pill", gain ? "rp-pill-pos" : "rp-pill-neg")}>
                 {gain ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                 {gain ? t("reports.positive") : t("reports.negative")}
@@ -707,19 +711,21 @@ function ReportSheet({
           <div className="rp-section rp-kpis">
             <ReportKpi
               label={t("stats.winRate")}
-              value={formatPct(r.winRate)}
+              value={formatWinRate(r)}
               sub={`${r.wins}W / ${r.losses}L${r.breakEven ? ` / ${r.breakEven}BE` : ""}`}
               good={r.winRate >= 0.5}
+              neutral={r.wins + r.losses === 0}
             />
             <ReportKpi
               label={t("quant.expectancy")}
-              value={formatPnl(r.expectancy)}
+              value={empty ? "—" : formatPnl(r.expectancy)}
               sub={
-                r.expectancyR === null
+                empty || r.expectancyR === null
                   ? "—"
                   : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
               }
               good={r.expectancy >= 0}
+              neutral={empty}
             />
             <ReportKpi
               label={t("reports.profitFactor")}
@@ -730,7 +736,7 @@ function ReportSheet({
             />
             <ReportKpi
               label={t("reports.maxDrawdown")}
-              value={r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
+              value={empty || r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
               sub={t("dashboard.peakToTrough")}
               good={false}
               neutral
@@ -815,15 +821,17 @@ function ReportSheet({
               <div className="rp-momgrid">
                 <MomCell
                   label={t("stats.totalPnl")}
-                  prev={formatPnl(r.prev.totalPnl)}
-                  now={formatPnl(r.totalPnl)}
+                  prev={r.prev.trades === 0 ? "—" : formatPnl(r.prev.totalPnl)}
+                  now={empty ? "—" : formatPnl(r.totalPnl)}
                   up={r.totalPnl >= r.prev.totalPnl}
+                  neutral={empty}
                 />
                 <MomCell
                   label={t("stats.winRate")}
-                  prev={formatPct(r.prev.winRate)}
-                  now={formatPct(r.winRate)}
+                  prev={r.prev.trades === 0 ? "—" : formatPct(r.prev.winRate)}
+                  now={formatWinRate(r)}
                   up={r.winRate >= r.prev.winRate}
+                  neutral={r.wins + r.losses === 0}
                 />
                 <MomCell
                   label={t("stats.trades")}

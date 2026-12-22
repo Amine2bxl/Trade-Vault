@@ -19,16 +19,14 @@ import {
   MONTHLY_COPY,
   MONTHLY_PLAN,
   breakEvenCopy,
-} from "@/domain/plans";
-import {
   LIFETIME_EUR,
   MONTHLY_EUR,
   TIER_BY_ID,
-  eur,
   tierOf,
   type PaidPlan,
   type Plan,
-} from "@/app/utils/pricing";
+} from "@/domain/plans";
+import { eur } from "@/app/utils/pricing";
 
 /**
  * LA GRILLE TARIFAIRE — deux cartes, six résultats, une ligne pour le gratuit.

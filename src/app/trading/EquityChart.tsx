@@ -35,8 +35,8 @@ type EquityPoint = { date: string; equity: number };
  *
  * Ce qui fait le style, et qui n'est pas décoratif :
  *
- *   • UNE COURBE RONDE. Spline cubique, trait de 3px, bouts ronds. On lit une
- *     trajectoire, pas une suite de segments.
+ *   • UNE COURBE RONDE qui ne dépasse jamais ses points (`monotone`). On lit
+ *     une trajectoire, pas une suite de segments.
  *   • UNE MASSE SOUS LA COURBE. Le dégradé descend de 30 % à zéro : assez
  *     dense pour que la zone sous le trait pèse et que la montée se lise de
  *     loin, assez transparent pour ne pas devenir un bloc.
@@ -50,7 +50,7 @@ type EquityPoint = { date: string; equity: number };
  *     évènements là où il n'y a qu'une trajectoire. Le point n'apparaît qu'au
  *     survol, là où il sert.
  *   • DES MONTANTS ENTIERS EN ORDONNÉE. « $58,000 », pas « $58.0k » : c'est ce
- *     qu'affiche la référence, et un solde de compte se lit en entier.
+ *     qu'affiche la référence, et un montant se lit en entier.
  */
 /* `legend={false}` : l'appelant pose la légende ailleurs (en-tête de carte du
    tableau de bord) pour rendre toute la hauteur au tracé. */
@@ -154,17 +154,11 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
 
   return (
     <div className="flex h-full flex-col">
-      {/* La légende suit le même axe gauche que le titre et les données. */}
+      {/* La légende ne nomme que le repère. La courbe est nommée par le titre
+          de la carte, « P&L cumulé » : elle s'appelait « Solde » alors qu'elle
+          part de zéro et n'a jamais contenu le capital. */}
       {legend && (
         <div className="mb-2 flex items-center justify-start gap-4">
-          <span className="flex items-center gap-1.5">
-            <span
-              className="h-2 w-2 shrink-0 rounded-full"
-              style={{ background: accent }}
-              aria-hidden="true"
-            />
-            <span className="text-[11px] text-slate-400">{t("chart.balance")}</span>
-          </span>
           <span className="flex items-center gap-1.5">
             <span
               className="h-2 w-2 shrink-0 rounded-full"
@@ -251,7 +245,6 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 const val = payload[0].value as number;
-                const delta = val - breakEven;
                 return (
                   <div className="glass-strong rounded-2xl px-3 py-2 shadow-[var(--tv-elev-3)]">
                     <p className="tv-num tv-label text-slate-500">
@@ -263,16 +256,7 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
                         style={{ background: accent }}
                         aria-hidden="true"
                       />
-                      {formatMoney(Number(val))}
-                    </p>
-                    <p
-                      className={
-                        delta >= 0
-                          ? "tv-figure tv-figure-secondary text-[11px] text-emerald-400"
-                          : "tv-figure tv-figure-secondary text-[11px] text-red-400"
-                      }
-                    >
-                      {formatMoney(delta, { signed: true })}
+                      {formatMoney(Number(val), { signed: true })}
                     </p>
                   </div>
                 );

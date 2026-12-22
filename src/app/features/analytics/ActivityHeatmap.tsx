@@ -5,6 +5,7 @@ import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 import { formatMoney } from "@/shared/currency";
 import { ChevronLeft, ChevronRight } from "@/shared/ui/icons";
+import { weekdayNamesFromMonday } from "@/shared/weekday";
 
 /**
  * LA HEATMAP D'ACTIVITÉ — le P&L de chaque jour, façon calendrier de
@@ -99,13 +100,7 @@ export function ActivityHeatmap({
     () => new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric" }),
     [locale],
   );
-  const weekdayShort = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2024, 0, 1 + i)),
-      ),
-    [locale],
-  );
+  const weekdayShort = useMemo(() => weekdayNamesFromMonday(locale), [locale]);
 
   /* ── L'ANNÉE — une colonne par semaine, lundi en haut ─────────────────── */
   const yearWeeks = useMemo(() => {

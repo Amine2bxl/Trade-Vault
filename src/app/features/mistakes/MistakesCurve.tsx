@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { lazyPage } from "@/shared/lazy-page";
 import type { Trade } from "@/app/types";
-import { computeStats, formatPct, formatPnl } from "@/domain/tradeCalcs";
+import { computeStats, formatWinRate, formatPnl } from "@/domain/tradeCalcs";
 import { formatMoney } from "@/shared/currency";
 import { cn } from "@/shared/ui/cn";
 import { Check } from "@/shared/ui/icons";
@@ -194,7 +194,7 @@ export function MistakesCurve({ trades }: { trades: Trade[] }) {
           hint={`${stats.totalTrades} ${t("common.trades")}`}
           tone={pnlTone}
         />
-        <Kpi label={t("stats.winRate")} value={formatPct(stats.winRate)} tone="neutral" />
+        <Kpi label={t("stats.winRate")} value={formatWinRate(stats)} tone="neutral" />
         <Kpi
           label={t("dashboard.profitFactor")}
           value={stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2)}

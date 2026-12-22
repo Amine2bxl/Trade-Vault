@@ -36,6 +36,7 @@ import {
   shiftCalendarView,
   type CalendarView,
 } from "./calendarView";
+import { weekdayNamesFromMonday } from "@/shared/weekday";
 
 interface CalendarPageProps {
   trades: Trade[];
@@ -104,13 +105,7 @@ function AccountCalendarPage({
       ),
     [locale],
   );
-  const DAYS = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2023, 0, 2 + i)),
-      ),
-    [locale],
-  );
+  const DAYS = useMemo(() => weekdayNamesFromMonday(locale), [locale]);
   // Rehydrate the last visited month for THIS user and THIS sub-account.
   // Only the month is stored, never trading data. The wrapper's key ensures
   // that a switch reads the new account's saved month before its first render.

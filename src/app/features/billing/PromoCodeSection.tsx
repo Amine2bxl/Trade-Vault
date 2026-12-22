@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { Button, DateField, Input, SelectPicker } from "@/shared/ui";
-import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/app/utils/pricing";
+import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/domain/plans";
 
 /**
  * Codes promo — le panneau du propriétaire.

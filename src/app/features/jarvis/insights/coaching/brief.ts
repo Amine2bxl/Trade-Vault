@@ -6,6 +6,7 @@ import { sampleVerdict, MIN_SAMPLE } from "@/modules/coaching";
 import { formatMoney } from "../copy/templates";
 import type { BriefEvidence, BriefSection, DailyBrief } from "./types";
 import { formatMoney as money } from "@/shared/currency";
+import { weekdayNames } from "@/shared/weekday";
 
 /**
  * Daily Brief (Step 6A) — le résumé contextualisé que Jarvis affiche à
@@ -26,8 +27,8 @@ export interface DailyBriefInput {
   goals?: { kind: string; target: number; current: number }[];
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const WEEKDAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const WEEKDAYS = weekdayNames("en-US", "long");
+const WEEKDAYS_FR = weekdayNames("fr-FR", "long");
 
 const GOAL_LABELS: Record<string, { fr: string; en: string }> = {
   capital: { fr: "Capital", en: "Capital" },

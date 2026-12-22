@@ -64,19 +64,12 @@ export const TREND_LINE = {
   strokeLinejoin: "round" as const,
 };
 
-// `natural` — une spline cubique, la courbe RONDE et fluide des tableaux de
-// bord de prop firm.
+// `monotone` — une courbe ronde qui NE DÉPASSE JAMAIS ses points.
 //
-// À dire clairement, parce que c'est un arbitrage et pas un détail : une
-// spline cubique passe par tous les points mais peut DÉPASSER entre deux —
-// un sommet peut apparaître légèrement plus haut que la valeur réelle. C'est
-// le prix de la rondeur, et c'est celui que paie la référence.
-//
-// Ce qui rend le compromis acceptable ici : la courbe d'equity sert à lire une
-// FORME (est-ce que ça monte, où était le creux), pas à relever une valeur au
-// pixel. La valeur exacte, elle, se lit à l'infobulle, qui affiche la donnée
-// brute et n'est pas interpolée.
-export const EQUITY_CURVE_TYPE = "natural" as const;
+// `natural` dessinait un taux de réussite au-dessus de 100 % et des creux
+// d'equity que le compte n'a jamais connus : un graphe ne doit pas inventer de
+// valeur. Entre deux points, `monotone` reste entre leurs deux valeurs.
+export const EQUITY_CURVE_TYPE = "monotone" as const;
 
 // Horizontal-only grid, whisper-faint. Gives the eye a baseline to read levels
 // against without drawing attention to itself.

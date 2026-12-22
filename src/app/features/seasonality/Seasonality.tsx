@@ -66,6 +66,7 @@ import { usePageView } from "@/app/hooks/usePageView";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
 import { formatMoney } from "@/shared/currency";
 import { SeasonalEquity } from "./SeasonalEquity";
+import { weekdayNames } from "@/shared/weekday";
 
 interface SeasonalityProps {
   trades: Trade[];
@@ -513,7 +514,7 @@ const MONTH_KEYS = [
 
 const SEASONALITY_VIEWS = ["year", "week"] as const;
 
-function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
+export function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
   const [view, setView] = usePageView("seasonality", SEASONALITY_VIEWS, "year");
@@ -521,8 +522,6 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
 
   const monthLabel = (m: number) =>
     new Date(2026, m, 1).toLocaleDateString(lang, { month: "short" });
-  const weekdayLabel = (dow: number) =>
-    new Date(2026, 1, 2 + dow).toLocaleDateString(lang, { weekday: "short" });
 
   const data = useMemo(() => {
     const byMonth = Array.from({ length: 12 }, () => ({ pnl: 0, count: 0, wins: 0 }));
@@ -571,8 +570,9 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
     const heatMax = Math.max(1, ...years.flatMap(([, arr]) => arr.map(Math.abs)));
 
     const dowOrder = [1, 2, 3, 4, 5, 6, 0].filter((d) => byDow[d].count > 0 || (d >= 1 && d <= 5));
+    const dayNames = weekdayNames(lang);
     const weekdays = dowOrder.map((d) => ({
-      day: weekdayLabel(d),
+      day: dayNames[d],
       pnl: Math.round(byDow[d].pnl * 100) / 100,
       count: byDow[d].count,
     }));

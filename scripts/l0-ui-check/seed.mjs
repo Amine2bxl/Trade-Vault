@@ -4,6 +4,7 @@
 // Gains bruts 3 300 $, pertes brutes 1 080 $ → PF 3,06 ; 13 gains / 20 → 65 %.
 // Rapport de septembre archivé SANS version de méthode (PF 99, synthèse IA).
 import { writeFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
 const USER_ID = "b0000000-0000-4000-8000-000000000001";
 const ACCOUNT_ID = "b0000000-0000-4000-8000-0000000000a1";
 const EMAIL = "tv-l0-ui@test.dev";
@@ -140,7 +141,8 @@ const legacyReport = {
   aiSummary: "Your FOMO cost you $300 this month — eliminate it to unlock your edge.",
 };
 
-const seed = {
+/** Le jeu de données, aussi lu par les tests d'écran de `tests/`. */
+export const seed = {
   user: {
     id: USER_ID,
     aud: "authenticated",
@@ -234,5 +236,8 @@ const seed = {
     notifications: [],
   },
 };
-writeFileSync(process.argv[2], JSON.stringify(seed, null, 1));
-console.log(`seed: ${trades.length} trades`);
+// Écrit le fichier seulement quand le script est lancé, pas quand un test l'importe.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  writeFileSync(process.argv[2], JSON.stringify(seed, null, 1));
+  console.log(`seed: ${trades.length} trades`);
+}

@@ -32,6 +32,7 @@ import {
 import { useMistakeMapT } from "./mistakeMapI18n";
 import type { MapKey } from "./mistakeMapStrings";
 import "./mistake-map.css";
+import { weekdayNames } from "@/shared/weekday";
 
 /** Le chunk WebGL n'est chargé que lorsque la carte doit s'afficher. */
 const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"));
@@ -185,15 +186,7 @@ export default function MistakeMap({ trades, report, tipDe }: MistakeMapProps) {
       .slice(0, 4);
   }, [trades, selected]);
 
-  const weekDays = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(LOCALES[lang] || "en-US", { weekday: "long" }).format(
-          new Date(2023, 0, 1 + i),
-        ),
-      ),
-    [lang],
-  );
+  const weekDays = useMemo(() => weekdayNames(LOCALES[lang] || "en-US", "long"), [lang]);
   const dateFmt = useMemo(
     () =>
       new Intl.DateTimeFormat(LOCALES[lang] || "en-US", {

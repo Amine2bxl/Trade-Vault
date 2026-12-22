@@ -4,7 +4,7 @@ import { InfoTip } from "@/shared/ui/InfoTip";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { easternClockOf } from "@/domain/easternClock";
-import { computeStats, formatPnl, formatPct } from "@/domain/tradeCalcs";
+import { computeStats, formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
 import {
   computeQuantStats,
   getSessionForTrade,
@@ -70,6 +70,7 @@ import { usePageActions } from "@/app/contexts/PageActionsContext";
 import EquityChart from "@/app/trading/EquityChart";
 import { formatMoney } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
+import { weekdayNames } from "@/shared/weekday";
 
 interface AnalyticsProps {
   trades: Trade[];
@@ -163,10 +164,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   }, [dureeTrades]);
 
   /** Les noms de jours dans la langue de l'app — jamais une liste écrite ici. */
-  const jours = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));
-  }, [locale]);
+  const jours = useMemo(() => weekdayNames(locale), [locale]);
   // Solde de départ modifié sur un autre appareil (profil ou compte) : relu.
   const [liveRev, bumpLive] = useReducer((n: number) => n + 1, 0);
   useLiveTable("profiles", bumpLive);
@@ -183,13 +181,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
       active = false;
     };
   }, [user?.id, activeId, liveRev]);
-  const DAY_NAMES = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2023, 0, 1 + i)),
-      ),
-    [locale],
-  );
+  const DAY_NAMES = jours;
   const MONTH_NAMES_SHORT = useMemo(
     () =>
       Array.from({ length: 12 }, (_, i) =>
@@ -358,9 +350,10 @@ export default function Analytics({ trades }: AnalyticsProps) {
      (pur, testé) — la page ne fait que mettre en forme. */
   const insights = useMemo(() => analyticsInsights(cutoffTrades), [cutoffTrades]);
   const insightTiles = useMemo(() => {
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
+    // Clé ISO (1 = lundi … 7 = dimanche) ramenée à l'indice de `getDay()`.
+    const longNames = weekdayNames(locale, "long");
     const dayName = (k: string) => {
-      const s = weekday.format(new Date(Date.UTC(2024, 0, Number(k))));
+      const s = longNames[Number(k) % 7];
       return s.charAt(0).toUpperCase() + s.slice(1);
     };
     const hourName = (k: string) => `${k.padStart(2, "0")}:00`;
@@ -688,7 +681,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
             <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
               <span className="tv-label text-slate-500">{t("analytics.winRateLabel")}</span>
               <div className="tv-figure mt-1 text-2xl leading-none text-white md:text-3xl">
-                {stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
+                {formatWinRate(stats)}
               </div>
               <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2">
                 <span>
@@ -843,7 +836,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               <ChartCard title={t("analytics.winLoss")} className="md:col-span-2 stagger-3">
                 <DitherDonutChart
                   segments={winLossData}
-                  centerValue={stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
+                  centerValue={formatWinRate(stats)}
                   centerLabel={t("analytics.winRateLabel")}
                 />
               </ChartCard>

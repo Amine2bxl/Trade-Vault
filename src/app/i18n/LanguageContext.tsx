@@ -19,7 +19,7 @@ interface Ctx {
   langName: string;
 }
 
-const LanguageCtx = createContext<Ctx | null>(null);
+export const LanguageCtx = createContext<Ctx | null>(null);
 
 const STORAGE_KEY = "tv.lang";
 

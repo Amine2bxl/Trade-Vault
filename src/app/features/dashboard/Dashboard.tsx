@@ -22,7 +22,13 @@ import {
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
-import { computeStats, formatPnl, formatPct, formatShortDate } from "@/domain/tradeCalcs";
+import {
+  computeStats,
+  formatPnl,
+  formatPct,
+  formatWinRate,
+  formatShortDate,
+} from "@/domain/tradeCalcs";
 import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
 
 /* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
@@ -46,6 +52,7 @@ import { newestFirst } from "@/app/trading/tradeOrder";
 import { formatMoney } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import AccountSwitcher from "@/app/shell/AccountSwitcher";
+import { monthlyObjective } from "@/domain/monthlyObjective";
 
 // recharts (~150-200 KB) is loaded on demand: the Dashboard shell is eager
 // (landing page), but the equity chart — below the fold — is code-split so it
@@ -306,34 +313,14 @@ export default function Dashboard({
   const edge = useEdgeScore(trades, user?.id);
   const today = localDateStr(new Date());
 
-  // Monthly objective: current-month PnL as a fraction of the month's opening
-  // equity (starting balance + PnL accumulated before this month).
   const objective = useMemo(() => {
     const now = new Date();
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-    let monthPnl = 0;
-    let before = 0;
-    for (const tr of trades) {
-      if (tr.date >= monthStart) monthPnl += tr.pnl;
-      else before += tr.pnl;
-    }
-    const base = startingBalance + before;
-    const monthTrades = trades.filter((tr) => tr.date >= monthStart);
-    return {
-      currentPct: base > 0 ? monthPnl / base : 0,
-      targetPct: monthlyTarget,
-      monthPnl,
-      targetAmount: monthlyTarget !== null && base > 0 ? monthlyTarget * base : null,
-      monthDrawdown: computeStats(monthTrades).maxDrawdown,
-      monthTrades: monthTrades.length,
-    };
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    return monthlyObjective(trades, startingBalance, monthlyTarget, month);
   }, [trades, startingBalance, monthlyTarget]);
   const daysLeft = tradingDaysLeftInMonth();
-  const hasObjective = objective.targetPct !== null && objective.targetAmount !== null;
-  const objectiveShare =
-    hasObjective && (objective.targetAmount as number) > 0
-      ? Math.max(0, objective.monthPnl / (objective.targetAmount as number))
-      : 0;
+  const hasObjective = objective.targetAmount !== null;
+  const objectiveShare = objective.share;
 
   /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient,
      en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
@@ -351,7 +338,7 @@ export default function Dashboard({
         label: t("stats.winRate"),
         short: t("stats.winRate"),
         subShort: `${stats.wins}·${stats.losses}`,
-        value: decided > 0 ? formatPct(stats.winRate) : "—",
+        value: formatWinRate(stats),
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
@@ -761,10 +748,6 @@ export default function Dashboard({
                     </div>
                     <div className="dash-panel-head">
                       <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
-                      <span className="dash-legend" aria-hidden>
-                        <i style={{ background: CHART_GREEN }} />
-                        {t("chart.balance")}
-                      </span>
                       <span className="dash-legend" aria-hidden>
                         <i style={{ background: CHART_RED }} />
                         {t("chart.breakEven")}
