@@ -257,7 +257,7 @@ const de: Dict = {
   "tradeDetail.tradesCountSuffix": "Trades",
   "auth.headline": "Ihr Premium-Daytrading-Journal",
   "auth.description":
-    "TradeVault hilft Daytradern, Trades zu erfassen, verpasste Setups zu überprüfen und rohe Performance-Daten in klare, umsetzbare Erkenntnisse zu verwandeln — für diszipliniertes Trading statt Rätselraten.",
+    "LUNEA hilft Daytradern, Trades zu erfassen, verpasste Setups zu überprüfen und rohe Performance-Daten in klare, umsetzbare Erkenntnisse zu verwandeln — für diszipliniertes Trading statt Rätselraten.",
   "auth.feature1Title": "Jeden Trade erfassen",
   "auth.feature1Desc":
     "Erfassen Sie Einstiege, Ausstiege, Screenshots, Konfluenzen und Fehler in Sekunden.",
@@ -290,7 +290,7 @@ const de: Dict = {
   "push.enabled": "Push-Benachrichtigungen aktiviert",
   "push.disabled": "Push-Benachrichtigungen deaktiviert",
   "push.sendTest": "Testbenachrichtigung senden",
-  "push.testTitle": "TradeVault-Test 🔔",
+  "push.testTitle": "LUNEA-Test 🔔",
   "push.testBody": "Push-Benachrichtigungen funktionieren einwandfrei.",
   "push.testSent": "Testbenachrichtigung gesendet!",
   "push.testNoSub": "Kein aktives Abonnement auf diesem Gerät.",
@@ -302,7 +302,7 @@ const de: Dict = {
   "push.iosInstallTitle": "Installieren Sie zuerst die App",
   "push.iosStep1": "Tippen Sie in Safari auf die Teilen-Schaltfläche",
   "push.iosStep2": 'Scrollen Sie nach unten und tippen Sie auf „Zum Home-Bildschirm"',
-  "push.iosStep3": "Öffnen Sie TradeVault über Ihren Home-Bildschirm",
+  "push.iosStep3": "Öffnen Sie LUNEA über Ihren Home-Bildschirm",
 };
 
 export default de;

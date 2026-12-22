@@ -40,7 +40,7 @@ function cryptoPricing(plan: PaidPlan): { amount: string; label: string; days: n
   if (plan === LIFETIME_PLAN) {
     return {
       amount: planPrice(plan).toFixed(2),
-      label: "TradeVault — Licence à vie",
+      label: "LUNEA — Licence à vie",
       days: 0,
     };
   }
@@ -48,7 +48,7 @@ function cryptoPricing(plan: PaidPlan): { amount: string; label: string; days: n
   const tier = TIER_BY_ID[tierOf(plan)];
   return {
     amount: planPrice(plan).toFixed(2),
-    label: `TradeVault ${tier.name.en} — ${yearly ? "1 an" : "1 mois"}`,
+    label: `LUNEA ${tier.name.en} — ${yearly ? "1 an" : "1 mois"}`,
     days: yearly ? 366 : 31,
   };
 }
@@ -87,7 +87,7 @@ export async function handleCryptoCheckout(request: Request): Promise<Response> 
     },
     body: JSON.stringify({
       name: pricing.label,
-      description: "Journal de trading TradeVault — accès Pro complet.",
+      description: "Journal de trading LUNEA — accès Pro complet.",
       pricing_type: "fixed_price",
       local_price: { amount: pricing.amount, currency: "EUR" },
       metadata: { user_id: user.id, plan },

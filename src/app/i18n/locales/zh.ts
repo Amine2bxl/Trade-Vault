@@ -251,7 +251,7 @@ const zh: Dict = {
   "tradeDetail.tradesCountSuffix": "笔交易",
   "auth.headline": "您的高级日内交易日志",
   "auth.description":
-    "TradeVault 帮助日内交易者记录交易、复盘错过的机会，并将原始表现数据转化为清晰可行的洞察 —— 让您凭纪律交易，而不是凭猜测。",
+    "LUNEA 帮助日内交易者记录交易、复盘错过的机会，并将原始表现数据转化为清晰可行的洞察 —— 让您凭纪律交易，而不是凭猜测。",
   "auth.feature1Title": "记录每一笔交易",
   "auth.feature1Desc": "几秒钟内记录入场、出场、截图、共振因素和错误。",
   "auth.feature2Title": "深度分析",
@@ -281,7 +281,7 @@ const zh: Dict = {
   "push.enabled": "推送通知已启用",
   "push.disabled": "推送通知已禁用",
   "push.sendTest": "发送测试通知",
-  "push.testTitle": "TradeVault 测试 🔔",
+  "push.testTitle": "LUNEA 测试 🔔",
   "push.testBody": "推送通知运行正常。",
   "push.testSent": "测试通知已发送！",
   "push.testNoSub": "此设备上没有有效订阅。",
@@ -291,7 +291,7 @@ const zh: Dict = {
   "push.iosInstallTitle": "请先安装应用",
   "push.iosStep1": "点击 Safari 中的分享按钮",
   "push.iosStep2": '向下滚动并点击"添加到主屏幕"',
-  "push.iosStep3": "从主屏幕打开 TradeVault",
+  "push.iosStep3": "从主屏幕打开 LUNEA",
 };
 
 export default zh;

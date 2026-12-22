@@ -19,7 +19,7 @@ import { URLS_RESEAUX } from "./socials";
 import { SSR_LANG, FR_PREFIX, type SiteLang } from "./lang";
 import { SALE_PLANS, planPrice } from "@/domain/plans";
 
-export const SITE_NAME = "TradeVault";
+export const SITE_NAME = "LUNEA";
 
 /** L'adresse de support réelle — celle qui répond. Elle vit ici parce que le
  *  graphe schema.org et la page `/contact` doivent annoncer la MÊME. */
@@ -88,7 +88,7 @@ export function absoluteUrl(path = "/"): string {
  * never drift apart into three different claims about what the product is.
  */
 export const PRODUCT_DESCRIPTION_EN =
-  "TradeVault is an AI trading journal and trading coach that turns your trading history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes — so you understand and improve your own trading.";
+  "LUNEA is an AI trading journal and trading coach that turns your trading history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes — so you understand and improve your own trading.";
 
 /** L'étiquette BCP-47 de la langue SERVIE. Cinquième déclaration de langue du
  *  document, après `<html lang>`, le corps rendu, le titre et `og:locale` —

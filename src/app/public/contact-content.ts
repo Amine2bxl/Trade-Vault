@@ -39,8 +39,8 @@ const byLang: Partial<Record<Lang, ContactDoc>> = {
   en: {
     title: "Contact",
     intro:
-      "TradeVault is built by a small team that reads every message. There is no ticket queue and no chatbot — write to us and a human answers.",
-    back: "Back to TradeVault",
+      "LUNEA is built by a small team that reads every message. There is no ticket queue and no chatbot — write to us and a human answers.",
+    back: "Back to LUNEA",
     emailLabel: "Write to us",
     responseTitle: "Response time",
     responseBody:
@@ -51,42 +51,42 @@ const byLang: Partial<Record<Lang, ContactDoc>> = {
         icon: "mail",
         title: "Product & support",
         body: "A question about your journal, your statistics, the pre-market checklist or Jarvis — or something that simply does not work as expected.",
-        subject: "TradeVault — support",
+        subject: "LUNEA — support",
       },
       {
         icon: "receipt",
         title: "Billing & subscription",
         body: "Invoices, plan changes, renewals, refunds. The free plan stays free forever — upgrade only when you want Pro.",
-        subject: "TradeVault — billing",
+        subject: "LUNEA — billing",
       },
       {
         icon: "shield",
         title: "Privacy & your data",
         body: "Access, export or deletion of your personal data. You can also delete your account and every trace of it directly from Settings, at any time.",
-        subject: "TradeVault — data request",
+        subject: "LUNEA — data request",
       },
       {
         icon: "bug",
         title: "Security disclosure",
         body: "Found a vulnerability? Tell us privately before disclosing it publicly and we will confirm receipt quickly. We will never take legal action against good-faith research.",
-        subject: "TradeVault — security disclosure",
+        subject: "LUNEA — security disclosure",
       },
     ],
     includeTitle: "To get a faster answer",
     include: [
-      "The email address of your TradeVault account.",
+      "The email address of your LUNEA account.",
       "What you expected to happen, and what happened instead.",
       "The page you were on and, if possible, a screenshot.",
       "Your device and browser (for a display or performance issue).",
     ],
     legalNote:
-      "TradeVault is a trading journal and an analysis tool. We do not provide financial advice, we never predict markets, and we never place orders on your behalf.",
+      "LUNEA is a trading journal and an analysis tool. We do not provide financial advice, we never predict markets, and we never place orders on your behalf.",
   },
   fr: {
     title: "Contact",
     intro:
-      "TradeVault est construit par une petite équipe qui lit chaque message. Pas de file de tickets, pas de chatbot — tu écris, un humain répond.",
-    back: "Retour à TradeVault",
+      "LUNEA est construit par une petite équipe qui lit chaque message. Pas de file de tickets, pas de chatbot — tu écris, un humain répond.",
+    back: "Retour à LUNEA",
     emailLabel: "Nous écrire",
     responseTitle: "Délai de réponse",
     responseBody:
@@ -97,36 +97,36 @@ const byLang: Partial<Record<Lang, ContactDoc>> = {
         icon: "mail",
         title: "Produit & support",
         body: "Une question sur ton journal, tes statistiques, la checklist pré-market ou Jarvis — ou quelque chose qui ne fonctionne simplement pas comme prévu.",
-        subject: "TradeVault — support",
+        subject: "LUNEA — support",
       },
       {
         icon: "receipt",
         title: "Facturation & abonnement",
         body: "Factures, changement de formule, renouvellements, remboursements. L'offre gratuite reste gratuite pour toujours — passe à Pro seulement quand tu le veux.",
-        subject: "TradeVault — facturation",
+        subject: "LUNEA — facturation",
       },
       {
         icon: "shield",
         title: "Confidentialité & tes données",
         body: "Accès, export ou suppression de tes données personnelles. Tu peux aussi supprimer ton compte et toute trace de celui-ci directement depuis les Réglages, à tout moment.",
-        subject: "TradeVault — demande RGPD",
+        subject: "LUNEA — demande RGPD",
       },
       {
         icon: "bug",
         title: "Faille de sécurité",
         body: "Tu as trouvé une vulnérabilité ? Préviens-nous en privé avant toute divulgation publique, nous accusons réception rapidement. Aucune action en justice ne sera engagée contre une recherche de bonne foi.",
-        subject: "TradeVault — signalement de sécurité",
+        subject: "LUNEA — signalement de sécurité",
       },
     ],
     includeTitle: "Pour une réponse plus rapide",
     include: [
-      "L'adresse e-mail de ton compte TradeVault.",
+      "L'adresse e-mail de ton compte LUNEA.",
       "Ce que tu attendais, et ce qui s'est passé à la place.",
       "La page concernée et, si possible, une capture d'écran.",
       "Ton appareil et ton navigateur (pour un souci d'affichage ou de performance).",
     ],
     legalNote:
-      "TradeVault est un journal de trading et un outil d'analyse. Nous ne fournissons aucun conseil financier, nous ne prédisons jamais les marchés et nous ne passons jamais d'ordres à ta place.",
+      "LUNEA est un journal de trading et un outil d'analyse. Nous ne fournissons aucun conseil financier, nous ne prédisons jamais les marchés et nous ne passons jamais d'ordres à ta place.",
   },
 };
 

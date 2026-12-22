@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Home, RotateCw } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 
 /**
  * L'IDENTITÉ D'ERREUR, PARTAGÉE PAR LES FRONTIÈRES 404 ET 500.
@@ -48,8 +48,8 @@ export default function ErrorScreen({
 
       <div className="err-bloc">
         <div className="mb-9 flex items-center justify-center gap-2.5">
-          <img src={logoSrc} alt="" width={32} height={32} className="h-8 w-8 object-contain" />
-          <span className="text-[1rem] font-bold tracking-tight text-white">TradeVault</span>
+          <LuneaSymbol size={32} />
+          <span className="text-[1rem] font-bold tracking-tight text-white">LUNEA</span>
         </div>
 
         <div className="err-carte">
@@ -86,7 +86,7 @@ export default function ErrorScreen({
               aussi depuis la vitrine et les pages publiques, où la personne
               n'en a pas encore. */}
             <Link to="/" className="err-cta-2">
-              <Home className="h-4 w-4" /> Back to TradeVault
+              <Home className="h-4 w-4" /> Back to LUNEA
             </Link>
           </div>
         </div>

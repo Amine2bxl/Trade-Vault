@@ -326,7 +326,10 @@ export function niceEquityScale(
   const raw = (hi - lo) / Math.max(1, targetTicks - 1);
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
   const norm = raw / mag;
-  const step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 2.5 ? 2.5 : norm <= 5 ? 5 : 10) * mag;
+  // Le pas rond le plus PROCHE, pas le premier au-dessus : arrondir toujours vers
+  // le haut donnait des paliers de 10 000 $ pour 17 000 $ de gains, donc un tiers
+  // du graphe vide sous zéro.
+  const step = (norm < 1.42 ? 1 : norm < 2.24 ? 2 : norm < 3.54 ? 2.5 : norm < 7.08 ? 5 : 10) * mag;
   const start = Math.floor(lo / step) * step;
   const end = Math.ceil(hi / step) * step;
   const ticks: number[] = [];

@@ -18,8 +18,8 @@ import { useT } from "../i18n/LanguageContext";
  * juste dessous — trois fois le même mot avant le premier chiffre. Le nom de
  * la page reste dans le document pour les lecteurs d'écran (`sr-only`).
  *
- *   • téléphone — une barre d'app : le compte actif à gauche, Jarvis, la
- *     cloche et les réglages à droite ; dessous, le sélecteur de vue et les
+ *   • téléphone — une barre d'app : le compte actif à gauche, Jarvis et
+ *     les réglages à droite (la cloche est dans la barre du haut) ; dessous, le sélecteur de vue et les
  *     actions de la page ;
  *   • bureau — une seule rangée : les onglets de la section (ou la ligne
  *     d'état de la page) à gauche, les actions à droite. Le rail porte déjà

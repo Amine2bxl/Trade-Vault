@@ -139,6 +139,11 @@ body {
   background: transparent;
   padding: 4px 14px 6px;
 }
+@media (max-width: 639px) {
+  .dash-panel .dash-kpi {
+    padding-inline: 8px 4px;
+  }
+}
 .dash-panel .dash-kpi + .dash-kpi {
   box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
 }
@@ -599,6 +604,13 @@ html .app-main:has(.dash-hero) .dash-lead {
   pointer-events: none;
   -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+}
+/* Sous 1024 px, dès qu'une conversation est ouverte, l'écran va aux réponses :
+   le buste reste, en petit (`.jarvis-tools` n'existe qu'avec des messages). */
+@media (max-width: 1023px) {
+  .jarvis-stage-layout:has(.jarvis-tools) > .jarvis-stage {
+    height: 88px;
+  }
 }
 @media (min-width: 1024px) {
   .jarvis-stage-layout {
@@ -1965,7 +1977,15 @@ html .app-main .tv-toolbar {
 /* Les champs de recherche du rail : la pilule mate, sans anneau coloré. */
 .tv-page--settings .tv-set-search {
   border-radius: 9999px;
-  padding-inline: 14px;
+}
+/* Une seule pilule : la plaque porte le liseré, le champ est nu dedans. */
+.tv-page--settings .tv-set-search input {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.tv-page--settings .tv-set-search input:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--tv-accent-rgb) / 0.45);
 }
 .set-badge {
   display: inline-flex;
@@ -1986,9 +2006,8 @@ html .app-main .tv-toolbar {
   background: rgb(255 255 255 / 0.1);
   color: #ffffff;
 }
+/* Un surtitre est du texte, pas une pastille : aucun fond derrière. */
 .tv-page--settings .tv-set-hero-eyebrow {
-  border-color: rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.05);
   color: var(--tv-text-secondary);
 }
 

@@ -254,7 +254,7 @@ const ja: Dict = {
   "tradeDetail.tradesCountSuffix": "件",
   "auth.headline": "プレミアムなデイトレードジャーナル",
   "auth.description":
-    "TradeVaultはデイトレーダーがトレードを記録し、逃したセットアップを振り返り、生のパフォーマンスデータを明確で実行可能なインサイトに変えるお手伝いをします — 推測ではなく規律を持ってトレードするために。",
+    "LUNEAはデイトレーダーがトレードを記録し、逃したセットアップを振り返り、生のパフォーマンスデータを明確で実行可能なインサイトに変えるお手伝いをします — 推測ではなく規律を持ってトレードするために。",
   "auth.feature1Title": "すべてのトレードを記録",
   "auth.feature1Desc":
     "エントリー、エグジット、スクリーンショット、コンフルエンス、ミスを数秒で記録。",
@@ -285,7 +285,7 @@ const ja: Dict = {
   "push.enabled": "プッシュ通知が有効です",
   "push.disabled": "プッシュ通知が無効です",
   "push.sendTest": "テスト通知を送信",
-  "push.testTitle": "TradeVaultテスト 🔔",
+  "push.testTitle": "LUNEAテスト 🔔",
   "push.testBody": "プッシュ通知は正常に動作しています。",
   "push.testSent": "テスト通知を送信しました！",
   "push.testNoSub": "このデバイスにアクティブなサブスクリプションがありません。",
@@ -295,7 +295,7 @@ const ja: Dict = {
   "push.iosInstallTitle": "先にアプリをインストールしてください",
   "push.iosStep1": "Safariで共有ボタンをタップ",
   "push.iosStep2": "下にスクロールして「ホーム画面に追加」をタップ",
-  "push.iosStep3": "ホーム画面からTradeVaultを開く",
+  "push.iosStep3": "ホーム画面からLUNEAを開く",
 };
 
 export default ja;

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, FormEvent } from "react";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { LandingLangProvider, useLandingT, type LandingKey } from "@/app/public/landing/i18n";
 import { classifyAuthError, oauthErrorFromUrl } from "@/app/utils/authErrors";
 
@@ -121,13 +121,7 @@ function ResetPasswordPage() {
         <div className="glass-strong rounded-3xl p-8">
           <div className="text-center mb-8">
             <div className="relative w-14 h-14 mx-auto mb-4">
-              <img
-                src={logoSrc}
-                alt="TradeVault"
-                width={56}
-                height={56}
-                className="relative w-14 h-14 rounded-2xl"
-              />
+              <LuneaSymbol size={56} title="LUNEA" className="relative" />
             </div>
             <h1 className="text-2xl font-bold text-white">{t("reset.title")}</h1>
             <p className="text-sm text-slate-400 mt-1">{t("reset.sub")}</p>

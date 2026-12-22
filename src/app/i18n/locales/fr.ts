@@ -66,7 +66,7 @@ const fr: Dict = {
   "sim.saved": "Scénario enregistré",
   "sim.saveError": "Le scénario n'a pas pu être enregistré.",
   "sim.rulesHint":
-    "Saisis les règles de ton propre contrat. TradeVault n'invente jamais les règles d'une prop firm.",
+    "Saisis les règles de ton propre contrat. LUNEA n'invente jamais les règles d'une prop firm.",
   "sim.balance": "Solde de départ",
   "sim.target": "Objectif de profit",
   "sim.maxDd": "Drawdown maximal",
@@ -382,7 +382,7 @@ const fr: Dict = {
   "appearance.wallpaperDim": "Assombrissement",
   "appearance.wallpaperDimHint": "Intensité du voile sombre posé sur la photo derrière l'app.",
   "appearance.wallpaperStars": "Étoiles par-dessus la photo",
-  "appearance.wallpaperStarsHint": "Mélange les étoiles de TradeVault avec ta photo.",
+  "appearance.wallpaperStarsHint": "Mélange les étoiles de LUNEA avec ta photo.",
   "appearance.wallpaperError": "Cette image n'a pas pu être utilisée. Essaie un autre fichier.",
   "appearance.wallpaperTooBig":
     "Cette photo est trop lourde pour être enregistrée sur cet appareil.",
@@ -1027,8 +1027,8 @@ const fr: Dict = {
   "matrix.yearly": "{price}/mois en annuel",
   "matrix.forever": "Gratuit pour toujours",
   "matrix.yourPlan": "Ton offre",
-  "matrix.goPro": "Débloquer TradeVault",
-  "matrix.goElite": "Débloquer TradeVault",
+  "matrix.goPro": "Débloquer LUNEA",
+  "matrix.goElite": "Débloquer LUNEA",
   "matrix.group.limits": "Limites",
   "matrix.group.free": "Journal",
   "matrix.group.pro": "Analyse — Pro",
@@ -1049,7 +1049,7 @@ const fr: Dict = {
   "credits.freePitch": "L'accès complet — au mois ou à vie — débloque tout Jarvis.",
   "credits.exhaustedPro": "Tes 20 analyses du jour sont utilisées — retour à minuit.",
   "credits.upgradePro": "Voir ce qui est inclus",
-  "credits.upgrade": "Débloquer TradeVault",
+  "credits.upgrade": "Débloquer LUNEA",
   "credits.exhausted": "Plus d'analyse aujourd'hui",
   "credits.exhaustedBody": "Chaque message compte pour une analyse. Le compteur repart à minuit.",
 
@@ -1127,9 +1127,9 @@ const fr: Dict = {
   "dashboard.monthPnl": "P&L du mois",
   "dashboard.ddShort": "Drawdown",
   "dashboard.daysShort": "Jours restants",
-  "dashboard.sampleSessions": "{n} séances",
   "dashboard.avgR": "R moyen",
-  "dashboard.discipline": "Discipline",
+  "dashboard.cleanTrades": "Trades propres",
+  "dashboard.cleanShort": "Propres",
   "dashboard.actionTrade": "Trade",
   "dashboard.actionImport": "Importer",
   "dashboard.actionChecklist": "Checklist",
@@ -1509,7 +1509,7 @@ const fr: Dict = {
   "tradeDetail.planNo": "Non",
   "auth.headline": "Votre journal de trading premium",
   "auth.description":
-    "TradeVault aide les day traders à enregistrer leurs trades, analyser les setups manqués et transformer leurs données de performance en insights clairs et exploitables — pour trader avec discipline, pas au hasard.",
+    "LUNEA aide les day traders à enregistrer leurs trades, analyser les setups manqués et transformer leurs données de performance en insights clairs et exploitables — pour trader avec discipline, pas au hasard.",
   "auth.feature1Title": "Enregistrez chaque trade",
   "auth.feature1Desc":
     "Capturez entrées, sorties, captures d'écran, confluences et erreurs en quelques secondes.",
@@ -1544,7 +1544,7 @@ const fr: Dict = {
   "push.enabled": "Notifications push activées",
   "push.disabled": "Notifications push désactivées",
   "push.sendTest": "Envoyer une notification test",
-  "push.testTitle": "Test TradeVault 🔔",
+  "push.testTitle": "Test LUNEA 🔔",
   "push.testBody": "Les notifications push fonctionnent parfaitement.",
   "push.testSent": "Notification test envoyée !",
   "push.testNoSub": "Aucun abonnement actif sur cet appareil.",
@@ -1570,7 +1570,7 @@ const fr: Dict = {
   "push.iosInstallTitle": "Installez d'abord l'application",
   "push.iosStep1": "Touchez le bouton Partager dans Safari",
   "push.iosStep2": "Faites défiler et touchez « Sur l'écran d'accueil »",
-  "push.iosStep3": "Ouvrez TradeVault depuis votre écran d'accueil",
+  "push.iosStep3": "Ouvrez LUNEA depuis votre écran d'accueil",
 
   "dashboard.noTradesInPeriod": "Aucun trade sur cette période",
 
@@ -2345,7 +2345,7 @@ const fr: Dict = {
   "landing.featMistakesDesc":
     "Vois ce que chaque erreur récurrente te coûte — et comment la corriger.",
   "landing.socialTitle": "Approuvé par des traders",
-  "landing.socialSubtitle": "Les avis de la communauté TradeVault.",
+  "landing.socialSubtitle": "Les avis de la communauté LUNEA.",
   "landing.socialPlaceholder":
     "Avis Trustpilot bientôt disponibles — sois parmi les premiers à nous noter.",
   "landing.pricingTitle": "Tarif simple",
@@ -2391,7 +2391,7 @@ const fr: Dict = {
   "landing.compareSubtitle":
     "Un seul journal qui calcule, coache et te garde discipliné — automatiquement.",
   "landing.compareCapability": "Fonctionnalité",
-  "landing.compareUs": "TradeVault",
+  "landing.compareUs": "LUNEA",
   "landing.compareSheet": "Tableur / Notion",
   "landing.compareOther": "Autres journaux",
   "landing.compareRow1": "Métriques quant calculées automatiquement (Sharpe, Sortino, expectancy)",
@@ -2442,7 +2442,7 @@ const fr: Dict = {
   "landing.faqA5":
     "Il analyse ton historique réel et répond à tes questions sur tes schémas, tes erreurs et tes meilleurs setups.",
   "landing.riskDisclaimer":
-    "TradeVault fournit des outils de recherche, d'analyse et de formation. Ce n'est pas un conseil en investissement et ne garantit aucun résultat. Le trading comporte un risque de perte.",
+    "LUNEA fournit des outils de recherche, d'analyse et de formation. Ce n'est pas un conseil en investissement et ne garantit aucun résultat. Le trading comporte un risque de perte.",
 
   // Rapports mensuels
   "reports.title": "Rapports mensuels",
@@ -2681,7 +2681,7 @@ const fr: Dict = {
   "settings.reportsSub": "Historique de performance, généré chaque mois",
 
   // Sollicitation Trustpilot
-  "trustpilot.title": "TradeVault te plaît ?",
+  "trustpilot.title": "LUNEA te plaît ?",
   "trustpilot.body":
     "Un avis rapide sur Trustpilot aide d'autres traders à nous trouver — et garde tout gratuit.",
   "trustpilot.cta": "Laisser un avis",
@@ -2814,7 +2814,7 @@ const fr: Dict = {
   "brokers.envLive": "Live",
   "brokers.envDemo": "Démo",
   "brokers.envHint":
-    "TradeVault garde l'environnement qui porte tes comptes (les comptes prop firm tournent souvent en Démo). Ne le change que si tu sais en avoir besoin.",
+    "LUNEA garde l'environnement qui porte tes comptes (les comptes prop firm tournent souvent en Démo). Ne le change que si tu sais en avoir besoin.",
   "brokers.journalInto": "Journaliser dans",
   "brokers.chooseAccount": "Choisir un compte…",
   "brokers.defaultRisk": "Risque par défaut par trade",
@@ -2831,7 +2831,7 @@ const fr: Dict = {
   "brokers.disconnect": "Déconnecter",
   "brokers.disconnectConfirm": "Déconnecter ce login Tradovate ?",
   "brokers.disconnectDetail":
-    "Le jeton d'accès de TradeVault est supprimé. Les trades déjà importés restent dans ton journal. Tu peux aussi révoquer l'accès depuis ton compte Tradovate.",
+    "Le jeton d'accès de LUNEA est supprimé. Les trades déjà importés restent dans ton journal. Tu peux aussi révoquer l'accès depuis ton compte Tradovate.",
   "brokers.statusActive": "Actif",
   "brokers.statusPaused": "En pause",
   "brokers.statusError": "Action requise",
@@ -2839,21 +2839,21 @@ const fr: Dict = {
   "brokers.accountsEmpty": "Aucun compte trouvé pour l'instant — synchronise pour les charger.",
   "brokers.syncThis": "Synchroniser",
   "brokers.unmappedHint":
-    "Choisis un compte TradeVault pour chaque compte broker — rien n'est importé tant que ce n'est pas fait.",
+    "Choisis un compte LUNEA pour chaque compte broker — rien n'est importé tant que ce n'est pas fait.",
   "brokers.importedElsewhere": "{n} trades importés dans un autre compte.",
   "brokers.howTitle": "Comment ça marche",
   "brokers.how1":
-    "Tant que TradeVault est ouvert, il interroge Tradovate environ une fois par minute ; un passage quotidien rattrape les jours où il ne l'était pas.",
+    "Tant que LUNEA est ouvert, il interroge Tradovate environ une fois par minute ; un passage quotidien rattrape les jours où il ne l'était pas.",
   "brokers.how2":
     "Un trade est importé quand la position est revenue à plat — une position ouverte n'est jamais journalisée.",
   "brokers.how3":
     "Le risque et le R viennent de ton premier ordre stop quand on le retrouve ; sinon de ton risque par défaut, ou c'est toi qui le saisis.",
   "brokers.how4":
-    "Un trade que tu supprimes n'est pas réimporté. Déconnecter supprime le jeton d'accès de TradeVault.",
+    "Un trade que tu supprimes n'est pas réimporté. Déconnecter supprime le jeton d'accès de LUNEA.",
   "brokers.err.crypto":
     "La synchro broker n'est pas configurée sur le serveur (clé de chiffrement absente).",
   "brokers.err.oauth":
-    "La connexion Tradovate n'est pas encore ouverte sur TradeVault. Rien à régler de ton côté.",
+    "La connexion Tradovate n'est pas encore ouverte sur LUNEA. Rien à régler de ton côté.",
   "brokers.err.rateLimited":
     "Tradovate limite les tentatives de connexion — attends une minute et réessaie.",
   "brokers.err.unreachable": "Tradovate n'a pas répondu. Nouvel essai automatique.",
@@ -2868,22 +2868,22 @@ const fr: Dict = {
   "brokers.heroBody":
     "Connecte Tradovate une fois. Chaque trade clôturé arrive dans ton journal avec la date, les heures, les contrats, les prix, les frais et le P&L net déjà remplis. Comptes prop firm hébergés chez Tradovate compris.",
   "brokers.redirectNote":
-    "Tu te connectes sur la page de Tradovate. TradeVault ne voit jamais ton mot de passe.",
+    "Tu te connectes sur la page de Tradovate. LUNEA ne voit jamais ton mot de passe.",
   "brokers.options": "Options",
   "brokers.step1Title": "Connexion chez Tradovate",
   "brokers.step1Body": "Sur leur page, avec leur sécurité.",
   "brokers.step2Title": "Accès en lecture seule",
-  "brokers.step2Body": "Tu vois ce que TradeVault peut lire.",
+  "brokers.step2Body": "Tu vois ce que LUNEA peut lire.",
   "brokers.step3Title": "Retour ici, synchronisé",
   "brokers.step3Body": "Tes comptes et tes trades clôturés arrivent.",
   "brokers.trustTitle": "Accès en lecture seule",
   "brokers.trustLevel": "Le niveau d'accès le plus bas",
-  "brokers.canTitle": "TradeVault lit",
+  "brokers.canTitle": "LUNEA lit",
   "brokers.can1": "Le nom de tes comptes",
   "brokers.can2": "Tes exécutions et tes ordres (pour retrouver ton stop)",
   "brokers.can3": "Tes positions",
   "brokers.can4": "Les fiches des contrats (valeur du point)",
-  "brokers.cantTitle": "TradeVault ne fait jamais",
+  "brokers.cantTitle": "LUNEA ne fait jamais",
   "brokers.cant1": "Passer, modifier ou annuler un ordre",
   "brokers.cant2": "Voir ton mot de passe",
   "brokers.cant3": "Lire ton e-mail ou tes informations personnelles",
@@ -2901,7 +2901,7 @@ const fr: Dict = {
   "brokers.reconnect": "Reconnecter",
   "brokers.proTitle": "La synchro broker fait partie de la licence à vie",
   "brokers.proBody": "Connecte Tradovate et ne saisis plus tes trades à la main.",
-  "brokers.proCta": "Débloquer TradeVault",
+  "brokers.proCta": "Débloquer LUNEA",
   "brokers.proPaused":
     "Tes connexions sont gardées. La synchro reprend dès que la licence est de nouveau active.",
   "brokers.syncingTitle": "Synchronisation avec Tradovate…",
@@ -2921,7 +2921,7 @@ const fr: Dict = {
   "brokers.connectedTitle": "Tradovate est connecté.",
   "brokers.stepTradesLater": "Trades pas encore lus",
   "brokers.firstSyncLater":
-    "Tradovate n'a pas répondu à temps pour la première synchro. TradeVault réessaie seul d'ici une minute ; rien à refaire de ton côté.",
+    "Tradovate n'a pas répondu à temps pour la première synchro. LUNEA réessaie seul d'ici une minute ; rien à refaire de ton côté.",
   "trade.rDerivedHint": "Modifiez le P&L ou le risque",
   "trade.brokerPnl": "P&L net (broker)",
   "trade.importedPnl": "P&L net (importé)",
@@ -2932,7 +2932,7 @@ const fr: Dict = {
   "trade.backtestFrom": "Backtest · {platform}",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Objectif",
-  "platforms.heroTitle": "TradeVault Backtest Sync",
+  "platforms.heroTitle": "LUNEA Backtest Sync",
   "platforms.heroSub":
     "Tes trades de backtest sont enregistrés automatiquement, avec captures d'entrée et de sortie, dans un compte de backtest dédié — jamais mêlés à ta performance réelle.",
   "platforms.sites": "Sites de backtest",
@@ -2960,7 +2960,7 @@ const fr: Dict = {
   "platforms.createAccount": "Créer un compte de backtest",
   "platforms.install": "Installer l'extension",
   "platforms.installHint":
-    "Ajoute « TradeVault Backtest Sync » à Chrome, puis recharge cette page.",
+    "Ajoute « LUNEA Backtest Sync » à Chrome, puis recharge cette page.",
   "platforms.linkedTo": "Reliée à {account}",
   "platforms.tokenHint":
     "L'accès de l'extension se prolonge à chaque synchro et expire le {date} s'il n'est pas utilisé.",
@@ -2984,7 +2984,7 @@ const fr: Dict = {
   "platforms.errPairing": "Le code a expiré ou a déjà servi. Réessaie.",
   "platforms.errTimeout":
     "L'extension n'a pas répondu. Vérifie qu'elle est activée, puis recharge la page.",
-  "platforms.errNetwork": "L'extension n'a pas pu joindre TradeVault. Vérifie ta connexion.",
+  "platforms.errNetwork": "L'extension n'a pas pu joindre LUNEA. Vérifie ta connexion.",
   "platforms.errGeneric": "Une erreur est survenue. Réessaie.",
   "platforms.never": "Jamais",
   "platforms.justNow": "À l'instant",
@@ -2997,9 +2997,9 @@ const fr: Dict = {
   "journal.reviewNow": "Relire",
   "brokers.err.schema":
     "La synchro broker n'est pas encore installée sur cette base. Tes trades peuvent toujours être importés depuis un export CSV.",
-  "brokers.err.server": "TradeVault n'a pas pu enregistrer la connexion. Réessaie dans un instant.",
+  "brokers.err.server": "LUNEA n'a pas pu enregistrer la connexion. Réessaie dans un instant.",
   "brokers.err.exchange":
-    "Tradovate n'a pas terminé la connexion. Recommence — si l'échec persiste, l'enregistrement de TradeVault chez Tradovate est à vérifier.",
+    "Tradovate n'a pas terminé la connexion. Recommence — si l'échec persiste, l'enregistrement de LUNEA chez Tradovate est à vérifier.",
   "brokers.err.permission":
     "Ce login Tradovate ne permet pas de lire ses trades. Vérifie l'accès API auprès de ton broker ou de ta prop firm, puis reconnecte.",
   "brokers.err.insert":
@@ -3051,7 +3051,7 @@ const fr: Dict = {
   "promo.delete": "Supprimer",
   "promo.noneYet": "Aucune pour l'instant.",
   "promo.revokeAccess": "Retirer l'accès",
-  "upgrade.unlockTradevault": "Débloque TradeVault",
+  "upgrade.unlockTradevault": "Débloque LUNEA",
   "upgrade.fullAnalyticsYourMistakes": "Toutes les analyses, tes erreurs chiffrées, Monte-Carlo.",
   "upgrade.close": "Fermer",
   "upgrade.billingPeriod": "Période de facturation",
@@ -3092,7 +3092,7 @@ const fr: Dict = {
   "gate.previewSampleData": "Aperçu — données d'exemple",
   "gate.noCommitmentCancelIn": "Sans engagement · Annulation en 1 clic",
   "upgradeOk.close": "Fermer",
-  "upgradeOk.welcomeToPro": "TradeVault t'appartient, à vie",
+  "upgradeOk.welcomeToPro": "LUNEA t'appartient, à vie",
   "upgradeOk.everythingIsUnlockedYour":
     "Toutes les analyses sont débloquées : tes erreurs chiffrées, Monte-Carlo, la saisonnalité.",
   "upgradeOk.seeMyAnalytics": "Voir mes analyses",
@@ -3100,7 +3100,7 @@ const fr: Dict = {
   "planScale.onTheScaleOf": "À l'échelle de ton journal",
   "planScale.ofOneAverageLoss": "d'une perte moyenne, pour un mois.",
   "planScale.yourAverageLossOn": "Ta perte moyenne, sur un trade",
-  "planScale.tradevaultProForA": "TradeVault Pro, pour un mois",
+  "planScale.tradevaultProForA": "LUNEA Pro, pour un mois",
   "goals.currentValue": "Valeur actuelle",
   "tplan.complete": "complet",
   "tplan.constitution": "L'essentiel",
@@ -3157,7 +3157,7 @@ const fr: Dict = {
   "tplan.tradeReviewStatsLessons": "Revue des trades, stats, leçons…",
   "tplan.myGoals": "Mes objectifs",
   "tplan.setYourGoalsTradevault":
-    "Fixe tes objectifs — TradeVault génère ton plan d'action mensuel.",
+    "Fixe tes objectifs — LUNEA génère ton plan d'action mensuel.",
   "tplan.saved": "Enregistré",
   "tplan.saving": "Enregistrement…",
   "tplan.setupNameEG": "Nom du setup (ex : FVG London)",
@@ -3190,7 +3190,7 @@ const fr: Dict = {
   "subscription.restartMySubscription": "Reprendre mon abonnement",
   "subscription.permanentAccess": "Accès permanent",
   "subscription.allOfTradevaultIs":
-    "Tout TradeVault t'est ouvert, sans échéance et sans renouvellement.",
+    "Tout LUNEA t'est ouvert, sans échéance et sans renouvellement.",
   "subscription.ended": "Terminé",
   "subscription.complimentary": "À vie",
   "goals.loadFailed": "Impossible de charger tes objectifs.",
@@ -3241,7 +3241,7 @@ const fr: Dict = {
   "upgrade.billedAYrB": "Facturé {a}/an · {b} mois offerts",
   "upgrade.codeAApplied": "Code {a} appliqué",
   "planScale.measuredAcrossYourA":
-    "Mesuré sur tes {a} trades perdants. Une mise à l'échelle, pas une promesse : TradeVault n'exécute aucun trade.",
+    "Mesuré sur tes {a} trades perdants. Une mise à l'échelle, pas une promesse : LUNEA n'exécute aucun trade.",
   "goals.kind.capital": "Capital cible",
   "goals.kind.capital.desc": "Faire grandir le compte jusqu'à un montant précis",
   "goals.kind.profit_factor": "Profit factor",
@@ -3333,7 +3333,7 @@ const fr: Dict = {
   "chk.state.paused": "En pause",
   "chk.state.completed": "Terminée",
   "chk.state.locked": "Verrouillée",
-  "term.title": "TradeVault · Terminal de séance",
+  "term.title": "LUNEA · Terminal de séance",
   "term.open": "Ouvrir le terminal de séance (plein écran, voix)",
   "term.openShort": "Terminal",
   "term.exit": "Quitter le terminal (Échap)",

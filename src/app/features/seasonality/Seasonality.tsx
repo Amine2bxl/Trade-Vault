@@ -522,7 +522,7 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   const monthLabel = (m: number) =>
     new Date(2026, m, 1).toLocaleDateString(lang, { month: "short" });
   const weekdayLabel = (dow: number) =>
-    new Date(2026, 1, 2 + dow).toLocaleDateString(lang, { weekday: "short" });
+    new Date(2026, 1, 1 + dow).toLocaleDateString(lang, { weekday: "short" });
 
   const data = useMemo(() => {
     const byMonth = Array.from({ length: 12 }, () => ({ pnl: 0, count: 0, wins: 0 }));

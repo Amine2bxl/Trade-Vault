@@ -16,7 +16,7 @@ import {
   ChevronDown,
   Clock3,
 } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { SITE_URL } from "@/shared/site";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useToast } from "@/app/contexts/ToastContext";
@@ -574,8 +574,8 @@ function ReportSheet({
       <div className="rp-print-only rp-masthead">
         <div className="rp-mast-row">
           <span className="rp-paper-brand">
-            <img src={logoSrc} alt="" width={22} height={22} />
-            TradeVault
+            <LuneaSymbol size={22} />
+            LUNEA
           </span>
           <span className="rp-mast-doc">{t("reports.docLabel")}</span>
           <span className={cn("rp-cover-status", inProgress && "rp-cover-status-live")}>
@@ -911,7 +911,7 @@ function ReportSheet({
       <div className="rp-print-only rp-paper-foot">
         <span className="rp-paper-domain">{SITE_HOST}</span>
         <span>
-          TradeVault · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
+          LUNEA · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
           {inProgress ? t("reports.inProgress") : printedOn}
         </span>
       </div>

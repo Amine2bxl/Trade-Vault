@@ -121,7 +121,7 @@ export default function Subscription({
           <Crown className="h-3.5 w-3.5" />
         </span>
         <span className="font-display shrink-0 text-sm font-bold tracking-tight text-white">
-          {loading ? "TradeVault" : `TradeVault · ${nomOffre}`}
+          {loading ? "LUNEA" : `LUNEA · ${nomOffre}`}
         </span>
         {!loading && aUnAbonnement && <Pastille etat={etat} t={t} />}
       </div>
@@ -192,7 +192,7 @@ export default function Subscription({
                     <span className="inline-block h-7 w-48" aria-hidden />
                   ) : (
                     <>
-                      {paid && "TradeVault "}
+                      {paid && "LUNEA "}
                       <span className={paid ? "sub-hero-tier" : undefined}>{nomOffre}</span>
                     </>
                   )}

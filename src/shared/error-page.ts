@@ -39,12 +39,12 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
   const heading = title ?? "Something broke on our end";
   const sub =
     message ??
-    "A gear slipped while loading this page. Your data is safe - refresh, or head back to TradeVault.";
+    "A gear slipped while loading this page. Your data is safe - refresh, or head back to LUNEA.";
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>${code} · TradeVault</title>
+    <title>${code} · LUNEA</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="${FOND}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -78,7 +78,6 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
         animation:rise .55s cubic-bezier(.19,1,.22,1) both; }
       @keyframes rise { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
       .brand { display:flex; align-items:center; justify-content:center; gap:.55rem; margin-bottom:2.5rem; }
-      .brand .dot { width:9px; height:9px; border-radius:50%; background:var(--accent); }
       .brand span { font-weight:700; letter-spacing:-.01em; color:#fff; font-size:.95rem; }
       /* Le code passe de 9rem à 3.5rem. Un « 500 » haut comme la moitié de
          l'écran crie une information qui n'aide personne : ce qu'on veut
@@ -122,7 +121,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
   <body>
     <div class="grille"></div><div class="nappe"></div><div class="nappe2"></div>
     <div class="card">
-      <div class="brand"><span class="dot"></span><span>TradeVault</span></div>
+      <div class="brand"><img src="/branding/lunea-symbol.svg" width="26" height="26" alt="" /><span>LUNEA</span></div>
       <div class="code">Error ${code}</div>
       <svg class="spark" viewBox="0 0 200 44" fill="none" aria-hidden="true">
         <path d="M2 34 L28 30 L46 36 L70 14 L96 22 L120 8 L150 26 L176 12 L198 20"
@@ -135,7 +134,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
       <p>${sub}</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Back to TradeVault</a>
+        <a class="secondary" href="/">Back to LUNEA</a>
       </div>
     </div>
   </body>

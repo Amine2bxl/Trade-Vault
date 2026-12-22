@@ -1,13 +1,10 @@
-import { Bell, Settings } from "@/shared/ui/icons";
+import { Settings } from "@/shared/ui/icons";
 import { JarvisMark } from "@/shared/ui/JarvisMark";
 import AccountSwitcher from "./AccountSwitcher";
 import type { Page } from "../types";
 import { preloadPage } from "./pageModules";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "../i18n/LanguageContext";
-import { useAuth } from "../contexts/AuthContext";
-import { useUnreadCount } from "../features/inbox/useUnreadCount";
-import { badgeLabel } from "@/modules/notifications";
 
 interface MobileActionsProps {
   page: Page;
@@ -15,7 +12,7 @@ interface MobileActionsProps {
 }
 
 /**
- * Les trois accès mobiles qui ne sont pas des destinations de parcours.
+ * Les accès mobiles qui ne sont pas des destinations de parcours.
  *
  * ── POURQUOI L'EN-TÊTE MOBILE A DISPARU ────────────────────────────────────
  * Il y avait ici une barre fixe portant le TITRE DE LA PAGE, Jarvis, la cloche
@@ -24,27 +21,20 @@ interface MobileActionsProps {
  * moitié du contenu est un doublon et l'autre moitié trois pastilles se lit
  * comme un bandeau collé par-dessus le produit, pas comme une partie de lui.
  *
- * Ce qui reste est le nécessaire : Jarvis, les notifications, les réglages.
+ * Ce qui reste est le nécessaire : le compte, Jarvis, les réglages. La cloche
+ * vit dans la barre du haut, présente aussi sur téléphone : une seule cloche.
  * Sans fond, sans bordure, sans position fixe — aligné à droite de la ligne
  * d'onglets, dans le flux de la page. Ça ne coiffe plus l'écran, ça
  * l'accompagne.
  *
- * Desktop : la barre latérale porte déjà ces trois-là, d'où `md:hidden`.
+ * Desktop : la barre du haut porte déjà ces accès, d'où `md:hidden`.
  */
 export default function MobileActions({ page, setPage }: MobileActionsProps) {
   const { t } = useT();
-  const { user } = useAuth();
-  const unread = useUnreadCount(user?.id);
 
   const go = (p: Page) => () => setPage(p);
 
-  const action = (
-    target: Page,
-    label: string,
-    icon: React.ReactNode,
-    active: boolean,
-    badge?: number,
-  ) => (
+  const action = (target: Page, label: string, icon: React.ReactNode, active: boolean) => (
     <button
       key={target}
       onClick={go(target)}
@@ -60,22 +50,12 @@ export default function MobileActions({ page, setPage }: MobileActionsProps) {
       )}
     >
       {icon}
-      {badge !== undefined && badge > 0 && (
-        <span
-          className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--tv-accent)] px-1 text-[10px] font-bold leading-none text-white"
-          role="status"
-          aria-label={`${badge} ${badge > 1 ? t("inbox.unreadPlural") : t("inbox.unread")}`}
-        >
-          {badgeLabel(badge)}
-        </span>
-      )}
     </button>
   );
 
   return (
     /* La barre d'app mobile : le compte actif à gauche (les deux bulles
-       flottantes d'autrefois, rangées ici), Jarvis, la cloche et les réglages
-       à droite. La même sur chaque page. */
+       flottantes d'autrefois, rangées ici), Jarvis et les réglages à droite. La même sur chaque page. */
     <div className="flex items-center gap-1 md:hidden">
       <div className="min-w-0 flex-1">
         <AccountSwitcher variant="pill" compact />
@@ -89,13 +69,6 @@ export default function MobileActions({ page, setPage }: MobileActionsProps) {
         >
           <JarvisMark className="h-[17px] w-[17px]" />
         </button>
-      )}
-      {action(
-        "inbox",
-        t("nav.inbox"),
-        <Bell className="h-[17px] w-[17px]" strokeWidth={1.9} />,
-        page === "inbox",
-        unread,
       )}
       {action(
         "settings",

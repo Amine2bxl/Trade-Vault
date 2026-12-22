@@ -432,7 +432,7 @@ export function detectFormat(headers: string[]): string | null {
   if (h.includes("contractname") || (h.includes("enteredat") && h.includes("exitedat")))
     return "TopStep";
   if (h.includes("signal") && h.includes("contracts")) return "TradingView";
-  if (h.includes("setup quality") && h.includes("confluences")) return "TradeVault";
+  if (h.includes("setup quality") && h.includes("confluences")) return "LUNEA";
   return null;
 }
 

@@ -252,7 +252,7 @@ const es: Dict = {
   "tradeDetail.tradesCountSuffix": "trades",
   "auth.headline": "Tu diario de day trading premium",
   "auth.description":
-    "TradeVault ayuda a los day traders a registrar operaciones, revisar setups perdidos y convertir datos de rendimiento en información clara y accionable — para operar con disciplina, no al azar.",
+    "LUNEA ayuda a los day traders a registrar operaciones, revisar setups perdidos y convertir datos de rendimiento en información clara y accionable — para operar con disciplina, no al azar.",
   "auth.feature1Title": "Registra cada trade",
   "auth.feature1Desc":
     "Captura entradas, salidas, capturas de pantalla, confluencias y errores en segundos.",
@@ -285,7 +285,7 @@ const es: Dict = {
   "push.enabled": "Notificaciones push activadas",
   "push.disabled": "Notificaciones push desactivadas",
   "push.sendTest": "Enviar notificación de prueba",
-  "push.testTitle": "Prueba TradeVault 🔔",
+  "push.testTitle": "Prueba LUNEA 🔔",
   "push.testBody": "Las notificaciones push funcionan perfectamente.",
   "push.testSent": "¡Notificación de prueba enviada!",
   "push.testNoSub": "No hay suscripción activa en este dispositivo.",
@@ -296,7 +296,7 @@ const es: Dict = {
   "push.iosInstallTitle": "Instala primero la aplicación",
   "push.iosStep1": "Toca el botón Compartir en Safari",
   "push.iosStep2": 'Desplázate y toca "Añadir a pantalla de inicio"',
-  "push.iosStep3": "Abre TradeVault desde tu pantalla de inicio",
+  "push.iosStep3": "Abre LUNEA desde tu pantalla de inicio",
 };
 
 export default es;

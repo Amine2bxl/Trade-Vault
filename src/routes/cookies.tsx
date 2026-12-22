@@ -13,9 +13,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/cookies")({
   head: () =>
     pageSeo({
-      title: "Cookies et stockage local — TradeVault",
+      title: "Cookies et stockage local — LUNEA",
       description:
-        "L'inventaire complet de ce que TradeVault stocke dans ton navigateur : ta session, tes préférences, ton travail en cours. Aucune publicité, aucune mesure d'audience tierce.",
+        "L'inventaire complet de ce que LUNEA stocke dans ton navigateur : ta session, tes préférences, ton travail en cours. Aucune publicité, aucune mesure d'audience tierce.",
       path: "/cookies",
       type: "article",
     }),

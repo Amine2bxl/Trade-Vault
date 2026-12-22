@@ -255,7 +255,7 @@ const nl: Dict = {
   "tradeDetail.tradesCountSuffix": "trades",
   "auth.headline": "Uw premium daytrading-logboek",
   "auth.description":
-    "TradeVault helpt daytraders trades vast te leggen, gemiste setups te bekijken en ruwe prestatiegegevens om te zetten in duidelijke, bruikbare inzichten — zodat u met discipline handelt, niet op gevoel.",
+    "LUNEA helpt daytraders trades vast te leggen, gemiste setups te bekijken en ruwe prestatiegegevens om te zetten in duidelijke, bruikbare inzichten — zodat u met discipline handelt, niet op gevoel.",
   "auth.feature1Title": "Leg elke trade vast",
   "auth.feature1Desc":
     "Leg instappen, uitstappen, screenshots, confluenties en fouten binnen enkele seconden vast.",
@@ -286,7 +286,7 @@ const nl: Dict = {
   "push.enabled": "Pushmeldingen ingeschakeld",
   "push.disabled": "Pushmeldingen uitgeschakeld",
   "push.sendTest": "Testmelding versturen",
-  "push.testTitle": "TradeVault-test 🔔",
+  "push.testTitle": "LUNEA-test 🔔",
   "push.testBody": "Pushmeldingen werken perfect.",
   "push.testSent": "Testmelding verzonden!",
   "push.testNoSub": "Geen actief abonnement op dit apparaat.",
@@ -297,7 +297,7 @@ const nl: Dict = {
   "push.iosInstallTitle": "Installeer eerst de app",
   "push.iosStep1": "Tik op de deelknop in Safari",
   "push.iosStep2": 'Scroll omlaag en tik op "Zet op beginscherm"',
-  "push.iosStep3": "Open TradeVault vanaf uw beginscherm",
+  "push.iosStep3": "Open LUNEA vanaf uw beginscherm",
 };
 
 export default nl;

@@ -70,7 +70,7 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let data = {
-    title: "TradeVault",
+    title: "LUNEA",
     body: "You have a new notification",
     icon: "/icon-512.png",
     badge: "/icon-512.png",

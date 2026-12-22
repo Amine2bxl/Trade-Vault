@@ -489,7 +489,7 @@ async function openCheckoutSession(
 export function checkoutBranding(): Record<string, string> {
   const site = (process.env.PUBLIC_SITE_URL ?? "https://tradevault.be").replace(/\/+$/, "");
   return {
-    "branding_settings[display_name]": "TradeVault",
+    "branding_settings[display_name]": "LUNEA",
     "branding_settings[background_color]": "#050607",
     "branding_settings[button_color]": "#111214",
     "branding_settings[border_style]": "rounded",

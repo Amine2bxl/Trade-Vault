@@ -34,14 +34,14 @@ function layout(inner: string, siteUrl: string): string {
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;">
         <tr><td style="padding-bottom:28px;text-align:center;">
           <img src="${siteUrl}/icon-192.png" width="44" height="44" alt="" style="display:block;margin:0 auto 10px;border-radius:12px;">
-          <span style="font-size:20px;font-weight:800;letter-spacing:-0.5px;color:#ffffff;">TradeVault</span>
+          <span style="font-size:20px;font-weight:800;letter-spacing:-0.5px;color:#ffffff;">LUNEA</span>
         </td></tr>
         <tr><td style="background:${CARD};border:1px solid ${BORDER};border-radius:16px;padding:36px 32px;">
           ${inner}
         </td></tr>
         <tr><td style="padding-top:24px;text-align:center;">
           <p style="margin:0;font-size:11px;color:${MUTED};line-height:1.6;">
-            TradeVault — ton journal de trading premium.<br>
+            LUNEA — ton journal de trading premium.<br>
             <a href="${siteUrl}" style="color:${MUTED};">${siteUrl.replace(/^https?:\/\//, "")}</a>
             &nbsp;·&nbsp;
             <a href="${siteUrl}/privacy" style="color:${MUTED};">Confidentialité</a>

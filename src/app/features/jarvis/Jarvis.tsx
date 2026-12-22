@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { lazyPage } from "@/shared/lazy-page";
-import { Eraser } from "@/shared/ui/icons";
+import { Plus } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useTrades } from "@/app/trading/useTrades";
@@ -190,7 +190,7 @@ export default function Jarvis() {
         className="btn-ghost btn-sm shrink-0"
         title={t("jarvis.newConversation")}
       >
-        <Eraser className="h-3.5 w-3.5" />
+        <Plus className="h-3.5 w-3.5" />
         <span className="hidden sm:inline">{t("jarvis.newConversation")}</span>
       </button>
     ),

@@ -462,7 +462,7 @@ function ThemePreview({
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-3.5 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: theme.primary }} />
         <span className="truncate text-xs font-semibold" style={{ color: text }}>
-          {name || "TradeVault"}
+          {name || "LUNEA"}
         </span>
         <span className="ml-auto flex gap-1">
           {[t("nav.dashboard"), t("nav.journal")].map((tab, i) => (

@@ -485,7 +485,7 @@ function LandingPage() {
     rememberCheckoutIntent(plan);
     open(
       "signup",
-      `TradeVault · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lgOffre]}`,
+      `LUNEA · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lgOffre]}`,
     );
   };
   const telephone = shot("dashboard-m");
@@ -786,7 +786,7 @@ function LandingPage() {
         <TourProduit ecrans={ECRANS_BENTO} />
 
         {/* ── JARVIS : LE COACH QUI MONTRE SES CHIFFRES ──
-            La preuve que l'IA ne raconte pas d'histoires : une vraie réponse,
+            La preuve que l'IA ne raconte pas d'histoires : une réponse d'exemple,
             et à côté les trois règles qui la tiennent — chiffres et
             échantillon, lecture seule du passé, rien sans accord. */}
         <section className="lq-section">
@@ -817,6 +817,7 @@ function LandingPage() {
                   className="lq-jarvis-shot"
                   repli={null}
                 />
+                <p className="lq-demo-note">{t("lq.jarvis.demo")}</p>
               </div>
             </div>
           </div>

@@ -57,7 +57,8 @@ export const HEADLINE_TIER: Tier = "elite";
 
 // Anciens noms, conservés parce qu'ils décrivent bien l'offre de référence et
 // que la landing les lit directement.
-export const MONTHLY_EUR = TIER_BY_ID.pro.monthly;
+// Le mensuel réellement vendu : celui du catalogue, jamais celui de l'ancien Pro.
+export { MONTHLY_EUR } from "@/domain/plans";
 export const YEARLY_EUR = TIER_BY_ID.pro.yearly;
 export const YEARLY_FULL_PRICE = yearlyFullPrice("pro");
 export const YEARLY_PER_MONTH = yearlyPerMonth("pro");

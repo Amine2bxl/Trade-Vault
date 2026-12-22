@@ -27,7 +27,7 @@ function siteUrl(request: Request): string {
 
 async function sendEmail(to: string, subject: string, html: string): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "TradeVault <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM ?? "LUNEA <onboarding@resend.dev>";
   if (!key) {
     console.error("RESEND_API_KEY missing — email skipped:", subject);
     return false;

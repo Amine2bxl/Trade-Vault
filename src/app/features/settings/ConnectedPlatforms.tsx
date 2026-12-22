@@ -312,7 +312,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
           />
           <li className="tv-platform-node" data-state={appState}>
             <span className="tv-platform-dot" aria-hidden />
-            <span className="text-[13px] font-semibold text-white">TradeVault</span>
+            <span className="text-[13px] font-semibold text-white">LUNEA</span>
             <span className="tv-hint">
               {connectedAccount?.name ?? t("platforms.notConnectedShort")}
             </span>

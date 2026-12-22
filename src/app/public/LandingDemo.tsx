@@ -198,7 +198,7 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
               onClick={onClose}
               className="h-10 px-5 rounded-xl text-sm font-bold tv-accent-fill transition-all"
             >
-              Essayer TradeVault
+              Essayer LUNEA
             </button>
           )}
         </div>

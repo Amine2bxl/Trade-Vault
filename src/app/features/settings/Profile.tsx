@@ -78,19 +78,19 @@ export default function Profile({ trades }: ProfileProps) {
           icon={<MessageSquare className="h-4 w-4" />}
           label={t("profile.support")}
           hint={t("profile.supportSub")}
-          href={mail("TradeVault — Support request")}
+          href={mail("LUNEA — Support request")}
         />
         <SettingsAction
           icon={<Handshake className="h-4 w-4" />}
           label={t("profile.collab")}
           hint={t("profile.collabSub")}
-          href={mail("TradeVault — Collab inquiry")}
+          href={mail("LUNEA — Collab inquiry")}
         />
         <SettingsAction
           icon={<Lightbulb className="h-4 w-4" />}
           label={t("profile.improvements")}
           hint={t("profile.improvementsSub")}
-          href={mail("TradeVault — Improvement idea")}
+          href={mail("LUNEA — Improvement idea")}
         />
       </SettingsGroup>
 

@@ -27,7 +27,7 @@ import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
-const ROOT_TITLE = "TradeVault — Ton coach IA de trading personnel";
+const ROOT_TITLE = "LUNEA — Ton coach IA de trading personnel";
 const ROOT_DESCRIPTION =
   "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
 
@@ -227,7 +227,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "TradeVault" },
+      { name: "apple-mobile-web-app-title", content: "LUNEA" },
       // Exact product name for OS/browser surfaces — must match the OAuth
       // consent screen name character for character.
       { name: "application-name", content: SITE_NAME },

@@ -47,7 +47,7 @@ export const Route = createFileRoute("/$page")({
     // suivante, et `pathForPage` n'accepte qu'une page réelle.
     const path = isPage(params.page) ? pathForPage(params.page) : "/";
     return pageSeo({
-      title: "TradeVault",
+      title: "LUNEA",
       description: "Journal de trading et coach IA.",
       path,
       index: false,

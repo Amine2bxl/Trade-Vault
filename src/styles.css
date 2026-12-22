@@ -11082,6 +11082,14 @@ html.tv-app .tv-action {
   gap: 5px;
   min-width: 56px;
 }
+/* Le globe de points passe derrière ces libellés : une pastille du fond de page
+   les garde lisibles, quel que soit le thème. */
+html.tv-app .dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(var(--tv-bg-rgb) / 0.82);
+  color: var(--tv-text-primary);
+}
 html.tv-app .tv-action-disc {
   width: 40px;
   height: 40px;
@@ -11118,6 +11126,11 @@ html.tv-app .metric-label-row {
 html.tv-app .tv-control {
   height: 36px;
   padding-inline: 10px;
+}
+/* Un champ à loupe garde la place de son icône : `.pl-9` (couche utilities)
+   perd contre la règle au-dessus, et le texte passait sous la loupe. */
+html.tv-app .tv-control.pl-9 {
+  padding-left: 36px;
 }
 html.tv-app .section-picker {
   height: 2.5rem;
@@ -11281,22 +11294,17 @@ html.tv-app .tv-set-label {
   .dash-kpi-top {
     gap: 5px;
   }
-  .dash-kpi-chip {
-    width: 18px;
-    height: 18px;
-    border-radius: 6px;
-  }
-  .dash-kpi-chip-icon {
-    width: 10px;
-    height: 10px;
-  }
+  /* Quatre cases sur 390 px : la place va au libellé entier, pas à l'icône. */
+  .dash-kpi-chip,
   .dash-kpi-ring {
     display: none;
   }
-  .dash-kpi-label {
+  .dash-kpi-label.tv-label {
     padding-right: 0;
+    font-size: 11px;
+    letter-spacing: 0;
     line-height: 1.1;
-    white-space: normal;
+    white-space: nowrap;
   }
 }
 

@@ -214,10 +214,10 @@ export class ReviewOverlay {
     if (this.minimized) {
       const pill = el("button", "pill glass");
       pill.type = "button";
-      pill.append(el("i"), `TradeVault · ${this.cards.length} to validate`);
+      pill.append(el("i"), `LUNEA · ${this.cards.length} to validate`);
       pill.setAttribute(
         "aria-label",
-        `Open TradeVault review, ${this.cards.length} trade(s) to validate`,
+        `Open LUNEA review, ${this.cards.length} trade(s) to validate`,
       );
       pill.addEventListener("click", () => this.minimize(false));
       this.wrap.replaceChildren(pill);
@@ -252,7 +252,7 @@ export class ReviewOverlay {
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     close.addEventListener("click", () => void this.dismiss(card.key));
     const brand = el("span");
-    brand.append(el("span", "brand", "TradeVault"), el("span", "plat", ` · ${card.platformLabel}`));
+    brand.append(el("span", "brand", "LUNEA"), el("span", "plat", ` · ${card.platformLabel}`));
     head.append(mark, brand, chip, min, close);
 
     // Le trade.

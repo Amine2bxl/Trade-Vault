@@ -6,9 +6,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/terms")({
   head: () =>
     pageSeo({
-      title: "Conditions d'utilisation — TradeVault",
+      title: "Conditions d'utilisation — LUNEA",
       description:
-        "Les conditions d'utilisation de TradeVault : ce que le service fait, ce qu'il ne fait pas, tes droits sur tes données, et pourquoi rien ici n'est un conseil financier.",
+        "Les conditions d'utilisation de LUNEA : ce que le service fait, ce qu'il ne fait pas, tes droits sur tes données, et pourquoi rien ici n'est un conseil financier.",
       path: "/terms",
       type: "article",
     }),
