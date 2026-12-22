@@ -1,10 +1,6 @@
 # Design system
 
-Le système visuel existant, tel qu'il est dans le code. Les **lois détaillées**
-(à charger avant d'écrire une couleur, une taille, une animation, un
-composant, une navigation ou un texte de landing) sont les skills de
-[`../.claude/skills/`](../.claude/skills) : `theme`, `typography`, `motion`,
-`ui-design`, `ux-navigation`, `landing-copy`, et l'orchestrateur `ship-ui`.
+Le système visuel existant, tel qu'il est dans le code.
 
 ## 1. Le langage Liquid — verre iOS 27 + matière Revolut
 
