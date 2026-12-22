@@ -579,31 +579,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
 
   return (
     <PageContainer>
-      {/* LES TROIS PARTIES, TOUTES SUR LA PAGE. Le sommaire amène
-          directement à celle qu'on cherche ; rien n'est caché derrière un
-          onglet. */}
-      <nav
-        aria-label={t("analytics.sections")}
-        className="dash-arrive mb-3 flex flex-wrap items-center gap-1.5"
-      >
-        <span className="tv-label mr-1 text-slate-500">{t("analytics.sections")}</span>
-        {[
-          { id: "overview", label: t("analytics.viewOverview") },
-          { id: "execution", label: t("analytics.viewExecution") },
-          { id: "timing", label: t("analytics.viewTiming") },
-        ].map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() =>
-              document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth", block: "start" })
-            }
-            className="rounded-full border border-[var(--tv-border)] px-3 py-1 text-xs font-medium text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
-          >
-            {s.label}
-          </button>
-        ))}
-      </nav>
       <div className="tv-col space-y-3 md:space-y-4">
         {/* LE BANDEAU DES RÉSULTATS — quatre chiffres qui répondent d'un coup d'œil :
             combien, avec quel taux, pour quel facteur, par trade. */}

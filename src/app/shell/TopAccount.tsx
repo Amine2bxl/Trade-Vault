@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronDown, Layers, Palette, User } from "@/shared/ui/icons";
+import { Check } from "@/shared/ui/icons";
 import { useAccounts } from "../contexts/AccountContext";
 import { useT } from "../i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
 import { TYPE_LABEL_KEY, getAccountIcon } from "./accountVisuals";
 import { formatMoney, setDisplayCapital, useCurrency } from "@/shared/currency";
 import type { Page } from "../types";
+import { PAGE_META, pagesOfSection } from "./navigation";
 
 /** La teinte du compte : celle du thème, jamais une couleur figée. */
 const TINT = {
@@ -24,7 +25,7 @@ function initialsOf(name: string): string {
 /**
  * LE COMPTE DE LA BARRE DU HAUT — avatar rond façon Orbita. Le menu donne le
  * compte actif et les sous-comptes (le principal en tête, avec leur solde),
- * puis « Gérer les comptes », Apparence et Profil. Le capital du compte actif
+ * puis Réglages, Profil, Apparence et Abonnement. Le capital du compte actif
  * est publié pour la bascule `% / $` de la barre.
  */
 export default function TopAccount({ onNavigate }: { onNavigate: (page: Page) => void }) {
@@ -126,19 +127,15 @@ export default function TopAccount({ onNavigate }: { onNavigate: (page: Page) =>
           </div>
 
           <div className="top-account-foot">
-            <button type="button" className="top-account-link" onClick={() => go("settings")}>
-              <Layers className="h-3.5 w-3.5" aria-hidden />
-              {t("account.manage")}
-              <ChevronDown className="ml-auto h-3.5 w-3.5 -rotate-90" aria-hidden />
-            </button>
-            <button type="button" className="top-account-link" onClick={() => go("appearance")}>
-              <Palette className="h-3.5 w-3.5" aria-hidden />
-              {t("appearance.title")}
-            </button>
-            <button type="button" className="top-account-link" onClick={() => go("profile")}>
-              <User className="h-3.5 w-3.5" aria-hidden />
-              {t("nav.profile")}
-            </button>
+            {pagesOfSection("settings").map((id) => {
+              const { labelKey, icon: Icon } = PAGE_META[id];
+              return (
+                <button key={id} type="button" className="top-account-link" onClick={() => go(id)}>
+                  <Icon className="h-3.5 w-3.5" aria-hidden />
+                  {t(labelKey)}
+                </button>
+              );
+            })}
           </div>
         </div>
       )}

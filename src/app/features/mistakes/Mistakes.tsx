@@ -20,7 +20,7 @@ import { cn } from "@/shared/ui/cn";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { useT } from "@/app/i18n/LanguageContext";
 import { AXIS_TICK, BAR_RADIUS, useChartAnimation, tooltipStyle } from "@/app/trading/chartTheme";
-import { PageContainer, EmptyState, Card, ScrollArea, Kpi, KpiGrid } from "@/shared/ui";
+import { PageContainer, EmptyState, Card, InfoTip, ScrollArea, Kpi, KpiGrid } from "@/shared/ui";
 import { ChevronDown } from "@/shared/ui/icons";
 import { formatMoney } from "@/shared/currency";
 import { BehaviorScenarioCard } from "./BehaviorScenarioCard";
@@ -214,8 +214,10 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
         <Card className="animate-fade-in-up overflow-hidden">
           <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 py-3.5 md:px-5">
             <div className="min-w-0">
-              <h2 className="tv-title">{t("mistakes.leaks")}</h2>
-              <p className="tv-hint mt-0.5">{t("mistakes.rankingSub")}</p>
+              <h2 className="tv-title flex items-center gap-1.5">
+                {t("mistakes.leaks")}
+                <InfoTip text={t("mistakes.rankingSub")} />
+              </h2>
             </div>
             <div
               role="tablist"
@@ -339,12 +341,16 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
         {/* ── 2 · LE PLAN DE CORRECTION ── */}
         <Card className="animate-fade-in-up overflow-hidden">
           <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-[var(--tv-border)] px-4 py-3.5 md:px-5">
-            <h2 className="tv-title">{t("mistakes.planTitle")}</h2>
-            <p className="tv-row-label">
-              {plan.hasPrevious
-                ? t("mistakes.planSub").replace("{n}", String(plan.windowDays))
-                : t("mistakes.rateNoBase")}
-            </p>
+            <h2 className="tv-title flex items-center gap-1.5">
+              {t("mistakes.planTitle")}
+              <InfoTip
+                text={
+                  plan.hasPrevious
+                    ? t("mistakes.planSub").replace("{n}", String(plan.windowDays))
+                    : t("mistakes.rateNoBase")
+                }
+              />
+            </h2>
           </header>
 
           <div
@@ -388,7 +394,6 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               ton="banish"
               masqueMobile={voie !== "banish"}
               titre={t("mistakes.laneBanish")}
-              sous={t("mistakes.laneBanishSub")}
               items={plan.banish}
               vide={t("mistakes.laneEmptyBanish")}
               tipDe={tipDe}
@@ -399,7 +404,6 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               ton="work"
               masqueMobile={voie !== "work"}
               titre={t("mistakes.laneWork")}
-              sous={t("mistakes.laneWorkSub")}
               items={plan.work}
               vide={t("mistakes.laneEmptyWork")}
               tipDe={tipDe}
@@ -410,7 +414,6 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
               ton="stopped"
               masqueMobile={voie !== "stopped"}
               titre={t("mistakes.laneStopped")}
-              sous={t("mistakes.laneStoppedSub").replace("{n}", String(plan.windowDays))}
               items={plan.stopped}
               vide={t("mistakes.laneEmptyStopped")}
               tipDe={tipDe}
@@ -440,7 +443,6 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
         <Card className="animate-fade-in-up stagger-1 px-4 py-4 md:px-5">
           <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
             <h2 className="tv-title">{t("mistakes.progressTitle")}</h2>
-            <p className="tv-row-label">{t("mistakes.weeklyTrendSub")}</p>
           </div>
 
           <div className="mt-4 grid gap-x-4 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8">
@@ -521,10 +523,12 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
 
         {adherence.length > 0 && (
           <Card className="p-3 md:p-4">
-            <h3 className="tv-title mb-1">{t("mistakes.adherence")}</h3>
-            <p className="tv-row-label mb-3">
-              {t("mistakes.adherenceSub").replace("{n}", String(ADHERENCE_WINDOW_DAYS))}
-            </p>
+            <h3 className="tv-title mb-3 flex items-center gap-1.5">
+              {t("mistakes.adherence")}
+              <InfoTip
+                text={t("mistakes.adherenceSub").replace("{n}", String(ADHERENCE_WINDOW_DAYS))}
+              />
+            </h3>
             <div className="space-y-2.5">
               {adherence.map((a) => (
                 <div key={a.ruleId} className="flex items-center gap-3">

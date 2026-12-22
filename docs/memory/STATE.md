@@ -44,6 +44,7 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
   plugin Vite `tv-phosphor-weights` (graisses regular + fill seulement).
 - D-029 : LUNEA partout (nom, logo, courriels, extension, vitrine, vidéo) ; domaine, courriel et application de bureau
   encore en TradeVault ; « Trades propres » remplace la case « Discipline » du tableau de bord (2026-12-22).
+- D-030 : une seule barre (toutes les pages), titres sans phrase, plus d'onglets dans les pages (2026-12-22).
 
 ## Prochaines étapes
 1. Décider du sort de #254 (Neural Brain) : retravailler selon D-020 ou fermer.

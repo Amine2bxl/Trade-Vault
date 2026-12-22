@@ -121,7 +121,6 @@ export default function SettingsWorkspace({ context }: JarvisWorkspaceProps) {
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="tv-title">{t("jarvisSettings.profileTitle")}</h3>
-              <p className="tv-prose text-slate-500">{t("jarvisSettings.profileSubtitle")}</p>
             </div>
             <button
               type="button"
@@ -219,7 +218,6 @@ export default function SettingsWorkspace({ context }: JarvisWorkspaceProps) {
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="tv-title">{t("jarvisSettings.memoryTitle")}</h3>
-              <p className="tv-prose text-slate-500">{t("jarvisSettings.memorySubtitle")}</p>
             </div>
             {memory && memory.length > 0 && (
               <button type="button" onClick={forgetAll} className="jarvis-danger shrink-0">

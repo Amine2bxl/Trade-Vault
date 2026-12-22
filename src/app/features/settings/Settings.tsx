@@ -1,21 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Bell,
-  Wallet,
   Check,
   Download,
   Upload,
   Scale,
   Trash2,
-  Database,
-  SlidersHorizontal,
   Search,
   UserX,
   AlertTriangle,
   FileText,
-  ShieldCheck,
 } from "@/shared/ui/icons";
-import type { IconComponent } from "@/shared/ui/icons";
 import { Trade, LANGUAGES } from "@/app/types";
 import {
   loadLanguage,
@@ -29,7 +23,6 @@ import {
 import { exportTradesCSV } from "../journal/exportCsv";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
-import type { TKey } from "@/app/i18n/translations";
 import { PushNotificationSettings } from "./PushNotificationSettings";
 import { cn } from "@/shared/ui/cn";
 import {
@@ -60,33 +53,18 @@ import {
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * RÉGLAGES — QUATRE SOUS-PAGES, UNE SEULE LOGIQUE.
+ * RÉGLAGES — TOUT SUR UNE PAGE (D-030).
  *
- * Le rail ne porte plus sept rubriques éclatées : quatre sujets, dans l'ordre
- * où on les cherche —
- *   1. Général        langue, devise, capital de départ, objectif mensuel ;
- *   2. Compte         comptes et registre du compte, plateformes connectées ;
+ * Quatre groupes l'un sous l'autre, dans l'ordre où on les cherche :
+ *   1. Préférences    langue, devise, capital de départ, objectif mensuel ;
+ *   2. Comptes        comptes et registre du compte, plateformes connectées ;
  *   3. Notifications  catégories et appareil ;
  *   4. Données        export, import, rapports, recalibrage, puis la zone de
  *                     danger (supprimer les trades, supprimer le compte).
  *
- * Le propriétaire (`ADMIN_EMAILS`) garde une cinquième entrée, jamais visible
- * pour le public. La recherche filtre les rubriques ET bascule sur la première
- * qui correspond.
+ * Le propriétaire (`ADMIN_EMAILS`) garde un cinquième groupe, jamais visible
+ * pour le public. La recherche masque les groupes qui ne correspondent pas.
  */
-type PaneId = "general" | "account" | "notifications" | "data" | "admin";
-
-/** Rubrique du rail : son icône, sa clé de libellé, sa clé de recherche. */
-const PANES: { id: PaneId; section: keyof SearchSections; labelKey: TKey; icon: IconComponent }[] =
-  [
-    { id: "general", section: "prefs", labelKey: "settings.preferences", icon: SlidersHorizontal },
-    { id: "account", section: "account", labelKey: "settings.paneAccount", icon: Wallet },
-    { id: "notifications", section: "notifs", labelKey: "push.title", icon: Bell },
-    { id: "data", section: "data", labelKey: "settings.data", icon: Database },
-    // Réservé au propriétaire (`ADMIN_EMAILS`) — n'apparaît jamais pour le public.
-    { id: "admin", section: "admin", labelKey: "settings.admin", icon: ShieldCheck },
-  ];
-
 interface SearchSections {
   prefs: boolean;
   account: boolean;
@@ -121,16 +99,13 @@ export default function Settings({
   const [query, setQuery] = useState("");
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  // `?pane=platforms` : l'extension ouvre directement le compte (où vivent
-  // désormais les plateformes connectées).
-  const [pane, setPane] = useState<PaneId>(() => {
-    if (typeof window === "undefined") return "general";
-    const p = new URLSearchParams(window.location.search).get("pane");
-    if (p === "platforms") return "account";
-    if (p === "danger") return "data";
-    if (p === "data" || p === "notifications" || p === "account") return p;
-    return "general";
-  });
+  // `?pane=platforms` (extension) ou `?pane=data` : la page descend au groupe.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get("pane");
+    if (!asked) return;
+    const id = asked === "platforms" ? "account" : asked === "danger" ? "data" : asked;
+    document.getElementById(`settings-${id}`)?.scrollIntoView({ block: "start" });
+  }, []);
 
   // Search: each section declares its searchable text; non-matching sections hide.
   const sections = useMemo<SearchSections>(() => {
@@ -182,20 +157,12 @@ export default function Settings({
       admin: match(t("settings.admin"), "admin", "codes promo", "accès offert", "comp"),
     };
   }, [query, t]);
-  /** Les volets visibles après recherche, dans l'ordre du rail. Le volet
-   *  propriétaire n'apparaît jamais hors d'une adresse `ADMIN_EMAILS`. */
-  const visiblePanes = useMemo(
-    () =>
-      PANES.filter((p) => (p.id !== "admin" || isAdmin) && sections[p.section]).map((p) => p.id),
-    [sections, isAdmin],
-  );
-  const anyVisible = visiblePanes.length > 0;
-
-  // La recherche ne cache pas seulement des lignes : si le volet ouvert ne
-  // correspond plus, elle bascule sur le premier qui correspond.
-  useEffect(() => {
-    if (visiblePanes.length > 0 && !visiblePanes.includes(pane)) setPane(visiblePanes[0]);
-  }, [visiblePanes, pane]);
+  const anyVisible =
+    sections.prefs ||
+    sections.account ||
+    sections.notifs ||
+    sections.data ||
+    (isAdmin && sections.admin);
 
   useEffect(() => {
     if (!user) return;
@@ -324,197 +291,177 @@ export default function Settings({
 
   return (
     <PageContainer measure="settings">
-      <div className="set-layout">
-        <nav className="set-rail dash-arrive" aria-label={t("nav.settings")}>
-          <div className="tv-set-search">
-            <Search aria-hidden />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={t("settings.search")}
-              aria-label={t("settings.search")}
-            />
-          </div>
-          {anyVisible && (
-            <div className="set-rail-list" role="tablist" aria-orientation="vertical">
-              {PANES.filter((p) => (p.id !== "admin" || isAdmin) && sections[p.section]).map(
-                ({ id, labelKey, icon: Ico }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={pane === id}
-                    onClick={() => setPane(id)}
-                    className="set-rail-item"
-                  >
-                    <Ico className="h-4 w-4 shrink-0" strokeWidth={1.9} />
-                    <span className="truncate">{t(labelKey)}</span>
-                  </button>
-                ),
-              )}
-            </div>
-          )}
-        </nav>
-
-        <div className="set-pane min-w-0">
-          {!anyVisible && (
-            <p className="py-6 text-center text-sm text-slate-500">{t("settings.noResults")}</p>
-          )}
-
-          {pane === "general" && sections.prefs && (
-            <SettingsGroup title={t("settings.preferences")}>
-              <SettingsRow label={t("profile.language")} aside={saved("lang")}>
-                <SelectPicker
-                  variant="field"
-                  label={t("profile.language")}
-                  value={language}
-                  onChange={handleLanguage}
-                  options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
-                  searchLabel={t("picker.search")}
-                />
-              </SettingsRow>
-              <SettingsRow
-                label={t("settings.currency")}
-                hint={t("settings.currencyHint")}
-                aside={saved("cur")}
-              >
-                <SelectPicker
-                  variant="field"
-                  label={t("settings.currency")}
-                  value={currency}
-                  onChange={handleCurrency}
-                  options={CURRENCIES.map((c) => ({
-                    value: c.code,
-                    label: `${c.code} · ${currencySymbol(c.code)}`,
-                    hint: c.name,
-                  }))}
-                  searchLabel={t("picker.search")}
-                />
-              </SettingsRow>
-              <SettingsRow
-                label={t("profile.startingEquity")}
-                hint={t("profile.startingEquityHint")}
-                aside={saved("eq")}
-                htmlFor="settings-equity"
-              >
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
-                    {currencySymbol()}
-                  </span>
-                  <input
-                    id="settings-equity"
-                    type="number"
-                    inputMode="decimal"
-                    value={startingEquity}
-                    onChange={(e) => setStartingEquity(e.target.value)}
-                    onBlur={handleEquityBlur}
-                    min={0}
-                    step={100}
-                    className={cn(FIELD_BASE, "tv-figure h-10")}
-                    style={{ paddingLeft: `${1.1 + currencySymbol().length * 0.55}rem` }}
-                  />
-                </div>
-              </SettingsRow>
-              <SettingsRow
-                label={t("settings.monthlyTarget")}
-                hint={t("settings.monthlyTargetHint")}
-                aside={saved("target")}
-                htmlFor="settings-target"
-              >
-                <div className="relative">
-                  <input
-                    id="settings-target"
-                    type="number"
-                    inputMode="decimal"
-                    value={monthlyTarget}
-                    onChange={(e) => setMonthlyTarget(e.target.value)}
-                    onBlur={handleTargetBlur}
-                    min={0}
-                    step={0.5}
-                    placeholder="—"
-                    className={cn(FIELD_BASE, "tv-figure h-10 pr-8")}
-                  />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
-                    %
-                  </span>
-                </div>
-              </SettingsRow>
-            </SettingsGroup>
-          )}
-
-          {pane === "account" && sections.account && (
-            <div className="set-stack">
-              {/* Le gestionnaire porte déjà sa propre liste : pas de second cadre. */}
-              <section className="tv-set-group animate-fade-in-up">
-                <h2 className="tv-set-title">{t("settings.paneAccount")}</h2>
-                <AccountsManager trades={trades} />
-              </section>
-              <AccountLedger trades={trades} />
-              <ConnectedPlatforms />
-            </div>
-          )}
-
-          {pane === "notifications" && sections.notifs && <PushNotificationSettings />}
-
-          {isAdmin && pane === "admin" && sections.admin && (
-            <div className="set-stack">
-              <CompAccessSection />
-              <PromoCodeSection />
-            </div>
-          )}
-
-          {pane === "data" && sections.data && (
-            <div className="set-stack">
-              <SettingsGroup title={t("settings.data")}>
-                <SettingsAction
-                  icon={<Download className="h-4 w-4" />}
-                  label={t("settings.exportCsv")}
-                  onClick={() => exportTradesCSV(trades)}
-                  disabled={trades.length === 0}
-                />
-                <SettingsAction
-                  icon={<Upload className="h-4 w-4" />}
-                  label={t("settings.importCsv")}
-                  onClick={onOpenImport}
-                />
-                {activeId && (
-                  <SettingsAction
-                    icon={<Scale className="h-4 w-4" />}
-                    label={t("recal.action")}
-                    hint={canRecal ? undefined : t("recal.proNote")}
-                    onClick={() => setRecalOpen(true)}
-                  />
-                )}
-                <SettingsAction
-                  icon={<FileText className="h-4 w-4" />}
-                  label={t("settings.reports")}
-                  onClick={onOpenReports}
-                />
-              </SettingsGroup>
-
-              {/* La zone de danger vit en bas de Données, dans son propre cadre
-                  rouge : on ne la croise pas en réglant autre chose. */}
-              <SettingsGroup title={t("settings.dangerZone")} tone="danger">
-                <SettingsAction
-                  danger
-                  icon={<Trash2 className="h-4 w-4" />}
-                  label={t("profile.deleteAllTrades")}
-                  hint={t("settings.deleteAllSub")}
-                  onClick={onDeleteAll}
-                  disabled={trades.length === 0}
-                />
-                <SettingsAction
-                  danger
-                  icon={<UserX className="h-4 w-4" />}
-                  label={t("settings.deleteAccount")}
-                  hint={t("settings.deleteAccountSub")}
-                  onClick={() => setDeleteOpen(true)}
-                />
-              </SettingsGroup>
-            </div>
-          )}
+      <div className="set-stack">
+        <div className="tv-set-search">
+          <Search aria-hidden />
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("settings.search")}
+            aria-label={t("settings.search")}
+          />
         </div>
+        {!anyVisible && (
+          <p className="py-6 text-center text-sm text-slate-500">{t("settings.noResults")}</p>
+        )}
+
+        {sections.prefs && (
+          <SettingsGroup title={t("settings.preferences")}>
+            <SettingsRow label={t("profile.language")} aside={saved("lang")}>
+              <SelectPicker
+                variant="field"
+                label={t("profile.language")}
+                value={language}
+                onChange={handleLanguage}
+                options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
+                searchLabel={t("picker.search")}
+              />
+            </SettingsRow>
+            <SettingsRow
+              label={t("settings.currency")}
+              hint={t("settings.currencyHint")}
+              aside={saved("cur")}
+            >
+              <SelectPicker
+                variant="field"
+                label={t("settings.currency")}
+                value={currency}
+                onChange={handleCurrency}
+                options={CURRENCIES.map((c) => ({
+                  value: c.code,
+                  label: `${c.code} · ${currencySymbol(c.code)}`,
+                  hint: c.name,
+                }))}
+                searchLabel={t("picker.search")}
+              />
+            </SettingsRow>
+            <SettingsRow
+              label={t("profile.startingEquity")}
+              hint={t("profile.startingEquityHint")}
+              aside={saved("eq")}
+              htmlFor="settings-equity"
+            >
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
+                  {currencySymbol()}
+                </span>
+                <input
+                  id="settings-equity"
+                  type="number"
+                  inputMode="decimal"
+                  value={startingEquity}
+                  onChange={(e) => setStartingEquity(e.target.value)}
+                  onBlur={handleEquityBlur}
+                  min={0}
+                  step={100}
+                  className={cn(FIELD_BASE, "tv-figure h-10")}
+                  style={{ paddingLeft: `${1.1 + currencySymbol().length * 0.55}rem` }}
+                />
+              </div>
+            </SettingsRow>
+            <SettingsRow
+              label={t("settings.monthlyTarget")}
+              hint={t("settings.monthlyTargetHint")}
+              aside={saved("target")}
+              htmlFor="settings-target"
+            >
+              <div className="relative">
+                <input
+                  id="settings-target"
+                  type="number"
+                  inputMode="decimal"
+                  value={monthlyTarget}
+                  onChange={(e) => setMonthlyTarget(e.target.value)}
+                  onBlur={handleTargetBlur}
+                  min={0}
+                  step={0.5}
+                  placeholder="—"
+                  className={cn(FIELD_BASE, "tv-figure h-10 pr-8")}
+                />
+                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
+                  %
+                </span>
+              </div>
+            </SettingsRow>
+          </SettingsGroup>
+        )}
+
+        {sections.account && (
+          <div id="settings-account" className="set-stack scroll-mt-6">
+            {/* Le gestionnaire porte déjà sa propre liste : pas de second cadre. */}
+            <section className="tv-set-group animate-fade-in-up">
+              <h2 className="tv-set-title">{t("settings.paneAccount")}</h2>
+              <AccountsManager trades={trades} />
+            </section>
+            <AccountLedger trades={trades} />
+            <ConnectedPlatforms />
+          </div>
+        )}
+
+        {sections.notifs && (
+          <div id="settings-notifications" className="scroll-mt-6">
+            <PushNotificationSettings />
+          </div>
+        )}
+
+        {isAdmin && sections.admin && (
+          <div className="set-stack">
+            <CompAccessSection />
+            <PromoCodeSection />
+          </div>
+        )}
+
+        {sections.data && (
+          <div id="settings-data" className="set-stack scroll-mt-6">
+            <SettingsGroup title={t("settings.data")}>
+              <SettingsAction
+                icon={<Download className="h-4 w-4" />}
+                label={t("settings.exportCsv")}
+                onClick={() => exportTradesCSV(trades)}
+                disabled={trades.length === 0}
+              />
+              <SettingsAction
+                icon={<Upload className="h-4 w-4" />}
+                label={t("settings.importCsv")}
+                onClick={onOpenImport}
+              />
+              {activeId && (
+                <SettingsAction
+                  icon={<Scale className="h-4 w-4" />}
+                  label={t("recal.action")}
+                  hint={canRecal ? undefined : t("recal.proNote")}
+                  onClick={() => setRecalOpen(true)}
+                />
+              )}
+              <SettingsAction
+                icon={<FileText className="h-4 w-4" />}
+                label={t("settings.reports")}
+                onClick={onOpenReports}
+              />
+            </SettingsGroup>
+
+            {/* La zone de danger vit en bas de Données, dans son propre cadre
+                  rouge : on ne la croise pas en réglant autre chose. */}
+            <SettingsGroup title={t("settings.dangerZone")} tone="danger">
+              <SettingsAction
+                danger
+                icon={<Trash2 className="h-4 w-4" />}
+                label={t("profile.deleteAllTrades")}
+                hint={t("settings.deleteAllSub")}
+                onClick={onDeleteAll}
+                disabled={trades.length === 0}
+              />
+              <SettingsAction
+                danger
+                icon={<UserX className="h-4 w-4" />}
+                label={t("settings.deleteAccount")}
+                hint={t("settings.deleteAccountSub")}
+                onClick={() => setDeleteOpen(true)}
+              />
+            </SettingsGroup>
+          </div>
+        )}
       </div>
 
       {deleteOpen && (

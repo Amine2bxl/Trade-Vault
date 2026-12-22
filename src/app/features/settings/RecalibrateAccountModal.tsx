@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from "@/shared/ui/icons";
-import { Badge, Button, Chip, CHIP_ROW, FIELD_BASE, Modal, SelectPicker, cn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Chip,
+  CHIP_ROW,
+  FIELD_BASE,
+  InfoTip,
+  Modal,
+  SelectPicker,
+  cn,
+} from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -169,9 +179,9 @@ export default function RecalibrateAccountModal({
               className="tv-title flex flex-wrap items-center gap-2 leading-tight"
             >
               {t("recal.title")}
+              <InfoTip text={t("recal.subtitle")} />
               {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
             </h2>
-            <p className="tv-prose mt-1 text-slate-500">{t("recal.subtitle")}</p>
           </div>
         </div>
         <button

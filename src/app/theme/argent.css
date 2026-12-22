@@ -650,7 +650,7 @@ html .top-nav .top-nav-tools .top-nav-tool {
   height: 28px;
 }
 
-/* L'en-tête de page : titre + phrase à gauche, actions à droite. */
+/* L'en-tête de page : le titre à gauche, les actions à droite. */
 .app-page-titlebar {
   display: flex;
   min-height: 36px;
@@ -666,13 +666,6 @@ html .top-nav .top-nav-tools .top-nav-tool {
   letter-spacing: -0.03em;
   color: var(--tv-text-primary);
 }
-.app-page-desc {
-  margin-top: 4px;
-  max-width: 62ch;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--tv-text-secondary);
-}
 .app-page-actions {
   display: flex;
   flex-shrink: 0;
@@ -686,9 +679,6 @@ html .top-nav .top-nav-tools .top-nav-tool {
 @media (max-width: 767px) {
   .app-page-title {
     font-size: 22px;
-  }
-  .app-page-desc {
-    font-size: 12.5px;
   }
 }
 
@@ -903,72 +893,6 @@ html .top-nav .top-nav-tools .top-nav-tool {
 html .top-nav {
   border-bottom-color: transparent;
   background: transparent;
-}
-
-/* ── LES VUES D'UN ESPACE (`SpaceTabs`) ──────────────────────────────────
-   La piste en pilule d'Orbita, en noir et argent : une gorge à peine
-   teintée, la vue ouverte en verre clair. */
-.space-tabs {
-  display: inline-flex;
-  max-width: 100%;
-  gap: 2px;
-  margin-top: 16px;
-  padding: 3px;
-  overflow-x: auto;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.035);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-  scrollbar-width: none;
-}
-.space-tabs::-webkit-scrollbar {
-  display: none;
-}
-.space-tab {
-  flex-shrink: 0;
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 30px;
-  white-space: nowrap;
-  color: rgb(255 255 255 / 0.56);
-  transition:
-    color 200ms ease,
-    background-color 200ms ease;
-}
-@media (hover: hover) {
-  .space-tab:hover {
-    color: #ffffff;
-    background: rgb(255 255 255 / 0.05);
-  }
-}
-.space-tab-on,
-.space-tab-on:hover {
-  color: #ffffff;
-  background: rgb(255 255 255 / 0.11);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
-}
-.space-tab:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.7);
-  outline-offset: 2px;
-}
-/* PAS DE DOUBLON (2026-12-21) : dès que le dock du haut est là (≥ 1024 px),
-   une page épinglée quitte les onglets de son espace ; dépinglée, elle y
-   revient. Sous 1024 px le dock n'existe pas : la piste garde toutes les vues
-   (seule porte vers elles sur téléphone). */
-@media (min-width: 1024px) {
-  .space-tab[data-pinned] {
-    display: none;
-  }
-  .space-tabs:not(:has(.space-tab:not([data-pinned]))) {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .space-tab {
-    transition: none;
-  }
 }
 
 /* ── LES PLAQUES QU'ON GARDE DEVIENNENT DES VOILES (2026-12-20) ──────────
@@ -1462,17 +1386,55 @@ html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
   transform: translate(-50%, 0);
 }
 
-/* « Plus » et son panneau flottant (verre flottant, `glass-strong`). */
-.top-nav-more {
-  position: relative;
+/* Quatorze pages dans la barre : entre 1024 et 1279 px les entrées se
+   resserrent, et la page ouverte garde son nom. */
+@media (max-width: 1279px) {
+  html .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) {
+    min-width: 26px;
+    padding: 0 5px;
+  }
+  .top-nav-dock-sep {
+    margin: 0 2px;
+  }
+}
+
+/* « Menu » (téléphone) : toutes les pages, deux par rang. */
+.nav-menu {
+  display: grid;
+  gap: 18px;
+}
+.nav-menu-title {
+  margin-bottom: 6px;
+  color: var(--tv-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.nav-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nav-menu-item {
   display: flex;
-  margin-left: 2px;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--tv-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
 }
-html .top-nav .top-nav-more-on {
-  background: rgb(255 255 255 / 0.09);
-  color: #ffffff;
+.nav-menu-item[aria-current="page"] {
+  background: #eef0f2;
+  box-shadow: none;
+  color: #050506;
 }
-/* La palette des environnements (D-027) : même verre que « Plus ». */
+
+/* La palette des environnements (D-027). */
 .top-nav-palette {
   position: relative;
 }
@@ -1549,185 +1511,12 @@ html .top-nav .top-nav-more-on {
   }
 }
 
-.top-nav-more-panel {
-  position: absolute;
-  top: calc(100% + 12px);
-  right: -6px;
-  z-index: var(--tv-z-nav);
-  width: 360px;
-  max-height: min(72vh, 620px);
-  padding: 6px;
-  overflow-y: auto;
-  border-radius: 18px;
-  outline: none;
-  scrollbar-width: thin;
-  animation: lu-more-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  transform-origin: top right;
-}
-@keyframes lu-more-in {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.98);
-  }
-}
-.top-nav-more-row {
-  display: flex;
-  width: 100%;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 10px 10px;
-  border-radius: 12px;
-  color: #ffffff;
-  text-align: left;
-  transition: background-color 160ms ease;
-}
-.top-nav-more-row:hover:not(:disabled),
-.top-nav-more-row:focus-visible {
-  background: rgb(255 255 255 / 0.06);
-  outline: none;
-}
-.top-nav-more-row-on {
-  background: rgb(255 255 255 / 0.05);
-}
-.top-nav-more-row:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-.top-nav-more-icon {
-  width: 17px;
-  height: 17px;
-  margin-top: 1px;
-  flex-shrink: 0;
-  color: rgb(255 255 255 / 0.7);
-}
-.top-nav-more-title {
-  display: block;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.3;
-}
-.top-nav-more-desc {
-  display: block;
-  margin-top: 2px;
-  color: var(--tv-text-secondary);
-  font-size: 12px;
-  line-height: 1.4;
-}
-.top-nav-more-keys {
-  display: flex;
-  gap: 3px;
-  flex-shrink: 0;
-}
-.top-nav-more-keys kbd {
-  display: grid;
-  min-width: 20px;
-  height: 20px;
-  place-items: center;
-  padding: 0 5px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.05);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-  color: rgb(255 255 255 / 0.62);
-  font: 600 10.5px / 1 var(--font-figure);
-}
-.top-nav-more-rule {
-  height: 1px;
-  margin: 6px 10px;
-  background: rgb(255 255 255 / 0.08);
-}
-.top-nav-more-empty {
-  padding: 12px 10px 4px;
-  color: var(--tv-text-secondary);
-  font-size: 12.5px;
-}
-.top-nav-more-head {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 8px 10px;
-}
-.top-nav-more-back {
-  display: grid;
-  width: 26px;
-  height: 26px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 999px;
-  color: rgb(255 255 255 / 0.7);
-}
-.top-nav-more-back:hover {
-  background: rgb(255 255 255 / 0.07);
-  color: #ffffff;
-}
-.top-nav-more-group {
-  display: block;
-  padding: 10px 10px 4px;
-  color: var(--tv-text-muted);
-  font-size: 11px;
-  font-weight: 600;
-}
-.top-nav-more-pin {
-  align-items: center;
-  padding-block: 8px;
-}
-.top-nav-more-pin .top-nav-more-icon {
-  margin-top: 0;
-}
-.top-nav-more-switch {
-  display: grid;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 6px;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.2);
-  color: #050506;
-  transition:
-    background-color 160ms ease,
-    box-shadow 160ms ease;
-}
-.top-nav-more-switch-on {
-  background: #eef0f2;
-  box-shadow: none;
-}
-.top-nav-more-foot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 6px;
-  padding: 8px 6px 4px;
-  border-top: 1px solid rgb(255 255 255 / 0.08);
-}
-.top-nav-more-reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 999px;
-  color: var(--tv-text-secondary);
-  font-size: 12.5px;
-  font-weight: 500;
-}
-.top-nav-more-reset:hover {
-  background: rgb(255 255 255 / 0.06);
-  color: #ffffff;
-}
-.top-nav-more-done {
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: #eef0f2;
-  color: #050506;
-  font-size: 12.5px;
-  font-weight: 600;
-}
 @media (prefers-reduced-motion: reduce) {
   .top-nav-dock-ind[data-ready],
   .top-nav-dock [data-tip]::after {
     transition: none;
   }
-  html .top-nav .top-nav-dock-item-on .top-nav-dock-label,
-  .top-nav-more-panel {
+  html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
     animation: none;
   }
 }
@@ -1802,57 +1591,6 @@ html .app-main :is(.stat-card, .stat-card-elevated, .panel, .card-premium) {
   backdrop-filter: none !important;
 }
 
-/* ── LES ONGLETS D'ESPACE : LES BOUTONS DU FILTRE TEMPOREL ──────────────
-   Plus de piste en rectangle : chaque vue est une pilule flottante. Même
-   matière que « Jour · Semaine · Mois · Année · Tout » du Dashboard : au
-   repos sourde, au survol le texte s'allume, ouverte elle passe sur blanc
-   à 14 % avec une arête haute claire. */
-.space-tabs {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 6px;
-  max-width: 100%;
-  margin-top: 12px;
-  padding: 0;
-  overflow-x: auto;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  scrollbar-width: none;
-}
-.space-tabs::-webkit-scrollbar {
-  display: none;
-}
-.space-tab {
-  flex-shrink: 0;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--tv-text-secondary);
-  font-size: 12.5px;
-  font-weight: 600;
-  line-height: 28px;
-  white-space: nowrap;
-  transition:
-    background-color 120ms ease,
-    color 120ms ease;
-}
-@media (hover: hover) {
-  .space-tab:hover {
-    background: rgb(255 255 255 / 0.06);
-    color: var(--tv-text-primary);
-  }
-}
-.space-tab-on,
-.space-tab-on:hover {
-  background: rgb(255 255 255 / 0.14);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
-}
-
 /* ── LES PARTIES D'UNE VUE (`SubNav`) : MÊME PILULE FLOTTANTE ─────────── */
 html .tv-subnav {
   gap: 6px;
@@ -1906,72 +1644,6 @@ html .app-main .tv-toolbar {
    Le rail reprend la pilule du filtre temporel : blanche à 14 % pour la
    sous-page ouverte, un voile léger au survol. Les cartes viennent du bloc
    commun ci-dessus. Les pastilles restent gris/blanc, sans anneau bleu. */
-.set-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
-}
-@media (min-width: 1024px) {
-  .set-layout {
-    grid-template-columns: 220px minmax(0, 1fr);
-    gap: 32px;
-    align-items: start;
-  }
-  .set-rail {
-    position: sticky;
-    top: 20px;
-  }
-}
-.set-rail-list {
-  display: flex;
-  margin-top: 10px;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-.set-rail-list::-webkit-scrollbar {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .set-rail-list {
-    flex-direction: column;
-    overflow: visible;
-    padding-bottom: 0;
-  }
-}
-.set-rail-item {
-  display: flex;
-  min-height: 34px;
-  align-items: center;
-  gap: 10px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--tv-text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    color 120ms ease,
-    background-color 120ms ease;
-}
-@media (hover: hover) {
-  .set-rail-item:hover {
-    background: rgb(255 255 255 / 0.06);
-    color: var(--tv-text-primary);
-  }
-}
-.set-rail-item[aria-selected="true"],
-.set-rail-item[aria-selected="true"]:hover {
-  background: rgb(255 255 255 / 0.14);
-  color: #ffffff;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
-}
-.set-pane {
-  min-width: 0;
-}
 .set-stack {
   display: grid;
   gap: 20px;

@@ -4516,11 +4516,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 .rp-view {
   display: contents;
 }
-@media screen {
-  .rp-view-off {
-    display: none;
-  }
-}
 .rp-view > .rp-section:first-child {
   border-top: 1px solid var(--tv-border);
 }
@@ -10068,44 +10063,6 @@ body.tv-app-type .offer-point-icon {
   .tv-switch-knob {
     transition: none;
   }
-}
-/* Le rail des rubriques reprend la pilule du rail principal : même clair,
-   même arête spéculaire, l'icône à l'accent — on reconnaît le geste. */
-.tv-set-rail-item {
-  display: flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  border-radius: 9999px;
-  padding-inline: 14px;
-  color: var(--tv-text-secondary);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition:
-    background-color var(--tv-dur-1) var(--tv-ease),
-    color var(--tv-dur-1) var(--tv-ease);
-}
-.tv-set-rail-item:hover {
-  background: rgb(255 255 255 / 0.05);
-  color: var(--tv-text-primary);
-}
-.tv-set-rail-item[aria-selected="true"] {
-  background: rgb(255 255 255 / 0.1);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
-  color: var(--tv-text-primary);
-  font-weight: 600;
-}
-.tv-set-rail-item[aria-selected="true"] svg {
-  color: var(--tv-accent);
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] {
-  background: rgb(239 68 68 / 0.1);
-  color: #fca5a5;
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] svg {
-  color: #f87171;
 }
 /* La recherche des réglages : la pilule de recherche du tableau de bord. */
 .tv-set-search {

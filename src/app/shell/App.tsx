@@ -1515,9 +1515,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                       />
                     )}
                     {page === "reports" && <Reports trades={shownTrades} />}
-                    {page === "tradingplan" && (
-                      <TradingPlan setPage={setPage} trades={shownTrades} />
-                    )}
+                    {page === "tradingplan" && <TradingPlan trades={shownTrades} />}
                     {page === "appearance" && <Appearance />}
                     {page === "subscription" && <Subscription trades={shownTrades} />}
                     {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}

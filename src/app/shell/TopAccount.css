@@ -581,3 +581,15 @@ html.tv-swap .app-main *::after {
   animation-delay: 0s !important;
   transition: none !important;
 }
+
+/* Toutes les pages tiennent dans la barre (D-030). Sous 1280 px, la place va
+   au dock : la marque garde son symbole, l'ajout garde son icône. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .top-nav .top-nav-wordmark,
+  .top-nav .top-nav-cta-label {
+    display: none;
+  }
+  .top-nav .top-nav-wrap {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+}

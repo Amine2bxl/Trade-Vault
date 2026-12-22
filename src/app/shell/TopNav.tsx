@@ -39,8 +39,8 @@ function swapInstantly(apply: () => void) {
 }
 
 /* LA BARRE DU HAUT — dépouillée.
-   Gauche : la marque et la bascule % / devise. Centre : le dock des quatre
-   espaces (survol = sous-pages, clic = page d'accueil de l'espace). Droite :
+   Gauche : la marque et la bascule % / devise. Centre : le dock de toutes
+   les pages (D-030). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
    compte (qui porte Réglages, Apparence et Profil).
 

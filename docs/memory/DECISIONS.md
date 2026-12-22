@@ -303,3 +303,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Contexte : l'application était déjà en noir, blanc et argent, mais l'ancien nom restait dans les textes, les courriels et l'extension, et la vitrine montrait les captures et la vidéo de l'ancienne interface verte.
 - Décision : le nom LUNEA remplace TradeVault partout où un utilisateur le lit. Restent tels quels : le domaine et l'adresse de contact, les identifiants techniques (Stripe, stockage local, user-agent), l'application de bureau, et la phrase anglaise du Mode Terminal liée à des clips enregistrés. Captures refaites par `scripts/capture-product.mjs`, vidéo refaite depuis `video/` (Geist, accent blanc).
 - Corrigé au passage : l'objectif mensuel, enregistré en pourcents, était multiplié sans être divisé par 100 ; la page Tarifs affichait l'ancien 15 € au lieu de 9 € ; les jours de la Saisonnalité étaient décalés d'un jour ; la case « Discipline », toujours vide faute de preuves collectées, devient « Trades propres » (part des trades sans erreur cochée).
+
+## D-030 — Une seule barre, un seul titre
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « toutes les pages accessibles dans la navbar, plus de sous-titre ni de sous-navbar »)
+- Décision : le dock montre toutes les pages ; les épingles, le menu « Plus » et les onglets d'espace (`SpaceTabs`) sont retirés. Sur téléphone, « Menu » liste toutes les pages. Chaque page porte le même nom dans la barre et en titre, sans phrase dessous.
+- Dans les pages : Plan de trading, Réglages, Saisonnalité, Rapports et Statistiques posent leurs parties l'une sous l'autre au lieu de les ranger derrière des onglets. Une explication utile passe dans l'infobulle « i ».
+- Remplace : la barre personnalisable et les vols de tuiles de D-025, les phrases d'en-tête de D-023.

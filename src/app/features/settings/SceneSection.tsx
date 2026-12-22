@@ -20,14 +20,6 @@ const LABEL: Record<Scene, TKey> = {
   mercury: "appearance.scene.mercury",
   eclipse: "appearance.scene.eclipse",
 };
-const DESC: Record<Scene, TKey> = {
-  cosmos: "appearance.scene.cosmos.desc",
-  obsidian: "appearance.scene.obsidian.desc",
-  horizon: "appearance.scene.horizon.desc",
-  mercury: "appearance.scene.mercury.desc",
-  eclipse: "appearance.scene.eclipse.desc",
-};
-
 export default function SceneSection() {
   const { t } = useT();
   const { wallpaper, setWallpaper } = useTheme();
@@ -67,7 +59,6 @@ export default function SceneSection() {
             >
               <span data-scene={id} className="lu-scene-thumb" aria-hidden />
               <span className="lu-scene-name">{t(LABEL[id])}</span>
-              <span className="lu-scene-desc">{t(DESC[id])}</span>
             </button>
           );
         })}

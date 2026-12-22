@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Card, cn } from "@/shared/ui";
+import { Card, InfoTip, cn } from "@/shared/ui";
 
 /**
  * LA CARTE DE GRAPHIQUE — une seule coque pour tous les graphes d'Analyse.
@@ -36,8 +36,10 @@ export function ChartCard({
     <Card className={cn("p-3 md:p-4 animate-fade-in-up", className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
-          <h3 className="tv-title">{title}</h3>
-          {hint && <p className="tv-hint mt-0.5">{hint}</p>}
+          <h3 className="tv-title flex items-center gap-1.5">
+            {title}
+            {hint && <InfoTip text={hint} />}
+          </h3>
         </div>
         {(legend?.length || action) && (
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

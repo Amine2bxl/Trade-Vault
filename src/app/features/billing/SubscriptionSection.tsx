@@ -285,7 +285,6 @@ export default function SubscriptionSection({
           <h2 id="pw-title" className="pw-title">
             {upgrade ? t("subpage.upsell.title") : t("subpage.pw.title")}
           </h2>
-          <p className="pw-sub">{upgrade ? t("subpage.upsell.sub") : t("subpage.pw.sub")}</p>
         </header>
       )}
 

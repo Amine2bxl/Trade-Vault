@@ -211,7 +211,6 @@ export function ActivityHeatmap({
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
           <h3 className="tv-title">{t("analytics.activity")}</h3>
-          <p className="tv-hint mt-0.5">{t("analytics.activitySub")}</p>
         </div>
         <div
           role="tablist"

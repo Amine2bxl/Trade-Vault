@@ -94,7 +94,6 @@ export default function JarvisProfileModal({
             <h2 id="jarvis-profile-title" className="tv-title leading-tight">
               {t("jarvisProfile.title")}
             </h2>
-            <p className="tv-prose text-slate-500 mt-1">{t("jarvisProfile.subtitle")}</p>
           </div>
         </div>
 
