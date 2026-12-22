@@ -37,6 +37,31 @@ Une seule passe, serveur local sans compression : à comparer dans les mêmes co
 | 1.2 | `AGENTS.md`, `CLAUDE.md`, `.claude/skills/` | Retirés de `main` par la 267 | PR 267 | Supprimés, renvois nettoyés, règles vraies relevées plus bas | vérifié |
 | 1.3 | `scripts/l0-ui-check` | Connexion périmée, captures prises pendant l'intro, langue du compte ignorée | `render.mjs` en échec | `session.mjs` partagé ; `pages.mjs` capture les 19 pages en 1440 et 390 px | vérifié |
 
+## Phase 2 : ce qui était cassé
+
+| N° | Page ou fichier | Problème | Preuve | Correction | Statut |
+| --- | --- | --- | --- | --- | --- |
+| 2.1 | Saisonnalité, Jarvis, rapports | Jours décalés d'un cran | Test en échec, mardi affiché « mercredi » | Une seule fonction, `src/shared/weekday.ts` | vérifié |
+| 2.2 | Tableau de bord, objectifs | 5 % du solde valait $136,100 | Test en échec | `src/domain/monthlyObjective.ts`, affiche $1,361 | vérifié |
+| 2.3 | Offres, tarifs, assistant public | Prix contradictoires | `grep` des montants | Seule source : `src/domain/plans.ts` | vérifié |
+| 2.4 | Toutes les courbes | Tracé au-delà des vrais points | Test en échec | Courbe `monotone` partout | vérifié |
+| 2.5 | Courbe d'équité | Titre « équité » sur un cumul de P&L | Capture | « P&L cumulé » / « Cumulative P&L » | vérifié |
+| 2.6 | Rapports | Mois sans trade affiché 0 % | Test en échec | « — » | vérifié |
+| 2.7 | Tâches planifiées | Aucune ne passe en production ; un premier passage aurait tout envoyé | Lecture des 8 tâches | `CRON_TASKS` (à blanc par défaut) et `CRON_ALLOW` (aucun envoi par défaut) | vérifié en local, à blanc |
+| 2.8 | E-mails | Une seule langue, données personnelles dans les journaux | Lecture | Modèles français et anglais, langue du compte ; journaux nettoyés | textes vérifiés, envoi réel bloqué (clé absente) |
+| 2.9 | `/dev/crons` | Aucune trace des passages | Table absente | Table `cron_runs`, page réservée aux administrateurs | page vérifiée, trace testée en SQL, migration à appliquer |
+| 2.10 | Réglages, Abonnement | Débord à droite sur téléphone | Mesure à 390 px | Grille bornée, halo sans débord latéral ; 19 pages à 0 px | vérifié |
+| 2.11 | En-tête mobile | Deux barres, deux cloches | Capture | Une barre : compte, Jarvis, recherche, thème, cloche, avatar ; tient à 320 px | vérifié |
+| 2.12 | Tableau de bord | Libellés illisibles sur le globe | Capture | Pastille sombre | vérifié |
+| 2.13 | Vitrine et app | `nav.menu` et `nav.groupNavigate` bruts ; 5 textes en anglais dans l'app française | `tests/i18nKeys.test.ts` | Clés ajoutées ; le test relit chaque clé et ses variables | vérifié |
+| 2.14 | Checklist | Questions trouées « —? » | Capture, plan vide | Phrase complète sans la valeur | vérifié |
+| 2.15 | Titre de l'onglet | Le même partout | Lecture | « Journal · LUNEA » ; suit la navigation et le retour | vérifié |
+| 2.16 | Abonnement | Accès offert affiché « 90 € / an » | Jeu de données | « Offert » et date de fin, ni tarif ni échéance | vérifié |
+| 2.17 | Toute l'app | « 1 occurrences », « trade(s) » | `tests/plurals.test.ts` | Accord par `src/shared/plural.ts`, en français et en anglais | vérifié |
+
+Tests remplacés parce que le comportement change exprès : questions de la checklist
+(« Stop — »), pagination et nombre de lots d'e-mails (`tests/checkoutInvariants.test.ts`).
+
 ## Repéré en passant
 
 | N° | Page ou fichier | Problème | Preuve | Correction | Statut |
@@ -44,6 +69,12 @@ Une seule passe, serveur local sans compression : à comparer dans les mêmes co
 | R.1 | `shots4/` | 14 captures de l'ancienne interface, lues par aucun code | `grep` | À supprimer avec le ménage | à faire |
 | R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Nom affiché LUNEA partout | à faire |
 | R.3 | `.claude/launch.json` | Lance des projets qui ne sont pas dans ce dépôt | Lecture | Garder `dev` et `preview` | à faire |
+| R.4 | App, pages légales, contact | « TradeVault » encore visible hors titres (environ 36 textes par langue) | `grep` | Nom affiché LUNEA partout | à faire |
+| R.5 | 10 langues partielles | Pluriels non accordés, repli en anglais | Lecture | Compléter ou retirer ces langues | à faire |
+| R.6 | Tableau de bord mobile | Libellés coupés : « Taux de réu… », « R mo… », « Dis… » | Capture 390 px | Libellés courts | à faire |
+| R.7 | App en français | Pourcentages « 65.0% » avec un point | Capture | Format selon la langue | à faire |
+| R.8 | Import | Avertissements en français seulement | Lecture | Traduire | à faire |
+| R.9 | Historique des marchés | Une source refuse les requêtes (403) ; or, argent, pétrole, gaz sans données depuis un serveur local | Passage à blanc | Vérifier depuis Vercel, sinon changer de source | à faire |
 
 ## Règles encore vraies (relevées avant suppression, pour la phase 11)
 
@@ -82,3 +113,19 @@ tâches planifiées, paiement : `src/backend/` et `src/server.ts`. Schéma :
 ## À décider
 
 Rien de cette liste n'est fait sans l'accord du propriétaire.
+
+1. **Allumer les tâches planifiées**, dans cet ordre :
+   1. fusionner et mettre en production la PR 264 ;
+   2. appliquer la migration `20261222120000_cron_runs.sql` (elle ajoute une table, rien d'autre) ;
+   3. ajouter `CRON_SECRET` (chaîne aléatoire d'au moins 32 caractères) dans Vercel, puis redéployer :
+      tout passe à blanc, rien n'est écrit chez un utilisateur, rien n'est envoyé ;
+   4. attendre un jour et lire `/dev/crons` (compte présent dans `ADMIN_EMAILS`) ;
+   5. allumer tâche par tâche avec `CRON_TASKS`, dans l'ordre
+      `economic-calendar:on, maintenance:on, market-history:on, pattern-scan:on, lifecycle-emails:on, monthly-reports:on` ;
+      `goal-reminders` et `broker-sync` en dernier.
+2. **Allumer les e-mails**, une fois l'étape 1 stable : vérifier le domaine d'envoi chez Resend, ajouter
+   `RESEND_API_KEY` et `EMAIL_FROM`, puis `CRON_ALLOW=welcome-email`. Les autres envois s'ajoutent un
+   par un : `trial-email`, `winback-email`, `report-push`, `goal-push`, `ai`.
+3. **E-mails de fin d'essai et de relance** : les garder ou les retirer, puisque l'essai n'est plus proposé.
+4. **Code `VAULT20` (−20 %)** cité dans la relance : le garder ou le retirer.
+5. **Autre session Claude** ayant fait la même fusion 264 + 266 : ne pas fusionner une seconde PR.

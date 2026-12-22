@@ -659,8 +659,8 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const questions = useMemo(() => {
     const p = activePlan(day);
     const values = {
-      // Biais pas encore choisi : vide, pas « observation » (ce serait un choix).
-      bias: p.bias ? biasWord(p.bias) : "",
+      // Aucun sens choisi (pas encore, ou journée d'observation) : rien à nommer.
+      bias: p.bias && p.bias !== "none" ? biasWord(p.bias) : "",
       target: p.target,
       entry: p.entry,
       inv: p.invalidation,

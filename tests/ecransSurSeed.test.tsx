@@ -175,7 +175,8 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
     status: row.status,
     source: row.source,
     trialEndsAt: null,
-    currentPeriodEnd: new Date(row.current_period_end),
+    // Minuit LOCAL : l'écran écrit la date du fuseau du trader, la même ici partout.
+    currentPeriodEnd: new Date(row.current_period_end.slice(0, 19)),
     cancelAtPeriodEnd: false,
     hasStripeCustomer: false,
   } as unknown as Sub;

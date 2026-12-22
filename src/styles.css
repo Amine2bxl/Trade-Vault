@@ -7465,7 +7465,8 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .sub-hero-top {
   display: flex;
-  flex-wrap: wrap;
+  /* Téléphone : l'un sous l'autre, sinon « Complimentary » écrase le nom. */
+  flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.25rem 2rem;
@@ -7485,6 +7486,9 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   text-align: left;
 }
 @media (min-width: 640px) {
+  .sub-hero-top {
+    flex-direction: row;
+  }
   .sub-hero-price {
     text-align: right;
   }
