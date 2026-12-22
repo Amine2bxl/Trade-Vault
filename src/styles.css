@@ -7294,7 +7294,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CALENDRIER DU JOURNAL — d'après la référence visuelle fournie
+   LE CALENDRIER — la trame (la matière des cases vit dans `calendar.css`)
    ══════════════════════════════════════════════════════════════════════════
    Des jours SÉPARÉS : chaque case est une plaque, chaque en-tête de jour
    aussi. Le résultat se lit d'abord dans la teinte et le liseré, ensuite
@@ -7369,10 +7369,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     min-height: clamp(5.75rem, calc((100dvh - 25rem) / var(--cal-rows, 5)), 9.5rem);
   }
 }
-.cal-cell-empty {
-  border-color: rgb(255 255 255 / 0.045);
-  background: var(--tv-plate-1);
-}
 /* UN JOUR D'UN MOIS VOISIN — daté, lisible, mais en retrait : pas de plaque,
    un liseré pointillé, le numéro éteint. On comprend d'un coup d'œil « ce
    jour est là pour compléter la semaine, il n'appartient pas au mois ». */
@@ -7401,12 +7397,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .cal-m-grid-7 {
   grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 0.82fr) minmax(0, 1.12fr);
-}
-.cal-week-m {
-  background: var(--tv-plate-2);
-}
-.cal-week-m:not(:disabled):active {
-  border-color: var(--tv-border-strong);
 }
 .cal-dow-week {
   color: var(--tv-text-secondary);

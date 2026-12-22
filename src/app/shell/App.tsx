@@ -1163,7 +1163,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setModalOpen(true);
   }, [linked, trades, modalOpen]);
   // Stable — évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
-  const handleOpenMissed = useCallback(() => setPage("missed"), []);
 
   // Onboarding hand-off: "import" opens the CSV modal right away; "demo"
   // seeds three example trades so Dashboard/Analytics light up instantly;
@@ -1471,7 +1470,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                         onDelete={handleDelete}
                         onDeleteAll={handleDeleteAll}
                         onAdd={handleAdd}
-                        onOpenMissed={handleOpenMissed}
                       />
                     )}
                     {page === "checklist" && (

@@ -416,9 +416,15 @@ body {
    Portée : `.app-main`. Ce qui FLOTTE (modales, feuilles, menus) est rendu
    hors de `<main>` par portail et porte le verre flottant. */
 html {
-  --lu-veil: rgb(255 255 255 / 0.018);
+  /* Le voile prend la lumière par le haut (D-031) : une tache douce sous
+     l'arête, qui s'éteint avant le milieu du bloc. */
+  --lu-veil:
+    radial-gradient(75% min(260px, 85%) at 28% 0%, rgb(255 255 255 / 0.058), transparent),
+    rgb(255 255 255 / 0.02);
   --lu-veil-hover: rgb(255 255 255 / 0.032);
-  --lu-veil-edge: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  --lu-veil-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.028),
+    0 24px 48px -32px rgb(0 0 0 / 0.95);
   --lu-float-fill: rgb(16 17 19 / 0.76);
   --lu-float-blur: blur(20px) saturate(1.15);
 }
@@ -1048,6 +1054,21 @@ html body::before {
 html body::after {
   opacity: var(--lu-stars);
 }
+/* LES TACHES DE LUMIÈRE (D-031) — quatre lueurs blanches et grises, posées
+   de biais derrière le contenu : elles donnent un avant et un arrière à la
+   page. Des dégradés fixes, sans flou ni boucle. */
+.tv-ambient__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40rem 28rem at 14% 10%, rgb(255 255 255 / 0.16), transparent 70%),
+    radial-gradient(30rem 34rem at 96% 38%, rgb(200 206 214 / 0.15), transparent 70%),
+    radial-gradient(44rem 26rem at 58% 72%, rgb(255 255 255 / 0.08), transparent 72%),
+    radial-gradient(34rem 28rem at 2% 96%, rgb(188 194 204 / 0.14), transparent 70%);
+}
+html.tv-wallpaper-on .tv-ambient__glow {
+  display: none;
+}
 .tv-ambient__scene {
   position: absolute;
   /* Plus de marge en bas : la pièce remonte de 48 px quand la page descend
@@ -1415,6 +1436,7 @@ html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
   gap: 8px;
 }
 .nav-menu-item {
+  line-height: 1.2;
   display: flex;
   min-height: 46px;
   align-items: center;

@@ -31,6 +31,8 @@
 }
 
 .landing-root > main {
+  position: relative;
+  isolation: isolate;
   min-height: calc(100vh - 200px);
 }
 
@@ -1865,4 +1867,27 @@
 }
 .landing-root .lq-faq .faq-ligne:last-child {
   border-bottom: 0;
+}
+
+/* ── LES TACHES DE LUMIÈRE (D-031) ────────────────────────────────────────
+   Blanches et grises, de biais, de plus en plus bas dans la page : la même
+   profondeur que dans l'application. Le motif se répète tous les 2600 px,
+   derrière les sections. */
+.landing-root > main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 30rem at 12% 14%, rgb(255 255 255 / 0.11), transparent 70%),
+    radial-gradient(38rem 40rem at 94% 38%, rgb(200 206 214 / 0.12), transparent 70%),
+    radial-gradient(48rem 30rem at 30% 64%, rgb(255 255 255 / 0.08), transparent 70%),
+    radial-gradient(40rem 34rem at 82% 88%, rgb(188 194 204 / 0.1), transparent 70%);
+  background-size: 100% 2600px;
+}
+@media print {
+  .landing-root > main::before {
+    display: none;
+  }
 }

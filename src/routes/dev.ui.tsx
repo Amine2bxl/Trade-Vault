@@ -313,7 +313,6 @@ function DevUiBody({
                 onDelete={noop}
                 onDeleteAll={noop}
                 onAdd={noop}
-                onOpenMissed={noop}
               />
             )}
             {ecran === "library" && <LibraryPage trades={trades} onDelete={noop} onAdd={noop} />}

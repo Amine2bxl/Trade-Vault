@@ -45,6 +45,7 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
 - D-029 : LUNEA partout (nom, logo, courriels, extension, vitrine, vidéo) ; domaine, courriel et application de bureau
   encore en TradeVault ; « Trades propres » remplace la case « Discipline » du tableau de bord (2026-12-22).
 - D-030 : une seule barre (toutes les pages), titres sans phrase, plus d'onglets dans les pages (2026-12-22).
+- D-031 : journal en ligne du temps, calendrier éclairé par le bas, taches de lumière blanches et grises (2026-12-22).
 
 ## Prochaines étapes
 1. Décider du sort de #254 (Neural Brain) : retravailler selon D-020 ou fermer.
@@ -54,7 +55,7 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
 5. Régénérer `src/integrations/supabase/types.ts` (tables `platform_*` absentes des types générés).
 6. Vitrine : Phosphor et passe anti-gabarit (exclue de #260).
 7. Jarvis : recherche avec liens, journal vocal ; rattachement trade ↔ séance ; revue de séance.
-8. D-028 suite : condenser Journal et Checklist ; notes longues restantes (Edge Lab, News).
+8. D-028 suite : condenser la Checklist ; notes longues restantes (Edge Lab, News).
 
 ## Questions ouvertes
 - Service worker `sw-push.js` : repli sans cache cassé, cache des fichiers sans limite — corriger ? (accord requis)

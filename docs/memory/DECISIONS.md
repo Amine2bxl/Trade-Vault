@@ -309,3 +309,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : le dock montre toutes les pages ; les épingles, le menu « Plus » et les onglets d'espace (`SpaceTabs`) sont retirés. Sur téléphone, « Menu » liste toutes les pages. Chaque page porte le même nom dans la barre et en titre, sans phrase dessous.
 - Dans les pages : Plan de trading, Réglages, Saisonnalité, Rapports et Statistiques posent leurs parties l'une sous l'autre au lieu de les ranger derrière des onglets. Une explication utile passe dans l'infobulle « i ».
 - Remplace : la barre personnalisable et les vols de tuiles de D-025, les phrases d'en-tête de D-023.
+
+## D-031 — Journal en fil de séances, calendrier en relief, taches de lumière
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « refais complètement le journal et le calendrier, ajoute des taches de glow blanc et gris »)
+- Journal : le résultat de la sélection et sa courbe d'argent en haut ; dessous, une ligne du temps, un repère par jour (date, total) et ses trades sur une plaque. Le R se lit en barre de part et d'autre d'un axe. Trié autrement que par date, la liste redevient une seule plaque.
+- Calendrier : colonne du mois (chiffre, courbe, mesures, année en douze barres cliquables) et grille à droite. Une case est sombre, éclairée par le bas à la couleur de sa journée ; aujourd'hui est cerclé de blanc. La légende est retirée.
+- Lumière : quatre lueurs blanches et grises fixes derrière les pages (`.tv-ambient__glow`) et derrière la vitrine ; les blocs prennent la lumière par le haut (`--lu-veil`) et portent une ombre courte. Ni flou, ni boucle.

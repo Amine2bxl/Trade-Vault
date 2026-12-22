@@ -62,6 +62,15 @@ et le mur Premium. Un graphe en `height: 100%` garde un parent de hauteur
 fixe (tableau du Dashboard : `clamp()` en CSS). Garde-fou :
 `tests/fullScreenPages.test.ts`.
 
+### La lumière (D-031)
+
+Quatre taches blanches et grises, fixes, derrière les pages
+(`.tv-ambient__glow`, `argent.css`) et derrière la vitrine (`landing.css`).
+Chaque bloc prend la lumière par le haut (`--lu-veil`), garde une arête claire
+et pose une ombre courte. Le vert et le rouge n'éclairent qu'un résultat :
+la case d'un jour du calendrier, par le bas. La courbe d'argent (`PnlCurve`)
+montre un P&L cumulé ; son montant, à côté, porte la couleur.
+
 ### La barre (D-030)
 
 40 px. Dock en **gorge** (ombre interne, arête basse claire) : une icône par

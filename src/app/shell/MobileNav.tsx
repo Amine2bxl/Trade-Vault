@@ -117,7 +117,7 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
                       }}
                     >
                       <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
-                      <span className="min-w-0 truncate">{t(labelKey)}</span>
+                      <span className="min-w-0">{t(labelKey)}</span>
                     </button>
                   );
                 })}

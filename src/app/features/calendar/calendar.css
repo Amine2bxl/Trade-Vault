@@ -1,0 +1,124 @@
+/* ══ LE CALENDRIER — LE MOIS EN RELIEF (D-031) ═══════════════════════════
+   À gauche, le mois en un chiffre, sa courbe, ses mesures et l'année ; à
+   droite, la grille. Une case est une plaque sombre éclairée PAR LE BAS à la
+   couleur de sa journée : plus la journée pèse dans le mois, plus elle
+   éclaire. */
+.cal-page {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 1280px) {
+  .cal-page {
+    grid-template-columns: 300px minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 20px;
+  }
+  .cal-board {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+.cal-hero,
+.cal-side {
+  padding: 18px;
+  border-radius: 22px;
+}
+.cal-hero-value {
+  margin-top: 6px;
+  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.cal-hero-curve {
+  height: 92px;
+  margin-top: 16px;
+}
+.cal-board {
+  border-radius: 22px;
+}
+
+/* ── La case ── */
+.cal-tile {
+  align-items: flex-start;
+  border-color: transparent;
+  border-radius: 13px;
+  background: rgb(255 255 255 / 0.022);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055);
+}
+.cal-tile[data-lit] {
+  background:
+    radial-gradient(130% 95% at 50% 118%, var(--cal-tone), transparent 78%),
+    linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.014));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    inset 0 -1.5px 0 var(--cal-edge),
+    0 12px 22px -16px rgb(0 0 0 / 0.95);
+}
+.cal-tile[data-today] {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.6),
+    0 0 26px -6px rgb(255 255 255 / 0.42);
+}
+.cal-tile.cal-cell-out {
+  background: transparent;
+  box-shadow: none;
+}
+.cal-week-tile {
+  border-color: transparent;
+  border-radius: 13px;
+  background: transparent;
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.1);
+}
+.cal-week-tile:not(:disabled):hover {
+  border-color: transparent;
+  background: radial-gradient(90% 90% at 50% 50%, rgb(255 255 255 / 0.08), transparent);
+}
+
+/* ── L'année en douze barres ── */
+.cal-year {
+  display: grid;
+  height: 96px;
+  margin-top: 12px;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
+}
+.cal-year-month {
+  display: grid;
+  min-width: 0;
+  padding: 4px 0 2px;
+  border-radius: 8px;
+  color: var(--tv-text-muted);
+  font-size: 10px;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 4px;
+  text-transform: uppercase;
+}
+.cal-year-month:hover {
+  background: rgb(255 255 255 / 0.05);
+  color: #ffffff;
+}
+.cal-year-month[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.09);
+  box-shadow: 0 0 22px -6px rgb(255 255 255 / 0.4);
+  color: #ffffff;
+}
+.cal-year-bar {
+  position: relative;
+}
+.cal-year-bar::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: rgb(255 255 255 / 0.12);
+}
+.cal-year-bar > span {
+  position: absolute;
+  right: 25%;
+  left: 25%;
+  min-height: 2px;
+  border-radius: 3px;
+}
