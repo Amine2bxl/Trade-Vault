@@ -15,7 +15,7 @@ import {
 } from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
 import { EMOTIONAL_STATES } from "@/app/trading/readiness";
-import { GatePreview, HistoryLine, MemoryLines, RRBadge, SectionLabel } from "./checklistParts";
+import { HistoryLine, MemoryLines, RRBadge } from "./checklistParts";
 import PlanLadder from "./PlanLadder";
 import { planLadder } from "./ladderGeometry";
 import { FIELD_KEYS, MOOD_KEYS, useBiasWord, useRFormat } from "./checklistLabels";
@@ -30,7 +30,6 @@ import {
   type AltScenario,
   type Bias,
   type DayAction,
-  type GateQuestion,
   type Direction,
   type PlanHistory,
   type PlanWarning,
@@ -57,9 +56,6 @@ interface Props {
   history: PlanHistory;
   memory: SessionMemory;
   reminder: MissedReminder | null;
-  /** Questions d'entrée, déjà remplies avec le plan en cours. */
-  questions: GateQuestion[];
-  onCustomize: () => void;
   /** `risk.minRR` du plan de trading ; `null` sans règle. */
   minRR: number | null;
 }
@@ -73,8 +69,6 @@ export default function PlanCard({
   history,
   memory,
   reminder,
-  questions,
-  onCustomize,
   minRR,
 }: Props) {
   const { t } = useT();
@@ -147,11 +141,6 @@ export default function PlanCard({
             <PlanLadder ladder={ladder} />
           </Card>
         )}
-        {/* Les questions d'entrée se règlent pendant la préparation : sur
-            grand écran elles vivent ici, à côté de la carte. */}
-        <Card variant="glass" pad="tight" className="hidden lg:block">
-          <GatePreview questions={questions} onCustomize={onCustomize} />
-        </Card>
         {history.inPlan.n + history.offPlan.n > 0 && (
           <Card variant="glass" pad="tight">
             <HistoryLine history={history} />
@@ -159,50 +148,50 @@ export default function PlanCard({
         )}
       </aside>
 
-      <Card variant="glass" pad="default" className="space-y-4 lg:order-1">
-        <div>
-          <h2 className="tv-title">{t("chk.planTitle")}</h2>
-        </div>
-
-        {/* La checklist du plan : cochée à mesure que le plan s'écrit. */}
-        <div
-          role="group"
-          aria-label={t("chk.progress")}
-          className="flex flex-wrap items-center gap-1.5"
-        >
-          <span className="tv-label mr-1 text-slate-500">{t("chk.progress")}</span>
-          {stepList.map((s, i) => {
-            const done = !!steps[i];
-            return (
-              <button
-                key={s.target}
-                type="button"
-                aria-pressed={done}
-                onClick={() => jumpTo(s.target)}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                  done
-                    ? "border-[var(--tv-border-strong)] bg-white/[0.08] text-white"
-                    : "border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200",
-                )}
-              >
-                {done ? (
-                  <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
-                ) : (
-                  <span
-                    aria-hidden
-                    className="h-1.5 w-1.5 rounded-full border border-current opacity-70"
-                  />
-                )}
-                {t(s.label)}
-              </button>
-            );
-          })}
+      <Card variant="glass" pad="default" className="space-y-3 lg:order-1">
+        {/* La progression du plan : une barre qui se remplit, et les étapes
+            cliquables qui amènent au champ manquant. Pas de titre : les
+            libellés des étapes disent déjà ce qu'on remplit. */}
+        <div role="group" aria-label={t("chk.progress")} className="space-y-1.5">
+          <div className="tvchk-meter" aria-hidden>
+            <span
+              className="tvchk-meter-fill"
+              style={{ transform: `scaleX(${steps.filter(Boolean).length / stepList.length})` }}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {stepList.map((s, i) => {
+              const done = !!steps[i];
+              return (
+                <button
+                  key={s.target}
+                  type="button"
+                  aria-pressed={done}
+                  onClick={() => jumpTo(s.target)}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
+                    done
+                      ? "border-[var(--tv-border-strong)] bg-white/[0.08] text-white"
+                      : "border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200",
+                  )}
+                >
+                  {done ? (
+                    <Check className="tvchk-pop h-3 w-3" strokeWidth={3} aria-hidden />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="h-1.5 w-1.5 rounded-full border border-current opacity-70"
+                    />
+                  )}
+                  {t(s.label)}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* ══ Contexte ══ */}
         <section className="space-y-3">
-          <SectionLabel>{t("chk.secContext")}</SectionLabel>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="tv-label text-slate-500">{t("chk.news")}</span>
             {news.length === 0 ? (
@@ -233,9 +222,6 @@ export default function PlanCard({
               />
             </Field>
           </div>
-          {plan.bias === "none" && (
-            <p className="tv-prose text-slate-400">{t("chk.observeNote")}</p>
-          )}
           {directional && (
             <div id="chk-step-narrative">
               <Field label={t("chk.narrative")} htmlFor="chk-narrative">
@@ -255,7 +241,6 @@ export default function PlanCard({
           <>
             {/* ══ Scénario A ══ */}
             <section className="space-y-3">
-              <SectionLabel>{t("chk.secPlanA")}</SectionLabel>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div id="chk-step-target">
                   <Field label={t("chk.target")} htmlFor="chk-target">
@@ -315,7 +300,6 @@ export default function PlanCard({
               onChange={setAltOpen}
             >
               <div className="space-y-3">
-                <p className="tv-prose text-slate-400">{t("chk.altHint")}</p>
                 <Field label={t("chk.altCondition")} htmlFor="chk-alt-cond">
                   <Input
                     id="chk-alt-cond"
@@ -356,7 +340,6 @@ export default function PlanCard({
 
             {/* ══ Risque ══ */}
             <section className="space-y-3">
-              <SectionLabel>{t("chk.secRisk")}</SectionLabel>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div id="chk-step-risk">
                   <Field label={t("chk.risk")} htmlFor="chk-risk">
@@ -391,15 +374,9 @@ export default function PlanCard({
           </>
         )}
 
-        {/* Téléphone : les questions d'entrée juste avant l'état et le verrou. */}
-        <div className="lg:hidden">
-          <GatePreview questions={questions} onCustomize={onCustomize} />
-        </div>
-
         {/* ══ État ══ */}
         <section id="chk-step-mood" className="space-y-3">
-          <SectionLabel>{t("chk.secState")}</SectionLabel>
-          <div className={CHIP_ROW}>
+          <div role="group" aria-label={t("chk.secState")} className={CHIP_ROW}>
             {EMOTIONAL_STATES.map((m) => (
               <Chip
                 key={m}

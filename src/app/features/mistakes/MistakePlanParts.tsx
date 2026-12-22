@@ -22,7 +22,7 @@ import type { PlanItem } from "./mistakePlan";
  *
  * Trois voies, trois registres : on INTERDIT, on TRAVAILLE, on FÉLICITE. La
  * couleur porte cette différence avant que le titre ne soit lu — c'est tout ce
- * qu'on lui demande, et c'est la raison pour laquelle « arrêtées » est en vert
+ * qu'on lui demande, et c'est la raison pour laquelle « arrêtées » est en argent
  * plein alors que rien d'autre sur cette page ne l'est.
  */
 export type VoieId = "banish" | "work" | "stopped";
@@ -30,7 +30,7 @@ export type VoieId = "banish" | "work" | "stopped";
 export const TON_VOIE = {
   banish: { Icone: Ban, texte: "text-red-400", pastille: "bg-red-400" },
   work: { Icone: Wrench, texte: "text-amber-400", pastille: "bg-amber-400" },
-  stopped: { Icone: CheckCircle2, texte: "text-emerald-400", pastille: "bg-emerald-400" },
+  stopped: { Icone: CheckCircle2, texte: "text-slate-200", pastille: "bg-slate-300" },
 } as const satisfies Record<VoieId, unknown>;
 
 /**

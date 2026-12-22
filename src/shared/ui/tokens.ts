@@ -129,17 +129,14 @@ export const motion = {
 // COUPE ORBITA (décision du propriétaire, 2026-12-20) : Orbita est le modèle
 // de « taille du site » — une colonne centrée de 1280 px, de l'air autour.
 // Remplace la pleine largeur du 2026-11-15.
-// TOUT L'ÉCRAN (décision du propriétaire, D-028, 2026-12-20) : « le site ne
-// prend pas tout l'espace ». La colonne de 1280 px laissait plus d'un quart
-// d'un écran de 1920 vide. Remplace la coupe Orbita pour la largeur : la page
-// s'étend jusqu'à 1920 px, la barre du haut aussi (même bord gauche que le
-// titre). Au-delà, l'œil perdrait la ligne. Un grand écran montre PLUS de
-// colonnes, pas des blocs plus gros (la base typographique reste plafonnée).
-export const PAGE_WIDTH = "max-w-[1920px]";
-
-/* La marge latérale grandit avec l'écran (12 → 20 → 40 px). Partagée par la
-   barre du haut et la page : un seul bord gauche, de haut en bas. */
-export const PAGE_GUTTER = "px-3 md:px-5 2xl:px-10";
+//
+// PALIERS PAR RÉSOLUTION (2026-12-21) : la colonne unique de 1280 px
+// « zoomait » les pages au centre des grands écrans (MacBook 14/16, 1920,
+// 2560). `.tv-frame` (styles.css) porte un palier par famille d'écran :
+// 1280 → 1296, 1440 → 1416, 1600 → 1520, 1728 → 1632, 1920 → 1760,
+// 2304 → 1920, 2560 → 2048. En-tête, barre du haut et pages partagent ce
+// même cadre : les bords restent alignés à toutes les tailles.
+export const PAGE_WIDTH = "tv-frame";
 
 /* LES PAGES DE RÉGLAGES (Réglages, Profil, Apparence, Brokers, Abonnement)
    partagent UNE largeur de lecture : on passe de l'une à l'autre par les
@@ -160,7 +157,7 @@ export const density = {
   /** Roomier variant, reserved for hero/feature surfaces. */
   cardPadLoose: "p-4 md:p-5",
   /** Page gutters — mobile reste un cran plus serré, l'écran est étroit. */
-  pagePad: "px-3 py-2 md:px-5 md:py-3 2xl:px-10",
+  pagePad: "py-2 md:py-3 xl:py-4",
   /** Vertical rhythm between page sections. */
   sectionGap: "mb-2 md:mb-3",
   /** Grid gap between sibling cards. */

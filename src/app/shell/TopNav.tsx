@@ -3,7 +3,6 @@ import { Bell, Eye, EyeOff, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
-import { PAGE_GUTTER, PAGE_WIDTH } from "@/shared/ui/tokens";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
 import { preloadPage } from "./pageModules";
@@ -78,15 +77,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
 
   return (
     <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
-      {/* Même largeur et même marge que la page (D-028) : le logo s'aligne
-          sur le titre, la barre ne flotte plus au milieu d'un grand écran. */}
-      <div
-        className={cn(
-          "top-nav-wrap mx-auto flex h-[50px] items-center gap-3 md:h-[54px]",
-          PAGE_WIDTH,
-          PAGE_GUTTER,
-        )}
-      >
+      <div className="top-nav-wrap tv-frame flex h-[50px] items-center gap-3 md:h-[54px]">
         <div className="top-nav-start">
           <button
             type="button"

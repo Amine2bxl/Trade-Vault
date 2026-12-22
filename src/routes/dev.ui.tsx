@@ -44,6 +44,7 @@ import { handOff } from "@/app/utils/handoff";
 import { computeStats } from "@/domain/tradeCalcs";
 import { regionStats } from "@/app/features/news/macroRegions";
 import { computeQuantStats } from "@/domain/quantStats";
+import { computeBehavioral } from "@/domain/behavioral";
 import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
@@ -115,6 +116,10 @@ const ParticleAnalytics = lazy(() =>
 const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
 const EquityChart = lazy(() => import("@/app/trading/EquityChart"));
 const Mistakes = lazy(() => import("@/app/features/mistakes/Mistakes"));
+const MistakeMap = lazy(() => import("@/app/features/mistakes/MistakeMap"));
+const EdgeLabCard = lazy(() =>
+  import("@/app/features/analytics/EdgeLabCard").then((m) => ({ default: m.EdgeLabCard })),
+);
 const Goals = lazy(() => import("@/app/features/goals/Goals"));
 const TradingPlan = lazy(() => import("@/app/features/trading-plan/TradingPlan"));
 const Subscription = lazy(() => import("@/app/features/billing/Subscription"));
@@ -150,6 +155,8 @@ const IDS = [
   "montecarlo",
   "analytics",
   "mistakes",
+  "mistakemap",
+  "edgelab",
   "goals",
   "goalsplan",
   "tradingplan",
@@ -338,6 +345,17 @@ function DevUiBody({
             {ecran === "montecarlo" && <MonteCarlo trades={trades} />}
             {ecran === "analytics" && <Analytics trades={trades} />}
             {ecran === "mistakes" && <Mistakes trades={trades} />}
+            {ecran === "mistakemap" && <MistakeMapHarness trades={trades} />}
+            {ecran === "edgelab" && (
+              <div className="mx-auto max-w-3xl p-4">
+                <EdgeLabCard
+                  trades={trades}
+                  allTrades={trades}
+                  accountId={null}
+                  accountName={(id) => id}
+                />
+              </div>
+            )}
             {ecran === "goals" && <Goals trades={trades} />}
             {ecran === "goalsplan" && <PlanHarness trades={trades} />}
             {ecran === "tradingplan" && <TradingPlan setPage={noop} trades={trades} />}
@@ -632,6 +650,15 @@ function IconHarness() {
         })}
       </div>
     </PageContainer>
+  );
+}
+
+function MistakeMapHarness({ trades }: { trades: Trade[] }) {
+  const report = useMemo(() => computeBehavioral(trades), [trades]);
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <MistakeMap trades={trades} report={report} tipDe={(m) => m} />
+    </div>
   );
 }
 

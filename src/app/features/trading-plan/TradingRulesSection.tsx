@@ -146,8 +146,6 @@ export default function TradingRulesSection() {
           </button>
         )}
       </div>
-      <p className="tv-row-label leading-relaxed -mt-1">{t("rules.hint")}</p>
-
       {/* Existing rules */}
       {loaded && rules.length === 0 && !adding && (
         <div className="rounded-xl border border-dashed border-white/[0.1] px-4 py-5 text-center text-xs text-slate-500">

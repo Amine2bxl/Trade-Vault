@@ -90,7 +90,8 @@ export function planCompletion(p: TradingPlanData): number {
     p.risk.maxRiskPerTradePct.trim().length > 0,
     p.risk.maxDailyLossPct.trim().length > 0,
     p.risk.minRR.trim().length > 0,
-    p.setups.length > 0,
+    // Un emplacement vide ne fait pas un plan : un setup compte quand il a un nom.
+    p.setups.some((s) => s.name.trim().length > 0),
     p.limits.maxTradesPerDay.trim().length > 0,
     p.routine.preMarket.trim().length > 0,
     p.routine.postMarket.trim().length > 0,
@@ -122,8 +123,65 @@ export function planSectionCompletion(p: TradingPlanData): Record<PlanSectionId,
       p.risk.maxDailyLossPct.trim().length > 0,
       p.risk.minRR.trim().length > 0,
     ),
-    setups: done(p.setups.length > 0),
+    setups: done(p.setups.some((s) => s.name.trim().length > 0)),
     limits: done(p.limits.maxTradesPerDay.trim().length > 0),
     routine: done(p.routine.preMarket.trim().length > 0, p.routine.postMarket.trim().length > 0),
+  };
+}
+
+/** Les textes du plan de départ — fournis par la page dans la langue du trader. */
+export interface StarterPlanTexts {
+  mission: string;
+  session: string;
+  preMarket: string;
+  postMarket: string;
+  weekly: string;
+}
+
+/**
+ * LE PLAN DE DÉPART (2026-12-21) — « le travail déjà pré-mâché ».
+ *
+ * La page Plan ne doit pas demander au trader d'écrire sa constitution depuis
+ * une page blanche : il doit trouver un plan déjà écrit, à appliquer, puis à
+ * ajuster. Cette fonction ne remplit QUE ce qui est encore vide — jamais une
+ * réponse déjà écrite par le trader — avec des valeurs prudentes (1 % par
+ * trade, 3 % par jour, 6 % par semaine, R:R 2, 3 trades au plus, arrêt après
+ * 2 pertes, pas de trade sur news rouge ni de revanche). Les marchés viennent
+ * de ses trades réels quand il en a. Les deux règles non chiffrées (news,
+ * revanche) passent à vrai : c'est l'état recommandé, libre à lui de les
+ * couper ensuite. Sans setup écrit, un emplacement vide est créé pour qu'il
+ * n'ait plus qu'à le nommer et l'encoder.
+ */
+export function applyStarterPlan(
+  p: TradingPlanData,
+  texts: StarterPlanTexts,
+  markets: string[] = [],
+): TradingPlanData {
+  const empty = (v: string) => v.trim().length === 0;
+  return {
+    mission: empty(p.mission) ? texts.mission : p.mission,
+    markets: p.markets.length > 0 ? p.markets : markets,
+    sessions: empty(p.sessions) ? texts.session : p.sessions,
+    risk: {
+      maxRiskPerTradePct: empty(p.risk.maxRiskPerTradePct) ? "1" : p.risk.maxRiskPerTradePct,
+      maxDailyLossPct: empty(p.risk.maxDailyLossPct) ? "3" : p.risk.maxDailyLossPct,
+      maxWeeklyLossPct: empty(p.risk.maxWeeklyLossPct) ? "6" : p.risk.maxWeeklyLossPct,
+      minRR: empty(p.risk.minRR) ? "2" : p.risk.minRR,
+    },
+    setups:
+      p.setups.length > 0
+        ? p.setups
+        : [{ id: crypto.randomUUID(), name: "", rules: "", invalidation: "" }],
+    limits: {
+      maxTradesPerDay: empty(p.limits.maxTradesPerDay) ? "3" : p.limits.maxTradesPerDay,
+      stopAfterLosses: empty(p.limits.stopAfterLosses) ? "2" : p.limits.stopAfterLosses,
+      noNews: true,
+      noRevenge: true,
+    },
+    routine: {
+      preMarket: empty(p.routine.preMarket) ? texts.preMarket : p.routine.preMarket,
+      postMarket: empty(p.routine.postMarket) ? texts.postMarket : p.routine.postMarket,
+      weekly: empty(p.routine.weekly) ? texts.weekly : p.routine.weekly,
+    },
   };
 }

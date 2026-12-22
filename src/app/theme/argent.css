@@ -313,11 +313,46 @@ body {
   filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.28));
 }
 
-/* ── LA TRANSITION DE PAGE : un fondu qui monte, sans flou ──────────── */
-@keyframes tv-page-in {
+/* ── LA TRANSITION DE PAGE : un geste par espace, sans flou (2026-12-21) ──
+ * Cinq arrivées au choix (voir `data-enter` posé par `PageTransition`) :
+ * monter, glisser, se poser, descendre, fondu. Toujours `transform` +
+ * `opacité`, ≤ 300 ms, et jamais deux voyages superposés : le voile ne fait
+ * que fondre, le geste appartient soit au voile (pages sans blocs animés),
+ * soit aux blocs `.dash-arrive` (pages qui en portent). */
+@keyframes tv-enter-rise {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
   }
   to {
     opacity: 1;
@@ -325,14 +360,42 @@ body {
   }
 }
 .page-in {
-  animation: tv-page-in 360ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  will-change: opacity, transform;
+  animation: fade-in 180ms var(--tv-ease-out) backwards;
+}
+.page-in[data-enter="rise"] {
+  --enter-kf: tv-enter-rise;
+}
+.page-in[data-enter="slide"] {
+  --enter-kf: tv-enter-slide;
+}
+.page-in[data-enter="zoom"] {
+  --enter-kf: tv-enter-zoom;
+}
+.page-in[data-enter="drop"] {
+  --enter-kf: tv-enter-drop;
+}
+.page-in[data-enter="fade"] {
+  --enter-kf: fade-in;
+}
+/* Le voile porte le geste entier sur les pages sans blocs animés. */
+.page-in[data-enter-scope="page"] {
+  animation-name: var(--enter-kf, tv-enter-rise);
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Sur les pages à blocs, le geste est porté par les blocs eux-mêmes. */
+.page-in[data-enter-scope="blocks"] .dash-arrive {
+  animation-name: var(--enter-kf, lu-rise);
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
 .tv-page-veil {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .page-in {
+  .page-in,
+  .page-in[data-enter-scope="page"],
+  .page-in[data-enter-scope="blocks"] .dash-arrive {
     animation: none;
   }
 }
@@ -877,6 +940,18 @@ html .top-nav {
 .space-tab:focus-visible {
   outline: 2px solid rgb(255 255 255 / 0.7);
   outline-offset: 2px;
+}
+/* PAS DE DOUBLON (2026-12-21) : dès que le dock du haut est là (≥ 1024 px),
+   une page épinglée quitte les onglets de son espace ; dépinglée, elle y
+   revient. Sous 1024 px le dock n'existe pas : la piste garde toutes les vues
+   (seule porte vers elles sur téléphone). */
+@media (min-width: 1024px) {
+  .space-tab[data-pinned] {
+    display: none;
+  }
+  .space-tabs:not(:has(.space-tab:not([data-pinned]))) {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .space-tab {

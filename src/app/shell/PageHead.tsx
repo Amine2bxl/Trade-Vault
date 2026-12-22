@@ -6,6 +6,7 @@ import MobileActions from "./MobileActions";
 import { AmbientField } from "@/shared/ui/AmbientField";
 import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
 import { preloadPage } from "./pageModules";
+import { usePins } from "./navPins";
 import type { TKey } from "../i18n/translations";
 import { useT } from "../i18n/LanguageContext";
 
@@ -66,11 +67,14 @@ function SpaceTabs({
   pages,
   label,
   setPage,
+  pins,
 }: {
   page: Page;
   pages: readonly Page[];
   label: string;
   setPage: (page: Page) => void;
+  /** Pages épinglées dans le dock : elles s'effacent de la piste sur grand écran. */
+  pins: readonly Page[];
 }) {
   const { t } = useT();
   return (
@@ -84,6 +88,12 @@ function SpaceTabs({
             type="button"
             className={cn("space-tab", active && "space-tab-on")}
             aria-current={active ? "page" : undefined}
+            // Repère lu par le vol d'épingle (`TopNavDock`) : c'est ici qu'un
+            // onglet sorti du dock atterrit. `data-pinned` est masqué par CSS
+            // au-dessus de 1024 px seulement (argent.css) : sur téléphone, où
+            // le dock n'existe pas, la piste reste la seule porte vers les vues.
+            data-space-tab={view}
+            data-pinned={pins.includes(view) ? "" : undefined}
             onPointerEnter={() => preloadPage(view)}
             onFocus={() => preloadPage(view)}
             onClick={() => setPage(view)}
@@ -110,6 +120,7 @@ export default function PageHead({
   lead: ReactNode;
 }) {
   const { t } = useT();
+  const pins = usePins();
   const section = sectionForPage(page);
   const views = section ? pagesOfSection(section) : [];
   const multi = section !== null && views.length > 1;
@@ -124,12 +135,7 @@ export default function PageHead({
           de <main> (contexte d'empilement z-0) : il se peint derrière tout le
           contenu — poussière d'argent et lumière. */}
       <AmbientField />
-      <div
-        className={cn(
-          "app-page-head mx-auto w-full px-4 pt-3 md:px-6 md:pt-5 2xl:px-11",
-          PAGE_WIDTH,
-        )}
-      >
+      <div className={cn("app-page-head w-full pt-3 md:pt-5", PAGE_WIDTH)}>
         <MobileActions page={page} setPage={setPage} />
         <div className="app-page-titlebar">
           <div className="min-w-0 flex-1">
@@ -140,7 +146,9 @@ export default function PageHead({
           </div>
           {actions && <div className="app-page-actions">{actions}</div>}
         </div>
-        {multi && <SpaceTabs page={page} pages={views} label={title} setPage={setPage} />}
+        {multi && (
+          <SpaceTabs page={page} pages={views} label={title} setPage={setPage} pins={pins} />
+        )}
         {lead && <div className="app-page-lead">{lead}</div>}
       </div>
     </>

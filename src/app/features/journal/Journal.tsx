@@ -27,6 +27,7 @@ import {
 } from "@/domain/tradeCalcs";
 import { exportTradesCSV } from "./exportCsv";
 import { cn } from "@/shared/ui/cn";
+import { Halftone } from "@/shared/ui/Halftone";
 import { stripRichText } from "@/shared/richText";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
@@ -800,9 +801,33 @@ export default function Journal({
 
         {/* ── Desktop: Table ── */}
         <Card
-          className="dash-arrive hidden min-h-0 flex-1 flex-col overflow-hidden md:flex"
+          className="dash-arrive relative isolate hidden min-h-0 flex-1 flex-col overflow-hidden md:flex"
           style={{ "--d": "0.08s" } as CSSProperties}
         >
+          {/* Texture de fond du journal : une trame de points argentés,
+              STATIQUE et presque invisible. Elle ne bouge pas, ne réagit pas
+              au pointeur et se dessine en une seule image (animate=false) :
+              juste de la matière derrière les lignes, jamais quelque chose à
+              regarder. Le fond reprend la plaque de la carte (`--tv-plate-1`)
+              pour se fondre dedans. */}
+          <Halftone
+            className="pointer-events-none absolute inset-0 -z-10 opacity-[0.15]"
+            colors={["#0a0c10", "#12161b", "#1e242c", "#333b45"]}
+            background="#08080a"
+            animate={false}
+            interactive={false}
+            spacing={6}
+            dotSize={0.8}
+            minDot={0.2}
+            frequency={1.1}
+            flow={1}
+            bandWidth={1.2}
+            contrast={0.8}
+            glow={0.1}
+            fade={1}
+            fadeFrom="edges"
+            seed={4}
+          />
           <div
             ref={tableScrollRef}
             className="journal-scroll min-h-0 flex-1 overflow-auto overscroll-contain"
