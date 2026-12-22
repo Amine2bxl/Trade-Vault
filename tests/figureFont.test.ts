@@ -28,7 +28,6 @@ describe("typeface — Geist for text and numbers (D-023), Inter as fallback", (
   });
 
   test("the design docs record the split", () => {
-    expect(read("AGENTS.md")).toContain("Geist");
     expect(read("docs/DESIGN_SYSTEM.md")).toContain("Geist");
     expect(read("docs/memory/DECISIONS.md")).toContain("D-023");
   });

@@ -1,4 +1,13 @@
-# Exports du compte vitrine
+# Données d'exemple et exports du compte vitrine
+
+`showcase.json` est le compte de démonstration des captures de la vitrine
+(`scripts/capture-product.mjs`) : trades d'exemple, aucune donnée réelle. Le
+script ramène ses dates à la semaine en cours.
+
+Les fichiers ci-dessous servaient l'ancien harnais ; le script actuel ne les
+lit plus.
+
+## Exports
 
 Ce dossier contient ce que le harnais de capture (`scripts/capture-product.mjs`)
 ne sait PAS régénérer.

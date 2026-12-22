@@ -32,10 +32,6 @@ Un document par sujet ; une information vit à un seul endroit.
 | [`QUANT_CORRECTNESS_PROGRESS.md`](QUANT_CORRECTNESS_PROGRESS.md) | Registre opérationnel versionné du lot en cours : changements validés, tâches ouvertes et CI |
 | [`CHANGELOG.md`](CHANGELOG.md) | Journal des changements structurels |
 
-Les règles pour les agents IA sont dans [`../AGENTS.md`](../AGENTS.md). Les lois
-de design détaillées (couleur, typographie, motion, composants, navigation,
-copy de la landing) sont des skills dans [`../.claude/skills/`](../.claude/skills).
-
 ## Où modifier une grande feature
 
 | Je veux modifier… | J'ouvre |

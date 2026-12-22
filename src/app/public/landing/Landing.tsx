@@ -192,7 +192,7 @@ function ReseauxSociaux() {
 
 /**
  * L'ÉTOILE TRUSTPILOT — reproduite, pas inventée. Le carré `#00b67a` est la
- * marque déposée de Trustpilot, ZONE GELÉE (`AGENTS.md`) : elle ne suit aucun
+ * marque déposée de Trustpilot, ZONE GELÉE : elle ne suit aucun
  * thème. AUCUNE NOTE, AUCUN NOMBRE D'AVIS : les cinq carrés sont le LOGO, et
  * le lien mène à la vraie fiche.
  */
