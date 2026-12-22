@@ -128,4 +128,7 @@ Rien de cette liste n'est fait sans l'accord du propriétaire.
    par un : `trial-email`, `winback-email`, `report-push`, `goal-push`, `ai`.
 3. **E-mails de fin d'essai et de relance** : les garder ou les retirer, puisque l'essai n'est plus proposé.
 4. **Code `VAULT20` (−20 %)** cité dans la relance : le garder ou le retirer.
-5. **Autre session Claude** ayant fait la même fusion 264 + 266 : ne pas fusionner une seconde PR.
+5. **PR 268, ouverte en brouillon par une autre session** : elle contient aussi 264 et 266, refait la navigation,
+   le Journal et le Calendrier autrement, et recorrige trois bugs de la phase 2 (prix, objectif, jours). Les deux
+   ne peuvent pas être fusionnées telles quelles : choisir laquelle sert de base. En attendant, le chantier
+   continue sur la 264 seule, sans rien reprendre de la 268.
