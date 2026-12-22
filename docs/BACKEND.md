@@ -77,12 +77,25 @@ n'est jamais évalué sur une requête de page. Rate-limit par IP
 
 | Planning (UTC) | Chemin | Effet |
 | --- | --- | --- |
-| `0 6 1 * *` | `monthly-reports` | Rapport du mois écoulé par utilisateur actif, e-mail + push (`?report=YYYY-MM`) |
-| `0 8 * * *` | `lifecycle-emails` | Expirations d'essai, e-mails de cycle de vie, rappels d'objectifs, purge de `ai_agent_runs` (90 j) — best-effort |
+| `0 6 1 * *` | `monthly-reports` | Rapport du mois écoulé par utilisateur actif ; synthèse IA et notification (`?report=YYYY-MM`) si autorisées |
+| `0 8 * * *` | `lifecycle-emails` | Échéances d'accès, bienvenues manquées (3 jours), e-mails de fin d'essai et de relance. Enchaîne deux autres tâches : `goal-reminders` (le lundi) et `maintenance` (purges à 90 j, propositions échues) |
 | `0 5 * * *` | `economic-calendar` | Synchro Forex Factory → `economic_events` (semaine en cours ; `actual` non fourni par la source). Historique conservé 3 ans pour impact fort/moyen (actualités par trade), 90 j pour le reste. Remonte aussi UNE semaine passée manquante par passage |
 | `30 5 * * *` | `market-history` | Clôtures mensuelles de 17 actifs (indices, forex, matières premières, crypto) → `market_monthly_closes`. Chaîne Yahoo → Stooq → FRED (`modules/market-history/chain`) : première série valide (≥ 36 mois, sans trou, sans mouvement aberrant ; plus longue période récente continue), la source suivante sert de témoin (concordance médiane ≤ 3 % sur 24 mois = « vérifié »). Toutes en panne : rien n'est écrit, la dernière série reste servie. État : `market_history_sync` |
 | `0 3 * * *` | `pattern-scan` | Détection de motifs → propositions ([`AI.md`](AI.md) §4) |
 | `0 20 * * 1-5` et `0 21 * * 1-5` | `broker-sync` | Connexions broker actives non synchronisées depuis 1 h, AVANT la clôture CME de 17:00 ET (`/fill/list` ne rend que la séance en cours) — deux créneaux (`?slot=edt|est`), seul celui de la saison en cours à New York travaille (`cronSlotActive`) (§9) |
+
+**Interrupteurs** (`cron-tasks.ts`, tous fermés par défaut) :
+
+- `CRON_TASKS` : `on`, `dry` ou `off` par tâche. Absente de la liste, une tâche
+  tourne **à blanc** : elle compte ce qu'elle ferait et n'écrit que sa trace.
+- `CRON_ALLOW` : ce qui atteint un utilisateur ou coûte de l'argent
+  (`welcome-email`, `trial-email`, `winback-email`, `report-push`, `goal-push`,
+  `ai`). `welcome-email` commande aussi `/api/emails/welcome`.
+
+**Trace** : `runCronTask` écrit une ligne dans `cron_runs` par passage (heure,
+durée, mode, compteurs, erreur). Jamais de donnée personnelle : `safeError`
+retire adresses et identifiants. Lecture : `/dev/crons`, réservée à
+`ADMIN_EMAILS`. Sans la table, la trace va au journal du serveur.
 
 Garde-fous : `Authorization: Bearer $CRON_SECRET` obligatoire (refus sans
 secret configuré) ; client **service-role** limité à ces handlers ;
@@ -114,7 +127,9 @@ Les crons acceptent `GET` (Vercel Cron) et `POST` (appel manuel) —
 ## 6. E-mails, push, voix
 
 - **E-mails** : Resend (`RESEND_API_KEY`, `EMAIL_FROM`), gabarits HTML inline
-  (`email-templates.server.ts`), URL publique `PUBLIC_SITE_URL`.
+  (`email-templates.server.ts`) en français et en anglais selon
+  `profiles.language`, URL publique `PUBLIC_SITE_URL`. Un envoi raté rend sa
+  réservation dans `email_log` ; le passage quotidien réessaie.
 - **Web-push** : implémentation maison RFC 8291 (`push-crypto.server.ts`),
   VAPID ; service worker `public/sw-push.js`. La clé publique VAPID est
   publique par nature ; `VAPID_PRIVATE_KEY` est obligatoire.

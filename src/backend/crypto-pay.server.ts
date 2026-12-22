@@ -1,3 +1,4 @@
+import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import {
   applySubscriptionEvent,
@@ -95,7 +96,7 @@ export async function handleCryptoCheckout(request: Request): Promise<Response> 
   });
   const data = await res.json();
   if (!res.ok) {
-    console.error("commerce charge failed", data);
+    console.error("commerce charge failed", res.status);
     return json({ error: "charge creation failed" }, 500);
   }
   return json({ url: data.data.hosted_url });
@@ -207,7 +208,7 @@ export async function handleCryptoWebhook(request: Request): Promise<Response> {
     // Le traitement critique a échoué : on RETIRE la marque d'idempotence pour
     // que la nouvelle tentative de Coinbase ne soit pas dédoublonnée comme
     // « déjà traitée », puis on répond 500 pour la déclencher.
-    console.error("crypto activation failed", e);
+    console.error("crypto activation failed", safeError(e));
     const eventId = event.id ?? null;
     if (eventId) {
       await sb

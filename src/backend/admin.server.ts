@@ -1,3 +1,4 @@
+import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import { serviceClient, userFromRequest } from "./billing.server";
 import { isPaidPlan, type PaidPlan } from "../domain/plans";
@@ -71,7 +72,7 @@ export async function handleConvertLifetime(request: Request): Promise<Response>
     const converted = await convertAllSubscribersToLifetime(sb);
     return json({ converted });
   } catch (e) {
-    console.error("convert lifetime failed", e);
+    console.error("convert lifetime failed", safeError(e));
     return json({ error: "conversion failed" }, 500);
   }
 }
@@ -174,7 +175,7 @@ export async function findUserId(sb: any, email: string): Promise<string | null>
   const { data, error } = await sb.rpc("find_user_id_by_email", { p_email: target });
   if (!error) return (data as string | null) ?? null;
 
-  console.warn("[admin] find_user_id_by_email unavailable, falling back to scan", error);
+  console.warn("[admin] find_user_id_by_email unavailable, falling back to scan", safeError(error));
   for (let page = 1; page <= 20; page++) {
     const { data: list, error: listError } = await sb.auth.admin.listUsers({ page, perPage: 200 });
     if (listError || !list?.users?.length) return null;
@@ -182,7 +183,7 @@ export async function findUserId(sb: any, email: string): Promise<string | null>
     if (hit) return hit.id as string;
     if (list.users.length < 200) return null;
   }
-  console.error("[admin] user lookup exhausted the 4000-account scan limit for", target);
+  console.error("[admin] user lookup exhausted the 4000-account scan limit");
   return null;
 }
 

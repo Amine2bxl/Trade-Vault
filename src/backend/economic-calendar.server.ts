@@ -1,3 +1,5 @@
+import { runCronTask, safeError } from "./cron-runner.server";
+import { json } from "../shared/response";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   activeProvider,
@@ -204,8 +206,10 @@ export async function syncIfStale(): Promise<void> {
    « jours d'annonces » — le flux Forex Factory ne publie que la semaine en
    cours, l'historique n'existe donc que si on le garde. Le reste (impact
    faible, jours fériés) part après 90 jours, comme avant. */
+const minorCutoff = () => new Date(Date.now() - 90 * 86_400_000).toISOString();
+
 async function pruneOldEvents(sb: AnyClient): Promise<void> {
-  const minor = new Date(Date.now() - 90 * 86_400_000).toISOString();
+  const minor = minorCutoff();
   const all = new Date(Date.now() - 3 * 365 * 86_400_000).toISOString();
   const { error } = await sb
     .from("economic_events")
@@ -413,27 +417,29 @@ async function backfillNextMissingWeek(): Promise<void> {
 export async function handleEconomicCalendarCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
-  }
+  if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
 
-  const result = await syncEconomicCalendar();
+  return runCronTask("economic-calendar", async ({ dry }) => {
+    const sb = serviceClient();
+    if (!sb) return { error: "supabase service credentials missing" };
+    if (dry) {
+      const events = await activeProvider.fetchEvents();
+      const { count } = await sb
+        .from("economic_events")
+        .select("id", { count: "exact", head: true })
+        .lt("starts_at", minorCutoff())
+        .in("impact", ["low", "holiday"]);
+      return { events: events.length, toPrune: count ?? 0 };
+    }
 
-  const sb = serviceClient();
-  if (sb && result.ok) await pruneOldEvents(sb);
-  // Une semaine d'historique par passage, sans jamais faire échouer le cron.
-  await backfillNextMissingWeek().catch((e) =>
-    console.error("[economic-calendar] cron backfill failed", e),
-  );
-
-  // 200 même en échec : le cache précédent est toujours servi, l'incident est
-  // journalisé, et un 500 ne ferait que déclencher des alertes pour une
-  // situation que le prochain passage corrige de lui-même.
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: { "content-type": "application/json" },
+    const result = await syncEconomicCalendar();
+    if (result.ok) await pruneOldEvents(sb);
+    // Une semaine d'historique par passage, sans jamais faire échouer le cron.
+    await backfillNextMissingWeek().catch((e) =>
+      console.error("[economic-calendar] cron backfill failed", safeError(e)),
+    );
+    // Une panne de la source n'est pas un 500 : le cache précédent est toujours
+    // servi. La trace, elle, note l'échec.
+    return { events: result.upserted, error: result.ok ? undefined : result.error };
   });
 }

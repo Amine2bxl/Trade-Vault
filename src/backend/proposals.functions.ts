@@ -82,10 +82,7 @@ export const acceptProposal = createServerFn({ method: "POST" })
     });
     if (!check.ok) {
       // Refus JOURNALISÉ et rien de créé — l'exigence explicite du spec.
-      console.error("[proposals] rejected on accept", {
-        id: proposal.id,
-        reason: check.reason,
-      });
+      console.error("[proposals] rejected on accept", check.reason);
       return { ok: false, appliedRef: null, reason: check.reason };
     }
 

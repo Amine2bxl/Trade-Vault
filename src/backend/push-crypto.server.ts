@@ -1,6 +1,8 @@
 // Web Push (RFC 8291 / aes128gcm) primitives, shared by the user-triggered
 // sender (push.functions.ts) and the monthly-report cron. Server-only.
 
+import { safeError } from "./safe-error";
+
 export interface PushSubRow {
   id: string;
   endpoint: string;
@@ -260,11 +262,10 @@ export async function sendWebPush(
           await onGone?.(sub.id);
           return false;
         }
-        const text = await res.text().catch(() => "");
-        console.error("[push] send failed", res.status, text);
+        console.error("[push] send failed", res.status);
         return false;
       } catch (e) {
-        console.error("[push] error sending to subscription", e);
+        console.error("[push] error sending to subscription", safeError(e));
         return false;
       }
     }),

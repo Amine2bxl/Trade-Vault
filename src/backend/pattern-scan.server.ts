@@ -1,5 +1,7 @@
 import { serviceClient } from "./billing.server";
 import { json } from "../shared/response";
+import { effectAllowed } from "./cron-tasks";
+import { runCronTask, safeError, type CronResult } from "./cron-runner.server";
 import { chainNextInvocation, cursorFrom, runUserBatch } from "./cron-batch";
 import { scan } from "@/modules/patterns/scan";
 import { deriveAction } from "@/modules/patterns/derive";
@@ -46,22 +48,16 @@ import {
 const TRADE_COLS =
   "user_id, account_id, trade_date, pnl, risk_amount, r_multiple, mistakes, entry_time, exit_time, broker, review_pending";
 
-interface ScanReport {
-  users: number;
-  written: number;
-  suppressed: number;
-  /** Propositions réellement insérées — au plus une par utilisateur. */
-  proposed: number;
-  failed: number;
-}
-
 export async function handlePatternScanCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
   if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
+  return runCronTask("pattern-scan", ({ dry }) => scanPass(request, dry));
+}
 
+async function scanPass(request: Request, dry: boolean): Promise<CronResult> {
   const sb = serviceClient();
-  if (!sb) return json({ error: "supabase service credentials missing" }, 500);
+  if (!sb) return { error: "supabase service credentials missing" };
 
   const since = windowStart(new Date());
 
@@ -70,19 +66,19 @@ export async function handlePatternScanCron(request: Request): Promise<Response>
   // silence par `db.max_rows` : passé quelques centaines de trades sur la
   // fenêtre, la plupart des comptes n'étaient tout simplement plus scannés.
   const after = cursorFrom(request);
-  const startedAt = Date.now();
+  // La justification d'une proposition coûte un appel IA par compte au plus.
+  const withAi = effectAllowed("ai");
+  let written = 0;
+  let suppressed = 0;
+  let proposed = 0;
 
-  const report: ScanReport = { users: 0, written: 0, suppressed: 0, proposed: 0, failed: 0 };
-
-  const batch = await runUserBatch(sb, { since, after, startedAt }, async (userId) => {
-    const result = await scanUser(sb, userId, since);
-    report.written += result.written;
-    report.suppressed += result.suppressed;
-    if (result.proposed) report.proposed += 1;
+  const batch = await runUserBatch(sb, { since, after, startedAt: Date.now() }, async (userId) => {
+    if (dry) return;
+    const result = await scanUser(sb, userId, since, withAi);
+    written += result.written;
+    suppressed += result.suppressed;
+    if (result.proposed) proposed += 1;
   });
-
-  report.users = batch.processed;
-  report.failed = batch.failed;
 
   // Budget épuisé : on relance la suite. Sans ce chaînage, tout ce qui suivait
   // la coupure attendait le lendemain — et l'attendait encore, puisque le
@@ -92,15 +88,16 @@ export async function handlePatternScanCron(request: Request): Promise<Response>
     chained = await chainNextInvocation(request, { after: batch.lastUserId });
   }
 
-  return json(
-    {
-      ...report,
-      hasMore: batch.hasMore,
-      chained,
-      resumeAfter: batch.hasMore ? batch.lastUserId : null,
-    },
-    200,
-  );
+  return {
+    accounts: batch.processed,
+    written,
+    suppressed,
+    proposed,
+    failed: batch.failed,
+    hasMore: batch.hasMore,
+    chained,
+    resumeAfter: batch.hasMore ? batch.lastUserId : null,
+  };
 }
 
 async function scanUser(
@@ -108,6 +105,7 @@ async function scanUser(
   sb: any,
   userId: string,
   since: string,
+  withAi: boolean,
 ): Promise<{ written: number; suppressed: number; proposed: boolean }> {
   const [trades, sessions, known] = await Promise.all([
     // Provenance (lot 1) lue quand la base la porte : sans elle, l'ordre et
@@ -177,7 +175,7 @@ async function scanUser(
     written += 1;
   }
 
-  const proposed = await proposeOne(sb, userId, output.patterns, patternIds);
+  const proposed = withAi && (await proposeOne(sb, userId, output.patterns, patternIds));
   return { written, suppressed: output.suppressed, proposed };
 }
 
@@ -226,7 +224,7 @@ async function proposeOne(
       });
       raw = response.text;
     } catch (e) {
-      console.error("[pattern-scan] writer call failed", e);
+      console.error("[pattern-scan] writer call failed", safeError(e));
       return false;
     }
 
@@ -234,7 +232,7 @@ async function proposeOne(
     if (!result.ok) {
       // Refus JOURNALISÉ, rien d'inséré. Une justification refusée est un
       // silence, jamais un texte approximatif rattrapé par un gabarit.
-      console.error("[pattern-scan] writer output rejected", { userId, reason: result.reason });
+      console.error("[pattern-scan] writer output rejected", result.reason);
       return false;
     }
 
@@ -247,7 +245,7 @@ async function proposeOne(
     });
     if (error) {
       // Budget atteint ou proposition déjà vivante pour ce motif : attendu.
-      console.log("[pattern-scan] proposal not inserted", { userId, reason: error.message });
+      console.log("[pattern-scan] proposal not inserted", safeError(error));
       return false;
     }
     return true;

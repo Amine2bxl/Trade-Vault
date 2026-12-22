@@ -203,43 +203,15 @@ export default {
       }
       if (pathname === "/api/cron/lifecycle-emails" && isCronMethod(request.method)) {
         const { handleLifecycleCron } = await import("./backend/lifecycle-emails.server");
-        // Same daily tick also drives the weekly goal-plan push reminders
-        // (Mondays only — the handler itself gates the day). Best-effort:
-        // a reminder failure must never block the email run.
         const response = await handleLifecycleCron(request);
-        if (response.ok) {
-          try {
-            const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
-            await handleGoalRemindersCron(request);
-          } catch (e) {
-            console.error("[goal-reminders] cron failed", e);
-          }
-          // Rétention de la télémétrie IA (90 jours). Greffée sur ce même tick
-          // quotidien plutôt que sur un cron dédié : `ai_agent_runs` croissait
-          // linéairement sans jamais rien supprimer. Best-effort — une purge
-          // ratée ne doit jamais faire échouer l'envoi des emails.
-          try {
-            const { purgeOldAgentRuns } = await import("./backend/telemetry.server");
-            await purgeOldAgentRuns();
-          } catch (e) {
-            console.error("[telemetry] purge cron failed", e);
-          }
-          // Propositions échues. Greffé sur le même tick quotidien : une
-          // proposition de plus de quatorze jours s'appuie sur des données que
-          // le trader a dépassées, et tant qu'elle reste `pending` elle occupe
-          // une place du budget d'intervention sans rien proposer.
-          // Best-effort, comme les deux au-dessus.
-          try {
-            const { serviceClient } = await import("./backend/billing.server");
-            const { expireStaleProposals } = await import("./backend/proposals.functions");
-            const sb = serviceClient();
-            if (sb) {
-              const expired = await expireStaleProposals(sb);
-              if (expired > 0) console.log("[proposals] expired", expired);
-            }
-          } catch (e) {
-            console.error("[proposals] expiry sweep failed", e);
-          }
+        // Le même passage quotidien porte deux autres tâches, chacune avec son
+        // interrupteur et sa trace : les rappels d'objectifs (le lundi) et
+        // l'entretien de la base. L'échec de l'une n'arrête pas les autres.
+        if (response.status !== 401) {
+          const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
+          await handleGoalRemindersCron(request);
+          const { handleMaintenanceCron } = await import("./backend/maintenance.server");
+          await handleMaintenanceCron(request);
         }
         return response;
       }
