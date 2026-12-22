@@ -449,8 +449,9 @@ const Cta: React.FC<{ lang: Lang; frame: number }> = ({ lang, frame }) => {
               transform: `translateY(${(1 - wd) * 110}%)`,
             }}
           >
-            <span style={{ fontWeight: 500, opacity: 0.65 }}>Trade</span>
-            <span style={{ fontWeight: 800 }}>Vault</span>
+            <span style={{ fontWeight: 600, letterSpacing: "0.2em", marginRight: "-0.2em" }}>
+              LUNEA
+            </span>
           </div>
         </div>
         <div
@@ -474,11 +475,10 @@ const Cta: React.FC<{ lang: Lang; frame: number }> = ({ lang, frame }) => {
             padding: "34px 64px",
             borderRadius: 30,
             background: C.accent,
-            color: "#fff",
+            color: "#010102",
             fontWeight: 700,
             fontSize: 46,
             letterSpacing: "-0.01em",
-            textShadow: "0 1px 2px rgb(0 0 0 / 0.35)",
             boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px rgb(0 0 0 / 0.5)",
             opacity: Math.min(1, bt * 1.5),
             transform: `scale(${0.85 + 0.15 * bt})`,
