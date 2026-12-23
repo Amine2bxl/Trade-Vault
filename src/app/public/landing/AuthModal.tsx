@@ -238,15 +238,8 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
                 rel="noreferrer"
                 className="inline-flex items-center gap-2.5 rounded-full border border-white/[.08] bg-white/[.03] py-1.5 pl-2 pr-3.5 transition hover:border-[#00b67a]/40 hover:bg-white/[.05]"
               >
-                <span className="flex gap-0.5">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <span
-                      key={i}
-                      className="grid h-4 w-4 place-items-center rounded-[2px] bg-[#00b67a]"
-                    >
-                      <Icon n="star" cls="h-2.5 w-2.5 text-white fill-white" />
-                    </span>
-                  ))}
+                <span className="grid h-4 w-4 place-items-center rounded-[2px] bg-[#00b67a]">
+                  <Icon n="star" cls="h-2.5 w-2.5 text-white fill-white" />
                 </span>
                 <span className="text-xs font-semibold text-slate-300">
                   {t("auth.trustpilot")} <span className="text-white font-bold">Trustpilot</span>

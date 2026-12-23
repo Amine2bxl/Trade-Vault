@@ -198,14 +198,7 @@ function NotFoundComponent() {
      le temps qu'un déploiement se propage est le cas le plus fréquent, et
      recharger la résout. Quand ce n'est pas ça, le bouton bordé à côté
      ramène à l'accueil. */
-  return (
-    <ErrorScreen
-      code="404"
-      title="This page slipped the market"
-      subtitle="The page you're looking for doesn't exist or has been moved. Let's get you back on the chart."
-      onRetry={() => window.location.reload()}
-    />
-  );
+  return <ErrorScreen code="404" onRetry={() => window.location.reload()} />;
 }
 
 // Le type vient du routeur : depuis 1.170, `error` y est `unknown` (une
@@ -220,8 +213,6 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <ErrorScreen
       code="500"
-      title="Something broke on our end"
-      subtitle="A gear slipped while loading this page. Your data is safe — try again, or head back to your dashboard."
       onRetry={() => {
         // Un fichier de code qui n'a pas pu être chargé reste en échec dans ce
         // document (React garde l'import rejeté) : « Réessayer » rejouait la

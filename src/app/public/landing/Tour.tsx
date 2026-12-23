@@ -37,9 +37,9 @@ export interface EcranBento {
 }
 
 function CarteBento({ e }: { e: EcranBento }) {
-  const { t } = useLandingT();
-  const src = shot(e.nom);
-  const srcMobile = shot(`${e.nom}-m`);
+  const { t, lang } = useLandingT();
+  const src = shot(e.nom, lang);
+  const srcMobile = shot(`${e.nom}-m`, lang);
   return (
     <article className={`reveal lq-bento-card lq-span-${e.largeur}`} data-shot={e.nom}>
       <div className="lq-bento-text">

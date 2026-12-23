@@ -84,7 +84,7 @@ export interface StreakStats extends StreakResult {
   total: number;
 }
 
-/** Une période complétée, au format du composant StreakCalendar. */
+/** Une période complétée. */
 export interface StreakPeriod {
   periodStart: string;
   periodEnd: string;

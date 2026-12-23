@@ -274,7 +274,7 @@ export function MemoryLines({
       )}
       {reminder && (
         <div className="space-y-0.5">
-          <p className="tv-label text-amber-300">
+          <p className="tv-label text-slate-400">
             {t(reminder.kind === "next" ? "chk.missedNext" : "chk.missedLesson").replace(
               "{date}",
               day(reminder.date),

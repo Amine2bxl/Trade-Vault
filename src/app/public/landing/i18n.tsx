@@ -27,6 +27,7 @@ import {
 // La langue servie vit dans `shared/lang.ts` — un module sans dépendance, pour
 // que `__root.tsx` puisse la lire sans traîner tout ce dictionnaire dans le
 // chunk d'entrée de chaque route. Réexportée ici par commodité.
+import { frenchSpaces } from "@/shared/frenchSpaces";
 export { SSR_LANG } from "@/shared/lang";
 import { SSR_LANG, FR_PREFIX } from "@/shared/lang";
 import { lireLePassage, noterLePassage } from "./langSwap";
@@ -437,8 +438,8 @@ const M: Record<string, Msg> = {
   "hero.h1a": { en: "You know how to trade.", fr: "Tu sais trader." },
 
   "hero.sub": {
-    en: "LUNEA reads your history and puts a number on what indiscipline costs you - size drift after a loss, overtrading, off-plan entries - then hands you one rule to hold tomorrow.",
-    fr: "LUNEA lit ton historique et chiffre ce que l'indiscipline te coûte - dérive de taille après une perte, overtrading, entrées hors plan - puis te donne une seule règle à tenir demain.",
+    en: "LUNEA reads your history and puts a number on what indiscipline costs you (size drift after a loss, overtrading, off-plan entries), then hands you one rule to hold tomorrow.",
+    fr: "LUNEA lit ton historique et chiffre ce que l'indiscipline te coûte (taille qui grossit après une perte, overtrading, entrées hors plan), puis te donne une seule règle à tenir demain.",
   },
   /* LE TITRE SE LIT EN TROIS TEMPS, ET LE TROISIÈME EST ACCENTUÉ.
      Le second membre restait gris : il énonce le problème, et peindre un
@@ -546,8 +547,8 @@ const M: Record<string, Msg> = {
     fr: "Demande n'importe quoi. Il répond depuis tes trades.",
   },
   "v2.s2.d": {
-    en: "Every claim carries its number, its period and its sample size. It analyses your past - it never predicts the market.",
-    fr: "Chaque affirmation porte son chiffre, sa période et son échantillon. Il analyse ton passé - jamais le marché à venir.",
+    en: "Every claim carries its number, its period and its sample size. It analyses your past and never predicts the market.",
+    fr: "Chaque affirmation porte son chiffre, sa période et son échantillon. Il analyse ton passé, jamais le marché à venir.",
   },
   "v2.s3.t": {
     en: "Which setup pays you. Which one bleeds you.",
@@ -633,8 +634,8 @@ const M: Record<string, Msg> = {
      synchro broker, il n'y a pas d'API : import CSV, copier-coller, saisie,
      démo). */
   "platforms.label": {
-    en: "Your trades get in - instantly",
-    fr: "Tes trades entrent - en un instant",
+    en: "Start your way",
+    fr: "Commence comme tu veux",
   },
   "platforms.i1": { en: "Universal CSV import", fr: "Import CSV universel" },
   "platforms.i2": { en: "Copy & paste", fr: "Copier-coller" },
@@ -657,8 +658,8 @@ const M: Record<string, Msg> = {
     fr: "Tu prends des trades que ton plan n'autorise pas",
   },
   "problem.p2.d": {
-    en: "FOMO, boredom, the need to win it back. The setup was on no list - and there was nothing to stop you.",
-    fr: "FOMO, ennui, besoin de se refaire. Le setup n'était sur aucune liste - et rien ne t'a arrêté.",
+    en: "FOMO, boredom, the need to win it back. The setup was on no list, and nothing stopped you.",
+    fr: "FOMO, ennui, besoin de se refaire. Le setup n'était sur aucune liste, et rien ne t'a arrêté.",
   },
   "problem.p3.t": { en: "You have no idea what it costs", fr: "Tu ignores ce que ça te coûte" },
   "problem.p3.d": {
@@ -674,7 +675,7 @@ const M: Record<string, Msg> = {
     fr: "La plupart des resets ne sont pas un échec de stratégie. C'est une règle cassée après une perte.",
   },
   "anchor.a.l": { en: "One challenge reset", fr: "Un reset de challenge" },
-  "anchor.a.v": { en: "€200-600", fr: "200-600 €" },
+  "anchor.a.v": { en: "€200–600", fr: "200 à 600 €" },
   "anchor.a.d": {
     en: "Paid again, every time, market price.",
     fr: "Repayé à chaque fois, prix du marché.",
@@ -689,8 +690,8 @@ const M: Record<string, Msg> = {
   "cookie.pill": { en: "Cookies", fr: "Cookies" },
   "cookie.aria": { en: "Cookie preferences", fr: "Préférences de cookies" },
   "cookie.done.aria": {
-    en: "Cookies accepted - review preferences",
-    fr: "Cookies acceptés - revoir les préférences",
+    en: "Cookies accepted: review preferences",
+    fr: "Cookies acceptés : revoir les préférences",
   },
   "cookie.title": { en: "Cookies and local storage", fr: "Cookies et stockage local" },
   "cookie.body": {
@@ -723,8 +724,8 @@ const M: Record<string, Msg> = {
 
   "proof.f3.l": { en: "AI coach available", fr: "coach IA disponible" },
   "proof.quote": {
-    en: "I built LUNEA because no journal ever told me why I was losing. It doesn't promise gains - it shows what your data says, names the habit behind it, and leaves the decision to you.",
-    fr: "J'ai construit LUNEA parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains - il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
+    en: "I built LUNEA because no journal ever told me why I was losing. It doesn't promise gains: it shows what your data says, names the habit behind it, and leaves the decision to you.",
+    fr: "J'ai construit LUNEA parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains : il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
   },
   "proof.author": { en: "LUNEA's creator", fr: "Le créateur de LUNEA" },
   "proof.author.sub": { en: "Trader, and first user", fr: "Trader, et premier utilisateur" },
@@ -828,8 +829,8 @@ const M: Record<string, Msg> = {
     fr: "Le gratuit est-il vraiment gratuit ?",
   },
   "price.faq1.a": {
-    en: "Yes. No deadline, no card, nothing that expires. Ten new trades a month is the only limit.",
-    fr: "Oui. Sans échéance, sans carte, rien qui expire. Dix nouveaux trades par mois, c'est la seule limite.",
+    en: "Yes. No deadline, no card, nothing that expires. The limits: ten new trades a month, one account, three questions a day to Jarvis.",
+    fr: "Oui. Sans échéance, sans carte, rien qui expire. Les limites : dix nouveaux trades par mois, un compte, trois questions par jour à Jarvis.",
   },
   "price.faq2.q": {
     en: "What if I stay on the free plan?",
@@ -916,16 +917,16 @@ const M: Record<string, Msg> = {
     fr: "Mes données de trading sont-elles sécurisées ?",
   },
   "faq.a5": {
-    en: "Encrypted in transit and at rest. Stripe payments. We never touch your broker account, and your full history is exportable at any time.",
-    fr: "Chiffrées en transit et au repos. Paiements Stripe. On ne touche jamais à ton compte de courtage, et ton historique complet est exportable à tout moment.",
+    en: "Encrypted in transit and at rest. Stripe payments. We never place an order on your broker account, and your full history is exportable at any time.",
+    fr: "Chiffrées en transit et au repos. Paiements Stripe. On ne passe jamais d'ordre sur ton compte de courtage, et ton historique complet est exportable à tout moment.",
   },
   "faq.q6": {
     en: "Can I import my existing history?",
     fr: "Puis-je importer mon historique existant ?",
   },
   "faq.a6": {
-    en: "Yes. Import a CSV from your broker and LUNEA structures it automatically - or paste, log by hand, or start with demo trades.",
-    fr: "Oui. Importe un CSV depuis ton courtier et LUNEA structure tout automatiquement - ou colle, saisis à la main, ou démarre avec des trades de démo.",
+    en: "Yes. Import a CSV from your broker and LUNEA structures it automatically. Or paste, log by hand, or start with demo trades.",
+    fr: "Oui. Importe un CSV depuis ton courtier et LUNEA structure tout automatiquement. Ou colle, saisis à la main, ou démarre avec des trades de démo.",
   },
 
   "cta.note": {
@@ -1054,5 +1055,5 @@ const M: Record<string, Msg> = {
 export function tr(lang: LandingLang, key: LandingKey): string {
   const m = M[key];
   if (!m) return key;
-  return m[lang] ?? m.en;
+  return lang === "fr" ? frenchSpaces(m.fr) : (m[lang] ?? m.en);
 }

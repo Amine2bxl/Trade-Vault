@@ -28,7 +28,11 @@ const SRC = resolve(import.meta.dir, "..", "src");
  * Chaque entrée est un SIGNALEMENT, pas un déchet à balayer. La retirer d'ici
  * veut dire « le problème est réglé », pas « on a cessé d'en parler ».
  */
-const UNREACHED: Record<string, string> = {};
+const UNREACHED: Record<string, string> = {
+  /* Interface complète du moteur `modules/probability`, gardée par décision du
+     propriétaire (docs/FEATURES.md) : la page Monte Carlo est celle qu'on voit. */
+  "app/features/simulator/Simulator.tsx": "page non montée, gardée volontairement",
+};
 
 function sourceFiles(dir: string): string[] {
   const out: string[] = [];

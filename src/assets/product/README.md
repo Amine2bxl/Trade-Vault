@@ -30,6 +30,9 @@ ramenées à la semaine en cours). La vitrine le dit sous les captures
 ses chiffres sont calculés sur ce compte, et la vitrine l'annonce
 (`lq.jarvis.demo`).
 
+Et une version française, `<nom>-fr` / `<nom>-m-fr` (`LANGUE=fr`), servie sur
+`/fr` ; absente, la capture anglaise la remplace.
+
 Chaque écran a AUSSI une variante `<nom>-m` : le même écran photographié à
 390px de large. La vitrine la sert sous 640px via `<picture>`. Sans elle, le
 téléphone reçoit la capture de bureau réduite à l'échelle 0,26 — illisible.

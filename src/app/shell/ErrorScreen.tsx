@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Home, RotateCw } from "@/shared/ui/iconsPublic";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
@@ -26,17 +27,48 @@ import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
  * luminosité verrouillée de l'application) : correct dans un tableau de
  * bord dense, terne sur un écran vide où il est le seul objet coloré.
  */
+const COPY = {
+  en: {
+    label: "Error",
+    "404": ["This page doesn't exist", "The link may be old, or the address mistyped."],
+    "500": ["Something went wrong", "Your data is safe. Try again, or go back to LUNEA."],
+    retry: "Try again",
+    home: "Back to LUNEA",
+  },
+  fr: {
+    label: "Erreur",
+    "404": ["Cette page n'existe pas", "Le lien est peut-être ancien, ou l'adresse mal tapée."],
+    "500": ["Un problème est survenu", "Tes données sont intactes. Réessaie, ou reviens à LUNEA."],
+    retry: "Réessayer",
+    home: "Revenir à LUNEA",
+  },
+} as const;
+
+/** La langue du visiteur, lue SANS contexte (l'arbre est peut-être cassé) :
+ *  son choix dans l'app ou sur la vitrine. Sans choix, l'anglais, comme la vitrine. */
+function visitorLang(): keyof typeof COPY {
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem("tv.lang") ?? localStorage.getItem("tv.landing.lang");
+  } catch {
+    /* stockage inaccessible */
+  }
+  return stored?.startsWith("fr") ? "fr" : "en";
+}
+
 export default function ErrorScreen({
   code,
-  title,
-  subtitle,
   onRetry,
 }: {
-  code: string;
-  title: string;
-  subtitle: string;
+  code: "404" | "500";
   onRetry?: () => void;
 }) {
+  // Anglais au rendu serveur, puis la langue du visiteur : pas de divergence
+  // d'hydratation.
+  const [lang, setLang] = useState<keyof typeof COPY>("en");
+  useEffect(() => setLang(visitorLang()), []);
+  const copy = COPY[lang];
+  const [title, subtitle] = copy[code];
   return (
     <div className="err-ecran">
       {/* Le fond de la vitrine : une grille fine, une nappe d'accent en haut à
@@ -53,7 +85,9 @@ export default function ErrorScreen({
         </div>
 
         <div className="err-carte">
-          <span className="err-etiquette">Error {code}</span>
+          <span className="err-etiquette">
+            {copy.label} {code}
+          </span>
 
           <svg className="err-spark" viewBox="0 0 200 44" fill="none" aria-hidden="true">
             <path
@@ -79,14 +113,14 @@ export default function ErrorScreen({
           <div className="mt-8 flex flex-wrap justify-center gap-2.5">
             {onRetry && (
               <button onClick={onRetry} className="err-cta">
-                <RotateCw className="h-4 w-4" /> Try again
+                <RotateCw className="h-4 w-4" /> {copy.retry}
               </button>
             )}
             {/* « Back to dashboard » supposait un compte. Cette page s'atteint
               aussi depuis la vitrine et les pages publiques, où la personne
               n'en a pas encore. */}
             <Link to="/" className="err-cta-2">
-              <Home className="h-4 w-4" /> Back to LUNEA
+              <Home className="h-4 w-4" /> {copy.home}
             </Link>
           </div>
         </div>

@@ -1319,34 +1319,18 @@
  *
  * Une liste de filets horizontaux ne dit pas qu'elle est cliquable, et une
  * fois une réponse ouverte, rien ne dit LAQUELLE : le titre blanc se perd
- * entre deux paragraphes gris. Deux signaux, et pas un de plus — un fond à
- * peine plus clair au survol, un rail d'accent sur la ligne ouverte.
- *
- * Le rail est posé en `::before` plutôt qu'en bordure gauche : une bordure
- * décalerait le texte de deux pixels à chaque ouverture, et la liste
- * entière tressauterait. */
+ * entre deux paragraphes gris. Le chevron
+ * et le titre blanc marquent la ligne ouverte ; le survol, un fond à peine
+ * plus clair. */
 .landing-root .faq-ligne {
   position: relative;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
   transition: background-color 180ms var(--lp-expo);
 }
-.landing-root .faq-ligne::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: -1rem;
-  width: 2px;
-  border-radius: 2px;
-  background: transparent;
-  transition: background-color 220ms var(--lp-expo);
-}
 @media (hover: hover) {
   .landing-root .faq-ligne:hover {
     background: rgb(255 255 255 / 0.015);
   }
-}
-.landing-root .faq-ligne[data-ouverte="oui"]::before {
-  background: var(--tv-accent);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1814,15 +1798,6 @@
   flex-direction: column;
   overflow: hidden;
   padding: 28px;
-}
-/* Le rail rouge porte seul le sens « ce que ça coûte » : trois pixels, pas
-   un aplat. */
-.landing-root .lq-rail {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 3px;
-  background: var(--tv-chart-red);
 }
 .landing-root .lq-price-tile {
   display: flex;

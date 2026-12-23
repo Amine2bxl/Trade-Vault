@@ -5,7 +5,8 @@
  *   VITE_SUPABASE_URL=http://127.0.0.1:5299 VITE_SUPABASE_PUBLISHABLE_KEY=stub \
  *   SUPABASE_URL=http://127.0.0.1:5299 SUPABASE_PUBLISHABLE_KEY=stub \
  *     bunx vite dev --host 127.0.0.1 --port 5281 &
- *   node scripts/capture-product.mjs src/assets/product
+ *   node scripts/capture-product.mjs src/assets/product          # anglais
+ *   LANGUE=fr node scripts/capture-product.mjs src/assets/product # `<nom>-fr`
  *
  * C'est la vraie application, sur un compte de démonstration
  * (`scripts/fixtures/showcase.json`, trades d'exemple) : mêmes composants,
@@ -23,6 +24,8 @@ import { fileURLToPath } from "node:url";
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const JOUR = 86_400_000;
+const FR = process.env.LANGUE === "fr";
+const dit = (en, fr) => (FR ? fr : en);
 
 /** Le jeu de données, décalé d'un nombre entier de semaines jusqu'à aujourd'hui. */
 function donnees() {
@@ -72,7 +75,12 @@ function conversation(seed) {
       role: "user",
       id: "u1",
       createdAt,
-      blocks: [{ type: "markdown", content: "What is my most expensive mistake?" }],
+      blocks: [
+        {
+          type: "markdown",
+          content: dit("What is my most expensive mistake?", "Quelle erreur me coûte le plus ?"),
+        },
+      ],
     },
     {
       role: "assistant",
@@ -81,28 +89,42 @@ function conversation(seed) {
       blocks: [
         {
           type: "markdown",
-          content: `The most expensive is **${pire.nom}**: **${usd(pire.cout)}** across **${pire.n}** trades. Your journal is at **${usd(pnl(trades))}**, win rate **${wr}%**, profit factor **${pf}**.`,
+          content: dit(
+            `The most expensive is **${pire.nom}**: **${usd(pire.cout)}** across **${pire.n}** trades. Your journal is at **${usd(pnl(trades))}**, win rate **${wr}%**, profit factor **${pf}**.`,
+            `La plus chère est **${pire.nom}** : **${usd(pire.cout)}** sur **${pire.n}** trades. Ton journal est à **${usd(pnl(trades))}**, avec **${wr} %** de réussite et un facteur de profit de **${pf}**.`,
+          ),
         },
         {
           type: "insight",
-          patternLabel: "Costliest mistake",
+          patternLabel: dit("Costliest mistake", "Erreur la plus chère"),
           metrics: [
-            { label: "Mistake", value: pire.nom },
-            { label: "Occurrences", value: String(pire.n) },
-            { label: "Net cost", value: usd(pire.cout), tone: "down" },
+            { label: dit("Mistake", "Erreur"), value: pire.nom },
+            { label: dit("Occurrences", "Fois"), value: String(pire.n) },
+            { label: dit("Net cost", "Coût net"), value: usd(pire.cout), tone: "down" },
           ],
         },
         {
           type: "mission",
-          title: "Recommended plan",
+          title: dit("Recommended plan", "Plan conseillé"),
           items: [
-            "After a loss, step away for 15 minutes.",
-            `Goal: zero "${pire.nom}" in your next 10 trades.`,
+            dit(
+              "After a loss, step away for 15 minutes.",
+              "Après une perte, 15 minutes loin de l'écran.",
+            ),
+            dit(
+              `Goal: zero "${pire.nom}" in your next 10 trades.`,
+              `Objectif : zéro « ${pire.nom} » sur tes 10 prochains trades.`,
+            ),
           ],
           cta: {
-            label: "Add this rule to my checklist",
+            label: dit("Add this rule to my checklist", "Ajouter cette règle à ma checklist"),
             tool: "createChecklist",
-            payload: { ruleText: "After a loss, step away for 15 minutes." },
+            payload: {
+              ruleText: dit(
+                "After a loss, step away for 15 minutes.",
+                "Après une perte, 15 minutes loin de l'écran.",
+              ),
+            },
           },
         },
       ],
@@ -119,12 +141,12 @@ async function photographier(sortie) {
   const stockage = {
     "tv.cookies.choice": "accepted",
     "tv.trustpilot.dismissed": "1",
-    "tv.lang": "en",
+    "tv.lang": dit("en", "fr"),
     "tv.dashboard.period": "all",
     [`tv:jarvis:conv:${uid}:index`]: JSON.stringify([
       {
         id: "demo",
-        title: "Most expensive mistake",
+        title: dit("Most expensive mistake", "Erreur la plus chère"),
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       },
@@ -145,6 +167,13 @@ async function photographier(sortie) {
     { page: "checklist", nom: "checklist", w: 2112, h: 460 },
     { page: "insights", nom: "jarvis", w: 2400, h: 690 },
   ];
+  // La langue du COMPTE prime sur celle du navigateur.
+  const doublure = process.env.SHOWCASE_STUB ?? "http://127.0.0.1:5299";
+  await fetch(`${doublure}/rest/v1/profiles?id=not.is.null`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ language: dit("en", "fr") }),
+  });
   const navigateur = await chromium.launch();
   const encodeur = await navigateur.newPage();
   const encoder = async (png, nom, w) => {
@@ -176,7 +205,7 @@ async function photographier(sortie) {
       isMobile: mobile,
       hasTouch: mobile,
       colorScheme: "dark",
-      locale: "en-US",
+      locale: dit("en-US", "fr-FR"),
       timezoneId: "Europe/Brussels",
     });
     await ctx.addInitScript((s) => {
@@ -184,20 +213,17 @@ async function photographier(sortie) {
     }, stockage);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => console.log("  [erreur page]", String(e).slice(0, 160)));
-    await p.goto(base, { waitUntil: "domcontentloaded", timeout: 90_000 });
-    await p.waitForTimeout(7000);
-    if (mobile) await p.getByRole("button", { name: "Menu" }).first().click();
-    await p
-      .getByRole("button", { name: /^(Log in|Sign in)$/ })
-      .first()
-      .click();
+    // Par l'adresse, pas par le bouton : un clic avant l'hydratation se perd.
+    await p.goto(`${base}/?auth=login`, { waitUntil: "load", timeout: 90_000 });
+    await p.waitForTimeout(5000);
     await p.locator("input[type=email]").fill(seed.user.email);
     await p.locator("input[type=password]").fill("stub-password");
+    await p.locator("form button[type=submit]").click();
     await p
-      .getByRole("button", { name: /^(Sign in|Log in)$/ })
-      .last()
-      .click();
-    await p.waitForTimeout(8000);
+      .locator(".top-nav, .mobile-nav")
+      .first()
+      .waitFor({ state: "attached", timeout: 60_000 });
+    await p.waitForTimeout(3000);
     const seules = process.env.ONLY?.split(",");
     for (const o of PAGES.filter((x) => !seules || seules.includes(x.nom))) {
       await p.goto(`${base}/${o.page}`, { waitUntil: "domcontentloaded" });
@@ -210,7 +236,7 @@ async function photographier(sortie) {
       await p.waitForTimeout(6000);
       await p.keyboard.press("Escape");
       if (o.page === "checklist") {
-        for (const nom of ["Long", "Focused"])
+        for (const nom of ["Long", dit("Focused", "Concentré")])
           await p
             .locator("main button")
             .filter({ hasText: new RegExp(`^${nom}$`) })
@@ -242,7 +268,7 @@ async function photographier(sortie) {
       }
       await encoder(
         await p.screenshot(clip ? { clip } : {}),
-        mobile ? `${o.nom}-m` : o.nom,
+        `${o.nom}${mobile ? "-m" : ""}${FR ? "-fr" : ""}`,
         mobile ? 780 : o.w,
       );
     }

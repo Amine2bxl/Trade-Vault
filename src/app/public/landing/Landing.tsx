@@ -235,10 +235,9 @@ function BandeConfiance({ t }: { t: (k: LandingKey) => string }) {
         rel="noopener noreferrer"
         className="inline-flex shrink-0 items-center gap-2.5 text-[13px] text-slate-400 transition-colors hover:text-white"
       >
-        <span className="flex items-center gap-1" aria-hidden>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <TrustpilotStar key={i} />
-          ))}
+        {/* UNE étoile, le logo : cinq étoiles pleines se liraient comme une note. */}
+        <span aria-hidden>
+          <TrustpilotStar />
         </span>
         {t("v2.trust.reviews")} <span className="font-semibold text-white">Trustpilot</span>
       </a>
@@ -489,7 +488,7 @@ function LandingPage() {
       `LUNEA · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lgOffre]}`,
     );
   };
-  const telephone = shot("dashboard-m");
+  const telephone = shot("dashboard-m", lang);
 
   /**
    * LA REPRISE APRÈS UN CHANGEMENT DE LANGUE : on retombe sur l'ancre
@@ -834,7 +833,6 @@ function LandingPage() {
 
             <div className="reveal lq-pricing tv-glow">
               <div className="lq-card lq-cost">
-                <span className="lq-rail" aria-hidden />
                 <p className="tv-label text-slate-500">{t("anchor.a.l")}</p>
                 <p className="lq-price-figure tv-figure mt-3 text-[var(--tv-chart-red)]">
                   {t("anchor.a.v")}

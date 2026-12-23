@@ -28,7 +28,7 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
         <div className="min-w-0">
           <h3 className="tv-title flex flex-wrap items-center gap-2">
             {t("behavior.title")}
-            <Badge variant="warning">{t("behavior.hypothetical")}</Badge>
+            <Badge variant="neutral">{t("behavior.hypothetical")}</Badge>
           </h3>
         </div>
         <SelectPicker

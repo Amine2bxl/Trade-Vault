@@ -397,7 +397,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
             <div className="divide-y divide-[var(--tv-border)]">
               <ResultRow label={t("calc.miniLots")} value={forex.miniLots.toFixed(1)} />
               <ResultRow label={t("calc.microLots")} value={forex.microLots.toFixed(0)} />
-              <ResultRow label={t("calc.units")} value={forex.units.toLocaleString()} />
+              <ResultRow label={t("calc.units")} value={forex.units.toLocaleString("en-US")} />
               <ResultRow
                 label={t("calc.pipValueAtSize")}
                 value={`$${forex.pipValueAtSize.toFixed(2)}`}

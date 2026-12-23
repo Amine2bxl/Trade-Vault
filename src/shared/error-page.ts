@@ -37,9 +37,7 @@ const ACCENT = "#dfe3e7";
 export function renderErrorPage(status = 500, title?: string, message?: string): string {
   const code = String(status);
   const heading = title ?? "Something broke on our end";
-  const sub =
-    message ??
-    "A gear slipped while loading this page. Your data is safe - refresh, or head back to LUNEA.";
+  const sub = message ?? "Your data is safe. Refresh, or go back to LUNEA.";
   return `<!doctype html>
 <html lang="en">
   <head>

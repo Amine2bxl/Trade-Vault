@@ -19,19 +19,17 @@ import type { PlanItem } from "./mistakePlan";
    ──────────────────────────────────────────────────────────────────────────*/
 
 /**
- * LE TON D'UNE VOIE — sa couleur, son icône, et ce que la colonne demande.
+ * LE TON D'UNE VOIE — son icône, et son intensité.
  *
- * Trois voies, trois registres : on INTERDIT, on TRAVAILLE, on FÉLICITE. La
- * couleur porte cette différence avant que le titre ne soit lu — c'est tout ce
- * qu'on lui demande, et c'est la raison pour laquelle « arrêtées » est en argent
- * plein alors que rien d'autre sur cette page ne l'est.
+ * Trois voies, trois registres : on INTERDIT, on TRAVAILLE, on FÉLICITE.
+ * L'icône et le titre portent la différence ; la couleur reste aux montants.
  */
 export type VoieId = "banish" | "work" | "stopped";
 
 export const TON_VOIE = {
-  banish: { Icone: Ban, texte: "text-red-400", pastille: "bg-red-400" },
-  work: { Icone: Wrench, texte: "text-amber-400", pastille: "bg-amber-400" },
-  stopped: { Icone: CheckCircle2, texte: "text-slate-200", pastille: "bg-slate-300" },
+  banish: { Icone: Ban, texte: "text-white", pastille: "bg-white" },
+  work: { Icone: Wrench, texte: "text-slate-300", pastille: "bg-slate-400" },
+  stopped: { Icone: CheckCircle2, texte: "text-slate-300", pastille: "bg-slate-600" },
 } as const satisfies Record<VoieId, unknown>;
 
 /**
@@ -276,12 +274,12 @@ function ItemPlan({
    ──────────────────────────────────────────────────────────────────────────*/
 
 /** La teinte d'une famille. La gravité de `MISTAKE_CLUSTERS` donne l'ordre du
- *  rouge au gris : le risque d'abord, la sortie en dernier. */
+ *  blanc au gris : le risque d'abord, la sortie en dernier. */
 const FAM_TEINTE: Record<string, string> = {
-  risk: "#f87171",
-  fomo: "#fb923c",
-  plan_violation: "#f59e0b",
-  exit: "#94a3b8",
+  risk: "#f4f6f8",
+  fomo: "#aab2bd",
+  plan_violation: "#6f7884",
+  exit: "#434a54",
 };
 
 /**

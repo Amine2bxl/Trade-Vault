@@ -60,10 +60,10 @@ const FAMILY_LABEL: Record<FamilyKey, MapKey> = {
 };
 
 const FAMILY_DOT: Record<FamilyKey, string> = {
-  fomo: "bg-orange-400",
-  plan_violation: "bg-amber-400",
-  risk: "bg-red-400",
-  exit: "bg-slate-400",
+  fomo: "bg-[#aab2bd]",
+  plan_violation: "bg-[#6f7884]",
+  risk: "bg-[#f4f6f8]",
+  exit: "bg-[#434a54]",
   other: "bg-slate-500",
 };
 
@@ -85,9 +85,9 @@ const SEVERITY_LABEL = {
 } as const satisfies Record<string, MapKey>;
 
 const SEVERITY_TONE: Record<string, string> = {
-  high: "text-red-400",
-  medium: "text-amber-400",
-  low: "text-slate-400",
+  high: "text-white font-semibold",
+  medium: "text-slate-300",
+  low: "text-slate-500",
 };
 
 const LOCALES: Record<string, string> = {

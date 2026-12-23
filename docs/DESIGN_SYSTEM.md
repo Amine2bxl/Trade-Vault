@@ -406,8 +406,7 @@ Import unique : `import { … } from "@/shared/ui"`. `shared/ui` n'importe jamai
 | Pages de paramètres | Listes groupées d'iOS : `SettingsHero` (carte héros commune — disque, surtitre, titre 20 px, phrase, chiffres `SettingsFact` ou action à droite), `SettingsGroup` (titre micro aligné sur le texte, plaque rayon 22, rangées de 60 px, filet rentré), `SettingsRow` (nom + aide à gauche, commande à droite), `SettingsAction` (rangée cliquable, icône en tuile de 32 px), `.tv-set-item` (rangée d'information), `Toggle` (46 × 28, ressort) — jamais de carte dans une carte |
 | Surfaces | `Card` (+ `CardHeader/Title/Body`), `Modal`, `Sheet`, `PageContainer` |
 | Structure de page | `PageHeader`, `SectionHeader`, `SubNav`, `PageToolbar` |
-| Données | `Kpi`, `KpiGrid`, `Metric`, `Table` (+ `THead`, `TBody`, `TR`, `TH`, `TD`, `TableScroll`), `Badge`, `EmptyState` |
-| Discipline | `StreakCard`, `StreakCalendar` |
+| Données | `Kpi`, `KpiGrid`, `Metric`, `Badge`, `EmptyState` |
 | Marque | `BrandWord`, `JarvisMark`, `JarvisOrb`, `CursorOrb` (vitrine), `CursorTrail` (app) |
 | Utilitaires | `cn` (clsx + tailwind-merge), `usePopPlacement` ; jetons dans `tokens.ts` |
 

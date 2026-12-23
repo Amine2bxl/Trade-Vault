@@ -88,7 +88,6 @@ describe("aucune date métier ne repasse par UTC", () => {
   const BUSINESS_DATE_FILES = [
     "../src/modules/notifications/rules.ts",
     "../src/modules/notifications/engine.ts",
-    "../src/shared/ui/StreakCalendar.tsx",
     "../src/app/trading/useEdgeScore.ts",
     "../src/app/trading/ruleAdherence.ts",
     "../src/app/trading/tradeFilter.ts",

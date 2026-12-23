@@ -99,7 +99,7 @@ function levelText(
   current: number | null | undefined,
 ): string | null {
   if (initial == null && current == null) return null;
-  const f = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  const f = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 6 });
   if (initial != null && current != null && current !== initial)
     return `${f(initial)} → ${f(current)}`;
   return f((initial ?? current) as number);

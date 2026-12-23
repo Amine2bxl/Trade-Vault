@@ -726,7 +726,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
             <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
             <span
               title={t("chk.streakHint")}
-              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-amber-300"
+              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-slate-200"
             >
               <Flame className="h-3 w-3" /> {streak} {t("chk.streakSuffix")}
             </span>

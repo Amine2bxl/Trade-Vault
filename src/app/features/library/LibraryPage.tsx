@@ -471,7 +471,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                         {(trade.isExample || trade.source === "backtest") && (
                           <div className="absolute left-2 top-2 flex items-center gap-1.5">
                             {trade.isExample && (
-                              <span className="rounded-md border border-amber-500/25 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                              <span className="rounded-md border border-white/15 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
                                 {t("journal.exampleBadge")}
                               </span>
                             )}
@@ -576,7 +576,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                             )}
                             {trade.reviewPending && (
                               <span
-                                className="ml-auto inline-flex items-center gap-1 text-amber-300/80"
+                                className="ml-auto inline-flex items-center gap-1 text-slate-400"
                                 title={t("journal.reviewNow")}
                               >
                                 <ClipboardCheck className="h-3 w-3" aria-hidden />

@@ -316,7 +316,7 @@ export default function DitherDonutChart({
                 </span>
                 <span className="flex shrink-0 items-center gap-3">
                   <span className="tv-figure tv-num text-xs text-slate-300">
-                    {values[i].toLocaleString()}
+                    {values[i].toLocaleString("en-US")}
                   </span>
                   <span className="tv-num w-9 text-right text-[11px] text-slate-500">{pct}%</span>
                 </span>

@@ -114,7 +114,7 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
     );
 
   const num = (n: number | null | undefined) =>
-    n == null ? "—" : n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+    n == null ? "—" : n.toLocaleString("en-US", { maximumFractionDigits: 6 });
   const levels: { label: string; value: number | null | undefined }[] = [
     { label: t("missed.field.entry"), value: missed.entryPrice },
     { label: t("missed.field.stop"), value: missed.stopPrice },

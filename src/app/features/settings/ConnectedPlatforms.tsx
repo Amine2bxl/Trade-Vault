@@ -424,7 +424,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
             }
           >
             <span className="tv-figure text-right text-sm text-slate-300">
-              {p.openQuantity ?? "—"} @ {p.avgEntryPrice?.toLocaleString() ?? "—"}
+              {p.openQuantity ?? "—"} @ {p.avgEntryPrice?.toLocaleString("en-US") ?? "—"}
             </span>
           </SettingsRow>
         ))}
