@@ -1,10 +1,5 @@
 import { describe, it, expect, beforeEach } from "bun:test";
-import {
-  readResponseLang,
-  writeResponseLang,
-  effectiveCopyLang,
-  type JarvisResponseLang,
-} from "../prefs";
+import { readResponseLang, writeResponseLang, effectiveCopyLang } from "../prefs";
 
 function installStorageMock() {
   const data = new Map<string, string>();

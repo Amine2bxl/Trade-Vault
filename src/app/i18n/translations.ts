@@ -2492,7 +2492,7 @@ const en = {
   "behavior.none":
     "No session can be replayed: the order of closes is not proven ({unknown} sessions set aside).",
   "behavior.result":
-    "The rule would have triggered in {triggered} of {evaluated} replayed sessions, removing {removed} trades.",
+    "The rule would have triggered in {triggered} of {evaluated} replayed sessions, removing {removed} [trade|trades].",
   "behavior.removedPnl": "Those trades returned",
   "behavior.compare": "replayed sessions",
   "behavior.excluded":
@@ -3091,7 +3091,7 @@ const en = {
   "planScale.yourAverageLossOn": "Your average loss, on one trade",
   "planScale.tradevaultProForA": "LUNEA Pro, for a month",
   "goals.currentValue": "Current value",
-  "tplan.complete": "complete",
+  "tplan.complete": "Plan filled in",
   "tplan.constitution": "At a glance",
   "tplan.applyStarter": "Apply recommended plan",
   "tplan.starterMission": "Follow one plan, one setup at a time. I protect my capital first.",

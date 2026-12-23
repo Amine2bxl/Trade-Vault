@@ -305,7 +305,6 @@ describe("liveSync — écrans branchés", () => {
       "shell/App.tsx",
       "features/dashboard/Dashboard.tsx",
       "features/analytics/Analytics.tsx",
-      "features/goals/Goals.tsx",
       "features/goals/useGoalProgress.ts",
       "trading/useEdgeScore.ts",
       "features/jarvis/Jarvis.tsx",

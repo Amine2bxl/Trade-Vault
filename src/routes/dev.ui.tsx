@@ -289,7 +289,7 @@ function DevUiBody({
           ))}
         </div>
         {isPage(previewPage) && (
-          <PageHead page={previewPage} setPage={noop} actions={head.actions} lead={head.lead} />
+          <PageHead page={previewPage} actions={head.actions} lead={head.lead} />
         )}
         {/* `&locked=1` pose le mur d'aperçu sur l'écran, comme `PageGate`. */}
         <PreviewWall

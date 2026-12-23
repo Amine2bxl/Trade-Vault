@@ -262,8 +262,3 @@ export function computeBehaviorSignals(trades: Trade[]): BehaviorSignals {
 
   return signals;
 }
-
-/** True when there is enough signal for the coach to be specific at all. */
-function hasBehaviorSignals(s: BehaviorSignals): boolean {
-  return Object.keys(s).length > 1;
-}

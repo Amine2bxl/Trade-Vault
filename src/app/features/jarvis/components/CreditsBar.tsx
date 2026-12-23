@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import { ArrowUpRight, Crown, Sparkles, Zap } from "@/shared/ui/icons";
+import { ArrowUpRight, Sparkles, Zap } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { AI_USAGE_EVENT, aiUsageToday, jarvisDailyLimit } from "../aiUsage";
@@ -47,17 +47,8 @@ export default function CreditsBar() {
   const exhausted = remaining === 0;
   const upgrade = () => window.dispatchEvent(new CustomEvent("tv:upgrade"));
 
-  /* ── ELITE : rien à vendre ── */
-  if (unlimited) {
-    return (
-      <div className="flex w-full min-w-0 items-center gap-2.5">
-        <span className="jarvis-plan-badge" data-tier={tier}>
-          <Crown className="h-3 w-3" aria-hidden />
-          {t(`credits.plan.${tier}`)}
-        </span>
-      </div>
-    );
-  }
+  /* ── ILLIMITÉ : rien à compter, rien à vendre, donc rien à afficher ── */
+  if (unlimited) return null;
 
   const counter = t("credits.left")
     .replace("{n}", String(remaining))

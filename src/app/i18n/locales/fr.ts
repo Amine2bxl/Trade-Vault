@@ -1491,7 +1491,7 @@ const fr: Dict = {
   "push.denied": "Permission refusée : active les notifications dans les réglages du navigateur.",
   "push.categories": "M'avertir de",
   "push.catDiscipline": "Discipline & règles",
-  "push.catGoals": "Objectifs & streaks",
+  "push.catGoals": "Objectifs et séries",
   "push.catRisk": "Risque & perte max",
   "push.catAi": "Observations de Jarvis",
   "push.catEconomic": "Annonces économiques majeures",
@@ -2425,9 +2425,9 @@ const fr: Dict = {
   "behavior.after": "S'arrêter après",
   "behavior.afterN": "{n} [perte~pertes d'affilée]",
   "behavior.none":
-    "Aucune séance ne peut être rejouée : l'ordre des clôtures n'est pas prouvé ({unknown} séances écartées).",
+    "Aucune séance ne peut être rejouée : l'ordre des clôtures n'est pas prouvé ({unknown} [séance écartée~séances écartées]).",
   "behavior.result":
-    "La règle se serait déclenchée dans {triggered} des {evaluated} séances rejouées, en retirant {removed} trades.",
+    "La règle se serait déclenchée dans {triggered} des {evaluated} séances rejouées, en retirant {removed} [trade~trades].",
   "behavior.removedPnl": "Ces trades ont rapporté",
   "behavior.compare": "séances rejouées",
   "behavior.excluded":
@@ -3034,7 +3034,7 @@ const fr: Dict = {
   "planScale.yourAverageLossOn": "Ta perte moyenne, sur un trade",
   "planScale.tradevaultProForA": "LUNEA Pro, pour un mois",
   "goals.currentValue": "Valeur actuelle",
-  "tplan.complete": "complet",
+  "tplan.complete": "Plan rempli",
   "tplan.constitution": "L'essentiel",
   "tplan.applyStarter": "Appliquer le plan recommandé",
   "tplan.starterMission": "Suivre un plan, un setup à la fois. Je protège d'abord mon capital.",

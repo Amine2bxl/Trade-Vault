@@ -283,7 +283,9 @@ export function directionLabel(d: "long" | "short" | "be"): string {
 }
 
 export function directionBadgeClass(d: "long" | "short" | "be"): string {
-  if (d === "long") return "bg-white/10 text-emerald-400";
-  if (d === "short") return "bg-red-500/15 text-red-400";
+  // Le sens n'est pas un résultat : vert et rouge restent au P&L, sinon un
+  // short gagnant se lit comme une perte.
+  if (d === "long") return "bg-white/10 text-white";
+  if (d === "short") return "bg-transparent text-slate-300 ring-1 ring-inset ring-white/20";
   return "bg-slate-500/15 text-slate-300";
 }

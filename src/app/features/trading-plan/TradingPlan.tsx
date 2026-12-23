@@ -304,10 +304,10 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
   }
 
   return (
-    /* Colonne de lecture de 1000 px, ALIGNÉE À GAUCHE sous le titre : un
-       `max-w` posé sur le conteneur le centrait, et le plan flottait décalé
-       de 140 px par rapport à l'en-tête et aux onglets. */
-    <PageContainer className="space-y-5 [&>*:not(#goals)]:max-w-[1000px]">
+    /* TOUTE LA LARGEUR (D-028) : sur grand écran les parties courtes vont par
+       deux (mission et risque, limites et routine), sinon un tiers de la page
+       restait vide à droite. */
+    <PageContainer className="space-y-5">
       {/* ══ LE PLAN EN UN COUP D'ŒIL — les chiffres qui agissent ailleurs, et
           les pages où ils agissent. Un clic mène à la partie qui les règle,
           un clic sur une page ouvre la page. Rien d'autre à lire. ══ */}
@@ -344,79 +344,83 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
         </div>
       </div>
 
-      {/* ── Mission & terrain ── */}
-      <Section id="plan-mission" icon={Compass} title={t("tplan.mission")}>
-        <Field label={t("tplan.myMissionReRead")}>
-          <Textarea
-            value={plan.mission}
-            onChange={(e) => update({ mission: e.target.value })}
-            placeholder={t("tplan.eGBecomeConsistent")}
-            rows={3}
-            className={inputCls}
-          />
-        </Field>
-        <div className="grid gap-3 md:grid-cols-2">
-          <Field label={t("tplan.marketsTraded")}>
-            <MarketChips
-              markets={plan.markets}
-              onChange={(m) => update({ markets: m })}
-              placeholder={t("tplan.nqEurusdEnter")}
-            />
-          </Field>
-          <Field label={t("tplan.tradingWindow")}>
-            <input
-              value={plan.sessions}
-              onChange={(e) => update({ sessions: e.target.value })}
-              placeholder={t("tplan.eG930")}
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* ── Mission & terrain ── */}
+        <Section id="plan-mission" icon={Compass} title={t("tplan.mission")}>
+          <Field label={t("tplan.myMissionReRead")}>
+            <Textarea
+              value={plan.mission}
+              onChange={(e) => update({ mission: e.target.value })}
+              placeholder={t("tplan.eGBecomeConsistent")}
+              rows={3}
               className={inputCls}
             />
           </Field>
-        </div>
-      </Section>
+          <div className="grid gap-3 md:grid-cols-2">
+            <Field label={t("tplan.marketsTraded")}>
+              <MarketChips
+                markets={plan.markets}
+                onChange={(m) => update({ markets: m })}
+                placeholder={t("tplan.nqEurusdEnter")}
+              />
+            </Field>
+            <Field label={t("tplan.tradingWindow")}>
+              <input
+                value={plan.sessions}
+                onChange={(e) => update({ sessions: e.target.value })}
+                placeholder={t("tplan.eG930")}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+        </Section>
 
-      {/* ── Risk management ── */}
-      <Section id="plan-risk" icon={ShieldAlert} title={t("tplan.risk")}>
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-5">
-          <NumField
-            label={t("tplan.maxRiskTrade")}
-            unit="%"
-            value={plan.risk.maxRiskPerTradePct}
-            onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))}
-            placeholder="1"
-          />
-          <NumField
-            label={t("tplan.maxDailyLoss")}
-            unit="%"
-            value={plan.risk.maxDailyLossPct}
-            onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
-            placeholder="3"
-          />
-          <NumField
-            label={t("tplan.maxWeeklyLoss")}
-            unit="%"
-            value={plan.risk.maxWeeklyLossPct}
-            onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))}
-            placeholder="6"
-          />
-          <NumField
-            label={t("tplan.minimumRR")}
-            unit="R"
-            value={plan.risk.minRR}
-            onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
-            placeholder="2"
-          />
-          {/* L'objectif du mois vit sur le profil (lu par le Dashboard) :
+        {/* ── Risk management ── */}
+        <Section id="plan-risk" icon={ShieldAlert} title={t("tplan.risk")}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
+            <NumField
+              label={t("tplan.maxRiskTrade")}
+              unit="%"
+              value={plan.risk.maxRiskPerTradePct}
+              onChange={(v) =>
+                update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))
+              }
+              placeholder="1"
+            />
+            <NumField
+              label={t("tplan.maxDailyLoss")}
+              unit="%"
+              value={plan.risk.maxDailyLossPct}
+              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
+              placeholder="3"
+            />
+            <NumField
+              label={t("tplan.maxWeeklyLoss")}
+              unit="%"
+              value={plan.risk.maxWeeklyLossPct}
+              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))}
+              placeholder="6"
+            />
+            <NumField
+              label={t("tplan.minimumRR")}
+              unit="R"
+              value={plan.risk.minRR}
+              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
+              placeholder="2"
+            />
+            {/* L'objectif du mois vit sur le profil (lu par le Dashboard) :
                 il se règle ici, au même titre que le risque. */}
-          <NumField
-            label={t("tplan.monthlyTarget")}
-            unit="%"
-            value={monthly}
-            onChange={updateMonthly}
-            placeholder="4"
-          />
-        </div>
-        <RiskScale risk={plan.risk} />
-      </Section>
+            <NumField
+              label={t("tplan.monthlyTarget")}
+              unit="%"
+              value={monthly}
+              onChange={updateMonthly}
+              placeholder="4"
+            />
+          </div>
+          <RiskScale risk={plan.risk} />
+        </Section>
+      </div>
 
       {/* ── Setups ── */}
       <Section
@@ -485,76 +489,82 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
         </div>
       </Section>
 
-      {/* ── Limits & discipline ── */}
-      <Section id="plan-limits" icon={Ban} title={t("tplan.limits")}>
-        <div className="mb-3 grid grid-cols-2 gap-3">
-          <NumField
-            label={t("tplan.maxTradesDay")}
-            unit=""
-            value={plan.limits.maxTradesPerDay}
-            onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))}
-            placeholder="3"
-          />
-          <NumField
-            label={t("tplan.stopAfterXLosses")}
-            unit=""
-            value={plan.limits.stopAfterLosses}
-            onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))}
-            placeholder="2"
-          />
-        </div>
-        <div className="grid gap-2.5 md:grid-cols-2">
-          <Toggle
-            checked={plan.limits.noNews}
-            onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
-            label={t("tplan.noTradingDuringHigh")}
-          />
-          <Toggle
-            checked={plan.limits.noRevenge}
-            onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
-            label={t("tplan.noRevengeTradingEver")}
-          />
-        </div>
-      </Section>
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* ── Limits & discipline ── */}
+        <Section id="plan-limits" icon={Ban} title={t("tplan.limits")}>
+          <div className="mb-3 grid grid-cols-2 gap-3">
+            <NumField
+              label={t("tplan.maxTradesDay")}
+              unit=""
+              value={plan.limits.maxTradesPerDay}
+              onChange={(v) =>
+                update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))
+              }
+              placeholder="3"
+            />
+            <NumField
+              label={t("tplan.stopAfterXLosses")}
+              unit=""
+              value={plan.limits.stopAfterLosses}
+              onChange={(v) =>
+                update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))
+              }
+              placeholder="2"
+            />
+          </div>
+          <div className="grid gap-2.5 md:grid-cols-2">
+            <Toggle
+              checked={plan.limits.noNews}
+              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
+              label={t("tplan.noTradingDuringHigh")}
+            />
+            <Toggle
+              checked={plan.limits.noRevenge}
+              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
+              label={t("tplan.noRevengeTradingEver")}
+            />
+          </div>
+        </Section>
 
-      {/* ── Routine ── */}
-      <Section id="plan-routine" icon={SunMedium} title={t("tplan.routine")}>
-        <div className="grid gap-3 md:grid-cols-3">
-          <Field label={t("tplan.preMarket")}>
-            <Textarea
-              value={plan.routine.preMarket}
-              onChange={(e) =>
-                update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
-              }
-              placeholder={t("tplan.checklistKeyLevelsNews")}
-              rows={4}
-              className={inputCls}
-            />
-          </Field>
-          <Field label={t("tplan.postMarket")}>
-            <Textarea
-              value={plan.routine.postMarket}
-              onChange={(e) =>
-                update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
-              }
-              placeholder={t("tplan.journalScreenshotsGrade10")}
-              rows={4}
-              className={inputCls}
-            />
-          </Field>
-          <Field label={t("tplan.weekly")}>
-            <Textarea
-              value={plan.routine.weekly}
-              onChange={(e) =>
-                update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
-              }
-              placeholder={t("tplan.tradeReviewStatsLessons")}
-              rows={4}
-              className={inputCls}
-            />
-          </Field>
-        </div>
-      </Section>
+        {/* ── Routine ── */}
+        <Section id="plan-routine" icon={SunMedium} title={t("tplan.routine")}>
+          <div className="grid gap-3 md:grid-cols-3">
+            <Field label={t("tplan.preMarket")}>
+              <Textarea
+                value={plan.routine.preMarket}
+                onChange={(e) =>
+                  update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
+                }
+                placeholder={t("tplan.checklistKeyLevelsNews")}
+                rows={4}
+                className={inputCls}
+              />
+            </Field>
+            <Field label={t("tplan.postMarket")}>
+              <Textarea
+                value={plan.routine.postMarket}
+                onChange={(e) =>
+                  update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
+                }
+                placeholder={t("tplan.journalScreenshotsGrade10")}
+                rows={4}
+                className={inputCls}
+              />
+            </Field>
+            <Field label={t("tplan.weekly")}>
+              <Textarea
+                value={plan.routine.weekly}
+                onChange={(e) =>
+                  update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
+                }
+                placeholder={t("tplan.tradeReviewStatsLessons")}
+                rows={4}
+                className={inputCls}
+              />
+            </Field>
+          </div>
+        </Section>
+      </div>
 
       {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
       <div id="plan-rules" className="animate-fade-in-up scroll-mt-6">

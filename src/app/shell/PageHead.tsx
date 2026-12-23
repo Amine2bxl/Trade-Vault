@@ -19,12 +19,10 @@ import { useT } from "../i18n/LanguageContext";
 const QUIET_TITLE = new Set<Page>(["dashboard"]);
 export default function PageHead({
   page,
-  setPage,
   actions,
   lead,
 }: {
   page: Page;
-  setPage: (page: Page) => void;
   actions: ReactNode;
   lead: ReactNode;
 }) {

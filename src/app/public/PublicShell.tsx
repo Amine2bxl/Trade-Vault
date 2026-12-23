@@ -1,4 +1,3 @@
-import { lazyPage } from "@/shared/lazy-page";
 import { BrandWord } from "@/shared/ui";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 

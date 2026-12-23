@@ -128,12 +128,12 @@ export default function PlanCard({
     // Deux colonnes sur grand écran : on ÉCRIT à gauche, on RELIT à droite
     // (mémoire, carte du plan, historique) — la colonne de lecture reste
     // collée pendant la saisie. Sur téléphone, la lecture passe d'abord :
-    // on relit avant d'écrire.
+    // on relit avant d'écrire. Rien à relire encore : une seule colonne.
     <div
-      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start"
+      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:has-[>aside:empty]:grid-cols-1"
       style={{ "--d": "0.08s" } as CSSProperties}
     >
-      <aside className="space-y-3 md:space-y-4 lg:sticky lg:top-24 lg:order-2">
+      <aside className="space-y-3 empty:hidden md:space-y-4 lg:sticky lg:top-24 lg:order-2">
         <MemoryLines memory={memory} reminder={reminder} />
         {ladder && (
           <Card variant="glass" pad="tight" className="hidden space-y-2 lg:block">

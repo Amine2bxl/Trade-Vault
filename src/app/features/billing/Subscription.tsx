@@ -1,3 +1,4 @@
+import { withFrenchFirst } from "@/shared/calendar-date";
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
@@ -95,7 +96,11 @@ export default function Subscription({
         : TIER_BY_ID[sub?.plan.startsWith("pro") ? "pro" : "elite"].name[lg];
 
   const dateFmt = useCallback(
-    (d: Date) => d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
+    (d: Date) =>
+      withFrenchFirst(
+        d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
+        lang,
+      ),
     [lang],
   );
   const fin = sub?.currentPeriodEnd ? dateFmt(sub.currentPeriodEnd) : null;

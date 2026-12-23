@@ -289,7 +289,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
     <PageContainer className="flex flex-col">
       {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
       <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
-        <div className="relative min-w-0 flex-1 md:max-w-sm">
+        <div className="relative min-w-0 flex-1 max-sm:basis-full md:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
@@ -519,20 +519,11 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                             >
                               {formatPnl(trade.pnl)}
                             </div>
-                            <div
-                              className={cn(
-                                "tv-figure tv-figure-secondary text-[11px]",
-                                r === null
-                                  ? "text-slate-500"
-                                  : be
-                                    ? "text-slate-400"
-                                    : r >= 0
-                                      ? "text-[var(--tv-chart-green)]/70"
-                                      : "text-[var(--tv-chart-red)]/70",
-                              )}
-                            >
-                              {r === null ? "—" : `${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
-                            </div>
+                            {r !== null && (
+                              <div className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
+                                {`${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -555,7 +546,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                         )}
 
                         {(quality > 0 || trade.mistakes.length > 0 || trade.reviewPending) && (
-                          <div className="mt-auto flex items-center gap-3 pt-0.5 text-[10px] text-slate-500">
+                          <div className="mt-auto flex h-4 items-center gap-3 text-[10px] text-slate-500">
                             {quality > 0 && (
                               <span
                                 className="inline-flex items-center gap-0.5"

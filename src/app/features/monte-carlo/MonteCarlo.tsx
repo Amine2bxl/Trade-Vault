@@ -37,7 +37,6 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { formatMoney } from "@/shared/currency";
-import { numericText } from "@/shared/ui/NumericText";
 import { nsKey, readJSON, writeJSON } from "@/app/utils/persistence";
 import { rejectFile } from "@/app/features/journal/csvImport";
 import { readStrategyCsv } from "./strategyCsv";
@@ -401,12 +400,7 @@ function StrategyLab({
               />
             )}
           </div>
-        ) : (
-          <div className="strategy-toolbar-lead">
-            <FlaskConical className="h-4 w-4 text-[var(--tv-highlight)]" />
-            <h2>{t("lab.title")}</h2>
-          </div>
-        )}
+        ) : null}
         {source && (
           <div className="strategy-toolbar-actions">
             <SelectPicker

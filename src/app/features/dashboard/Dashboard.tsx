@@ -1,3 +1,4 @@
+import { withFrenchFirst } from "@/shared/calendar-date";
 import { fill } from "@/shared/plural";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
@@ -434,11 +435,14 @@ export default function Dashboard({
 
   const dateLongue = useMemo(
     () =>
-      new Date().toLocaleDateString(lang, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      }),
+      withFrenchFirst(
+        new Date().toLocaleDateString(lang, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        }),
+        lang,
+      ),
     [lang],
   );
 

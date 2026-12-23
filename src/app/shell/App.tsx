@@ -141,7 +141,7 @@ import { previewTrades } from "../utils/previewTrades";
 import { prefetchInbox } from "../features/inbox/inboxCache";
 import { takeCheckoutIntent } from "../features/billing/checkoutIntent";
 import { checkoutErrorKey } from "../features/billing/subscriptionState";
-import { canLogTrade, isPlanLimitError } from "../utils/planLimits";
+import { canLogTrade } from "../utils/planLimits";
 import { computeBehavioral } from "@/domain/behavioral";
 import { useEconomicCalendar } from "../features/news/useEconomicCalendar";
 import { startOfWeek } from "../features/news/economicEvents";
@@ -1418,7 +1418,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         <PageErrorBoundary label="page_head" resetKey={page}>
-          <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
+          <PageHead page={page} actions={pageActions} lead={pageLead} />
         </PageErrorBoundary>
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (

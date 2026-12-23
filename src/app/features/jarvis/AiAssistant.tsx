@@ -1,11 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Trade, Page } from "@/app/types";
-import { cn } from "@/shared/ui/cn";
-import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loadJarvisProfile, type JarvisProfile } from "@/app/store";
 import { JARVIS_PROFILE_EVENT } from "./prefs";
-import { JarvisMark } from "@/shared/ui";
 import JarvisShell from "./JarvisShell";
 import type { JarvisContext } from "./context";
 import type { JarvisWorkspaceId } from "./workspaces";
@@ -18,7 +15,6 @@ import {
 } from "./conversations";
 import JarvisSidebar from "./components/JarvisSidebar";
 import CreditsBar from "./components/CreditsBar";
-import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 interface AiAssistantProps {
@@ -36,7 +32,6 @@ interface AiAssistantProps {
  */
 
 export default function AiAssistant({ trades, page }: AiAssistantProps) {
-  const { t } = useT();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | undefined>(undefined);
@@ -149,13 +144,6 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
       active = false;
     };
   }, [open, user?.id, conversationId]);
-
-  // Le dock ouvre directement sur la Conversation : on ouvre Jarvis pour lui
-  // parler, pas pour lire un tableau avant d'avoir le droit d'écrire.
-  const toggleOpen = () => {
-    if (!open) setActiveWorkspace("conversation");
-    setOpen((v) => !v);
-  };
 
   // Profil Jarvis chargé pour le contexte. L'édition vit dans Réglages → Profil.
   const [jarvisProfile, setJarvisProfile] = useState<JarvisProfile | null>(null);

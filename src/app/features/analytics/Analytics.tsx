@@ -1243,14 +1243,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                                 {/* Une case fait ~50px sur téléphone : « +$1,234 » en
                                 gras y débordait. Le montant compact (« +$1.2k »)
                                 tient, le détail exact reste dans l'infobulle. */}
-                                <span
-                                  className={cn(
-                                    "max-w-full truncate px-0.5",
-                                    cell.pnl >= 0
-                                      ? "text-[var(--tv-chart-green)]"
-                                      : "text-[var(--tv-chart-red)]",
-                                  )}
-                                >
+                                <span className="max-w-full truncate px-0.5 text-white">
                                   <span className="tv-num md:hidden">
                                     {formatMoney(cell.pnl, { signed: true, compact: true })}
                                   </span>
@@ -1258,7 +1251,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                                     {formatMoney(cell.pnl, { signed: true, whole: true })}
                                   </span>
                                 </span>
-                                <span className="tv-num font-medium text-slate-400">
+                                <span className="tv-num font-medium text-white/60">
                                   {cell.count}
                                 </span>
                               </>

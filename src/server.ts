@@ -4,7 +4,6 @@ import { consumeLastCapturedError } from "./shared/error-capture";
 import { renderErrorPage } from "./shared/error-page";
 import { SITE_URL } from "./shared/site";
 import { checkRateLimit } from "./backend/rate-limit.server";
-import { logger } from "./shared/logger";
 
 /**
  * Public routes worth indexing. The authenticated app is behind `/` and is

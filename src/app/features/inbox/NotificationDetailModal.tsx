@@ -23,7 +23,11 @@ interface Props {
 }
 
 /** L'essentiel, chiffré — dérivé du payload structuré de la notification. */
-function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, string]> {
+function essentials(
+  n: AppNotification,
+  t: (k: TKey) => string,
+  lang: string,
+): Array<[string, string]> {
   const d = n.data ?? {};
   const rows: Array<[string, string]> = [];
   if (typeof d.streak === "number") rows.push([t("inbox.essStreak"), `${d.streak}`]);
@@ -40,7 +44,7 @@ function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, 
       if (!Number.isNaN(at.getTime()))
         rows.push([
           t("inbox.essTime"),
-          at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
         ]);
     }
     if (typeof d.forecast === "string" && d.forecast)
@@ -54,7 +58,7 @@ function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, 
 }
 
 export default function NotificationDetailModal({ notification: n, onClose, onMarkRead }: Props) {
-  const { t } = useT();
+  const { t, lang } = useT();
 
   // Marquer lue dès l'ouverture — le badge se désincrémente en direct.
   useEffect(() => {
@@ -65,7 +69,7 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
   const ctaLabel = (n.data?.ctaLabel as string | undefined) ?? t("inbox.ctaDefault");
   const plan = (n.data?.plan as string | undefined) ?? t("inbox.planDefault");
   const catLabel = t(CATEGORY_LABEL[n.category] ?? "inbox.filterJarvis");
-  const rows = essentials(n, t);
+  const rows = essentials(n, t, lang);
 
   const go = () => {
     window.dispatchEvent(new CustomEvent("tv:navigate", { detail: notificationTarget(n) }));
@@ -100,7 +104,12 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
               {catLabel}
             </span>
           </div>
-          <p className="tv-row-label truncate">{new Date(n.createdAt).toLocaleString()}</p>
+          <p className="tv-row-label truncate">
+            {new Date(n.createdAt).toLocaleString(lang, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </p>
         </div>
         <button
           onClick={onClose}

@@ -1,3 +1,4 @@
+import { formatMoney } from "@/shared/currency";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Check, Lock, Crosshair, Plus, AlertTriangle } from "@/shared/ui/icons";
 import {
@@ -239,7 +240,9 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
           >
             <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden />
             <span className="tv-label text-slate-500">{t("calc.capital")}</span>
-            <span className="tv-figure text-sm text-white">${balance.toLocaleString()}</span>
+            <span className="tv-figure text-sm text-white">
+              {formatMoney(balance, { whole: true })}
+            </span>
             {activeAccount?.name && <span className="text-slate-500">· {activeAccount.name}</span>}
           </span>
         </div>

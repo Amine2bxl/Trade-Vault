@@ -1,5 +1,4 @@
 import type { Lang } from "../i18n/translations";
-import { SUPPORT_EMAIL } from "../types";
 
 /**
  * Copy for the /contact route. Same contract as `legal-content.ts`: this route

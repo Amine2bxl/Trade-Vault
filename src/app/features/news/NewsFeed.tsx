@@ -86,7 +86,7 @@ export default function NewsFeed({
           style={{ "--d": `${0.06 + Math.min(di, 6) * 0.04}s` } as CSSProperties}
         >
           <h2 id={`nw-day-${iso}`} className="nw-day-head">
-            <span className="capitalize">{dayLabel(date)}</span>
+            <span className="inline-block first-letter:uppercase">{dayLabel(date)}</span>
             {iso === todayIso && <span className="nw-day-tag">{t("news.today")}</span>}
             <span className="nw-day-n tv-num">
               {events.length === 1

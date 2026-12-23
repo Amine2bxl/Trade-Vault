@@ -276,7 +276,7 @@ export default function PromoCodeSection() {
                       ? ` · ${p.uses_count}/${p.max_uses}`
                       : ` · ${p.uses_count} ${t("promo.uses")}`}
                     {p.expires_at
-                      ? ` · ${t("promo.expires")} ${new Date(p.expires_at).toLocaleDateString()}`
+                      ? ` · ${t("promo.expires")} ${new Date(p.expires_at).toLocaleDateString(lang)}`
                       : ""}
                     {p.note ? ` · ${p.note}` : ""}
                   </div>
@@ -344,7 +344,7 @@ export default function PromoCodeSection() {
                                 : `-${p.discount_percent ?? 0}%`}
                           </span>
                           <span className="tv-figure tv-figure-secondary text-[10px] text-slate-600">
-                            {new Date(r.created_at).toLocaleDateString()}
+                            {new Date(r.created_at).toLocaleDateString(lang)}
                           </span>
                           <button
                             onClick={() => revoke(r)}

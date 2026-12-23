@@ -22,13 +22,13 @@ import { rendre, seedProfile, seedTrades, texte } from "./helpers/ecran";
 describe("Saisonnalité : le meilleur jour porte son vrai nom", () => {
   // Les mardis du jeu de données gagnent 1 250 $ : +300 (6 octobre),
   // +150 (13), +300 (20), +200 (8 septembre), +200 (15), +100 (22).
-  test("en anglais, mardi est « Tue »", () => {
+  test("en anglais, mardi est « Tuesday »", () => {
     const t = texte(rendre(<JournalSeasonality trades={seedTrades} tradesLoading={false} />));
-    expect(t).toContain("Tue +$1,250.00");
+    expect(t).toContain("Tuesday +$1,250.00");
   });
-  test("en français, mardi est « mar. »", () => {
+  test("en français, mardi est « Mardi »", () => {
     const t = texte(rendre(<JournalSeasonality trades={seedTrades} tradesLoading={false} />, "fr"));
-    expect(t).toMatch(/mar\. \+/);
+    expect(t).toContain("Mardi +$1,250.00");
   });
 });
 
@@ -182,7 +182,7 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
   } as unknown as Sub;
 
   for (const [lang, word, until] of [
-    ["fr", "Offert", "Accès offert jusqu'au 1 septembre 2027."],
+    ["fr", "Offert", "Accès offert jusqu'au 1er septembre 2027."],
     ["en", "Complimentary", "Complimentary access until"],
   ] as const)
     test(`en ${lang} : « ${word} » et la date de fin, ni tarif ni échéance`, () => {
@@ -197,7 +197,7 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
   test("un abonné mensuel par carte garde son prix et son échéance", () => {
     const paid = { ...sub, plan: "elite_monthly", source: "stripe" } as Sub;
     const t = texte(rendre(<Subscription trades={seedTrades} preview={paid} />, "fr"));
-    expect(t).toContain("Prochaine échéance 1 septembre 2027");
+    expect(t).toContain("Prochaine échéance 1er septembre 2027");
     expect(t).toMatch(/\d+ €/);
   });
 });

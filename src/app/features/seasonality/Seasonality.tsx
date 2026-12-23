@@ -33,8 +33,6 @@ import {
   BAR_FILL_RED,
   BAR_MAX,
   BAR_RADIUS,
-  CHART_GREEN,
-  CHART_RED,
   useChartAnimation,
   EQUITY_GRID,
   moneyAxisProps,

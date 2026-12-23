@@ -44,15 +44,16 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
 
       {r.sessionsEvaluated === 0 ? (
         <p className="tv-prose mt-3 text-slate-500">
-          {t("behavior.none").replace("{unknown}", String(r.sessionsUnknown))}
+          {fill(t("behavior.none"), { unknown: r.sessionsUnknown })}
         </p>
       ) : (
         <div className="mt-3 space-y-1.5">
           <p className="tv-prose text-slate-300">
-            {t("behavior.result")
-              .replace("{triggered}", String(r.sessionsTriggered))
-              .replace("{evaluated}", String(r.sessionsEvaluated))
-              .replace("{removed}", String(r.tradesRemoved))}
+            {fill(t("behavior.result"), {
+              triggered: r.sessionsTriggered,
+              evaluated: r.sessionsEvaluated,
+              removed: r.tradesRemoved,
+            })}
           </p>
           {r.tradesRemoved > 0 && (
             <p className="tv-prose text-slate-300">
