@@ -59,6 +59,7 @@ import {
   AXIS_TICK,
   BAR_FILL_GREEN,
   BAR_FILL_RED,
+  BAR_MAX,
   BAR_RADIUS,
   BAR_RADIUS_H,
   useChartAnimation,
@@ -106,6 +107,23 @@ const weekdayOf = (date: string) => new Date(`${date}T12:00:00`).getDay();
 
 const ALL_PERIOD: RangeValue<AnalyticsPeriod> = { kind: "preset", preset: "all" };
 const NO_DAYS: string[] = [];
+
+/** L'étiquette d'une tranche, sur deux lignes : droite, et entière au téléphone. */
+function RangeTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const [from, to] = String(payload?.value ?? "").split(" → ");
+  return (
+    <text x={x} y={y} textAnchor="middle" {...AXIS_TICK} fontSize={10}>
+      <tspan x={x} dy="0.8em">
+        {to ? `${from} →` : from}
+      </tspan>
+      {to && (
+        <tspan x={x} dy="1.2em">
+          {to}
+        </tspan>
+      )}
+    </text>
+  );
+}
 
 export default function Analytics({ trades }: AnalyticsProps) {
   const chartAnimation = useChartAnimation();
@@ -248,11 +266,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
     // neutre, vert pour les gains — les mêmes remplissages que les barres P&L.
     const b = [
       { range: `< ${m(-500)}`, count: 0, fill: BAR_FILL_RED },
-      { range: `${m(-500)}~${m(-200)}`, count: 0, fill: BAR_FILL_RED },
-      { range: `${m(-200)}~${m(0)}`, count: 0, fill: BAR_FILL_RED },
+      { range: `${m(-500)} → ${m(-200)}`, count: 0, fill: BAR_FILL_RED },
+      { range: `${m(-200)} → ${m(0)}`, count: 0, fill: BAR_FILL_RED },
       { range: t("common.be"), count: 0, fill: NEUTRAL_BAR },
-      { range: `${m(0)}~${m(200)}`, count: 0, fill: BAR_FILL_GREEN },
-      { range: `${m(200)}~${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
+      { range: `${m(0)} → ${m(200)}`, count: 0, fill: BAR_FILL_GREEN },
+      { range: `${m(200)} → ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
       { range: `> ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
     ];
     for (const trade of cutoffTrades) {
@@ -595,18 +613,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
               </div>
               <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>{fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length })}</span>
-                <span className="text-slate-600">·</span>
-                <span>
-                  {stats.wins} {t("common.win")}
-                </span>
-                <span>
-                  {stats.losses} {t("common.loss")}
-                </span>
-                {stats.breakEven > 0 && (
-                  <span>
-                    {stats.breakEven} {t("common.be")}
-                  </span>
-                )}
               </div>
             </div>
 
@@ -661,13 +667,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 {formatWinRate(stats)}
               </div>
               <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2">
-                <span>
-                  {stats.wins} {t("common.win")}
-                </span>
+                <span>{fill(t("count.wins"), { n: stats.wins })}</span>
                 <span className="text-slate-600">·</span>
-                <span>
-                  {stats.losses} {t("common.loss")}
-                </span>
+                <span>{fill(t("count.losses"), { n: stats.losses })}</span>
               </div>
             </div>
 
@@ -717,7 +719,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   sub:
                     stats.avgWinR !== null
                       ? `+${stats.avgWinR.toFixed(2)}R`
-                      : `${stats.wins} ${t("common.win")}`,
+                      : fill(t("count.wins"), { n: stats.wins }),
                   tone: "pos" as const,
                   info: t("quant.infoAvgWin"),
                 },
@@ -727,7 +729,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   sub:
                     stats.avgLossR !== null
                       ? `${stats.avgLossR.toFixed(2)}R`
-                      : `${stats.losses} ${t("common.loss")}`,
+                      : fill(t("count.losses"), { n: stats.losses }),
                   tone: "neg" as const,
                   info: t("quant.infoAvgLoss"),
                 },
@@ -752,7 +754,10 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   label: "Kelly",
                   value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "—",
                   sub: t("quant.kellyHint"),
-                  tone: (quant.kelly ?? 0) > 0 ? ("neutral" as const) : ("warn" as const),
+                  tone:
+                    quant.kelly !== null && quant.kelly <= 0
+                      ? ("warn" as const)
+                      : ("neutral" as const),
                   info: t("quant.infoKelly"),
                 },
                 {
@@ -766,7 +771,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
                       ? `${t("quant.bestDay")} ${(quant.bestDayShare * 100).toFixed(0)}%`
                       : "—",
                   tone:
-                    (quant.consistencyScore ?? 0) >= 60 ? ("neutral" as const) : ("warn" as const),
+                    quant.consistencyScore === null || quant.consistencyScore >= 60
+                      ? ("neutral" as const)
+                      : ("warn" as const),
                   info: t("quant.infoConsistency"),
                 },
                 {
@@ -776,7 +783,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                       ? "—"
                       : quant.recoveryDays === -1
                         ? t("quant.inDrawdown")
-                        : `${quant.recoveryDays}${t("quant.daysShort")}`,
+                        : `${quant.recoveryDays} ${t("quant.daysShort")}`,
                   sub: t("quant.recoverySub"),
                   tone: quant.recoveryDays === -1 ? ("warn" as const) : ("neutral" as const),
                   info: t("quant.infoRecovery"),
@@ -815,7 +822,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               </ChartCard>
             </div>
 
-            <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
               <ActivityHeatmap trades={cutoffTrades} locale={locale} className="stagger-2" />
               <TradingRadar
                 stats={stats}
@@ -865,7 +872,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             return [formatMoney(Number(value)), t("journal.colPnl")];
                           }}
                         />
-                        <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                        <Bar
+                          yAxisId="left"
+                          dataKey="pnl"
+                          radius={BAR_RADIUS}
+                          maxBarSize={BAR_MAX}
+                          {...chartAnimation}
+                        >
                           {monthlyData.map((e, i) => (
                             <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                           ))}
@@ -936,7 +949,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                     <tr className="border-b border-white/[0.06]">
                       {[
                         t("analytics.setupCol"),
-                        t("common.trades"),
+                        t("stats.trades"),
                         t("analytics.wrCol"),
                         t("quant.expectancy"),
                         "PF",
@@ -1043,11 +1056,10 @@ export default function Analytics({ trades }: AnalyticsProps) {
                       <CartesianGrid {...EQUITY_GRID} />
                       <XAxis
                         dataKey="range"
-                        tick={AXIS_TICK}
+                        tick={<RangeTick />}
+                        interval={0}
                         axisLine={false}
                         tickLine={false}
-                        angle={-20}
-                        textAnchor="end"
                         height={35}
                       />
                       <YAxis
@@ -1057,7 +1069,12 @@ export default function Analytics({ trades }: AnalyticsProps) {
                         allowDecimals={false}
                       />
                       <Tooltip {...tooltipStyle} />
-                      <Bar dataKey="count" radius={BAR_RADIUS} {...chartAnimation}>
+                      <Bar
+                        dataKey="count"
+                        radius={BAR_RADIUS}
+                        maxBarSize={BAR_MAX}
+                        {...chartAnimation}
+                      >
                         {pnlDistribution.map((e, i) => (
                           <Cell key={i} fill={e.fill} fillOpacity={0.78} />
                         ))}
@@ -1100,7 +1117,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           return [bits.join(" · "), t("journal.colPnl")];
                         }}
                       />
-                      <Bar dataKey="pnl" radius={BAR_RADIUS_H} {...chartAnimation}>
+                      <Bar dataKey="pnl" radius={BAR_RADIUS_H} maxBarSize={28} {...chartAnimation}>
                         {strategyData.map((e, i) => (
                           <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                         ))}
@@ -1286,7 +1303,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
                           ]}
                         />
-                        <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                        <Bar
+                          yAxisId="left"
+                          dataKey="pnl"
+                          radius={BAR_RADIUS}
+                          maxBarSize={BAR_MAX}
+                          {...chartAnimation}
+                        >
                           {hourData.map((e, i) => (
                             <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                           ))}
@@ -1332,7 +1355,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
                         ]}
                       />
-                      <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                      <Bar
+                        yAxisId="left"
+                        dataKey="pnl"
+                        radius={BAR_RADIUS}
+                        maxBarSize={BAR_MAX}
+                        {...chartAnimation}
+                      >
                         {dayOfWeekData.map((e, i) => (
                           <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                         ))}

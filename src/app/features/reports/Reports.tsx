@@ -221,10 +221,14 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   );
 
   // Le mois affiché : celui qu'on a choisi s'il existe encore, sinon le plus
-  // récent. Un seul rapport est monté à la fois — c'est ce qui permet à
+  // récent QUI A DES TRADES (un mois à peine entamé n'a rien à raconter). Un seul rapport est monté à la fois — c'est ce qui permet à
   // l'impression de n'avoir qu'une feuille à sortir.
   const current = useMemo(
-    () => allRows.find((r) => r.month === selected) ?? allRows[0] ?? null,
+    () =>
+      allRows.find((r) => r.month === selected) ??
+      allRows.find((r) => r.report.trades > 0) ??
+      allRows[0] ??
+      null,
     [allRows, selected],
   );
   const currentIsLive = !!current && current.id.startsWith("live-");
@@ -429,6 +433,12 @@ export function ReportSheet({
   const { t } = useT();
   const currency = useCurrency();
   const r = row.report;
+  /** « 13 gagnants · 7 perdants » : l'issue des trades, dans la langue du compte. */
+  const outcome = [
+    fill(t("count.wins"), { n: r.wins }),
+    fill(t("count.losses"), { n: r.losses }),
+    ...(r.breakEven ? [fill(t("count.flat"), { n: r.breakEven })] : []),
+  ].join(" · ");
   const gain = r.totalPnl >= 0;
   // Un mois sans trade n'a ni résultat, ni taux, ni moyenne : « — », pas « 0 ».
   const empty = r.trades === 0;
@@ -595,12 +605,6 @@ export function ReportSheet({
               mensuel » : le sourcil ne le répéterait que pour rien. */}
           <div className="rp-eyebrow tv-label flex items-center gap-2 text-slate-500">
             {inProgress ? t("reports.currentMonth") : t("reports.docLabel")}
-            {inProgress && (
-              <span className="rp-pill rp-pill-live">
-                <Clock3 className="h-3 w-3" />
-                {t("reports.inProgress")}
-              </span>
-            )}
           </div>
           <h2 className="tv-num font-display mt-0.5 text-xl font-bold capitalize leading-tight text-white md:text-2xl">
             {monthLabel(row.month, locale)}
@@ -608,13 +612,7 @@ export function ReportSheet({
           <p className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
             <span className="tv-num">{fill(t("count.trades"), { n: r.trades })}</span>
             <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
-            <span className="tv-num">
-              {formatWinRate(r)} {t("stats.winRate")}
-            </span>
-            <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
-            <span className="tv-num">
-              {r.wins}W / {r.losses}L{r.breakEven ? ` / ${r.breakEven}BE` : ""}
-            </span>
+            <span className="tv-num">{outcome}</span>
           </p>
           {progress && (
             <p className="rp-progress mt-2">
@@ -690,7 +688,7 @@ export function ReportSheet({
             <ReportKpi
               label={t("stats.winRate")}
               value={formatWinRate(r)}
-              sub={`${r.wins}W / ${r.losses}L${r.breakEven ? ` / ${r.breakEven}BE` : ""}`}
+              sub={outcome}
               good={r.winRate >= 0.5}
               neutral={r.wins + r.losses === 0}
             />

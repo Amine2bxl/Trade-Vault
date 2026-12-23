@@ -34,6 +34,8 @@ export async function newContext(browser, { mobile = false, lang = "en", storage
     localStorage.setItem("tv.trustpilot.dismissed", "1");
     localStorage.setItem("tv.dashboard.period", "all");
     localStorage.setItem("tv.lang", l);
+    // Intro déjà vue : elle part dès que l'application est prête.
+    sessionStorage.setItem("tv:intro-seen", "1");
   }, lang);
   return ctx;
 }

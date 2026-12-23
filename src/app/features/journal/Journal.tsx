@@ -616,6 +616,7 @@ export default function Journal({
             prefix={currencySymbol()}
             decimals={0}
             min={0}
+            unknown={!(trade.riskAmount > 0)}
             disabled={!onQuickEdit}
             onCommit={(v) => onQuickEdit?.(trade.id, { riskAmount: v })}
             title={t("journal.quickEditRisk")}
@@ -628,9 +629,11 @@ export default function Journal({
           </span>
           {/* R MESURÉ seulement : « 0.0R » pour un risque inconnu se lisait
               comme un trade neutre. */}
-          <span className="tv-figure block text-xs text-slate-500 md:hidden">
-            {r === null ? "—" : `${r.toFixed(1)}R`}
-          </span>
+          {r !== null && (
+            <span className="tv-figure block text-xs text-slate-500 md:hidden">
+              {`${r.toFixed(1)}R`}
+            </span>
+          )}
         </span>
         <span className="jr-over flex items-center justify-end gap-0.5 transition-opacity md:opacity-50 md:focus-within:opacity-100 md:group-hover:opacity-100 md:[&:has([data-active])]:opacity-100">
           <FavoriteButton
@@ -975,6 +978,7 @@ function QuickEditCell({
   suffix = "",
   decimals = 2,
   min,
+  unknown = false,
   disabled = false,
 }: {
   value: number;
@@ -985,6 +989,8 @@ function QuickEditCell({
   suffix?: string;
   decimals?: number;
   min?: number;
+  /** Valeur jamais saisie : « — », pas « $0 » qui se lirait comme un vrai zéro. */
+  unknown?: boolean;
   disabled?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
@@ -999,14 +1005,10 @@ function QuickEditCell({
     onCommit(next);
   };
 
+  const shown = unknown ? "—" : `${prefix}${value.toFixed(decimals)}${suffix}`;
+
   if (disabled) {
-    return (
-      <span className={`tv-num ${className ?? ""}`}>
-        {prefix}
-        {value.toFixed(decimals)}
-        {suffix}
-      </span>
-    );
+    return <span className={`tv-num ${className ?? ""}`}>{shown}</span>;
   }
 
   if (editing) {
@@ -1035,7 +1037,7 @@ function QuickEditCell({
       type="button"
       title={title}
       onClick={() => {
-        setDraft(String(value));
+        setDraft(unknown ? "" : String(value));
         setEditing(true);
       }}
       /* `h-8` : la cellule éditable était haute de 20px — la hauteur de son
@@ -1051,9 +1053,7 @@ function QuickEditCell({
         "focus:outline-none focus:ring-1 focus:ring-white/20",
       )}
     >
-      {prefix}
-      {value.toFixed(decimals)}
-      {suffix}
+      {shown}
     </button>
   );
 }

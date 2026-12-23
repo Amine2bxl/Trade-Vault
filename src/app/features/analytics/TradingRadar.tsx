@@ -107,10 +107,6 @@ export function TradingRadar({
             <InfoTip text={t("analytics.radarSub")} />
           </h3>
         </div>
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-white" aria-hidden />
-          <span className="text-[11px] text-slate-500">{t("analytics.radarYou")}</span>
-        </span>
       </div>
 
       <div className="h-64 w-full" role="img" aria-label={summary}>

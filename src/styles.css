@@ -441,6 +441,7 @@
   --tv-secondary-h: 248;
   --tv-secondary-c: 0.35;
   --tv-accent: #dfe3e7;
+  --tv-on-accent: #0b0d10;
   --tv-accent-2: #9aa1a8;
   --tv-highlight: #ffffff;
   --tv-accent-rgb: 223 227 231;
@@ -2718,7 +2719,7 @@ svg.lucide {
   padding: 0 3px;
   border-radius: 999px;
   background: var(--tv-accent);
-  color: #ffffff;
+  color: var(--tv-on-accent);
   font-size: 9.5px;
   font-weight: 700;
   line-height: 1;
@@ -3741,6 +3742,7 @@ a:focus-visible,
   --tv-secondary-h: 248;
   --tv-secondary-c: 0.35;
   --tv-accent: #dfe3e7;
+  --tv-on-accent: #0b0d10;
   --tv-accent-2: #9aa1a8;
   --tv-highlight: #ffffff;
   --tv-accent-rgb: 223 227 231;
@@ -4404,12 +4406,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   border-radius: 0.75rem;
 }
 
-/* LE DÉBRIEF — un filet vertical, pas un encadré teinté. La boîte cyan qui
-   l'entourait en faisait une publicité pour l'IA ; le filet en fait une
-   citation, ce qu'elle est. */
+/* LE DÉBRIEF — du texte courant, sans encadré ni filet. */
 .rp-debrief {
-  padding-left: 0.9rem;
-  border-left: 2px solid rgb(var(--tv-accent-rgb) / 0.45);
   font-size: 0.875rem;
   line-height: 1.65;
   color: var(--tv-text-secondary);
@@ -5735,6 +5733,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   transition: transform 0.18s ease;
 }
 .jarvis-switch[aria-checked="true"] .jarvis-switch-knob {
+  background: var(--tv-on-accent);
   transform: translateX(1.125rem);
 }
 .jarvis-danger {
@@ -6047,7 +6046,7 @@ thead .plan-cmp-col.is-pro {
   padding: 0.2rem 0.65rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--tv-on-accent);
   box-shadow: none;
 }
 .plan-cmp-name {
@@ -6115,7 +6114,7 @@ thead .plan-cmp-col.is-pro {
 .plan-cmp-cta-hot {
   border-color: transparent;
   background: var(--tv-accent);
-  color: #04120b;
+  color: var(--tv-on-accent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .plan-cmp-cta-hot:hover {
@@ -6169,7 +6168,7 @@ thead .plan-cmp-col.is-pro {
 }
 .is-pro .plan-cmp-check {
   background: var(--tv-accent);
-  color: #04120b;
+  color: var(--tv-on-accent);
   box-shadow: none;
 }
 .plan-cmp-check.is-muted {
@@ -7880,7 +7879,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: var(--tv-accent);
 }
 .pw-radio-check {
-  color: #ffffff;
+  color: var(--tv-on-accent);
   opacity: 0;
   transform: scale(0.4);
   transition:
@@ -9610,7 +9609,7 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-modal {
   transform-origin: 50% 15%;
 }
-/* Inbox : une seule anatomie compacte, l'urgence est un liseré discret. */
+/* Inbox : une seule anatomie compacte. L'urgence est dite par l'icône et le point. */
 .tv-inbox-list {
   overflow: hidden;
   border: 1px solid var(--tv-border);
@@ -9623,7 +9622,6 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  border-left: 2px solid transparent;
   content-visibility: auto;
   contain-intrinsic-size: auto 100px;
   transition: background-color var(--tv-dur-1);
@@ -9636,12 +9634,6 @@ body.tv-app-type .offer-point-icon {
 }
 .tv-inbox-row[data-unread] {
   background: color-mix(in srgb, var(--tv-plate-2) 40%, var(--tv-plate-1));
-}
-.tv-inbox-row[data-priority][data-severity="error"] {
-  border-left-color: var(--tv-chart-red);
-}
-.tv-inbox-row[data-priority][data-severity="warning"] {
-  border-left-color: var(--tv-warning);
 }
 .tv-inbox-open {
   min-width: 0;
@@ -9849,7 +9841,7 @@ body.tv-app-type .offer-point-icon {
   padding: 0 10px;
   border-radius: 9999px;
   background: var(--tv-accent);
-  color: #ffffff;
+  color: var(--tv-on-accent);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -10064,6 +10056,7 @@ body.tv-app-type .offer-point-icon {
   transition: transform var(--tv-dur-spring) var(--tv-spring);
 }
 .tv-switch[aria-checked="true"] .tv-switch-knob {
+  background: var(--tv-on-accent);
   transform: translateX(18px);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -10153,7 +10146,7 @@ body.tv-app-type .offer-point-icon {
 }
 .tv-set-hero-media[data-tone="accent"] {
   background: var(--tv-accent);
-  color: #ffffff;
+  color: var(--tv-on-accent);
 }
 .tv-set-hero-eyebrow {
   color: var(--tv-text-muted);
@@ -11863,19 +11856,12 @@ html.tv-app .tv-set-label {
 .tv-flow-col {
   min-width: 0;
   padding-left: 12px;
-  border-left: 2px solid var(--tv-border-strong);
+  border-left: 1px solid var(--tv-border);
 }
-.tv-flow-col[data-tone="cyan"] {
-  border-left-color: color-mix(in srgb, var(--tv-highlight) 50%, transparent);
-}
-.tv-flow-col[data-tone="amber"] {
-  border-left-color: color-mix(in srgb, var(--tv-warning) 55%, transparent);
-}
-/* La leçon d'un setup manqué : un filet d'accent, pas un panneau encadré. */
+/* La leçon d'un setup manqué : du texte, pas un panneau encadré. */
 .tv-missed-lesson {
-  padding: 0 0 0 12px;
+  padding: 0;
   border: 0;
-  border-left: 2px solid color-mix(in srgb, var(--tv-accent) 55%, transparent);
   border-radius: 0;
   background: transparent;
 }

@@ -49,26 +49,22 @@ const CATEGORY_ICON: Record<NotificationCategory, typeof Bell> = {
  * La couleur suit la SÉVÉRITÉ, le seul axe sur lequel une notification demande
  * une action différente. Le sujet, lui, est écrit.
  */
-const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string; ring: string }> = {
+const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string }> = {
   info: {
     dot: "bg-[var(--tv-highlight)]",
     icon: "text-slate-300 bg-[var(--tv-plate-3)]",
-    ring: "",
   },
   success: {
     dot: "bg-[var(--tv-chart-green)]",
     icon: "text-[var(--tv-chart-green)] bg-[rgb(var(--tv-chart-green-rgb)/0.1)]",
-    ring: "",
   },
   warning: {
     dot: "bg-amber-400",
     icon: "text-amber-300 bg-amber-500/10",
-    ring: "border-amber-500/20",
   },
   error: {
     dot: "bg-[var(--tv-chart-red)]",
     icon: "text-[var(--tv-chart-red)] bg-[rgb(var(--tv-chart-red-rgb)/0.1)]",
-    ring: "border-[rgb(var(--tv-chart-red-rgb)/0.28)]",
   },
 };
 
@@ -94,11 +90,11 @@ function groupIndex(date: Date): number {
 }
 
 /** « il y a 12 min », « hier, 14:05 », « 3 sept. » — lisible d'un coup d'œil. */
-function whenLabel(iso: string, lang: string): string {
+function whenLabel(iso: string, lang: string, justNow: string): string {
   const d = new Date(iso);
   const diff = Date.now() - d.getTime();
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
-  if (diff < 60_000) return rtf.format(0, "minute");
+  if (diff < 60_000) return justNow;
   if (diff < 3_600_000) return rtf.format(-Math.round(diff / 60_000), "minute");
   const days = daysAgo(d);
   const time = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
@@ -251,19 +247,9 @@ export default function Inbox() {
 
   const lead = useMemo(
     () => (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Bell className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-        <span className="tv-label shrink-0 text-slate-400">{t("inbox.title")}</span>
-        <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/[0.12]" />
-        <span
-          className={cn(
-            "tv-row-label truncate",
-            unreadTotal > 0 && "font-semibold text-[var(--tv-highlight)]",
-          )}
-        >
-          {unreadTotal > 0 ? fill(t("inbox.unreadCount"), { n: unreadTotal }) : t("inbox.allRead")}
-        </span>
-      </div>
+      <span className="tv-row-label truncate">
+        {unreadTotal > 0 ? fill(t("inbox.unreadCount"), { n: unreadTotal }) : t("inbox.allRead")}
+      </span>
     ),
     [unreadTotal, t],
   );
@@ -478,8 +464,6 @@ function Row({
       className="tv-inbox-row pm-item"
       style={{ "--d": `${0.04 + Math.min(index, 10) * 0.035}s` } as CSSProperties}
       data-unread={unread || undefined}
-      data-priority={priority || undefined}
-      data-severity={n.severity}
     >
       <button type="button" onClick={onOpen} className="tv-inbox-open">
         <span className={cn("tv-inbox-icon", priority ? tone.icon : "text-slate-400")}>
@@ -504,7 +488,7 @@ function Row({
               dateTime={n.createdAt}
               title={new Date(n.createdAt).toLocaleString(lang)}
             >
-              {whenLabel(n.createdAt, lang)}
+              {whenLabel(n.createdAt, lang, t("inbox.justNow"))}
             </time>
           </span>
         </span>

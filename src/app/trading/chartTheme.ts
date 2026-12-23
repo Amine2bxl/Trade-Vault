@@ -144,10 +144,10 @@ export function areaGradientStops(color: string) {
  * Un taux de réussite tracé sur un histogramme de P&L ne peut pas être vert :
  * dans ce produit le vert VEUT DIRE gain, et une ligne verte posée sur des
  * barres vertes et rouges se lit comme un troisième P&L. La tendance est du
- * contexte, pas de la donnée monétaire — elle prend donc le gris du texte
- * secondaire, le même que les graduations, et laisse la couleur aux barres.
+ * contexte, pas de la donnée monétaire — elle prend donc l'encre du texte et
+ * laisse la couleur aux barres.
  */
-export const TREND_STROKE = "var(--tv-text-secondary)";
+export const TREND_STROKE = "var(--tv-text-primary)";
 
 /**
  * LES DÉGRADÉS DE BARRE — le principe de la courbe d'equity, appliqué aux
@@ -175,20 +175,37 @@ export const BAR_FILL_GREEN = "url(#tvBarGreen) var(--tv-chart-green)";
 export const BAR_FILL_RED = "url(#tvBarRed) var(--tv-chart-red)";
 
 /**
+ * L'ÉCHELLE D'UN HISTOGRAMME PART DE ZÉRO.
+ *
+ * La longueur d'une barre EST sa valeur : un axe qui commence à 1 500 $ fait
+ * paraître un mois à 1 800 $ dix fois plus haut qu'un mois à 1 530 $. Le zéro
+ * est donc toujours dans le domaine, et un graphe sans perte ne descend pas
+ * dessous (ni l'inverse).
+ */
+export function barMoneyScale(values: number[]): { domain: [number, number]; ticks: number[] } {
+  const { domain, ticks } = niceEquityScale([0, ...values], 5);
+  const lo = values.some((v) => v < 0) ? domain[0] : 0;
+  const hi = values.some((v) => v > 0) || lo === 0 ? domain[1] : 0;
+  return { domain: [lo, hi], ticks: ticks.filter((t) => t >= lo && t <= hi) };
+}
+
+/**
  * UNE ÉCHELLE MONÉTAIRE À PALIERS RONDS, prête à poser sur un `<YAxis>`.
  *
- * C'est `niceEquityScale` — l'échelle de la courbe d'equity — offerte aux
- * histogrammes, avec le formatage et le dépouillement (pas d'axe, pas de
+ * C'est `barMoneyScale` offerte aux histogrammes, avec le formatage et le dépouillement (pas d'axe, pas de
  * tirets) qui vont avec. Sans elle, recharts découpe l'intervalle des données
  * en parts égales et affiche « $1700 / $850 / $-850 » : des montants exacts
  * que personne ne peut situer.
  */
 export function moneyAxisProps(values: number[]) {
-  const { domain, ticks } = niceEquityScale(values, 5);
+  const { domain, ticks } = barMoneyScale(values);
   const widest = ticks.reduce((m, t) => Math.max(m, Math.abs(t)), 0);
   return {
     domain,
     ticks,
+    // Tous les paliers, toujours : recharts en retirait un au hasard et l'axe
+    // sautait de « $1k » à « $2k » puis « $500 ».
+    interval: 0 as const,
     tick: AXIS_TICK,
     tickFormatter: (v: number) => formatAxisMoney(v),
     axisLine: false as const,
@@ -211,6 +228,8 @@ export function moneyAxisProps(values: number[]) {
  * à droite — du côté où elle finit, jamais du côté de l'axe.
  */
 export const BAR_RADIUS: [number, number, number, number] = [6, 6, 0, 0];
+/** Une barre seule ne remplit pas le graphe : au-delà, c'est un aplat, pas une barre. */
+export const BAR_MAX = 72;
 export const BAR_RADIUS_H: [number, number, number, number] = [0, 6, 6, 0];
 
 // Axis ticks — one muted slate, one size, everywhere. `--tv-text-muted` is the
@@ -226,7 +245,7 @@ export const AXIS_TICK = {
 // Compact money labels ($1.2k) so the Y axis stays narrow and readable at any
 // account size instead of wrapping five-digit numbers.
 export function formatAxisMoney(v: number): string {
-  return formatMoney(v, { compact: true });
+  return formatMoney(v, { compact: true, exact: true });
 }
 
 // Hover cursor shared by every chart: a neutral hairline guide, no accent tint

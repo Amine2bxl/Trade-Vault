@@ -1,7 +1,7 @@
 import {
-  CHART_GREEN,
   EQUITY_CURVE_TYPE,
   TREND_LINE,
+  TREND_STROKE,
   glowActiveDot,
 } from "@/app/trading/chartTheme";
 
@@ -9,16 +9,16 @@ import {
  * LE STYLE DES GRAPHES D'ANALYSE — une seule main pour toute la page.
  *
  * Le P&L garde ses couleurs fixes (vert gain, rouge perte) ; le taux de
- * réussite prend le vert clair de la donnée, et tout le reste (R moyen, axes,
- * repères) reste gris. Les mêmes tracés, les mêmes points au survol et les
+ * réussite prend l'encre du texte, et tout le reste (R moyen, axes, repères)
+ * reste gris. Les mêmes tracés, les mêmes points au survol et les
  * mêmes cookies d'axe servent à tous les graphes.
  */
 export const WR_LINE = {
   type: EQUITY_CURVE_TYPE,
   ...TREND_LINE,
-  stroke: CHART_GREEN,
+  stroke: TREND_STROKE,
   dot: false,
-  activeDot: glowActiveDot(CHART_GREEN),
+  activeDot: glowActiveDot(TREND_STROKE),
 } as const;
 
 export const RR_LINE = {

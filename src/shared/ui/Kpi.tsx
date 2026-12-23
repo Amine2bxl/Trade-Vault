@@ -59,7 +59,9 @@ export function Kpi({
   return (
     <div className={cn("tv-kpi", inset && "tv-kpi-inset", className)}>
       <div className="flex min-w-0 items-center gap-1">
-        <span className={cn(type.label, "min-w-0 flex-1 truncate text-slate-500")}>{label}</span>
+        <span title={label} className={cn(type.label, "min-w-0 flex-1 truncate text-slate-500")}>
+          {label}
+        </span>
         {adornment}
       </div>
       <div className={cn("tv-figure tv-kpi-value", TONE[tone])}>

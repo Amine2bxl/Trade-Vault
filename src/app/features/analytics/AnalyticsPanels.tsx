@@ -19,6 +19,7 @@ import { numericText } from "@/shared/ui/NumericText";
 import { useT } from "@/app/i18n/LanguageContext";
 import {
   AXIS_TICK,
+  BAR_MAX,
   BAR_RADIUS,
   CHART_GREEN,
   CHART_RED,
@@ -94,7 +95,7 @@ export function NextTradesPanel({
                   tick={AXIS_TICK}
                   tickLine={false}
                   axisLine={false}
-                  minTickGap={30}
+                  minTickGap={64}
                   tickFormatter={(v) => formatMoney(v, { compact: true })}
                 />
                 <YAxis hide />
@@ -103,7 +104,7 @@ export function NextTradesPanel({
                   labelFormatter={(v) => formatMoney(Number(v))}
                   formatter={(v: number) => [`${v.toFixed(1)}%`, t("analytics.s.chance")]}
                 />
-                <Bar dataKey="share" radius={BAR_RADIUS} {...chartAnimation}>
+                <Bar dataKey="share" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                   {view.bins.map((b, i) => (
                     <Cell key={i} fill={b.center < 0 ? CHART_RED : CHART_GREEN} />
                   ))}

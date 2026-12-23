@@ -96,6 +96,8 @@ export interface MoneyOptions {
   whole?: boolean;
   /** Forme courte « $1.2k » (axes de graphique, cellules étroites). */
   compact?: boolean;
+  /** Avec `compact` : jamais d'arrondi qui fausse un palier d'axe (« $1.25k »). */
+  exact?: boolean;
   /** Devise explicite — sinon la préférence courante. */
   currency?: CurrencyCode;
   /** Force une unité pour cet appel (soldes de comptes en argent, par ex.). */
@@ -193,6 +195,7 @@ export function formatMoney(value: number, opts: MoneyOptions = {}): string {
     const pct = (v / displayCapital) * 100;
     const absPct = Math.abs(pct);
     const pctSign = pct < 0 && absPct >= 0.005 ? "-" : opts.signed && absPct >= 0.005 ? "+" : "";
+    if (opts.exact) return `${pctSign}${trimmed(absPct)}%`;
     const decimals = opts.whole || opts.compact ? 0 : 2;
     return `${pctSign}${absPct.toFixed(decimals)}%`;
   }
@@ -200,6 +203,8 @@ export function formatMoney(value: number, opts: MoneyOptions = {}): string {
   if (opts.compact && abs >= 1000) {
     const symbol = currencySymbol(currency);
     const k = abs / 1000;
+    if (opts.exact)
+      return `${sign}${symbolSpaced(symbol)}${k >= 1000 ? `${trimmed(k / 1000)}M` : `${trimmed(k)}k`}`;
     const body =
       k >= 1000 ? `${(k / 1000).toFixed(1)}M` : `${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
     return `${sign}${symbolSpaced(symbol)}${body}`;
@@ -207,6 +212,9 @@ export function formatMoney(value: number, opts: MoneyOptions = {}): string {
   const decimals = opts.whole || opts.compact ? 0 : undefined;
   return sign + nf(currency, decimals).format(abs);
 }
+
+/** Deux décimales au plus, sans zéro inutile : « 2 », « 1.25 ». */
+const trimmed = (v: number): string => String(Number(v.toFixed(2)));
 
 /** « CHF » s'écrit « CHF 1.2k », « $ » s'écrit « $1.2k ». */
 function symbolSpaced(symbol: string): string {

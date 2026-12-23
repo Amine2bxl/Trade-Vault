@@ -31,6 +31,7 @@ import {
   AXIS_TICK,
   BAR_FILL_GREEN,
   BAR_FILL_RED,
+  BAR_MAX,
   BAR_RADIUS,
   CHART_GREEN,
   CHART_RED,
@@ -346,7 +347,7 @@ function AssetSeasonality({
                 }
               />
               <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-              <Bar dataKey="avg" radius={BAR_RADIUS} {...chartAnimation}>
+              <Bar dataKey="avg" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                 {chartData.map((d, i) => (
                   <Cell
                     key={i}
@@ -490,8 +491,8 @@ function AssetHeatRow({
         const intensity = Math.min(Math.abs(v) / max, 1);
         const bg =
           v >= 0
-            ? `rgb(var(--tv-accent-rgb) / ${0.1 + intensity * 0.6})`
-            : `rgba(239,68,68, ${0.1 + intensity * 0.55})`;
+            ? `rgb(var(--tv-chart-green-rgb) / ${0.1 + intensity * 0.42})`
+            : `rgb(var(--tv-chart-red-rgb) / ${0.1 + intensity * 0.45})`;
         return (
           <div
             key={i}
@@ -580,8 +581,13 @@ export function JournalSeasonality({
       }
     }
 
+    const longMonth = (m: number) => {
+      const s = new Date(2026, m, 1).toLocaleDateString(lang, { month: "long" });
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    };
     const monthly = byMonth.map((m, i) => ({
       month: monthLabel(i),
+      name: longMonth(i),
       key: MONTH_KEYS[i],
       pnl: Math.round(m.pnl * 100) / 100,
       count: m.count,
@@ -591,8 +597,10 @@ export function JournalSeasonality({
 
     const dowOrder = [1, 2, 3, 4, 5, 6, 0].filter((d) => byDow[d].count > 0 || (d >= 1 && d <= 5));
     const dayNames = weekdayNames(lang);
+    const longDays = weekdayNames(lang, "long");
     const weekdays = dowOrder.map((d) => ({
       day: dayNames[d],
+      name: longDays[d].charAt(0).toUpperCase() + longDays[d].slice(1),
       pnl: Math.round(byDow[d].pnl * 100) / 100,
       count: byDow[d].count,
     }));
@@ -667,21 +675,21 @@ export function JournalSeasonality({
         <HighlightCard
           icon={<TrendingUp className="w-4 h-4" />}
           label={t("seasonality.bestMonth")}
-          value={best ? best.month : "—"}
+          value={best ? best.name : "—"}
           sub={best ? formatPnl(best.pnl) : ""}
           positive={!!best && best.pnl >= 0}
         />
         <HighlightCard
           icon={<TrendingDown className="w-4 h-4" />}
           label={t("seasonality.worstMonth")}
-          value={worst ? worst.month : "—"}
+          value={worst ? worst.name : "—"}
           sub={worst ? formatPnl(worst.pnl) : ""}
           positive={!!worst && worst.pnl >= 0}
         />
         <HighlightCard
           icon={<CalendarDays className="w-4 h-4" />}
           label={t("seasonality.bestDay")}
-          value={bestDay ? bestDay.day : "—"}
+          value={bestDay ? bestDay.name : "—"}
           sub={bestDay ? formatPnl(bestDay.pnl) : ""}
           positive={!!bestDay && bestDay.pnl >= 0}
         />
@@ -710,8 +718,10 @@ export function JournalSeasonality({
                     tick={AXIS_TICK}
                     axisLine={false}
                     tickLine={false}
-                    interval="preserveStartEnd"
-                    minTickGap={4}
+                    interval={0}
+                    tickFormatter={(m: string) =>
+                      monthRows.length > 1 ? m.charAt(0).toUpperCase() : m
+                    }
                   />
                   <YAxis {...moneyAxisProps(monthly.map((d) => d.pnl))} />
                   <Tooltip
@@ -724,7 +734,7 @@ export function JournalSeasonality({
                     }
                   />
                   <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                  <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                     {monthly.map((m, i) => (
                       <Cell
                         key={i}
@@ -801,7 +811,7 @@ export function JournalSeasonality({
                     }
                   />
                   <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                  <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                     {weekdays.map((d, i) => (
                       <Cell key={i} fill={d.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                     ))}
@@ -829,7 +839,7 @@ export function JournalSeasonality({
                     }
                   />
                   <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                  <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                     {hours.map((h, i) => (
                       <Cell key={i} fill={h.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                     ))}
@@ -867,16 +877,16 @@ function YearRow({
           v === 0
             ? "rgba(100,116,139,0.08)"
             : v > 0
-              ? `rgb(var(--tv-accent-rgb) / ${0.12 + intensity * 0.55})`
-              : `rgba(239,68,68, ${0.12 + intensity * 0.5})`;
+              ? `rgb(var(--tv-chart-green-rgb) / ${0.1 + intensity * 0.42})`
+              : `rgb(var(--tv-chart-red-rgb) / ${0.1 + intensity * 0.45})`;
         return (
           <div
             key={i}
             title={v === 0 ? "—" : formatMoney(v)}
-            className="tv-figure tv-figure-secondary h-9 rounded-lg flex items-center justify-center text-[11px] transition-transform hover:scale-[1.06] cursor-default"
+            className="tv-figure tv-figure-secondary h-9 rounded-lg flex items-center justify-center text-[11px] max-sm:text-[10px] cursor-default"
             style={{ background: bg, color: v === 0 ? "#475569" : "#f1f5f9" }}
           >
-            {v === 0 ? "" : `${v > 0 ? "+" : ""}${Math.round(v)}`}
+            {v === 0 ? "" : formatMoney(v, { signed: true, compact: true })}
           </div>
         );
       })}
@@ -915,7 +925,7 @@ function HighlightCard({
          nom du mois au-dessus. */
       hint={sub ? <span className={positive ? "rp-pos" : "rp-neg"}>{sub}</span> : undefined}
       adornment={
-        <span className={cn("shrink-0", positive ? "text-emerald-400" : "text-red-400")}>
+        <span className="shrink-0 text-slate-500" aria-hidden>
           {icon}
         </span>
       }

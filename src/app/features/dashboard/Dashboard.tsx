@@ -334,7 +334,9 @@ export default function Dashboard({
       {
         label: t("stats.winRate"),
         short: t("dashboard.winRateShort"),
-        subShort: `${stats.wins}·${stats.losses}`,
+        subShort: t("dashboard.winLoss")
+          .replace("{w}", String(stats.wins))
+          .replace("{l}", String(stats.losses)),
         value: formatWinRate(stats),
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
@@ -347,7 +349,7 @@ export default function Dashboard({
       {
         label: t("dashboard.profitFactor"),
         short: "PF",
-        subShort: `n ${stats.totalTrades}`,
+        subShort: fill(t("count.trades"), { n: stats.totalTrades }),
         value: stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2),
         sub:
           decided > 0
@@ -361,7 +363,7 @@ export default function Dashboard({
       {
         label: t("dashboard.avgR"),
         short: t("dashboard.avgR"),
-        subShort: `n ${stats.rSampleSize}`,
+        subShort: `${stats.rSampleSize} / ${stats.totalTrades}`,
         value:
           stats.avgRR === null
             ? "—"
@@ -380,7 +382,7 @@ export default function Dashboard({
            restait vide pour tout le monde. */
         label: t("dashboard.cleanTrades"),
         short: t("dashboard.cleanShort"),
-        subShort: `n ${filtered.length}`,
+        subShort: `${clean} / ${filtered.length}`,
         value: filtered.length > 0 ? formatPct(clean / filtered.length) : "—",
         sub: `${clean} / ${filtered.length}`,
         tone: "",
@@ -932,11 +934,11 @@ export default function Dashboard({
                                   >
                                     {formatPnl(trade.pnl)}
                                   </span>
-                                  <span className="dash-row-sub tv-num">
-                                    {r === null
-                                      ? "—"
-                                      : `${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
-                                  </span>
+                                  {r !== null && (
+                                    <span className="dash-row-sub tv-num">
+                                      {`${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
+                                    </span>
+                                  )}
                                 </span>
                               </RowTag>
                             );

@@ -1,5 +1,5 @@
 import { fill } from "@/shared/plural";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Trade } from "@/app/types";
 import { Card } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
@@ -198,12 +198,22 @@ export function ActivityHeatmap({
     setYear(nextYear);
   };
 
+  /* Sur téléphone l'année déborde : elle s'ouvre sur les dernières semaines
+     tradées, pas sur un mois de janvier vide. */
+  const yearScroll = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = yearScroll.current;
+    if (!el || view !== "year" || latest?.year !== year) return;
+    const week = Math.ceil((latest.month + 1) * 4.4);
+    el.scrollLeft = Math.max(0, 28 + week * 14 - el.clientWidth);
+  }, [view, year, latest]);
+
   const summary = view === "year" ? yearSummary : monthSummary;
   const periodLabel =
     view === "year" ? String(year) : monthLongFmt.format(new Date(year, month, 1));
 
   return (
-    <Card className={cn("p-3 md:p-4", className)}>
+    <Card className={cn("flex flex-col p-3 md:p-4", className)}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="min-w-0">
           <h3 className="tv-title">{t("analytics.activity")}</h3>
@@ -292,11 +302,13 @@ export function ActivityHeatmap({
       </div>
 
       {/* Le passage d'une vue à l'autre : l'entrée autorisée, 180 ms. */}
-      <div key={view} className="animate-fade-in" onMouseLeave={() => setHover(null)}>
+      <div key={view} className="my-auto animate-fade-in" onMouseLeave={() => setHover(null)}>
         {view === "year" ? (
-          <div className="overflow-x-auto pb-1">
+          <div ref={yearScroll} className="overflow-x-auto pb-1">
             <div className="inline-block min-w-max">
-              <div className="flex" style={{ paddingLeft: 26 }}>
+              {/* Cases et étiquettes en pixels, pas en rem : l'app réduit la taille
+                  de base, et « sept. » se posait au-dessus d'octobre. */}
+              <div className="flex" style={{ paddingLeft: 28 }}>
                 <div className="relative h-4" style={{ width: yearWeeks.length * 14 }} aria-hidden>
                   {monthLabels.map((m) => (
                     <span
@@ -309,16 +321,16 @@ export function ActivityHeatmap({
                   ))}
                 </div>
               </div>
-              <div className="flex gap-0.5">
-                <div className="flex w-[26px] flex-col gap-0.5 pr-1" aria-hidden>
+              <div className="flex gap-[2px]">
+                <div className="flex w-[26px] flex-col gap-[2px] pr-1" aria-hidden>
                   {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-                    <span key={i} className="h-3 text-[10px] leading-3 text-slate-500">
+                    <span key={i} className="h-[12px] text-[10px] leading-[12px] text-slate-500">
                       {i === 0 || i === 2 || i === 4 ? weekdayShort[i] : ""}
                     </span>
                   ))}
                 </div>
                 {yearWeeks.map((week, wi) => (
-                  <div key={wi} className="flex flex-col gap-0.5">
+                  <div key={wi} className="flex flex-col gap-[2px]">
                     {week.map((cell, di) => (
                       <span
                         key={di}
@@ -330,7 +342,7 @@ export function ActivityHeatmap({
                               ? dayFmt.format(new Date(`${cell.date}T12:00:00`))
                               : undefined
                         }
-                        className="h-3 w-3 rounded-[3px]"
+                        className="h-[12px] w-[12px] rounded-[3px]"
                         style={{ background: cell ? cellBackground(cell, maxAbs) : "transparent" }}
                       />
                     ))}
@@ -375,14 +387,9 @@ export function ActivityHeatmap({
                     </span>
                     {traded && (
                       <span
-                        className={cn(
-                          "tv-figure tv-figure-secondary truncate text-[10px] leading-none",
-                          cell.pnl > 0
-                            ? "text-[var(--tv-chart-green)]"
-                            : cell.pnl < 0
-                              ? "text-[var(--tv-chart-red)]"
-                              : "text-slate-200",
-                        )}
+                        // La case porte déjà la couleur du résultat : le montant
+                        // reste en blanc, sinon du vert s'écrit sur du vert.
+                        className="tv-figure tv-figure-secondary truncate text-[10px] leading-none text-white"
                       >
                         {formatMoney(cell.pnl, { signed: true, compact: true })}
                       </span>

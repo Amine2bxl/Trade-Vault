@@ -1,3 +1,4 @@
+import { TREND_STROKE } from "@/app/trading/chartTheme";
 import type { ReactNode } from "react";
 import { Card, InfoTip, cn } from "@/shared/ui";
 
@@ -71,7 +72,7 @@ function LegendSwatch({ kind, color }: { kind: ChartLegendKind; color?: string }
     return (
       <span
         className="h-0.5 w-4 rounded-full"
-        style={{ background: color ?? "var(--tv-chart-green)" }}
+        style={{ background: color ?? TREND_STROKE }}
         aria-hidden
       />
     );

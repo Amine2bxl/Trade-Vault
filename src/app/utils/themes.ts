@@ -84,6 +84,12 @@ function rgbToOklch([r, g, b]: [number, number, number]): { L: number; C: number
   return { L, C, H };
 }
 
+/** L'encre posée SUR l'accent : sombre dès que l'accent est clair (WCAG). */
+export function inkOn(hex: string): string {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#0b0d10" : "#ffffff";
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Resolve a theme definition into the flat CSS-variable map applied to :root. */
@@ -104,6 +110,7 @@ export function computeThemeVars(theme: ThemeDef): ThemeVars {
     "--tv-secondary-h": s.H.toFixed(1),
     "--tv-secondary-c": sc.toFixed(3),
     "--tv-accent": theme.primary,
+    "--tv-on-accent": inkOn(theme.primary),
     "--tv-accent-2": theme.secondary,
     "--tv-highlight": theme.highlight,
     "--tv-accent-rgb": rgbStr(theme.primary),

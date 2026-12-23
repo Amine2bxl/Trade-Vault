@@ -292,7 +292,7 @@ export function TradeIntentFlow({
       )}
       <div className={cn("grid grid-cols-1 gap-4", !stacked && "sm:grid-cols-2")}>
         {intent ? (
-          <div className="tv-flow-col" data-tone="cyan">
+          <div className="tv-flow-col">
             <div className="tv-label mb-1.5 text-white">{t("tradeDetail.intent")}</div>
             <dl className="text-xs text-slate-300 space-y-1">
               {intent.setup && (
@@ -339,7 +339,7 @@ export function TradeIntentFlow({
           </div>
         ) : null}
         {reflection ? (
-          <div className="tv-flow-col" data-tone="amber">
+          <div className="tv-flow-col">
             <div className="tv-label mb-1.5 text-amber-300">{t("tradeDetail.reflection")}</div>
             <dl className="text-xs text-slate-300 space-y-1">
               <div className="flex justify-between gap-2">

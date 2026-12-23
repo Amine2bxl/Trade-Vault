@@ -245,7 +245,9 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         // Le P&L des trades ÉTIQUETÉS, pas un coût causal : ces trades auraient
         // pu perdre sans l'erreur, et un trade multi-tags apparaît sous chaque
         // étiquette. « t'a coûté X » transformait une association en cause.
-        title: fr ? "L'erreur aux trades les plus déficitaires" : "Mistake on your weakest trades",
+        title: fr
+          ? "L'erreur de tes trades les plus perdants"
+          : "The mistake behind your worst trades",
         body: fr
           ? `Trades marqués « ${worst.name} » : ${formatMoney(Math.round(worst.totalPnl), { signed: true })} de P&L sur ${frCount(worst.count, "trade", "trades")}. Une association observée, pas un coût démontré.`
           : `Trades tagged "${worst.name}": ${formatMoney(Math.round(worst.totalPnl), { signed: true })} P&L across ${enCount(worst.count, "trade", "trades")}. An observed association, not a proven cost.`,
@@ -322,7 +324,9 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
       key: `activity_lull:${last}`,
       input: jarvis({
         kind: "activity_lull",
-        title: fr ? "Cinq jours sans session" : "Five days without a session",
+        title: fr
+          ? `${daysAgo(last)} jours sans session`
+          : `${daysAgo(last)} days without a session`,
         body: fr
           ? "Une pause est saine, mais ta discipline se construit à la fréquence. Reprends avec un mini-objectif."
           : "Breaks are healthy, but discipline compounds with frequency. Resume with a mini-goal.",
@@ -387,7 +391,14 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
       key: `daily_review:${last}`,
       input: jarvis({
         kind: "daily_review",
-        title: fr ? "Ton bilan de la veille" : "Yesterday's review",
+        title:
+          daysAgo(last) === 1
+            ? fr
+              ? "Ton bilan de la veille"
+              : "Yesterday's review"
+            : fr
+              ? "Bilan de ta dernière journée"
+              : "Your last trading day",
         body,
         severity: dayPnl < 0 ? "warning" : "info",
         url: "/journal",
