@@ -1173,6 +1173,9 @@ const fr: Dict = {
   "import.willAdd": "{n} [trade sera ajouté~trades seront ajoutés] à ton journal",
   "import.confirmSafe": "Rien de ce qui est déjà dans ton journal n'est modifié ni supprimé.",
   "import.confirmBtn": "Confirmer l'import",
+  "import.planLimit":
+    "L'offre gratuite garde {limit} trades par mois : {n} [trade n'a pas été importé~trades n'ont pas été importés]. Avec Pro, le même fichier ajoutera le reste de ton historique.",
+  "import.seePro": "Voir Pro",
   "import.failedRows":
     "{n} [trade n'a pas pu être enregistré~trades n'ont pas pu être enregistrés]. Ton journal existant est intact — tu peux relancer avec le même fichier, les doublons seront ignorés.",
   "import.errTooLarge":

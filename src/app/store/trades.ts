@@ -365,9 +365,18 @@ export async function importTrades(
   // produit qui dit non — et l'interface doit proposer l'offre supérieure au
   // lieu d'afficher « 490 trades ont échoué ».
   let planLimitReached = false;
+  // La limite gratuite se compte PAR MOIS de trade : un mois plein n'empêche
+  // pas les autres d'entrer. On saute ses lignes suivantes, sans requête.
+  const fullMonths = new Set<string>();
 
   for (let i = 0; i < trades.length; i += IMPORT_BATCH_SIZE) {
-    const batch = trades.slice(i, i + IMPORT_BATCH_SIZE);
+    const chunk = trades.slice(i, i + IMPORT_BATCH_SIZE);
+    const batch = chunk.filter((t) => !fullMonths.has(t.date.slice(0, 7)));
+    failed += chunk.length - batch.length;
+    if (batch.length === 0) {
+      onProgress?.(Math.min(i + chunk.length, trades.length), trades.length);
+      continue;
+    }
     const keyed = batch.some((t) => !!t.importKey);
     // `as never` (dans writeTradeRows) : les types générés ne connaissent pas
     // encore les colonnes d'exécution ni de provenance.
@@ -395,17 +404,13 @@ export async function importTrades(
         }
         failed++;
         const rowError = r.status === "fulfilled" ? r.value.error : r.reason;
-        if (planLimitFromDbError(rowError)) planLimitReached = true;
+        if (planLimitFromDbError(rowError)) {
+          planLimitReached = true;
+          fullMonths.add(batch[k].date.slice(0, 7));
+        }
       });
-      // Une fois la limite atteinte, les lots suivants échoueront tous : on
-      // arrête plutôt que de lancer des centaines de requêtes vouées au refus.
-      if (planLimitReached) {
-        failed += trades.length - (i + batch.length);
-        onProgress?.(trades.length, trades.length);
-        break;
-      }
     }
-    onProgress?.(Math.min(i + batch.length, trades.length), trades.length);
+    onProgress?.(Math.min(i + chunk.length, trades.length), trades.length);
   }
   return { saved, failed, planLimitReached };
 }

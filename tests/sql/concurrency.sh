@@ -71,3 +71,26 @@ fi
 [ "$ROWS" = "1" ]  || fail "une seule rédemption doit exister, il y en a $ROWS"
 
 echo "CONCURRENCY OK — le verrou de ligne sérialise bien les rédemptions"
+
+# ── Le quota gratuit, douze insertions en même temps ─────────────────────────
+# Chacune compte avant que les autres aient validé : sans verrou, les douze
+# passent. Avec, exactement dix.
+U='aaaaaaaa-0000-0000-0000-000000000003'
+run -c "
+  insert into auth.users (id, email) values ('$U', 'race3@example.com') on conflict (id) do nothing;
+  delete from public.trades where user_id = '$U';
+" >/dev/null
+for i in $(seq 1 12); do
+  # shellcheck disable=SC2086
+  psql $PSQL_ARGS -v ON_ERROR_STOP=1 -tAq -c "
+    begin;
+    insert into public.trades (id, user_id, trade_date) values ('race-$i', '$U', '2026-12-03');
+    select pg_sleep(0.05);
+    commit;
+  " >/dev/null 2>&1 &
+done
+wait
+KEPT=$(run -c "select count(*) from public.trades where user_id = '$U';" | tr -d '[:space:]')
+run -c "delete from public.trades where user_id = '$U';" >/dev/null
+[ "$KEPT" = "10" ] || fail "quota gratuit : 10 trades attendus sous concurrence, $KEPT enregistrés"
+echo "QUOTA OK — douze insertions simultanées, dix enregistrées"

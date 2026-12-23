@@ -1214,6 +1214,9 @@ const en = {
   "import.willAdd": "{n} [trade|trades] will be added to your journal",
   "import.confirmSafe": "Nothing already in your journal is modified or deleted.",
   "import.confirmBtn": "Confirm import",
+  "import.planLimit":
+    "The free plan keeps {limit} trades a month, so {n} [trade was|trades were] not imported. With Pro, the same file brings in the rest of your history.",
+  "import.seePro": "See Pro",
   "import.failedRows":
     "{n} [trade|trades] could not be saved. Your existing journal is untouched — you can retry with the same file, duplicates will be skipped.",
   "import.errTooLarge": "This file is too large (max 10 MB). Split your export into several files.",
