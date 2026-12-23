@@ -687,37 +687,29 @@ export function ReportSheet({
 
           {/* ── LES CHIFFRES DE TÊTE ───────────────────────────────────────── */}
           <div className="rp-section rp-kpis">
-            <ReportKpi
-              label={t("stats.winRate")}
-              value={formatWinRate(r)}
-              sub={outcome}
-              good={r.winRate >= 0.5}
-              neutral={r.wins + r.losses === 0}
-            />
-            <ReportKpi
+            <Kpi inset label={t("stats.winRate")} value={formatWinRate(r)} hint={outcome} />
+            <Kpi
+              inset
               label={t("quant.expectancy")}
               value={empty ? "—" : formatPnl(r.expectancy)}
-              sub={
+              hint={
                 empty || r.expectancyR === null
                   ? "—"
                   : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
               }
-              good={r.expectancy >= 0}
-              neutral={empty}
+              tone={empty || r.expectancy === 0 ? "neutral" : r.expectancy > 0 ? "pos" : "neg"}
             />
-            <ReportKpi
+            <Kpi
+              inset
               label={t("reports.profitFactor")}
               value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
-              sub={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
-              good={r.profitFactor !== null && r.profitFactor >= 1}
-              neutral={r.profitFactor === null}
+              hint={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
             />
-            <ReportKpi
+            <Kpi
+              inset
               label={t("reports.maxDrawdown")}
               value={empty || r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
-              sub={t("dashboard.peakToTrough")}
-              good={false}
-              neutral
+              hint={t("dashboard.peakToTrough")}
             />
           </div>
         </div>
@@ -932,37 +924,6 @@ function SectionTitle({
       </h3>
       {sub && <p className="tv-row-label mt-1">{sub}</p>}
     </div>
-  );
-}
-
-/**
- * La case chiffrée du rapport.
- *
- * Elle DÉFINISSAIT une fonction `Kpi` locale, qui masquait la primitive du même
- * nom dans `@/shared/ui` : la page paraissait migrée — on y lit bien `<Kpi …>` —
- * alors qu'elle rendait sa propre plaque (`.rp-kpi`, c'est-à-dire
- * `.tv-kpi-inset` réécrit à 0.05rem près). Le masquage est ce qui rend ce genre
- * de copie invisible en revue.
- *
- * Ce composant ne fait plus que TRADUIRE le vocabulaire du rapport
- * (`good`/`neutral`, hérité de la feuille imprimable) vers le ton de la case.
- * `inset` parce qu'elle vit DANS la feuille, qui est déjà une carte.
- */
-function ReportKpi({
-  label,
-  value,
-  sub,
-  good,
-  neutral,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  good: boolean;
-  neutral?: boolean;
-}) {
-  return (
-    <Kpi inset label={label} value={value} hint={sub} tone={neutral || good ? "neutral" : "warn"} />
   );
 }
 

@@ -4451,7 +4451,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    Le verdict en chiffre héros, l'essentiel juste dessous, des sections sans
    sous-titre, les semaines en cellules à barre, le débrief replié. */
 .rp-hero-figure {
-  color: var(--tv-text-primary);
   font: 700 34px/1 var(--font-figure);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
@@ -4733,7 +4732,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #fbbf24;
+  background: var(--tv-text-secondary);
 }
 .rp-provisional {
   display: flex;
