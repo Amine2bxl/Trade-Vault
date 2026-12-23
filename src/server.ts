@@ -38,8 +38,9 @@ const PUBLIC_ROUTES = [
  * les URL, y compris celles qui changent vraiment.
  *
  * Le déploiement est le seul moment où le contenu de ces pages peut changer :
- * c'est donc la bonne date. Figée à l'évaluation du module — une fois par
- * démarrage de la fonction, pas une fois par requête.
+ * c'est donc la bonne date. Écrite dans le bundle par `vite.config.ts` : lue au
+ * démarrage de la fonction, elle avançait à chaque démarrage à froid, donc
+ * presque tous les jours. Le repli ne sert qu'au serveur de développement.
  *
  * UTC est ICI le bon choix, contrairement au reste du produit : le `lastmod`
  * d'un sitemap n'appartient à personne en particulier, et le serveur n'a aucun
@@ -48,7 +49,10 @@ const PUBLIC_ROUTES = [
  * « aucune date métier ne repasse par UTC », pour qu'on ne la « corrige » pas
  * par symétrie.)
  */
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+declare const __BUILD_DATE__: string | undefined;
+
+const BUILD_DATE =
+  typeof __BUILD_DATE__ === "string" ? __BUILD_DATE__ : new Date().toISOString().slice(0, 10);
 
 /**
  * `robots.txt` et `sitemap.xml`, GÉNÉRÉS plutôt que livrés en fichiers

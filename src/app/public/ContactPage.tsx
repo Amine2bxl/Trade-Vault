@@ -4,7 +4,8 @@ import { ArrowLeft, Mail, Shield, Receipt, Bug, Clock } from "lucide-react";
 import { SUPPORT_EMAIL } from "../types";
 import { getContactDoc, type ContactChannel } from "./contact-content";
 import { usePersistedLang } from "./usePersistedLang";
-import { breadcrumbJsonLd } from "@/shared/seo";
+import { useDocumentTitle } from "@/shared/documentTitle";
+import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
 
 /**
  * /contact — the public support surface.
@@ -30,6 +31,7 @@ function mailto(subject?: string): string {
 export default function ContactPage() {
   const lang = usePersistedLang();
   const doc = useMemo(() => getContactDoc(lang), [lang]);
+  useDocumentTitle(`${doc.title} · ${SITE_NAME}`);
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (

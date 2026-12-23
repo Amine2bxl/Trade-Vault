@@ -80,10 +80,16 @@ describe("server functions", () => {
     expect(unguarded).toEqual([]);
   });
 
-  test("les fonctions de diagnostic IA exigent une adresse administrateur", () => {
+  test("les fonctions de diagnostic et de mesure exigent une adresse administrateur", () => {
     // C'est LE défaut corrigé : trois fonctions sans middleware sur une route
     // que rien ne protégeait.
-    for (const name of ["aiRuntimeStatus", "aiRuntimeProbe", "aiTelemetryStats"]) {
+    for (const name of [
+      "aiRuntimeStatus",
+      "aiRuntimeProbe",
+      "aiTelemetryStats",
+      "cronStatus",
+      "activationReport",
+    ]) {
       expect(fns.get(name), name).toBe("requireAdminAccess");
     }
   });

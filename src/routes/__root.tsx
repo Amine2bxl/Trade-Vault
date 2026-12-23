@@ -27,9 +27,9 @@ import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
-const ROOT_TITLE = "LUNEA — Ton coach IA de trading personnel";
+const ROOT_TITLE = "LUNEA — AI Trading Journal and Coach";
 const ROOT_DESCRIPTION =
-  "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
+  "LUNEA reads every trade you log, prices the mistakes that cost you most and helps you keep to your own rules. Journal, performance analytics and pre-market checklist.";
 
 /** La police de tout le produit (D-023), préchargée : c'est le seul fichier
  *  dont le premier écran a besoin (`shared/fonts.css` décrit les autres). */

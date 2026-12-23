@@ -281,6 +281,13 @@ for passe in 1 2; do
 done
 echo "→ assertions quota et trades d'exemple"
 psql_run -f tests/sql/example-trades.sql
+ACTIVATION_MIGRATION="supabase/migrations/20261223180000_activation_cohorts.sql"
+echo "→ migration $ACTIVATION_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$ACTIVATION_MIGRATION"
+done
+echo "→ assertions mesure d'activation (nombres seulement, rôle de service seul)"
+psql_run -f tests/sql/activation-cohorts.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

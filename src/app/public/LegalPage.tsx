@@ -5,7 +5,8 @@ import type { Lang } from "../i18n/translations";
 import { SUPPORT_EMAIL } from "../types";
 import { LEGAL_ROUTES, legalBlurb, legalChrome, legalLabel, type LegalDoc } from "./legal-content";
 import { usePublicLang } from "./usePersistedLang";
-import { breadcrumbJsonLd } from "@/shared/seo";
+import { useDocumentTitle } from "@/shared/documentTitle";
+import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
@@ -97,6 +98,7 @@ export default function LegalPage({
 }) {
   const lang = usePublicLang();
   const doc = useMemo(() => pick(lang), [pick, lang]);
+  useDocumentTitle(`${doc.title} · ${SITE_NAME}`);
   const chrome = legalChrome(lang);
   const dir = lang === "ar" ? "rtl" : "ltr";
   const actif = useSectionActive(doc.blocks.length);

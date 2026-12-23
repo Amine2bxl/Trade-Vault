@@ -98,7 +98,7 @@ function Contenu() {
     <div className="landing-root relative min-h-dvh overflow-x-clip">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(t("price.h1"), "/pricing") }}
+        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(t("pricing.tag"), "/pricing") }}
       />
 
       <PublicHeader

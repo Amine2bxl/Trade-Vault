@@ -67,10 +67,12 @@ associated data at any time. Full detail on the privacy page below.
 
 - [Home (English)](https://tradevault.be/)
 - [Accueil (français)](https://tradevault.be/fr)
+- [Pricing](https://tradevault.be/pricing)
 - [Contact](https://tradevault.be/contact)
 - [Privacy policy](https://tradevault.be/privacy)
 - [Terms of use](https://tradevault.be/terms)
-- [Conditions générales d'utilisation](https://tradevault.be/cgu)
+- [General terms of use](https://tradevault.be/cgu)
+- [Cookies and local storage](https://tradevault.be/cookies)
 
 Everything else on the domain sits behind authentication and is marked
 `noindex`: dashboards, settings, the journal itself, conversations with the

@@ -67,6 +67,8 @@ function phosphorWeights(): Plugin {
 export default defineConfig({
   plugins: [phosphorWeights()],
   vite: {
+    // Le `lastmod` du sitemap : la date du déploiement (`src/server.ts`).
+    define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
     environments: {
       client: {
         build: { rollupOptions: { output: { manualChunks } } },
