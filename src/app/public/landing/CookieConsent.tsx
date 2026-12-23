@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Cookie } from "lucide-react";
-import { Modal } from "@/shared/ui";
+import { Modal } from "@/shared/ui/Modal";
 import { useLandingT } from "./i18n";
 
 const CLE_CONSENTEMENT = "tv.cookie-consent";

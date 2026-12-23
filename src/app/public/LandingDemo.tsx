@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { BrandWord } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { Bot, X, ArrowRight, ArrowLeft, Play, CheckCircle2 } from "lucide-react";
 import { cn } from "@/shared/ui/cn";

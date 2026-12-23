@@ -1,7 +1,9 @@
 import { lazyPage } from "@/shared/lazy-page";
+import { AuthModal, usePrechargeAuthModal } from "./authModalLazy";
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check } from "lucide-react";
-import { BrandWord, LiquidCta } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { Icon, type IName } from "./Icon";
 import { ShotOuVisuel } from "./ProductShot";
@@ -15,7 +17,6 @@ import { shot } from "./shots";
  * Aucun repli de `Suspense` : l'écran derrière ne bouge pas pendant les
  * quelques millisecondes du chargement.
  */
-const AuthModal = lazyPage(() => import("./AuthModal").then((m) => ({ default: m.AuthModal })));
 const DemoModal = lazyPage(() => import("./DemoModal").then((m) => ({ default: m.DemoModal })));
 import { TrustStrip } from "./Showcase";
 import { TRUSTPILOT_URL } from "@/shared/site";
@@ -556,18 +557,7 @@ function LandingPage() {
     openAuthForm(mode, plan);
   };
 
-  /* Le code du formulaire se télécharge pendant que le navigateur est au
-     repos : au clic, la fenêtre s'ouvre tout de suite au lieu d'attendre son
-     fichier, sans rien afficher, une seconde sur une connexion lente. */
-  useEffect(() => {
-    const precharger = () => void import("./AuthModal").catch(() => {});
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(precharger, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(precharger, 2000);
-    return () => window.clearTimeout(id);
-  }, []);
+  usePrechargeAuthModal();
 
   /* LES ADRESSES QUI OUVRENT LE FORMULAIRE (`/login`, `/signup`… redirigées
      ici avec `?auth=`), et le retour d'un Google raté (`error=…`). Lue UNE

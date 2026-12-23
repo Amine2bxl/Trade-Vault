@@ -16,7 +16,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
-import { ArrowRight, Check } from "@/shared/ui/icons";
+import { ArrowRight, Check } from "@/shared/ui/iconsPublic";
 import { cn } from "@/shared/ui/cn";
 import "./vitra-pricing.css";
 
@@ -58,7 +58,7 @@ export interface VitraGlassPricingProps {
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
-const DEFAULT_IMAGE = "/branding/pricing-backdrop.png";
+const DEFAULT_IMAGE = "/branding/pricing-backdrop.webp";
 
 function useFinePointer() {
   const [fine, setFine] = useState(false);

@@ -9,9 +9,14 @@ import {
 
 const ROOT = join(import.meta.dir, "..");
 const DEFS = join(ROOT, "node_modules/@phosphor-icons/react/dist/defs");
-const icons = readFileSync(join(ROOT, "src/shared/ui/icons.tsx"), "utf8");
-// Les icônes Phosphor réellement utilisées : `adapt(P.Nom, …)`.
-const used = [...new Set([...icons.matchAll(/\bP\.(\w+)\b/g)].map((m) => m[1]))];
+const icons = ["icons", "iconsPublic", "iconAdapter"]
+  .map((f) => readFileSync(join(ROOT, `src/shared/ui/${f}.tsx`), "utf8"))
+  .join("\n");
+// Les icônes Phosphor réellement utilisées : `adapt(P.Nom, …)`, ou importées
+// par leur fichier (`dist/csr/Nom`).
+const used = [
+  ...new Set([...icons.matchAll(/\bP\.(\w+)\b|dist\/csr\/(\w+)"/g)].map((m) => m[1] ?? m[2])),
+];
 /** La syntaxe du fichier réduit, sans l'exécuter : ses import/export retirés. */
 function parses(code: string): boolean {
   const body = code.replace(/^import .*$/m, "").replace(/export \{[\s\S]*\};?\s*$/, "");

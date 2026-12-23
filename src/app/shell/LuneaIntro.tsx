@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { BrandWord } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
 import { createLuneaLogoRenderer } from "@/shared/ui/lunea-logo-3d";
 import {
   getLuneaIntroServerSnapshot,

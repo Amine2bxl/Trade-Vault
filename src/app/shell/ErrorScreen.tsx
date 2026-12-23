@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { Home, RotateCw } from "@/shared/ui/icons";
+import { Home, RotateCw } from "@/shared/ui/iconsPublic";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 
 /**

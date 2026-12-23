@@ -1,4 +1,4 @@
-import { BrandWord } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 
 /**

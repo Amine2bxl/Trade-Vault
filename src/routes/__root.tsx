@@ -10,7 +10,7 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import "../shared/ui/button-liquid.css";
@@ -31,15 +31,13 @@ const ROOT_TITLE = "LUNEA — Ton coach IA de trading personnel";
 const ROOT_DESCRIPTION =
   "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
 
-/** Google Fonts — chargées en non-bloquant (preload → stylesheet après paint).
- *  Geist porte TOUT — texte, interface et chiffres tabulaires (D-023, modèle
- *  Orbita) ; Inter n'est plus que le repli immédiat. Roboto Mono sert aux rares
- *  données techniques (codes, heures). */
-const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+/** La police de tout le produit (D-023), préchargée : c'est le seul fichier
+ *  dont le premier écran a besoin (`shared/fonts.css` décrit les autres). */
+const MAIN_FONT_URL = "/fonts/geist-v5-latin.woff2";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";
+import { hasLikelySession } from "@/app/utils/sessionHint";
 
 /**
  * L'APPLICATION EST MONTÉE UNE FOIS, ICI — PAS PAR CHAQUE ROUTE.
@@ -56,14 +54,29 @@ import { pageFromPath } from "@/app/utils/pageUrl";
  * Les deux routes ne rendent plus que leur contenu SERVEUR (la vitrine, ou le
  * squelette public), affiché pendant l'hydratation et le chargement du code.
  */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const loadApp = () => import("@/app/shell/App");
 const App = lazyPage(loadApp);
 const isAppPath = (pathname: string) => pageFromPath(pathname) !== null;
+/**
+ * SUR `/`, UN VISITEUR ANONYME N'A PAS BESOIN DE L'APPLICATION.
+ *
+ * Sans session ni retour d'OAuth, `App` ne savait rendre que la vitrine — déjà
+ * là, rendue par le serveur. Elle coûtait pourtant 300 Ko de code, le client
+ * Supabase et un deuxième montage de toute la page. Elle se charge donc dès
+ * qu'une session existe : à l'arrivée, ou ouverte dans un autre onglet. La
+ * connexion depuis la vitrine recharge `/` (`AuthModal`), comme sur `/fr`.
+ */
+const needsApp = (pathname: string) => pathname !== "/" || hasLikelySession();
 // Le code de l'application part dès l'évaluation de ce module, en parallèle de
 // l'hydratation — pas après elle.
 // Son échec éventuel est rattrapé ici : `lazyPage` le reprend au rendu (le
 // rejet restait sinon « Uncaught (in promise) » dans la console).
-if (typeof window !== "undefined" && isAppPath(window.location.pathname)) {
+if (
+  typeof window !== "undefined" &&
+  isAppPath(window.location.pathname) &&
+  needsApp(window.location.pathname)
+) {
   loadApp().catch(() => {});
 }
 
@@ -71,6 +84,22 @@ function AppHost({ pathname }: { pathname: string }) {
   // Sur `/`, le contenu serveur EST la vitrine : l'application la reprend
   // telle quelle au lieu d'en recharger une copie.
   const surVitrine = pathname === "/";
+  // Montée une fois, l'application le reste : elle gère seule la déconnexion.
+  const [appele, setAppele] = useState(false);
+  useIsomorphicLayoutEffect(() => {
+    if (appele) return;
+    if (needsApp(pathname)) {
+      setAppele(true);
+      return;
+    }
+    const surSession = () => {
+      if (hasLikelySession()) setAppele(true);
+    };
+    window.addEventListener("storage", surSession);
+    return () => window.removeEventListener("storage", surSession);
+  }, [appele, pathname]);
+
+  if (!appele) return <Outlet />;
   return (
     <ClientOnly fallback={<Outlet />}>
       <Suspense fallback={<Outlet />}>
@@ -278,15 +307,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Polices Google chargées en NON-BLOQUANT : préchargées (fetch parallèle)
-      // puis basculées en stylesheet après hydratation (voir le swap ci-dessous).
-      // Élimine le render-blocking sans changer le rendu final (font-display: swap).
       {
         rel: "preload",
-        as: "style",
-        href: GOOGLE_FONTS_URL,
+        as: "font",
+        type: "font/woff2",
+        href: MAIN_FONT_URL,
+        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -329,32 +355,9 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* schema.org identity for the brand + application. Rendered here rather
             than through head() so the JSON body is emitted verbatim. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
-        {/* Bascule des polices AU PLUS TÔT.
-         *
-         * Le lien Google Fonts est un `preload as=style` : il se télécharge sans
-         * bloquer le rendu, mais il ne s'applique que le jour où quelqu'un le
-         * transforme en feuille de style. C'était fait dans un `useEffect`,
-         * donc APRÈS l'hydratation — plusieurs centaines de millisecondes de
-         * page entièrement composée dans la pile de repli (Arial/Helvetica),
-         * puis un basculement vers Inter qui remesure chaque titre et
-         * chaque ligne de texte : un reflow de la page complète, à chaque
-         * premier chargement. C'est la source de décalage la plus visible du
-         * produit, et elle n'a rien à voir avec React.
-         *
-         * Ce script s'exécute à l'analyse du document et bascule le lien dès
-         * que le CSS arrive, typiquement bien avant l'hydratation. L'effet
-         * React reste en place comme filet : la bascule est idempotente. */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_FALLBACK_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: WALLPAPER_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SESSION_VEIL_SCRIPT }} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){var l=document.querySelector(\'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]\');' +
-              'if(!l)return;var s=function(){l.rel="stylesheet"};' +
-              'if(l.sheet){s();return}l.addEventListener("load",s,{once:true})})()',
-          }}
-        />
       </head>
       <body>
         {children}
@@ -374,15 +377,6 @@ function RootComponent() {
   // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
     initAnalytics();
-  }, []);
-
-  // Polices : bascule le <link rel="preload" as="style"> en stylesheet après le
-  // premier rendu — élimine le render-blocking sans changer le rendu final.
-  useEffect(() => {
-    const preload = document.querySelector<HTMLLinkElement>(
-      'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]',
-    );
-    if (preload) preload.rel = "stylesheet";
   }, []);
 
   // Erreurs non capturées du navigateur → même entonnoir que les boundaries.

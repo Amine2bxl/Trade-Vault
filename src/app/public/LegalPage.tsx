@@ -6,7 +6,8 @@ import { SUPPORT_EMAIL } from "../types";
 import { LEGAL_ROUTES, legalBlurb, legalChrome, legalLabel, type LegalDoc } from "./legal-content";
 import { usePublicLang } from "./usePersistedLang";
 import { breadcrumbJsonLd } from "@/shared/seo";
-import { BrandWord, LiquidCta } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import "./landing/landing.css";
 

@@ -1,8 +1,7 @@
 /* eslint-disable react-refresh/only-export-components -- Catalogue de pictogrammes partagé. */
-import { forwardRef } from "react";
 import * as P from "@phosphor-icons/react";
-import type { Icon as PhosphorIcon } from "@phosphor-icons/react";
-import type { PhosphorWeightKept } from "./phosphorWeights";
+import { adapt } from "./iconAdapter";
+import { ArrowRight, Clock } from "./iconsPublic";
 import {
   TvAnalytics,
   TvCalculator,
@@ -15,7 +14,6 @@ import {
   TvNews,
   TvPlaybook,
   TvSeasonality,
-  type IconProps,
 } from "./tradeGlyphs";
 
 /**
@@ -38,35 +36,10 @@ import {
 
 export type IconComponent = ReturnType<typeof adapt>;
 export * from "./tradeGlyphs";
-
-const FILLED = /(^|\s)fill-(?!none\b)/;
-
-function adapt(Icon: PhosphorIcon, name: string) {
-  const Adapted = forwardRef<SVGSVGElement, IconProps>(function Adapted(
-    { size = 24, strokeWidth: _stroke, absoluteStrokeWidth: _absolute, className, ...rest },
-    ref,
-  ) {
-    const labelled = rest["aria-label"] != null || rest["aria-labelledby"] != null;
-    // Seules ces graisses sont embarquées au build (`phosphorWeights.ts`).
-    const weight: PhosphorWeightKept = className && FILLED.test(className) ? "fill" : "regular";
-    return (
-      <Icon
-        ref={ref}
-        size={size}
-        weight={weight}
-        aria-hidden={labelled ? undefined : true}
-        className={className}
-        {...(rest as Omit<IconProps, "size">)}
-      />
-    );
-  });
-  Adapted.displayName = name;
-  return Adapted;
-}
+export * from "./iconsPublic";
 
 // ── Navigation et actions ────────────────────────────────────────────────
 export const X = adapt(P.X, "X");
-export const Check = adapt(P.Check, "Check");
 export const CheckCheck = adapt(P.Checks, "CheckCheck");
 export const Plus = adapt(P.Plus, "Plus");
 export const Minus = adapt(P.Minus, "Minus");
@@ -74,7 +47,6 @@ export const ChevronDown = adapt(P.CaretDown, "ChevronDown");
 export const ChevronUp = adapt(P.CaretUp, "ChevronUp");
 export const ChevronLeft = adapt(P.CaretLeft, "ChevronLeft");
 export const ChevronRight = adapt(P.CaretRight, "ChevronRight");
-export const ArrowRight = adapt(P.ArrowRight, "ArrowRight");
 export const MoveRight = ArrowRight;
 export const ArrowLeft = adapt(P.ArrowLeft, "ArrowLeft");
 export const ArrowUp = adapt(P.ArrowUp, "ArrowUp");
@@ -95,7 +67,6 @@ export const PanelLeftClose = PanelLeft;
 export const PanelLeftOpen = PanelLeft;
 export const LogOut = adapt(P.SignOut, "LogOut");
 export const Power = adapt(P.Power, "Power");
-export const Home = adapt(P.House, "Home");
 export const Loader2 = adapt(P.CircleNotch, "Loader2");
 
 // ── Édition ──────────────────────────────────────────────────────────────
@@ -110,7 +81,6 @@ export const Save = adapt(P.FloppyDisk, "Save");
 export const Upload = adapt(P.UploadSimple, "Upload");
 export const Download = adapt(P.DownloadSimple, "Download");
 export const FileUp = adapt(P.FileArrowUp, "FileUp");
-export const FileText = adapt(P.FileText, "FileText");
 export const FileSpreadsheet = adapt(P.FileCsv, "FileSpreadsheet");
 export const Printer = adapt(P.Printer, "Printer");
 export const Link2 = adapt(P.LinkSimple, "Link2");
@@ -149,8 +119,6 @@ export const AudioLines = adapt(P.Waveform, "AudioLines");
 
 // ── États et signaux ─────────────────────────────────────────────────────
 export const Info = adapt(P.Info, "Info");
-export const AlertTriangle = adapt(P.Warning, "AlertTriangle");
-export const TriangleAlert = AlertTriangle;
 export const AlertCircle = adapt(P.WarningCircle, "AlertCircle");
 export const CircleAlert = AlertCircle;
 export const CheckCircle2 = adapt(P.CheckCircle, "CheckCircle2");
@@ -181,19 +149,14 @@ export const Award = adapt(P.Medal, "Award");
 export const Trophy = adapt(P.Trophy, "Trophy");
 export const Crown = adapt(P.Crown, "Crown");
 export const Gift = adapt(P.Gift, "Gift");
-// Alias d'export : une constante nommée `Infinity` masquerait le global.
-const InfinityIcon = adapt(P.Infinity, "Infinity");
-export { InfinityIcon as Infinity };
 
 // ── Temps et rythme ──────────────────────────────────────────────────────
-export const Clock = adapt(P.Clock, "Clock");
 export const Clock3 = Clock;
 export const Timer = adapt(P.Timer, "Timer");
 export const History = adapt(P.ClockCounterClockwise, "History");
 export const Calendar = adapt(P.Calendar, "Calendar");
 export const CalendarDays = adapt(P.CalendarDots, "CalendarDays");
 export const RotateCcw = adapt(P.ArrowCounterClockwise, "RotateCcw");
-export const RotateCw = adapt(P.ArrowClockwise, "RotateCw");
 export const RefreshCw = adapt(P.ArrowsClockwise, "RefreshCw");
 export const RefreshCcw = adapt(P.ArrowsCounterClockwise, "RefreshCcw");
 export const Repeat2 = adapt(P.Repeat, "Repeat2");

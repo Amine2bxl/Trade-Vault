@@ -13,7 +13,8 @@ import { Icon } from "./Icon";
 import { useLandingT } from "./i18n";
 import type { LandingKey } from "./i18n";
 import { TRUSTPILOT_URL } from "@/shared/site";
-import { BrandWord, LiquidCta } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 
 interface AuthModalProps {

@@ -1,4 +1,5 @@
-import { BrandWord, LiquidCta } from "@/shared/ui";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
 import { useLandingT } from "./i18n";

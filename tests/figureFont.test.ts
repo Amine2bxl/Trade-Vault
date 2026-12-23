@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
@@ -21,10 +21,17 @@ describe("typeface — Geist for text and numbers (D-023), Inter as fallback", (
     expect(styles).toMatch(/\.tv-label\s*\{[^}]*font-family:\s*var\(--font-lucid\)/s);
   });
 
-  test("Geist is loaded from Google Fonts, with Inter as fallback", () => {
+  test("fonts are served by LUNEA, never by a third party", () => {
     const root = read("src/routes/__root.tsx");
-    expect(root).toContain("family=Geist:wght@400;500;600;700;800");
-    expect(root).toContain("family=Inter:wght@400;500;600;700");
+    const fonts = read("src/shared/fonts.css");
+    expect(root).toContain('"/fonts/geist-v5-latin.woff2"');
+    expect(read("src/styles.css")).toContain('@import "./shared/fonts.css"');
+    for (const source of [root, fonts, read("src/shared/error-page.ts"), read("vercel.json")]) {
+      expect(source).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    }
+    const files = [...fonts.matchAll(/url\("(\/fonts\/[^"]+)"\)/g)].map((m) => m[1]);
+    expect(files.length).toBe(7);
+    for (const f of files) expect(existsSync(join(ROOT, "public", f)), f).toBe(true);
   });
 
   test("the design docs record the split", () => {

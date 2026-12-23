@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -10,7 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import PricingPlans from "../features/billing/PricingPlans";
-import { AuthModal } from "./landing/AuthModal";
+import { AuthModal, usePrechargeAuthModal } from "./landing/authModalLazy";
 import { PublicHeader } from "./landing/PublicHeader";
 import { LangMenuPied } from "./landing/LangMenu";
 import { usePublicSubscription } from "./landing/usePublicSubscription";
@@ -87,6 +87,7 @@ const FAQ: [LandingKey, LandingKey, typeof Unlock][] = [
 
 function Contenu() {
   const { t, lang } = useLandingT();
+  usePrechargeAuthModal();
   const [auth, setAuth] = useState<null | { mode: "login" | "signup"; plan?: string }>(null);
   const abo = usePublicSubscription();
 
@@ -261,7 +262,9 @@ function Contenu() {
       {auth && (
         /* La modale gère elle-même la bascule connexion/création : on lui
            passe le mode d'ouverture, pas un contrôleur. */
-        <AuthModal initialMode={auth.mode} plan={auth.plan} onClose={() => setAuth(null)} />
+        <Suspense fallback={null}>
+          <AuthModal initialMode={auth.mode} plan={auth.plan} onClose={() => setAuth(null)} />
+        </Suspense>
       )}
     </div>
   );

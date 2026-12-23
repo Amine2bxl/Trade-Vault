@@ -1,31 +1,5 @@
-export type Lang =
-  | "en"
-  | "es"
-  | "pt"
-  | "fr"
-  | "de"
-  | "it"
-  | "nl"
-  | "ru"
-  | "zh"
-  | "ja"
-  | "ar"
-  | "hi";
-
-export const LANG_NAMES: Record<Lang, string> = {
-  en: "English",
-  es: "Español",
-  pt: "Português",
-  fr: "Français",
-  de: "Deutsch",
-  it: "Italiano",
-  nl: "Nederlands",
-  ru: "Русский",
-  zh: "中文",
-  ja: "日本語",
-  ar: "العربية",
-  hi: "हिन्दी",
-};
+export { LANG_NAMES, type Lang } from "./langs";
+import type { Lang } from "./langs";
 
 // English is the source-of-truth key set.
 const en = {

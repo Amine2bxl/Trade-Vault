@@ -1,12 +1,11 @@
 import {
-  Bot,
   Clock,
   Check,
-  Dices,
   FileText,
   Infinity as InfinityIcon,
   TriangleAlert,
-} from "@/shared/ui/icons";
+} from "@/shared/ui/iconsPublic";
+import { TvJarvis as Bot, TvMonteCarlo as Dices } from "@/shared/ui/tradeGlyphs";
 import type { ComponentType } from "react";
 import { cn } from "@/shared/ui/cn";
 import PrixAnime from "./PrixAnime";
