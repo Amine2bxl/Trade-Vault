@@ -153,7 +153,7 @@ describe("Rapports : un mois sans trade n'affiche pas de résultat", () => {
 
   test("novembre, vide : « — » partout, ni 0,0 % ni 0,00 $", () => {
     const t = feuille("2026-11", seedTrades);
-    expect(t).toContain("Win Rate —");
+    expect(t).toContain("Win rate —");
     expect(t).not.toContain("0.0%");
     expect(t).not.toContain("$0.00");
     expect(t).not.toContain("Positive");

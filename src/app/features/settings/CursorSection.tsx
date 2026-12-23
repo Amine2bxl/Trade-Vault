@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { useT } from "@/app/i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
 import {
@@ -33,7 +34,12 @@ export default function CursorSection() {
   return (
     <section aria-label={t("appearance.cursor")} className="glass rounded-3xl p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-white">{t("appearance.cursor")}</h2>
-      <div className="lu-cursor-grid mt-3" role="radiogroup" aria-label={t("appearance.cursor")}>
+      <div
+        className="lu-cursor-grid mt-3"
+        role="radiogroup"
+        onKeyDown={radioKeys}
+        aria-label={t("appearance.cursor")}
+      >
         {CURSOR_STYLES.map((id) => {
           const on = id === style;
           return (
@@ -42,6 +48,7 @@ export default function CursorSection() {
               type="button"
               role="radio"
               aria-checked={on}
+              tabIndex={on ? 0 : -1}
               onClick={() => pick(id)}
               className={cn("lu-cursor-card", on && "lu-cursor-card-on")}
             >

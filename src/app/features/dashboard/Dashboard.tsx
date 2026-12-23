@@ -885,7 +885,7 @@ export default function Dashboard({
                                   ? {
                                       type: "button" as const,
                                       onClick: () => onEditTrade(trade),
-                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date)}`,
+                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date, lang)}`,
                                     }
                                   : {})}
                                 className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
@@ -897,7 +897,7 @@ export default function Dashboard({
                                     {trade.symbol} · {side}
                                   </span>
                                   <span className="dash-row-sub tv-num">
-                                    {formatShortDate(trade.date)}
+                                    {formatShortDate(trade.date, lang)}
                                     {trade.entryTime ? ` · ${trade.entryTime}` : ""}
                                   </span>
                                 </span>

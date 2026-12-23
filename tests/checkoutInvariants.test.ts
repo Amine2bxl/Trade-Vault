@@ -230,9 +230,9 @@ describe("expiration des périodes payées", () => {
 
   test("les envois d'e-mails de cycle de vie sont bornés explicitement", () => {
     // Ce qui déborde d'un passage part au suivant : les fenêtres de relance
-    // durent plusieurs jours et `email_log` empêche tout doublon. Trois sortes :
-    // bienvenue manquée, fin d'essai, relance.
+    // durent plusieurs jours et `email_log` empêche tout doublon. Quatre sortes :
+    // bienvenue manquée, premier trade, fin d'essai, relance.
     expect(LIFECYCLE).toContain("const EMAIL_BATCH = 200;");
-    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(3);
+    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(4);
   });
 });

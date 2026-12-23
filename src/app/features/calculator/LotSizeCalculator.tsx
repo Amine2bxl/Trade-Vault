@@ -1,4 +1,5 @@
 import { formatMoney } from "@/shared/currency";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Copy, Check, Lock, Crosshair, Plus, AlertTriangle } from "@/shared/ui/icons";
 import {
@@ -210,6 +211,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="radiogroup"
+            onKeyDown={radioKeys}
             aria-label={t("calc.market")}
             className="flex gap-1 rounded-full border border-[var(--tv-border)] p-1"
           >
@@ -221,6 +223,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
                   type="button"
                   role="radio"
                   aria-checked={on}
+                  tabIndex={on ? 0 : -1}
                   onClick={() => setModePersisted(m)}
                   className={cn(
                     "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",

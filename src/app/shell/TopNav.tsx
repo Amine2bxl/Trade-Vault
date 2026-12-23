@@ -1,4 +1,5 @@
 import { memo, useEffect } from "react";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { Bell, Eye, EyeOff, Plus, Search } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
@@ -101,6 +102,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           <div
             className="top-nav-scope"
             role="radiogroup"
+            onKeyDown={radioKeys}
             aria-label={t("common.viewMode")}
             title={t("common.viewMode")}
           >

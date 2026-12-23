@@ -693,7 +693,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                                   {m.symbol || "—"}
                                 </span>
                                 <span className="tv-missed-sub truncate">
-                                  {formatShortDate(m.date)}
+                                  {formatShortDate(m.date, lang)}
                                   {m.reasonCode
                                     ? ` · ${t(REASON_KEYS[m.reasonCode])}`
                                     : m.reasonNotTaken

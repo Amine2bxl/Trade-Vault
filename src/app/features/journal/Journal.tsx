@@ -543,7 +543,7 @@ export default function Journal({
           type="button"
           className="jr-open py-2"
           onClick={() => setViewingIdx(index)}
-          aria-label={`${trade.symbol} ${directionLabel(trade.direction)} · ${formatShortDate(trade.date)} · ${formatPnl(trade.pnl)}`}
+          aria-label={`${trade.symbol} ${directionLabel(trade.direction)} · ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`}
         >
           <SymbolLogo symbol={trade.symbol} size="sm" />
           <span className="min-w-0">
@@ -569,7 +569,7 @@ export default function Journal({
               )}
             </span>
             <span className="block truncate text-xs text-slate-500 md:hidden">
-              {!byDay && `${formatShortDate(trade.date)} · `}
+              {!byDay && `${formatShortDate(trade.date, lang)} · `}
               {trade.strategy}
             </span>
           </span>
@@ -578,8 +578,8 @@ export default function Journal({
           <span className="truncate">{trade.strategy}</span>
         </span>
         <span className="jr-wide items-center gap-3">
-          <span className="tv-num w-14 shrink-0 text-xs text-slate-500">
-            {byDay ? trade.entryTime?.slice(0, 5) : formatShortDate(trade.date)}
+          <span className="tv-num w-20 shrink-0 text-xs text-slate-500">
+            {byDay ? trade.entryTime?.slice(0, 5) : formatShortDate(trade.date, lang)}
           </span>
           <span className="jr-rbar max-lg:hidden" aria-hidden="true">
             {share > 0 && (

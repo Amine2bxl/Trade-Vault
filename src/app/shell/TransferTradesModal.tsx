@@ -1,4 +1,5 @@
 import { fill } from "@/shared/plural";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -445,6 +446,7 @@ export default function TransferTradesModal({
                   <div
                     className="grid grid-cols-2 gap-2"
                     role="radiogroup"
+                    onKeyDown={radioKeys}
                     aria-label={t("transfer.mode")}
                   >
                     {(
@@ -468,6 +470,7 @@ export default function TransferTradesModal({
                         type="button"
                         role="radio"
                         aria-checked={mode === m.id}
+                        tabIndex={mode === m.id ? 0 : -1}
                         onClick={() => setMode(m.id)}
                         className={cn(
                           "flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors",

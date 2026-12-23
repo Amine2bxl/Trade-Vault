@@ -196,7 +196,12 @@ export default function TradeDetailModal({
   const screenshotUrls = useScreenshotUrls(trades.flatMap((tr) => tr.screenshots));
   const dayPnl = trades.reduce((s, t) => s + t.pnl, 0);
   const d = new Date(date + "T12:00:00");
-  const dateStr = `${d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}, '${String(d.getFullYear()).slice(-2)}`;
+  const dateStr = d.toLocaleDateString(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
   const daysForHistory = useMemo(() => [date], [date]);
   const economicHistory = useEconomicHistory(daysForHistory);
   const macro = getMacroEvents(date, economicHistory.events);

@@ -10185,6 +10185,13 @@ body.tv-app-type .offer-point-icon {
   border-left: 0;
   padding-left: 0;
 }
+/* Deux par ligne sur téléphone : le premier de CHAQUE ligne touche le bord. */
+@media (max-width: 639px) {
+  .tv-set-fact:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
 .tv-set-fact-value {
   margin-top: 6px;
   color: var(--tv-text-primary);

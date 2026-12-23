@@ -83,7 +83,7 @@ export default function AppleSpotlight({
   onOpenImport,
   onViewTrade,
 }: AppleSpotlightProps) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const reduce = useReducedMotion() ?? false;
   const hideFigures = useFiguresHidden();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -165,7 +165,7 @@ export default function AppleSpotlight({
           .map((tr) => ({
             id: `trade-${tr.id}`,
             label: tr.symbol,
-            description: `${formatShortDate(tr.date)}${tr.strategy ? ` · ${tr.strategy}` : ""}`,
+            description: `${formatShortDate(tr.date, lang)}${tr.strategy ? ` · ${tr.strategy}` : ""}`,
             icon: <SymbolLogo symbol={tr.symbol} size="sm" />,
             right: (
               <span
@@ -221,7 +221,7 @@ export default function AppleSpotlight({
       { id: "actions", title: t("palette.actions"), items: actions },
       { id: "pages", title: t("palette.goTo"), items: pages },
     ].filter((g) => g.items.length > 0);
-  }, [query, trades, t, onAddTrade, onOpenImport, onViewTrade, setPage]);
+  }, [query, trades, t, lang, onAddTrade, onOpenImport, onViewTrade, setPage]);
 
   // Liste plate pour le clavier (flèches + Entrée).
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);

@@ -131,10 +131,12 @@ export default function TradingRulesSection() {
   const kindLabel = (k: RuleKind) => t(`rules.kind.${k}` as Parameters<typeof t>[0]);
 
   return (
-    <div className="glass rounded-2xl p-3 md:p-4 space-y-4">
+    <div className="glass rounded-3xl p-3 md:p-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-sm font-semibold text-white uppercase tracking-wider flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-white/70" />
+        <h2 className="tv-title flex items-center gap-2.5">
+          <span className="card-header-icon shrink-0">
+            <ShieldCheck className="h-4 w-4" />
+          </span>
           {t("rules.title")}
         </h2>
         {!adding && (

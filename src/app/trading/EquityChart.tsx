@@ -248,7 +248,7 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
                 return (
                   <div className="glass-strong rounded-2xl px-3 py-2 shadow-[var(--tv-elev-3)]">
                     <p className="tv-num tv-label text-slate-500">
-                      {formatShortDate(label as string)}
+                      {formatShortDate(label as string, lang)}
                     </p>
                     <p className="tv-figure mt-0.5 flex items-center gap-1.5 text-sm text-white">
                       <span

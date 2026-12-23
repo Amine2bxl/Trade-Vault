@@ -255,12 +255,28 @@ export function toInsightTradesPayload(trades: Trade[]) {
   }));
 }
 
-export function formatShortDate(dateStr: string): string {
+const shortDates = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * « 20 oct. », « Oct 20 » ; l'année n'apparaît que si ce n'est pas la nôtre. Le
+ * mois est écrit en lettres : « 05/10/26 » se lit 5 octobre à Paris et 10 mai à
+ * New York, et presque tous les comptes sont en anglais.
+ */
+export function formatShortDate(dateStr: string, lang: string, now: Date = new Date()): string {
   const d = new Date(dateStr + "T12:00:00");
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yy = String(d.getFullYear()).slice(-2);
-  return `${dd}/${mm}/${yy}`;
+  if (Number.isNaN(d.getTime())) return dateStr;
+  const withYear = d.getFullYear() !== now.getFullYear();
+  const key = `${lang}|${withYear}`;
+  let fmt = shortDates.get(key);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat(lang, {
+      day: "numeric",
+      month: "short",
+      ...(withYear ? { year: "numeric" as const } : {}),
+    });
+    shortDates.set(key, fmt);
+  }
+  return fmt.format(d);
 }
 
 export function getDuration(entryTime: string, exitTime: string): string {

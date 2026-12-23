@@ -1,4 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { platformLabel } from "@/modules/platforms/types";
 import {
   X,
@@ -1344,6 +1345,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   <div
                     className="flex items-center gap-1.5"
                     role="radiogroup"
+                    onKeyDown={radioKeys}
                     aria-label={t("trade.setupQuality")}
                   >
                     {[1, 2, 3, 4, 5].map((n) => {
@@ -1355,6 +1357,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                           role="radio"
                           aria-checked={form.setupQuality === n}
                           aria-label={`${n} / 5`}
+                          tabIndex={form.setupQuality === n ? 0 : -1}
                           onClick={() => setForm((f) => ({ ...f, setupQuality: n }))}
                           className="tv-trade-star"
                           data-on={on}
