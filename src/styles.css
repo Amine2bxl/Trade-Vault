@@ -5009,7 +5009,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     page-break-inside: avoid;
   }
   .tv-print-sheet h2,
-  .tv-print-sheet h4 {
+  .tv-print-sheet h3 {
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -8610,6 +8610,10 @@ body.tv-app-type .offer-point-icon {
     color 0.15s ease,
     border-color 0.15s ease;
 }
+.tv-trade-drop:focus-within {
+  outline: 2px solid var(--tv-border-accent);
+  outline-offset: 2px;
+}
 .tv-trade-drop:hover {
   border-color: var(--tv-border-accent);
   color: var(--tv-highlight);
@@ -10310,7 +10314,7 @@ body.tv-app-type .offer-point-icon {
   border: 1px solid var(--tv-border-strong);
   border-radius: var(--radius-xl);
 }
-.strategy-welcome h3 {
+.strategy-welcome h2 {
   color: var(--tv-text-primary);
   font-size: var(--tv-t-h1);
   font-weight: 600;

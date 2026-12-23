@@ -906,7 +906,9 @@ export default function Onboarding({
       className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-2.5 text-[11px] font-semibold text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
     >
       {sound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-      <span className="hidden sm:inline">{sound ? c.soundOn : c.soundOff}</span>
+      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+        {sound ? c.soundOn : c.soundOff}
+      </span>
     </button>
   );
 

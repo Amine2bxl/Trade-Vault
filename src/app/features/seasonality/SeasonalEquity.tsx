@@ -108,12 +108,12 @@ export function SeasonalEquity({
       <section className="glass rounded-3xl p-3 md:p-4">
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="tv-title mb-0.5 flex items-center gap-2">
+            <h2 className="tv-title mb-0.5 flex items-center gap-2">
               <LineIcon className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
               <span className="truncate">
                 {asset.name} — {t("seasonality.curveTitle")}
               </span>
-            </h3>
+            </h2>
           </div>
           <span
             className={cn("tv-figure shrink-0 text-sm font-semibold", up ? "rp-pos" : "rp-neg")}
@@ -273,12 +273,12 @@ export function SeasonalEquity({
       <section className="glass flex min-w-0 flex-col rounded-3xl p-3 md:p-4">
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="tv-title mb-0.5 flex items-center gap-2">
+            <h2 className="tv-title mb-0.5 flex items-center gap-2">
               <Activity className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
               <span className="truncate">
                 {t("seasonality.mineTitle")} · {asset.symbol}
               </span>
-            </h3>
+            </h2>
             {/* Le n et les symboles comptés ; plus de phrase quand il n'y a rien. */}
             {mine.points.length > 0 && (
               <p className="tv-hint truncate">

@@ -1,5 +1,5 @@
 import { fill } from "@/shared/plural";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { X, Upload, FileSpreadsheet, Check, Loader2, AlertCircle } from "@/shared/ui/icons";
 import { Trade } from "@/app/types";
 import { formatPnl } from "@/domain/tradeCalcs";
@@ -58,7 +58,6 @@ const ERROR_KEY = {
 export default function ImportCsvModal({ existing, onClose, onImport }: ImportCsvModalProps) {
   const { t, lang } = useT();
   const tr = (fr: string, en: string) => (lang === "fr" ? fr : en);
-  const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<{
     headers: string[];
     rows: string[][];
@@ -553,7 +552,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 <p className="tv-prose text-red-300">{t(ERROR_KEY[error])}</p>
               </div>
             )}
-            <div
+            <label
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragOver(true);
@@ -564,9 +563,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 setDragOver(false);
                 handleFile(e.dataTransfer.files?.[0]);
               }}
-              onClick={() => fileRef.current?.click()}
               className={cn(
-                "rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition",
+                "block rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition focus-within:border-white/40",
                 dragOver
                   ? "border-white/25 bg-white/[0.03]"
                   : "border-white/[0.08] hover:border-white/15 hover:bg-white/[0.02]",
@@ -584,13 +582,12 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 NinjaTrader · TradingView · TopStep · LUNEA · CSV
               </div>
               <input
-                ref={fileRef}
                 type="file"
                 accept=".csv,text/csv,text/plain"
                 onChange={(e) => handleFile(e.target.files?.[0])}
-                className="hidden"
+                className="sr-only"
               />
-            </div>
+            </label>
             <button
               type="button"
               onClick={() => {

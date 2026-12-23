@@ -286,7 +286,9 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
       <div className="flex items-center gap-2 shrink-0">
         <Button variant="subtle" size="sm" onClick={exportCsv} title={t("missed.exportCsv")}>
           <Download className="w-4 h-4" />
-          <span className="hidden sm:inline">{t("missed.exportCsv")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+            {t("missed.exportCsv")}
+          </span>
         </Button>
         {/* `accent` et non le vert plein : cette page a sa propre action, elle
             n'a pas à emprunter le bloc vert du tableau de bord. Même forme et
@@ -294,7 +296,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
             plus — elle se fond dans la famille sans se perdre. */}
         <Button variant="accent" size="sm" onClick={() => setEditing(emptyMissed())}>
           <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">{t("missed.log")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("missed.log")}</span>
           <span className="sm:hidden">{t("missed.logShort")}</span>
         </Button>
       </div>

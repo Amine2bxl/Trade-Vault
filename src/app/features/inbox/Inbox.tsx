@@ -316,7 +316,9 @@ export default function Inbox() {
             title={t("inbox.markAllRead")}
           >
             <CheckCheck className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("inbox.markAllRead")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              {t("inbox.markAllRead")}
+            </span>
           </Button>
         )}
       </div>

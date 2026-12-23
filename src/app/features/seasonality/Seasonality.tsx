@@ -301,9 +301,9 @@ function AssetSeasonality({
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="tv-title mb-0.5">
+            <h2 className="tv-title mb-0.5">
               {asset.name} — {t("seasonality.monthlyBias")}
-            </h3>
+            </h2>
           </div>
           {/* La provenance, toujours : qui a servi la série, et qui l'a
               confirmée. */}
@@ -398,9 +398,9 @@ function AssetSeasonality({
       >
         <div className="flex items-center gap-2 mb-4">
           <Layers className="w-4 h-4 text-white/70" />
-          <h3 className="tv-title">
+          <h2 className="tv-title">
             {CATEGORY_LABELS[category]} — {t("seasonality.heatmapAll")}
-          </h3>
+          </h2>
         </div>
         <div className="space-y-3">
           {monthRows.map((months) => (
@@ -659,7 +659,7 @@ export function JournalSeasonality({
         <div className="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center mb-5">
           <CalendarRange className="w-7 h-7 text-white/70" />
         </div>
-        <h3 className="tv-title mb-1.5">{t("seasonality.empty")}</h3>
+        <h2 className="tv-title mb-1.5">{t("seasonality.empty")}</h2>
         <p className="text-sm text-slate-500 max-w-sm mx-auto">{t("seasonality.emptySub")}</p>
       </div>
     );
@@ -706,7 +706,7 @@ export function JournalSeasonality({
             className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-4"
             style={{ "--d": "0.06s" } as CSSProperties}
           >
-            <h3 className="tv-title mb-3">{t("seasonality.monthly")}</h3>
+            <h2 className="tv-title mb-3">{t("seasonality.monthly")}</h2>
             <div className="h-56 md:h-64">
               <ResponsiveContainer debounce={100} width="100%" height="100%">
                 <BarChart data={monthly} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
@@ -757,7 +757,7 @@ export function JournalSeasonality({
             className="glass dash-arrive rounded-3xl p-3 md:p-4"
             style={{ "--d": "0.12s" } as CSSProperties}
           >
-            <h3 className="tv-title mb-3">{t("seasonality.heatmap")}</h3>
+            <h2 className="tv-title mb-3">{t("seasonality.heatmap")}</h2>
             <div className="space-y-3">
               {monthRows.map((months) => (
                 <div
@@ -792,7 +792,7 @@ export function JournalSeasonality({
           style={{ "--d": "0.06s" } as CSSProperties}
         >
           <div className="glass rounded-3xl p-3 md:p-4">
-            <h3 className="tv-title mb-3">{t("seasonality.weekday")}</h3>
+            <h2 className="tv-title mb-3">{t("seasonality.weekday")}</h2>
             <div className="h-48">
               <ResponsiveContainer debounce={100} width="100%" height="100%">
                 <BarChart data={weekdays} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
@@ -820,7 +820,7 @@ export function JournalSeasonality({
           </div>
 
           <div className="glass rounded-3xl p-3 md:p-4">
-            <h3 className="tv-title mb-3">{t("seasonality.hourly")}</h3>
+            <h2 className="tv-title mb-3">{t("seasonality.hourly")}</h2>
             <div className="h-48">
               <ResponsiveContainer debounce={100} width="100%" height="100%">
                 <BarChart data={hours} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>

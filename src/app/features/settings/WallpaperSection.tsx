@@ -67,7 +67,7 @@ export default function WallpaperSection() {
             ref={inputRef}
             type="file"
             accept="image/*"
-            className="sr-only"
+            className="hidden"
             onChange={(e) => void onFile(e.target.files?.[0])}
           />
           <Button
@@ -86,7 +86,9 @@ export default function WallpaperSection() {
           {wallpaper.image && (
             <Button variant="subtle" size="sm" onClick={remove}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden />
-              <span className="hidden sm:inline">{t("appearance.wallpaperRemove")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("appearance.wallpaperRemove")}
+              </span>
             </Button>
           )}
         </div>

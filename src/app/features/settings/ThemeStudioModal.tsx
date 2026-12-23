@@ -398,7 +398,9 @@ export default function ThemeStudioModal({
               className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t("studio.restore")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("studio.restore")}
+              </span>
             </button>
           )}
         </div>

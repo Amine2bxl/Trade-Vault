@@ -454,14 +454,18 @@ export default function Journal({
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               <span className="tv-figure">{pendingReview.length}</span>
-              <span className="hidden md:inline">{t("journal.reviewNow")}</span>
+              <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+                {t("journal.reviewNow")}
+              </span>
             </Button>
           )}
           {/* Le raccourci « Brokers » est retiré tant que la page est masquée
               (voir `HIDDEN_PAGES`). */}
           <Button variant="subtle" size="sm" onClick={() => exportTradesCSV(trades)}>
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t("common.exportCsv")}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+              {t("common.exportCsv")}
+            </span>
           </Button>
           <Button
             variant="subtle"
@@ -470,7 +474,9 @@ export default function Journal({
             className="text-slate-400 hover:text-red-300 hover:border-red-500/25"
           >
             <Trash className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t("common.deleteAll")}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+              {t("common.deleteAll")}
+            </span>
           </Button>
         </PageControls>
       </div>

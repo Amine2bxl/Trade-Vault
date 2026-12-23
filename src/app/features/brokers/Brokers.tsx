@@ -1083,7 +1083,9 @@ function ConnectionCard({
               ) : (
                 <Lock className="h-3.5 w-3.5" />
               )}
-              <span className="hidden sm:inline">{t("brokers.syncNow")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("brokers.syncNow")}
+              </span>
             </Button>
           )}
           {!needsReconnect && (

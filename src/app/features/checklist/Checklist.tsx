@@ -748,7 +748,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("term.open")}
             >
               <TerminalSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("term.openShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("term.openShort")}
+              </span>
             </Button>
             <Button
               variant="subtle"
@@ -758,7 +760,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("chk.settings")}
             >
               <SlidersHorizontal className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("chk.settingsShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("chk.settingsShort")}
+              </span>
             </Button>
           </>
         }

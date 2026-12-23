@@ -453,7 +453,7 @@ function StrategyLab({
           <span className="strategy-welcome-icon">
             <Dices className="h-6 w-6" />
           </span>
-          <h3>{t("lab.welcomeTitle")}</h3>
+          <h2>{t("lab.welcomeTitle")}</h2>
           <div className="strategy-welcome-actions">
             <Button onClick={chooseJournal} disabled={journal.sampleSize < 5}>
               {fill(t("lab.runJournal"), { n: journal.sampleSize })}

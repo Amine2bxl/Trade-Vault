@@ -252,7 +252,9 @@ export default function Reports({ trades }: { trades: Trade[] }) {
             title={t("reports.exportPdf")}
           >
             <Printer className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("reports.exportPdf")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              {t("reports.exportPdf")}
+            </span>
           </Button>
         )}
         {missing.length > 0 && !loading && (
@@ -266,7 +268,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            <span className="hidden sm:inline">
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               {generating
                 ? t("reports.generating")
                 : missing.length === 1
@@ -923,11 +925,11 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-3">
-      <h4 className="flex items-center gap-2">
+      <h3 className="flex items-center gap-2">
         {icon}
         <span className="tv-label shrink-0 text-slate-400">{children}</span>
         <span aria-hidden className="rp-rule h-px flex-1" />
-      </h4>
+      </h3>
       {sub && <p className="tv-row-label mt-1">{sub}</p>}
     </div>
   );

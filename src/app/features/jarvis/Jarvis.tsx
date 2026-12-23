@@ -191,7 +191,9 @@ export default function Jarvis() {
         title={t("jarvis.newConversation")}
       >
         <Plus className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{t("jarvis.newConversation")}</span>
+        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+          {t("jarvis.newConversation")}
+        </span>
       </button>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps

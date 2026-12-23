@@ -34,7 +34,7 @@ export function FavoriteFilterToggle({
       )}
     >
       <Star className={cn("h-3.5 w-3.5", active && "fill-current")} />
-      <span className="hidden sm:inline">{label}</span>
+      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{label}</span>
     </button>
   );
 }

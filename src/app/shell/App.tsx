@@ -1326,7 +1326,11 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     // touche que l'app connectée, jamais la vitrine.
     const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     const viewportBefore = viewport?.content;
-    if (viewport && viewportBefore && !/maximum-scale/.test(viewportBefore))
+    // Android, lui, obéirait et bloquerait le pincement : iOS seulement.
+    const ios =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios && viewport && viewportBefore && !/maximum-scale/.test(viewportBefore))
       viewport.content = `${viewportBefore}, maximum-scale=1`;
     return () => {
       document.body.classList.remove("tv-app-type");

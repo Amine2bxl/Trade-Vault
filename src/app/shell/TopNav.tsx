@@ -173,14 +173,14 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             <button
               type="button"
               className={cn("top-nav-tool", page === "inbox" && "top-nav-tool-on")}
-              aria-label={t("nav.inbox")}
+              aria-label={unread > 0 ? `${t("nav.inbox")} (${badgeLabel(unread)})` : t("nav.inbox")}
               title={t("nav.inbox")}
               aria-current={page === "inbox" ? "page" : undefined}
               onClick={() => pick("inbox")}
             >
               <Bell className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
               {unread > 0 && (
-                <span className="top-nav-badge tv-num" role="status">
+                <span className="top-nav-badge tv-num" aria-hidden>
                   {badgeLabel(unread)}
                 </span>
               )}

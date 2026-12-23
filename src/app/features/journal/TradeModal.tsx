@@ -1711,7 +1711,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                         accept="image/*"
                         multiple
                         onChange={(e) => handleScreenshotUpload(e.target.files)}
-                        className="hidden"
+                        className="sr-only"
                       />
                     </label>
                   )}

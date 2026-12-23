@@ -394,7 +394,9 @@ export default function TradeDetailModal({
                 className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--tv-border)] px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[var(--tv-border-strong)] hover:bg-white/5 hover:text-white"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden />
-                <span className="hidden sm:inline">{t("common.edit")}</span>
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  {t("common.edit")}
+                </span>
               </button>
             )}
             {/* Le P&L de la journée n'a de sens QUE s'il y a plusieurs trades :

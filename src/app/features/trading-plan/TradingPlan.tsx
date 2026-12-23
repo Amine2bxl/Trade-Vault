@@ -605,12 +605,12 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
       {etat === "saved" ? (
         <>
           <Check className="h-3 w-3" />
-          <span className="hidden sm:inline">{t("tplan.saved")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("tplan.saved")}</span>
         </>
       ) : (
         <>
           <Loader2 className="h-3 w-3 animate-spin" />
-          <span className="hidden sm:inline">{t("tplan.saving")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("tplan.saving")}</span>
         </>
       )}
     </span>
