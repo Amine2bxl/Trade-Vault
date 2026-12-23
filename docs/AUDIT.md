@@ -67,14 +67,42 @@ Tests remplacés parce que le comportement change exprès : questions de la chec
 | N° | Page ou fichier | Problème | Preuve | Correction | Statut |
 | --- | --- | --- | --- | --- | --- |
 | R.1 | `shots4/` | 14 captures de l'ancienne interface, lues par aucun code | `grep` | À supprimer avec le ménage | à faire |
-| R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Nom affiché LUNEA partout | à faire |
-| R.3 | `.claude/launch.json` | Lance des projets qui ne sont pas dans ce dépôt | Lecture | Garder `dev` et `preview` | à faire |
-| R.4 | App, pages légales, contact | « TradeVault » encore visible hors titres (environ 36 textes par langue) | `grep` | Nom affiché LUNEA partout | à faire |
+| R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Fait : LUNEA partout (D-029) | vérifié |
+| R.3 | `.claude/launch.json` | Lance des projets qui ne sont pas dans ce dépôt | Lecture | Fait : `dev` et `preview` seulement | vérifié |
+| R.4 | App, pages légales, contact | « TradeVault » encore visible hors titres (environ 36 textes par langue) | `grep` | Fait ; reste voulu : « anciennement TradeVault » dans les Conditions, user-agents, clips anglais du Mode Terminal | vérifié |
 | R.5 | 10 langues partielles | Pluriels non accordés, repli en anglais | Lecture | Compléter ou retirer ces langues | à faire |
-| R.6 | Tableau de bord mobile | Libellés coupés : « Taux de réu… », « R mo… », « Dis… » | Capture 390 px | Libellés courts | à faire |
-| R.7 | App en français | Pourcentages « 65.0% » avec un point | Capture | Format selon la langue | à faire |
-| R.8 | Import | Avertissements en français seulement | Lecture | Traduire | à faire |
+| R.6 | Tableau de bord mobile | Libellés coupés : « Taux de réu… », « R mo… », « Dis… » | Capture 390 px | Fait : libellés courts sur téléphone | vérifié |
+| R.7 | App en français | Pourcentages « 65.0% » avec un point | Capture | Ponctuation en-US voulue pour tous les chiffres (une seule écriture dans l\'app et le PDF) | vérifié |
+| R.8 | Import | Avertissements en français seulement | Lecture | Fait : messages et notes suivent la langue | vérifié |
 | R.9 | Historique des marchés | Une source refuse les requêtes (403) ; or, argent, pétrole, gaz sans données depuis un serveur local | Passage à blanc | Vérifier depuis Vercel, sinon changer de source | à faire |
+
+## Phase 3 : passe complète (2026-12-23, PR 269)
+
+| N° | Domaine | Problème | Correction | Statut |
+| --- | --- | --- | --- | --- |
+| 3.1 | Base | Droits trop larges sur des fonctions et propriété des comptes | Migration `20261223090000_access_hardening.sql`, tests SQL | testé en SQL, migration à appliquer |
+| 3.2 | Base | Le quota gratuit comptait les trades d'exemple, et comptait sans verrou | `20261223150000_example_trades_quota.sql` ; douze sessions simultanées, dix trades | testé en SQL, migration à appliquer |
+| 3.3 | Performance | Un visiteur téléchargeait l'application ; polices chez un tiers | App chargée pour un compte connecté seulement ; Geist servie par le site | Lighthouse local, ci-dessous |
+| 3.4 | Compte neuf | Écran vide après l'inscription ; neuf comptes sur dix ne notent aucun trade | Écran de départ, exemples signalés, trois premiers pas | vérifié |
+| 3.5 | Saisie | P&L impossible sans risque ni R | P&L ou R, l'autre se déduit (`src/domain/tradeResult.ts`) | vérifié |
+| 3.6 | Journal | Après un changement de compte, le trade ajouté n'apparaissait pas | Cache optimiste lié au compte courant | vérifié |
+| 3.7 | Import CSV | Trois colonnes nommées « Notes », bouton illisible, textes français pour tous, refus d'offre présenté comme une panne, un mois plein bloquait les autres | Table de libellés exhaustive, textes bilingues, message d'offre, refus compté par mois | vérifié |
+| 3.8 | Statistiques | `MNQZ5`, `MNQH6` et `CME_MINI:MNQ1!` comptés comme trois marchés | `marketOf` regroupe à la lecture | vérifié |
+| 3.9 | Rapports | P&L du mois toujours blanc, ratios en ambre | Couleur aux montants, ratios neutres | vérifié |
+| 3.10 | Dates | « 05/10/26 » ambigu entre Paris et New York | « Oct 5 » / « 5 oct. », année si elle n'est pas en cours | vérifié |
+| 3.11 | Accessibilité | Boutons sans nom sur téléphone, dépôts de fichiers et groupes de choix hors clavier, zoom bloqué sur Android | Noms lus, focus visible, flèches (`radioKeys.ts`), blocage limité à iOS | axe-core sur 19 pages, 1440 et 390 px |
+| 3.12 | SEO | Titres et descriptions français sur les pages anglaises, `lastmod` figé | Textes anglais, date du build | vérifié |
+| 3.13 | Mesure | Aucune vue de l'activation | `/dev/growth`, nombres seulement, sans traceur | vue vérifiée, migration à appliquer |
+| 3.14 | Hors ligne | « Error 500 » sans réseau | Écran hors ligne, retour automatique | vérifié |
+| 3.15 | Relance | Rien après une inscription sans trade | Un seul e-mail (`first-trade-email`), éteint par défaut | testé, envoi réel bloqué (clé absente) |
+
+| Lighthouse, accueil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | TBT | CLS |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Mobile | 95 | 100 | 100 | 69 | 1,5 s | 230 ms | 0 |
+| Ordinateur | 100 | 100 | 100 | 69 | 0,4 s | – | 0 |
+
+Version de production servie en local AVEC compression : l'écart avec l'état « avant » en
+tient compte pour une part. Le SEO reste à 69 parce que seul le domaine officiel est indexable.
 
 ## Règles encore vraies (relevées avant suppression, pour la phase 11)
 
@@ -115,8 +143,10 @@ tâches planifiées, paiement : `src/backend/` et `src/server.ts`. Schéma :
 Rien de cette liste n'est fait sans l'accord du propriétaire.
 
 1. **Allumer les tâches planifiées**, dans cet ordre :
-   1. fusionner et mettre en production la PR 264 ;
-   2. appliquer la migration `20261222120000_cron_runs.sql` (elle ajoute une table, rien d'autre) ;
+   1. appliquer, dans l'ordre, `20261222120000_cron_runs.sql`, `20261223090000_access_hardening.sql`,
+      `20261223150000_example_trades_quota.sql` et `20261223180000_activation_cohorts.sql`
+      (additives, chacune dit comment revenir en arrière) ;
+   2. fusionner et mettre en production la PR 269 ;
    3. ajouter `CRON_SECRET` (chaîne aléatoire d'au moins 32 caractères) dans Vercel, puis redéployer :
       tout passe à blanc, rien n'est écrit chez un utilisateur, rien n'est envoyé ;
    4. attendre un jour et lire `/dev/crons` (compte présent dans `ADMIN_EMAILS`) ;
@@ -125,10 +155,14 @@ Rien de cette liste n'est fait sans l'accord du propriétaire.
       `goal-reminders` et `broker-sync` en dernier.
 2. **Allumer les e-mails**, une fois l'étape 1 stable : vérifier le domaine d'envoi chez Resend, ajouter
    `RESEND_API_KEY` et `EMAIL_FROM`, puis `CRON_ALLOW=welcome-email`. Les autres envois s'ajoutent un
-   par un : `trial-email`, `winback-email`, `report-push`, `goal-push`, `ai`.
+   par un : `first-trade-email` (le plus utile), `trial-email`, `winback-email`, `report-push`, `goal-push`, `ai`.
 3. **E-mails de fin d'essai et de relance** : les garder ou les retirer, puisque l'essai n'est plus proposé.
 4. **Code `VAULT20` (−20 %)** cité dans la relance : le garder ou le retirer.
-5. **PR 268, ouverte en brouillon par une autre session** : elle contient aussi 264 et 266, refait la navigation,
-   le Journal et le Calendrier autrement, et recorrige trois bugs de la phase 2 (prix, objectif, jours). Les deux
-   ne peuvent pas être fusionnées telles quelles : choisir laquelle sert de base. En attendant, le chantier
-   continue sur la 264 seule, sans rien reprendre de la 268.
+5. **Quota gratuit et import** : dix trades par mois refusent l'historique qu'un nouvel inscrit apporte. Offrir
+   le premier import, ou garder la limite (le message l'explique maintenant) ?
+6. **Compte X** : le lien menait à une page absente, il est retiré. Donner la bonne adresse pour le remettre
+   (`src/shared/socials.ts`).
+7. **Mots de passe divulgués** : activer la vérification dans Supabase, Authentication, Passwords.
+8. **Textes légaux** : relus pour correspondre au produit réel ; à valider par le propriétaire.
+9. **Provenance des inscriptions** : rien ne dit d'où viennent les comptes. Garder le site d'origine à
+   l'inscription (sans traceur) demande une ligne dans la politique de confidentialité.

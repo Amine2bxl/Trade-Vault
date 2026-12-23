@@ -189,3 +189,15 @@ solution), commandes utiles, leçons.
 - Erreur : `Bun.Transpiler` dans un test casse le typecheck (`types/bun-test.d.ts` ne déclare pas `Bun`) → vérification par `new Function(body)` sans l'appeler.
 - Piège : la règle globale `button:focus-visible` (hors couche) bat les utilitaires Tailwind → `focus-visible:-outline-offset-4!` pour un anneau intérieur.
 - Environnement : `bun run dev` échoue (EAFNOSUPPORT) dans le conteneur → `bunx vite dev --host 127.0.0.1 --port 8080` avec un `.env.local` factice, supprimé avant commit.
+
+## 2026-12-23 — Une seule PR, puis passe complète (PR #269)
+- Tableau des corrections : `docs/AUDIT.md`, phase 3.
+- Bug : après un changement de compte, un trade ajouté n'apparaissait pas. Cause : `setTrades` gardait l'ancien compte dans sa fermeture et écrivait dans l'autre cache. Correctif : dépendances, et `exhaustive-deps` en erreur pour `App.tsx`.
+- Bug : `/journal` hors ligne montrait « Error 500 » ; un import dynamique en échec sans réseau est une panne de connexion, pas une erreur du produit.
+- Bug : `.rp-hero-figure` déclarait sa couleur après `.rp-pos/.rp-neg` : le P&L du mois restait blanc. Leçon : une classe de forme ne pose pas de couleur.
+- Bug : `importTrades` signalait la limite d'offre, la fenêtre l'ignorait ; et elle arrêtait le fichier au premier mois plein.
+- Bug : le quota comptait sans verrou ; douze insertions simultanées passaient. Verrou consultatif PAR UTILISATEUR (un par mois créerait des interblocages entre lots).
+- Leçon : une cascade de conditions avec un cas par défaut cache les oublis (trois colonnes « Notes ») ; préférer `Record<Champ, string>`.
+- Leçon : lancer `scripts/l0-ui-check/pages.mjs` une fois à la fois ; en parallèle il capture l'intro.
+- Audit d'accessibilité : axe-core sur les 19 pages ; restent les libellés plus riches que le texte affiché (volontaire) et le défilement clavier, que Chrome gère seul.
+- Deux tests de source ont suivi un changement voulu : quatre lots d'e-mails, libellé « Win rate ».

@@ -97,6 +97,10 @@ durée, mode, compteurs, erreur). Jamais de donnée personnelle : `safeError`
 retire adresses et identifiants. Lecture : `/dev/crons`, réservée à
 `ADMIN_EMAILS`. Sans la table, la trace va au journal du serveur.
 
+**Activation** : `/dev/growth` (même réserve) lit `activation_cohorts` — par semaine
+d'inscription : inscrits, accueil fini, premier trade, actifs après 7 jours,
+payants. Calculée sur les tables du produit, des nombres seulement, aucun traceur.
+
 Garde-fous : `Authorization: Bearer $CRON_SECRET` obligatoire (refus sans
 secret configuré) ; client **service-role** limité à ces handlers ;
 idempotence e-mail via `email_log` ; balayages découpés (`cron-batch.ts`) pour

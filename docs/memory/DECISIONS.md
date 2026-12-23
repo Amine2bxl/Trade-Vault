@@ -315,3 +315,28 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Journal : le résultat de la sélection et sa courbe d'argent en haut ; dessous, une ligne du temps, un repère par jour (date, total) et ses trades sur une plaque. Le R se lit en barre de part et d'autre d'un axe. Trié autrement que par date, la liste redevient une seule plaque.
 - Calendrier : colonne du mois (chiffre, courbe, mesures, année en douze barres cliquables) et grille à droite. Une case est sombre, éclairée par le bas à la couleur de sa journée ; aujourd'hui est cerclé de blanc. La légende est retirée.
 - Lumière : quatre lueurs blanches et grises fixes derrière les pages (`.tv-ambient__glow`) et derrière la vitrine ; les blocs prennent la lumière par le haut (`--lu-veil`) et portent une ombre courte. Ni flou, ni boucle.
+
+## D-032 — Polices servies par le site, app réservée aux comptes connectés
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : l'accueil mobile affichait son contenu en 14 s dans un test local ; un visiteur téléchargeait l'application et deux polices chez Google.
+- Décision : Geist et Roboto Mono dans `public/fonts/` ; le code de l'app ne part que pour une session existante ; icônes publiques par `iconsPublic`, séparées du catalogue de l'app.
+- Écartées : garder Google Fonts (requête à un tiers, texte retardé) ; retirer les visuels de l'accueil.
+- Conséquences : un fichier de police porte sa version dans son nom (cache d'un an) ; une page publique n'importe jamais `shared/ui/icons`.
+
+## D-033 — Un compte neuf est guidé, et noter un trade demande le minimum
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : la plupart des inscrits ne notent aucun trade.
+- Décision : écran de départ (importer, noter, essayer avec des exemples), exemples signalés et retirables, trois premiers pas ; le formulaire accepte le P&L OU le R (`src/domain/tradeResult.ts`) ; trois exemples au plus sont hors quota, en base et dans l'app.
+- Écartées : exemples ajoutés d'office (chiffres pris pour vrais) ; visite guidée en bulles.
+- Conséquences : `FREE_EXAMPLE_TRADES` et la migration du quota portent le même nombre.
+
+## D-034 — L'activation se mesure sans traceur
+- Date : 2026-12-23 · Statut : appliquée, migration à passer
+- Décision : `activation_cohorts` compte par semaine d'inscription sur les tables existantes ; lecture `/dev/growth` par un administrateur ; jamais une ligne par personne. Un seul e-mail de rappel, 2 à 7 jours après l'accueil si aucun trade, envoyé une fois, éteint sans `CRON_ALLOW=first-trade-email`.
+- Écartées : outil d'analyse tiers (consentement, données chez un tiers) ; série de relances.
+
+## D-035 — Un marché se regroupe à la lecture
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : un import par contrat (`MNQZ5`, `MNQH6`) comptait autant de marchés que d'échéances.
+- Décision : `marketOf` (`src/domain/futuresContracts.ts`) pour les statistiques par marché.
+- Écartées : normaliser le symbole à l'import (les clés de doublon en dépendent : réimporter un ancien fichier recréerait tout).

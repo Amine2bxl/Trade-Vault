@@ -270,7 +270,7 @@ backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
 Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales
 comprises, avec le dessin standard d'Inter (`font-feature-settings: normal`,
 approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
-Inter est chargé depuis Google Fonts (400–800) en non bloquant (`__root.tsx`).
+Les polices ne viennent plus de Google : Geist est servie par le site (`public/fonts/`, D-032).
 
 **Chiffres** (historique, remplacé par Geist tabulaire) : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
 Google Fonts (400–800) — décision du 2026-12-16 : un dessin légèrement plus
