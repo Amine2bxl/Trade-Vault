@@ -31,6 +31,7 @@ const TASKS: Record<CronTaskId, Record<Lang, string>> = {
 
 const EFFECTS: Record<CronEffect, Record<Lang, string>> = {
   "welcome-email": { fr: "E-mail de bienvenue", en: "Welcome email" },
+  "first-trade-email": { fr: "E-mail du premier trade", en: "First trade email" },
   "trial-email": { fr: "E-mail de fin d'essai", en: "Trial ending email" },
   "winback-email": { fr: "E-mail de relance", en: "Win-back email" },
   "report-push": { fr: "Notification de rapport", en: "Report notification" },

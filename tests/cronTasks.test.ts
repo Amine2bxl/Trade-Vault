@@ -3,6 +3,7 @@ import { CRON_EFFECTS, CRON_TASK_IDS, cronMode, effectAllowed } from "../src/bac
 import { runCronTask, safeError, type CronRunRow } from "../src/backend/cron-runner.server";
 import { lifecyclePass } from "../src/backend/lifecycle-emails.server";
 import {
+  firstTradeEmail,
   trialEndingEmail,
   welcomeEmail,
   winbackEmail,
@@ -148,7 +149,10 @@ function memoryDb(tables: Record<string, Row[]>) {
       lt: cmp((a, b) => a < b),
       lte: cmp((a, b) => a <= b),
       in: (c: string, v: unknown[]) => (filters.push((r) => v.includes(r[c])), q),
-      not: (c: string) => (filters.push((r) => r[c] != null), q),
+      not: (c: string, _op: string, v: unknown) => (
+        filters.push((r) => (v === null ? r[c] != null : r[c] !== v)),
+        q
+      ),
       order: () => q,
       limit: () => q,
       range: (a: number, b: number) => ((window = [a, b]), q),
@@ -233,6 +237,41 @@ describe("le passage quotidien", () => {
     expect(sent[0]).toMatchObject({ to: "lea@exemple.fr", subject: "Léa, ton journal est prêt" });
   });
 
+  test("premier trade : un seul rappel, et seulement à qui n'en a noté aucun", async () => {
+    process.env.CRON_ALLOW = "first-trade-email";
+    process.env.RESEND_API_KEY = "x";
+    const sent: { to: string }[] = [];
+    globalThis.fetch = (async (_u: string, init: RequestInit) => {
+      sent.push(JSON.parse(String(init.body)));
+      return new Response("{}");
+    }) as unknown as typeof fetch;
+    const person = (id: string, since: number) => ({
+      id,
+      email: `${id}@example.com`,
+      name: "",
+      language: "en",
+      onboarded_at: days(-since),
+    });
+    const db = memoryDb({
+      profiles: [
+        person("trop-tot", 1),
+        person("vide", 3),
+        person("exemples", 3),
+        person("actif", 3),
+        person("trop-tard", 9),
+      ],
+      trades: [
+        { user_id: "exemples", is_example: true },
+        { user_id: "actif", is_example: false },
+      ],
+      subscriptions: [],
+      email_log: [],
+    });
+    expect(await lifecyclePass(db, "https://x.test", false)).toMatchObject({ firstTradeSent: 2 });
+    await lifecyclePass(db, "https://x.test", false);
+    expect(sent.map((m) => m.to).sort()).toEqual(["exemples@example.com", "vide@example.com"]);
+  });
+
   test("un envoi raté rend sa réservation, et le journal ne nomme personne", async () => {
     process.env.CRON_ALLOW = "welcome-email";
     process.env.RESEND_API_KEY = "x";
@@ -256,7 +295,7 @@ describe("le passage quotidien", () => {
 });
 
 describe("les e-mails", () => {
-  const builders = { welcomeEmail, trialEndingEmail, winbackEmail };
+  const builders = { welcomeEmail, firstTradeEmail, trialEndingEmail, winbackEmail };
   for (const [name, build] of Object.entries(builders)) {
     test(`${name} suit la langue du compte`, () => {
       const base = { name: "Léa Martin", pain: "overtrading", goal: "discipline" };

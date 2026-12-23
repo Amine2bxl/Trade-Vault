@@ -69,8 +69,9 @@ export function LangMenu({ compact = false }: { compact?: boolean }) {
         aria-expanded={ouvert}
         aria-controls={ouvert ? id : undefined}
         /* Le nom accessible dit la langue EN COURS, pas « changer de langue » :
-           c'est l'information dont on a besoin avant d'ouvrir. */
-        aria-label={actuelle.label}
+           c'est l'information dont on a besoin avant d'ouvrir. Il contient le
+           texte visible (« EN »), pour la commande vocale. */
+        aria-label={`${actuelle.label} (${actuelle.short})`}
         className={`flex items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors ${
           compact ? "h-9" : "h-9"
         } ${

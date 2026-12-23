@@ -89,7 +89,7 @@ n'est jamais évalué sur une requête de page. Rate-limit par IP
 - `CRON_TASKS` : `on`, `dry` ou `off` par tâche. Absente de la liste, une tâche
   tourne **à blanc** : elle compte ce qu'elle ferait et n'écrit que sa trace.
 - `CRON_ALLOW` : ce qui atteint un utilisateur ou coûte de l'argent
-  (`welcome-email`, `trial-email`, `winback-email`, `report-push`, `goal-push`,
+  (`welcome-email`, `first-trade-email`, `trial-email`, `winback-email`, `report-push`, `goal-push`,
   `ai`). `welcome-email` commande aussi `/api/emails/welcome`.
 
 **Trace** : `runCronTask` écrit une ligne dans `cron_runs` par passage (heure,

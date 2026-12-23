@@ -34,6 +34,7 @@ export type CronMode = "on" | "dry" | "off";
 /** Ce qui sort du serveur : atteint un utilisateur, ou coûte de l'argent. */
 export const CRON_EFFECTS = [
   "welcome-email",
+  "first-trade-email",
   "trial-email",
   "winback-email",
   "report-push",

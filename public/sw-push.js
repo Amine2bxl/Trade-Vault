@@ -123,7 +123,9 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: data.icon,
       badge: data.badge,
-      tag: "lunea-notification",
+      // Une notification remplace la précédente du MÊME sujet, pas les autres :
+      // un rapport mensuel effaçait un rappel d'objectif encore non lu.
+      tag: `lunea:${data.url}`,
       renotify: true,
       requireInteraction: false,
       data: { url: data.url },

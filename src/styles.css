@@ -1450,17 +1450,15 @@ body {
     transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .err-cta {
-  background: var(--tv-cta);
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  background: var(--tv-accent);
+  color: #0a0a0b;
 }
 .err-cta:hover {
-  background: var(--tv-cta-hover);
+  background: #fff;
   transform: translateY(-1px);
 }
 .err-cta:active {
-  background: var(--tv-cta-active);
+  transform: none;
 }
 .err-cta-2 {
   border-color: rgb(255 255 255 / 0.14);

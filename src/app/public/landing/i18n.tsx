@@ -688,7 +688,7 @@ const M: Record<string, Msg> = {
      publicitaire, pas de widget social, et les cookies de Stripe
      et Google déposés sur LEURS pages, pas sur la nôtre. */
   "cookie.pill": { en: "Cookies", fr: "Cookies" },
-  "cookie.aria": { en: "Cookie preferences", fr: "Préférences de cookies" },
+  "cookie.aria": { en: "Cookies: preferences", fr: "Cookies : préférences" },
   "cookie.done.aria": {
     en: "Cookies accepted: review preferences",
     fr: "Cookies acceptés : revoir les préférences",

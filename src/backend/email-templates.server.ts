@@ -34,7 +34,7 @@ const BG = "#050607";
 const CARD = "#13151a";
 const BORDER = "rgba(255,255,255,0.08)";
 const TEXT = "#cbd5e1";
-const MUTED = "#64748b";
+const MUTED = "#8592a5";
 
 function layout(inner: string, siteUrl: string, lang: EmailLang): string {
   const c =
@@ -213,7 +213,47 @@ export function welcomeEmail(p: OnboardingProfile, siteUrl: string): Email {
   };
 }
 
-// ── 2 · Fin d'essai dans 48 h (essais ouverts avant leur suppression) ────────
+// ── 2 · Le premier trade, entre deux et sept jours après l'accueil ──────────
+export function firstTradeEmail(p: OnboardingProfile, siteUrl: string): Email {
+  const lang = emailLang(p.language);
+  const fr = lang === "fr";
+  const first = firstNameOf(p);
+  const inner = [
+    title(
+      fr
+        ? `Il manque ton premier trade${first ? `, ${escapeHtml(first)}` : ""}`
+        : `Your first trade is missing${first ? `, ${escapeHtml(first)}` : ""}`,
+    ),
+    para(
+      fr
+        ? "Ton journal est vide pour l'instant. Reprends ton dernier trade : il suffit de trois informations."
+        : "Your journal is still empty. Take your last trade: three facts are enough.",
+    ),
+    panel(
+      fr ? "À noter" : "What to log",
+      fr
+        ? ["1. Le symbole.", "2. Ce que tu as risqué.", "3. Ce que tu as gagné ou perdu."]
+        : ["1. The symbol.", "2. What you risked.", "3. What you made or lost."],
+    ),
+    para(
+      fr
+        ? "Tu as déjà un historique ? Importe le fichier CSV de ton courtier. Tu peux aussi regarder l'app avec des trades d'exemple, puis les retirer."
+        : "Already have a history? Import your broker's CSV file. You can also look around with example trades, then remove them.",
+    ),
+    buttons(cta(fr ? "Noter mon premier trade" : "Log my first trade", siteUrl)),
+    `<p style="margin:24px 0 0;font-size:12px;color:${MUTED};line-height:1.6;text-align:center;">${
+      fr ? "C'est le seul rappel que nous enverrons." : "This is the only reminder we will send."
+    }</p>`,
+  ].join("\n");
+  return {
+    subject: fr
+      ? `${first ? `${first}, ton` : "Ton"} premier trade en une minute`
+      : `${first ? `${first}, your` : "Your"} first trade in a minute`,
+    html: layout(inner, siteUrl, lang),
+  };
+}
+
+// ── 3 · Fin d'essai dans 48 h (essais ouverts avant leur suppression) ────────
 export function trialEndingEmail(p: OnboardingProfile, siteUrl: string): Email {
   const lang = emailLang(p.language);
   const fr = lang === "fr";
@@ -249,7 +289,7 @@ export function trialEndingEmail(p: OnboardingProfile, siteUrl: string): Email {
   };
 }
 
-// ── 3 · Relance après la fin de l'essai, avec le code VAULT20 ────────────────
+// ── 4 · Relance après la fin de l'essai, avec le code VAULT20 ────────────────
 export function winbackEmail(p: OnboardingProfile, siteUrl: string): Email {
   const lang = emailLang(p.language);
   const fr = lang === "fr";

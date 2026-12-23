@@ -2,6 +2,7 @@ import { serviceClient, userFromRequest } from "./billing.server";
 import { needsExpiry } from "../domain/entitlement";
 import {
   welcomeEmail,
+  firstTradeEmail,
   trialEndingEmail,
   winbackEmail,
   type Email,
@@ -12,7 +13,8 @@ import {
 //
 //   POST /api/emails/welcome        — envoyé par l'app à la fin de l'accueil.
 //   GET  /api/cron/lifecycle-emails — passage quotidien : échéances d'accès,
-//                                     bienvenues manquées, fin d'essai, relance.
+//                                     bienvenues manquées, premier trade,
+//                                     fin d'essai, relance.
 //
 // La clé primaire (user_id, email_key) de `email_log` empêche tout doublon :
 // une insertion en conflit veut dire « déjà envoyé ». Un envoi qui échoue
@@ -166,6 +168,33 @@ const EMAIL_BATCH = 200;
 /** Une bienvenue manquée n'est rattrapée que si le compte a moins de trois
  *  jours : au-delà, elle surprendrait plus qu'elle n'aiderait. */
 const WELCOME_CATCH_UP_DAYS = 3;
+/** Le rappel du premier trade part entre deux et sept jours après l'accueil :
+ *  plus tôt il presse, plus tard le compte a oublié ce qu'il était venu faire. */
+const FIRST_TRADE_DAYS = [2, 7] as const;
+
+/**
+ * Les comptes qui ont déjà noté un VRAI trade (les exemples ne comptent pas).
+ * Par tours : la base rend au plus `db.max_rows` lignes, et un seul trader actif
+ * pouvait remplir la page en cachant les autres. En cas d'échec de lecture,
+ * tout le monde est réputé en avoir un : se taire plutôt qu'écrire à tort.
+ */
+async function withRealTrade(sb: any, ids: string[]): Promise<Set<string>> {
+  const found = new Set<string>();
+  let rest = ids;
+  while (rest.length > 0) {
+    const { data, error } = await sb
+      .from("trades")
+      .select("user_id")
+      .in("user_id", rest)
+      .not("is_example", "is", true)
+      .limit(1000);
+    if (error) return new Set(ids);
+    if (!data?.length) break;
+    for (const t of data as { user_id: string }[]) found.add(t.user_id);
+    rest = rest.filter((id) => !found.has(id));
+  }
+  return found;
+}
 
 export async function lifecyclePass(sb: any, site: string, dry: boolean): Promise<CronResult> {
   const now = new Date();
@@ -224,7 +253,7 @@ export async function lifecyclePass(sb: any, site: string, dry: boolean): Promis
   // compte les messages qui seraient partis, sans rien réserver.
   const result: CronResult = { expiredTrials, expiredPaid };
   const send = async (
-    kind: "welcome" | "trialEnding" | "winback",
+    kind: "welcome" | "firstTrade" | "trialEnding" | "winback",
     key: string,
     effect: CronEffect,
     candidates: { user_id: string }[],
@@ -263,6 +292,24 @@ export async function lifecyclePass(sb: any, site: string, dry: boolean): Promis
     "welcome-email",
     (arrived ?? []).map((r: { id: string }) => ({ user_id: r.id })),
     (p) => welcomeEmail(p, site),
+  );
+
+  // Accueil fini, aucun trade noté : un rappel, un seul.
+  const { data: idle } = await sb
+    .from("profiles")
+    .select("id")
+    .lte("onboarded_at", at(-FIRST_TRADE_DAYS[0]))
+    .gte("onboarded_at", at(-FIRST_TRADE_DAYS[1]))
+    .order("onboarded_at", { ascending: true })
+    .limit(EMAIL_BATCH);
+  const idleIds = (idle ?? []).map((r: { id: string }) => r.id);
+  const started = await withRealTrade(sb, idleIds);
+  await send(
+    "firstTrade",
+    "first_trade",
+    "first-trade-email",
+    idleIds.filter((id: string) => !started.has(id)).map((id: string) => ({ user_id: id })),
+    (p) => firstTradeEmail(p, site),
   );
 
   // L'essai gratuit n'existe plus depuis le 2026-08-27 : ces deux requêtes ne
