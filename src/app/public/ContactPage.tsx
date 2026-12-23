@@ -35,10 +35,7 @@ export default function ContactPage() {
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <div
-      dir={dir}
-      className="relative min-h-dvh bg-[var(--tv-bg)] text-slate-300 overflow-x-clip selection:bg-white/10 selection:text-slate-950"
-    >
+    <div dir={dir} className="relative min-h-dvh bg-[var(--tv-bg)] text-slate-300 overflow-x-clip">
       {/* Same ambient mesh as the landing and the legal pages. */}
       <div
         className="pointer-events-none fixed inset-0"

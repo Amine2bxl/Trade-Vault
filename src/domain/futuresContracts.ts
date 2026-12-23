@@ -136,6 +136,19 @@ export function futuresSpecFor(raw: string): FuturesSpec | null {
   return null;
 }
 
+/**
+ * Le MARCHÉ d'un symbole, pour regrouper les statistiques : « MNQZ5 »,
+ * « MNQH6 » et « CME_MINI:MNQ1! » sont un seul marché, « EUR/USD » et
+ * « EURUSD » aussi. Le symbole enregistré, lui, ne change pas : la détection de
+ * doublons à l'import compte dessus. `null` si le trade n'en a pas.
+ */
+export function marketOf(raw: string | null | undefined): string | null {
+  const spec = futuresSpecFor(raw ?? "");
+  if (spec) return spec.symbol;
+  const s = (raw ?? "").toUpperCase();
+  return s.slice(s.lastIndexOf(":") + 1).replace(/[\s/_-]/g, "") || null;
+}
+
 export interface ContractsResult {
   contracts: number;
   effectiveRisk: number;

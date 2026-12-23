@@ -8,6 +8,7 @@
  * tendance). Chaque résultat porte son `n`. Aucune causalité : « ton meilleur
  * jour », pas « le jour qui te fait gagner ».
  */
+import { marketOf } from "./futuresContracts";
 import type { Trade } from "./trade";
 import { isBreakEven } from "./trade";
 import { MIN_BUCKET_SAMPLE, easternEntryMinute } from "./quantStats";
@@ -88,7 +89,7 @@ export function analyticsInsights(trades: readonly Trade[]): AnalyticsInsights {
   for (const t of trades) {
     if (!Number.isFinite(t.pnl)) continue;
     add(maps.setup, t.strategy?.trim() || null, t);
-    add(maps.symbol, t.symbol?.trim().toUpperCase() || null, t);
+    add(maps.symbol, marketOf(t.symbol), t);
     const wd = isoWeekday(t.date);
     add(maps.day, wd === null ? null : String(wd), t);
     const minute = easternEntryMinute(t);

@@ -1,4 +1,5 @@
 import { fill } from "@/shared/plural";
+import { marketOf } from "@/domain/futuresContracts";
 import { Fragment, useEffect, useMemo, useReducer, useState } from "react";
 import { openTrades } from "@/app/utils/navigate";
 import { InfoTip } from "@/shared/ui/InfoTip";
@@ -287,11 +288,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const symbolData = useMemo(() => {
     const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
     for (const t of cutoffTrades) {
-      if (!map[t.symbol]) map[t.symbol] = { pnl: 0, count: 0, wins: 0, be: 0 };
-      map[t.symbol].pnl += t.pnl;
-      map[t.symbol].count++;
-      if (isBreakEven(t)) map[t.symbol].be++;
-      else if (t.pnl > 0) map[t.symbol].wins++;
+      const m = (map[marketOf(t.symbol) ?? "—"] ??= { pnl: 0, count: 0, wins: 0, be: 0 });
+      m.pnl += t.pnl;
+      m.count++;
+      if (isBreakEven(t)) m.be++;
+      else if (t.pnl > 0) m.wins++;
     }
     return Object.entries(map)
       .map(([symbol, data]) => ({
