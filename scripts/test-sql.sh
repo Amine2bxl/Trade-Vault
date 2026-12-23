@@ -260,6 +260,20 @@ for passe in 1 2; do
 done
 echo "→ assertions trace des tâches planifiées (invisible aux clients)"
 psql_run -f tests/sql/cron-runs.sql
+HARDENING_MIGRATION="supabase/migrations/20261223090000_access_hardening.sql"
+echo "→ migration $HARDENING_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$HARDENING_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration access_hardening ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions droits, propriété des comptes et quota"
+psql_run -f tests/sql/access-hardening.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh
