@@ -376,6 +376,7 @@ export function AmbientField({
 
   return (
     <div className={cn("tv-ambient", className)} aria-hidden="true">
+      <div className="tv-ambient__glow" />
       <div className="tv-ambient__sky">
         <div ref={skyRef} className="tv-ambient__sky-tile" />
       </div>

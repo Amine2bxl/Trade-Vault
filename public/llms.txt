@@ -1,9 +1,9 @@
-# TradeVault
+# LUNEA
 
 > A trading journal with a built-in AI coach. Log your trades, get your real
 > patterns named, follow a plan and hold your discipline.
 
-TradeVault is a web application for retail and prop-firm traders. It records
+LUNEA is a web application for retail and prop-firm traders. It records
 each trade, computes performance analytics from that record, and runs an AI
 coach ("Jarvis") over the trader's own history — never over generic advice.
 
@@ -60,7 +60,7 @@ section of the home page is authoritative.
 ## Data and privacy
 
 Data is encrypted in transit and at rest. Payments are handled by Stripe;
-TradeVault never sees card details. A user can delete their account and all
+LUNEA never sees card details. A user can delete their account and all
 associated data at any time. Full detail on the privacy page below.
 
 ## Pages

@@ -426,7 +426,11 @@ export default function VitraGlassPricing({
   busy,
   className,
 }: VitraGlassPricingProps) {
-  const reduce = useReducedMotion() ?? false;
+  /* La préférence n'est connue que du navigateur : appliquée APRÈS le montage,
+     sinon le premier rendu contredit le HTML du serveur (erreur d'hydratation). */
+  const prefersReduced = useReducedMotion() ?? false;
+  const [reduce, setReduce] = useState(false);
+  useEffect(() => setReduce(prefersReduced), [prefersReduced]);
   const fine = useFinePointer();
   const [live, setLive] = useState(false);
   const [ready, setReady] = useState(false);

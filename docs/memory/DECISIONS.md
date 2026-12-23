@@ -297,3 +297,21 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : `PAGE_WIDTH` passe à 1920 px avec une gouttière `PAGE_GUTTER` (barre du haut, en-tête, page) ; condensation en colonnes à `xl` (1280) et `2xl` (1536) : Statistiques (vue d'ensemble sur 12 colonnes, exécution et timing en 2 à 4 colonnes, rangée de 8 KPI), Erreurs (deux colonnes), Bibliothèque (6 vignettes), Apparence (scène et curseur à côté du fond d'écran), Rapports (enseignements à côté des KPI), Plan (Objectifs à droite à partir de 1536 px). Sous-titres et paragraphes d'explication retirés sur 20 écrans ; l'aperçu vide du fond d'écran devient un bouton. L'intro LUNEA ne joue qu'une fois par onglet (`sessionStorage`). Un plugin Vite (`tv-phosphor-weights`) ne garde que les graisses `regular` et `fill` dans les définitions Phosphor, avec repli intact si le format change.
 - Écartées : agrandir le texte pour remplir (moins dense, plus long) ; remplacer Phosphor (changerait les icônes) ; garder Objectifs replié sur grand écran.
 - Conséquences : paquet principal 454 Ko (gzip 138 Ko) ; pages jusqu'à 50 % plus courtes à 1920 px (Statistiques −32 %, Bibliothèque −45 %, Apparence −50 %, Erreurs −10 %) ; tests `tests/phosphorWeights.test.ts` et `tests/luneaIntroLeave.test.ts` ; `AGENTS.md` et `DESIGN_SYSTEM.md` mis à jour (largeur 1920 px).
+
+## D-029 — LUNEA partout, de l'application à la vitrine
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « finir la nouvelle DA de A à Z »)
+- Contexte : l'application était déjà en noir, blanc et argent, mais l'ancien nom restait dans les textes, les courriels et l'extension, et la vitrine montrait les captures et la vidéo de l'ancienne interface verte.
+- Décision : le nom LUNEA remplace TradeVault partout où un utilisateur le lit. Restent tels quels : le domaine et l'adresse de contact, les identifiants techniques (Stripe, stockage local, user-agent), l'application de bureau, et la phrase anglaise du Mode Terminal liée à des clips enregistrés. Captures refaites par `scripts/capture-product.mjs`, vidéo refaite depuis `video/` (Geist, accent blanc).
+- Corrigé au passage : l'objectif mensuel, enregistré en pourcents, était multiplié sans être divisé par 100 ; la page Tarifs affichait l'ancien 15 € au lieu de 9 € ; les jours de la Saisonnalité étaient décalés d'un jour ; la case « Discipline », toujours vide faute de preuves collectées, devient « Trades propres » (part des trades sans erreur cochée).
+
+## D-030 — Une seule barre, un seul titre
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « toutes les pages accessibles dans la navbar, plus de sous-titre ni de sous-navbar »)
+- Décision : le dock montre toutes les pages ; les épingles, le menu « Plus » et les onglets d'espace (`SpaceTabs`) sont retirés. Sur téléphone, « Menu » liste toutes les pages. Chaque page porte le même nom dans la barre et en titre, sans phrase dessous.
+- Dans les pages : Plan de trading, Réglages, Saisonnalité, Rapports et Statistiques posent leurs parties l'une sous l'autre au lieu de les ranger derrière des onglets. Une explication utile passe dans l'infobulle « i ».
+- Remplace : la barre personnalisable et les vols de tuiles de D-025, les phrases d'en-tête de D-023.
+
+## D-031 — Journal en fil de séances, calendrier en relief, taches de lumière
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « refais complètement le journal et le calendrier, ajoute des taches de glow blanc et gris »)
+- Journal : le résultat de la sélection et sa courbe d'argent en haut ; dessous, une ligne du temps, un repère par jour (date, total) et ses trades sur une plaque. Le R se lit en barre de part et d'autre d'un axe. Trié autrement que par date, la liste redevient une seule plaque.
+- Calendrier : colonne du mois (chiffre, courbe, mesures, année en douze barres cliquables) et grille à droite. Une case est sombre, éclairée par le bas à la couleur de sa journée ; aujourd'hui est cerclé de blanc. La légende est retirée.
+- Lumière : quatre lueurs blanches et grises fixes derrière les pages (`.tv-ambient__glow`) et derrière la vitrine ; les blocs prennent la lumière par le haut (`--lu-veil`) et portent une ombre courte. Ni flou, ni boucle.

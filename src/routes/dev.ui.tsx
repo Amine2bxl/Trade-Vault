@@ -313,7 +313,6 @@ function DevUiBody({
                 onDelete={noop}
                 onDeleteAll={noop}
                 onAdd={noop}
-                onOpenMissed={noop}
               />
             )}
             {ecran === "library" && <LibraryPage trades={trades} onDelete={noop} onAdd={noop} />}
@@ -358,7 +357,7 @@ function DevUiBody({
             )}
             {ecran === "goals" && <Goals trades={trades} />}
             {ecran === "goalsplan" && <PlanHarness trades={trades} />}
-            {ecran === "tradingplan" && <TradingPlan setPage={noop} trades={trades} />}
+            {ecran === "tradingplan" && <TradingPlan trades={trades} />}
             {ecran === "subscription" && <Subscription trades={trades} preview={apercu} />}
             {ecran === "platforms" && <PlatformsHarness />}
             {ecran === "inbox" && <Inbox />}

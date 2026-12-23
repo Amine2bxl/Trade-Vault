@@ -38,7 +38,6 @@ import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
    poids (2026-12-20). */
 const KPI_INK = "#f4f5f6";
 import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
-import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useToast } from "@/app/contexts/ToastContext";
@@ -307,11 +306,7 @@ export default function Dashboard({
 
   /* LE TABLEAU DE BORD TIENT EN UN ÉCRAN (retour du propriétaire) : le
      copilote Jarvis et la série de checklist ont quitté la page — Jarvis
-     reste à un appui (action ronde), la série vit sur la page Checklist, et
-     le score de discipline garde sa tuile. */
-  // Edge Score via le hook PARTAGÉ avec Jarvis : une seule définition de ce
-  // score dans tout le produit.
-  const edge = useEdgeScore(trades, user?.id);
+     reste à un appui (action ronde), la série vit sur la page Checklist. */
   const today = localDateStr(new Date());
 
   const objective = useMemo(() => {
@@ -325,7 +320,7 @@ export default function Dashboard({
 
   /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient,
      en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
-     nombre de trades au risque connu, les séances. C'est aussi leur `n`. */
+     nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
   const kpis = useMemo(() => {
     let won = 0;
     let lost = 0;
@@ -334,10 +329,11 @@ export default function Dashboard({
       else if (tr.pnl < 0) lost -= tr.pnl;
     }
     const decided = stats.wins + stats.losses;
+    const clean = filtered.filter((tr) => !tr.mistakes?.length).length;
     return [
       {
         label: t("stats.winRate"),
-        short: t("stats.winRate"),
+        short: t("dashboard.winRateShort"),
         subShort: `${stats.wins}·${stats.losses}`,
         value: formatWinRate(stats),
         sub: t("dashboard.winLoss")
@@ -379,18 +375,21 @@ export default function Dashboard({
         icon: Gauge,
       },
       {
-        label: t("dashboard.discipline"),
-        short: t("dashboard.discipline"),
-        subShort: `n ${edge.tradedDays}`,
-        value: edge.score === null ? "—" : `${Math.round(edge.score)}/100`,
-        sub: fill(t("dashboard.sampleSessions"), { n: edge.tradedDays }),
+        /* Les trades sans aucune erreur cochée. L'ancien score de discipline
+           exige des preuves que le journal ne collecte pas encore : la case
+           restait vide pour tout le monde. */
+        label: t("dashboard.cleanTrades"),
+        short: t("dashboard.cleanShort"),
+        subShort: `n ${filtered.length}`,
+        value: filtered.length > 0 ? formatPct(clean / filtered.length) : "—",
+        sub: `${clean} / ${filtered.length}`,
         tone: "",
-        pct: edge.score === null ? 0 : edge.score / 100,
+        pct: filtered.length > 0 ? clean / filtered.length : 0,
         color: KPI_INK,
         icon: ShieldCheck,
       },
     ];
-  }, [filtered, stats, edge.score, edge.tradedDays, t]);
+  }, [filtered, stats, t]);
   /* Le libellé de la période : « octobre » pour le mois en cours (le nom du
      mois dans la langue de l'app), sinon la période en toutes lettres. */
   const periodLabel =

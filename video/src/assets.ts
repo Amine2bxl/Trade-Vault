@@ -11,7 +11,7 @@ import mistakes from "../../src/assets/product/mistakes.webp";
 import analytics from "../../src/assets/product/analytics.webp";
 import calendar from "../../src/assets/product/calendar.webp";
 import jarvis from "../../src/assets/product/jarvis.webp";
-import logo from "../../src/assets/tradevault-logo.webp";
+import logo from "../../public/branding/lunea-symbol.svg";
 
 export const SHOTS = { dashboard, journal, checklist, mistakes, analytics, calendar, jarvis };
 export type ShotId = keyof typeof SHOTS;

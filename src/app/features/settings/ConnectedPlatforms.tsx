@@ -3,6 +3,7 @@ import { History, Plug, Unplug } from "@/shared/ui/icons";
 import {
   Badge,
   Button,
+  InfoTip,
   SelectPicker,
   SettingsFact,
   SettingsGroup,
@@ -269,8 +270,12 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
       <SettingsHero
         media={<History className="h-5 w-5" />}
         mediaTone="accent"
-        title={t("platforms.heroTitle")}
-        subtitle={t("platforms.heroSub")}
+        title={
+          <span className="inline-flex items-center gap-1.5">
+            {t("platforms.heroTitle")}
+            <InfoTip text={t("platforms.heroSub")} />
+          </span>
+        }
         aside={
           <Badge variant={connection ? "accent" : "neutral"}>
             {connection ? t("platforms.stateConnected") : t("platforms.stateNotConnected")}
@@ -312,7 +317,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
           />
           <li className="tv-platform-node" data-state={appState}>
             <span className="tv-platform-dot" aria-hidden />
-            <span className="text-[13px] font-semibold text-white">TradeVault</span>
+            <span className="text-[13px] font-semibold text-white">LUNEA</span>
             <span className="tv-hint">
               {connectedAccount?.name ?? t("platforms.notConnectedShort")}
             </span>

@@ -45,7 +45,6 @@ export const TON_VOIE = {
 export function Voie({
   ton,
   titre,
-  sous,
   items,
   vide,
   tipDe,
@@ -55,7 +54,6 @@ export function Voie({
 }: {
   ton: VoieId;
   titre: string;
-  sous: string;
   items: PlanItem[];
   vide: string;
   tipDe: (mistake: string) => string;
@@ -80,7 +78,6 @@ export function Voie({
           </span>
         )}
       </div>
-      <p className="tv-row-label md:mt-0.5">{sous}</p>
 
       {items.length === 0 ? (
         <p className="tv-prose mt-3 text-slate-500">{vide}</p>

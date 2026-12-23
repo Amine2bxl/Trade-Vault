@@ -1,9 +1,13 @@
 import { expect, test } from "bun:test";
-import { PAGES, SECTIONS, UNSECTIONED_PAGES, type Page } from "../src/app/types";
+import { HIDDEN_PAGES, PAGES, SECTIONS, UNSECTIONED_PAGES, type Page } from "../src/app/types";
 import {
+  DOCK_PAGES,
+  MOBILE_PAGES,
+  PAGE_KEYS,
   PAGE_META,
   SECTION_META,
   defaultPageOfSection,
+  pagesOfSection,
   sectionForPage,
 } from "../src/app/shell/navigation";
 
@@ -47,4 +51,22 @@ test("every page and every section has a label and an icon", () => {
     expect(SECTION_META[section.id].labelKey.length).toBeGreaterThan(0);
     expect(SECTION_META[section.id].icon).toBeDefined();
   }
+});
+
+// D-030 — toutes les pages sont dans la barre : aucun onglet, aucun « Plus ».
+test("every visible page has a door in the bar", () => {
+  const inAccountMenu: readonly Page[] = pagesOfSection("settings");
+  for (const page of PAGES.filter((p) => !HIDDEN_PAGES.includes(p) && p !== "inbox")) {
+    expect(DOCK_PAGES.includes(page) || inAccountMenu.includes(page)).toBe(true);
+  }
+});
+
+test("each dock page has its own shortcut letter, never G", () => {
+  const keys = DOCK_PAGES.map((p) => PAGE_KEYS[p]);
+  for (const key of keys) expect(key).toMatch(/^[A-FH-Z]$/);
+  expect(new Set(keys).size).toBe(keys.length);
+});
+
+test("phone shortcuts are dock pages", () => {
+  for (const page of MOBILE_PAGES) expect(DOCK_PAGES).toContain(page);
 });

@@ -60,7 +60,7 @@ export const SCENES: Scene[] = [
       { fx: 0.5, fy: 0.6, z: 1.16, ax: 0.56, ay: 0.42, rx: 14 },
       { fx: 0.5, fy: 0.5, z: 1.24, ax: 0.56, ay: 0.42, rx: 8 },
     ],
-    bands: [0, 0.198, ...rows(0.241, 0.0577)],
+    bands: [0, 0.285, ...rows(0.33, 0.0516)],
     stagger: 2,
     label: "Journal",
     copy: [{ at: 0.25, text: "Log *every* trade." }],
@@ -72,17 +72,16 @@ export const SCENES: Scene[] = [
     shot: "checklist",
     enter: "whip-left",
     cam: [
-      { fx: 0.34, fy: 0.31, z: 1.58, ax: 0.5, ay: 0.4 },
-      { fx: 0.38, fy: 0.31, z: 1.5, ax: 0.5, ay: 0.4 },
+      { fx: 0.34, fy: 0.6, z: 1.42, ax: 0.5, ay: 0.4 },
+      { fx: 0.36, fy: 0.6, z: 1.34, ax: 0.5, ay: 0.4 },
     ],
     label: "Pre-market checklist",
     copy: [{ at: 0.25, text: "Rules *before* entry." }],
     // Une coche par temps, puis en croches : l'accélération qui lance le plan suivant.
     marks: [
-      { at: 1, box: [0.025, 0.2785, 0.154, 0.0413], pill: true, check: [0.04, 0.2988] },
-      { at: 2, box: [0.186, 0.2785, 0.1795, 0.0413], pill: true, check: [0.201, 0.2988] },
-      { at: 2.5, box: [0.3725, 0.2785, 0.158, 0.0413], pill: true, check: [0.3875, 0.2988] },
-      { at: 3, box: [0.5375, 0.2785, 0.1565, 0.0413], pill: true, check: [0.5525, 0.2988] },
+      { at: 1, box: [0.034, 0.655, 0.209, 0.094] },
+      { at: 2, box: [0.034, 0.46, 0.041, 0.056], pill: true },
+      { at: 3, box: [0.359, 0.46, 0.047, 0.056], pill: true },
     ],
   },
   {
@@ -98,8 +97,8 @@ export const SCENES: Scene[] = [
     label: "Mistakes",
     copy: [{ at: 0.25, text: "See the *pattern.*" }],
     marks: [
-      { at: 1, box: [0.025, 0.2235, 0.3, 0.13], tone: "red" },
-      { at: 2, box: [0.5025, 0.4045, 0.4125, 0.182] },
+      { at: 1, box: [0.02, 0.165, 0.2, 0.11], tone: "red" },
+      { at: 2, box: [0.024, 0.44, 0.952, 0.054] },
     ],
   },
   {
@@ -142,7 +141,7 @@ export const SCENES: Scene[] = [
     ],
     ease: "expo",
     // La réponse de Jarvis arrive bloc par bloc, comme un flux.
-    bands: [0, 0.21, 0.39, 0.63, 0.78, 0.86, 1],
+    bands: [0, 0.13, 0.25, 0.39, 0.61, 0.88, 1],
     stagger: 6,
     label: "Jarvis",
     copy: [{ at: 0.25, text: "One fix for *tomorrow.*", fx: "type" }],

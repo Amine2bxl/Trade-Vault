@@ -239,7 +239,7 @@ export default function Simulator({ trades }: { trades: Trade[] }) {
           <CardBody className="space-y-3">
             <p className="tv-label text-slate-500">{t("sim.rulesTitle")}</p>
             {/* Le rappel n'est pas décoratif : il dit au trader d'où viennent
-                les chiffres qu'il saisit, et que TradeVault ne les connaît pas. */}
+                les chiffres qu'il saisit, et que LUNEA ne les connaît pas. */}
             <p className="tv-row-label flex gap-1.5">
               <Info className="w-3.5 h-3.5 shrink-0 mt-px" />
               {t("sim.rulesHint")}

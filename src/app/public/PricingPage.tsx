@@ -164,7 +164,7 @@ function Contenu() {
               }
               setAuth({
                 mode: "signup",
-                plan: `TradeVault · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lang]}`,
+                plan: `LUNEA · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lang]}`,
               });
             }}
             onFree={() => setAuth({ mode: "signup", plan: "Free" })}

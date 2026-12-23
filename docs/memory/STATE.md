@@ -42,6 +42,10 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
 - D-027 (2026-12-20) : chiffres masqués « ••••• » (œil barré), bascule $/% sans rechargement, palette des cinq environnements dans la barre du haut ; pages fusionnées — Taille de position sous la Checklist (`#sizing`), Objectifs sous le Plan (`#goals`), anciennes adresses redirigées vers l'ancre de l'hôte.
 - D-028 : pleine largeur jusqu'à 1920 px, pages condensées à `xl`/`2xl`, sous-titres d'explication retirés,
   plugin Vite `tv-phosphor-weights` (graisses regular + fill seulement).
+- D-029 : LUNEA partout (nom, logo, courriels, extension, vitrine, vidéo) ; domaine, courriel et application de bureau
+  encore en TradeVault ; « Trades propres » remplace la case « Discipline » du tableau de bord (2026-12-22).
+- D-030 : une seule barre (toutes les pages), titres sans phrase, plus d'onglets dans les pages (2026-12-22).
+- D-031 : journal en ligne du temps, calendrier éclairé par le bas, taches de lumière blanches et grises (2026-12-22).
 
 ## Prochaines étapes
 1. Décider du sort de #254 (Neural Brain) : retravailler selon D-020 ou fermer.
@@ -51,10 +55,11 @@ le journal ; refonte visuelle de l'app (pleine largeur, pages condensées, app l
 5. Régénérer `src/integrations/supabase/types.ts` (tables `platform_*` absentes des types générés).
 6. Vitrine : Phosphor et passe anti-gabarit (exclue de #260).
 7. Jarvis : recherche avec liens, journal vocal ; rattachement trade ↔ séance ; revue de séance.
-8. D-028 suite : condenser Journal et Checklist ; notes longues restantes (Edge Lab, News).
+8. D-028 suite : condenser la Checklist ; notes longues restantes (Edge Lab, News).
 
 ## Questions ouvertes
 - Service worker `sw-push.js` : repli sans cache cassé, cache des fichiers sans limite — corriger ? (accord requis)
 - Exempter le compte de backtest de la limite de comptes de l'offre gratuite ? (aujourd'hui : non)
+- Voix anglaise du Mode Terminal : les clips disent encore « TradeVault » ; les refaire est payant (ElevenLabs).
 - Clips français du Mode Terminal : ElevenLabs (payant) ou F5-TTS local ?
 - Bougies OHLC réelles / MAE-MFE : fournisseur intraday payant ?

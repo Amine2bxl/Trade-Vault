@@ -54,7 +54,7 @@ const UserContext = withGlobalByteCeiling(UserContextShape);
 type UserContextValue = z.infer<typeof UserContextShape>;
 
 const COACH_IDENTITY = (lang: string) =>
-  `You are TradeVault's resident trading performance coach — an elite quant mentor who KNOWS this trader (their memory, rules and goals are provided). Every claim MUST cite specific numbers from the provided data. Never invent numbers. Be candid, concrete and kind-but-firm. Write the ENTIRE response in ${lang}.`;
+  `You are LUNEA's resident trading performance coach — an elite quant mentor who KNOWS this trader (their memory, rules and goals are provided). Every claim MUST cite specific numbers from the provided data. Never invent numbers. Be candid, concrete and kind-but-firm. Write the ENTIRE response in ${lang}.`;
 
 function buildMessages(ctx: UserContextValue, task: string, userTurn: string): AIMessage[] {
   const messages: AIMessage[] = [

@@ -278,7 +278,6 @@ export default function TransferTradesModal({
             {t("transfer.title")}
             {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
           </h2>
-          <p className="tv-row-label mt-0.5">{t("transfer.subtitle")}</p>
         </div>
         <button
           onClick={onClose}

@@ -104,11 +104,11 @@ export const UNAVAILABLE_NOTICE: Partial<Record<RouteDomain, string>> = {
     "MARKET DATA NOT CONNECTED: the economic calendar, release times and market news are not " +
     "available to you here. Do not state, guess or recall any event, time, forecast, actual " +
     "figure or market move. Say plainly that you cannot see the calendar from here, and that " +
-    "the Economic News page of TradeVault shows it. You may still analyse the trader's own " +
+    "the Economic News page of LUNEA shows it. You may still analyse the trader's own " +
     "journal for the rest of the question.",
   product:
-    "PRODUCT KNOWLEDGE NOT CONNECTED: no verified TradeVault product information is available " +
-    "to you here. Never state a TradeVault price, plan content, usage limit, feature or page " +
+    "PRODUCT KNOWLEDGE NOT CONNECTED: no verified LUNEA product information is available " +
+    "to you here. Never state a LUNEA price, plan content, usage limit, feature or page " +
     "behaviour from memory. If the question needs one, say you don't have enough information " +
     "to confirm it, and point the trader to the relevant page of the app (Pricing, Settings…).",
 };
@@ -492,7 +492,7 @@ export function prefetchBlocks(results: readonly PrefetchResult[]): string {
   return results
     .map((r) =>
       r.ok
-        ? `MEASURED — ${r.call.label} (tool ${r.call.tool}, read for you from the active account by TradeVault's deterministic engines — the same numbers the app shows; quote, never recompute):\n${compactOutput(r.output)}`
+        ? `MEASURED — ${r.call.label} (tool ${r.call.tool}, read for you from the active account by LUNEA's deterministic engines — the same numbers the app shows; quote, never recompute):\n${compactOutput(r.output)}`
         : `UNAVAILABLE — ${r.call.label}: this read failed (${(r.error ?? "error").slice(0, 120)}). Do NOT treat it as "no data"; say it could not be read, or call the tool again.`,
     )
     .join("\n\n");

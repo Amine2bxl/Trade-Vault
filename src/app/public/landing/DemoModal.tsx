@@ -11,9 +11,9 @@ import { useLandingT } from "./i18n";
 
 /* WebM (VP9 + Opus) d'abord : Chromium sans codecs propriétaires ne lit pas le
    H.264. Le MP4 reste en secours pour Safari et les vieux navigateurs. */
-const DEMO_WEBM = "/demo/tradevault-demo.webm";
-const DEMO_MP4 = "/demo/tradevault-demo.mp4";
-const DEMO_POSTER = "/demo/tradevault-demo-poster.jpg";
+const DEMO_WEBM = "/demo/lunea-demo.webm";
+const DEMO_MP4 = "/demo/lunea-demo.mp4";
+const DEMO_POSTER = "/demo/lunea-demo-poster.jpg";
 
 export function DemoModal({ onClose }: { onClose: () => void }) {
   const { t } = useLandingT();

@@ -7,7 +7,7 @@ import {
   RadarChart,
   ResponsiveContainer,
 } from "recharts";
-import { Card } from "@/shared/ui";
+import { Card, InfoTip } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { TradeStats } from "@/app/types";
@@ -102,8 +102,10 @@ export function TradingRadar({
     <Card className={cn("flex flex-col p-3 md:p-4", className)}>
       <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
         <div className="min-w-0">
-          <h3 className="tv-title">{t("analytics.radarTitle")}</h3>
-          <p className="tv-hint mt-0.5">{t("analytics.radarSub")}</p>
+          <h3 className="tv-title flex items-center gap-1.5">
+            {t("analytics.radarTitle")}
+            <InfoTip text={t("analytics.radarSub")} />
+          </h3>
         </div>
         <span className="flex shrink-0 items-center gap-1.5">
           <span className="h-2 w-2 rounded-full bg-white" aria-hidden />

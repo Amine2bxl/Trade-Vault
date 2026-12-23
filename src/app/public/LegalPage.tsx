@@ -106,7 +106,7 @@ export default function LegalPage({
       className="landing-root relative min-h-dvh overflow-x-clip bg-[var(--tv-bg)] text-slate-300"
     >
       {/* FIL D'ARIANE lisible par une machine. Sans lui, un résultat de
-          recherche affiche l'URL brute au lieu du chemin « TradeVault ›
+          recherche affiche l'URL brute au lieu du chemin « LUNEA ›
           Politique de confidentialité », et le moteur n'a rien qui rattache
           la page à l'accueil. `doc.title` suit la langue affichée : le fil
           nomme donc la page comme elle s'appelle réellement à l'écran. */}

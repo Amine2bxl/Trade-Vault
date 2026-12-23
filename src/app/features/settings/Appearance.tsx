@@ -73,7 +73,10 @@ export default function Appearance() {
           <div className="grid gap-5 2xl:grid-cols-2">
             <div className="space-y-5">
               <SceneSection />
-              <CursorSection />
+              {/* Un écran tactile n'a pas de curseur à choisir. */}
+              <div className="[@media(hover:none)]:hidden">
+                <CursorSection />
+              </div>
             </div>
             <WallpaperSection />
           </div>

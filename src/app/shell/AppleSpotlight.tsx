@@ -32,7 +32,7 @@ import {
   Upload,
 } from "@/shared/ui/icons";
 import type { Page, Trade } from "../types";
-import { NAV_ITEMS, PAGE_DESC } from "./navigation";
+import { NAV_ITEMS } from "./navigation";
 import { formatPnl, formatShortDate } from "@/domain/tradeCalcs";
 import { exportTradesCSV } from "../features/journal/exportCsv";
 import { stripRichText } from "@/shared/richText";
@@ -207,19 +207,14 @@ export default function AppleSpotlight({
       },
     ].filter((a) => match(a.label));
 
-    const pages: ResultItem[] = NAV_ITEMS.filter(({ id, labelKey }) => {
-      const descKey = PAGE_DESC[id];
-      return match(t(labelKey)) || match(id) || (descKey ? match(t(descKey)) : false);
-    }).map(({ id, labelKey, icon: Icon }) => {
-      const descKey = PAGE_DESC[id];
-      return {
-        id: `page-${id}`,
-        label: t(labelKey),
-        description: descKey ? t(descKey) : undefined,
-        icon: <Icon />,
-        run: () => setPage(id),
-      };
-    });
+    const pages: ResultItem[] = NAV_ITEMS.filter(
+      ({ id, labelKey }) => match(t(labelKey)) || match(id),
+    ).map(({ id, labelKey, icon: Icon }) => ({
+      id: `page-${id}`,
+      label: t(labelKey),
+      icon: <Icon />,
+      run: () => setPage(id),
+    }));
 
     return [
       { id: "trades", title: t("common.trades"), items: tradeItems },

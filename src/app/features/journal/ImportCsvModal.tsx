@@ -540,7 +540,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {reading ? t("import.analyzing") : t("import.dropHint")}
               </div>
               <div className="text-[11px] text-slate-500">
-                NinjaTrader · TradingView · TopStep · TradeVault · CSV
+                NinjaTrader · TradingView · TopStep · LUNEA · CSV
               </div>
               <input
                 ref={fileRef}
@@ -618,8 +618,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               {sourceMode === "journal" && (
                 <p>
                   {tr(
-                    "TradeVault importe ce qui est certain et t'aide à corriger le reste avant confirmation.",
-                    "TradeVault imports reliable rows and helps you repair the rest before confirmation.",
+                    "LUNEA importe ce qui est certain et t'aide à corriger le reste avant confirmation.",
+                    "LUNEA imports reliable rows and helps you repair the rest before confirmation.",
                   )}
                 </p>
               )}
@@ -633,8 +633,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 </p>
                 <p className="text-[11px] text-slate-400">
                   {tr(
-                    "Le contenu brut n'a pas été supprimé. S'il contient un trade, utilise la saisie guidée ; TradeVault ne complète jamais les valeurs illisibles à ta place.",
-                    "The raw content was kept. If it contains a trade, use guided entry; TradeVault never invents unreadable values.",
+                    "Le contenu brut n'a pas été supprimé. S'il contient un trade, utilise la saisie guidée ; LUNEA ne complète jamais les valeurs illisibles à ta place.",
+                    "The raw content was kept. If it contains a trade, use guided entry; LUNEA never invents unreadable values.",
                   )}
                 </p>
                 <pre className="text-[11px] text-slate-200 whitespace-pre-wrap break-all p-2 rounded-lg bg-white/[0.04] max-h-24 overflow-y-auto">

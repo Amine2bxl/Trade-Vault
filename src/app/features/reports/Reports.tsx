@@ -17,7 +17,7 @@ import {
   ChevronDown,
   Clock3,
 } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { SITE_URL } from "@/shared/site";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useToast } from "@/app/contexts/ToastContext";
@@ -41,8 +41,7 @@ import EquityChart from "@/app/trading/EquityChart";
 import MarkdownAnswer from "@/app/components/MarkdownAnswer";
 import { cn } from "@/shared/ui/cn";
 import type { Trade } from "@/app/types";
-import { PageContainer, Button, Kpi, ScrollArea, SelectPicker, SubNav } from "@/shared/ui";
-import { usePageView } from "@/app/hooks/usePageView";
+import { PageContainer, Button, Kpi, ScrollArea, SelectPicker } from "@/shared/ui";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
@@ -117,16 +116,12 @@ function useLiveMonthRow(trades: Trade[], startingBalance: number): MonthlyRepor
   }, [trades, startingBalance]);
 }
 
-const REPORT_VIEWS = ["summary", "detail"] as const;
-type ReportView = (typeof REPORT_VIEWS)[number];
-
 export default function Reports({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
   const { activeAccount, accounts } = useAccounts();
   const { t, lang } = useT();
   const { toast } = useToast();
   const locale = LOCALE_MAP[lang] || "en-US";
-  const [view, setView] = usePageView("reports", REPORT_VIEWS, "summary");
 
   const [rows, setRows] = useState<MonthlyReportRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -341,10 +336,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                   C'était une rangée de pastilles qui défilait à l'horizontale :
                   sur téléphone, douze mois faisaient glisser toute la page de
                   côté. Un seul contrôle compact, de la même largeur partout. */}
-              {/* Le mois et la vue, sur une seule rangée. Deux vues : la
-                  SYNTHÈSE (verdict, essentiel, chiffres, courbe, semaines) et
-                  le DÉTAIL (composition, sessions, comparaison, setups,
-                  erreurs, débrief). Le PDF, lui, imprime tout. */}
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
                 {allRows.length > 1 ? (
                   <MonthSwitcher
@@ -360,16 +351,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                 ) : (
                   <span />
                 )}
-                <SubNav
-                  ariaLabel={t("reports.viewsLabel")}
-                  value={view}
-                  onChange={setView}
-                  items={[
-                    { id: "summary", label: t("reports.viewSummary") },
-                    { id: "detail", label: t("reports.viewDetail") },
-                  ]}
-                  className="rp-screen-only w-fit max-w-full"
-                />
               </div>
 
               {!currentIsLive && isLegacyMonthlyReport(current.report) && (
@@ -395,7 +376,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
               <ScrollArea className="">
                 <ReportSheet
                   key={current.id}
-                  view={view}
                   row={current}
                   locale={locale}
                   trades={trades}
@@ -433,7 +413,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
 export function ReportSheet({
   row,
-  view,
   locale,
   trades,
   generatedAt,
@@ -441,7 +420,6 @@ export function ReportSheet({
   accountName,
 }: {
   row: MonthlyReportRow;
-  view: ReportView;
   locale: string;
   trades: Trade[];
   generatedAt: string;
@@ -578,8 +556,8 @@ export function ReportSheet({
       <div className="rp-print-only rp-masthead">
         <div className="rp-mast-row">
           <span className="rp-paper-brand">
-            <img src={logoSrc} alt="" width={22} height={22} />
-            TradeVault
+            <LuneaSymbol size={22} />
+            LUNEA
           </span>
           <span className="rp-mast-doc">{t("reports.docLabel")}</span>
           <span className={cn("rp-cover-status", inProgress && "rp-cover-status-live")}>
@@ -689,7 +667,7 @@ export function ReportSheet({
         </div>
       )}
 
-      <div className={cn("rp-view", view !== "summary" && "rp-view-off")}>
+      <div className="rp-view">
         {/* ── L'ESSENTIEL — les constats, juste sous le verdict ──────────────
           Ils fermaient la feuille, après huit sections : la valeur du rapport
           arrivait en dernier. Tirés des chiffres, jamais inventés. */}
@@ -784,7 +762,7 @@ export function ReportSheet({
           </section>
         )}
       </div>
-      <div className={cn("rp-view", view !== "detail" && "rp-view-off")}>
+      <div className="rp-view">
         {/* Composition et sessions : l'une sous l'autre à l'écran, côte à côte
           sur le papier (`.rp-duo`) — deux blocs courts qui prenaient chacun
           toute la largeur d'une A4. */}
@@ -919,7 +897,7 @@ export function ReportSheet({
       <div className="rp-print-only rp-paper-foot">
         <span className="rp-paper-domain">{SITE_HOST}</span>
         <span>
-          TradeVault · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
+          LUNEA · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
           {inProgress ? t("reports.inProgress") : printedOn}
         </span>
       </div>

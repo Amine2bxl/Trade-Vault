@@ -207,7 +207,7 @@ const en: OnboardingCopy = {
 
   bootTitleA: "Your trading.",
   bootTitleB: "Your vault.",
-  bootSub: "One minute, a few taps, nothing to type. TradeVault shapes itself around you.",
+  bootSub: "One minute, a few taps, nothing to type. LUNEA shapes itself around you.",
   bootCta: "Begin",
   bootHint: "Best with sound on",
 
@@ -335,7 +335,7 @@ const en: OnboardingCopy = {
 
   lookTitle: "Last touch — make it yours.",
   themeDesc: {
-    lucid: "Mint — the TradeVault signature, built for long sessions.",
+    lucid: "Mint — the LUNEA signature, built for long sessions.",
     vault: "Emerald — the green of prop-firm desks.",
     graphite: "Pure grey — no colour anywhere but your P&L.",
     steel: "Steel blue — the calm of a trading terminal.",
@@ -388,7 +388,7 @@ const fr: OnboardingCopy = {
 
   bootTitleA: "Ton trading.",
   bootTitleB: "Ton coffre.",
-  bootSub: "Une minute, quelques gestes, rien à écrire. TradeVault se façonne autour de toi.",
+  bootSub: "Une minute, quelques gestes, rien à écrire. LUNEA se façonne autour de toi.",
   bootCta: "Commencer",
   bootHint: "Meilleur avec le son",
 
@@ -516,7 +516,7 @@ const fr: OnboardingCopy = {
 
   lookTitle: "Dernière touche — fais-le tien.",
   themeDesc: {
-    lucid: "Menthe — la signature TradeVault, faite pour les longues sessions.",
+    lucid: "Menthe — la signature LUNEA, faite pour les longues sessions.",
     vault: "Émeraude — le vert des desks de prop firm.",
     graphite: "Gris pur — aucune couleur ailleurs que dans ton P&L.",
     steel: "Bleu acier — le calme d'un terminal de trading.",

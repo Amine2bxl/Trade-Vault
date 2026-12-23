@@ -80,35 +80,9 @@ export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashbo
   brokers: { labelKey: "nav.brokers", icon: Cable },
 };
 
-/** La phrase de chaque page : ce qu'elle donne, jamais comment. */
-export const PAGE_DESC: Partial<Record<Page, TKey>> = {
-  dashboard: "page.desc.dashboard",
-  inbox: "page.desc.inbox",
-  journal: "page.desc.journal",
-  checklist: "page.desc.checklist",
-  calendar: "page.desc.calendar",
-  library: "page.desc.library",
-  analytics: "page.desc.analytics",
-  mistakes: "page.desc.mistakes",
-  missed: "page.desc.missed",
-  insights: "page.desc.insights",
-  profile: "page.desc.profile",
-  news: "page.desc.news",
-  seasonality: "page.desc.seasonality",
-  calculator: "page.desc.calculator",
-  settings: "page.desc.settings",
-  reports: "page.desc.reports",
-  goals: "page.desc.goals",
-  tradingplan: "page.desc.tradingplan",
-  appearance: "page.desc.appearance",
-  subscription: "page.desc.subscription",
-  montecarlo: "page.desc.montecarlo",
-  brokers: "page.desc.brokers",
-};
-
 /**
  * Les raccourcis « G puis une lettre » (modèle Orbita) : une lettre par page
- * de la barre, lue dans le menu « Plus » et dans l'infobulle du dock.
+ * de la barre, lue dans l'infobulle du dock.
  * `useGoShortcuts` les écoute ; une lettre ne sert qu'une fois (test).
  */
 export const PAGE_KEYS: Partial<Record<Page, string>> = {
@@ -160,11 +134,19 @@ export function defaultPageOfSection(id: SectionId): Page {
 }
 
 /**
- * Sections de la barre du bas mobile, autour du bouton d'ajout :
- * Accueil · Préparation · [+] · Journal · Analyse. Pas de menu « Plus » : les
- * sous-pages d'une section se parcourent par ses onglets, dans la page.
+ * LES PAGES DU DOCK — toutes, dans l'ordre d'une séance. Les réglages, le
+ * profil, l'apparence et l'abonnement vivent dans le menu du compte ; la boîte
+ * de réception, derrière la cloche.
  */
-export const MOBILE_SECTIONS: SectionId[] = ["dashboard", "preparation", "journal", "analysis"];
+export const DOCK_PAGES: readonly Page[] = SECTIONS.filter((s) => s.id !== "settings")
+  .flatMap((s) => s.pages as readonly Page[])
+  .filter((p) => !HIDDEN_PAGES.includes(p));
+
+/**
+ * Les raccourcis de la barre du bas (mobile) : Accueil · Journal · [+] ·
+ * Statistiques · Menu. « Menu » ouvre la liste de toutes les pages.
+ */
+export const MOBILE_PAGES: readonly Page[] = ["dashboard", "journal", "analytics"];
 
 /** Liste plate (ordre produit) — utilisée par la palette de commandes. */
 export const NAV_ITEMS: NavItem[] = PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map(navItem);

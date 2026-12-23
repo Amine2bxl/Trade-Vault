@@ -62,26 +62,30 @@ et le mur Premium. Un graphe en `height: 100%` garde un parent de hauteur
 fixe (tableau du Dashboard : `clamp()` en CSS). Garde-fou :
 `tests/fullScreenPages.test.ts`.
 
-### La barre (D-025)
+### La lumière (D-031)
+
+Quatre taches blanches et grises, fixes, derrière les pages
+(`.tv-ambient__glow`, `argent.css`) et derrière la vitrine (`landing.css`).
+Chaque bloc prend la lumière par le haut (`--lu-veil`), garde une arête claire
+et pose une ombre courte. Le vert et le rouge n'éclairent qu'un résultat :
+la case d'un jour du calendrier, par le bas. La courbe d'argent (`PnlCurve`)
+montre un P&L cumulé ; son montant, à côté, porte la couleur.
+
+### La barre (D-030)
 
 40 px. Dock en **gorge** (ombre interne, arête basse claire) : une icône par
-page épinglée, un filet entre deux espaces, la page ouverte sur une pastille
-d'argent en relief qui porte son nom. Infobulle au survol. « Plus » ouvre un
-panneau flottant : les pages hors de la barre avec leur phrase et leur
-raccourci (G puis une lettre, `PAGE_KEYS`), puis « Personnaliser ton menu »
-(cases par espace, 10 pages au plus, « Rétablir »). Épingles sur l'appareil
-(`src/app/shell/navPins.ts`), ordre fixe de la séance. Une page non épinglée
-allume l'entrée de son espace, sinon « Plus ».
+page, TOUTES les pages (`DOCK_PAGES`), un filet entre deux groupes, la page
+ouverte sur une pastille d'argent en relief qui porte son nom. Infobulle au
+survol : nom et raccourci (G puis une lettre, `PAGE_KEYS`). Réglages, Profil,
+Apparence et Abonnement sont dans le menu du compte ; la boîte de réception
+derrière la cloche. Sous 1280 px, la marque perd son nom et l'ajout son
+libellé pour laisser la place au dock.
 
-**Pas de doublon (2026-12-21)** : sur grand écran (dock visible, ≥ 1024 px),
-une page épinglée quitte les onglets de son espace (`SpaceTabs`, `PageHead`)
-et y revient dès qu'elle est dépinglée ; sur téléphone, où le dock n'existe
-pas, la piste garde toutes les vues. Épingler ou dépingler joue un **vol** :
-la tuile de la page (icône + libellé décodé en glyphes blancs, même brouillage
-que la réponse de Jarvis) quitte l'onglet ou le dock pour l'autre en se
-contractant comme une fenêtre macOS qui se range, et la cible naît à son
-atterrissage (`shell/NavFlight.tsx`, `NAV_FLIGHT_MS` 460 ms, `transform` +
-`opacité` seulement, aucun vol en mouvement réduit).
+Téléphone : Accueil · Journal · [+] · Statistiques · **Menu**, qui ouvre la
+liste de toutes les pages. Aucun rang d'onglets sous le titre, aucun sommaire
+dans la page : ce qui était rangé derrière un onglet est posé l'un sous
+l'autre. Un choix de source ou de période reste un sélecteur, à droite du
+titre.
 
 ### 3D et particules — un seul langage
 
@@ -190,9 +194,9 @@ sans champ de particules ni flash plein écran.
    cinq métriques et leur `n`.
 5. La **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de
    40 px, dock en gorge de 32 px (entrées de 26 px, l'active porte son nom sur
-   une pastille qui glisse ; pages épinglées et menu « Plus », D-025) ;
-   chaque page ouvre sur son titre visible (26 px, 600, -0,03 em) et une phrase
-   qui dit ce qu'elle donne (`page.desc.*`), actions à droite — le tableau de
+   une pastille qui glisse ; toutes les pages, D-030) ;
+   chaque page ouvre sur son titre visible (26 px, 600, -0,03 em), le même mot
+   que dans la barre et sans phrase dessous (D-030), actions à droite — le tableau de
    bord garde son chiffre héros pour titre ; sections titrées en 15 px avec une
    phrase de 13 px (`tv-section-*`) ; libellés en casse de phrase ; CTA et
    boutons fantômes en pilule qui se soulèvent d'un pixel au survol. La
@@ -618,6 +622,6 @@ Analytics organise tous ses blocs en Synthèse, Exécution et Timing, un groupe
 
 **Monte-Carlo :** une seule barre d'outils — provenance, échantillon et filtre de stratégie à gauche, source et tirage à droite ; la lecture du graphe est une infobulle au bout de la légende ; l'avantage et les tests de résistance partagent une ligne. Le graphe et ses actions tiennent dans l'écran.
 
-**La page coule (D-025, remplace « une app, pas des pages qui défilent ») :** plus de cadre logé dans la fenêtre ni de `PageContainer fit` ; `<main>` défile et le fond suit. Une page à plusieurs blocs lourds les range toujours en sous-vues `SubNav` mémorisées (`usePageView`) : Erreurs (Plan · Tester une règle · Quand), Saisonnalité (Année · Semaine), Analytics (vues sorties du menu Filtres), Rapport (Synthèse · Détail — le PDF imprime tout). Jarvis et le mur Premium gardent une hauteur mesurée. Vérifié par `tests/fullScreenPages.test.ts`.
+**La page coule (D-025, remplace « une app, pas des pages qui défilent ») :** plus de cadre logé dans la fenêtre ni de `PageContainer fit` ; `<main>` défile et le fond suit. Les blocs d'une page se suivent, sans sous-vues (D-030). `SubNav` ne sert plus qu'aux commandes d'un graphique et à la fenêtre de Jarvis. Jarvis et le mur Premium gardent une hauteur mesurée. Vérifié par `tests/fullScreenPages.test.ts`.
 
 **Icônes :** `src/shared/ui/icons.tsx` reste le point d’entrée commun et garde les noms historiques (`Trash2`, `ChevronDown`…) : changer un dessin ne touche aucun point d’appel. Depuis le 2026-12-12 (décision du propriétaire : Lucide faisait « gabarit »), les icônes génériques viennent de **Phosphor** (graisse « regular », trait 1,5 sur 24) et les écrans métier ont leur dessin, `src/shared/ui/tradeGlyphs.tsx` : bougies (Analyses, Journal), alerte à bougie (Erreurs), mire à impact décalé (Setups manqués), ligne d’entrée + stop pointillé (Calculateur), éventail de trajectoires (Monte-Carlo), chemin si/alors (Plan), vague annuelle (Saisonnalité). Même grille que Phosphor (24, trait 1,5, bouts ronds, `currentColor` seul). Garder le nom de page à côté dans la navigation. Une classe `fill-*` bascule sur la variante pleine. La vitrine importe encore Lucide directement (hors périmètre de la refonte).

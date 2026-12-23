@@ -49,7 +49,7 @@ export default function ContactPage() {
 
       {/* Fil d'Ariane — même raison que sur les pages légales : sans lui, le
           résultat de recherche affiche `tradevault.be/contact` au lieu de
-          « TradeVault › Contact ». */}
+          « LUNEA › Contact ». */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(doc.title, "/contact") }}

@@ -21,13 +21,6 @@ const LABEL: Record<CursorStyle, TKey> = {
   glow: "appearance.cursor.glow",
   off: "appearance.cursor.off",
 };
-const DESC: Record<CursorStyle, TKey> = {
-  trail: "appearance.cursor.trail.desc",
-  orb3d: "appearance.cursor.orbit.desc",
-  glow: "appearance.cursor.glow.desc",
-  off: "appearance.cursor.off.desc",
-};
-
 export default function CursorSection() {
   const { t } = useT();
   const [style, setStyle] = useState<CursorStyle>(() => readCursorStyle());
@@ -56,7 +49,6 @@ export default function CursorSection() {
                 <span className="lu-cursor-prev-mark" />
               </span>
               <span className="lu-cursor-name">{t(LABEL[id])}</span>
-              <span className="lu-cursor-desc">{t(DESC[id])}</span>
             </button>
           );
         })}

@@ -251,7 +251,7 @@ export const TOOL_PROTOCOL =
   "- Call get_economic_calendar for scheduled releases (news today, CPI this week, what is at " +
   "8:30). Times are New York time; quote them exactly, never from memory.\n" +
   "- Simple personal or general questions (their name, a trading concept, how a feature " +
-  "of TradeVault works) get a direct answer. General knowledge is allowed; only claims " +
+  "of LUNEA works) get a direct answer. General knowledge is allowed; only claims " +
   "about THIS trader's numbers need a source.\n" +
   "- You decide when the journal matters. Small talk, opinions, ideas and general questions " +
   "usually need no tool; a question whose honest answer depends on their own trading does " +

@@ -26,6 +26,7 @@ import {
   Button,
   DateField,
   Field,
+  InfoTip,
   Input,
   Modal,
   SelectPicker,
@@ -97,10 +98,10 @@ export default function AccountLedger({ trades }: { trades: Trade[] }) {
 
   return (
     <section className="tv-set-group space-y-4">
-      <div>
-        <h2 className="tv-set-title">{t("ledger.title")}</h2>
-        <p className="tv-prose mt-1 max-w-2xl text-slate-500">{t("ledger.intro")}</p>
-      </div>
+      <h2 className="tv-set-title flex items-center gap-1.5">
+        {t("ledger.title")}
+        <InfoTip text={t("ledger.intro")} />
+      </h2>
 
       {/* ── Ce que les statistiques écartent ── */}
       <div className="tv-set-list p-3.5">

@@ -93,7 +93,7 @@ export const vScenes = (hook: Hook): VScene[] => [
       { fx: 0.5, fy: 0.2, z: 1.42, ay: 0.6 },
       { fx: 0.5, fy: 0.42, z: 0.94, ay: 0.66, rx: 10, ry: -12 },
     ],
-    label: { fr: "TradeVault", en: "TradeVault" },
+    label: { fr: "LUNEA", en: "LUNEA" },
     copy: {
       fr: [{ at: 0.5, text: "Il te montre *pourquoi.*" }],
       en: [{ at: 0.5, text: "It shows you *why.*" }],
@@ -114,7 +114,7 @@ export const vScenes = (hook: Hook): VScene[] => [
       fr: [{ at: 0.25, text: "Chaque trade, *décortiqué.*" }],
       en: [{ at: 0.25, text: "Every trade, *dissected.*" }],
     },
-    marks: [{ at: 1.5, box: [0.045, 0.313, 0.91, 0.198] }],
+    marks: [{ at: 1.5, box: [0.03, 0.377, 0.94, 0.06] }],
   },
   {
     id: "checklist",
@@ -123,20 +123,18 @@ export const vScenes = (hook: Hook): VScene[] => [
     shot: "checklist",
     enter: "whip-left",
     cam: [
-      { fx: 0.42, fy: 0.565, z: 1.46, ay: 0.62 },
-      { fx: 0.44, fy: 0.565, z: 1.4, ay: 0.62 },
+      { fx: 0.42, fy: 0.5, z: 1.46, ay: 0.62 },
+      { fx: 0.44, fy: 0.5, z: 1.4, ay: 0.62 },
     ],
     label: { fr: "Checklist pré-market", en: "Pre-market checklist" },
     copy: {
       fr: [{ at: 0.25, text: "Tes règles *avant* l'entrée." }],
       en: [{ at: 0.25, text: "Your rules *before* the entry." }],
     },
-    // Une coche par tic de la bande-son (temps 13, 14, 14.5, 15).
     marks: [
-      { at: 1, box: [0.05, 0.495, 0.8, 0.027], pill: true, check: [0.093, 0.5085] },
-      { at: 2, box: [0.05, 0.525, 0.8, 0.027], pill: true, check: [0.093, 0.5385] },
-      { at: 2.5, box: [0.05, 0.554, 0.8, 0.027], pill: true, check: [0.093, 0.5675] },
-      { at: 3, box: [0.05, 0.583, 0.8, 0.027], pill: true, check: [0.093, 0.5965] },
+      { at: 1, box: [0.055, 0.539, 0.285, 0.05] },
+      { at: 2, box: [0.055, 0.407, 0.12, 0.027], pill: true },
+      { at: 3, box: [0.434, 0.441, 0.158, 0.027], pill: true },
     ],
   },
   {
@@ -146,8 +144,8 @@ export const vScenes = (hook: Hook): VScene[] => [
     shot: "mistakes",
     enter: "zoom",
     cam: [
-      { fx: 0.5, fy: 0.5, z: 1.16, ay: 0.64 },
-      { fx: 0.5, fy: 0.54, z: 1.24, ay: 0.64 },
+      { fx: 0.5, fy: 0.36, z: 1.16, ay: 0.64 },
+      { fx: 0.5, fy: 0.42, z: 1.24, ay: 0.64 },
     ],
     label: { fr: "Erreurs", en: "Mistakes" },
     copy: {
@@ -155,8 +153,8 @@ export const vScenes = (hook: Hook): VScene[] => [
       en: [{ at: 0.25, text: "Your mistakes, *priced.*" }],
     },
     marks: [
-      { at: 1, box: [0.045, 0.398, 0.91, 0.1], tone: "red" },
-      { at: 2, box: [0.045, 0.672, 0.91, 0.125] },
+      { at: 1, box: [0.04, 0.183, 0.42, 0.07], tone: "red" },
+      { at: 2, box: [0.055, 0.536, 0.89, 0.04] },
     ],
   },
   {
@@ -191,7 +189,7 @@ export const vScenes = (hook: Hook): VScene[] => [
       fr: [{ at: 0.5, text: "Tes jours rouges, *d'un coup d'œil.*" }],
       en: [{ at: 0.5, text: "Your red days, *at a glance.*" }],
     },
-    marks: [{ at: 1.5, box: [0.035, 0.4, 0.93, 0.115] }],
+    marks: [{ at: 1.5, box: [0.01, 0.524, 0.82, 0.054] }],
   },
   {
     id: "jarvis",
@@ -210,8 +208,8 @@ export const vScenes = (hook: Hook): VScene[] => [
       en: [{ at: 0.25, text: "One fix *for tomorrow.*", fx: "type" }],
     },
     marks: [
-      { at: 1.5, box: [0.035, 0.31, 0.93, 0.2] },
-      { at: 2.5, box: [0.035, 0.515, 0.93, 0.05], pill: true },
+      { at: 1.5, box: [0.06, 0.292, 0.87, 0.198] },
+      { at: 2.5, box: [0.09, 0.599, 0.81, 0.045], pill: true },
     ],
   },
 ];

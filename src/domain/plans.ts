@@ -83,7 +83,7 @@ export const LIFETIME_COPY = {
     fr: "Aucun abonnement · Paiement sécurisé par Stripe · Accès immédiat",
     en: "No subscription · Secure payment by Stripe · Instant access",
   },
-  owned: { fr: "TradeVault t'appartient, à vie.", en: "TradeVault is yours, for life." },
+  owned: { fr: "LUNEA t'appartient, à vie.", en: "LUNEA is yours, for life." },
   free: { fr: "Commencer gratuitement", en: "Start for free" },
   current: { fr: "Ton offre", en: "Your plan" },
 } as const;
@@ -223,8 +223,8 @@ export const TIERS: TierDef[] = [
     id: "elite",
     name: { fr: "Accès complet", en: "Full access" },
     tagline: {
-      fr: "Tout TradeVault — au mois, ou une fois pour toutes.",
-      en: "All of TradeVault — monthly, or once and for all.",
+      fr: "Tout LUNEA — au mois, ou une fois pour toutes.",
+      en: "All of LUNEA — monthly, or once and for all.",
     },
     monthly: MONTHLY_EUR,
     // Plan annuel HÉRITÉ (`elite_yearly`), plus vendu : dix mensualités, la

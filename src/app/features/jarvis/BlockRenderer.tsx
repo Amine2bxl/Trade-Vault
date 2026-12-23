@@ -302,14 +302,6 @@ function CardView({ block }: { block: Extract<JarvisBlock, { type: "card" }> }) 
   );
 }
 
-function PendingBlock({ block }: { block: JarvisBlock }) {
-  return (
-    <div className="panel rounded-2xl px-3.5 py-2.5 text-xs text-slate-500">
-      {`[${block.type}]`} — bientôt disponible
-    </div>
-  );
-}
-
 export function BlockRenderer({
   block,
   onTool,
@@ -337,7 +329,7 @@ export function BlockRenderer({
     default:
       // Bloc structuré non encore rendu (stats, card, tool…) — affichage
       // gracieux, jamais de crash. Les rendus arrivent dans leurs phases.
-      return <PendingBlock block={block} />;
+      return null;
   }
 }
 

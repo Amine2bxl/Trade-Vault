@@ -86,6 +86,7 @@ export const ArrowLeftRight = adapt(P.ArrowsLeftRight, "ArrowLeftRight");
 export const ExternalLink = adapt(P.ArrowSquareOut, "ExternalLink");
 export const MoreHorizontal = adapt(P.DotsThree, "MoreHorizontal");
 export const Search = adapt(P.MagnifyingGlass, "Search");
+export const LayoutGrid = adapt(P.SquaresFour, "LayoutGrid");
 export const SlidersHorizontal = adapt(P.SlidersHorizontal, "SlidersHorizontal");
 export const Settings = adapt(P.GearSix, "Settings");
 export const Settings2 = adapt(P.GearFine, "Settings2");

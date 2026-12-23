@@ -4516,11 +4516,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 .rp-view {
   display: contents;
 }
-@media screen {
-  .rp-view-off {
-    display: none;
-  }
-}
 .rp-view > .rp-section:first-child {
   border-top: 1px solid var(--tv-border);
 }
@@ -7311,7 +7306,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CALENDRIER DU JOURNAL — d'après la référence visuelle fournie
+   LE CALENDRIER — la trame (la matière des cases vit dans `calendar.css`)
    ══════════════════════════════════════════════════════════════════════════
    Des jours SÉPARÉS : chaque case est une plaque, chaque en-tête de jour
    aussi. Le résultat se lit d'abord dans la teinte et le liseré, ensuite
@@ -7386,10 +7381,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     min-height: clamp(5.75rem, calc((100dvh - 25rem) / var(--cal-rows, 5)), 9.5rem);
   }
 }
-.cal-cell-empty {
-  border-color: rgb(255 255 255 / 0.045);
-  background: var(--tv-plate-1);
-}
 /* UN JOUR D'UN MOIS VOISIN — daté, lisible, mais en retrait : pas de plaque,
    un liseré pointillé, le numéro éteint. On comprend d'un coup d'œil « ce
    jour est là pour compléter la semaine, il n'appartient pas au mois ». */
@@ -7418,12 +7409,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .cal-m-grid-7 {
   grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 0.82fr) minmax(0, 1.12fr);
-}
-.cal-week-m {
-  background: var(--tv-plate-2);
-}
-.cal-week-m:not(:disabled):active {
-  border-color: var(--tv-border-strong);
 }
 .cal-dow-week {
   color: var(--tv-text-secondary);
@@ -7659,6 +7644,11 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     rgb(var(--tv-accent-rgb) / var(--tv-glow-alpha)),
     transparent 70%
   );
+}
+/* Dans l'app, la page défile dans `.app-main` : un halo plus large que le bloc
+   y ouvrait un défilement horizontal. */
+.app-main .tv-glow::before {
+  inset-inline: 0;
 }
 @media print {
   .tv-page::before,
@@ -10081,44 +10071,6 @@ body.tv-app-type .offer-point-icon {
     transition: none;
   }
 }
-/* Le rail des rubriques reprend la pilule du rail principal : même clair,
-   même arête spéculaire, l'icône à l'accent — on reconnaît le geste. */
-.tv-set-rail-item {
-  display: flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  border-radius: 9999px;
-  padding-inline: 14px;
-  color: var(--tv-text-secondary);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition:
-    background-color var(--tv-dur-1) var(--tv-ease),
-    color var(--tv-dur-1) var(--tv-ease);
-}
-.tv-set-rail-item:hover {
-  background: rgb(255 255 255 / 0.05);
-  color: var(--tv-text-primary);
-}
-.tv-set-rail-item[aria-selected="true"] {
-  background: rgb(255 255 255 / 0.1);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
-  color: var(--tv-text-primary);
-  font-weight: 600;
-}
-.tv-set-rail-item[aria-selected="true"] svg {
-  color: var(--tv-accent);
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] {
-  background: rgb(239 68 68 / 0.1);
-  color: #fca5a5;
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] svg {
-  color: #f87171;
-}
 /* La recherche des réglages : la pilule de recherche du tableau de bord. */
 .tv-set-search {
   position: relative;
@@ -11101,6 +11053,14 @@ html.tv-app .tv-action {
   gap: 5px;
   min-width: 56px;
 }
+/* Le globe de points passe derrière ces libellés : une pastille du fond de page
+   les garde lisibles, quel que soit le thème. */
+html.tv-app .dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(var(--tv-bg-rgb) / 0.82);
+  color: var(--tv-text-primary);
+}
 html.tv-app .tv-action-disc {
   width: 40px;
   height: 40px;
@@ -11137,6 +11097,11 @@ html.tv-app .metric-label-row {
 html.tv-app .tv-control {
   height: 36px;
   padding-inline: 10px;
+}
+/* Un champ à loupe garde la place de son icône : `.pl-9` (couche utilities)
+   perd contre la règle au-dessus, et le texte passait sous la loupe. */
+html.tv-app .tv-control.pl-9 {
+  padding-left: 36px;
 }
 html.tv-app .section-picker {
   height: 2.5rem;
@@ -11300,22 +11265,17 @@ html.tv-app .tv-set-label {
   .dash-kpi-top {
     gap: 5px;
   }
-  .dash-kpi-chip {
-    width: 18px;
-    height: 18px;
-    border-radius: 6px;
-  }
-  .dash-kpi-chip-icon {
-    width: 10px;
-    height: 10px;
-  }
+  /* Quatre cases sur 390 px : la place va au libellé entier, pas à l'icône. */
+  .dash-kpi-chip,
   .dash-kpi-ring {
     display: none;
   }
-  .dash-kpi-label {
+  .dash-kpi-label.tv-label {
     padding-right: 0;
+    font-size: 11px;
+    letter-spacing: 0;
     line-height: 1.1;
-    white-space: normal;
+    white-space: nowrap;
   }
 }
 
