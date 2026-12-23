@@ -12,7 +12,6 @@ import {
   type CSSProperties,
 } from "react";
 import {
-  ArrowUpRight,
   Bot,
   ChevronRight,
   ClipboardCheck,
@@ -42,7 +41,10 @@ import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useToast } from "@/app/contexts/ToastContext";
-import { useHasTradeDraft } from "@/app/utils/persistence";
+import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/utils/persistence";
+import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
+import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
+import { firstSteps } from "./firstSteps";
 import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
@@ -107,6 +109,9 @@ interface DashboardProps {
   /** Ouvre le plan de trading sur « Risque », où se règle l'objectif mensuel. */
   onSetObjective?: () => void;
   onOpenImport?: () => void;
+  /** Charge, puis retire, les trades d'exemple. */
+  onLoadExamples?: () => void;
+  onRemoveExamples?: () => void;
   /** Ouvre un trade récent en édition. La liste affichait déjà un état `hover`
    *  qui promettait cette interaction sans la fournir. */
   onEditTrade?: (trade: Trade) => void;
@@ -192,6 +197,8 @@ export default function Dashboard({
   // écran d'un nouvel utilisateur. Vite ne typecheckant pas au build, le défaut
   // passait la CI.
   onOpenImport,
+  onLoadExamples,
+  onRemoveExamples,
   onEditTrade,
   onOpenJournal,
 }: DashboardProps) {
@@ -215,6 +222,7 @@ export default function Dashboard({
   // temps » du tableau de bord. La valeur est la même (même colonne `starting_balance`).
   const startingBalance = activeAccount?.startingBalance ?? 0;
   const [monthlyTarget, setMonthlyTarget] = useState<number | null>(null);
+  const [targetLoaded, setTargetLoaded] = useState(false);
   const hasDraft = useHasTradeDraft(user?.id);
   // L'événement MONTHLY_TARGET_EVENT suit déjà les changements (ici ou ailleurs) ;
   // ceci couvre le rattrapage après une coupure, où aucun événement n'arrive.
@@ -230,7 +238,9 @@ export default function Dashboard({
     let active = true;
     loadOnboarding(user.id)
       .then((o) => {
-        if (active) setMonthlyTarget(o.monthlyTarget ?? null);
+        if (!active) return;
+        setMonthlyTarget(o.monthlyTarget ?? null);
+        setTargetLoaded(true);
       })
       .catch(() => {
         if (active) toast(t("dashboard.loadError"), "error");
@@ -316,6 +326,19 @@ export default function Dashboard({
     return monthlyObjective(trades, startingBalance, monthlyTarget, month);
   }, [trades, startingBalance, monthlyTarget]);
   const daysLeft = tradingDaysLeftInMonth();
+
+  /* LE DÉBUT : les étapes qui restent, et les exemples qu'on peut retirer. */
+  const examples = useMemo(() => trades.filter((tr) => tr.isExample).length, [trades]);
+  const stepsKey = nsKey(user?.id, "firstSteps.closed");
+  const stepsClosed = usePersistedValue(stepsKey, false);
+  const steps = useMemo(() => {
+    if (stepsClosed || !user?.id || !targetLoaded) return null;
+    return firstSteps(
+      trades,
+      monthlyTarget !== null,
+      recentChecklistPeriods(window.localStorage, user.id, 30).length > 0,
+    );
+  }, [trades, monthlyTarget, targetLoaded, stepsClosed, user?.id]);
   const hasObjective = objective.targetAmount !== null;
   const objectiveShare = objective.share;
 
@@ -521,76 +544,16 @@ export default function Dashboard({
                    trades. On y descend quand on cherche, pas quand on ouvre.
               ══════════════════════════════════════════════════════════════ */}
             {trades.length === 0 ? (
-              /* ── Empty state: first-run experience ── */
-              <div className="glass rounded-3xl p-5 md:p-10 text-center  relative overflow-hidden">
-                <svg
-                  viewBox="0 0 200 80"
-                  className="w-48 md:w-64 mx-auto mb-6 opacity-80"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="emptyGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--tv-highlight)" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="var(--tv-highlight)" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M4 68 L36 52 L62 60 L96 30 L128 40 L162 14 L196 22"
-                    fill="none"
-                    stroke="var(--tv-highlight)"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M4 68 L36 52 L62 60 L96 30 L128 40 L162 14 L196 22 L196 78 L4 78 Z"
-                    fill="url(#emptyGrad)"
-                    stroke="none"
-                  />
-                  <circle cx="162" cy="14" r="3.5" fill="var(--tv-highlight)" />
-                </svg>
-                <h2 className="tv-title mb-2">{t("empty.title")}</h2>
-                <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
-                  {t("empty.subtitle")}
-                </p>
-                {onOpenImport && (
-                  <button
-                    onClick={onOpenImport}
-                    className="mt-3 text-xs text-slate-500 hover:text-slate-300 underline underline-offset-2 transition-colors"
-                  >
-                    {t("settings.importCsv")}
-                  </button>
-                )}
-                {/* Ghost example of what a logged trade looks like */}
-                <div
-                  className="max-w-sm mx-auto mt-8 text-left opacity-50 pointer-events-none select-none"
-                  aria-hidden="true"
-                >
-                  <div className="tv-label text-slate-500 mb-2">{t("empty.example")}</div>
-                  <div className="glass rounded-xl px-4 py-3 flex items-center gap-3 border-dashed">
-                    <div className="w-9 h-9 rounded-xl bg-white/[0.06] flex items-center justify-center shrink-0">
-                      <ArrowUpRight className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">NQ</span>
-                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-emerald-400">
-                          L
-                        </span>
-                        <span className="text-[10px] text-slate-600">Silver Bullet</span>
-                      </div>
-                      <div className="tv-num text-[10px] text-slate-600">
-                        10:03 · 2R · {formatMoney(150, { whole: true })} {t("dashboard.riskSuffix")}
-                      </div>
-                    </div>
-                    <div className="tv-num text-sm font-bold text-emerald-400">
-                      {formatMoney(300, { signed: true })}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <FirstRun
+                onAddTrade={onAddTrade}
+                onOpenImport={onOpenImport}
+                onLoadExamples={onLoadExamples}
+              />
             ) : (
               <>
+                {examples > 0 && onRemoveExamples && (
+                  <ExamplesNotice count={examples} onRemove={onRemoveExamples} />
+                )}
                 {/* ══ LA MAQUETTE LIQUID v1 ══
                   1. le compte, le P&L de la période, sa fenêtre, la période,
                      les quatre actions rondes ;
@@ -689,6 +652,19 @@ export default function Dashboard({
                    droite, le mois en cours puis les derniers trades. Même
                    plaque, même rayon, même en-tête : rien ne s'étire autour
                    d'un chiffre isolé, la page ne défile pas. */}
+                {steps && (
+                  <FirstSteps
+                    steps={steps}
+                    onRun={(id) =>
+                      id === "trade"
+                        ? onAddTrade()
+                        : id === "goal"
+                          ? onSetObjective?.()
+                          : onOpenChecklist?.()
+                    }
+                    onDismiss={() => writeJSON(stepsKey, true)}
+                  />
+                )}
                 <div className="dash-board">
                   <section
                     className="dash-panel dash-main dash-arrive"

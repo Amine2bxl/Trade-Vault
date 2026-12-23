@@ -78,6 +78,7 @@ import {
 } from "@/app/store/tradeIntel";
 import { EMOTIONAL_STATES, type EmotionalState } from "@/app/trading/readiness";
 import { currencySymbol, formatMoney } from "@/shared/currency";
+import { pnlToKeep, resolveTradeResult } from "@/domain/tradeResult";
 import { getSessionForTrade } from "@/domain/quantStats";
 import { getDuration } from "@/domain/tradeCalcs";
 import { provenanceAfterEdit } from "@/domain/tradeProvenance";
@@ -107,6 +108,10 @@ interface TradeModalProps {
 const MAX_SCREENSHOTS = 8;
 const MAX_NOTE_LENGTH = 5_000;
 
+/* Une fonction, pas une constante : lue au chargement du module, « aujourd'hui »
+   restait la veille dans un onglet ouvert depuis hier. */
+const newForm = () => ({ ...defaultForm, date: todayLocalDate() });
+
 const defaultForm = {
   // La date CIVILE du trader, pas celle d'UTC (un trade du soir à Los Angeles
   // tombait au lendemain).
@@ -116,6 +121,8 @@ const defaultForm = {
   riskAmount: "",
   riskType: "dollar" as "dollar" | "percent",
   rMultiple: "",
+  /** Montant tapé par le trader ; vide : risque × R. */
+  pnlInput: "",
   pnl: 0,
   strategy: "Scalping",
   mistakes: [] as string[],
@@ -248,6 +255,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             ? ""
             : String(trade.riskAmount),
         rMultiple: String(trade.rMultiple),
+        pnlInput: trade.direction === "be" ? "" : pnlToKeep(trade),
         pnl: trade.pnl,
         strategy: trade.strategy,
         mistakes: trade.mistakes,
@@ -280,11 +288,11 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     const saved = readJSON<TradeDraft | null>(draftKey, null);
     if (saved)
       return {
-        ...defaultForm,
+        ...newForm(),
         ...saved,
         screenshots: restoreDraftScreenshots(saved.screenshots, []),
       };
-    return { ...defaultForm };
+    return newForm();
   });
 
   // Flag the restored-draft badge on first mount (post-state, avoids SSR mismatch).
@@ -484,9 +492,24 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
 
   const calculatedPnl = useMemo(() => {
     if (pnlLocked) return brokerPnl as number;
-    const rm = parseFloat(form.rMultiple) || 0;
-    return riskDollar * rm;
-  }, [riskDollar, form.rMultiple, pnlLocked, brokerPnl]);
+    if (form.direction === "be") return 0;
+    return resolveTradeResult(riskDollar, form.rMultiple, form.pnlInput).pnl;
+  }, [riskDollar, form.rMultiple, form.pnlInput, form.direction, pnlLocked, brokerPnl]);
+  /* LE RÉSULTAT PAR L'UN OU L'AUTRE BOUT. Taper le montant remplit le R, taper
+     le R remplit le montant : beaucoup de traders ne connaissent que l'un. */
+  const byAmount = form.pnlInput !== "";
+  const shownR = byAmount
+    ? riskDollar > 0 && Number.isFinite(parseFloat(form.pnlInput))
+      ? resolveTradeResult(riskDollar, "", form.pnlInput).r.toFixed(2)
+      : ""
+    : form.rMultiple;
+  const shownPnl = byAmount
+    ? form.pnlInput
+    : form.direction === "be"
+      ? "0"
+      : riskDollar > 0 && Number.isFinite(parseFloat(form.rMultiple))
+        ? String(calculatedPnl)
+        : "";
 
   // Position-size helper — shared math with the Lot Size Calculator page.
   const calcContracts = useMemo(
@@ -616,7 +639,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     }
     removeKey(draftKey);
     setDraftRestored(false);
-    const fresh = { ...defaultForm };
+    const fresh = newForm();
     latestFormRef.current = fresh;
     initialSnapshot.current = JSON.stringify({
       ...fresh,
@@ -688,11 +711,8 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     const risk = riskDollar;
     // Trade importé : le R se déduit du P&L broker (exact, sans arrondi au
     // centième qui ferait dériver le P&L d'un cent).
-    const rm = pnlLocked
-      ? Math.round(derivedR * 10000) / 10000
-      : isBE
-        ? 0
-        : parseFloat(form.rMultiple) || 0;
+    const outcome = resolveTradeResult(risk, form.rMultiple, form.pnlInput);
+    const rm = pnlLocked ? Math.round(derivedR * 10000) / 10000 : isBE ? 0 : outcome.r;
     // Keep the draft during the server write. If it fails, the user can
     // reopen TradeModal without losing text or screenshot references.
     // Les captures retirées d'un trade existant sont supprimées par
@@ -721,11 +741,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
           date: form.date,
           symbol: form.symbol.toUpperCase(),
           direction: form.direction,
-          pnl: pnlLocked
-            ? Math.round((brokerPnl as number) * 100) / 100
-            : isBE
-              ? 0
-              : Math.round(risk * rm * 100) / 100,
+          pnl: pnlLocked ? Math.round((brokerPnl as number) * 100) / 100 : isBE ? 0 : outcome.pnl,
           riskAmount: Math.round(risk * 100) / 100,
           rMultiple: rm,
           strategy: form.strategy,
@@ -814,14 +830,18 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       ? t("trade.error.exitBeforeEntry")
       : null;
   const rMultipleError =
-    form.direction !== "be" && form.rMultiple !== "" && isNaN(parseFloat(form.rMultiple))
-      ? "Le R multiple doit être un nombre valide."
+    form.direction !== "be" &&
+    (byAmount
+      ? isNaN(parseFloat(form.pnlInput))
+      : form.rMultiple !== "" && isNaN(parseFloat(form.rMultiple)))
+      ? t("trade.error.resultNumber")
       : null;
+  const rOk = pnlLocked || form.direction === "be" || byAmount || form.rMultiple !== "";
   const isValid =
     form.symbol &&
     form.date &&
     parseFloat(form.riskAmount) > 0 &&
-    (pnlLocked || form.direction === "be" || form.rMultiple !== "") &&
+    rOk &&
     // P&L d'un trade importé vidé : refusé plutôt qu'enregistré à 0, ce qui
     // ferait d'un gain un trade nul dans toutes les statistiques.
     (!pnlLocked || (form.brokerPnl.trim() !== "" && Number.isFinite(parseFloat(form.brokerPnl)))) &&
@@ -843,7 +863,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     [usedSymbols, form.symbol],
   );
   const riskOk = parseFloat(form.riskAmount) > 0;
-  const rOk = pnlLocked || form.direction === "be" || form.rMultiple !== "";
   const tradeDone = symbolOk && !!form.date;
   const resultDone = riskOk && rOk && !rMultipleError;
   // Libellé sans l'astérisque : la pastille du champ dit déjà « obligatoire ».
@@ -1026,7 +1045,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       setForm((f) => ({
                         ...f,
                         direction,
-                        ...(direction === "be" ? { rMultiple: "0" } : {}),
+                        ...(direction === "be" ? { rMultiple: "0", pnlInput: "" } : {}),
                       }))
                     }
                   />
@@ -1098,8 +1117,10 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   ) : (
                     <SignedNumberInput
                       aria-label={t("trade.rrMultiple")}
-                      value={form.rMultiple}
-                      onValueChange={(value) => setForm((f) => ({ ...f, rMultiple: value }))}
+                      value={shownR}
+                      onValueChange={(value) =>
+                        setForm((f) => ({ ...f, rMultiple: value, pnlInput: "" }))
+                      }
                       signToggleLabel={t("trade.toggleSign")}
                       disabled={form.direction === "be"}
                       placeholder="2.0"
@@ -1112,7 +1133,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </p>
                 </div>
                 <div className="col-span-2 min-w-0 sm:col-span-1">
-                  <FormLabel>{pnlLocked ? t(pnlLabelKey) : t("trade.estPnl")}</FormLabel>
+                  <FormLabel>{pnlLocked ? t(pnlLabelKey) : t("trade.pnl")}</FormLabel>
                   {pnlLocked ? (
                     <SignedNumberInput
                       aria-label={t(pnlLabelKey)}
@@ -1126,11 +1147,16 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       data-tone={tone}
                     />
                   ) : (
-                    <output className="tv-trade-pnl tv-figure" data-tone={tone} aria-live="polite">
-                      {form.direction === "be"
-                        ? "BE"
-                        : formatMoney(calculatedPnl, { signed: true })}
-                    </output>
+                    <SignedNumberInput
+                      aria-label={t("trade.pnl")}
+                      value={shownPnl}
+                      onValueChange={(value) => setForm((f) => ({ ...f, pnlInput: value }))}
+                      signToggleLabel={t("trade.toggleSign")}
+                      disabled={form.direction === "be"}
+                      placeholder="400"
+                      className="tv-figure tv-trade-pnl-input"
+                      data-tone={tone}
+                    />
                   )}
                 </div>
               </div>
@@ -1227,9 +1253,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   planned={form.planned}
                   executionShownAbove={!!trade?.broker}
                   riskDollar={riskDollar}
-                  rMultiple={form.rMultiple}
+                  rMultiple={shownR}
                   rLocked={pnlLocked}
-                  onUseR={(r) => setForm((f) => ({ ...f, rMultiple: String(r) }))}
+                  onUseR={(r) => setForm((f) => ({ ...f, rMultiple: String(r), pnlInput: "" }))}
                   onUseRisk={(risk) =>
                     setForm((f) => ({ ...f, riskAmount: String(risk), riskType: "dollar" }))
                   }

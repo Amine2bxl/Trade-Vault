@@ -146,7 +146,6 @@ const hi: Dict = {
   "trade.date": "तारीख *",
   "trade.riskAmount": "जोखिम राशि *",
   "trade.rrMultiple": "R:R मल्टीपल *",
-  "trade.estPnl": "अनुमानित P&L",
   "trade.accountBalance": "खाता $",
   "trade.entryTime": "प्रवेश समय",
   "trade.exitTime": "निकास समय",

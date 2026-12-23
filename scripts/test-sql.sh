@@ -274,6 +274,13 @@ for passe in 1 2; do
 done
 echo "→ assertions droits, propriété des comptes et quota"
 psql_run -f tests/sql/access-hardening.sql
+EXAMPLES_MIGRATION="supabase/migrations/20261223150000_example_trades_quota.sql"
+echo "→ migration $EXAMPLES_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$EXAMPLES_MIGRATION"
+done
+echo "→ assertions quota et trades d'exemple"
+psql_run -f tests/sql/example-trades.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

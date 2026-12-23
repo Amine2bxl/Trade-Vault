@@ -144,7 +144,6 @@ const ru: Dict = {
   "trade.date": "Дата *",
   "trade.riskAmount": "Сумма риска *",
   "trade.rrMultiple": "Множитель R:R *",
-  "trade.estPnl": "Прим. P&L",
   "trade.accountBalance": "Счёт $",
   "trade.entryTime": "Время входа",
   "trade.exitTime": "Время выхода",

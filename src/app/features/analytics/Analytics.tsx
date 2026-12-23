@@ -340,7 +340,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
           avgRR: data.rCount >= MIN_BUCKET_SAMPLE ? +(data.totalRR / data.rCount).toFixed(2) : null,
         };
       });
-  }, [cutoffTrades]);
+  }, [cutoffTrades, MONTH_NAMES_SHORT]);
   const profitFactorData = useMemo(() => {
     // Gains et pertes bruts sur le P&L NET, comme `computeStats` : un trade
     // étiqueté « BE » qui perd ses commissions reste une perte observée.

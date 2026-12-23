@@ -144,7 +144,6 @@ const ja: Dict = {
   "trade.date": "日付 *",
   "trade.riskAmount": "リスク額 *",
   "trade.rrMultiple": "R:Rマルチプル *",
-  "trade.estPnl": "推定損益",
   "trade.accountBalance": "口座 $",
   "trade.entryTime": "エントリー時刻",
   "trade.exitTime": "エグジット時刻",

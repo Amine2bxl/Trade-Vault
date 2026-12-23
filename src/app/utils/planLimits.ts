@@ -61,9 +61,19 @@ export function currentMonth(now: Date = new Date()): string {
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
 }
 
+/**
+ * Les trades d'exemple proposés à l'accueil ne mangent pas le quota gratuit.
+ * Plafonné à ce que l'accueil insère : le même nombre est appliqué en base
+ * (`20261223150000_example_trades_quota.sql`), pour qu'un trade marqué
+ * « exemple » à la main n'ouvre pas une offre illimitée.
+ */
+export const FREE_EXAMPLE_TRADES = 3;
+
 /** Trades encodés sur le mois calendaire d'une date donnée. */
 export function tradesThisMonth(trades: Trade[], month: string = currentMonth()): number {
-  return trades.filter((t) => t.date.startsWith(month)).length;
+  const inMonth = trades.filter((t) => t.date.startsWith(month));
+  const examples = inMonth.filter((t) => t.isExample).length;
+  return inMonth.length - Math.min(examples, FREE_EXAMPLE_TRADES);
 }
 
 /**

@@ -123,6 +123,7 @@ create table if not exists public.trades (
   symbol     text not null default 'EURUSD',
   direction  text not null default 'long',
   pnl        numeric not null default 0,
+  is_example boolean not null default false,
   created_at timestamptz not null default now()
 );
 

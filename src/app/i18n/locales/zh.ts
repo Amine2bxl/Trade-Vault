@@ -144,7 +144,6 @@ const zh: Dict = {
   "trade.date": "日期 *",
   "trade.riskAmount": "风险金额 *",
   "trade.rrMultiple": "盈亏比 (R:R) *",
-  "trade.estPnl": "预估盈亏",
   "trade.accountBalance": "账户 $",
   "trade.entryTime": "入场时间",
   "trade.exitTime": "出场时间",

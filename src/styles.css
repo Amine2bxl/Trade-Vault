@@ -8513,9 +8513,9 @@ body.tv-app-type .offer-point-icon {
   transform: scale(0.94);
 }
 .tv-trade-star[data-on="true"] {
-  border-color: rgb(245 158 11 / 0.3);
-  background: rgb(245 158 11 / 0.12);
-  color: #fbbf24;
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
 .tv-trade-star[data-on="true"] svg {
   fill: currentColor;
@@ -8537,8 +8537,8 @@ body.tv-app-type .offer-point-icon {
   color: #fca5a5;
 }
 .tv-trade-badge:is([data-level="2"], [data-conf="mid"]) {
-  border-color: rgb(245 158 11 / 0.3);
-  color: #fcd34d;
+  border-color: var(--tv-border-strong);
+  color: var(--tv-text);
 }
 .tv-trade-badge:is([data-level="4"], [data-level="5"], [data-conf="high"]) {
   border-color: var(--tv-border-accent);
@@ -8547,9 +8547,6 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-form .tv-trade-range {
   --tv-range: var(--tv-accent);
   accent-color: var(--tv-range);
-}
-.tv-trade-strip[data-conf="mid"] .tv-trade-range {
-  --tv-range: #f59e0b;
 }
 .tv-trade-strip[data-conf="low"] .tv-trade-range {
   --tv-range: #f87171;

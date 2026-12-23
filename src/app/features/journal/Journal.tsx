@@ -851,6 +851,23 @@ export default function Journal({
                 icon={<Target className="w-7 h-7" />}
                 title={t("empty.title")}
                 description={t("empty.subtitle")}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => window.dispatchEvent(new Event("tv:new-trade"))}
+                    >
+                      {t("common.addTrade")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => window.dispatchEvent(new Event("tv:open-import"))}
+                    >
+                      {t("firstRun.import")}
+                    </Button>
+                  </div>
+                }
               />
             ) : (
               <EmptyState

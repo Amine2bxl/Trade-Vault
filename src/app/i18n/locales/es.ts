@@ -144,7 +144,6 @@ const es: Dict = {
   "trade.date": "Fecha *",
   "trade.riskAmount": "Cantidad de riesgo *",
   "trade.rrMultiple": "Múltiplo R:R *",
-  "trade.estPnl": "P&L estimado",
   "trade.accountBalance": "Cuenta $",
   "trade.entryTime": "Hora de entrada",
   "trade.exitTime": "Hora de salida",

@@ -146,7 +146,6 @@ const nl: Dict = {
   "trade.date": "Datum *",
   "trade.riskAmount": "Risicobedrag *",
   "trade.rrMultiple": "R:R-multiple *",
-  "trade.estPnl": "Gesch. P&L",
   "trade.accountBalance": "Account $",
   "trade.entryTime": "Instaptijd",
   "trade.exitTime": "Uitstaptijd",

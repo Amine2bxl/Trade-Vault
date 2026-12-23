@@ -144,7 +144,6 @@ const ar: Dict = {
   "trade.date": "التاريخ *",
   "trade.riskAmount": "مبلغ المخاطرة *",
   "trade.rrMultiple": "مضاعف R:R *",
-  "trade.estPnl": "الربح/الخسارة التقديري",
   "trade.accountBalance": "الحساب $",
   "trade.entryTime": "وقت الدخول",
   "trade.exitTime": "وقت الخروج",

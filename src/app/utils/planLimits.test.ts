@@ -33,6 +33,12 @@ describe("quota d'encodage mensuel", () => {
     expect(tradesThisMonth(trades)).toBe(3);
   });
 
+  it("ignore les trades d'exemple, dans la limite de ceux de l'accueil", () => {
+    const examples = (n: number) => thisMonth(n).map((t) => ({ ...t, isExample: true }));
+    expect(tradesThisMonth([...thisMonth(4), ...examples(3)])).toBe(4);
+    expect(tradesThisMonth([...thisMonth(4), ...examples(5)])).toBe(6);
+  });
+
   it("laisse l'offre gratuite encoder jusqu'à sa limite, puis s'arrête", () => {
     const limit = LIMITS.free.tradesPerMonth;
     expect(canLogTrade("free", thisMonth(limit - 1), false)).toBe(true);

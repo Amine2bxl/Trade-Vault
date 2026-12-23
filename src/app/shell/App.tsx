@@ -580,7 +580,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("report");
     if (m && /^\d{4}-\d{2}$/.test(m)) setPage("reports");
-  }, []);
+  }, [setPage]);
 
   // Global navigation event — CTA de Jarvis (Premium, notifications) navigue
   // vers une page sans coupler les modales au composant racine.
@@ -608,7 +608,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
     window.addEventListener("tv:navigate", onNavigate);
     return () => window.removeEventListener("tv:navigate", onNavigate);
-  }, []);
+  }, [setPage]);
 
   // L'import CSV s'ouvre depuis n'importe quelle page — Brokers le propose
   // quand la connexion broker n'est pas (encore) possible.
@@ -622,7 +622,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // profile page, where the subscription section reads the promo param.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("upgrade")) setPage("profile");
-  }, []);
+  }, [setPage]);
 
   // `/login` & co. redirigent vers `/?auth=…` (voir `pageUrl.ts`). Un trader
   // DÉJÀ connecté qui suit un tel lien arrive sur son tableau de bord : le
@@ -654,8 +654,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
   }, []);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) {
+    if (!userId) {
       setOnboarding("loading");
       return;
     }
@@ -664,9 +665,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     const slow = window.setTimeout(() => {
       if (active) setOnboardingSlow(true);
     }, 6_000);
-    loadOnboarding(user.id)
+    loadOnboarding(userId)
       .then((o) => {
-        if (o.onboardedAt) rememberOnboarded(user.id);
+        if (o.onboardedAt) rememberOnboarded(userId);
         if (active) setOnboarding(o.onboardedAt ? "done" : "needed");
       })
       .catch(() => {
@@ -678,7 +679,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       active = false;
       window.clearTimeout(slow);
     };
-  }, [user?.id]);
+  }, [userId]);
 
   // Stats are derived from the trade list — memoized so they recompute only
   // when trades actually change, not on every render of the shell.
@@ -1019,7 +1020,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       })();
       return true;
     },
-    [user, trades, tier, lang, toast, t, setPage],
+    [setTrades, user, trades, tier, lang, toast, t, setPage],
   );
 
   /**
@@ -1055,7 +1056,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         toast(t("app.saveTradeFailed"), "error");
       }
     },
-    [user, trades, t, toast],
+    [setTrades, user, trades, t, toast],
   );
 
   const handleDelete = useCallback(
@@ -1076,7 +1077,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         toast(t("app.saveTradeFailed"), "error");
       }
     },
-    [user, t, confirm, toast],
+    [setTrades, user, t, confirm, toast],
   );
 
   const handleDeleteAll = useCallback(async () => {
@@ -1090,7 +1091,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       console.error("Failed to delete trades", e);
       toast(t("app.saveTradeFailed"), "error");
     }
-  }, [user, t, confirm, toast]);
+  }, [setTrades, user, t, confirm, toast]);
 
   const handleEdit = useCallback((trade: Trade) => {
     setEditingTrade(trade);
@@ -1167,6 +1168,40 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   }, [linked, trades, modalOpen]);
   // Stable — évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
 
+  /** Trois trades d'exemple : proposés à l'accueil et sur un tableau vide. */
+  const loadExamples = useCallback(async () => {
+    if (!user) return;
+    const demo = buildDemoTrades(t("journal.exampleNote"));
+    const ids = new Set(demo.map((d) => d.id));
+    setTrades((prev) => [...demo, ...prev]);
+    try {
+      for (const tr of demo) await upsertTrade(user.id, tr);
+      toast(t("journal.demoInserted"), "success");
+    } catch (e) {
+      console.error("Failed to insert demo trades", e);
+      setTrades((prev) => prev.filter((tr) => !ids.has(tr.id)));
+      toast(t("app.saveTradeFailed"), "error");
+    }
+  }, [setTrades, user, t, toast]);
+
+  /** Retire les exemples encore intacts : un exemple modifié n'en est plus un. */
+  const removeExamples = useCallback(async () => {
+    if (!user) return;
+    const examples = trades.filter((tr) => tr.isExample);
+    setTrades((prev) => prev.filter((tr) => !tr.isExample));
+    try {
+      for (const tr of examples) {
+        await deleteTrade(user.id, tr.id);
+        AutomationEngine.tradeDeleted(user.id, tr.id);
+      }
+      toast(t("firstRun.examplesRemoved"), "success");
+    } catch (e) {
+      console.error("Failed to remove example trades", e);
+      setTrades((prev) => [...examples.filter((x) => !prev.some((p) => p.id === x.id)), ...prev]);
+      toast(t("app.saveTradeFailed"), "error");
+    }
+  }, [setTrades, user, trades, t, toast]);
+
   // Onboarding hand-off: "import" opens the CSV modal right away; "demo"
   // seeds three example trades so Dashboard/Analytics light up instantly;
   // "broker" opens the Tradovate connection page.
@@ -1189,18 +1224,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         return;
       }
       if (action === "demo") {
-        const demo = buildDemoTrades(t("journal.exampleNote"));
-        setTrades((prev) => [...demo, ...prev]);
-        try {
-          for (const tr of demo) await upsertTrade(user.id, tr);
-          toast(t("journal.demoInserted"), "success");
-        } catch (e) {
-          console.error("Failed to insert demo trades", e);
-          toast(t("app.saveTradeFailed"), "error");
-        }
+        await loadExamples();
       }
     },
-    [user, t, toast, setPage],
+    [user, setPage, loadExamples],
   );
 
   // Import CSV : écriture par lots séquentiels, avec progression réelle et
@@ -1280,7 +1307,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       }
       return { saved: saved.length, failed, planLimitReached, conflicts };
     },
-    [user, generateReport, t, toast],
+    [setTrades, user, generateReport, t, toast],
   );
 
   // Le réglage typographique de l'app CONNECTÉE (Inter à approche nulle,
@@ -1461,6 +1488,8 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                           setPage("tradingplan");
                         }}
                         onOpenImport={() => setImportOpen(true)}
+                        onLoadExamples={loadExamples}
+                        onRemoveExamples={removeExamples}
                         onEditTrade={handleEdit}
                         onOpenJournal={() => setPage("journal")}
                       />
