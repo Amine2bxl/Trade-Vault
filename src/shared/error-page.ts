@@ -17,7 +17,7 @@
  * ── CE QU'ELLE EST ────────────────────────────────────────────────────────
  *
  * Le fond du produit (`#0a0b0d`, la même valeur que `theme-color`), l'accent
- * émeraude `#22e08a` — celui du bouton principal de la vitrine — et rien
+ * émeraude `#dfe3e7` — celui du bouton principal de la vitrine — et rien
  * d'autre. Les deux orbes dérivantes partent : deux masses qui bougent en
  * boucle derrière un message d'échec ajoutent de l'agitation à un moment où
  * l'on veut de la clarté. Reste UNE nappe fixe, très diffuse, qui pose le
@@ -32,31 +32,29 @@
  */
 const FOND = "#0a0b0d";
 /** `--tv-accent` — l'émeraude du bouton principal de la vitrine. */
-const ACCENT = "#22e08a";
+const ACCENT = "#dfe3e7";
 
 export function renderErrorPage(status = 500, title?: string, message?: string): string {
   const code = String(status);
   const heading = title ?? "Something broke on our end";
-  const sub =
-    message ??
-    "A gear slipped while loading this page. Your data is safe - refresh, or head back to TradeVault.";
+  const sub = message ?? "Your data is safe. Refresh, or go back to LUNEA.";
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>${code} · TradeVault</title>
+    <title>${code} · LUNEA</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="${FOND}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
     <style>
+      @font-face { font-family:"Geist"; font-weight:100 900; font-display:swap;
+        src:url("/fonts/geist-v5-latin.woff2") format("woff2"); }
       :root { --bg:${FOND}; --accent:${ACCENT};
-        --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+        --font-body:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }
       html,body { margin:0; height:100%; }
       body {
         font: 15px/1.6 var(--font-body); letter-spacing:-.01em;
+        font-variant-numeric: tabular-nums; font-feature-settings: "tnum";
         color:#d7dbe0; background:var(--bg);
         display:grid; place-items:center; min-height:100dvh; padding:1.5rem;
         overflow:hidden; position:relative; -webkit-font-smoothing:antialiased;
@@ -71,13 +69,12 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
         -webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 85%);
         mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,#000 30%,transparent 85%); }
       .nappe,.nappe2 { position:fixed; width:70vmax; height:70vmax; border-radius:50%; pointer-events:none; }
-      .nappe { top:-38vmax; right:-30vmax; background:radial-gradient(closest-side,rgba(34,224,138,.16),transparent); }
-      .nappe2 { bottom:-40vmax; left:-32vmax; background:radial-gradient(closest-side,rgba(18,185,129,.11),transparent); }
+      .nappe { top:-38vmax; right:-30vmax; background:radial-gradient(closest-side,rgba(255,255,255,.09),transparent); }
+      .nappe2 { bottom:-40vmax; left:-32vmax; background:radial-gradient(closest-side,rgba(255,255,255,.06),transparent); }
       .card { position:relative; z-index:1; text-align:center; max-width:30rem; width:100%;
         animation:rise .55s cubic-bezier(.19,1,.22,1) both; }
       @keyframes rise { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
       .brand { display:flex; align-items:center; justify-content:center; gap:.55rem; margin-bottom:2.5rem; }
-      .brand .dot { width:9px; height:9px; border-radius:50%; background:var(--accent); }
       .brand span { font-weight:700; letter-spacing:-.01em; color:#fff; font-size:.95rem; }
       /* Le code passe de 9rem à 3.5rem. Un « 500 » haut comme la moitié de
          l'écran crie une information qui n'aide personne : ce qu'on veut
@@ -89,7 +86,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
       .code {
         display:inline-block; font-weight:700; font-size:.6875rem; letter-spacing:.14em;
         text-transform:uppercase; color:var(--accent);
-        border:1px solid rgba(34,224,138,.28); background:rgba(34,224,138,.07);
+        border:1px solid rgba(223,227,231,.28); background:rgba(223,227,231,.07);
         border-radius:7px; padding:.3rem .7rem; margin-bottom:1.25rem;
       }
       svg.spark { width:170px; max-width:55%; height:38px; margin:0 auto 1.75rem; display:block; }
@@ -103,11 +100,11 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
         transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s cubic-bezier(.16,1,.3,1); }
       /* Le MÊME bouton que « Get Started » : aplat émeraude, texte blanc,
          ombre courte sous le texte pour l'ancrer sur un vert clair. */
-      .primary { background:var(--accent); color:#fff; text-shadow:0 1px 2px rgba(4,18,11,.55);
-        box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 8px 26px -12px rgba(34,224,138,.55); }
+      .primary { background:linear-gradient(180deg,#23262b 0%,#0a0b0d 100%); color:#fff; border-color:rgba(255,255,255,.2);
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 8px 26px -12px rgba(0,0,0,.8); }
       .primary:hover { transform:translateY(-1px); }
       .secondary { background:transparent; color:#b8bdc4; border-color:rgba(255,255,255,.14); }
-      .secondary:hover { border-color:rgba(34,224,138,.45); background:rgba(34,224,138,.06); color:#fff; }
+      .secondary:hover { border-color:rgba(255,255,255,.3); background:rgba(255,255,255,.06); color:#fff; }
 
       @media (prefers-reduced-motion: reduce) {
         .card { animation:fade-in-safe .2s ease-out both; }
@@ -121,7 +118,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
   <body>
     <div class="grille"></div><div class="nappe"></div><div class="nappe2"></div>
     <div class="card">
-      <div class="brand"><span class="dot"></span><span>TradeVault</span></div>
+      <div class="brand"><img src="/branding/lunea-symbol.svg" width="26" height="26" alt="" /><span>LUNEA</span></div>
       <div class="code">Error ${code}</div>
       <svg class="spark" viewBox="0 0 200 44" fill="none" aria-hidden="true">
         <path d="M2 34 L28 30 L46 36 L70 14 L96 22 L120 8 L150 26 L176 12 L198 20"
@@ -134,7 +131,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
       <p>${sub}</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Back to TradeVault</a>
+        <a class="secondary" href="/">Back to LUNEA</a>
       </div>
     </div>
   </body>

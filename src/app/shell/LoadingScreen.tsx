@@ -1,39 +1,20 @@
-import { Loader2 } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
-import { BrandWord } from "@/shared/ui";
+import { useLayoutEffect } from "react";
 import { useT } from "../i18n/LanguageContext";
+import { holdLuneaIntro } from "./luneaIntroStore";
 
 /**
- * L'écran d'attente de l'application connectée.
+ * La porte de chargement de l'application connectée.
  *
- * La marque y reprend exactement celle du rail et de la vitrine : le sigle
- * (`tradevault-logo-128.png`) puis le mot « TradeVault » d'un seul tenant
- * (`BrandWord`). L'ancien point d'accent suivi du nom seul donnait deux
- * marques différentes à deux écrans voisins.
+ * Elle ne dessine plus d'écran à elle : elle RETIENT l'intro LUNEA
+ * (`LuneaIntro`, montée une seule fois à la racine) tant qu'elle est montée.
+ * Vérification du compte, chargement de l'onboarding… toutes ces étapes se
+ * succèdent sous le même symbole 3D, qui ne se démonte jamais entre deux :
+ * plus de saut d'un écran de chargement à l'autre. Le fond noir rendu ici
+ * n'est qu'un plancher, sous l'intro.
  */
 export default function LoadingScreen({ message }: { message?: string }) {
   const { t } = useT();
-  return (
-    <div
-      className="relative h-dvh w-full overflow-hidden flex items-center justify-center px-6"
-      style={{
-        background: "var(--tv-bg)",
-      }}
-    >
-      <div className="relative z-10 text-center animate-fade-in-up">
-        <div className="flex items-center justify-center gap-2.5 mb-8">
-          <img
-            src={logoSrc}
-            alt=""
-            width={34}
-            height={34}
-            className="h-[34px] w-[34px] object-contain"
-          />
-          <BrandWord className="text-[0.95rem] text-white" />
-        </div>
-        <Loader2 className="w-6 h-6 animate-spin text-cyan-400 mx-auto" />
-        <p className="mt-4 text-sm text-slate-500">{message ?? t("common.loading")}</p>
-      </div>
-    </div>
-  );
+  const label = message ?? t("common.loading");
+  useLayoutEffect(() => holdLuneaIntro(label), [label]);
+  return <div className="h-dvh w-full bg-black" aria-busy="true" />;
 }

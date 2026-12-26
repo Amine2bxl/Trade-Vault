@@ -4,7 +4,8 @@ import { ArrowLeft, Mail, Shield, Receipt, Bug, Clock } from "lucide-react";
 import { SUPPORT_EMAIL } from "../types";
 import { getContactDoc, type ContactChannel } from "./contact-content";
 import { usePersistedLang } from "./usePersistedLang";
-import { breadcrumbJsonLd } from "@/shared/seo";
+import { useDocumentTitle } from "@/shared/documentTitle";
+import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
 
 /**
  * /contact — the public support surface.
@@ -30,26 +31,24 @@ function mailto(subject?: string): string {
 export default function ContactPage() {
   const lang = usePersistedLang();
   const doc = useMemo(() => getContactDoc(lang), [lang]);
+  useDocumentTitle(`${doc.title} · ${SITE_NAME}`);
   const dir = lang === "ar" ? "rtl" : "ltr";
 
   return (
-    <div
-      dir={dir}
-      className="relative min-h-dvh bg-[var(--tv-bg)] text-slate-300 overflow-x-clip selection:bg-cyan-400 selection:text-slate-950"
-    >
+    <div dir={dir} className="relative min-h-dvh bg-[var(--tv-bg)] text-slate-300 overflow-x-clip">
       {/* Same ambient mesh as the landing and the legal pages. */}
       <div
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 60% 50% at 100% 0%,rgba(34,224,138,.10),transparent 65%),radial-gradient(ellipse 55% 45% at 0% 100%,rgba(18,185,129,.07),transparent 65%)",
+            "radial-gradient(ellipse 60% 50% at 100% 0%,rgba(255,255,255,.07),transparent 65%),radial-gradient(ellipse 55% 45% at 0% 100%,rgba(255,255,255,.045),transparent 65%)",
         }}
       />
       <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
       {/* Fil d'Ariane — même raison que sur les pages légales : sans lui, le
           résultat de recherche affiche `tradevault.be/contact` au lieu de
-          « TradeVault › Contact ». */}
+          « LUNEA › Contact ». */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(doc.title, "/contact") }}
@@ -79,7 +78,7 @@ export default function ContactPage() {
             <Mail className="w-4 h-4" /> {doc.emailLabel}
           </a>
           <p className="mt-3 text-sm text-slate-400 break-all">
-            <a href={mailto()} className="text-cyan-300 hover:text-cyan-200 transition-colors">
+            <a href={mailto()} className="text-white hover:text-white transition-colors">
               {SUPPORT_EMAIL}
             </a>
           </p>
@@ -87,7 +86,7 @@ export default function ContactPage() {
 
         {/* Response time */}
         <div className="glass rounded-2xl p-4 md:p-5 mb-8 flex items-start gap-3">
-          <span className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center shrink-0">
+          <span className="w-8 h-8 rounded-lg bg-white/10 text-white/70 flex items-center justify-center shrink-0">
             <Clock className="w-4 h-4" />
           </span>
           <div>
@@ -104,12 +103,12 @@ export default function ContactPage() {
               <a
                 key={c.title}
                 href={mailto(c.subject)}
-                className="glass-strong rounded-2xl p-4 md:p-5 group hover:border-cyan-400/30 transition-colors"
+                className="glass-strong rounded-2xl p-4 md:p-5 group hover:border-white/15 transition-colors"
               >
-                <span className="w-8 h-8 rounded-lg bg-cyan-500/10 text-cyan-400 flex items-center justify-center mb-3">
+                <span className="w-8 h-8 rounded-lg bg-white/10 text-white/70 flex items-center justify-center mb-3">
                   <Icon className="w-4 h-4" />
                 </span>
-                <h3 className="tv-title mb-1.5 group-hover:text-cyan-200 transition-colors">
+                <h3 className="tv-title mb-1.5 group-hover:text-white transition-colors">
                   {c.title}
                 </h3>
                 <p className="text-sm text-slate-400 leading-relaxed">{c.body}</p>
@@ -126,7 +125,7 @@ export default function ContactPage() {
                 key={li}
                 className="flex items-start gap-2.5 text-sm text-slate-400 leading-relaxed"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/60 mt-2 shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-white/60 mt-2 shrink-0" />
                 {li}
               </li>
             ))}

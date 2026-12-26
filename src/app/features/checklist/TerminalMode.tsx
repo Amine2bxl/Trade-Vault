@@ -236,7 +236,7 @@ export default function TerminalMode(props: Props) {
         <div className="flex min-w-0 items-center gap-3">
           <span id="tv-terminal-title" className="tv-terminal-label text-[var(--tv-highlight)]">
             <span className="sm:hidden">{t("term.openShort")}</span>
-            <span className="hidden sm:inline">{t("term.title")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("term.title")}</span>
           </span>
           <span className="tv-figure hidden text-sm text-slate-200 sm:inline">{props.clock}</span>
           <span className="hidden truncate text-xs text-slate-500 md:inline">

@@ -84,6 +84,12 @@ function rgbToOklch([r, g, b]: [number, number, number]): { L: number; C: number
   return { L, C, H };
 }
 
+/** L'encre posée SUR l'accent : sombre dès que l'accent est clair (WCAG). */
+export function inkOn(hex: string): string {
+  const [r, g, b] = hexToRgb(hex).map(srgbToLinear);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#0b0d10" : "#ffffff";
+}
+
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Resolve a theme definition into the flat CSS-variable map applied to :root. */
@@ -93,14 +99,18 @@ export function computeThemeVars(theme: ThemeDef): ThemeVars {
   const rgbStr = (hex: string) => hexToRgb(hex).join(" ");
   // Normalise chroma against a "vivid" reference (~0.14) so a muted anchor
   // (steel/graphite) yields a muted ramp and a punchy anchor stays punchy.
-  const pc = clamp(p.C / 0.14, 0.35, 1.3);
-  const sc = clamp(s.C / 0.14, 0.35, 1.3);
+  // Un accent neutre (gris, argent) n'a pas de teinte : sans ce garde-fou,
+  // `atan2(0, 0)` rendrait une teinte rouge et les dérivés oklch (rail,
+  // lueurs) prendraient une couleur que la palette n'a pas demandée.
+  const pc = p.C < 0.01 ? 0 : clamp(p.C / 0.14, 0.35, 1.3);
+  const sc = s.C < 0.01 ? 0 : clamp(s.C / 0.14, 0.35, 1.3);
   return {
     "--tv-primary-h": p.H.toFixed(1),
     "--tv-primary-c": pc.toFixed(3),
     "--tv-secondary-h": s.H.toFixed(1),
     "--tv-secondary-c": sc.toFixed(3),
     "--tv-accent": theme.primary,
+    "--tv-on-accent": inkOn(theme.primary),
     "--tv-accent-2": theme.secondary,
     "--tv-highlight": theme.highlight,
     "--tv-accent-rgb": rgbStr(theme.primary),
@@ -170,13 +180,12 @@ export interface PaletteFamily {
 /**
  * LA PALETTE TRADEVAULT — des accents choisis pour tenir sur un fond presque
  * noir : ni fluo, ni pastel délavé. Quatre tons par famille (profond, base,
- * vif, doux). Les verts Lucid/Émeraude sont ceux des thèmes intégrés.
+ * vif, doux). L'identité par défaut est le chrome/argent LUNEA.
  */
 export const ACCENT_PALETTE: PaletteFamily[] = [
-  { name: "Lucid", tones: ["#1fb574", "#31d68a", "#6be3a8", "#a7f5cf"] },
-  { name: "Emerald", tones: ["#047857", "#10b981", "#34d399", "#a7f3d0"] },
-  { name: "Teal", tones: ["#0f766e", "#14b8a6", "#2dd4bf", "#99f6e4"] },
-  { name: "Cyan", tones: ["#0e7490", "#06b6d4", "#22d3ee", "#a5f3fc"] },
+  { name: "Lucid", tones: ["#7e868d", "#aeb5ba", "#dfe3e7", "#ffffff"] },
+  { name: "Argent", tones: ["#50565c", "#838a91", "#c9cfd4", "#f4f5f6"] },
+  { name: "Acier", tones: ["#334155", "#64748b", "#94a3b8", "#cbd5e1"] },
   { name: "Sky", tones: ["#0369a1", "#0ea5e9", "#38bdf8", "#bae6fd"] },
   { name: "Steel", tones: ["#1d4ed8", "#3b82f6", "#60a5fa", "#bfdbfe"] },
   { name: "Lavender", tones: ["#4550b8", "#5e6ad2", "#8b93e6", "#c7cbf5"] },
@@ -243,9 +252,9 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "vault",
     name: "Vault",
     builtin: true,
-    primary: "#10b981",
-    secondary: "#059669",
-    highlight: "#34d399",
+    primary: "#aeb5ba",
+    secondary: "#7e868d",
+    highlight: "#e7e9ed",
   },
   {
     /* LUCID — l'identité par défaut du produit.
@@ -258,14 +267,15 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "lucid",
     name: "Lucid",
     builtin: true,
-    /* Le vert relevé sur le tableau de bord Lucid lui-même (aplat du bouton
-       actif, P&L positif) : un menthe un cran plus posé que l'ancien #22e08a,
-       qui « criait » à côté des chiffres. */
-    primary: "#31d68a",
-    secondary: "#1fb574",
-    highlight: "#6be3a8",
+    /* ARGENT — l'identité par défaut devient monochrome : argent brossé, acier
+       et blanc pur. Aucune teinte hors du P&L (vert/rouge) et des états
+       fonctionnels. L'id reste « lucid » pour que les appareils existants
+       basculent sur cette palette sans ressaisie de thème. */
+    primary: "#dfe3e7",
+    secondary: "#96999d",
+    highlight: "#ffffff",
     /* LIQUID — le noir profond qui porte le papier peint (même valeur que `:root`). */
-    background: "#050607",
+    background: "#010102",
   },
   {
     /* Gris pur, aucune teinte — l'ancienne identité par défaut. Pour qui ne veut
@@ -313,9 +323,9 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "jarvis",
     name: "Jarvis",
     builtin: true,
-    primary: "#06b6d4",
-    secondary: "#0891b2",
-    highlight: "#22d3ee",
+    primary: "#96a0a8",
+    secondary: "#6b747c",
+    highlight: "#e2e6ea",
   },
 ];
 

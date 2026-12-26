@@ -1,67 +1,17 @@
 /**
  * Pricing — la vue « app » du catalogue d'offres.
  *
- * Le catalogue lui-même vit dans `@/domain/plans` (partagé avec le serveur).
- * Ce module ajoute ce qui n'a de sens que dans l'interface : le formatage des
+ * Prix, plans et paliers se lisent dans `@/domain/plans`, et NULLE PART
+ * ailleurs : ce module redéfinissait `MONTHLY_EUR` sur l'ancien palier Pro, et
+ * la grille affichait 15 € à côté d'un paiement à 9 €. Il ne réexporte donc
+ * plus rien du catalogue. Il ajoute ce qui n'a de sens que dans l'interface : le formatage des
  * montants en euros, et la carte page → palier requis qui pose les cadenas.
  */
 
 import type { Page } from "../types";
 import { intlLocale } from "../i18n/locale";
 import type { Bi } from "@/domain/plans";
-import {
-  TIER_BY_ID,
-  CAPABILITY_TIER,
-  tierAtLeast,
-  yearlyFullPrice,
-  yearlyPerMonth,
-  yearlySaving,
-  type Capability,
-  type Tier,
-} from "@/domain/plans";
-
-export {
-  LIFETIME_EUR,
-  LIFETIME_PLAN,
-  LIFETIME_COPY,
-  TIERS,
-  TIER_BY_ID,
-  TIER_RANK,
-  PAID_TIERS,
-  CAPABILITY_TIER,
-  ACCOUNT_LIMIT,
-  tierOf,
-  intervalOf,
-  planId,
-  isPaidPlan,
-  planPrice,
-  tierAtLeast,
-  yearlyFullPrice,
-  yearlyPerMonth,
-  yearlySaving,
-  monthsFree,
-} from "@/domain/plans";
-export type {
-  Tier,
-  PaidTier,
-  Interval,
-  Plan,
-  PaidPlan,
-  Capability,
-  TierDef,
-  Bi,
-} from "@/domain/plans";
-
-/** L'offre de référence — celle mise en avant partout (Pro). */
-export const HEADLINE_TIER: Tier = "elite";
-
-// Anciens noms, conservés parce qu'ils décrivent bien l'offre de référence et
-// que la landing les lit directement.
-export const MONTHLY_EUR = TIER_BY_ID.pro.monthly;
-export const YEARLY_EUR = TIER_BY_ID.pro.yearly;
-export const YEARLY_FULL_PRICE = yearlyFullPrice("pro");
-export const YEARLY_PER_MONTH = yearlyPerMonth("pro");
-export const YEARLY_SAVING = yearlySaving("pro");
+import { CAPABILITY_TIER, tierAtLeast, type Capability, type Tier } from "@/domain/plans";
 
 /**
  * UN MONTANT EN EUROS, DANS LA LANGUE DE CELUI QUI LE LIT.

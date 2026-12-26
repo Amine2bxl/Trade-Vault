@@ -6,22 +6,23 @@ import {
   Layers,
   Ban,
   SunMedium,
-  Target,
   Plus,
   Trash2,
   Check,
   Loader2,
   X,
-  ChevronRight,
-  Scale,
+  Sparkles,
 } from "@/shared/ui/icons";
+import type { TKey } from "@/app/i18n/translations";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
-import { PageContainer, PageToolbar, SubNav, Textarea, type SubNavItem } from "@/shared/ui";
+import { Button, Disclosure, PageContainer, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
-import type { Page } from "@/app/types";
+import type { Trade } from "@/app/types";
+import Goals from "@/app/features/goals/Goals";
 import {
   EMPTY_PLAN,
+  applyStarterPlan,
   loadTradingPlan,
   planCompletion,
   planSectionCompletion,
@@ -30,6 +31,7 @@ import {
   type TradingPlanData,
 } from "@/app/trading/tradingPlan";
 import TradingRulesSection from "./TradingRulesSection";
+import "./tradingplan.css";
 import { loadOnboarding, saveMonthlyTarget } from "@/app/store";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -42,9 +44,8 @@ import { createAutosaveGuard } from "@/app/utils/autosaveGuard";
 /** Les six parties du plan — l'ordre des onglets. */
 const PARTIES = ["mission", "risk", "setups", "limits", "routine", "rules"] as const;
 type PartieId = (typeof PARTIES)[number];
-const PARTIE_KEY = "tv.planSection";
 
-export default function TradingPlan({ setPage }: { setPage: (p: Page) => void }) {
+export default function TradingPlan({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
   const { t } = useT();
   const MAX_SETUPS = 5;
@@ -203,114 +204,149 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
 
   usePageActions(
     useMemo(
-      () => <CompletionRing value={completion} label={t("tplan.complete")} />,
-
-      [completion, t],
+      () => (
+        <>
+          <EtatSauvegarde etat={saveState} />
+          <CompletionRing value={completion} label={t("tplan.complete")} />
+        </>
+      ),
+      [completion, saveState, t],
     ),
   );
 
-  /* ── LA PARTIE OUVERTE ────────────────────────────────────────────────
-     Le plan se lisait d'un seul rouleau : six sections `glass-strong` ouvertes
-     en même temps, soit quatre écrans de formulaire sur un téléphone, dont le
-     trader ne modifie qu'une partie à la fois. Une partie à la fois, donc, et
-     son nom écrit dans la barre — il sait où il est, et ce qu'il peut changer
-     ici tient dans un écran.
-
-     Le choix survit au changement de page : rouvrir le plan pour finir « Mes
-     setups » ne doit pas rendre la main sur « Mission ». */
-  const [partie, setPartie] = useState<PartieId>(() => {
-    try {
-      const v = localStorage.getItem(PARTIE_KEY);
-      return PARTIES.some((x) => x === v) ? (v as PartieId) : "mission";
-    } catch {
-      return "mission";
-    }
-  });
+  /* LES SIX PARTIES, L'UNE SOUS L'AUTRE (D-030) : aucun onglet à ouvrir. Un
+     chiffre du résumé descend à la partie qui le règle. */
+  const [showGoals, setShowGoals] = useState(false);
   const ouvrirPartie = useCallback((id: PartieId) => {
-    setPartie(id);
-    try {
-      localStorage.setItem(PARTIE_KEY, id);
-    } catch {
-      /* navigation privée : la partie ne se mémorise pas, tout marche quand même */
-    }
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(`plan-${id}`)
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   }, []);
-
-  /* Chaque onglet porte CE QU'IL LUI RESTE À REMPLIR. Sans ce compte, ouvrir
-     les six parties était le seul moyen de savoir laquelle est incomplète. */
   const restes = useMemo(() => planSectionCompletion(plan), [plan]);
-  const onglets = useMemo<readonly SubNavItem<PartieId>[]>(
-    () => [
-      {
-        id: "mission",
-        label: t("tplan.mission"),
-        icon: <Compass className="hidden h-3.5 w-3.5 sm:block" />,
-        count: restes.mission[1] - restes.mission[0] || undefined,
-      },
-      {
-        id: "risk",
-        label: t("tplan.risk"),
-        icon: <ShieldAlert className="hidden h-3.5 w-3.5 sm:block" />,
-        count: restes.risk[1] - restes.risk[0] || undefined,
-      },
-      {
-        id: "setups",
-        label: t("tplan.setups"),
-        icon: <Layers className="hidden h-3.5 w-3.5 sm:block" />,
-        count: restes.setups[1] - restes.setups[0] || undefined,
-      },
-      {
-        id: "limits",
-        label: t("tplan.limits"),
-        icon: <Ban className="hidden h-3.5 w-3.5 sm:block" />,
-        count: restes.limits[1] - restes.limits[0] || undefined,
-      },
-      {
-        id: "routine",
-        label: t("tplan.routine"),
-        icon: <SunMedium className="hidden h-3.5 w-3.5 sm:block" />,
-        count: restes.routine[1] - restes.routine[0] || undefined,
-      },
-      {
-        id: "rules",
-        label: t("tplan.rules"),
-        icon: <Scale className="hidden h-3.5 w-3.5 sm:block" />,
-      },
-    ],
-    [restes, t],
-  );
+
+  /* La première partie qui attend encore une réponse : le seul bouton dont
+     un plan incomplet a besoin. */
+  const nextPartie = PARTIES.find((p) => p !== "rules" && restes[p][1] > restes[p][0]) ?? null;
+  /* L'essentiel du plan, toujours lisible sans ouvrir les six onglets :
+     chaque chiffre mène directement à la partie qui le règle. */
+  const essentiel: { label: TKey; value: string; partie: PartieId }[] = [
+    {
+      label: "tplan.maxRiskTrade",
+      value: plan.risk.maxRiskPerTradePct ? `${plan.risk.maxRiskPerTradePct}%` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.maxDailyLoss",
+      value: plan.risk.maxDailyLossPct ? `${plan.risk.maxDailyLossPct}%` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.minimumRR",
+      value: plan.risk.minRR ? `${plan.risk.minRR}R` : "—",
+      partie: "risk",
+    },
+    {
+      label: "tplan.maxTradesDay",
+      value: plan.limits.maxTradesPerDay || "—",
+      partie: "limits",
+    },
+    {
+      label: "tplan.mySetups",
+      value: `${plan.setups.length}/${MAX_SETUPS}`,
+      partie: "setups",
+    },
+  ];
+  /* Les marchés du plan de départ : les symboles réels du journal, les plus
+     fréquents d'abord. Le plan reste ancré sur ce que le trader trade vraiment. */
+  const marketSeeds = useMemo(() => {
+    // `Map` est l'icône importée plus haut : un objet simple porte le compte.
+    const counts: Record<string, number> = {};
+    trades.forEach((tr) => {
+      const sym = tr.symbol?.trim().toUpperCase();
+      if (sym) counts[sym] = (counts[sym] ?? 0) + 1;
+    });
+    return Object.entries(counts)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 3)
+      .map(([sym]) => sym);
+  }, [trades]);
+
+  /* Le bouton du plan vierge : tout ce qui est vide se remplit d'un coup.
+     Sans setup écrit, on ouvre la partie Setups — c'est le seul champ qui
+     reste à nommer.
+   */
+  const applyStarter = () => {
+    update((p) =>
+      applyStarterPlan(
+        p,
+        {
+          mission: t("tplan.starterMission"),
+          session: t("tplan.starterSession"),
+          preMarket: t("tplan.starterPre"),
+          postMarket: t("tplan.starterPost"),
+          weekly: t("tplan.starterWeekly"),
+        },
+        marketSeeds,
+      ),
+    );
+    if (plan.setups.length === 0) ouvrirPartie("setups");
+  };
 
   if (loading) {
     return (
       <PageContainer>
         <div className="glass rounded-3xl p-10 flex justify-center">
-          <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+          <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
         </div>
       </PageContainer>
     );
   }
 
   return (
-    <PageContainer className="max-w-[1000px] space-y-3">
-      {/* ══ LA BARRE DU PLAN ═════════════════════════════════════════════
-          Les six parties à gauche, l'état d'enregistrement à droite. Elle est
-          collante : on passe de « Risque » à « Setups » depuis n'importe quel
-          point du formulaire, sans remonter. */}
-      <PageToolbar actions={<EtatSauvegarde etat={saveState} />}>
-        <SubNav
-          items={onglets}
-          value={partie}
-          onChange={ouvrirPartie}
-          ariaLabel={t("tplan.planSections")}
-        />
-      </PageToolbar>
+    /* TOUTE LA LARGEUR (D-028) : sur grand écran les parties courtes vont par
+       deux (mission et risque, limites et routine), sinon un tiers de la page
+       restait vide à droite. */
+    <PageContainer className="space-y-5">
+      {/* ══ LE PLAN EN UN COUP D'ŒIL — les chiffres qui agissent ailleurs, et
+          les pages où ils agissent. Un clic mène à la partie qui les règle,
+          un clic sur une page ouvre la page. Rien d'autre à lire. ══ */}
+      <div className="glass dash-arrive space-y-2.5 rounded-2xl px-3 py-3 md:px-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          {nextPartie && (
+            <Button size="sm" onClick={applyStarter} className="shrink-0">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden />
+              {t("tplan.applyStarter")}
+            </Button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+          {essentiel.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => ouvrirPartie(item.partie)}
+              className="tvplan-kpi"
+            >
+              <span className="tv-label block max-w-full truncate text-slate-500">
+                {t(item.label)}
+              </span>
+              <span
+                className={cn(
+                  "tv-figure block text-base",
+                  item.value === "—" ? "text-slate-500" : "text-white",
+                )}
+              >
+                {item.value}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
 
-      {/* ── Mission & terrain ── */}
-      {partie === "mission" && (
-        <Section
-          icon={Compass}
-          title={t("tplan.missionPlayingField")}
-          sub={t("tplan.whyYouTradeWhat")}
-        >
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* ── Mission & terrain ── */}
+        <Section id="plan-mission" icon={Compass} title={t("tplan.mission")}>
           <Field label={t("tplan.myMissionReRead")}>
             <Textarea
               value={plan.mission}
@@ -338,16 +374,10 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
             </Field>
           </div>
         </Section>
-      )}
 
-      {/* ── Risk management ── */}
-      {partie === "risk" && (
-        <Section
-          icon={ShieldAlert}
-          title={t("tplan.riskManagement")}
-          sub={t("tplan.theNumbersThatKeep")}
-        >
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        {/* ── Risk management ── */}
+        <Section id="plan-risk" icon={ShieldAlert} title={t("tplan.risk")}>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
             <NumField
               label={t("tplan.maxRiskTrade")}
               unit="%"
@@ -378,17 +408,8 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
               onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
               placeholder="2"
             />
-          </div>
-          {/* L'objectif du mois : tant qu'il est vide, la ligne le signale —
-              c'est lui qui remplit la jauge « Objectif mensuel » du copilote. */}
-          <div
-            className={cn(
-              "mt-3 grid items-end gap-3 rounded-2xl border px-3 py-3 sm:grid-cols-[minmax(0,180px)_1fr]",
-              monthly
-                ? "border-[var(--tv-border)]"
-                : "border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)]",
-            )}
-          >
+            {/* L'objectif du mois vit sur le profil (lu par le Dashboard) :
+                il se règle ici, au même titre que le risque. */}
             <NumField
               label={t("tplan.monthlyTarget")}
               unit="%"
@@ -396,105 +417,81 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
               onChange={updateMonthly}
               placeholder="4"
             />
-            <p className="pb-2.5 text-[12px] leading-snug text-slate-500">
-              {monthly ? t("tplan.trackedEveryMonthIn") : t("tplan.notSetYetSet")}
-            </p>
           </div>
+          <RiskScale risk={plan.risk} />
         </Section>
-      )}
+      </div>
 
       {/* ── Setups ── */}
-      {partie === "setups" && (
-        <Section
-          icon={Layers}
-          title={t("tplan.mySetups")}
-          sub={t("tplan.onlyTheSetupsWritten")}
-          action={
-            <span
-              className={cn(
-                "tv-figure tv-figure-secondary inline-flex h-6 shrink-0 items-center rounded-lg border px-2 text-[11px]",
-                plan.setups.length >= MAX_SETUPS
-                  ? "border-amber-500/25 bg-amber-500/10 text-amber-300"
-                  : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-              )}
-            >
-              {plan.setups.length}/{MAX_SETUPS}
-            </span>
-          }
-        >
-          <div className="space-y-3">
-            {plan.setups.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
-                {t("tplan.noSetupDefinedYet")}
-              </div>
-            )}
-
-            {/* Le rappel de concentration n'apparaît qu'à partir du troisième
-                setup — avant, il n'a rien à dire. */}
-            {plan.setups.length >= 3 && (
-              <p
-                className={cn(
-                  "tv-prose flex items-start gap-2 rounded-xl border px-3 py-2",
-                  plan.setups.length >= MAX_SETUPS
-                    ? "border-amber-500/20 bg-amber-500/[0.07] text-amber-200/90"
-                    : "border-[var(--tv-border)] bg-[var(--tv-plate-2)] text-slate-400",
-                )}
-              >
-                <Layers className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  {plan.setups.length >= MAX_SETUPS
-                    ? t("tplan.setupLimit").split("{n}").join(String(MAX_SETUPS))
-                    : t("tplan.alreadyASetupB")
-                        .replace("{a}", String(plan.setups.length))
-                        .replace("{b}", String(plan.setups.length > 1 ? "s" : ""))}
-                </span>
-              </p>
-            )}
-
-            {plan.setups.map((s, i) => (
-              <SetupCard
-                key={s.id}
-                setup={s}
-                index={i}
-                onChange={(next) =>
-                  update((p) => ({
-                    ...p,
-                    setups: p.setups.map((x) => (x.id === next.id ? next : x)),
-                  }))
-                }
-                onDelete={() =>
-                  update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
-                }
+      <Section
+        id="plan-setups"
+        icon={Layers}
+        title={t("tplan.mySetups")}
+        action={
+          <span
+            className="flex shrink-0 items-center gap-1.5"
+            role="img"
+            aria-label={`${plan.setups.length}/${MAX_SETUPS}`}
+          >
+            {Array.from({ length: MAX_SETUPS }).map((_, i) => (
+              <span
+                key={i}
+                className="tvplan-slot"
+                data-on={i < plan.setups.length ? "" : undefined}
               />
             ))}
+            <span className="tv-figure tv-figure-secondary pl-1 text-xs text-slate-400">
+              {plan.setups.length}/{MAX_SETUPS}
+            </span>
+          </span>
+        }
+      >
+        <div className="space-y-3">
+          {plan.setups.length === 0 && (
+            <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
+              {t("tplan.noSetupDefinedYet")}
+            </div>
+          )}
 
-            {plan.setups.length < MAX_SETUPS && (
-              <button
-                onClick={() =>
-                  update((p) => ({
-                    ...p,
-                    setups: [
-                      ...p.setups,
-                      { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
-                    ],
-                  }))
-                }
-                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--tv-border-accent)] text-sm font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.07)]"
-              >
-                <Plus className="h-4 w-4" /> {t("tplan.addASetup")}
-              </button>
-            )}
-          </div>
-        </Section>
-      )}
+          {plan.setups.map((s, i) => (
+            <SetupCard
+              key={s.id}
+              setup={s}
+              index={i}
+              onChange={(next) =>
+                update((p) => ({
+                  ...p,
+                  setups: p.setups.map((x) => (x.id === next.id ? next : x)),
+                }))
+              }
+              onDelete={() =>
+                update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
+              }
+            />
+          ))}
 
-      {/* ── Limits & discipline ── */}
-      {partie === "limits" && (
-        <Section
-          icon={Ban}
-          title={t("tplan.limitsDiscipline")}
-          sub={t("tplan.theGuardrailsThatStop")}
-        >
+          {plan.setups.length < MAX_SETUPS && (
+            <button
+              onClick={() =>
+                update((p) => ({
+                  ...p,
+                  setups: [
+                    ...p.setups,
+                    { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
+                  ],
+                }))
+              }
+              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--tv-border-accent)] text-sm font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.07)]"
+            >
+              <Plus className="h-4 w-4" /> {t("tplan.addASetup")}
+            </button>
+          )}
+        </div>
+      </Section>
+
+      <div className="grid gap-5 xl:grid-cols-2">
+        {/* ── Limits & discipline ── */}
+        <Section id="plan-limits" icon={Ban} title={t("tplan.limits")}>
           <div className="mb-3 grid grid-cols-2 gap-3">
             <NumField
               label={t("tplan.maxTradesDay")}
@@ -528,11 +525,9 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
             />
           </div>
         </Section>
-      )}
 
-      {/* ── Routine ── */}
-      {partie === "routine" && (
-        <Section icon={SunMedium} title={t("tplan.routine")} sub={t("tplan.whatYouDoBefore")}>
+        {/* ── Routine ── */}
+        <Section id="plan-routine" icon={SunMedium} title={t("tplan.routine")}>
           <div className="grid gap-3 md:grid-cols-3">
             <Field label={t("tplan.preMarket")}>
               <Textarea
@@ -569,29 +564,21 @@ export default function TradingPlan({ setPage }: { setPage: (p: Page) => void })
             </Field>
           </div>
         </Section>
-      )}
+      </div>
 
       {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
-      {partie === "rules" && (
-        <div className="animate-fade-in-up">
-          <TradingRulesSection />
-        </div>
-      )}
+      <div id="plan-rules" className="animate-fade-in-up scroll-mt-6">
+        <TradingRulesSection />
+      </div>
 
-      {/* ── Passerelle vers les objectifs ──
-          Elle reste visible dans TOUTES les parties : c'est la suite naturelle
-          du plan, pas une septième partie. Une ligne, pas une carte de 72px. */}
-      <button
-        onClick={() => setPage("goals")}
-        className="tv-row-toggle glass flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left"
-      >
-        <Target className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
-        <span className="min-w-0 flex-1">
-          <span className="block text-[13px] font-semibold text-white">{t("tplan.myGoals")}</span>
-          <span className="tv-row-label block truncate">{t("tplan.setYourGoalsTradevault")}</span>
-        </span>
-        <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />
-      </button>
+      {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne
+          pas noyer le plan dans les détails. L'ancienne adresse `/goals` mène
+          ici, à cette ancre. */}
+      <section id="goals" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-5">
+        <Disclosure title={t("merged.goals")} open={showGoals} onChange={setShowGoals}>
+          <Goals trades={trades} embedded />
+        </Disclosure>
+      </section>
     </PageContainer>
   );
 }
@@ -618,12 +605,12 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
       {etat === "saved" ? (
         <>
           <Check className="h-3 w-3" />
-          <span className="hidden sm:inline">{t("tplan.saved")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("tplan.saved")}</span>
         </>
       ) : (
         <>
           <Loader2 className="h-3 w-3 animate-spin" />
-          <span className="hidden sm:inline">{t("tplan.saving")}</span>
+          <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("tplan.saving")}</span>
         </>
       )}
     </span>
@@ -633,7 +620,7 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
 /* ───────────────────────── building blocks ───────────────────────── */
 
 const inputCls =
-  "w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-cyan-500/40 transition-colors";
+  "w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20 transition-colors";
 
 /**
  * UNE PARTIE DU PLAN.
@@ -648,33 +635,64 @@ const inputCls =
  * déclenche rien.
  */
 function Section({
+  id,
   icon: Icon,
   title,
-  sub,
   action,
   children,
 }: {
+  id: string;
   icon: typeof Map;
   title: string;
-  sub: string;
   action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div className="glass animate-fade-in-up rounded-3xl p-3 md:p-4">
-      <div className="mb-4 flex items-start gap-3">
+    <div id={id} className="glass animate-fade-in-up scroll-mt-6 rounded-3xl p-3 md:p-4">
+      <div className="mb-3 flex items-center gap-2.5">
         <span className="card-header-icon shrink-0">
           <Icon className="h-4 w-4" />
         </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="tv-title">{title}</h2>
-            {action}
-          </div>
-          <p className="tv-row-label mt-0.5">{sub}</p>
-        </div>
+        <h2 className="tv-title min-w-0 flex-1 truncate">{title}</h2>
+        {action}
       </div>
       <div className="space-y-3">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * L'ÉCHELLE DU RISQUE — trois limites (trade, jour, semaine) à la même
+ * échelle : d'un coup d'œil on voit que la perte du jour pèse trois fois le
+ * risque d'un trade, et la semaine deux fois le jour. Rendue seulement quand
+ * au moins une limite est chiffrée.
+ */
+function RiskScale({ risk }: { risk: TradingPlanData["risk"] }) {
+  const { t } = useT();
+  const rows = (
+    [
+      ["tplan.maxRiskTrade", risk.maxRiskPerTradePct],
+      ["tplan.maxDailyLoss", risk.maxDailyLossPct],
+      ["tplan.maxWeeklyLoss", risk.maxWeeklyLossPct],
+    ] as [TKey, string][]
+  )
+    .map(([key, raw]) => ({ key, raw: raw.trim(), v: Number.parseFloat(raw.replace(",", ".")) }))
+    .filter((r) => Number.isFinite(r.v) && r.v > 0);
+  if (rows.length === 0) return null;
+  const max = Math.max(...rows.map((r) => r.v));
+  return (
+    <div className="space-y-1.5" aria-hidden>
+      {rows.map((r) => (
+        <div key={r.key} className="tvplan-bar-row">
+          <span className="tv-label w-28 shrink-0 truncate text-slate-500">{t(r.key)}</span>
+          <span className="tvplan-bar">
+            <span className="tvplan-bar-fill" style={{ transform: `scaleX(${r.v / max})` }} />
+          </span>
+          <span className="tv-figure tv-figure-secondary w-10 shrink-0 text-right text-slate-300">
+            {r.raw}%
+          </span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -740,14 +758,14 @@ function Toggle({
       className={cn(
         "flex items-center gap-3 rounded-xl px-3.5 py-3 border text-left transition",
         checked
-          ? "bg-cyan-500/10 border-cyan-500/30"
+          ? "bg-white/10 border-white/15"
           : "bg-white/[0.03] border-white/[0.07] hover:border-white/[0.14]",
       )}
     >
       <span
         className={cn(
           "w-9 h-5 rounded-full relative transition-colors shrink-0",
-          checked ? "bg-cyan-500" : "bg-white/[0.1]",
+          checked ? "bg-white/10" : "bg-white/[0.1]",
         )}
       >
         <span
@@ -780,11 +798,11 @@ function MarketChips({
     setDraft("");
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-cyan-500/40 transition-colors">
+    <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-white/20 transition-colors">
       {markets.map((m) => (
         <span
           key={m}
-          className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/15 border border-cyan-500/25 px-2 py-0.5 text-[11px] font-bold text-cyan-300"
+          className="inline-flex items-center gap-1 rounded-lg bg-white/15 border border-white/12 px-2 py-0.5 text-[11px] font-bold text-white"
         >
           {m}
           <button
@@ -830,7 +848,7 @@ function SetupCard({
   return (
     <div className="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-2.5">
       <div className="flex items-center gap-2.5">
-        <span className="tv-num w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-300 text-[11px] font-bold flex items-center justify-center shrink-0">
+        <span className="tv-num w-6 h-6 rounded-lg bg-white/15 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
           {index + 1}
         </span>
         <input

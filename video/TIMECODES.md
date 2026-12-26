@@ -18,7 +18,6 @@
 | 12 | 360 | 00:06:00 | whoosh | checklist |
 | 13 | 390 | 00:06:30 | tick | checklist — surlignage |
 | 14 | 420 | 00:07:00 | tick | checklist — surlignage |
-| 14.5 | 435 | 00:07:15 | tick | checklist — surlignage |
 | 15 | 450 | 00:07:30 | tick | checklist — surlignage |
 | 16 | 480 | 00:08:00 | cut | mistakes (zoom) |
 | 16 | 480 | 00:08:00 | whoosh | mistakes |

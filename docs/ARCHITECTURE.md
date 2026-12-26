@@ -110,7 +110,8 @@ le vérifie.
   `shell/LiveStatus`.
 - `localStorage` namespacé par utilisateur (`utils/persistence.ts`,
   `nsKey`) ; tout est purgé à la déconnexion (`utils/session-purge.ts`).
-- Pages plein écran (non défilantes) : `hooks/useAvailableHeight.ts`.
+- Hauteur mesurée (Jarvis, mur Premium seulement — les pages coulent, D-025) : `hooks/useAvailableHeight.ts`.
+- Barre : épingles `shell/navPins.ts`, raccourcis G + lettre `shell/useGoShortcuts.ts`, descriptions et lettres dans `shell/navigation.ts` (`PAGE_DESC`, `PAGE_KEYS`).
 
 **Surface publique.** `/`, `/fr`, les pages légales, `/contact`, `/pricing`
 se rendent en SSR complet, **hors de l'arbre de l'app** (pas de

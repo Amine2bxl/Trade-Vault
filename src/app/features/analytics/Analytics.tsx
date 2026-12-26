@@ -1,11 +1,12 @@
+import { fill } from "@/shared/plural";
+import { marketOf } from "@/domain/futuresContracts";
 import { Fragment, useEffect, useMemo, useReducer, useState } from "react";
 import { openTrades } from "@/app/utils/navigate";
 import { InfoTip } from "@/shared/ui/InfoTip";
-import { TrendingUp, TrendingDown, CalendarDays, Clock, Sparkles } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { easternClockOf } from "@/domain/easternClock";
-import { computeStats, formatPnl, formatPct, formatShortDate } from "@/domain/tradeCalcs";
+import { computeStats, formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
 import {
   computeQuantStats,
   getSessionForTrade,
@@ -27,25 +28,24 @@ import {
   YAxis,
   Tooltip,
   ResponsiveContainer,
-  PieChart,
-  Pie,
   Cell,
-  Legend,
   ComposedChart,
   Line,
-  ReferenceLine,
   CartesianGrid,
 } from "recharts";
 import { useT } from "@/app/i18n/LanguageContext";
 import { NewsDaysCard } from "./NewsDaysCard";
+import { ActivityHeatmap } from "./ActivityHeatmap";
+import { TradingRadar } from "./TradingRadar";
 import { NextTradesPanel } from "./AnalyticsPanels";
 import { analyticsInsights, type InsightBucket } from "@/domain/analyticsInsights";
-import { EdgeLabCard } from "./EdgeLabCard";
 import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
+import DitherDonutChart, { type DonutSegment } from "./DitherDonutChart";
+import { ChartCard, ChartEmpty } from "./ChartCard";
+import { NEUTRAL_BAR, RR_LINE, WR_LINE } from "./analyticsChartTheme";
 import {
   EmptyState,
   PageContainer,
-  SelectPicker,
   FilterControls,
   FilterSection,
   Card,
@@ -55,33 +55,25 @@ import {
   MultiPicker,
   rangeBounds,
   type RangeValue,
-  ScrollArea,
-  SubNav,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
-import { usePageView } from "@/app/hooks/usePageView";
 import {
-  CHART_GREEN,
-  CHART_RED,
   AXIS_TICK,
   BAR_FILL_GREEN,
   BAR_FILL_RED,
+  BAR_MAX,
   BAR_RADIUS,
   BAR_RADIUS_H,
   useChartAnimation,
-  EQUITY_CURVE_TYPE,
   EQUITY_GRID,
-  TREND_LINE,
-  TREND_STROKE,
   moneyAxisProps,
   tooltipStyle,
-  glowActiveDot,
   formatAxisMoney,
 } from "@/app/trading/chartTheme";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import EquityChart from "@/app/trading/EquityChart";
 import { formatMoney } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
+import { weekdayNames } from "@/shared/weekday";
 
 interface AnalyticsProps {
   trades: Trade[];
@@ -114,18 +106,31 @@ const PERIOD_DAYS: Record<AnalyticsPeriod, number | null> = {
  *  donc LA VEILLE à New York. Le lundi d'un trader de Chicago tombait dimanche. */
 const weekdayOf = (date: string) => new Date(`${date}T12:00:00`).getDay();
 
-const ANALYTICS_VIEWS = ["overview", "execution", "timing"] as const;
-
 const ALL_PERIOD: RangeValue<AnalyticsPeriod> = { kind: "preset", preset: "all" };
 const NO_DAYS: string[] = [];
 
+/** L'étiquette d'une tranche, sur deux lignes : droite, et entière au téléphone. */
+function RangeTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
+  const [from, to] = String(payload?.value ?? "").split(" → ");
+  return (
+    <text x={x} y={y} textAnchor="middle" {...AXIS_TICK} fontSize={10}>
+      <tspan x={x} dy="0.8em">
+        {to ? `${from} →` : from}
+      </tspan>
+      {to && (
+        <tspan x={x} dy="1.2em">
+          {to}
+        </tspan>
+      )}
+    </text>
+  );
+}
+
 export default function Analytics({ trades }: AnalyticsProps) {
   const chartAnimation = useChartAnimation();
-  const [view, setView] = usePageView("analytics", ANALYTICS_VIEWS, "overview");
-  const { boxRef, height } = useAvailableHeight();
   const { t, lang } = useT();
   const { user } = useAuth();
-  const { activeId, accounts } = useAccounts();
+  const { activeId } = useAccounts();
   const locale = LOCALE_MAP[lang] || "en-US";
   /* Filtres MÉMORISÉS (par utilisateur, sur cet appareil) : la page rouvre
      sur la question que le trader se posait la dernière fois. */
@@ -144,7 +149,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
   /** Jours retenus (1 = lundi … 5 = vendredi) — vide : tous. */
   const days = usePersistedValue<string[]>(daysKey, NO_DAYS);
   const setDays = (v: string[]) => writeJSON(daysKey, v);
-  const [activePieIndex, setActivePieIndex] = useState<number | null>(null);
   const [startingBalance, setStartingBalance] = useState(0);
 
   /** Premier axe : la PÉRIODE — un raccourci, ou des bornes choisies. Les
@@ -180,10 +184,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   }, [dureeTrades]);
 
   /** Les noms de jours dans la langue de l'app — jamais une liste écrite ici. */
-  const jours = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));
-  }, [locale]);
+  const jours = useMemo(() => weekdayNames(locale), [locale]);
   // Solde de départ modifié sur un autre appareil (profil ou compte) : relu.
   const [liveRev, bumpLive] = useReducer((n: number) => n + 1, 0);
   useLiveTable("profiles", bumpLive);
@@ -200,13 +201,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
       active = false;
     };
   }, [user?.id, activeId, liveRev]);
-  const DAY_NAMES = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2023, 0, 1 + i)),
-      ),
-    [locale],
-  );
+  const DAY_NAMES = jours;
   const MONTH_NAMES_SHORT = useMemo(
     () =>
       Array.from({ length: 12 }, (_, i) =>
@@ -254,25 +249,30 @@ export default function Analytics({ trades }: AnalyticsProps) {
         .sort((a, b) => b.pnl - a.pnl),
     [stats.pnlByStrategy],
   );
-  const winLossData = useMemo(() => {
-    const arr = [
-      { name: t("common.win"), value: stats.wins, color: CHART_GREEN },
-      { name: t("common.loss"), value: stats.losses, color: CHART_RED },
+  const winLossData = useMemo<DonutSegment[]>(() => {
+    // Donut LUNEA en noir, blanc et gris : le canvas ne lit pas les variables
+    // CSS, on pose directement les valeurs (gagnant clair, perdant gris,
+    // neutre gris foncé). Aucun vert hors des montants de P&L.
+    const arr: DonutSegment[] = [
+      { name: t("common.win"), value: stats.wins, color: "#f2f4f6" },
+      { name: t("common.loss"), value: stats.losses, color: "#7b8492" },
     ];
     if (stats.breakEven > 0)
-      arr.push({ name: t("common.be"), value: stats.breakEven, color: "#f59e0b" });
+      arr.push({ name: t("common.be"), value: stats.breakEven, color: "#3d434c" });
     return arr;
   }, [stats.wins, stats.losses, stats.breakEven, t]);
   const pnlDistribution = useMemo(() => {
     const m = (v: number) => formatMoney(v, { whole: true });
+    // Une seule grammaire de couleurs : rouge pour les pertes, gris pour le
+    // neutre, vert pour les gains — les mêmes remplissages que les barres P&L.
     const b = [
-      { range: `< ${m(-500)}`, count: 0, fill: CHART_RED },
-      { range: `${m(-500)}~${m(-200)}`, count: 0, fill: CHART_RED },
-      { range: `${m(-200)}~${m(0)}`, count: 0, fill: "#fca5a5" },
-      { range: t("common.be"), count: 0, fill: "#f59e0b" },
-      { range: `${m(0)}~${m(200)}`, count: 0, fill: "#86efac" },
-      { range: `${m(200)}~${m(500)}`, count: 0, fill: "#5bf0ab" },
-      { range: `> ${m(500)}`, count: 0, fill: "#22e08a" },
+      { range: `< ${m(-500)}`, count: 0, fill: BAR_FILL_RED },
+      { range: `${m(-500)} → ${m(-200)}`, count: 0, fill: BAR_FILL_RED },
+      { range: `${m(-200)} → ${m(0)}`, count: 0, fill: BAR_FILL_RED },
+      { range: t("common.be"), count: 0, fill: NEUTRAL_BAR },
+      { range: `${m(0)} → ${m(200)}`, count: 0, fill: BAR_FILL_GREEN },
+      { range: `${m(200)} → ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
+      { range: `> ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
     ];
     for (const trade of cutoffTrades) {
       if (isBreakEven(trade)) b[3].count++;
@@ -286,17 +286,25 @@ export default function Analytics({ trades }: AnalyticsProps) {
     return b;
   }, [cutoffTrades, t]);
   const symbolData = useMemo(() => {
-    const map: Record<string, { pnl: number; count: number }> = {};
+    const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
     for (const t of cutoffTrades) {
-      if (!map[t.symbol]) map[t.symbol] = { pnl: 0, count: 0 };
-      map[t.symbol].pnl += t.pnl;
-      map[t.symbol].count++;
+      const m = (map[marketOf(t.symbol) ?? "—"] ??= { pnl: 0, count: 0, wins: 0, be: 0 });
+      m.pnl += t.pnl;
+      m.count++;
+      if (isBreakEven(t)) m.be++;
+      else if (t.pnl > 0) m.wins++;
     }
     return Object.entries(map)
       .map(([symbol, data]) => ({
         symbol,
         pnl: Math.round(data.pnl * 100) / 100,
         trades: data.count,
+        winRate: winRateOf({
+          pnl: data.pnl,
+          count: data.count,
+          wins: data.wins,
+          breakEven: data.be,
+        }),
       }))
       .sort((a, b) => b.pnl - a.pnl);
   }, [cutoffTrades]);
@@ -333,7 +341,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
           avgRR: data.rCount >= MIN_BUCKET_SAMPLE ? +(data.totalRR / data.rCount).toFixed(2) : null,
         };
       });
-  }, [cutoffTrades]);
+  }, [cutoffTrades, MONTH_NAMES_SHORT]);
   const profitFactorData = useMemo(() => {
     // Gains et pertes bruts sur le P&L NET, comme `computeStats` : un trade
     // étiqueté « BE » qui perd ses commissions reste une perte observée.
@@ -352,30 +360,20 @@ export default function Analytics({ trades }: AnalyticsProps) {
     () => computeQuantStats(cutoffTrades, startingBalance),
     [cutoffTrades, startingBalance],
   );
+  // Ratio gain / perte : combien rapporte un gagnant moyen pour un perdant.
+  const payoffRatio =
+    stats.avgLoss !== 0 && stats.wins > 0 && stats.losses > 0
+      ? Math.abs(stats.avgWin / stats.avgLoss)
+      : null;
 
   /* Semaines et « ce qui marche » : calculés par `domain/analyticsInsights`
      (pur, testé) — la page ne fait que mettre en forme. */
   const insights = useMemo(() => analyticsInsights(cutoffTrades), [cutoffTrades]);
-  const weeklyData = useMemo(() => {
-    const fmt = new Intl.DateTimeFormat(locale, {
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    });
-    return insights.weeks.slice(-16).map((w) => {
-      const [y, m, d] = w.week.split("-").map(Number);
-      return {
-        label: fmt.format(new Date(Date.UTC(y, m - 1, d))),
-        pnl: w.pnl,
-        count: w.count,
-        winRate: w.winRate === null ? null : Math.round(w.winRate * 100),
-      };
-    });
-  }, [insights.weeks, locale]);
   const insightTiles = useMemo(() => {
-    const weekday = new Intl.DateTimeFormat(locale, { weekday: "long", timeZone: "UTC" });
+    // Clé ISO (1 = lundi … 7 = dimanche) ramenée à l'indice de `getDay()`.
+    const longNames = weekdayNames(locale, "long");
     const dayName = (k: string) => {
-      const s = weekday.format(new Date(Date.UTC(2024, 0, Number(k))));
+      const s = longNames[Number(k) % 7];
       return s.charAt(0).toUpperCase() + s.slice(1);
     };
     const hourName = (k: string) => `${k.padStart(2, "0")}:00`;
@@ -384,12 +382,15 @@ export default function Analytics({ trades }: AnalyticsProps) {
       label,
       value: b ? name(b.key) : "—",
       hint: b
-        ? t("analytics.s.tileHint")
-            .replace("{pnl}", formatMoney(b.pnl, { signed: true }))
-            .replace("{n}", String(b.count))
-            .replace("{wr}", b.winRate === null ? "—" : formatPct(b.winRate))
+        ? fill(t("analytics.s.tileHint"), {
+            pnl: formatMoney(b.pnl, { signed: true }),
+            n: b.count,
+            wr: b.winRate === null ? "—" : formatPct(b.winRate),
+          })
         : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE)),
-      tone: !b ? ("neutral" as const) : b.pnl >= 0 ? ("pos" as const) : ("neg" as const),
+      // La valeur est un NOM (setup, jour, heure) : encre blanche ; son P&L
+      // signé est dans la mention.
+      tone: "neutral" as const,
     });
     return [
       tile(t("analytics.s.bestSetup"), insights.setup.best, same),
@@ -401,13 +402,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
       {
         label: t("analytics.s.winStreak"),
         value: String(insights.longestWinStreak),
-        hint: t("analytics.ob.nTrades").replace("{n}", String(cutoffTrades.length)),
+        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
         tone: "neutral" as const,
       },
       {
         label: t("analytics.s.lossStreak"),
         value: String(insights.longestLossStreak),
-        hint: t("analytics.ob.nTrades").replace("{n}", String(cutoffTrades.length)),
+        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
         tone: "neutral" as const,
       },
     ];
@@ -525,28 +526,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
           count={days.length + (period.kind === "custom" || period.preset !== "all" ? 1 : 0)}
         >
           <FilterSection
-            label={t("common.viewMode")}
-            summary={t(
-              view === "overview"
-                ? "analytics.viewOverview"
-                : view === "execution"
-                  ? "analytics.viewExecution"
-                  : "analytics.viewTiming",
-            )}
-          >
-            <SelectPicker
-              inline
-              label={t("common.viewMode")}
-              value={view}
-              onChange={setView}
-              options={[
-                { value: "overview", label: t("analytics.viewOverview") },
-                { value: "execution", label: t("analytics.viewExecution") },
-                { value: "timing", label: t("analytics.viewTiming") },
-              ]}
-            />
-          </FilterSection>
-          <FilterSection
             label={t("common.period")}
             summary={
               period.kind === "custom"
@@ -601,7 +580,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
         </FilterControls>
       </div>
     ),
-    [view, t, days, period, locale, jours, periodDayCount],
+    [t, days, period, locale, jours, periodDayCount],
   );
   usePageActions(trades.length > 0 ? pageControls : null);
 
@@ -613,245 +592,258 @@ export default function Analytics({ trades }: AnalyticsProps) {
     );
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
-      {/* LES TROIS VUES, VISIBLES. Le choix de la vue vivait au fond du menu
-          « Filtres » : la moitié de la page n'était jamais trouvée. */}
-      <SubNav
-        ariaLabel={t("common.viewMode")}
-        value={view}
-        onChange={setView}
-        items={[
-          { id: "overview", label: t("analytics.viewOverview") },
-          { id: "execution", label: t("analytics.viewExecution") },
-          { id: "timing", label: t("analytics.viewTiming") },
-        ]}
-        className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
-      />
-      <div className="tv-fit-col space-y-3 md:space-y-4">
-        <div
-          className={cn(
-            "glass animate-fade-in-up stagger-1 shrink-0 rounded-2xl border px-3.5 py-3 md:px-4",
-            profitFactorData.isProfitable ? "border-emerald-500/15" : "border-red-500/15",
-          )}
-        >
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <div className="flex min-w-0 items-baseline gap-2">
-              <span className="tv-label shrink-0 text-slate-500">
-                {t("analytics.profitFactor")}
-              </span>
-              <span
-                className={cn(
-                  "tv-figure text-xl leading-none md:text-2xl",
-                  profitFactorData.isProfitable ? "text-emerald-400" : "text-red-400",
-                )}
-              >
-                {profitFactorData.profitFactor === null
-                  ? "—"
-                  : profitFactorData.profitFactor.toFixed(2)}
-              </span>
-            </div>
-
-            {profitFactorData.profitFactor !== null && (
-              <span
-                className={cn(
-                  "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                  profitFactorData.isProfitable
-                    ? "border-emerald-500/20 bg-emerald-500/10 text-emerald-400"
-                    : "border-red-500/20 bg-red-500/10 text-red-400",
-                )}
-              >
-                {profitFactorData.isProfitable ? t("analytics.profitable") : t("analytics.losing")}
-              </span>
-            )}
-
-            {/* Le calcul, écrit : gains ÷ pertes. C'est ce qui rend le facteur
-                lisible sans le connaître. */}
-            <span className="tv-figure tv-figure-secondary hidden items-baseline gap-1.5 text-[11px] text-slate-500 sm:flex">
-              <span className="text-emerald-400">{formatPnl(profitFactorData.totalProfits)}</span>
-              <span className="text-slate-600">÷</span>
-              <span className="text-red-400">{formatPnl(-profitFactorData.totalLosses)}</span>
-            </span>
-
-            {/* La jauge prend la place qui reste, et jamais moins de 96px. */}
-            <div className="ml-auto h-1.5 min-w-[96px] flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+    <PageContainer>
+      <div className="tv-col space-y-3 md:space-y-4">
+        {/* LE BANDEAU DES RÉSULTATS — quatre chiffres qui répondent d'un coup d'œil :
+            combien, avec quel taux, pour quel facteur, par trade. */}
+        <Card className="animate-fade-in-up stagger-1 p-4 md:p-5">
+          <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr_1fr] md:gap-5">
+            <div className="min-w-0">
+              <span className="tv-label text-slate-500">{t("analytics.ob.netPnl")}</span>
               <div
                 className={cn(
-                  "h-full rounded-full",
-                  profitFactorData.isProfitable ? "bg-emerald-400/70" : "bg-red-400/70",
+                  "tv-figure mt-1 text-3xl leading-none md:text-4xl",
+                  stats.totalPnl > 0
+                    ? "text-[var(--tv-chart-green)]"
+                    : stats.totalPnl < 0
+                      ? "text-[var(--tv-chart-red)]"
+                      : "text-white",
                 )}
-                style={{
-                  width: `${profitFactorData.profitFactor === null ? 0 : Math.min((profitFactorData.profitFactor / 3) * 100, 100)}%`,
-                }}
-              />
+              >
+                {formatPnl(stats.totalPnl)}
+              </div>
+              <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                <span>{fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length })}</span>
+              </div>
+            </div>
+
+            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+              <span className="tv-label text-slate-500">{t("analytics.profitFactor")}</span>
+              <div className="mt-1 flex flex-wrap items-baseline gap-2">
+                <span className="tv-figure text-2xl leading-none text-white md:text-3xl">
+                  {profitFactorData.profitFactor === null
+                    ? "—"
+                    : profitFactorData.profitFactor.toFixed(2)}
+                </span>
+                {profitFactorData.profitFactor !== null && (
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
+                      profitFactorData.isProfitable
+                        ? "border-white/12 bg-white/[0.06] text-white"
+                        : "border-[var(--tv-chart-red)]/25 bg-[var(--tv-chart-red)]/[0.08] text-[var(--tv-chart-red)]",
+                    )}
+                  >
+                    {profitFactorData.isProfitable
+                      ? t("analytics.profitable")
+                      : t("analytics.losing")}
+                  </span>
+                )}
+              </div>
+              <div className="mt-2 h-1.5 w-full max-w-44 overflow-hidden rounded-full bg-white/[0.05]">
+                <div
+                  className={cn(
+                    "h-full rounded-full",
+                    profitFactorData.isProfitable ? "bg-white/55" : "bg-[var(--tv-chart-red)]/60",
+                  )}
+                  style={{
+                    width: `${profitFactorData.profitFactor === null ? 0 : Math.min((profitFactorData.profitFactor / 3) * 100, 100)}%`,
+                  }}
+                />
+              </div>
+              <div className="tv-row-label mt-1.5 flex items-baseline gap-1.5">
+                <span className="tv-figure text-[var(--tv-chart-green)]">
+                  {formatPnl(profitFactorData.totalProfits)}
+                </span>
+                <span className="text-slate-600">÷</span>
+                <span className="tv-figure text-[var(--tv-chart-red)]">
+                  {formatPnl(-profitFactorData.totalLosses)}
+                </span>
+              </div>
+            </div>
+
+            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+              <span className="tv-label text-slate-500">{t("analytics.winRateLabel")}</span>
+              <div className="tv-figure mt-1 text-2xl leading-none text-white md:text-3xl">
+                {formatWinRate(stats)}
+              </div>
+              <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2">
+                <span>{fill(t("count.wins"), { n: stats.wins })}</span>
+                <span className="text-slate-600">·</span>
+                <span>{fill(t("count.losses"), { n: stats.losses })}</span>
+              </div>
+            </div>
+
+            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
+              <span className="tv-label text-slate-500">{t("quant.expectancy")}</span>
+              <div
+                className={cn(
+                  "tv-figure mt-1 text-2xl leading-none md:text-3xl",
+                  quant.expectancy > 0
+                    ? "text-[var(--tv-chart-green)]"
+                    : quant.expectancy < 0
+                      ? "text-[var(--tv-chart-red)]"
+                      : "text-white",
+                )}
+              >
+                {formatPnl(quant.expectancy)}
+              </div>
+              <div className="tv-row-label mt-1.5">
+                {quant.expectancyR === null
+                  ? t("analytics.ob.perTrade")
+                  : `${quant.expectancyR >= 0 ? "+" : ""}${quant.expectancyR.toFixed(2)}R · ${t("analytics.ob.perTrade")}`}
+              </div>
             </div>
           </div>
-        </div>
-        <ScrollArea key={view} className="tv-grow animate-fade-in">
-          {view === "overview" && (
-            <div
-              className="space-y-3 md:space-y-4"
-              role="region"
-              aria-label={t("analytics.viewOverview")}
-            >
-              <KpiGrid>
-                {[
-                  {
-                    label: t("dashboard.avgRR"),
-                    value: stats.avgRR === null ? "—" : `${stats.avgRR.toFixed(2)}R`,
-                    // Le n du R moyen n'est pas celui de la période : seuls les
-                    // trades au risque initial connu le portent.
-                    sub: t("quant.rSample")
-                      .replace("{n}", String(stats.rSampleSize))
-                      .replace("{total}", String(stats.totalTrades)),
-                    good: stats.avgRR !== null && stats.avgRR > 0,
-                    info: t("quant.infoAvgRR"),
-                  },
-                  {
-                    label: t("quant.expectancy"),
-                    value: formatPnl(quant.expectancy),
-                    sub:
-                      quant.expectancyR === null
-                        ? "—"
-                        : `${quant.expectancyR >= 0 ? "+" : ""}${quant.expectancyR.toFixed(2)}R`,
-                    good: quant.expectancy >= 0,
-                    info: t("quant.infoExpectancy"),
-                  },
-                  {
-                    label: "Sharpe",
-                    value: quant.sharpe !== null ? quant.sharpe.toFixed(2) : "—",
-                    sub:
-                      quant.sharpeStatus === "unverified_returns"
-                        ? t("quant.verifiedReturnsNeeded")
-                        : quant.sharpeStatus === "insufficient"
-                          ? t("quant.needTenDays")
-                          : quant.sharpeStatus === "no_variance"
-                            ? t("quant.noVariance")
-                            : t("quant.annualized"),
-                    good: (quant.sharpe ?? 0) >= 1,
-                    info: t("quant.infoSharpe"),
-                  },
-                  {
-                    label: "Sortino",
-                    value: quant.sortino !== null ? quant.sortino.toFixed(2) : "—",
-                    sub:
-                      quant.sortinoStatus === "unverified_returns"
-                        ? t("quant.verifiedReturnsNeeded")
-                        : quant.sortinoStatus === "insufficient"
-                          ? t("quant.needTenDays")
-                          : quant.sortinoStatus === "no_downside"
-                            ? t("quant.noDownside")
-                            : t("quant.annualized"),
-                    good: (quant.sortino ?? 0) >= 1.5,
-                    info: t("quant.infoSortino"),
-                  },
-                  {
-                    label: "Kelly",
-                    value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "—",
-                    sub: t("quant.kellyHint"),
-                    good: (quant.kelly ?? 0) > 0,
-                    info: t("quant.infoKelly"),
-                  },
-                  {
-                    label: t("quant.consistency"),
-                    value:
-                      quant.consistencyScore !== null
-                        ? `${quant.consistencyScore.toFixed(0)}/100`
-                        : "—",
-                    sub:
-                      quant.bestDayShare !== null
-                        ? `${t("quant.bestDay")} ${(quant.bestDayShare * 100).toFixed(0)}%`
-                        : "—",
-                    good: (quant.consistencyScore ?? 0) >= 60,
-                    info: t("quant.infoConsistency"),
-                  },
-                  {
-                    label: t("quant.recovery"),
-                    value:
-                      quant.recoveryDays === null
-                        ? "—"
-                        : quant.recoveryDays === -1
-                          ? t("quant.inDrawdown")
-                          : `${quant.recoveryDays}${t("quant.daysShort")}`,
-                    sub: t("quant.recoverySub"),
-                    good: quant.recoveryDays !== -1,
-                  },
-                ].map((m, i) => (
-                  <Kpi
-                    key={i}
-                    label={m.label}
-                    value={m.value}
-                    /* La légende PASSE À LA LIGNE au lieu d'être coupée. « avg planned
+        </Card>
+        <div className="animate-fade-in space-y-8">
+          <section
+            id="overview"
+            className="scroll-mt-24 space-y-3 md:space-y-4"
+            aria-label={t("analytics.viewOverview")}
+          >
+            <SectionHead title={t("analytics.viewOverview")} />
+            <KpiGrid cols={4}>
+              {[
+                {
+                  label: t("dashboard.avgRR"),
+                  value: stats.avgRR === null ? "—" : `${stats.avgRR.toFixed(2)}R`,
+                  // Le n du R moyen n'est pas celui de la période : seuls les
+                  // trades au risque initial connu le portent.
+                  sub: fill(t("quant.rSample"), { n: stats.rSampleSize, total: stats.totalTrades }),
+                  tone: "neutral" as const,
+                  info: t("quant.infoAvgRR"),
+                },
+                {
+                  label: t("analytics.ob.avgWin"),
+                  value: stats.wins > 0 ? formatPnl(stats.avgWin) : "—",
+                  sub:
+                    stats.avgWinR !== null
+                      ? `+${stats.avgWinR.toFixed(2)}R`
+                      : fill(t("count.wins"), { n: stats.wins }),
+                  tone: "pos" as const,
+                  info: t("quant.infoAvgWin"),
+                },
+                {
+                  label: t("analytics.ob.avgLoss"),
+                  value: stats.losses > 0 ? formatPnl(stats.avgLoss) : "—",
+                  sub:
+                    stats.avgLossR !== null
+                      ? `${stats.avgLossR.toFixed(2)}R`
+                      : fill(t("count.losses"), { n: stats.losses }),
+                  tone: "neg" as const,
+                  info: t("quant.infoAvgLoss"),
+                },
+                {
+                  label: t("quant.payoff"),
+                  value: payoffRatio === null ? "—" : payoffRatio.toFixed(2),
+                  sub: t("analytics.s.winLossSizeSub"),
+                  tone:
+                    payoffRatio !== null && payoffRatio < 1
+                      ? ("warn" as const)
+                      : ("neutral" as const),
+                  info: t("quant.infoPayoff"),
+                },
+                {
+                  label: t("analytics.ob.maxDd"),
+                  value: formatMoney(stats.maxDrawdown, { whole: true }),
+                  sub: t("quant.maxDdSub"),
+                  tone: "neutral" as const,
+                  info: t("quant.infoMaxDd"),
+                },
+                {
+                  label: "Kelly",
+                  value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "—",
+                  sub: t("quant.kellyHint"),
+                  tone:
+                    quant.kelly !== null && quant.kelly <= 0
+                      ? ("warn" as const)
+                      : ("neutral" as const),
+                  info: t("quant.infoKelly"),
+                },
+                {
+                  label: t("quant.consistency"),
+                  value:
+                    quant.consistencyScore !== null
+                      ? `${quant.consistencyScore.toFixed(0)}/100`
+                      : "—",
+                  sub:
+                    quant.bestDayShare !== null
+                      ? `${t("quant.bestDay")} ${(quant.bestDayShare * 100).toFixed(0)}%`
+                      : "—",
+                  tone:
+                    quant.consistencyScore === null || quant.consistencyScore >= 60
+                      ? ("neutral" as const)
+                      : ("warn" as const),
+                  info: t("quant.infoConsistency"),
+                },
+                {
+                  label: t("quant.recovery"),
+                  value:
+                    quant.recoveryDays === null
+                      ? "—"
+                      : quant.recoveryDays === -1
+                        ? t("quant.inDrawdown")
+                        : `${quant.recoveryDays} ${t("quant.daysShort")}`,
+                  sub: t("quant.recoverySub"),
+                  tone: quant.recoveryDays === -1 ? ("warn" as const) : ("neutral" as const),
+                  info: t("quant.infoRecovery"),
+                },
+              ].map((m, i) => (
+                <Kpi
+                  key={i}
+                  label={m.label}
+                  value={m.value}
+                  /* La légende PASSE À LA LIGNE au lieu d'être coupée. « avg planned
                  reward-to-… » ne dit rien ; deux lignes de onze pixels, si. */
-                    hint={m.sub}
-                    wrapHint
-                    tone={m.good ? "pos" : "warn"}
-                    adornment={"info" in m && m.info ? <InfoTip text={m.info} /> : undefined}
-                  />
-                ))}
-              </KpiGrid>
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                <div className="relative md:col-span-2 glass rounded-2xl p-3 md:p-4 animate-fade-in-up stagger-2 overflow-hidden">
-                  <h3 className="tv-title mb-4">{t("analytics.equityCurve")}</h3>
-                  <div className="h-44 md:h-56 chart-draw">
-                    <EquityChart data={stats.equityCurve} />
-                  </div>
+                  hint={m.sub}
+                  wrapHint
+                  /* Les montants P&L portent leur signe ; les ratios restent en
+                     encre blanche, l'orange dit seulement « à surveiller ». */
+                  tone={m.tone}
+                  adornment={"info" in m && m.info ? <InfoTip text={m.info} /> : undefined}
+                />
+              ))}
+            </KpiGrid>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              <ChartCard
+                title={t("analytics.equityCurve")}
+                className="md:col-span-2 stagger-2 overflow-hidden"
+              >
+                <div className="h-44 md:h-56 chart-draw">
+                  <EquityChart data={stats.equityCurve} />
                 </div>
-                <Card className="p-3 md:p-4 animate-fade-in-up stagger-3">
-                  <h3 className="tv-title mb-3">{t("analytics.winLoss")}</h3>
-                  <div className="h-36 md:h-48">
-                    <ResponsiveContainer debounce={100} width="100%" height="100%">
-                      <PieChart>
-                        <Pie
-                          data={winLossData}
-                          cx="50%"
-                          cy="45%"
-                          innerRadius={45}
-                          outerRadius={65}
-                          paddingAngle={4}
-                          cornerRadius={6}
-                          dataKey="value"
-                          stroke="none"
-                          onMouseEnter={(_, i) => setActivePieIndex(i)}
-                          onMouseLeave={() => setActivePieIndex(null)}
-                          {...chartAnimation}
-                          animationEasing="ease-out"
-                        >
-                          {winLossData.map((e, i) => (
-                            <Cell
-                              key={i}
-                              // Le secteur est un `role="img"` : sans nom, un lecteur d'écran
-                              // n'annonce rien (axe `svg-img-alt`, constat du lot 0).
-                              aria-label={`${e.name} : ${e.value}`}
-                              fill={e.color}
-                              style={{
-                                opacity: activePieIndex === null || activePieIndex === i ? 1 : 0.45,
-                                transform: activePieIndex === i ? "scale(1.04)" : "scale(1)",
-                                transformOrigin: "center",
-                                transformBox: "fill-box",
-                                transition: "transform 200ms ease-out, filter 200ms ease-out",
-                              }}
-                            />
-                          ))}
-                        </Pie>
-                        <Tooltip {...tooltipStyle} />
-                        <Legend
-                          verticalAlign="bottom"
-                          formatter={(v) => <span className="text-[10px] text-slate-400">{v}</span>}
-                        />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <div className="text-center mt-1">
-                    <div className="tv-figure text-xl md:text-2xl text-white">
-                      {stats.wins + stats.losses > 0 ? formatPct(stats.winRate) : "—"}
-                    </div>
-                    <div className="text-[10px] text-slate-500">{t("analytics.winRateLabel")}</div>
-                  </div>
-                </Card>
-              </div>
-              <Card className="p-3 md:p-4 animate-fade-in-up stagger-4">
-                <h3 className="tv-title mb-1">{t("analytics.monthlyPerformance")}</h3>
-                <p className="tv-hint mb-3">{t("analytics.monthlyPerformanceSub")}</p>
+              </ChartCard>
+              <ChartCard title={t("analytics.winLoss")} className="stagger-3">
+                <DitherDonutChart
+                  segments={winLossData}
+                  centerValue={formatWinRate(stats)}
+                  centerLabel={t("analytics.winRateLabel")}
+                />
+              </ChartCard>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+              <ActivityHeatmap trades={cutoffTrades} locale={locale} className="stagger-2" />
+              <TradingRadar
+                stats={stats}
+                quant={quant}
+                payoffRatio={payoffRatio}
+                className="stagger-3"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4">
+              <ChartCard
+                title={t("analytics.monthlyPerformance")}
+                hint={t("analytics.monthlyPerformanceSub")}
+                className="stagger-4"
+                legend={[
+                  { label: t("journal.colPnl"), kind: "pnl" },
+                  { label: t("analytics.winRateLabel"), kind: "line" },
+                  { label: t("dashboard.avgRR"), kind: "dash" },
+                ]}
+              >
                 {monthlyData.length > 0 ? (
                   <div className="h-44 md:h-52">
                     <ResponsiveContainer debounce={100} width="100%" height="100%">
@@ -870,7 +862,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           width={35}
                         />
                         {/* Le R a SON axe (masqué) : tracé sur l'axe des % (0–100),
-                          un R négatif était coupé et +1,2R collé au zéro. */}
+                            un R négatif était coupé et +1,2R collé au zéro. */}
                         <YAxis yAxisId="r" hide domain={["auto", "auto"]} />
                         <Tooltip
                           {...tooltipStyle}
@@ -881,369 +873,194 @@ export default function Analytics({ trades }: AnalyticsProps) {
                             return [formatMoney(Number(value)), t("journal.colPnl")];
                           }}
                         />
-                        <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                        <Bar
+                          yAxisId="left"
+                          dataKey="pnl"
+                          radius={BAR_RADIUS}
+                          maxBarSize={BAR_MAX}
+                          {...chartAnimation}
+                        >
                           {monthlyData.map((e, i) => (
                             <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                           ))}
                         </Bar>
                         <Line
                           yAxisId="right"
-                          type={EQUITY_CURVE_TYPE}
                           dataKey="winRate"
-                          stroke={TREND_STROKE}
-                          {...TREND_LINE}
-                          dot={false}
-                          activeDot={glowActiveDot(TREND_STROKE)}
+                          {...WR_LINE}
                           name="winRate"
                           {...chartAnimation}
                         />
                         <Line
                           yAxisId="r"
-                          type={EQUITY_CURVE_TYPE}
                           dataKey="avgRR"
-                          stroke="#f59e0b"
-                          {...TREND_LINE}
-                          strokeWidth={1.5}
-                          strokeDasharray="4 4"
-                          dot={false}
-                          activeDot={glowActiveDot("#f59e0b")}
+                          {...RR_LINE}
                           name="avgRR"
                           {...chartAnimation}
                         />
                       </ComposedChart>
                     </ResponsiveContainer>
-                    <div className="flex items-center justify-center gap-4 mt-1">
-                      <span className="flex items-center gap-1">
-                        <span className="w-2 h-2 rounded bg-emerald-400/70" />
-                        <span className="text-[11px] text-slate-500">{t("journal.colPnl")}</span>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        {/* Le témoin suit le TRAIT : la courbe de taux de réussite
-                      est passée au gris (elle ne porte pas de P&L), la pastille
-                      annonçait encore du vert. */}
-                        <span className="w-4 h-0.5 bg-[var(--tv-text-secondary)]" />
-                        <span className="text-[11px] text-slate-500">WR%</span>
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <span className="w-4 h-0 border-t border-dashed border-amber-500" />
-                        <span className="text-[11px] text-slate-500">RR</span>
-                      </span>
-                    </div>
                   </div>
                 ) : (
-                  <div className="h-40 flex items-center justify-center text-slate-600 text-sm">
-                    {t("analytics.noData")}
-                  </div>
+                  <ChartEmpty label={t("analytics.noData")} className="h-44 md:h-52" />
                 )}
-              </Card>
-
-              {/* PERFORMANCE HEBDOMADAIRE — le P&L de chaque semaine (lundi →
-                  dimanche) et son taux de réussite : les seize dernières. */}
-              <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
-                <h3 className="tv-title mb-3">{t("analytics.weeklyPerformance")}</h3>
-                {weeklyData.length > 0 ? (
-                  <div className="h-44 md:h-52">
-                    <ResponsiveContainer debounce={100} width="100%" height="100%">
-                      <ComposedChart data={weeklyData}>
-                        <CartesianGrid {...EQUITY_GRID} />
-                        <XAxis
-                          dataKey="label"
-                          tick={AXIS_TICK}
-                          axisLine={false}
-                          tickLine={false}
-                          minTickGap={12}
-                        />
-                        <YAxis yAxisId="left" {...moneyAxisProps(weeklyData.map((d) => d.pnl))} />
-                        <YAxis
-                          yAxisId="right"
-                          orientation="right"
-                          tick={AXIS_TICK}
-                          tickFormatter={(v) => `${v}%`}
-                          axisLine={false}
-                          tickLine={false}
-                          domain={[0, 100]}
-                          width={35}
-                        />
-                        <Tooltip
-                          {...tooltipStyle}
-                          formatter={(value: number | string, name: string) =>
-                            name === "winRate"
-                              ? [`${value}%`, t("analytics.winRateLabel")]
-                              : name === "count"
-                                ? [value, t("common.trades")]
-                                : [formatMoney(Number(value)), t("journal.colPnl")]
-                          }
-                        />
-                        <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
-                          {weeklyData.map((e, i) => (
-                            <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                          ))}
-                        </Bar>
-                        <Line
-                          yAxisId="right"
-                          type={EQUITY_CURVE_TYPE}
-                          dataKey="winRate"
-                          stroke={TREND_STROKE}
-                          {...TREND_LINE}
-                          dot={false}
-                          activeDot={glowActiveDot(TREND_STROKE)}
-                          name="winRate"
-                          {...chartAnimation}
-                        />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <div className="h-40 flex items-center justify-center text-slate-600 text-sm">
-                    {t("analytics.noData")}
-                  </div>
-                )}
-              </Card>
-
-              {/* CE QUI MARCHE — meilleur et pire setup, marché, jour, heure de
-                  New York ; au moins cinq trades par case, avec leur n. */}
-              <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
-                <h3 className="tv-title mb-3">{t("analytics.s.whatWorks")}</h3>
-                <KpiGrid cols={4}>
-                  {insightTiles.map((k) => (
-                    <Kpi
-                      key={k.label}
-                      label={k.label}
-                      value={k.value}
-                      hint={k.hint}
-                      tone={k.tone}
-                    />
-                  ))}
-                </KpiGrid>
-              </Card>
-
-              {/* TES 100 PROCHAINS TRADES — le moteur Monte Carlo sur ton journal. */}
-              <NextTradesPanel
-                trades={cutoffTrades}
-                balance={Math.max(0, startingBalance + stats.totalPnl) || startingBalance}
-              />
+              </ChartCard>
             </div>
-          )}
-          {view === "execution" && (
-            <div
-              className="space-y-3 md:space-y-4"
-              role="region"
-              aria-label={t("analytics.viewExecution")}
-            >
-              <Card className="overflow-hidden animate-fade-in-up stagger-2">
-                <div className="px-4 md:px-5 py-3 border-b border-white/[0.06]">
-                  <h3 className="tv-title">{t("analytics.setupTable")}</h3>
-                </div>
-                {/* Sur téléphone, le tableau garde ses quatre colonnes essentielles
-              (setup, trades, win rate, P&L) au lieu d'imposer 640px de large
-              et de faire défiler la carte de côté. */}
-                <div>
-                  <table className="w-full sm:min-w-[640px]">
-                    <thead>
-                      <tr className="border-b border-white/[0.06]">
-                        {[
-                          t("analytics.setupCol"),
-                          t("common.trades"),
-                          t("analytics.wrCol"),
-                          t("quant.expectancy"),
-                          "PF",
-                          `${t("dashboard.avgRR")}`,
-                          t("journal.colPnl"),
-                        ].map((h, i) => (
-                          <th
-                            key={i}
-                            className={cn(
-                              "tv-label px-3 sm:px-4 py-2.5 text-slate-500",
-                              i === 0 ? "text-left" : "text-right",
-                              i >= 3 && i <= 5 && "hidden sm:table-cell",
-                            )}
-                          >
-                            {h}
-                          </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-white/[0.04]">
-                      {setupTable.map((row) => (
-                        <tr key={row.strategy} className="hover:bg-white/[0.02] transition-colors">
-                          {/* Un nom de setup long élargissait le tableau au-delà de
-                        l'écran : il se tronque, le nom complet reste au survol. */}
-                          <td
-                            title={row.strategy}
-                            className="px-3 py-2.5 text-xs font-bold text-white sm:px-4"
-                          >
-                            {/* `max-width` n'est pas tenu sur une cellule de tableau :
-                          la borne vit sur un bloc intérieur. */}
-                            <button
-                              type="button"
-                              onClick={() => openTrades({ strategy: row.strategy })}
-                              title={t("links.tradesWith").replace("{v}", row.strategy)}
-                              className="block max-w-[9.5rem] truncate text-left underline-offset-2 hover:underline sm:max-w-none"
-                            >
-                              {row.strategy}
-                            </button>
-                          </td>
-                          <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-slate-400 text-right">
-                            <button
-                              type="button"
-                              onClick={() => openTrades({ strategy: row.strategy })}
-                              aria-label={t("links.tradesWith").replace("{v}", row.strategy)}
-                              className="underline-offset-2 hover:text-white hover:underline"
-                            >
-                              {row.count}
-                            </button>
-                          </td>
-                          <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                row.winRate === null
-                                  ? "text-slate-500"
-                                  : row.winRate >= 0.5
-                                    ? "text-emerald-400"
-                                    : "text-red-400",
-                              )}
-                            >
-                              {row.winRate === null ? "—" : formatPct(row.winRate)}
-                            </span>
-                          </td>
-                          <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
-                            <span
-                              className={cn(
-                                "font-semibold",
-                                row.expectancy >= 0 ? "text-emerald-400" : "text-red-400",
-                              )}
-                            >
-                              {formatPnl(row.expectancy)}
-                            </span>
-                          </td>
-                          <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right text-slate-300 sm:table-cell">
-                            {/* « — » sous l'échantillon minimum : ne rien affirmer vaut
-                          mieux qu'affirmer sur trois trades. */}
-                            {row.profitFactor === null ? "—" : row.profitFactor.toFixed(2)}
-                          </td>
-                          <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
-                            {row.avgR === null ? (
-                              <span className="text-slate-600">—</span>
-                            ) : (
-                              <span
-                                className={cn(
-                                  "font-semibold",
-                                  row.avgR >= 0 ? "text-emerald-400" : "text-red-400",
-                                )}
-                              >
-                                {row.avgR >= 0 ? "+" : ""}
-                                {row.avgR.toFixed(2)}R
-                              </span>
-                            )}
-                          </td>
-                          <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
-                            <span
-                              className={cn(
-                                "font-bold",
-                                row.pnl >= 0 ? "text-emerald-400" : "text-red-400",
-                              )}
-                            >
-                              {formatPnl(row.pnl)}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Card>
-              <ExecutionMatrixCard trades={cutoffTrades} />
-              <EdgeLabCard
-                trades={cutoffTrades}
-                allTrades={trades}
-                accountId={activeId ?? null}
-                accountName={(id) => accounts.find((a) => a.id === id)?.name ?? id}
-              />
-              <div className="grid gap-3 md:grid-cols-2 md:gap-4">
-                <Card className="p-3 md:p-4 animate-fade-in-up stagger-6">
-                  <h3 className="tv-title mb-3">{t("analytics.pnlByStrategy")}</h3>
-                  <div className="h-40 md:h-48">
-                    <ResponsiveContainer debounce={100} width="100%" height="100%">
-                      <BarChart data={strategyData} layout="vertical">
-                        <XAxis
-                          type="number"
-                          tick={AXIS_TICK}
-                          tickFormatter={(v) => formatAxisMoney(Number(v))}
-                          axisLine={false}
-                          tickLine={false}
-                        />
-                        <YAxis
-                          dataKey="strategy"
-                          type="category"
-                          tick={AXIS_TICK}
-                          axisLine={false}
-                          tickLine={false}
-                          width={85}
-                        />
-                        <Tooltip
-                          {...tooltipStyle}
-                          formatter={(value: any) => [
-                            formatMoney(Number(value)),
-                            t("journal.colPnl"),
-                          ]}
-                        />
-                        <Bar dataKey="pnl" radius={BAR_RADIUS_H} {...chartAnimation}>
-                          {strategyData.map((e, i) => (
-                            <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                </Card>
-                <Card className="p-3 md:p-4 animate-fade-in-up stagger-8">
-                  <h3 className="tv-title mb-3">{t("analytics.symbolPerformance")}</h3>
-                  <div className="space-y-1.5 max-h-48 md:max-h-64 overflow-y-auto">
-                    {symbolData.map((s) => (
-                      <div
-                        key={s.symbol}
-                        className="flex items-center gap-2 py-1.5 px-1.5 rounded-lg"
-                      >
-                        <span className="text-xs font-bold text-white w-12">{s.symbol}</span>
-                        <div className="flex-1 h-1.5 bg-white/[0.05] rounded-full overflow-hidden">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              s.pnl >= 0 ? "bg-emerald-400/70" : "bg-red-400/70",
-                            )}
-                            style={{
-                              width: `${Math.min((Math.abs(s.pnl) / Math.max(...symbolData.map((x) => Math.abs(x.pnl)), 1)) * 100, 100)}%`,
-                            }}
-                          />
-                        </div>
-                        <span
+
+            {/* CE QUI MARCHE — meilleur et pire setup, marché, jour, heure de
+                  New York ; au moins cinq trades par case, avec leur n. */}
+            <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
+              <h3 className="tv-title mb-3">{t("analytics.s.whatWorks")}</h3>
+              <KpiGrid cols={4}>
+                {insightTiles.map((k) => (
+                  <Kpi
+                    key={k.label}
+                    label={k.label}
+                    value={k.value}
+                    hint={k.hint}
+                    tone={k.tone}
+                    wrapHint
+                  />
+                ))}
+              </KpiGrid>
+            </Card>
+
+            {/* TES 100 PROCHAINS TRADES — le moteur Monte Carlo sur ton journal. */}
+            <NextTradesPanel
+              trades={cutoffTrades}
+              balance={Math.max(0, startingBalance + stats.totalPnl) || startingBalance}
+            />
+          </section>
+          <section
+            id="execution"
+            className="scroll-mt-24 space-y-3 md:space-y-4"
+            aria-label={t("analytics.viewExecution")}
+          >
+            <SectionHead title={t("analytics.viewExecution")} />
+            <Card className="overflow-hidden animate-fade-in-up stagger-2">
+              <div className="px-4 md:px-5 py-3 border-b border-white/[0.06]">
+                <h3 className="tv-title">{t("analytics.setupTable")}</h3>
+              </div>
+              {/* Sur téléphone, le tableau garde ses quatre colonnes essentielles
+                (setup, trades, win rate, P&L) au lieu d'imposer 640px de large
+                et de faire défiler la carte de côté. */}
+              <div>
+                <table className="w-full sm:min-w-[640px]">
+                  <thead>
+                    <tr className="border-b border-white/[0.06]">
+                      {[
+                        t("analytics.setupCol"),
+                        t("stats.trades"),
+                        t("analytics.wrCol"),
+                        t("quant.expectancy"),
+                        "PF",
+                        `${t("dashboard.avgRR")}`,
+                        t("journal.colPnl"),
+                      ].map((h, i) => (
+                        <th
+                          key={i}
                           className={cn(
-                            "tv-num",
-                            "text-xs font-bold w-20 text-right",
-                            s.pnl >= 0 ? "text-emerald-400" : "text-red-400",
+                            "tv-label px-3 sm:px-4 py-2.5 text-slate-500",
+                            i === 0 ? "text-left" : "text-right",
+                            i >= 3 && i <= 5 && "hidden sm:table-cell",
                           )}
                         >
-                          {formatPnl(s.pnl)}
-                        </span>
-                      </div>
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-white/[0.04]">
+                    {setupTable.map((row) => (
+                      <tr key={row.strategy} className="hover:bg-white/[0.02] transition-colors">
+                        {/* Un nom de setup long élargissait le tableau au-delà de
+                          l'écran : il se tronque, le nom complet reste au survol. */}
+                        <td
+                          title={row.strategy}
+                          className="px-3 py-2.5 text-xs font-bold text-white sm:px-4"
+                        >
+                          {/* `max-width` n'est pas tenu sur une cellule de tableau :
+                            la borne vit sur un bloc intérieur. */}
+                          <button
+                            type="button"
+                            onClick={() => openTrades({ strategy: row.strategy })}
+                            title={t("links.tradesWith").replace("{v}", row.strategy)}
+                            className="block max-w-[9.5rem] truncate text-left underline-offset-2 hover:underline sm:max-w-none"
+                          >
+                            {row.strategy}
+                          </button>
+                        </td>
+                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-slate-400 text-right">
+                          <button
+                            type="button"
+                            onClick={() => openTrades({ strategy: row.strategy })}
+                            aria-label={t("links.tradesWith").replace("{v}", row.strategy)}
+                            className="underline-offset-2 hover:text-white hover:underline"
+                          >
+                            {row.count}
+                          </button>
+                        </td>
+                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
+                          <span
+                            className={cn(
+                              "font-semibold",
+                              row.winRate === null ? "text-slate-500" : "text-slate-200",
+                            )}
+                          >
+                            {row.winRate === null ? "—" : formatPct(row.winRate)}
+                          </span>
+                        </td>
+                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
+                          <span className="font-semibold text-slate-200">
+                            {formatPnl(row.expectancy)}
+                          </span>
+                        </td>
+                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right text-slate-300 sm:table-cell">
+                          {/* « — » sous l'échantillon minimum : ne rien affirmer vaut
+                            mieux qu'affirmer sur trois trades. */}
+                          {row.profitFactor === null ? "—" : row.profitFactor.toFixed(2)}
+                        </td>
+                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
+                          {row.avgR === null ? (
+                            <span className="text-slate-600">—</span>
+                          ) : (
+                            <span className="font-semibold text-slate-200">
+                              {row.avgR >= 0 ? "+" : ""}
+                              {row.avgR.toFixed(2)}R
+                            </span>
+                          )}
+                        </td>
+                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
+                          <span
+                            className={cn(
+                              "font-bold",
+                              row.pnl >= 0
+                                ? "text-[var(--tv-chart-green)]"
+                                : "text-[var(--tv-chart-red)]",
+                            )}
+                          >
+                            {formatPnl(row.pnl)}
+                          </span>
+                        </td>
+                      </tr>
                     ))}
-                  </div>
-                </Card>
+                  </tbody>
+                </table>
               </div>
-              <Card className="p-3 md:p-4 animate-fade-in-up stagger-7">
-                <h3 className="tv-title mb-3">{t("analytics.pnlDistribution")}</h3>
+            </Card>
+            <div className="grid gap-3 md:grid-cols-2 md:gap-4 2xl:grid-cols-4">
+              <ExecutionMatrixCard trades={cutoffTrades} />
+              <ChartCard title={t("analytics.pnlDistribution")} className="stagger-3">
                 <div className="h-40 md:h-48">
                   <ResponsiveContainer debounce={100} width="100%" height="100%">
                     <BarChart data={pnlDistribution}>
                       <CartesianGrid {...EQUITY_GRID} />
                       <XAxis
                         dataKey="range"
-                        tick={AXIS_TICK}
+                        tick={<RangeTick />}
+                        interval={0}
                         axisLine={false}
                         tickLine={false}
-                        angle={-20}
-                        textAnchor="end"
                         height={35}
                       />
                       <YAxis
@@ -1253,165 +1070,262 @@ export default function Analytics({ trades }: AnalyticsProps) {
                         allowDecimals={false}
                       />
                       <Tooltip {...tooltipStyle} />
-                      <Bar dataKey="count" radius={BAR_RADIUS} {...chartAnimation}>
+                      <Bar
+                        dataKey="count"
+                        radius={BAR_RADIUS}
+                        maxBarSize={BAR_MAX}
+                        {...chartAnimation}
+                      >
                         {pnlDistribution.map((e, i) => (
-                          <Cell key={i} fill={e.fill} fillOpacity={0.7} />
+                          <Cell key={i} fill={e.fill} fillOpacity={0.78} />
                         ))}
                       </Bar>
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
-              </Card>
-            </div>
-          )}
-          {view === "timing" && (
-            <div
-              className="space-y-3 md:space-y-4"
-              role="region"
-              aria-label={t("analytics.viewTiming")}
-            >
-              {trades.length >= 3 && <SeasonalitySection trades={cutoffTrades} />}
-              {unverifiedTimeCount > 0 && (
-                <p className="tv-hint" role="status">
-                  {t("analytics.timeZoneUnverified")} ({unverifiedTimeCount})
-                </p>
-              )}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="p-3 md:p-4 animate-fade-in-up stagger-2">
-                  <h3 className="tv-title mb-1">{t("analytics.heatmap")}</h3>
-                  <p className="tv-hint mb-3">{t("analytics.heatmapSub")}</p>
-                  <div
-                    className="grid gap-1"
-                    style={{ gridTemplateColumns: "auto repeat(5, 1fr)" }}
-                  >
-                    <div />
-                    {[1, 2, 3, 4, 5].map((d) => (
+              </ChartCard>
+              <ChartCard
+                title={t("analytics.pnlByStrategy")}
+                className="stagger-6"
+                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
+              >
+                <div className="h-40 md:h-48">
+                  <ResponsiveContainer debounce={100} width="100%" height="100%">
+                    <BarChart data={strategyData} layout="vertical">
+                      <XAxis
+                        type="number"
+                        tick={AXIS_TICK}
+                        tickFormatter={(v) => formatAxisMoney(Number(v))}
+                        axisLine={false}
+                        tickLine={false}
+                      />
+                      <YAxis
+                        dataKey="strategy"
+                        type="category"
+                        tick={AXIS_TICK}
+                        axisLine={false}
+                        tickLine={false}
+                        width={85}
+                      />
+                      <Tooltip
+                        {...tooltipStyle}
+                        formatter={(value: any, _name: any, item: any) => {
+                          const row = item?.payload;
+                          const bits = [formatMoney(Number(value))];
+                          if (row?.trades != null)
+                            bits.push(fill(t("count.trades"), { n: row.trades }));
+                          if (row?.winRate != null) bits.push(`${row.winRate}%`);
+                          return [bits.join(" · "), t("journal.colPnl")];
+                        }}
+                      />
+                      <Bar dataKey="pnl" radius={BAR_RADIUS_H} maxBarSize={28} {...chartAnimation}>
+                        {strategyData.map((e, i) => (
+                          <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </ChartCard>
+              <ChartCard
+                title={t("analytics.symbolPerformance")}
+                className="stagger-8"
+                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
+              >
+                <div className="max-h-48 space-y-1 overflow-y-auto md:max-h-64">
+                  {symbolData.map((s) => {
+                    const maxAbs = Math.max(...symbolData.map((x) => Math.abs(x.pnl)), 1);
+                    return (
                       <div
-                        key={d}
-                        className="text-center text-[11px] text-slate-500 font-semibold pb-1"
+                        key={s.symbol}
+                        className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/[0.02]"
                       >
-                        {DAY_NAMES[d]}
-                      </div>
-                    ))}
-                    {SESSIONS.map((s) => (
-                      <Fragment key={s}>
-                        <div className="text-[11px] text-slate-500 font-semibold pr-2 flex items-center">
-                          {t(`session.${s}` as never)}
+                        <span className="w-14 shrink-0 truncate text-xs font-bold text-white">
+                          {s.symbol}
+                        </span>
+                        <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
+                          <div
+                            className={cn(
+                              "h-full rounded-full",
+                              s.pnl >= 0
+                                ? "bg-[var(--tv-chart-green)]/70"
+                                : "bg-[var(--tv-chart-red)]/70",
+                            )}
+                            style={{
+                              width: `${Math.min((Math.abs(s.pnl) / maxAbs) * 100, 100)}%`,
+                            }}
+                          />
                         </div>
-                        {[1, 2, 3, 4, 5].map((d) => {
-                          const cell = heatmap.map[`${s}-${d}`];
-                          const intensity =
-                            cell && heatmap.maxAbs > 0 ? Math.abs(cell.pnl) / heatmap.maxAbs : 0;
-                          return (
-                            <div
-                              key={`${s}-${d}`}
-                              title={cell ? `${formatPnl(cell.pnl)} · ${cell.count} trades` : ""}
-                              className={cn(
-                                "rounded-lg h-11 flex flex-col items-center justify-center text-[11px] font-bold transition-transform hover:scale-105",
-                                !cell && "bg-white/[0.02]",
-                              )}
-                              style={
-                                cell
-                                  ? {
-                                      background:
-                                        cell.pnl >= 0
-                                          ? `rgb(var(--tv-chart-green-rgb) / ${0.08 + intensity * 0.45})`
-                                          : `rgba(239,68,68,${0.08 + intensity * 0.45})`,
-                                    }
-                                  : undefined
-                              }
-                            >
-                              {cell && (
-                                <>
-                                  {/* Une case fait ~50px sur téléphone : « +$1,234 » en
+                        <span className="tv-num w-9 shrink-0 text-right text-[11px] text-slate-500">
+                          {s.winRate === null ? "—" : formatPct(s.winRate)}
+                        </span>
+                        <span className="tv-num w-7 shrink-0 text-right text-[11px] text-slate-600">
+                          {s.trades}
+                        </span>
+                        <span
+                          className={cn(
+                            "tv-figure w-20 shrink-0 text-right text-xs font-bold",
+                            s.pnl >= 0
+                              ? "text-[var(--tv-chart-green)]"
+                              : "text-[var(--tv-chart-red)]",
+                          )}
+                        >
+                          {formatPnl(s.pnl)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </ChartCard>
+            </div>
+          </section>
+          <section
+            id="timing"
+            className="scroll-mt-24 space-y-3 md:space-y-4"
+            aria-label={t("analytics.viewTiming")}
+          >
+            <SectionHead title={t("analytics.viewTiming")} />
+            {unverifiedTimeCount > 0 && (
+              <p className="tv-hint" role="status">
+                {t("analytics.timeZoneUnverified")} ({unverifiedTimeCount})
+              </p>
+            )}
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ChartCard
+                title={t("analytics.heatmap")}
+                hint={t("analytics.heatmapSub")}
+                className="stagger-2"
+                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
+              >
+                <div className="grid gap-1" style={{ gridTemplateColumns: "auto repeat(5, 1fr)" }}>
+                  <div />
+                  {[1, 2, 3, 4, 5].map((d) => (
+                    <div
+                      key={d}
+                      className="pb-1 text-center text-[11px] font-semibold text-slate-500"
+                    >
+                      {DAY_NAMES[d]}
+                    </div>
+                  ))}
+                  {SESSIONS.map((s) => (
+                    <Fragment key={s}>
+                      <div className="flex items-center pr-2 text-[11px] font-semibold text-slate-500">
+                        {t(`session.${s}` as never)}
+                      </div>
+                      {[1, 2, 3, 4, 5].map((d) => {
+                        const cell = heatmap.map[`${s}-${d}`];
+                        const intensity =
+                          cell && heatmap.maxAbs > 0 ? Math.abs(cell.pnl) / heatmap.maxAbs : 0;
+                        return (
+                          <div
+                            key={`${s}-${d}`}
+                            title={
+                              cell
+                                ? `${formatPnl(cell.pnl)} · ${fill(t("count.trades"), { n: cell.count })}`
+                                : ""
+                            }
+                            className={cn(
+                              "flex h-11 flex-col items-center justify-center rounded-lg text-[11px] font-bold transition-transform hover:scale-105",
+                              !cell && "bg-white/[0.02]",
+                            )}
+                            style={
+                              cell
+                                ? {
+                                    background:
+                                      cell.pnl >= 0
+                                        ? `rgb(var(--tv-chart-green-rgb) / ${0.08 + intensity * 0.45})`
+                                        : `rgb(var(--tv-chart-red-rgb) / ${0.08 + intensity * 0.45})`,
+                                  }
+                                : undefined
+                            }
+                          >
+                            {cell && (
+                              <>
+                                {/* Une case fait ~50px sur téléphone : « +$1,234 » en
                                 gras y débordait. Le montant compact (« +$1.2k »)
                                 tient, le détail exact reste dans l'infobulle. */}
-                                  <span
-                                    className={cn(
-                                      "max-w-full truncate px-0.5",
-                                      cell.pnl >= 0 ? "text-emerald-300" : "text-red-300",
-                                    )}
-                                  >
-                                    <span className="tv-num md:hidden">
-                                      {formatMoney(cell.pnl, { signed: true, compact: true })}
-                                    </span>
-                                    <span className="tv-num hidden md:inline">
-                                      {formatMoney(cell.pnl, { signed: true, whole: true })}
-                                    </span>
+                                <span className="max-w-full truncate px-0.5 text-white">
+                                  <span className="tv-num md:hidden">
+                                    {formatMoney(cell.pnl, { signed: true, compact: true })}
                                   </span>
-                                  <span className="tv-num text-slate-400 font-medium">
-                                    {cell.count}
+                                  <span className="tv-num hidden md:inline">
+                                    {formatMoney(cell.pnl, { signed: true, whole: true })}
                                   </span>
-                                </>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </Fragment>
-                    ))}
+                                </span>
+                                <span className="tv-num font-medium text-white/60">
+                                  {cell.count}
+                                </span>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </Fragment>
+                  ))}
+                </div>
+              </ChartCard>
+              <ChartCard
+                title={t("analytics.byHour")}
+                hint={t("analytics.byHourSub")}
+                className="stagger-3"
+                legend={[
+                  { label: t("journal.colPnl"), kind: "pnl" },
+                  { label: t("analytics.winRateLabel"), kind: "line" },
+                ]}
+              >
+                {hourData.length > 0 ? (
+                  <div className="h-40 md:h-48">
+                    <ResponsiveContainer debounce={100} width="100%" height="100%">
+                      <ComposedChart data={hourData}>
+                        <CartesianGrid {...EQUITY_GRID} />
+                        <XAxis dataKey="hour" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                        <YAxis yAxisId="left" {...moneyAxisProps(hourData.map((d) => d.pnl))} />
+                        <YAxis
+                          yAxisId="right"
+                          orientation="right"
+                          tick={AXIS_TICK}
+                          tickFormatter={(v) => `${v}%`}
+                          axisLine={false}
+                          tickLine={false}
+                          domain={[0, 100]}
+                          width={32}
+                        />
+                        <Tooltip
+                          {...tooltipStyle}
+                          formatter={(value: any, name: any) => [
+                            name === "winRate" ? `${value}%` : formatMoney(Number(value)),
+                            name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
+                          ]}
+                        />
+                        <Bar
+                          yAxisId="left"
+                          dataKey="pnl"
+                          radius={BAR_RADIUS}
+                          maxBarSize={BAR_MAX}
+                          {...chartAnimation}
+                        >
+                          {hourData.map((e, i) => (
+                            <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
+                          ))}
+                        </Bar>
+                        <Line yAxisId="right" dataKey="winRate" {...WR_LINE} {...chartAnimation} />
+                      </ComposedChart>
+                    </ResponsiveContainer>
                   </div>
-                </Card>
-                <Card className="p-3 md:p-4 animate-fade-in-up stagger-3">
-                  <h3 className="tv-title mb-1">{t("analytics.byHour")}</h3>
-                  <p className="tv-hint mb-3">{t("analytics.byHourSub")}</p>
-                  {hourData.length > 0 ? (
-                    <div className="h-40 md:h-48">
-                      <ResponsiveContainer debounce={100} width="100%" height="100%">
-                        <ComposedChart data={hourData}>
-                          <CartesianGrid {...EQUITY_GRID} />
-                          <XAxis
-                            dataKey="hour"
-                            tick={AXIS_TICK}
-                            axisLine={false}
-                            tickLine={false}
-                          />
-                          <YAxis yAxisId="left" {...moneyAxisProps(hourData.map((d) => d.pnl))} />
-                          <YAxis
-                            yAxisId="right"
-                            orientation="right"
-                            tick={AXIS_TICK}
-                            tickFormatter={(v) => `${v}%`}
-                            axisLine={false}
-                            tickLine={false}
-                            domain={[0, 100]}
-                            width={32}
-                          />
-                          <Tooltip
-                            {...tooltipStyle}
-                            formatter={(value: any, name: any) => [
-                              name === "winRate" ? `${value}%` : formatMoney(Number(value)),
-                              name === "winRate"
-                                ? t("analytics.winRateLabel")
-                                : t("journal.colPnl"),
-                            ]}
-                          />
-                          <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
-                            {hourData.map((e, i) => (
-                              <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                            ))}
-                          </Bar>
-                          <Line
-                            yAxisId="right"
-                            type={EQUITY_CURVE_TYPE}
-                            dataKey="winRate"
-                            stroke={TREND_STROKE}
-                            {...TREND_LINE}
-                            dot={false}
-                            activeDot={glowActiveDot(TREND_STROKE)}
-                            {...chartAnimation}
-                          />
-                        </ComposedChart>
-                      </ResponsiveContainer>
-                    </div>
-                  ) : (
-                    <div className="h-40 flex items-center justify-center text-slate-600 text-sm">
-                      {t("analytics.noData")}
-                    </div>
-                  )}
-                </Card>
-              </div>
-              <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
-                <h3 className="tv-title mb-3">{t("analytics.pnlWinRateByDay")}</h3>
+                ) : (
+                  <ChartEmpty label={t("analytics.noData")} className="h-40 md:h-48" />
+                )}
+              </ChartCard>
+            </div>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <ChartCard
+                title={t("analytics.pnlWinRateByDay")}
+                className="stagger-5"
+                legend={[
+                  { label: t("journal.colPnl"), kind: "pnl" },
+                  { label: t("analytics.winRateLabel"), kind: "line" },
+                ]}
+              >
                 <div className="h-40 md:h-48">
                   <ResponsiveContainer debounce={100} width="100%" height="100%">
                     <ComposedChart data={dayOfWeekData}>
@@ -1435,166 +1349,36 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
                         ]}
                       />
-                      <Bar yAxisId="left" dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
+                      <Bar
+                        yAxisId="left"
+                        dataKey="pnl"
+                        radius={BAR_RADIUS}
+                        maxBarSize={BAR_MAX}
+                        {...chartAnimation}
+                      >
                         {dayOfWeekData.map((e, i) => (
                           <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
                         ))}
                       </Bar>
-                      <Line
-                        yAxisId="right"
-                        type={EQUITY_CURVE_TYPE}
-                        dataKey="winRate"
-                        stroke={TREND_STROKE}
-                        {...TREND_LINE}
-                        dot={false}
-                        activeDot={glowActiveDot(TREND_STROKE)}
-                        {...chartAnimation}
-                      />
+                      <Line yAxisId="right" dataKey="winRate" {...WR_LINE} {...chartAnimation} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
-              </Card>
+              </ChartCard>
               <NewsDaysCard trades={cutoffTrades} />
             </div>
-          )}
-        </ScrollArea>
+          </section>
+        </div>
       </div>
     </PageContainer>
   );
 }
 
-function SeasonalitySection({ trades }: { trades: Trade[] }) {
-  const { t } = useT();
-  const { lang } = useT();
-  const locale = LOCALE_MAP[lang] || "en-US";
-  const monthLabel = (m: number) =>
-    new Date(2026, m, 1).toLocaleDateString(locale, { month: "short" });
-
-  const data = useMemo(() => {
-    const byMonth = Array.from({ length: 12 }, () => ({ pnl: 0, count: 0 }));
-    const byYearMonth = new Map<number, number[]>();
-    for (const tr of trades) {
-      const d = new Date(tr.date + "T00:00:00");
-      if (Number.isNaN(d.getTime())) continue;
-      const m = d.getMonth();
-      const y = d.getFullYear();
-      byMonth[m].pnl += tr.pnl;
-      byMonth[m].count += 1;
-      if (!byYearMonth.has(y))
-        byYearMonth.set(
-          y,
-          Array.from({ length: 12 }, () => 0),
-        );
-      byYearMonth.get(y)![m] += tr.pnl;
-    }
-    const monthly = byMonth.map((m, i) => ({
-      month: monthLabel(i),
-      pnl: Math.round(m.pnl * 100) / 100,
-      count: m.count,
-    }));
-    // Couronner un mois est un classement : même plancher que la page
-    // Saisonnalité, dont cette carte est le résumé (sinon « meilleur mois »
-    // désignait un mois d'un seul trade ici, et aucun là-bas).
-    const traded = monthly.filter((m) => m.count >= MIN_BUCKET_SAMPLE);
-    const best = traded.length ? traded.reduce((a, b) => (b.pnl > a.pnl ? b : a)) : null;
-    const worst = traded.length ? traded.reduce((a, b) => (b.pnl < a.pnl ? b : a)) : null;
-    const years = [...byYearMonth.entries()].sort((a, b) => b[0] - a[0]);
-    const heatMax = Math.max(1, ...years.flatMap(([, arr]) => arr.map(Math.abs)));
-    return { best, worst, years, heatMax, monthly };
-  }, [trades, lang]);
-
-  const { best, worst, years, heatMax, monthly } = data;
-  const tradedMonths = monthly.filter((m) => m.count > 0).length;
-  const totalTrades = monthly.reduce((s, m) => s + m.count, 0);
-  if (tradedMonths === 0) return null;
-
+/** Le titre d'une partie de la page, seul sur son filet (D-028). */
+function SectionHead({ title }: { title: string }) {
   return (
-    <Card className="animate-fade-in-up stagger-2">
-      <div className="px-4 md:px-5 py-3 border-b border-white/[0.06]">
-        <h3 className="tv-title">{t("trends.title")}</h3>
-      </div>
-      <div className="p-3 md:p-4 space-y-4">
-        {/* LES QUATRE FAITS — DES CASES. Quatre blocs centrés de 76px pour
-            porter « Août / +2 487,50 $ » : le libellé, le chiffre et sa mention
-            n'ont jamais eu besoin de plus que la case standard du produit, et
-            les centrer les rendait en plus impossibles à balayer en colonne. */}
-        <KpiGrid cols={4}>
-          <Kpi
-            inset
-            label={t("trends.bestMonth")}
-            value={best ? best.month : "—"}
-            hint={best ? formatPnl(best.pnl) : "—"}
-            adornment={<TrendingUp className="h-3 w-3 shrink-0 text-emerald-400" />}
-          />
-          <Kpi
-            inset
-            label={t("trends.worstMonth")}
-            value={worst ? worst.month : "—"}
-            hint={worst ? formatPnl(worst.pnl) : "—"}
-            adornment={<TrendingDown className="h-3 w-3 shrink-0 text-red-400" />}
-          />
-          <Kpi
-            inset
-            label={t("trends.monthsTraded")}
-            value={`${tradedMonths}/12`}
-            hint={`${totalTrades} trades`}
-            adornment={<CalendarDays className="h-3 w-3 shrink-0 text-[var(--tv-highlight)]" />}
-          />
-          <Kpi
-            inset
-            label={t("trends.years")}
-            value={String(years.length)}
-            hint={t("trends.ofData")}
-            adornment={<Sparkles className="h-3 w-3 shrink-0 text-amber-400" />}
-          />
-        </KpiGrid>
-
-        {/* Yearly heatmap */}
-        {years.length > 0 && (
-          <div>
-            <div className="tv-label text-slate-500 mb-2">{t("trends.yearlyHeatmap")}</div>
-            <div className="flex flex-col gap-0.5 w-full">
-              <div className="tv-label grid grid-cols-12 gap-0.5 text-slate-600 pl-9">
-                {monthly.map((m, i) => (
-                  <div key={i} className="text-center">
-                    {m.month}
-                  </div>
-                ))}
-              </div>
-              {years.map(([year, months]) => (
-                <div key={year} className="flex gap-0.5 items-center">
-                  <div className="tv-num w-8 text-[10px] font-bold text-slate-400 shrink-0 text-right pr-1">
-                    {year}
-                  </div>
-                  <div className="grid grid-cols-12 gap-0.5 flex-1">
-                    {months.map((val, i) => {
-                      const mag = heatMax > 0 ? Math.min(1, Math.abs(val) / heatMax) : 0;
-                      const a = 0.05 + 0.25 * mag;
-                      const isWin = val >= 0;
-                      return (
-                        <div
-                          key={i}
-                          className="tv-figure tv-figure-secondary h-7 rounded flex items-center justify-center text-[10px]"
-                          style={{
-                            background: isWin
-                              ? `rgb(var(--tv-chart-green-rgb) / ${a})`
-                              : `rgb(var(--tv-chart-red-rgb) / ${a})`,
-                            color: mag > 0.1 ? (isWin ? "#6ee7b7" : "#fca5a5") : "#64748b",
-                          }}
-                        >
-                          {val === 0 && months.every((v) => v === 0)
-                            ? "—"
-                            : `${isWin ? "+" : ""}${Math.round(val)}`}
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </div>
-    </Card>
+    <div className="border-b border-[var(--tv-border)] pb-2">
+      <h2 className="tv-title">{title}</h2>
+    </div>
   );
 }

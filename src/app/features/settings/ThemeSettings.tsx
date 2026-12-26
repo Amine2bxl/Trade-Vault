@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Palette, Check, Star, Copy, Pencil, Trash2, Plus, ChevronDown } from "@/shared/ui/icons";
+import { Check, Star, Copy, Pencil, Trash2, Plus, ChevronDown } from "@/shared/ui/icons";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useConfirm } from "@/app/contexts/ConfirmContext";
@@ -191,7 +191,7 @@ export default function ThemeSettings() {
         open={openPresets}
         onToggle={() => setOpenPresets((v) => !v)}
       >
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 2xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
           {presets.map((th) => (
             <Card key={th.id} th={th} />
           ))}
@@ -204,7 +204,7 @@ export default function ThemeSettings() {
         open={openCustom}
         onToggle={() => setOpenCustom((v) => !v)}
       >
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 2xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
           {custom.map((th) => (
             <Card key={th.id} th={th} />
           ))}

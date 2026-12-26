@@ -70,6 +70,14 @@ export function offerMode(sub: Subscription | null, etat: EtatId): OfferMode {
 }
 
 /**
+ * UN ACCÈS OFFERT (accordé à la main, ou par un code permanent) n'a ni prix ni
+ * facture : la page dit « Offert » et sa date de fin, jamais le tarif du plan.
+ */
+export function estOffert(sub: Subscription | null): boolean {
+  return sub?.source === "comp" || sub?.source === "promo";
+}
+
+/**
  * LE MESSAGE D'UN PAIEMENT QUI NE DÉMARRE PAS.
  *
  * Le serveur répond par des codes courts (`already lifetime`, `price not

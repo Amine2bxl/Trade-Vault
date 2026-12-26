@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Lang } from "../i18n/translations";
-import { LANG_NAMES } from "../i18n/translations";
+import { LANG_NAMES, type Lang } from "../i18n/langs";
 
 const STORAGE_KEY = "tv.lang";
 

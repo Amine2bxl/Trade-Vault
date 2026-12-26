@@ -170,3 +170,34 @@ solution), commandes utiles, leçons.
 - Erreur : chaque branche numérotait ses décisions D-00x → collisions. Renumérotation : #260 D-008/D-009, #259 D-010/D-011, #256 D-012 à D-020.
 - Leçon : une branche parallèle prend le prochain numéro libre de `main` au moment de la fusion, pas de la création ; tout nouveau nom d'icône passe par le catalogue `shared/ui/icons`.
 - #254 (Neural Brain) laissée ouverte : 6 icônes manquantes dans le catalogue, conflits i18n/navigation, et contraire à D-020.
+
+## 2026-12-20 — « Error 500 » sur la préversion de la PR #264 : filets d'erreur et code périmé
+- Symptôme (console du propriétaire) : `Failed to fetch dynamically imported module: …/assets/App-C2xo6w36.js`. Le fichier répond 200 côté serveur (48 modules vérifiés, 4 chargements dans un navigateur neuf, service worker compris) : échec propre au navigateur du propriétaire (cache, extension, cookie de protection Vercel, réseau). Cause exacte non établie.
+- Pourquoi l'écran restait bloqué : `React.lazy` garde l'import rejeté dans le document ; le bouton « Try again » de l'écran 500 (`router.invalidate()` + `reset()`) rejouait la même erreur. Correctif : `isChunkError` exporté de `lazy-page.ts`, « Try again » recharge la page pour ce cas ; le préchargement de l'app (`loadApp()`) n'est plus un rejet non rattrapé.
+- Filets : chaque zone du cadre (`App.tsx` : barre du haut, en-tête de page, barre mobile, statut, curseur, chaque modale…) et l'intro LUNEA ont leur `PageErrorBoundary` ; une modale en panne se ferme (`onError`), sa clé suit l'ouverture. `PageErrorBoundary` ne relance plus qu'UNE fois (avant : toutes les 2 s sans fin). Test `tests/pageErrorBoundary.test.ts`.
+- Analyses : `journalOutlook` levait `INVALID_PROJECTION` pour un capital hors [100 ; 1 000 000] (compte grillé, données aberrantes) et la page tombait ; il rend maintenant `null`, et le panneau se retire au lieu d'afficher « pas assez de trades ».
+- Sept `lazy()` bruts (décor en particules, transfert de trades) passés à `lazyPage` ; garde-fou `tests/lazyPageOnly.test.ts` (les routes `/dev/*` restent libres).
+- Vérifié : pannes injectées dans le navigateur (barre du haut, statut, formulaire de trade, fichier `App.tsx` refusé) à 1440 et 390 px : plus d'écran 500 pour une zone ; pour le fichier refusé, « Try again » recharge.
+- Non corrigé (accord demandé) : `public/sw-push.js` rend `undefined` à `respondWith` quand le réseau échoue sans copie en cache, et garde les fichiers de chaque déploiement sans limite.
+
+## 2026-12-20 — Refonte des échelles (D-028) : largeur, condensation, poids
+- Largeur : `PAGE_WIDTH` 1920 px + `PAGE_GUTTER` partagé par `TopNav`, `PageHead` et `PageContainer`.
+- Condensation à `xl`/`2xl` sur Statistiques, Erreurs, Bibliothèque, Apparence, Rapports, Plan ; textes d'explication retirés (D-020) sur une vingtaine d'écrans.
+- Mesures (hauteur de page en écrans, 1920 px) : Statistiques 4,0 → 2,7 ; Bibliothèque 3,1 → 1,7 ; Apparence 2,2 → 1,1 ; Erreurs 3,1 → 2,8.
+- Poids : cause racine des 422 Ko d'icônes = chaque fichier `@phosphor-icons/react/dist/defs/*.es.js` contient une `Map` des six graisses ; seule `regular`/`fill` sert. Plugin Vite `tv-phosphor-weights` (`src/shared/ui/phosphorWeights.ts`) : paquet principal 737 → 454 Ko.
+- Erreur : `tests/reachability.test.ts` refuse un fichier de `src` importé seulement par `vite.config.ts` → `icons.tsx` importe le type `PhosphorWeightKept`.
+- Erreur : `Bun.Transpiler` dans un test casse le typecheck (`types/bun-test.d.ts` ne déclare pas `Bun`) → vérification par `new Function(body)` sans l'appeler.
+- Piège : la règle globale `button:focus-visible` (hors couche) bat les utilitaires Tailwind → `focus-visible:-outline-offset-4!` pour un anneau intérieur.
+- Environnement : `bun run dev` échoue (EAFNOSUPPORT) dans le conteneur → `bunx vite dev --host 127.0.0.1 --port 8080` avec un `.env.local` factice, supprimé avant commit.
+
+## 2026-12-23 — Une seule PR, puis passe complète (PR #269)
+- Tableau des corrections : `docs/AUDIT.md`, phase 3.
+- Bug : après un changement de compte, un trade ajouté n'apparaissait pas. Cause : `setTrades` gardait l'ancien compte dans sa fermeture et écrivait dans l'autre cache. Correctif : dépendances, et `exhaustive-deps` en erreur pour `App.tsx`.
+- Bug : `/journal` hors ligne montrait « Error 500 » ; un import dynamique en échec sans réseau est une panne de connexion, pas une erreur du produit.
+- Bug : `.rp-hero-figure` déclarait sa couleur après `.rp-pos/.rp-neg` : le P&L du mois restait blanc. Leçon : une classe de forme ne pose pas de couleur.
+- Bug : `importTrades` signalait la limite d'offre, la fenêtre l'ignorait ; et elle arrêtait le fichier au premier mois plein.
+- Bug : le quota comptait sans verrou ; douze insertions simultanées passaient. Verrou consultatif PAR UTILISATEUR (un par mois créerait des interblocages entre lots).
+- Leçon : une cascade de conditions avec un cas par défaut cache les oublis (trois colonnes « Notes ») ; préférer `Record<Champ, string>`.
+- Leçon : lancer `scripts/l0-ui-check/pages.mjs` une fois à la fois ; en parallèle il capture l'intro.
+- Audit d'accessibilité : axe-core sur les 19 pages ; restent les libellés plus riches que le texte affiché (volontaire) et le défilement clavier, que Chrome gère seul.
+- Deux tests de source ont suivi un changement voulu : quatre lots d'e-mails, libellé « Win rate ».

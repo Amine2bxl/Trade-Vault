@@ -1,5 +1,5 @@
 import { Quote, ShieldCheck, KeyRound, Download, Check } from "lucide-react";
-import { LiquidCta } from "@/shared/ui";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { useLandingT, type LandingKey } from "./i18n";
 
 /**

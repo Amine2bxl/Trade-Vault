@@ -55,7 +55,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 function compactStats(s: TradeStats): Record<string, number | string | null> {
   return {
     totalPnl: round(s.totalPnl),
-    winRatePct: round(s.winRate * 100),
+    // Aucun trade décidé : inconnu, pas zéro.
+    winRatePct: s.wins + s.losses > 0 ? round(s.winRate * 100) : null,
     totalTrades: s.totalTrades,
     wins: s.wins,
     losses: s.losses,

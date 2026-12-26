@@ -1,3 +1,5 @@
+import { withFrenchFirst } from "@/shared/calendar-date";
+import { fill } from "@/shared/plural";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
 import {
@@ -10,13 +12,9 @@ import {
   type CSSProperties,
 } from "react";
 import {
-  Plus,
-  ArrowUpRight,
-  Bell,
   Bot,
   ChevronRight,
   ClipboardCheck,
-  Search,
   Target,
   TrendingUp,
   Gauge,
@@ -25,15 +23,29 @@ import {
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
-import { computeStats, formatPnl, formatPct, formatShortDate } from "@/domain/tradeCalcs";
+import {
+  computeStats,
+  formatPnl,
+  formatPct,
+  formatWinRate,
+  formatShortDate,
+} from "@/domain/tradeCalcs";
 import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
+
+/* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
+   l'encre blanche, anneau compris : le vert et le rouge restent aux MONTANTS
+   de P&L — le chiffre héros et le P&L du mois — pour qu'ils gardent leur
+   poids (2026-12-20). */
+const KPI_INK = "#f4f5f6";
 import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
-import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useToast } from "@/app/contexts/ToastContext";
-import { useHasTradeDraft } from "@/app/utils/persistence";
-import { PageContainer, Button, RollingFigure, ActionButton, density } from "@/shared/ui";
+import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/utils/persistence";
+import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
+import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
+import { firstSteps } from "./firstSteps";
+import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
 import { cn } from "@/shared/ui/cn";
@@ -42,14 +54,52 @@ import type { TKey } from "@/app/i18n/translations";
 import { newestFirst } from "@/app/trading/tradeOrder";
 import { formatMoney } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import AccountSwitcher from "@/app/shell/AccountSwitcher";
-import { useUnreadCount } from "@/app/features/inbox/useUnreadCount";
+import { monthlyObjective } from "@/domain/monthlyObjective";
 
 // recharts (~150-200 KB) is loaded on demand: the Dashboard shell is eager
 // (landing page), but the equity chart — below the fold — is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChart"));
+/* Le globe en particules, horizon du chiffre héros (modèle Orbita) : chargé
+   à part (WebGL), il ne retarde jamais la première peinture du tableau. */
+const ParticleGlobe = lazyPage(() =>
+  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
+);
+
+/* Les places qui rythment la journée de trading, et d'autres villes du monde :
+   on les relie entre elles pour que le globe vive. Décor : aucun chiffre n'y
+   est lu. */
+const HERO_CITIES = [
+  { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
+  { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
+  { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
+  { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
+  { id: "dxb", lat: 25.2, lon: 55.3, weight: 0.7 },
+  { id: "jnb", lat: -26.2, lon: 28.0, weight: 0.6 },
+  { id: "lax", lat: 34.05, lon: -118.24, weight: 0.75 },
+  { id: "sgp", lat: 1.35, lon: 103.82, weight: 0.7 },
+  { id: "sao", lat: -23.55, lon: -46.63, weight: 0.65 },
+  { id: "bue", lat: -34.6, lon: -58.38, weight: 0.6 },
+  { id: "msk", lat: 55.75, lon: 37.62, weight: 0.7 },
+];
+/* Arcs entre les villes : un maillage léger, pour animer la Terre sans la
+   surcharger. */
+const HERO_LINKS: { from: string; to: string; value: number }[] = (() => {
+  const out: { from: string; to: string; value: number }[] = [];
+  for (let i = 0; i < HERO_CITIES.length; i++) {
+    for (let j = i + 1; j < HERO_CITIES.length; j++) {
+      // On garde ~ la moitié des paires, pour ne pas saturer le globe.
+      if ((i * 7 + j * 13) % 3 !== 0) continue;
+      out.push({
+        from: HERO_CITIES[i].id,
+        to: HERO_CITIES[j].id,
+        value: 0.3 + ((i + j) % 5) * 0.12,
+      });
+    }
+  }
+  return out;
+})();
 
 interface DashboardProps {
   trades: Trade[];
@@ -59,6 +109,9 @@ interface DashboardProps {
   /** Ouvre le plan de trading sur « Risque », où se règle l'objectif mensuel. */
   onSetObjective?: () => void;
   onOpenImport?: () => void;
+  /** Charge, puis retire, les trades d'exemple. */
+  onLoadExamples?: () => void;
+  onRemoveExamples?: () => void;
   /** Ouvre un trade récent en édition. La liste affichait déjà un état `hover`
    *  qui promettait cette interaction sans la fournir. */
   onEditTrade?: (trade: Trade) => void;
@@ -144,6 +197,8 @@ export default function Dashboard({
   // écran d'un nouvel utilisateur. Vite ne typecheckant pas au build, le défaut
   // passait la CI.
   onOpenImport,
+  onLoadExamples,
+  onRemoveExamples,
   onEditTrade,
   onOpenJournal,
 }: DashboardProps) {
@@ -167,6 +222,7 @@ export default function Dashboard({
   // temps » du tableau de bord. La valeur est la même (même colonne `starting_balance`).
   const startingBalance = activeAccount?.startingBalance ?? 0;
   const [monthlyTarget, setMonthlyTarget] = useState<number | null>(null);
+  const [targetLoaded, setTargetLoaded] = useState(false);
   const hasDraft = useHasTradeDraft(user?.id);
   // L'événement MONTHLY_TARGET_EVENT suit déjà les changements (ici ou ailleurs) ;
   // ceci couvre le rattrapage après une coupure, où aucun événement n'arrive.
@@ -182,7 +238,9 @@ export default function Dashboard({
     let active = true;
     loadOnboarding(user.id)
       .then((o) => {
-        if (active) setMonthlyTarget(o.monthlyTarget ?? null);
+        if (!active) return;
+        setMonthlyTarget(o.monthlyTarget ?? null);
+        setTargetLoaded(true);
       })
       .catch(() => {
         if (active) toast(t("dashboard.loadError"), "error");
@@ -223,47 +281,13 @@ export default function Dashboard({
   const stats = useMemo(() => computeStats(filtered), [filtered]);
   const recentTrades = useMemo(() => [...filtered].sort(newestFirst).slice(0, 12), [filtered]);
 
-  /* ── UN ÉCRAN, PAS UNE PAGE ────────────────────────────────────────────
-     Sur ordinateur, le tableau de bord tient dans la fenêtre : le héros garde
-     sa hauteur naturelle, et les deux rangées (courbe + chiffres, derniers
-     trades + objectif) se partagent ce qui reste, en PIXELS — un graphe en
-     `height: 100%` ne se dessine que si toute la chaîne de parents a une
-     hauteur définie (voir tests/fullScreenPages.test.ts). Trop court pour
-     rester lisible (moins de 200px par rangée) : la page reprend son flux
-     normal et défile, plutôt que d'écraser son contenu. */
-  const { boxRef, height: available } = useAvailableHeight();
-  const heroRef = useRef<HTMLElement | null>(null);
-  const [heroH, setHeroH] = useState(0);
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    const sync = () => setWide(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
-    return () => mq.removeEventListener("change", sync);
-  }, []);
+  /* ── LA PAGE COULE (D-025, 2026-12-20) ──────────────────────────────────
+     Le tableau de bord ne se loge plus dans ce que la fenêtre laisse : il
+     défile avec la page, comme toutes les autres. Le tableau (courbe +
+     chiffres, mois + derniers trades) garde une hauteur FIXE posée en CSS
+     (`.dash-board`) : un graphe en `height: 100%` ne se dessine que si son
+     parent a une hauteur définie (voir tests/fullScreenPages.test.ts). */
   const hasTrades = trades.length > 0 && !tradesLoading;
-  useIsoLayoutEffect(() => {
-    const el = heroRef.current;
-    if (!el || typeof ResizeObserver === "undefined") return;
-    const read = () => setHeroH((prev) => (prev === el.offsetHeight ? prev : el.offsetHeight));
-    read();
-    const ro = new ResizeObserver(read);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [hasTrades]);
-  // Écart entre deux rangées : celui de `.dash-grid` (couche densité).
-  /* LE TABLEAU PREND TOUT CE QUE LE HÉROS LAISSE — au bureau comme sur
-     téléphone : la page ne défile jamais. La courbe s'étire avec l'écran ;
-     les chiffres et le mois gardent leur hauteur ; les derniers trades
-     montrent autant de lignes entières que la place en contient. */
-  const BOARD_GAP = 10;
-  const boardH = available && heroH ? Math.max(280, available - heroH - BOARD_GAP) : null;
-  const boardStyle = boardH ? ({ height: boardH } as CSSProperties) : undefined;
-  /* Fenêtre basse (≈ 768 px) : le héros se resserre — la pilule du compte,
-     déjà dans le rail, s'efface. Le mode dépend de la place disponible,
-     jamais de la hauteur du héros : pas de boucle de mesure. */
-  const short = wide && available !== undefined && available < 700;
 
   // Combien de derniers trades tiennent ENTIERS dans leur panneau.
   const recentRef = useRef<HTMLDivElement | null>(null);
@@ -293,45 +317,34 @@ export default function Dashboard({
 
   /* LE TABLEAU DE BORD TIENT EN UN ÉCRAN (retour du propriétaire) : le
      copilote Jarvis et la série de checklist ont quitté la page — Jarvis
-     reste à un appui (action ronde), la série vit sur la page Checklist, et
-     le score de discipline garde sa tuile. */
-  // Edge Score via le hook PARTAGÉ avec Jarvis : une seule définition de ce
-  // score dans tout le produit.
-  const edge = useEdgeScore(trades, user?.id);
+     reste à un appui (action ronde), la série vit sur la page Checklist. */
   const today = localDateStr(new Date());
 
-  // Monthly objective: current-month PnL as a fraction of the month's opening
-  // equity (starting balance + PnL accumulated before this month).
   const objective = useMemo(() => {
     const now = new Date();
-    const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-01`;
-    let monthPnl = 0;
-    let before = 0;
-    for (const tr of trades) {
-      if (tr.date >= monthStart) monthPnl += tr.pnl;
-      else before += tr.pnl;
-    }
-    const base = startingBalance + before;
-    const monthTrades = trades.filter((tr) => tr.date >= monthStart);
-    return {
-      currentPct: base > 0 ? monthPnl / base : 0,
-      targetPct: monthlyTarget,
-      monthPnl,
-      targetAmount: monthlyTarget !== null && base > 0 ? monthlyTarget * base : null,
-      monthDrawdown: computeStats(monthTrades).maxDrawdown,
-      monthTrades: monthTrades.length,
-    };
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    return monthlyObjective(trades, startingBalance, monthlyTarget, month);
   }, [trades, startingBalance, monthlyTarget]);
   const daysLeft = tradingDaysLeftInMonth();
-  const hasObjective = objective.targetPct !== null && objective.targetAmount !== null;
-  const objectiveShare =
-    hasObjective && (objective.targetAmount as number) > 0
-      ? Math.max(0, objective.monthPnl / (objective.targetAmount as number))
-      : 0;
+
+  /* LE DÉBUT : les étapes qui restent, et les exemples qu'on peut retirer. */
+  const examples = useMemo(() => trades.filter((tr) => tr.isExample).length, [trades]);
+  const stepsKey = nsKey(user?.id, "firstSteps.closed");
+  const stepsClosed = usePersistedValue(stepsKey, false);
+  const steps = useMemo(() => {
+    if (stepsClosed || !user?.id || !targetLoaded) return null;
+    return firstSteps(
+      trades,
+      monthlyTarget !== null,
+      recentChecklistPeriods(window.localStorage, user.id, 30).length > 0,
+    );
+  }, [trades, monthlyTarget, targetLoaded, stepsClosed, user?.id]);
+  const hasObjective = objective.targetAmount !== null;
+  const objectiveShare = objective.share;
 
   /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient,
      en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
-     nombre de trades au risque connu, les séances. C'est aussi leur `n`. */
+     nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
   const kpis = useMemo(() => {
     let won = 0;
     let lost = 0;
@@ -340,43 +353,41 @@ export default function Dashboard({
       else if (tr.pnl < 0) lost -= tr.pnl;
     }
     const decided = stats.wins + stats.losses;
+    const clean = filtered.filter((tr) => !tr.mistakes?.length).length;
     return [
       {
         label: t("stats.winRate"),
-        short: t("stats.winRate"),
-        subShort: `${stats.wins}·${stats.losses}`,
-        value: decided > 0 ? formatPct(stats.winRate) : "—",
+        short: t("dashboard.winRateShort"),
+        subShort: t("dashboard.winLoss")
+          .replace("{w}", String(stats.wins))
+          .replace("{l}", String(stats.losses)),
+        value: formatWinRate(stats),
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
-        tone: decided === 0 ? "" : stats.winRate >= 0.5 ? "text-emerald-400" : "text-red-400",
+        tone: "",
         pct: stats.winRate,
-        color: stats.winRate >= 0.5 ? CHART_GREEN : CHART_RED,
+        color: KPI_INK,
         icon: Target,
       },
       {
         label: t("dashboard.profitFactor"),
         short: "PF",
-        subShort: `n ${stats.totalTrades}`,
+        subShort: fill(t("count.trades"), { n: stats.totalTrades }),
         value: stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2),
         sub:
           decided > 0
             ? `${formatMoney(won, { whole: true })} / ${formatMoney(-lost, { whole: true })}`
             : "—",
-        tone:
-          stats.profitFactor === null
-            ? ""
-            : stats.profitFactor >= 1
-              ? "text-emerald-400"
-              : "text-red-400",
+        tone: "",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
-        color: stats.profitFactor !== null && stats.profitFactor >= 1 ? CHART_GREEN : CHART_RED,
+        color: KPI_INK,
         icon: TrendingUp,
       },
       {
         label: t("dashboard.avgR"),
         short: t("dashboard.avgR"),
-        subShort: `n ${stats.rSampleSize}`,
+        subShort: `${stats.rSampleSize} / ${stats.totalTrades}`,
         value:
           stats.avgRR === null
             ? "—"
@@ -384,25 +395,27 @@ export default function Dashboard({
         sub: t("dashboard.rKnown")
           .replace("{n}", String(stats.rSampleSize))
           .replace("{total}", String(stats.totalTrades)),
-        tone: stats.avgRR === null ? "" : stats.avgRR >= 0 ? "text-emerald-400" : "text-red-400",
+        tone: "",
         pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
-        color: stats.avgRR !== null && stats.avgRR < 0 ? CHART_RED : CHART_GREEN,
+        color: KPI_INK,
         icon: Gauge,
       },
       {
-        label: t("dashboard.discipline"),
-        short: t("dashboard.discipline"),
-        subShort: `n ${edge.tradedDays}`,
-        value: edge.score === null ? "—" : `${Math.round(edge.score)}/100`,
-        sub: t("dashboard.sampleSessions").replace("{n}", String(edge.tradedDays)),
+        /* Les trades sans aucune erreur cochée. L'ancien score de discipline
+           exige des preuves que le journal ne collecte pas encore : la case
+           restait vide pour tout le monde. */
+        label: t("dashboard.cleanTrades"),
+        short: t("dashboard.cleanShort"),
+        subShort: `${clean} / ${filtered.length}`,
+        value: filtered.length > 0 ? formatPct(clean / filtered.length) : "—",
+        sub: `${clean} / ${filtered.length}`,
         tone: "",
-        pct: edge.score === null ? 0 : edge.score / 100,
-        color: CHART_GREEN,
+        pct: filtered.length > 0 ? clean / filtered.length : 0,
+        color: KPI_INK,
         icon: ShieldCheck,
       },
     ];
-  }, [filtered, stats, edge.score, edge.tradedDays, t]);
-  const unread = useUnreadCount(user?.id);
+  }, [filtered, stats, t]);
   /* Le libellé de la période : « octobre » pour le mois en cours (le nom du
      mois dans la langue de l'app), sinon la période en toutes lettres. */
   const periodLabel =
@@ -416,49 +429,18 @@ export default function Dashboard({
      fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
      consacrée. */
 
+  /* La recherche, la cloche et l'ajout vivent désormais dans la barre du haut
+     (`TopNav`) : l'en-tête du tableau de bord ne les répète plus. Il ne garde
+     que le brouillon en cours, qui n'a pas d'équivalent dans la barre. */
   const headerActions = useMemo(
-    () => (
-      /* L'EN-TÊTE DE LA MAQUETTE LIQUID v1 : la recherche (palette ⌘K), la
-         cloche (boîte de réception, point d'accent s'il y a du non-lu) et
-         l'ajout plein. Bureau seulement : sur téléphone, la barre du bas et
-         les accès mobiles portent déjà ces trois gestes. */
-      <div className="hidden shrink-0 items-center gap-2.5 md:flex">
-        <button
-          type="button"
-          onClick={() => window.dispatchEvent(new CustomEvent("tv:open-palette"))}
-          className="dash-search"
-          aria-label={t("common.search")}
-        >
-          <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span>{t("common.search")}</span>
-          <kbd>⌘K</kbd>
+    () =>
+      hasDraft ? (
+        <button type="button" onClick={onAddTrade} className="tv-draft-badge">
+          <span className="h-1.5 w-1.5 rounded-full bg-current" />
+          {t("trade.draftBadge")}
         </button>
-        <button
-          type="button"
-          onClick={() =>
-            window.dispatchEvent(new CustomEvent("tv:navigate", { detail: { page: "inbox" } }))
-          }
-          className="dash-icon-btn"
-          aria-label={t("nav.inbox")}
-        >
-          <Bell className="h-[17px] w-[17px]" aria-hidden />
-          {unread > 0 && <span className="dash-icon-dot" aria-hidden />}
-        </button>
-        <Button variant="entry" size="sm" onClick={onAddTrade} className="tv-dashboard-add">
-          <span className="tv-dashboard-add-icon">
-            <Plus className="h-3.5 w-3.5" />
-          </span>
-          <span>{t("dashboard.actionTrade")}</span>
-        </Button>
-        {hasDraft && (
-          <button type="button" onClick={onAddTrade} className="tv-draft-badge">
-            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-            {t("trade.draftBadge")}
-          </button>
-        )}
-      </div>
-    ),
-    [onAddTrade, hasDraft, t, unread],
+      ) : null,
+    [onAddTrade, hasDraft, t],
   );
   usePageActions(headerActions);
 
@@ -476,11 +458,14 @@ export default function Dashboard({
 
   const dateLongue = useMemo(
     () =>
-      new Date().toLocaleDateString(lang, {
-        weekday: "long",
-        day: "numeric",
-        month: "long",
-      }),
+      withFrenchFirst(
+        new Date().toLocaleDateString(lang, {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+        }),
+        lang,
+      ),
     [lang],
   );
 
@@ -512,7 +497,7 @@ export default function Dashboard({
 
   return (
     <PageContainer>
-      <div ref={boxRef} className={cn(boardH !== null && "dash-fit", short && "dash-short")}>
+      <div>
         {/* Le « Bonjour » horodaté a été retiré. C'était la PREMIÈRE chose que
           l'œil rencontrait sur la page la plus consultée du produit, et il ne
           portait aucune information : ni un chiffre, ni un état, ni une action.
@@ -559,79 +544,16 @@ export default function Dashboard({
                    trades. On y descend quand on cherche, pas quand on ouvre.
               ══════════════════════════════════════════════════════════════ */}
             {trades.length === 0 ? (
-              /* ── Empty state: first-run experience ── */
-              <div className="glass rounded-3xl p-5 md:p-10 text-center  relative overflow-hidden">
-                <svg
-                  viewBox="0 0 200 80"
-                  className="w-48 md:w-64 mx-auto mb-6 opacity-80"
-                  aria-hidden="true"
-                >
-                  <defs>
-                    <linearGradient id="emptyGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="var(--tv-highlight)" stopOpacity="0.35" />
-                      <stop offset="100%" stopColor="var(--tv-highlight)" stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
-                  <path
-                    d="M4 68 L36 52 L62 60 L96 30 L128 40 L162 14 L196 22"
-                    fill="none"
-                    stroke="var(--tv-highlight)"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  <path
-                    d="M4 68 L36 52 L62 60 L96 30 L128 40 L162 14 L196 22 L196 78 L4 78 Z"
-                    fill="url(#emptyGrad)"
-                    stroke="none"
-                  />
-                  <circle cx="162" cy="14" r="3.5" fill="var(--tv-highlight)" />
-                </svg>
-                <h2 className="tv-title mb-2">{t("empty.title")}</h2>
-                <p className="text-sm text-slate-500 max-w-md mx-auto mb-6">
-                  {t("empty.subtitle")}
-                </p>
-                <Button variant="accent" onClick={onAddTrade}>
-                  <Plus className="w-4 h-4" /> {t("empty.cta")}
-                </Button>
-                {onOpenImport && (
-                  <button
-                    onClick={onOpenImport}
-                    className="mt-3 text-xs text-slate-500 hover:text-slate-300 underline underline-offset-2 transition-colors"
-                  >
-                    {t("settings.importCsv")}
-                  </button>
-                )}
-                {/* Ghost example of what a logged trade looks like */}
-                <div
-                  className="max-w-sm mx-auto mt-8 text-left opacity-50 pointer-events-none select-none"
-                  aria-hidden="true"
-                >
-                  <div className="tv-label text-slate-500 mb-2">{t("empty.example")}</div>
-                  <div className="glass rounded-xl px-4 py-3 flex items-center gap-3 border-dashed">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
-                      <ArrowUpRight className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-bold text-white">NQ</span>
-                        <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400">
-                          L
-                        </span>
-                        <span className="text-[10px] text-slate-600">Silver Bullet</span>
-                      </div>
-                      <div className="tv-num text-[10px] text-slate-600">
-                        10:03 · 2R · {formatMoney(150, { whole: true })} {t("dashboard.riskSuffix")}
-                      </div>
-                    </div>
-                    <div className="tv-num text-sm font-bold text-emerald-400">
-                      {formatMoney(300, { signed: true })}
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <FirstRun
+                onAddTrade={onAddTrade}
+                onOpenImport={onOpenImport}
+                onLoadExamples={onLoadExamples}
+              />
             ) : (
               <>
+                {examples > 0 && onRemoveExamples && (
+                  <ExamplesNotice count={examples} onRemove={onRemoveExamples} />
+                )}
                 {/* ══ LA MAQUETTE LIQUID v1 ══
                   1. le compte, le P&L de la période, sa fenêtre, la période,
                      les quatre actions rondes ;
@@ -639,11 +561,24 @@ export default function Dashboard({
                      portent chacun leur échantillon ;
                   3. les derniers trades (deux tiers) et l'objectif du mois ;
                   4. la discipline (copilote, série) en dessous. */}
-                <section
-                  ref={heroRef}
-                  className="dash-hero dash-arrive"
-                  aria-label={t("dashboard.netPnl")}
-                >
+                <section className="dash-hero dash-arrive" aria-label={t("dashboard.netPnl")}>
+                  {/* Sous le chiffre, l'horizon : le globe en particules se
+                      lève derrière le P&L et prend la couleur du résultat
+                      (vert en gain, rouge en perte) — le seul vert de la scène
+                      reste celui d'un montant. */}
+                  <div className="dash-hero-globe" aria-hidden>
+                    <Suspense fallback={null}>
+                      <ParticleGlobe
+                        cities={HERO_CITIES}
+                        links={HERO_LINKS}
+                        accent={gain ? "#61f8ab" : "#f87171"}
+                        spin={0.05}
+                        draggable
+                        stateKey="dashboard-hero"
+                        className="relative h-full w-full"
+                      />
+                    </Suspense>
+                  </div>
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(
@@ -662,15 +597,13 @@ export default function Dashboard({
                     <span>{periodLabel}</span>
                     <span aria-hidden>·</span>
                     <span className="tv-num">
-                      {t("dashboard.periodTrades").replace("{n}", String(stats.totalTrades))}
+                      {fill(t("dashboard.periodTrades"), { n: stats.totalTrades })}
                     </span>
                     {periodPct !== null && (
                       <span
                         className={cn(
                           "tv-figure tv-figure-secondary dash-hero-pct",
-                          gain
-                            ? "bg-emerald-500/10 text-emerald-400"
-                            : "bg-red-500/10 text-red-400",
+                          gain ? "bg-white/[0.06] text-emerald-400" : "bg-red-500/10 text-red-400",
                         )}
                       >
                         {periodPct >= 0 ? "+" : ""}
@@ -692,12 +625,6 @@ export default function Dashboard({
                     ))}
                   </div>
                   <div className="dash-hero-actions">
-                    <ActionButton
-                      variant="primary"
-                      icon={<Plus strokeWidth={2.4} />}
-                      label={t("dashboard.actionTrade")}
-                      onClick={onAddTrade}
-                    />
                     {onOpenImport && (
                       <ActionButton
                         icon={<Upload />}
@@ -725,7 +652,20 @@ export default function Dashboard({
                    droite, le mois en cours puis les derniers trades. Même
                    plaque, même rayon, même en-tête : rien ne s'étire autour
                    d'un chiffre isolé, la page ne défile pas. */}
-                <div className="dash-board" style={boardStyle}>
+                {steps && (
+                  <FirstSteps
+                    steps={steps}
+                    onRun={(id) =>
+                      id === "trade"
+                        ? onAddTrade()
+                        : id === "goal"
+                          ? onSetObjective?.()
+                          : onOpenChecklist?.()
+                    }
+                    onDismiss={() => writeJSON(stepsKey, true)}
+                  />
+                )}
+                <div className="dash-board">
                   <section
                     className="dash-panel dash-main dash-arrive"
                     style={{ "--d": "0.04s" } as CSSProperties}
@@ -790,10 +730,6 @@ export default function Dashboard({
                     </div>
                     <div className="dash-panel-head">
                       <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
-                      <span className="dash-legend" aria-hidden>
-                        <i style={{ background: CHART_GREEN }} />
-                        {t("chart.balance")}
-                      </span>
                       <span className="dash-legend" aria-hidden>
                         <i style={{ background: CHART_RED }} />
                         {t("chart.breakEven")}
@@ -949,7 +885,7 @@ export default function Dashboard({
                                   ? {
                                       type: "button" as const,
                                       onClick: () => onEditTrade(trade),
-                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date)}`,
+                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`,
                                     }
                                   : {})}
                                 className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
@@ -961,7 +897,7 @@ export default function Dashboard({
                                     {trade.symbol} · {side}
                                   </span>
                                   <span className="dash-row-sub tv-num">
-                                    {formatShortDate(trade.date)}
+                                    {formatShortDate(trade.date, lang)}
                                     {trade.entryTime ? ` · ${trade.entryTime}` : ""}
                                   </span>
                                 </span>
@@ -978,11 +914,11 @@ export default function Dashboard({
                                   >
                                     {formatPnl(trade.pnl)}
                                   </span>
-                                  <span className="dash-row-sub tv-num">
-                                    {r === null
-                                      ? "—"
-                                      : `${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
-                                  </span>
+                                  {r !== null && (
+                                    <span className="dash-row-sub tv-num">
+                                      {`${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
+                                    </span>
+                                  )}
                                 </span>
                               </RowTag>
                             );

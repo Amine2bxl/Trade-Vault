@@ -29,7 +29,7 @@ export const sendPushToSelf = createServerFn({ method: "POST" })
     return sendWebPush(
       subscriptions,
       {
-        title: data.title || "TradeVault",
+        title: data.title || "LUNEA",
         body: data.body || "You have a new notification",
         url: data.url || "/",
         icon: data.icon || "/icon-512.png",

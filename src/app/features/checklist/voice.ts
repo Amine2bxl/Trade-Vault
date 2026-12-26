@@ -19,7 +19,7 @@ export const LINES: Record<string, { tone: Tone; fr: string[]; en: string[] }> =
     tone: "calm",
     fr: [
       "%G. Systèmes en ligne. Tous les protocoles sont nominaux.",
-      "%G. TradeVault est armé. On passe au drill.",
+      "%G. LUNEA est armé. On passe au drill.",
       "Mise sous tension terminée. Je surveille chaque mouvement.",
       "%G. Mes yeux sont sur le marché. À toi la checklist.",
       "Systèmes au vert. J'attends tes consignes.",

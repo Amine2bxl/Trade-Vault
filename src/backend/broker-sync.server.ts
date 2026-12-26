@@ -26,6 +26,7 @@
  * palier avant (`requireProPlan`, et le filtre du cron ci-dessous).
  */
 
+import { runCronTask, safeError, type CronResult } from "./cron-runner.server";
 import {
   buildRoundTrips,
   legacyExternalId,
@@ -419,7 +420,7 @@ async function insertTrades(
       break;
     } else {
       failed++;
-      console.error("[broker-sync] trade insert failed", row.external_id, res.error?.message);
+      console.error("[broker-sync] trade insert failed", safeError(res.error));
     }
   }
   return { inserted, processed, planLimit, failed };
@@ -692,7 +693,7 @@ export async function syncConnection(sb: Sb, conn: ConnectionRow): Promise<SyncO
     }
   } catch (e) {
     const code = errorFromTradovate(e);
-    console.error("[broker-sync] tradovate", conn.id, code, e instanceof Error ? e.message : e);
+    console.error("[broker-sync] tradovate", code, safeError(e));
     return fail(code);
   }
 
@@ -800,16 +801,19 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
   const auth = request.headers.get("authorization");
   if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
 
-  const { serviceClient } = await import("./billing.server");
-  const sb = serviceClient();
-  if (!sb) return json({ error: "supabase service credentials missing" }, 500);
+  const slot = new URL(request.url).searchParams.get("slot");
+  return runCronTask("broker-sync", ({ dry }) => brokerPass(slot, dry));
+}
 
+async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult> {
   // Deux créneaux (heure d'été / d'hiver de New York) pour passer chaque
   // jour juste AVANT la clôture CME de 17:00 ET, que Vercel ne sait pas
   // exprimer en heure locale. Seul le créneau de la saison en cours travaille :
   // l'autre tomberait après la clôture, ou rendrait le premier inutile.
-  const slot = new URL(request.url).searchParams.get("slot");
-  if (!cronSlotActive(slot, new Date())) return json({ skipped: "slot" }, 200);
+  if (!cronSlotActive(slot, new Date())) return { skipped: "slot" };
+  const { serviceClient } = await import("./billing.server");
+  const sb = serviceClient();
+  if (!sb) return { error: "supabase service credentials missing" };
 
   const budgetMs = Number(process.env.CRON_TIME_BUDGET_MS ?? "240000");
   const started = Date.now();
@@ -821,7 +825,7 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
     .or(`last_sync_at.is.null,last_sync_at.lt.${staleBefore}`)
     .order("last_sync_at", { ascending: true, nullsFirst: true })
     .limit(200);
-  if (error) return json({ error: error.message }, 500);
+  if (error) return { error: error.message };
 
   // Le palier Pro, vérifié pour TOUS les propriétaires en une requête (pas
   // une par connexion). Un abonnement échu n'est plus synchronisé ; ses
@@ -835,7 +839,7 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
       .select(ENTITLEMENT_COLUMNS)
       .in("user_id", owners);
     // Échoue FERMÉ : sans savoir qui paie, on ne synchronise personne.
-    if (subError) return json({ error: subError.message }, 500);
+    if (subError) return { error: subError.message };
     for (const row of (subs ?? []) as (EntitlementRow & { user_id: string })[]) {
       if (brokerSyncAllowed(row)) allowed.add(row.user_id);
     }
@@ -845,10 +849,15 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
   let inserted = 0;
   let failed = 0;
   let skipped = 0;
+  let waiting = 0;
   for (const conn of conns) {
     if (Date.now() - started > budgetMs) break;
     if (!allowed.has(conn.user_id)) {
       skipped++;
+      continue;
+    }
+    if (dry) {
+      waiting++;
       continue;
     }
     const res = await syncConnection(sb, conn).catch(() => null);
@@ -856,5 +865,5 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
     else synced++;
     inserted += res?.inserted.length ?? 0;
   }
-  return json({ synced, inserted, failed, skipped }, 200);
+  return { synced, inserted, failed, notAllowed: skipped, waiting };
 }

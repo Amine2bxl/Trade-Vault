@@ -26,6 +26,8 @@
  * l'invocation suivante là où la précédente s'est arrêtée.
  */
 
+import { safeError } from "./safe-error";
+
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyClient = any;
 
@@ -170,7 +172,7 @@ export async function runUserBatch(
         else {
           failed++;
           // Un compte qui échoue ne doit pas emporter le passage des autres.
-          console.error("[cron] user failed", group[k], r.reason);
+          console.error("[cron] un compte a échoué", safeError(r.reason));
         }
         lastUserId = group[k];
       });

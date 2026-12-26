@@ -1,16 +1,7 @@
+import { formatMoney } from "@/shared/currency";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Copy,
-  Check,
-  Lock,
-  Crosshair,
-  Plus,
-  AlertTriangle,
-  Gauge,
-  TrendingUp,
-  BarChart3,
-  Layers,
-} from "@/shared/ui/icons";
+import { Copy, Check, Lock, Crosshair, Plus, AlertTriangle } from "@/shared/ui/icons";
 import {
   POINT_VALUES,
   FOREX_PAIRS,
@@ -20,8 +11,7 @@ import {
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useT } from "@/app/i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
-import { PageContainer, FIELD_BASE, Button, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
+import { PageContainer, FIELD_BASE, Button } from "@/shared/ui";
 import type { Page } from "@/app/types";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loadUserPref, saveUserPref } from "@/app/utils/userPrefs";
@@ -30,6 +20,8 @@ import { useUserPrefsChange } from "@/app/hooks/useUserPrefsChange";
 interface LotSizeCalculatorProps {
   onAddTrade: () => void;
   setPage: (p: Page) => void;
+  /** Imbriqué sous la checklist (D-027) : pas de second cadre de page. */
+  embedded?: boolean;
 }
 
 type Mode = "forex" | "futures";
@@ -61,8 +53,7 @@ function readPersisted(): Partial<PersistedState> {
   }
 }
 
-export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps) {
-  const { boxRef, height } = useAvailableHeight();
+export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalculatorProps) {
   const { t } = useT();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
@@ -195,9 +186,7 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
     }
   };
 
-  const inputClass = cn(FIELD_BASE, "h-11");
-  const labelClass =
-    "block text-[10px] font-semibold text-slate-400 uppercase tracking-wider mb-1.5";
+  const inputClass = cn(FIELD_BASE, "h-10 tabular-nums");
   const hasResult =
     mode === "forex" ? !!forex && forex.lots > 0 : !!futures && futures.contracts > 0;
 
@@ -206,288 +195,212 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
   const fiveLossDrawdown = `${Math.min(100, riskPctNum * 5).toFixed(0)}%`;
   const gaugePct = Math.max(0, Math.min(100, (riskPctNum / RECOMMENDED_RISK_PCT) * 100));
 
-  return (
-    <PageContainer ref={boxRef} fit height={height}>
-      {/* Deux colonnes à partir de `lg`, et une piste `minmax(0, 1fr)`. Un `1fr`
-          nu ne descend jamais sous la largeur minimale de son contenu : sur
-          tablette (768px, dont ~230 pour le rail), `1fr + 320px` débordait de
-          la fenêtre de 85px. */}
-      <div className="tv-grow grid gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
-        {/* ══ Colonne gauche : marché → capital → risque → instrument ══
-            Elle défile dans sa colonne sur un écran court ; le résultat, à
-            droite, reste sous les yeux. */}
-        <ScrollArea className="max-h-full space-y-4">
-          {/* LE MARCHÉ — le premier choix, dans la page, pas un interrupteur
-              perdu dans l'en-tête. Deux options décrites (ce qu'on dimensionne,
-              dans quelle unité), un indicateur qui GLISSE de l'une à l'autre,
-              et le reste de la page qui se recompose. */}
+  const chip = (on: boolean) =>
+    cn(
+      "h-8 rounded-full border px-3 text-xs font-semibold transition-colors",
+      on
+        ? "border-[var(--tv-border-accent)] bg-white/[0.08] text-white"
+        : "border-[var(--tv-border)] text-slate-400 hover:border-[var(--tv-border-strong)] hover:text-white",
+    );
+
+  const body = (
+    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(280px,340px)] lg:items-start">
+      {/* ══ Réglages : marché, risque, instrument — une seule surface ══ */}
+      <div className="glass animate-fade-in-up space-y-4 rounded-3xl p-4">
+        {/* Le marché et le capital (lu depuis le compte, jamais saisi ici). */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="radiogroup"
+            onKeyDown={radioKeys}
             aria-label={t("calc.market")}
-            className="calc-market animate-fade-in-up"
-            data-mode={mode}
+            className="flex gap-1 rounded-full border border-[var(--tv-border)] p-1"
           >
-            <span aria-hidden className="calc-market-thumb" />
             {(["forex", "futures"] as const).map((m) => {
-              const Icon = m === "forex" ? TrendingUp : BarChart3;
+              const on = mode === m;
               return (
                 <button
                   key={m}
                   type="button"
                   role="radio"
-                  aria-checked={mode === m}
+                  aria-checked={on}
+                  tabIndex={on ? 0 : -1}
                   onClick={() => setModePersisted(m)}
-                  className={cn("calc-market-opt", mode === m && "is-on")}
+                  className={cn(
+                    "rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors",
+                    on
+                      ? "bg-white/[0.14] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.16)]"
+                      : "text-slate-400 hover:bg-white/[0.06] hover:text-white",
+                  )}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span className="min-w-0 text-left">
-                    <span className="block text-sm font-bold">
-                      {t(m === "forex" ? "calc.forex" : "calc.futures")}
-                    </span>
-                    <span className="block truncate text-[11px] font-medium opacity-70">
-                      {t(m === "forex" ? "calc.forexHint" : "calc.futuresHint")}
-                    </span>
-                  </span>
+                  {t(m === "forex" ? "calc.forex" : "calc.futures")}
                 </button>
               );
             })}
           </div>
-
-          {/* ── Capital — verrouillé, prérempli depuis le compte sélectionné ── */}
-          <div className="glass-strong rounded-3xl p-3 md:p-4 animate-fade-in-up stagger-1">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Lock className="w-4 h-4 text-[var(--tv-highlight)] shrink-0" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("calc.capital")}
-                </span>
-              </div>
-              <span className="tv-figure text-2xl md:text-3xl text-white">
-                ${balance.toLocaleString()}
-              </span>
-            </div>
-            <p className="mt-2 flex items-center gap-1.5 tv-hint">
-              {activeAccount?.name ? (
-                <span className="text-slate-400 font-semibold">{activeAccount.name}</span>
-              ) : null}
-              <span>{t("calc.capitalLocked")}</span>
-            </p>
-          </div>
-
-          {/* ── Risque — un clic, quatre tailles ── */}
-          <div className="glass-strong rounded-3xl p-3 md:p-4 animate-fade-in-up stagger-2">
-            <div className="flex items-center justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2.5">
-                <Gauge className="w-4 h-4 text-[var(--tv-highlight)] shrink-0" />
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  {t("calc.riskPresets")}
-                </span>
-              </div>
-              <span
-                className={cn(
-                  "tv-figure text-sm",
-                  riskTooHigh ? "text-amber-300" : "text-[var(--tv-highlight)]",
-                )}
-              >
-                ${riskDollar.toFixed(2)}
-                <span className="ml-1 text-[10px] font-medium text-slate-500 normal-case">
-                  {t("calc.perTrade")}
-                </span>
-              </span>
-            </div>
-
-            {/* One-tap risk sizes — chaque bouton affiche le % ET le $ en jeu. */}
-            <div className="grid grid-cols-4 gap-2">
-              {RISK_PRESETS.map((p) => {
-                const active = riskPct === p;
-                const dollar = ((balance * parseFloat(p)) / 100).toFixed(0);
-                return (
-                  <button
-                    key={p}
-                    type="button"
-                    onClick={() => setRiskPctPersisted(p)}
-                    className={cn(
-                      "rounded-xl border px-2 py-2.5 text-center transition",
-                      active
-                        ? "border-[var(--tv-border-accent)] bg-[rgb(var(--tv-accent-rgb)/0.14)] text-[var(--tv-highlight)]"
-                        : "border-white/[0.06] bg-white/[0.03] text-slate-400 hover:text-white hover:border-white/[0.12]",
-                    )}
-                  >
-                    <span className="tv-figure block text-sm">{p}%</span>
-                    <span
-                      className={cn(
-                        "tv-figure tv-figure-secondary mt-0.5 block text-[10px] font-medium",
-                        active ? "text-[var(--tv-highlight)]" : "text-slate-500",
-                      )}
-                    >
-                      ${dollar}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Jauge de risque — le $ en jeu, en live */}
-            <div className="mt-3 rounded-2xl border border-white/[0.06] bg-white/[0.02] p-3">
-              <div className="flex items-center justify-between gap-3 mb-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                  {t("calc.riskBudget")}
-                </span>
-                <span className="tv-figure tv-figure-secondary text-[10px] text-slate-500">
-                  {riskPctNum}%
-                </span>
-              </div>
-              <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
-                <div
-                  className={cn(
-                    "h-full rounded-full transition-[width] duration-250",
-                    riskTooHigh ? "bg-amber-400" : "bg-[var(--tv-accent)]",
-                  )}
-                  style={{ width: `${gaugePct}%` }}
-                />
-              </div>
-              <p className="mt-1.5 tv-hint leading-relaxed">
-                {gaugePct <= 100
-                  ? `${Math.round(gaugePct)}% ${t("calc.riskGauge")}`
-                  : t("calc.riskSuggestion")}
-              </p>
-            </div>
-
-            {riskTooHigh && (
-              <p className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2.5 text-[11px] leading-relaxed text-amber-300 mt-3 animate-fade-in">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                {t("calc.riskHigh").replace("{v}", fiveLossDrawdown)}
-              </p>
-            )}
-          </div>
-
-          {/* ── Instrument — une seule saisie : la distance de stop ── */}
-          <div className="glass-strong rounded-3xl p-3 md:p-4 animate-fade-in-up stagger-3">
-            <div className="flex items-center gap-2.5 mb-3">
-              <Layers className="w-4 h-4 text-[var(--tv-highlight)] shrink-0" />
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                {t("calc.sectionInstrument")}
-              </span>
-            </div>
-
-            {mode === "forex" ? (
-              <div key="forex" className="space-y-3 animate-fade-in-up">
-                <div className="flex flex-wrap gap-1.5">
-                  {FOREX_PAIRS.map((p, i) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setPairPersisted(i)}
-                      className={cn(
-                        "h-9 px-3 rounded-xl border text-xs font-bold transition",
-                        i === pairIdx
-                          ? "border-[var(--tv-border-accent)] bg-[rgb(var(--tv-accent-rgb)/0.14)] text-[var(--tv-highlight)]"
-                          : "bg-white/[0.03] border-white/[0.06] text-slate-500 hover:text-slate-300",
-                      )}
-                    >
-                      {p.label}
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <label className={labelClass}>
-                    <Crosshair className="w-3 h-3 inline mr-1 -mt-0.5" />
-                    {t("calc.stopPips")}
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.1"
-                    min={0}
-                    value={stopPips}
-                    onChange={(e) => setStopPipsPersisted(e.target.value)}
-                    placeholder="20"
-                    className={cn(inputClass, "tabular-nums")}
-                  />
-                </div>
-              </div>
-            ) : (
-              <div key="futures" className="space-y-3 animate-fade-in-up">
-                <div className="flex flex-wrap gap-1.5">
-                  {POINT_VALUES.map((p) => (
-                    <button
-                      key={p.label}
-                      type="button"
-                      onClick={() => setPointValuePersisted(String(p.value))}
-                      className={cn(
-                        "h-9 px-3 rounded-xl border text-xs font-bold transition",
-                        pointValue === String(p.value)
-                          ? "border-[var(--tv-border-accent)] bg-[rgb(var(--tv-accent-rgb)/0.14)] text-[var(--tv-highlight)]"
-                          : "bg-white/[0.03] border-white/[0.06] text-slate-500 hover:text-slate-300",
-                      )}
-                    >
-                      {p.label}{" "}
-                      <span className="tv-num font-medium text-slate-500">${p.value}</span>
-                    </button>
-                  ))}
-                </div>
-                <div>
-                  <label className={labelClass}>
-                    <Crosshair className="w-3 h-3 inline mr-1 -mt-0.5" />
-                    {t("calc.stopPoints")}
-                  </label>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.25"
-                    min={0}
-                    value={stopPoints}
-                    onChange={(e) => setStopPointsPersisted(e.target.value)}
-                    placeholder="10"
-                    className={cn(inputClass, "tabular-nums")}
-                  />
-                </div>
-              </div>
-            )}
-          </div>
-        </ScrollArea>
-
-        {/* ══ Colonne droite : la taille, en direct ══ */}
-        <div
-          className={cn(
-            "relative overflow-hidden glass-strong rounded-3xl p-3 md:p-4 animate-fade-in-up stagger-4 border transition-colors md:sticky md:top-4",
-            hasResult ? "border-[var(--tv-border-accent)]" : "border-transparent",
-          )}
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md tv-accent-fill">
-              <Gauge className="w-3 h-3 text-white" />
+          <span
+            className="inline-flex items-center gap-1.5 text-xs text-slate-400"
+            title={t("calc.capitalLocked")}
+          >
+            <Lock className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden />
+            <span className="tv-label text-slate-500">{t("calc.capital")}</span>
+            <span className="tv-figure text-sm text-white">
+              {formatMoney(balance, { whole: true })}
             </span>
-            <div>
-              <h2 className="tv-title leading-none">{t("calc.resultLive")}</h2>
-              <p className="tv-hint mt-0.5">
-                {mode === "forex" ? t("calc.standardLots") : t("calc.contracts")}
-              </p>
-            </div>
-          </div>
+            {activeAccount?.name && <span className="text-slate-500">· {activeAccount.name}</span>}
+          </span>
+        </div>
 
-          {!hasResult ? (
-            <div className="text-center py-8">
-              <div className="relative mx-auto w-14 h-14 mb-3">
-                <div className="relative grid h-14 w-14 place-items-center rounded-2xl bg-white/[0.03] border border-white/[0.08]">
-                  <Crosshair className="w-5 h-5 text-slate-600" />
-                </div>
-              </div>
-              <p className="tv-prose text-slate-500 max-w-[220px] mx-auto">{t("calc.fillHint")}</p>
+        {/* Le risque : quatre tailles, un clic, le dollar en face. */}
+        <div className="space-y-2 border-t border-[var(--tv-border)] pt-3">
+          <div className="flex items-center justify-between gap-3">
+            <span className="tv-label text-slate-500">{t("calc.riskPresets")}</span>
+            <span
+              className={cn(
+                "tv-figure text-sm",
+                riskTooHigh ? "text-amber-300" : "text-[var(--tv-highlight)]",
+              )}
+            >
+              ${riskDollar.toFixed(2)}
+              <span className="ml-1 text-[10px] font-medium text-slate-500">
+                {t("calc.perTrade")}
+              </span>
+            </span>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5">
+            {RISK_PRESETS.map((p) => {
+              const active = riskPct === p;
+              const dollar = Math.round((balance * parseFloat(p)) / 100);
+              return (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setRiskPctPersisted(p)}
+                  className={cn(
+                    "rounded-xl border px-2 py-2 text-center transition-colors",
+                    active
+                      ? "border-[var(--tv-border-accent)] bg-white/[0.08] text-white"
+                      : "border-[var(--tv-border)] text-slate-400 hover:border-[var(--tv-border-strong)] hover:text-white",
+                  )}
+                >
+                  <span className="tv-figure block text-sm">{p}%</span>
+                  <span className="tv-num mt-0.5 block text-[10px] text-slate-500">${dollar}</span>
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-3">
+            <div className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.06]">
+              <div
+                className={cn(
+                  "h-full rounded-full transition-[width] duration-200",
+                  riskTooHigh ? "bg-amber-400" : "bg-[var(--tv-accent)]",
+                )}
+                style={{ width: `${gaugePct}%` }}
+              />
             </div>
-          ) : mode === "forex" && forex ? (
-            <div className="animate-fade-in">
-              <div className="relative text-center pt-2 pb-3">
-                <div className="tv-figure relative inline-block font-display text-6xl text-white">
-                  {forex.lots.toFixed(2)}
-                </div>
-                <div className="tv-label-wide relative mt-1 text-[var(--tv-highlight)]">
-                  {t("calc.standardLots")} · {pair.label}
-                </div>
+            <span className="tv-hint shrink-0">{t("calc.riskGauge")}</span>
+          </div>
+          {riskTooHigh && (
+            <p className="flex items-start gap-2 text-xs leading-relaxed text-amber-300">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
+              {t("calc.riskHigh").replace("{v}", fiveLossDrawdown)}
+            </p>
+          )}
+        </div>
+
+        {/* L'instrument : une paire (ou un point value), une distance de stop. */}
+        <div className="space-y-3 border-t border-[var(--tv-border)] pt-3">
+          {mode === "forex" ? (
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {FOREX_PAIRS.map((p, i) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setPairPersisted(i)}
+                    className={chip(i === pairIdx)}
+                  >
+                    {p.label}
+                  </button>
+                ))}
               </div>
+              <label className="block space-y-1.5">
+                <span className="tv-label block text-slate-500">{t("calc.stopPips")}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.1"
+                  min={0}
+                  value={stopPips}
+                  onChange={(e) => setStopPipsPersisted(e.target.value)}
+                  placeholder="20"
+                  className={inputClass}
+                />
+              </label>
+            </>
+          ) : (
+            <>
+              <div className="flex flex-wrap gap-1.5">
+                {POINT_VALUES.map((p) => (
+                  <button
+                    key={p.label}
+                    type="button"
+                    onClick={() => setPointValuePersisted(String(p.value))}
+                    className={chip(pointValue === String(p.value))}
+                  >
+                    {p.label} <span className="tv-num font-medium text-slate-500">${p.value}</span>
+                  </button>
+                ))}
+              </div>
+              <label className="block space-y-1.5">
+                <span className="tv-label block text-slate-500">{t("calc.stopPoints")}</span>
+                <input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.25"
+                  min={0}
+                  value={stopPoints}
+                  onChange={(e) => setStopPointsPersisted(e.target.value)}
+                  placeholder="10"
+                  className={inputClass}
+                />
+              </label>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* ══ La taille, en direct ══ */}
+      <div
+        className={cn(
+          "glass animate-fade-in-up space-y-3 rounded-3xl p-4 md:sticky md:top-24",
+          hasResult && "border-[var(--tv-border-accent)]",
+        )}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <span className="tv-label text-slate-500">{t("calc.resultLive")}</span>
+          <span className="tv-hint">
+            {mode === "forex" ? t("calc.standardLots") : t("calc.contracts")}
+          </span>
+        </div>
+
+        {!hasResult ? (
+          <div className="py-6 text-center">
+            <Crosshair className="mx-auto mb-2 h-5 w-5 text-slate-600" aria-hidden />
+            <p className="tv-prose mx-auto max-w-[220px] text-slate-500">{t("calc.fillHint")}</p>
+          </div>
+        ) : mode === "forex" && forex ? (
+          <div className="animate-fade-in">
+            <div className="pb-2 text-center">
+              <div className="tv-figure text-5xl text-white">{forex.lots.toFixed(2)}</div>
+              <div className="tv-label-wide mt-1 text-[var(--tv-highlight)]">
+                {t("calc.standardLots")} · {pair.label}
+              </div>
+            </div>
+            <div className="divide-y divide-[var(--tv-border)]">
               <ResultRow label={t("calc.miniLots")} value={forex.miniLots.toFixed(1)} />
               <ResultRow label={t("calc.microLots")} value={forex.microLots.toFixed(0)} />
-              <ResultRow label={t("calc.units")} value={forex.units.toLocaleString()} />
+              <ResultRow label={t("calc.units")} value={forex.units.toLocaleString("en-US")} />
               <ResultRow
                 label={t("calc.pipValueAtSize")}
                 value={`$${forex.pipValueAtSize.toFixed(2)}`}
@@ -498,16 +411,16 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
                 accent
               />
             </div>
-          ) : futures ? (
-            <div className="animate-fade-in">
-              <div className="relative text-center pt-2 pb-3">
-                <div className="tv-figure relative inline-block font-display text-6xl text-white">
-                  {futures.contracts}
-                </div>
-                <div className="tv-label-wide relative mt-1 text-[var(--tv-highlight)]">
-                  {t("calc.contracts")}
-                </div>
+          </div>
+        ) : futures ? (
+          <div className="animate-fade-in">
+            <div className="pb-2 text-center">
+              <div className="tv-figure text-5xl text-white">{futures.contracts}</div>
+              <div className="tv-label-wide mt-1 text-[var(--tv-highlight)]">
+                {t("calc.contracts")}
               </div>
+            </div>
+            <div className="divide-y divide-[var(--tv-border)]">
               <ResultRow label={t("calc.stopPoints")} value={stopPoints} />
               <ResultRow label={t("calc.pointValue")} value={`$${parseFloat(pointValue) || 0}`} />
               <ResultRow
@@ -516,44 +429,42 @@ export default function LotSizeCalculator({ onAddTrade }: LotSizeCalculatorProps
                 accent
               />
             </div>
-          ) : null}
+          </div>
+        ) : null}
 
-          {hasResult && (
-            <>
-              <div className="flex items-center justify-between rounded-xl bg-white/[0.02] border border-white/[0.06] px-3 py-2 mt-3">
-                <span className="text-[10px] text-slate-500 uppercase tracking-wider">
-                  {t("calc.riskBudget")}
-                </span>
-                <span className="tv-figure tv-figure-secondary text-xs text-[var(--tv-highlight)]">
-                  ${riskDollar.toFixed(2)} · {riskPctNum || 0}% {t("calc.riskOfAccount")}
-                </span>
-              </div>
-
-              <div className="flex gap-2 mt-3">
-                <Button variant="subtle" onClick={copyResult} className="flex-1 h-10">
-                  {copied ? (
-                    <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  ) : (
-                    <Copy className="w-3.5 h-3.5" />
-                  )}
-                  {copied ? t("calc.copied") : t("calc.copy")}
-                </Button>
-                <Button variant="accent" onClick={onAddTrade} className="flex-1 h-10">
-                  <Plus className="w-3.5 h-3.5" /> {t("calc.logTrade")}
-                </Button>
-              </div>
-            </>
-          )}
-        </div>
+        {hasResult && (
+          <>
+            <div className="flex items-center justify-between gap-2 border-t border-[var(--tv-border)] pt-3 text-xs">
+              <span className="text-slate-500">{t("calc.riskBudget")}</span>
+              <span className="tv-figure text-[var(--tv-highlight)]">
+                ${riskDollar.toFixed(2)} · {riskPctNum || 0}% {t("calc.riskOfAccount")}
+              </span>
+            </div>
+            <div className="flex gap-2">
+              <Button variant="subtle" onClick={copyResult} className="h-9 flex-1">
+                {copied ? (
+                  <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden />
+                ) : (
+                  <Copy className="h-3.5 w-3.5" aria-hidden />
+                )}
+                {copied ? t("calc.copied") : t("calc.copy")}
+              </Button>
+              <Button variant="entry" onClick={onAddTrade} className="h-9 flex-1">
+                <Plus className="h-3.5 w-3.5" aria-hidden /> {t("calc.logTrade")}
+              </Button>
+            </div>
+          </>
+        )}
       </div>
-    </PageContainer>
+    </div>
   );
+  return embedded ? body : <PageContainer>{body}</PageContainer>;
 }
 
 function ResultRow({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
-    <div className="flex items-center justify-between h-9 px-3 rounded-xl odd:bg-white/[0.02]">
-      <span className="text-[11px] text-slate-500">{label}</span>
+    <div className="flex items-center justify-between gap-2 py-2">
+      <span className="text-xs text-slate-500">{label}</span>
       <span
         className={cn(
           "tv-figure text-sm",

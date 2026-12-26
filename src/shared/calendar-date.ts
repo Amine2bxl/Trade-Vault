@@ -38,6 +38,14 @@
  * fuseau explicite : c'est un réglage de séance, une autre question.
  */
 
+/**
+ * « 1er septembre », pas « 1 septembre » : `Intl` écrit le premier du mois en
+ * chiffre simple en français. À appliquer sur une date DÉJÀ formatée.
+ */
+export function withFrenchFirst(formatted: string, lang: string): string {
+  return lang.startsWith("fr") ? formatted.replace(/(^|\s)1(?=\s\p{L})/u, "$11er") : formatted;
+}
+
 /** La date civile d'un instant, dans le fuseau local. */
 export function localDateOf(date: Date): string {
   const y = date.getFullYear();

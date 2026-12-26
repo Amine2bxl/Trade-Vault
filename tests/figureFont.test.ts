@@ -1,15 +1,17 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("figure typeface — Lexend for numbers, Inter for text", () => {
-  test("the figure token is Lexend with Inter as immediate fallback", () => {
+describe("typeface — Geist for text and numbers (D-023), Inter as fallback", () => {
+  test("text, display and figure tokens are Geist with Inter as immediate fallback", () => {
     const styles = read("src/styles.css");
-    expect(styles).toMatch(/--font-figure:\s*\n?\s*"Lexend",\s*"Inter"/);
-    expect(styles).toMatch(/--font-lucid:\s*\n?\s*"Inter"/);
+    expect(styles).toMatch(/--font-figure:\s*\n?\s*"Geist",\s*"Inter"/);
+    expect(styles).toMatch(/--font-lucid:\s*\n?\s*"Geist",\s*"Inter"/);
+    expect(styles).toMatch(/--font-sans:\s*\n?\s*"Geist",\s*"Inter"/);
+    expect(styles).toMatch(/--font-display:\s*\n?\s*"Geist",\s*"Inter"/);
   });
 
   test("numeric classes still resolve through the figure token", () => {
@@ -19,14 +21,21 @@ describe("figure typeface — Lexend for numbers, Inter for text", () => {
     expect(styles).toMatch(/\.tv-label\s*\{[^}]*font-family:\s*var\(--font-lucid\)/s);
   });
 
-  test("Lexend is loaded from Google Fonts alongside Inter", () => {
+  test("fonts are served by LUNEA, never by a third party", () => {
     const root = read("src/routes/__root.tsx");
-    expect(root).toContain("family=Lexend:wght@400;500;600;700;800");
-    expect(root).toContain("family=Inter:wght@400;500;600;700;800");
+    const fonts = read("src/shared/fonts.css");
+    expect(root).toContain('"/fonts/geist-v5-latin.woff2"');
+    expect(read("src/styles.css")).toContain('@import "./shared/fonts.css"');
+    for (const source of [root, fonts, read("src/shared/error-page.ts"), read("vercel.json")]) {
+      expect(source).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
+    }
+    const files = [...fonts.matchAll(/url\("(\/fonts\/[^"]+)"\)/g)].map((m) => m[1]);
+    expect(files.length).toBe(7);
+    for (const f of files) expect(existsSync(join(ROOT, "public", f)), f).toBe(true);
   });
 
   test("the design docs record the split", () => {
-    expect(read("docs/DESIGN_SYSTEM.md")).toContain("Lexend");
-    expect(read("docs/memory/DECISIONS.md")).toContain("D-022");
+    expect(read("docs/DESIGN_SYSTEM.md")).toContain("Geist");
+    expect(read("docs/memory/DECISIONS.md")).toContain("D-023");
   });
 });

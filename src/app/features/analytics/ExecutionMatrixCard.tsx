@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState } from "react";
 import { Card } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
@@ -132,7 +133,7 @@ export function ExecutionMatrixCard({ trades }: { trades: Trade[] }) {
             <Cell cell={matrix.badLoss} tone="bad" />
           </div>
           <p className="mt-2.5 text-xs text-slate-500">
-            {t("execMatrix.unassessed").replace("{n}", String(matrix.unassessed))}
+            {fill(t("execMatrix.unassessed"), { n: matrix.unassessed })}
           </p>
         </>
       )}

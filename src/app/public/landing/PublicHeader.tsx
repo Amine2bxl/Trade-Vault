@@ -1,41 +1,44 @@
-import { LiquidCta } from "@/shared/ui";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
 
 /**
- * L'EN-TÊTE DES PAGES PUBLIQUES SECONDAIRES (`/pricing`, et tout ce qui
- * suivra).
- *
- * Ce n'est PAS `MegaNav` : celui-ci porte un scrollspy, des ancres vers les
- * sections de la vitrine et une barre de progression, qui n'ont aucun sens
- * sur une page qui n'a ni ces sections ni cette longueur. Le monter ici
- * afficherait six liens dont cinq ne mènent nulle part depuis cette adresse.
- *
- * Il en garde en revanche la MATIÈRE (`.lp-nav-shell`), parce que changer
- * d'objet en changeant de page se lit comme changer de site. Même forme,
- * même densité, mêmes deux actions, au même endroit. Il ne réagit
- * simplement pas au défilement : il n'y a rien sous quoi glisser.
+ * L'en-tête des pages publiques secondaires (`/pricing`, pages légales) :
+ * la MÊME barre que la vitrine — logo à gauche, capsule de verre au centre,
+ * actions à droite — pour que changer de page ne change pas de site.
  */
 export function PublicHeader({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
   const { t } = useLandingT();
+
+  const items: GlassPillItem[] = [
+    { id: "product", label: t("nav.product"), href: "/#product" },
+    { id: "pricing", label: t("pricing.tag"), href: "/pricing", active: true },
+    { id: "faq", label: t("faq.tag"), href: "/#faq" },
+  ];
+
   return (
-    <header className="sticky top-0 z-[var(--tv-z-nav)] px-0 pt-0 sm:px-4 sm:pt-2">
+    <header className="sticky top-0 z-[var(--tv-z-nav)]">
+      <div aria-hidden="true" className="lp-nav-scrim" data-on="oui" />
       <div className="lp-nav-shell relative" data-collee="oui">
-        <div className="mx-auto flex h-[60px] max-w-[1280px] items-center justify-between px-4 md:px-6">
-          <a href="/" className="flex shrink-0 items-center gap-2.5">
-            <img
-              src={logoSrc}
-              alt="TradeVault"
-              width={30}
-              height={30}
-              className="h-8 w-8 object-contain"
-            />
-            <span className="hidden font-display text-[1.15rem] font-bold leading-none tracking-[-0.02em] text-white sm:block">
-              TradeVault
-            </span>
+        <div className="lp-nav-wrap">
+          <a
+            href="/"
+            className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0 lg:justify-self-start"
+          >
+            <LuneaSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="LUNEA" />
+            <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
-          <div className="flex items-center gap-1.5">
+
+          <GlassPillNav
+            items={items}
+            ariaLabel={t("nav.groupNavigate")}
+            className="hidden lg:inline-flex"
+          />
+
+          <div className="ml-auto flex items-center gap-1 justify-self-end md:gap-1.5">
             <div className="hidden sm:block">
               <LangMenu />
             </div>

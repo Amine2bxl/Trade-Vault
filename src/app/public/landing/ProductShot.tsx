@@ -1,3 +1,4 @@
+import { useLandingT } from "./i18n";
 import { shot } from "./shots";
 
 /**
@@ -56,7 +57,8 @@ export function ProductShot({
    */
   retardFlottement?: number;
 }) {
-  const src = shot(nom);
+  const { lang } = useLandingT();
+  const src = shot(nom, lang);
   if (!src) return null;
   /* LA VARIANTE TÉLÉPHONE, quand elle existe.
    *
@@ -64,7 +66,7 @@ export function ProductShot({
    * produit s'y est replié tout seul, donc son texte est lisible à l'échelle
    * 1 au lieu d'être réduit à 26 %. Absente, on sert la capture de bureau —
    * c'est un repli, pas une panne. */
-  const srcMobile = shot(`${nom}-m`);
+  const srcMobile = shot(`${nom}-m`, lang);
 
   return (
     /* `data-shot` porte le nom de l'écran jusqu'au CSS. Sur téléphone, chaque

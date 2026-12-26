@@ -3,15 +3,13 @@ import { openTrades } from "@/app/utils/navigate";
 import {
   X,
   Trash2,
-  ArrowUpRight,
-  ArrowDownRight,
-  Minus,
   Target,
   ChevronLeft,
   ChevronRight,
   Star,
   Images,
   Eye,
+  Pencil,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
@@ -70,6 +68,8 @@ interface TradeDetailModalProps {
   positionLabel?: string;
   /** Deletes one of the shown trades (confirm handled by the caller). */
   onDelete?: (id: string) => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEdit?: (trade: Trade) => void;
   /** Journée favorite (calendrier) : l'étoile est optionnelle. */
   favorite?: boolean;
   onToggleFavorite?: () => void;
@@ -101,6 +101,7 @@ export default function TradeDetailModal({
   hasNext,
   positionLabel,
   onDelete,
+  onEdit,
   favorite = false,
   onToggleFavorite,
 }: TradeDetailModalProps) {
@@ -195,7 +196,12 @@ export default function TradeDetailModal({
   const screenshotUrls = useScreenshotUrls(trades.flatMap((tr) => tr.screenshots));
   const dayPnl = trades.reduce((s, t) => s + t.pnl, 0);
   const d = new Date(date + "T12:00:00");
-  const dateStr = `${d.toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" })}, '${String(d.getFullYear()).slice(-2)}`;
+  const dateStr = d.toLocaleDateString(locale, {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  });
   const daysForHistory = useMemo(() => [date], [date]);
   const economicHistory = useEconomicHistory(daysForHistory);
   const macro = getMacroEvents(date, economicHistory.events);
@@ -251,6 +257,7 @@ export default function TradeDetailModal({
         hasNext={hasNext}
         positionLabel={positionLabel}
         onDelete={onDelete}
+        onEdit={onEdit}
         intents={intents}
         reflections={reflections}
         assessments={assessments}
@@ -280,7 +287,7 @@ export default function TradeDetailModal({
         // son contenu au lieu de laisser un grand vide sous les chiffres.
         activeHasShots ? "md:h-[min(88dvh,780px)] md:max-h-[88vh]" : "md:max-h-[88vh]",
       )}
-      backdropClassName="bg-black/70 backdrop-blur-md"
+      backdropClassName="bg-black/80"
     >
       <div
         className="flex h-full min-h-0 flex-col"
@@ -342,14 +349,14 @@ export default function TradeDetailModal({
           </div>
           <div className="flex shrink-0 items-center gap-1.5 md:gap-2.5">
             {onNavigate && (
-              <div className="flex items-center gap-0.5">
+              <div className="flex items-center gap-0.5 rounded-xl border border-[var(--tv-border)] p-0.5">
                 <button
                   type="button"
                   onClick={() => onNavigate(-1)}
                   disabled={!hasPrev}
                   aria-label={t("common.previous")}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
                     hasPrev
                       ? "text-slate-400 hover:bg-white/5 hover:text-white"
                       : "cursor-not-allowed text-slate-700",
@@ -368,7 +375,7 @@ export default function TradeDetailModal({
                   disabled={!hasNext}
                   aria-label={t("common.next")}
                   className={cn(
-                    "flex h-9 w-9 items-center justify-center rounded-xl transition-colors",
+                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
                     hasNext
                       ? "text-slate-400 hover:bg-white/5 hover:text-white"
                       : "cursor-not-allowed text-slate-700",
@@ -377,6 +384,20 @@ export default function TradeDetailModal({
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
+            )}
+            {onEdit && activeTrade && (
+              <button
+                type="button"
+                onClick={() => onEdit(activeTrade)}
+                aria-label={t("common.edit")}
+                title={t("common.edit")}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--tv-border)] px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[var(--tv-border-strong)] hover:bg-white/5 hover:text-white"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden />
+                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                  {t("common.edit")}
+                </span>
+              </button>
             )}
             {/* Le P&L de la journée n'a de sens QUE s'il y a plusieurs trades :
                 sur un trade seul, le montrer ici ET dans la fiche le répétait. */}
@@ -413,9 +434,9 @@ export default function TradeDetailModal({
         </header>
 
         {/* ── LE CORPS : une seule fiche à la fois, sans défilement ── */}
-        <div className="flex min-h-0 flex-1 flex-col gap-2.5 p-3 md:gap-3 md:p-4">
+        <div className="flex min-h-0 flex-1 flex-col">
           {trades.length > 1 && (
-            <div className="flex shrink-0 gap-1.5 overflow-x-auto pb-0.5">
+            <div className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-0.5 pt-3 md:px-6">
               {trades.map((tr, i) => (
                 <button
                   key={tr.id}
@@ -423,7 +444,7 @@ export default function TradeDetailModal({
                   onClick={() => setActiveIdx(i)}
                   aria-pressed={i === activeIdx}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-xl border px-2.5 py-1.5 text-xs font-semibold transition-colors",
+                    "inline-flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors",
                     i === activeIdx
                       ? "border-[var(--tv-border-accent)] bg-white/[0.07] text-white"
                       : "border-white/[0.07] text-slate-400 hover:bg-white/[0.04] hover:text-slate-200",
@@ -469,62 +490,35 @@ export default function TradeDetailModal({
               const panelPair = (first: boolean, second: boolean) =>
                 first && second ? "grid-cols-2" : "grid-cols-1";
               return (
-                <article
-                  key={trade.id}
-                  className="flex min-h-0 max-h-[calc(100dvh-170px)] flex-1 flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-[var(--tv-plate-1)] md:max-h-[calc(88dvh-150px)]"
-                >
+                <div key={trade.id} className="flex min-h-0 flex-1 flex-col overflow-hidden">
                   {/* Identité du trade : une seule ligne, résultat à droite. */}
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 md:px-5">
-                    <div className="flex min-w-0 items-center gap-3">
-                      <div
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 md:px-6">
+                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+                      <SymbolLogo symbol={trade.symbol} size="sm" />
+                      <span className="text-base font-bold text-white">{trade.symbol}</span>
+                      <span
                         className={cn(
-                          "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
-                          be
-                            ? "bg-slate-500/15"
-                            : trade.pnl >= 0
-                              ? "bg-emerald-500/15"
-                              : "bg-red-500/15",
+                          "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
+                          directionBadgeClass(trade.direction),
                         )}
                       >
-                        {be ? (
-                          <Minus className="h-5 w-5 text-slate-300" />
-                        ) : trade.pnl >= 0 ? (
-                          <ArrowUpRight className="h-5 w-5 text-emerald-400" />
-                        ) : (
-                          <ArrowDownRight className="h-5 w-5 text-red-400" />
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <SymbolLogo symbol={trade.symbol} size="sm" />
-                          <span className="text-base font-bold text-white">{trade.symbol}</span>
-                          <span
-                            className={cn(
-                              "rounded-md px-2 py-0.5 text-[10px] font-bold",
-                              directionBadgeClass(trade.direction),
-                            )}
-                          >
-                            {directionLabel(trade.direction)}
-                          </span>
-                          {session && (
-                            <span className="tv-label rounded bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
-                              {t(`session.${session}` as never)}
-                            </span>
-                          )}
-                        </div>
-                        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                          {trade.strategy && (
-                            <button
-                              type="button"
-                              onClick={() => openTrades({ strategy: trade.strategy })}
-                              title={t("links.tradesWith").replace("{v}", trade.strategy)}
-                              className="text-xs text-slate-500 underline-offset-2 hover:text-white hover:underline"
-                            >
-                              {trade.strategy}
-                            </button>
-                          )}
-                        </div>
-                      </div>
+                        {directionLabel(trade.direction)}
+                      </span>
+                      {session && (
+                        <span className="tv-label rounded-md bg-white/10 px-1.5 py-0.5 text-white/70">
+                          {t(`session.${session}` as never)}
+                        </span>
+                      )}
+                      {trade.strategy && (
+                        <button
+                          type="button"
+                          onClick={() => openTrades({ strategy: trade.strategy })}
+                          title={t("links.tradesWith").replace("{v}", trade.strategy)}
+                          className="max-w-[180px] truncate text-xs text-slate-500 underline-offset-2 hover:text-white hover:underline"
+                        >
+                          {trade.strategy}
+                        </button>
+                      )}
                     </div>
                     <div className="flex shrink-0 items-center gap-3">
                       <FavoriteButton
@@ -543,12 +537,16 @@ export default function TradeDetailModal({
                     </div>
                   </div>
 
-                  {/* Deux colonnes, toujours : à gauche la preuve visuelle et
-                      le récit, à droite les mesures et l'analyse. Sans capture,
-                      la colonne gauche garde sa place avec un état vide net au
-                      lieu d'une fiche qui s'étire en pleine largeur. */}
-                  <div className="grid min-h-0 flex-1 gap-3 overflow-hidden p-3 md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)] md:gap-4 md:p-4">
-                    <div className="flex min-h-0 min-w-0 flex-col gap-3">
+                  {/* Deux colonnes à plat, séparées par un filet : la preuve
+                      visuelle et le récit à gauche, les mesures et l'analyse
+                      à droite. Aucun panneau encadré dans la fiche. */}
+                  <div
+                    className={cn(
+                      "grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]",
+                      hasShots && "md:overflow-hidden",
+                    )}
+                  >
+                    <div className="flex min-h-0 min-w-0 flex-col px-4 py-4 md:overflow-y-auto md:px-6">
                       {hasShots ? (
                         <TradeGallery
                           trade={trade}
@@ -556,15 +554,13 @@ export default function TradeDetailModal({
                           onOpen={(paths, index) => setLightbox({ paths, index })}
                         />
                       ) : (
-                        <div className="tv-tdetail-empty flex min-h-[168px] flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/[0.09] bg-white/[0.015] px-4 text-center">
-                          <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/[0.04] text-slate-500">
-                            <Images className="h-4.5 w-4.5" aria-hidden />
-                          </span>
-                          <span className="text-xs text-slate-500">{t("tradeDetail.noChart")}</span>
+                        <div className="tv-tdetail-empty flex min-h-[140px] flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
+                          <Images className="h-5 w-5" aria-hidden />
+                          <span className="text-xs">{t("tradeDetail.noChart")}</span>
                         </div>
                       )}
                       {trade.notes && (
-                        <section className="tv-tdetail-panel flex min-h-0 flex-1 flex-col">
+                        <section className="tv-tdetail-section flex min-h-0 flex-col">
                           <span className="tv-label mb-2 flex shrink-0 items-center gap-1.5 text-slate-500">
                             {t("tradeDetail.notes")}
                           </span>
@@ -574,57 +570,47 @@ export default function TradeDetailModal({
                         </section>
                       )}
                     </div>
-                    {/* Colonne droite : les mesures et l'analyse, en panneaux
-                        symétriques qui tiennent dans la fenêtre. */}
-                    <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col gap-2.5 overflow-y-auto pr-0.5">
-                      <TradeMetrics trade={trade} includeRR={false} />
-                      <div className={cn("grid gap-2.5", panelPair(true, true))}>
-                        <section className="tv-tdetail-panel">
+                    {/* Colonne droite : mesures puis analyse, en sections
+                        plates séparées par des filets. */}
+                    <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.06] px-4 py-4 md:overflow-y-auto md:border-l md:border-t-0 md:px-6">
+                      <section className="tv-tdetail-section tv-tdetail-section-first">
+                        <TradeMetrics trade={trade} includeRR={false} />
+                      </section>
+                      <section className="tv-tdetail-section">
+                        <div className="grid gap-4 sm:grid-cols-2">
                           <TradeRisk trade={trade} />
-                        </section>
-                        <section className="tv-tdetail-panel">
                           <TradeConfidence trade={trade} />
-                        </section>
-                      </div>
-                      {(hasConfluences || hasMistakes) && (
-                        <div className={cn("grid gap-2.5", panelPair(hasConfluences, hasMistakes))}>
-                          {hasConfluences && (
-                            <section className="tv-tdetail-panel">
-                              <TradeConfluences trade={trade} />
-                            </section>
-                          )}
-                          {hasMistakes && (
-                            <section className="tv-tdetail-panel">
-                              <TradeMistakes trade={trade} />
-                            </section>
-                          )}
                         </div>
+                      </section>
+                      {(hasConfluences || hasMistakes) && (
+                        <section className="tv-tdetail-section">
+                          <div className={cn("grid gap-4", panelPair(hasConfluences, hasMistakes))}>
+                            {hasConfluences && <TradeConfluences trade={trade} />}
+                            {hasMistakes && <TradeMistakes trade={trade} />}
+                          </div>
+                        </section>
                       )}
                       {(hasExec || hasFlow) && (
-                        <div className={cn("grid gap-2.5", panelPair(hasExec, hasFlow))}>
+                        <section className="tv-tdetail-section flex flex-col gap-4">
                           {hasExec && (
-                            <section className="tv-tdetail-panel">
-                              <TradeExecution
-                                tradeId={trade.id}
-                                assessment={assessments[trade.id] ?? null}
-                              />
-                            </section>
+                            <TradeExecution
+                              tradeId={trade.id}
+                              assessment={assessments[trade.id] ?? null}
+                            />
                           )}
                           {hasFlow && (
-                            <section className="tv-tdetail-panel">
-                              <TradeIntentFlow
-                                trade={trade}
-                                intent={intent}
-                                reflection={reflection}
-                                showResult={false}
-                              />
-                            </section>
+                            <TradeIntentFlow
+                              trade={trade}
+                              intent={intent}
+                              reflection={reflection}
+                              showResult={false}
+                            />
                           )}
-                        </div>
+                        </section>
                       )}
                     </div>
                   </div>
-                </article>
+                </div>
               );
             })()}
         </div>

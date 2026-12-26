@@ -154,7 +154,7 @@ const day = (v: unknown) =>
 export const getEconomicCalendar: ToolDefinition = {
   name: "get_economic_calendar",
   description:
-    "Read the economic calendar (same data as TradeVault's Economic News page): scheduled " +
+    "Read the economic calendar (same data as LUNEA's Economic News page): scheduled " +
     "releases with New York time (America/New_York), currency, impact, forecast, previous and " +
     "actual once published. Args: `date` (YYYY-MM-DD) or `since`+`until` (max 14 days), " +
     "`impact` ('high' default = high only, 'medium' = high+medium, 'all'), `currencies` " +

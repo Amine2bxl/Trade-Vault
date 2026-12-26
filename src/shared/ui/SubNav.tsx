@@ -7,11 +7,9 @@ import { cn } from "./cn";
  * Le produit avait deux niveaux de navigation et il en manquait un troisième :
  *
  *   1. le rail — la section (Préparation, Journal, Analyse…) ;
- *   2. `SectionTabs` — la vue de la section (Analytics, Rapports, Monte-Carlo),
- *      qui disparaît sous 768px au profit d'un sélecteur ;
- *   3. …et rien pour les PARTIES d'une même vue.
+ *   2. …et rien pour les PARTIES d'une même vue.
  *
- * Sans ce troisième cran, une page à six parties n'avait qu'une réponse : les
+ * Sans ce deuxième cran, une page à six parties n'avait qu'une réponse : les
  * empiler toutes dans un rouleau de quatre écrans, et laisser le trader
  * chercher. Le Plan de trading faisait exactement ça — six sections
  * `glass-strong` ouvertes en même temps, dont il n'en modifie qu'une.

@@ -3,6 +3,7 @@ import { History, Plug, Unplug } from "@/shared/ui/icons";
 import {
   Badge,
   Button,
+  InfoTip,
   SelectPicker,
   SettingsFact,
   SettingsGroup,
@@ -133,13 +134,13 @@ const PAIR_ERRORS: Record<string, TKey> = {
   network: "platforms.errNetwork",
 };
 
-function relative(iso: string | null, t: (k: TKey) => string): string {
+function relative(iso: string | null, t: (k: TKey) => string, lang: string): string {
   if (!iso) return t("platforms.never");
   const s = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 1000));
   if (s < 60) return t("platforms.justNow");
   const m = Math.round(s / 60);
   if (m < 60) return t("platforms.minutesAgo").replace("{n}", String(m));
-  return new Date(iso).toLocaleString();
+  return new Date(iso).toLocaleString(lang, { dateStyle: "medium", timeStyle: "short" });
 }
 
 /** Banc `/dev/ui?screen=platforms` : l'écran rendu sans session ni base. */
@@ -150,7 +151,7 @@ export interface PlatformsPreview {
 }
 
 export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPreview }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { user } = useAuth();
   const ctx = useAccounts();
   const { mainAccount, refresh } = ctx;
@@ -269,8 +270,12 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
       <SettingsHero
         media={<History className="h-5 w-5" />}
         mediaTone="accent"
-        title={t("platforms.heroTitle")}
-        subtitle={t("platforms.heroSub")}
+        title={
+          <span className="inline-flex items-center gap-1.5">
+            {t("platforms.heroTitle")}
+            <InfoTip text={t("platforms.heroSub")} />
+          </span>
+        }
         aside={
           <Badge variant={connection ? "accent" : "neutral"}>
             {connection ? t("platforms.stateConnected") : t("platforms.stateNotConnected")}
@@ -312,7 +317,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
           />
           <li className="tv-platform-node" data-state={appState}>
             <span className="tv-platform-dot" aria-hidden />
-            <span className="text-[13px] font-semibold text-white">TradeVault</span>
+            <span className="text-[13px] font-semibold text-white">LUNEA</span>
             <span className="tv-hint">
               {connectedAccount?.name ?? t("platforms.notConnectedShort")}
             </span>
@@ -332,7 +337,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
             value={
               <span className="inline-flex items-center gap-1.5">
                 {live && <span className="tv-platform-live" aria-hidden />}
-                {relative(connection?.lastSeenAt ?? null, t)}
+                {relative(connection?.lastSeenAt ?? null, t, lang)}
               </span>
             }
           />
@@ -363,7 +368,9 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
           </SettingsRow>
         )}
         {!ext.status.installed && (
-          <SettingsRow label={t("platforms.install")} hint={t("platforms.installHint")} />
+          <SettingsRow label={t("platforms.install")} hint={t("platforms.installHint")}>
+            <span className="text-[13px] text-slate-400">{t("platforms.extensionMissing")}</span>
+          </SettingsRow>
         )}
         {connection ? (
           <SettingsRow
@@ -371,7 +378,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
             hint={t("platforms.tokenHint").replace(
               "{date}",
               connection.tokenExpiresAt
-                ? new Date(connection.tokenExpiresAt).toLocaleDateString()
+                ? new Date(connection.tokenExpiresAt).toLocaleDateString(lang)
                 : "—",
             )}
           >
@@ -411,13 +418,13 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
                 </Badge>
                 <span className="tv-hint truncate">
                   {t("platforms.openSince")}{" "}
-                  {new Date(p.openedAt).toLocaleString(undefined, { timeZone: p.sourceTimezone })}
+                  {new Date(p.openedAt).toLocaleString(lang, { timeZone: p.sourceTimezone })}
                 </span>
               </span>
             }
           >
             <span className="tv-figure text-right text-sm text-slate-300">
-              {p.openQuantity ?? "—"} @ {p.avgEntryPrice?.toLocaleString() ?? "—"}
+              {p.openQuantity ?? "—"} @ {p.avgEntryPrice?.toLocaleString("en-US") ?? "—"}
             </span>
           </SettingsRow>
         ))}
@@ -435,7 +442,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
                 <span className="font-semibold text-white">{e.symbol ?? "—"}</span>
                 <span className="text-slate-400">{e.positionStatus ?? ""}</span>
                 <span className="tv-hint truncate">
-                  {new Date(e.receivedAt).toLocaleTimeString()}
+                  {new Date(e.receivedAt).toLocaleTimeString(lang)}
                 </span>
               </span>
             }

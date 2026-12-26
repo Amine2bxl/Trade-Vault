@@ -9,6 +9,7 @@
 
 .landing-root {
   font-family:
+    "Geist",
     "Inter",
     ui-sans-serif,
     system-ui,
@@ -17,6 +18,9 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--tv-bg);
   color: #f7f8f8;
+  /* Même dessin des chiffres que le Dashboard de l'app (Geist tabulaire). */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
 }
 
 /* Le ciel de l'onboarding, en fond de vitrine (clin d'œil, 2026-11-15) :
@@ -27,6 +31,8 @@
 }
 
 .landing-root > main {
+  position: relative;
+  isolation: isolate;
   min-height: calc(100vh - 200px);
 }
 
@@ -193,28 +199,6 @@
 .landing-root a:focus-visible .lp-logo {
   filter: drop-shadow(0 0 8px rgb(var(--tv-accent-rgb) / 0.8))
     drop-shadow(0 0 30px rgb(var(--tv-accent-rgb) / 0.42));
-}
-
-/* ── LE MOT-SYMBOLE, JUSTE TEINTÉ ──
- *
- * Un dégradé qui part du blanc et finit à peine coloré : la première
- * syllabe reste blanche, la fin attrape le vert de la marque. À cette
- * amplitude on ne lit pas « du texte en dégradé », on lit un blanc qui
- * n'est pas tout à fait neutre — ce qui est le but. Le point d'arrivée est
- * un blanc mentholé, pas l'accent pur : l'accent sur un mot de 18px le
- * rendrait moins lisible que le reste de la barre, et un logotype ne doit
- * jamais être ce qui se lit le moins bien.
- *
- * `color: transparent` ne vaut que si le découpage sur le texte est
- * réellement pris en charge — sinon le mot disparaîtrait. La règle vit donc
- * sous `@supports`, et le `text-white` du balisage reste le repli. */
-@supports (background-clip: text) or (-webkit-background-clip: text) {
-  .landing-root .lp-mot {
-    background: linear-gradient(104deg, #ffffff 42%, #cffbe9 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
 }
 
 /* ══ LA JAUGE DE DÉFILEMENT ══
@@ -458,7 +442,7 @@
   pointer-events: none;
   background:
     radial-gradient(60% 46% at 50% 18%, rgb(var(--tv-accent-rgb) / 0.13), transparent 70%),
-    radial-gradient(52% 40% at 50% 88%, rgb(var(--tv-chart-green-rgb) / 0.075), transparent 72%);
+    radial-gradient(52% 40% at 50% 88%, rgb(255 255 255 / 0.05), transparent 72%);
   filter: blur(56px);
 }
 .landing-root .shot-frame > img {
@@ -840,7 +824,7 @@
  * vitrine : la graisse et l'ombre du texte. */
 .landing-root .btn-primary {
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
+  text-shadow: none;
 }
 
 /* ══ LE SURLIGNEUR ══
@@ -887,13 +871,14 @@
  * sombre ne sert plus qu'au survol d'appui, où l'assombrissement dit
  * « enfoncé ». */
 .landing-root .tv-accent-fill {
-  background: var(--tv-accent);
+  background: linear-gradient(180deg, #1d2024 0%, #0c0d0f 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   color: #ffffff;
   font-weight: 700;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
+  text-shadow: none;
 }
 .landing-root .tv-accent-fill:hover {
-  background: var(--tv-highlight);
+  background: linear-gradient(180deg, #272b30 0%, #111214 100%);
 }
 
 /* Les nappes de fond gagnent en présence. Elles étaient calibrées quand
@@ -926,51 +911,55 @@
  * `backdrop-filter` est posé en permanence, pas ajouté au défilement :
  * l'activer en cours de route recompose la couche et produit un
  * scintillement d'une image sur la plupart des navigateurs. */
-@media (min-width: 640px) {
-  .landing-root .lp-nav-shell {
-    margin: 10px auto 0;
-    max-width: 1240px;
-    /* LIQUID — la capsule de verre de l'app : rayon de feuille, flou et
-       saturation du matériau, arête spéculaire d'1px. */
-    border-radius: var(--radius-2xl);
-    padding-inline: 10px;
-    border: 1px solid var(--tv-glass-edge);
-    background: rgb(20 22 25 / 0.46);
-    -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-    backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-    box-shadow:
-      var(--tv-glass-specular),
-      0 10px 28px -26px rgb(0 0 0 / 0.8);
-    transition:
-      background-color 320ms var(--lp-expo),
-      border-color 320ms var(--lp-expo),
-      box-shadow 320ms var(--lp-expo);
-  }
-  .landing-root .lp-nav-shell[data-collee="oui"] {
-    border-color: var(--tv-border-strong);
-    background: rgb(20 22 25 / 0.82);
-    box-shadow:
-      var(--tv-glass-specular),
-      0 18px 40px -22px rgb(0 0 0 / 0.92);
+/* ══ LA BARRE DU HAUT — petite, comme celle d'Orbita ══
+ * Pas de cadre autour de toute la barre : seule la capsule des liens porte
+ * le verre. Un voile dégradé apparaît derrière elle dès qu'on défile, pour
+ * que le texte de la page ne traverse jamais les liens. */
+.landing-root .lp-nav-scrim {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 120px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--tv-bg) 0%,
+    rgb(var(--tv-bg-rgb) / 0.75) 55%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 300ms var(--lp-expo);
+}
+.landing-root .lp-nav-scrim[data-on="oui"] {
+  opacity: 1;
+}
+.landing-root .lp-nav-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 1240px;
+  height: 68px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 768px) {
+  .landing-root .lp-nav-wrap {
+    padding-inline: 24px;
+    height: 76px;
   }
 }
-
-/* Sous 640px la barre reprend la pleine largeur : une pilule à marges sur un
-   écran de 390px vole la place du logo. Même principe qu'au-dessus - la
-   forme est acquise dès le premier pixel, seule la densité varie. */
-@media (max-width: 639px) {
-  .landing-root .lp-nav-shell {
-    border-bottom: 1px solid transparent;
-    background: rgb(10 12 11 / 0.55);
-    backdrop-filter: blur(14px) saturate(135%);
-    transition:
-      background-color 320ms var(--lp-expo),
-      border-color 320ms var(--lp-expo);
+@media (min-width: 1024px) {
+  .landing-root .lp-nav-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    height: 84px;
   }
-  .landing-root .lp-nav-shell[data-collee="oui"] {
-    border-bottom-color: var(--tv-border);
-    background: rgb(10 12 11 / 0.9);
-  }
+}
+.landing-root .lp-nav-shell .lp-jauge {
+  bottom: 0;
+  left: 0;
+  right: 0;
+  border-radius: 0;
 }
 
 /* Le panneau mobile se déplie depuis le bord bas de la barre. `max-height`
@@ -1010,8 +999,7 @@
   overflow: hidden;
   border: 1px solid var(--tv-border-strong);
   border-radius: 14px;
-  background: rgb(12 14 13 / 0.96);
-  backdrop-filter: blur(18px) saturate(140%);
+  background: #0c0e0d;
   box-shadow: 0 24px 48px -24px rgb(0 0 0 / 0.95);
   transform-origin: top right;
 }
@@ -1166,12 +1154,11 @@
   align-items: center;
   border-radius: 999px;
   border: 1px solid var(--tv-border);
-  background: rgb(10 12 11 / 0.72);
+  background: #0a0c0b;
   padding: 0.45rem 0.55rem;
   font-size: 11px;
   font-weight: 600;
   color: var(--tv-text-muted);
-  backdrop-filter: blur(10px);
   transition:
     border-color 180ms ease,
     color 180ms ease,
@@ -1179,7 +1166,7 @@
 }
 .landing-root .cookie-pastille:hover {
   border-color: rgb(var(--tv-accent-rgb) / 0.4);
-  background: rgb(10 12 11 / 0.88);
+  background: #111312;
   color: #fff;
 }
 .landing-root .cookie-pastille[data-accepte="oui"] {
@@ -1332,34 +1319,18 @@
  *
  * Une liste de filets horizontaux ne dit pas qu'elle est cliquable, et une
  * fois une réponse ouverte, rien ne dit LAQUELLE : le titre blanc se perd
- * entre deux paragraphes gris. Deux signaux, et pas un de plus — un fond à
- * peine plus clair au survol, un rail d'accent sur la ligne ouverte.
- *
- * Le rail est posé en `::before` plutôt qu'en bordure gauche : une bordure
- * décalerait le texte de deux pixels à chaque ouverture, et la liste
- * entière tressauterait. */
+ * entre deux paragraphes gris. Le chevron
+ * et le titre blanc marquent la ligne ouverte ; le survol, un fond à peine
+ * plus clair. */
 .landing-root .faq-ligne {
   position: relative;
   border-bottom: 1px solid rgb(255 255 255 / 0.08);
   transition: background-color 180ms var(--lp-expo);
 }
-.landing-root .faq-ligne::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  left: -1rem;
-  width: 2px;
-  border-radius: 2px;
-  background: transparent;
-  transition: background-color 220ms var(--lp-expo);
-}
 @media (hover: hover) {
   .landing-root .faq-ligne:hover {
     background: rgb(255 255 255 / 0.015);
   }
-}
-.landing-root .faq-ligne[data-ouverte="oui"]::before {
-  background: var(--tv-accent);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1381,8 +1352,8 @@
 /* ── Le papier peint : celui de l'app (spec §3.1), fixe, sans animation. ── */
 .landing-root::before {
   background:
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(48rem 36rem at -6% 104%, rgb(var(--tv-accent-2-rgb) / 0.08), transparent 60%),
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.09), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.05), transparent 60%),
     radial-gradient(40rem 30rem at 50% 45%, rgb(255 255 255 / 0.025), transparent 70%);
 }
 .landing-root::after {
@@ -1599,8 +1570,8 @@
   width: 24px;
   height: 24px;
   margin-top: 1px;
-  background: rgb(var(--tv-chart-green-rgb) / 0.12);
-  color: var(--tv-chart-green);
+  background: rgb(255 255 255 / 0.08);
+  color: #ffffff;
 }
 
 /* ── LE HÉROS — centré, comme l'accueil de l'app ── */
@@ -1638,7 +1609,9 @@
    haut : on n'en garde que le haut, ce qu'un pouce verrait. */
 @media (max-width: 639px) {
   .landing-root .lq-hero-stage .shot-frame > picture > img {
-    max-height: 620px;
+    width: 100%;
+    max-width: none;
+    height: 620px;
     object-fit: cover;
     object-position: top;
   }
@@ -1715,7 +1688,8 @@
   color: var(--tv-text-primary);
 }
 .landing-root .lq-action--primary {
-  background: var(--tv-cta);
+  background: linear-gradient(180deg, #1d2024 0%, #0c0d0f 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   color: #fff;
 }
 .landing-root .lq-step-num {
@@ -1825,15 +1799,6 @@
   overflow: hidden;
   padding: 28px;
 }
-/* Le rail rouge porte seul le sens « ce que ça coûte » : trois pixels, pas
-   un aplat. */
-.landing-root .lq-rail {
-  position: absolute;
-  inset-block: 0;
-  left: 0;
-  width: 3px;
-  background: var(--tv-chart-red);
-}
 .landing-root .lq-price-tile {
   display: flex;
   flex-direction: column;
@@ -1877,4 +1842,27 @@
 }
 .landing-root .lq-faq .faq-ligne:last-child {
   border-bottom: 0;
+}
+
+/* ── LES TACHES DE LUMIÈRE (D-031) ────────────────────────────────────────
+   Blanches et grises, de biais, de plus en plus bas dans la page : la même
+   profondeur que dans l'application. Le motif se répète tous les 2600 px,
+   derrière les sections. */
+.landing-root > main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(46rem 30rem at 12% 14%, rgb(255 255 255 / 0.11), transparent 70%),
+    radial-gradient(38rem 40rem at 94% 38%, rgb(200 206 214 / 0.12), transparent 70%),
+    radial-gradient(48rem 30rem at 30% 64%, rgb(255 255 255 / 0.08), transparent 70%),
+    radial-gradient(40rem 34rem at 82% 88%, rgb(188 194 204 / 0.1), transparent 70%);
+  background-size: 100% 2600px;
+}
+@media print {
+  .landing-root > main::before {
+    display: none;
+  }
 }

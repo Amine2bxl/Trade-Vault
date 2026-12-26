@@ -1,13 +1,14 @@
-import { useState, useMemo, useEffect, type CSSProperties } from "react";
+import { fill } from "@/shared/plural";
+import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import {
-  Plus,
   ArrowUpDown,
   Pencil,
   Trash2,
-  Eye,
   ChevronDown,
   ChevronUp,
+  ChevronLeft,
+  ChevronRight,
   Trash,
   Download,
   Target,
@@ -18,7 +19,7 @@ import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import {
   computeStats,
-  formatPct,
+  formatWinRate,
   formatPnl,
   formatShortDate,
   directionLabel,
@@ -30,15 +31,13 @@ import { stripRichText } from "@/shared/richText";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import TradeDetailModal from "./TradeDetailModal";
+import { PnlCurve } from "@/app/trading/PnlCurve";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import {
   PageContainer,
   Button,
   EmptyState,
-  Badge,
-  Card,
   PageControls,
   FilterControls,
   FilterSection,
@@ -50,6 +49,7 @@ import {
   rangeBounds,
   type RangeValue,
 } from "@/shared/ui";
+import "./journal.css";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { compareChronological } from "@/app/trading/tradeOrder";
 import { currencySymbol } from "@/shared/currency";
@@ -57,6 +57,7 @@ import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
+import { weekdayNames } from "@/shared/weekday";
 
 interface JournalProps {
   trades: Trade[];
@@ -66,7 +67,6 @@ interface JournalProps {
   onDelete: (id: string) => void;
   onDeleteAll: () => void;
   onAdd: () => void;
-  onOpenMissed: () => void;
 }
 type PeriodPreset = "all" | "7d" | "30d" | "90d" | "1y";
 const PERIOD_DAYS: Record<PeriodPreset, number | null> = {
@@ -89,18 +89,8 @@ type SortKey = "date" | "symbol" | "pnl" | "strategy" | "rMultiple";
 type SortDir = "asc" | "desc";
 type ResultFilter = "all" | "win" | "loss" | "be";
 
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 25;
 const FILTERS_STORAGE_KEY = "tv.journal.filters";
-
-/* LES NOMS DE JOURS VIENNENT D'`Intl`, PAS D'UNE LISTE.
-   Ils étaient écrits en français en dur — « Dim, Lun, Mar… » — dans une
-   application traduite en douze langues. `Intl` les donne dans la langue de
-   l'utilisateur, et l'index 0 y désigne bien le dimanche, comme
-   `Date.getDay()`. La semaine de référence part du dimanche 2023-01-01. */
-function dayNames(locale: string): string[] {
-  const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-  return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(2023, 0, 1 + i)));
-}
 
 interface StoredFilters {
   /** Setups retenus — vide : tous. (Anciennement une chaîne unique.) */
@@ -144,8 +134,6 @@ export default function Journal({
   onQuickEdit,
   onDelete,
   onDeleteAll,
-  onAdd,
-  onOpenMissed,
 }: JournalProps) {
   const { t, lang } = useT();
   const stored = useMemo(loadStoredFilters, []);
@@ -191,7 +179,8 @@ export default function Journal({
     setFocusId(null);
     clearFocus("trade");
   };
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [page, setPage] = useState(1);
+  const listRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     try {
@@ -211,8 +200,8 @@ export default function Journal({
   }, [strategies, resultFilter, sortKey, sortDir, days]);
 
   useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [strategies, resultFilter, days, period, favoritesOnly]);
+    setPage(1);
+  }, [strategies, resultFilter, days, period, favoritesOnly, searchQuery, sortKey, sortDir]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
@@ -283,9 +272,56 @@ export default function Journal({
 
   const summary = useMemo(() => computeStats(filtered), [filtered]);
 
-  const shown = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
-  const hasMore = filtered.length > visibleCount;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const safePage = Math.min(page, pageCount);
+  const pageStart = (safePage - 1) * PAGE_SIZE;
+  const shown = useMemo(
+    () => filtered.slice(pageStart, pageStart + PAGE_SIZE),
+    [filtered, pageStart],
+  );
   const viewing = viewingIdx !== null ? (filtered[viewingIdx] ?? null) : null;
+  useEffect(() => {
+    if (page > pageCount) setPage(pageCount);
+  }, [page, pageCount]);
+  /** Change de page et remonte en haut de la liste. */
+  const goToPage = (n: number) => {
+    setPage(n);
+    listRef.current?.scrollIntoView({ block: "start" });
+  };
+
+  /* LE FIL : trié par date, le journal se lit jour par jour. Un autre tri
+     mélange les jours — la liste redevient alors une seule plaque, et chaque
+     ligne porte sa date. Le total d'un jour compte TOUS ses trades retenus,
+     même ceux de la page suivante. */
+  const byDay = sortKey === "date";
+  const dayTotals = useMemo(() => {
+    const map = new Map<string, { pnl: number; n: number }>();
+    for (const tr of filtered) {
+      const d = map.get(tr.date) ?? { pnl: 0, n: 0 };
+      d.pnl += tr.pnl;
+      d.n += 1;
+      map.set(tr.date, d);
+    }
+    return map;
+  }, [filtered]);
+  const groups = useMemo(() => {
+    const out: { date: string; rows: { trade: Trade; index: number }[] }[] = [];
+    shown.forEach((trade, i) => {
+      const last = out[out.length - 1];
+      const row = { trade, index: pageStart + i };
+      if (last && (!byDay || last.date === trade.date)) last.rows.push(row);
+      else out.push({ date: trade.date, rows: [row] });
+    });
+    return out;
+  }, [shown, pageStart, byDay]);
+  const maxR = useMemo(
+    () => Math.max(1, ...filtered.map((tr) => Math.abs(measuredR(tr) ?? 0))),
+    [filtered],
+  );
+  const curve = useMemo(
+    () => [...filtered].sort(compareChronological).map((tr) => tr.pnl),
+    [filtered],
+  );
 
   const handleSort = (key: SortKey) => {
     if (sortKey === key) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
@@ -297,13 +333,13 @@ export default function Journal({
   const SortIcon = ({ col }: { col: SortKey }) => {
     if (sortKey !== col) return <ArrowUpDown className="w-3 h-3 text-slate-700" />;
     return sortDir === "asc" ? (
-      <ChevronUp className="w-3 h-3 text-cyan-400" />
+      <ChevronUp className="w-3 h-3 text-white/70" />
     ) : (
-      <ChevronDown className="w-3 h-3 text-cyan-400" />
+      <ChevronDown className="w-3 h-3 text-white/70" />
     );
   };
 
-  const jours = useMemo(() => dayNames(intlLocale(lang)), [lang]);
+  const jours = useMemo(() => weekdayNames(intlLocale(lang)), [lang]);
 
   /* Le compteur du bouton « Filtres » ne compte QUE ce qui est dans la
      feuille. La recherche et le segment Résultat restent visibles à l'écran :
@@ -391,9 +427,8 @@ export default function Journal({
   // La rangée d'onglets « List / Calendar / Missed » vivait ICI, en état
   // local : elle rendait `CalendarPage` et `MissedOpportunities` sans changer
   // l'URL, alors que ces deux écrans ONT une URL. Deux chemins pour un même
-  // écran, dont un seul mesurable et partageable. Ces onglets sont désormais
-  // ceux de la section Journal (`SectionTabs`), rendus par le shell, et ce
-  // sont de vrais liens.
+  // écran, dont un seul mesurable et partageable. Ils sont remplacés par
+  // les vrais liens de la section Journal, rendus par le shell.
 
   // Trades importés par la synchro broker et pas encore relus : la file se
   // relit dans l'ordre de la séance, le plus ancien d'abord.
@@ -414,19 +449,23 @@ export default function Journal({
               variant="subtle"
               size="sm"
               onClick={() => onEdit(pendingReview[0])}
-              title={t("journal.reviewPending").replace("{n}", String(pendingReview.length))}
+              title={fill(t("journal.reviewPending"), { n: pendingReview.length })}
               className="border-[var(--tv-border-accent)] text-[var(--tv-accent)]"
             >
               <ClipboardCheck className="h-3.5 w-3.5" />
               <span className="tv-figure">{pendingReview.length}</span>
-              <span className="hidden md:inline">{t("journal.reviewNow")}</span>
+              <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+                {t("journal.reviewNow")}
+              </span>
             </Button>
           )}
           {/* Le raccourci « Brokers » est retiré tant que la page est masquée
               (voir `HIDDEN_PAGES`). */}
           <Button variant="subtle" size="sm" onClick={() => exportTradesCSV(trades)}>
             <Download className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t("common.exportCsv")}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+              {t("common.exportCsv")}
+            </span>
           </Button>
           <Button
             variant="subtle"
@@ -435,85 +474,248 @@ export default function Journal({
             className="text-slate-400 hover:text-red-300 hover:border-red-500/25"
           >
             <Trash className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{t("common.deleteAll")}</span>
-          </Button>
-          {/* Il vivait au milieu de la RANGÉE DE FILTRES, en vert plein : une
-            navigation posée entre deux listes déroulantes. Sa place est ici,
-            avec les autres actions de la page — en `subtle`, parce que la
-            barre porte déjà un vert (« ajouter un trade ») et que deux verts
-            se disputent. */}
-          <Button variant="subtle" size="sm" onClick={onOpenMissed} title={t("missed.title")}>
-            <Target className="h-3.5 w-3.5" />
-            <span className="hidden md:inline">{t("missed.title")}</span>
+            <span className="sr-only md:not-sr-only md:whitespace-nowrap">
+              {t("common.deleteAll")}
+            </span>
           </Button>
         </PageControls>
-        <div className="hidden md:block">
-          <Button variant="entry" size="sm" onClick={onAdd}>
-            <Plus className="w-4 h-4" /> {t("common.addTrade")}
-          </Button>
-        </div>
       </div>
     ),
-    [trades, pendingReview, onEdit, onDeleteAll, onAdd, onOpenMissed, t],
+    [trades, pendingReview, onEdit, onDeleteAll, t],
   );
   usePageActions(headerActions);
 
-  /* LA PAGE NE DÉFILE PAS, LE BLOC DES TRADES SI.
-     Parcourir deux cents trades faisait défiler toute la page : les KPI et la
-     barre de filtres partaient avec, et il fallait remonter pour changer un
-     filtre. La page prend la hauteur réellement disponible (mesurée, comme le
-     calendrier) ; le bloc des trades en occupe le reste et défile seul. En
-     approchant du bas, la page suivante de trades se charge d'elle-même. */
-  const { boxRef, height } = useAvailableHeight();
-  const onListScroll = (e: React.UIEvent<HTMLElement>) => {
-    const el = e.currentTarget;
-    if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
-      setVisibleCount((c) => c + PAGE_SIZE);
-  };
-  const loadMore = hasMore && (
-    <div className="py-3 text-center">
-      <button
-        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-        className="tv-num rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
-      >
-        {t("journal.loadMore")} ({filtered.length - visibleCount})
-      </button>
-    </div>
+  /* 25 trades par page : jamais de défilement sans fin. */
+  const pager =
+    filtered.length > 0 ? (
+      <nav className="tv-pager" aria-label={t("common.pagination")}>
+        <span className="tv-pager-info tv-num">
+          {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)} / {filtered.length}
+        </span>
+        <div className="tv-pager-actions">
+          <button
+            type="button"
+            className="tv-pager-btn"
+            disabled={safePage <= 1}
+            onClick={() => goToPage(safePage - 1)}
+            aria-label={t("common.previous")}
+            title={t("common.previous")}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <span className="tv-pager-page tv-num">
+            {safePage} / {pageCount}
+          </span>
+          <button
+            type="button"
+            className="tv-pager-btn"
+            disabled={safePage >= pageCount}
+            onClick={() => goToPage(safePage + 1)}
+            aria-label={t("common.next")}
+            title={t("common.next")}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      </nav>
+    ) : null;
+
+  const dayLabel = useMemo(() => {
+    const weekday = new Intl.DateTimeFormat(intlLocale(lang), { weekday: "short" });
+    const month = new Intl.DateTimeFormat(intlLocale(lang), { month: "short" });
+    return (d: Date) => `${month.format(d)} · ${weekday.format(d)}`;
+  }, [lang]);
+  const sortButton = (key: SortKey, label: string, className?: string) => (
+    <button
+      type="button"
+      className={cn("jr-sort", className)}
+      data-on={sortKey === key}
+      aria-pressed={sortKey === key}
+      onClick={() => handleSort(key)}
+    >
+      {label.charAt(0).toUpperCase() + label.slice(1)}
+      <SortIcon col={key} />
+    </button>
   );
+
+  const renderRow = (trade: Trade, index: number) => {
+    const be = isBreakEven(trade);
+    const r = measuredR(trade);
+    const tone = be ? "text-slate-300" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400";
+    const share = r === null || be ? 0 : Math.min(1, Math.abs(r) / maxR) * 50;
+    return (
+      <div key={trade.id} className="jr-row group">
+        <button
+          type="button"
+          className="jr-open py-2"
+          onClick={() => setViewingIdx(index)}
+          aria-label={`${trade.symbol} ${directionLabel(trade.direction)} · ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`}
+        >
+          <SymbolLogo symbol={trade.symbol} size="sm" />
+          <span className="min-w-0">
+            <span className="flex items-center gap-1.5">
+              <span className="truncate text-sm font-semibold text-white">{trade.symbol}</span>
+              <span
+                className={cn(
+                  "shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold leading-none",
+                  directionBadgeClass(trade.direction),
+                )}
+              >
+                {directionLabel(trade.direction)}
+              </span>
+              {trade.isExample && (
+                <span className="tv-label shrink-0 text-amber-400">
+                  {t("journal.exampleBadge")}
+                </span>
+              )}
+              {trade.source === "backtest" && (
+                <span className="tv-label shrink-0 text-[var(--tv-highlight)]">
+                  {t("journal.backtestBadge")}
+                </span>
+              )}
+            </span>
+            <span className="block truncate text-xs text-slate-500 md:hidden">
+              {!byDay && `${formatShortDate(trade.date, lang)} · `}
+              {trade.strategy}
+            </span>
+          </span>
+        </button>
+        <span className="jr-wide min-w-0 text-[13px] text-slate-400">
+          <span className="truncate">{trade.strategy}</span>
+        </span>
+        <span className="jr-wide items-center gap-3">
+          <span className="tv-num w-20 shrink-0 text-xs text-slate-500">
+            {byDay ? trade.entryTime?.slice(0, 5) : formatShortDate(trade.date, lang)}
+          </span>
+          <span className="jr-rbar max-lg:hidden" aria-hidden="true">
+            {share > 0 && (
+              <span
+                style={{
+                  width: `${share}%`,
+                  [r !== null && r >= 0 ? "left" : "right"]: "50%",
+                  background: `rgb(var(--tv-chart-${r !== null && r >= 0 ? "green" : "red"}-rgb) / 0.8)`,
+                }}
+              />
+            )}
+          </span>
+        </span>
+        <span className="jr-wide jr-over">
+          {r === null ? (
+            // Sans R mesuré (risque inconnu, import broker ou à relire), rien
+            // à éditer ici : le formulaire garde le P&L observé et en déduit le R.
+            <span className="tv-figure text-sm text-slate-500">—</span>
+          ) : (
+            <QuickEditCell
+              value={trade.rMultiple}
+              suffix="R"
+              decimals={2}
+              disabled={be || !onQuickEdit}
+              onCommit={(v) => onQuickEdit?.(trade.id, { rMultiple: v })}
+              title={t("journal.quickEditR")}
+              className="tv-figure text-[13px] text-slate-300"
+            />
+          )}
+        </span>
+        <span className="jr-wide jr-over">
+          <QuickEditCell
+            value={trade.riskAmount}
+            prefix={currencySymbol()}
+            decimals={0}
+            min={0}
+            unknown={!(trade.riskAmount > 0)}
+            disabled={!onQuickEdit}
+            onCommit={(v) => onQuickEdit?.(trade.id, { riskAmount: v })}
+            title={t("journal.quickEditRisk")}
+            className="tv-figure text-[13px] text-slate-400"
+          />
+        </span>
+        <span className="text-right">
+          <span className={cn("tv-figure block text-sm font-semibold", tone)}>
+            {formatPnl(trade.pnl)}
+          </span>
+          {/* R MESURÉ seulement : « 0.0R » pour un risque inconnu se lisait
+              comme un trade neutre. */}
+          {r !== null && (
+            <span className="tv-figure block text-xs text-slate-500 md:hidden">
+              {`${r.toFixed(1)}R`}
+            </span>
+          )}
+        </span>
+        <span className="jr-over flex items-center justify-end gap-0.5 transition-opacity md:opacity-50 md:focus-within:opacity-100 md:group-hover:opacity-100 md:[&:has([data-active])]:opacity-100">
+          <FavoriteButton
+            active={isTradeFavorite(trade.id)}
+            onToggle={() => toggleTradeFavorite(trade.id)}
+            className="max-md:h-11 max-md:w-9"
+          />
+          <button
+            type="button"
+            onClick={() => onEdit(trade)}
+            aria-label={t("common.edit")}
+            title={t("common.edit")}
+            className="grid h-7 w-7 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-white/10 hover:text-white max-md:h-11 max-md:w-9"
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          {/* Supprimer vit dans le détail sur téléphone : un geste rare
+              n'occupe pas chaque ligne. */}
+          <button
+            type="button"
+            onClick={() => onDelete(trade.id)}
+            aria-label={t("common.delete")}
+            title={t("common.delete")}
+            className="grid h-7 w-7 place-items-center rounded-lg text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400 max-md:hidden"
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </span>
+      </div>
+    );
+  };
 
   return (
     <PageContainer>
-      <div ref={boxRef} style={height ? { height } : undefined} className="flex min-h-0 flex-col">
-        {/* Quatre cases statiques : un libellé, un chiffre, aucune interaction.
-          C'est `Kpi`, la case du produit — pas une tuile de carte réécrite
-          ici. Elles suivent donc la compaction de toutes les autres. */}
+      <div className="flex flex-col">
+        {/* LE RÉSULTAT DE LA SÉLECTION, et le chemin qui y mène. */}
         {filtered.length > 0 && (
-          <KpiGrid cols={4} className="mb-2.5 shrink-0">
-            <Kpi
-              label={t("stats.totalPnl")}
-              value={formatPnl(summary.totalPnl)}
-              tone={summary.totalPnl >= 0 ? "pos" : "neg"}
+          <section className="glass jr-hero dash-arrive">
+            <div className="min-w-0">
+              <span className="tv-label text-slate-500">{t("stats.totalPnl")}</span>
+              <div
+                className={cn(
+                  "tv-figure jr-hero-value",
+                  summary.totalPnl >= 0
+                    ? "text-[var(--tv-chart-green)]"
+                    : "text-[var(--tv-chart-red)]",
+                )}
+              >
+                {formatPnl(summary.totalPnl)}
+              </div>
+              <KpiGrid cols={4} className="-mx-2.5 mt-4">
+                <Kpi label={t("stats.trades")} value={String(summary.totalTrades)} />
+                <Kpi label={t("stats.winRate")} value={formatWinRate(summary)} />
+                <Kpi
+                  label={t("dashboard.avgRR")}
+                  value={summary.avgRR === null ? "—" : `${summary.avgRR.toFixed(2)}R`}
+                />
+                <Kpi
+                  label={t("dashboard.bestTrade")}
+                  value={formatPnl(summary.bestTrade?.pnl ?? 0)}
+                />
+              </KpiGrid>
+            </div>
+            <PnlCurve
+              steps={curve}
+              label={`${t("stats.totalPnl")} ${formatPnl(summary.totalPnl)}`}
+              className="jr-hero-curve"
             />
-            <Kpi label={t("stats.winRate")} value={formatPct(summary.winRate)} />
-            <Kpi
-              label={t("dashboard.avgRR")}
-              value={summary.avgRR === null ? "—" : `${summary.avgRR.toFixed(2)}R`}
-            />
-            <Kpi
-              /* « P&L » + la mention « BEST » se lisaient « P&L BEST », qui
-               n'est le nom de rien. La tuile a déjà un libellé pour ça. */
-              label={t("dashboard.bestTrade")}
-              value={formatPnl(summary.bestTrade?.pnl ?? 0)}
-              tone="pos"
-            />
-          </KpiGrid>
+          </section>
         )}
 
         {/* Deep-link filter actif — un chip qui permet de revenir à la vue complète */}
         {deepFilter.trades && deepFilter.trades.length > 0 && (
-          <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.06] px-3 py-2 text-xs">
-            <span className="tv-num text-cyan-300 font-semibold">
-              {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
+          <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
+            <span className="tv-num text-white font-semibold">
+              {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
             </span>
             <button
               onClick={() => setDeepFilter({})}
@@ -536,7 +738,7 @@ export default function Journal({
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("journal.searchPlaceholder")}
             enterKeyHint="search"
-            className="h-11 min-w-0 flex-1 rounded-xl border border-white/[0.06] bg-white/[0.03] px-3 text-sm text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-9 md:max-w-sm"
+            className="h-9 min-w-0 flex-1 rounded-[10px] border border-[var(--tv-border)] bg-white/[0.03] px-3 text-[13px] text-slate-200 outline-none transition-colors placeholder:text-slate-600 focus:border-[var(--tv-border-accent)] md:h-8 md:max-w-sm"
           />
           <FavoriteFilterToggle
             active={favoritesOnly}
@@ -648,334 +850,98 @@ export default function Journal({
           </FilterControls>
         </div>
 
-        {/* ── Mobile: Card List ── */}
-        <div
-          onScroll={onListScroll}
-          className="journal-scroll min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain md:hidden"
-        >
-          {trades.length === 0 ? (
-            <EmptyState
-              icon={<Target className="w-7 h-7" />}
-              title={t("empty.title")}
-              description={t("empty.subtitle")}
-              action={
-                <Button variant="accent" size="sm" onClick={onAdd}>
-                  <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                </Button>
-              }
-            />
-          ) : filtered.length === 0 ? (
-            <EmptyState
-              title={favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
-              action={
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => {
-                    setResultFilter("all");
-                    resetFilters();
-                  }}
-                >
-                  {t("common.all")}
-                </Button>
-              }
-            />
-          ) : (
-            shown.map((trade, i) => {
-              const be = isBreakEven(trade);
-              return (
-                <div
-                  key={trade.id}
-                  className="glass trade-card pm-item flex items-center overflow-hidden rounded-xl"
-                  style={{ "--d": `${0.1 + Math.min(i, 10) * 0.035}s` } as CSSProperties}
-                >
-                  {/* Une ligne par trade : le logo dit l'instrument, la
-                      couleur du montant dit l'issue. Supprimer vit dans le
-                      détail (un geste rare n'occupe pas chaque carte). */}
-                  <button
-                    type="button"
-                    className="grid min-h-14 min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-2 pl-3 text-left transition-opacity active:opacity-70"
-                    onClick={() => setViewingIdx(i)}
+        <div ref={listRef} className="scroll-mt-4">
+          {filtered.length === 0 ? (
+            trades.length === 0 ? (
+              <EmptyState
+                icon={<Target className="w-7 h-7" />}
+                title={t("empty.title")}
+                description={t("empty.subtitle")}
+                action={
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Button
+                      size="sm"
+                      onClick={() => window.dispatchEvent(new Event("tv:new-trade"))}
+                    >
+                      {t("common.addTrade")}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => window.dispatchEvent(new Event("tv:open-import"))}
+                    >
+                      {t("firstRun.import")}
+                    </Button>
+                  </div>
+                }
+              />
+            ) : (
+              <EmptyState
+                title={favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
+                action={
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setResultFilter("all");
+                      setSearchQuery("");
+                      resetFilters();
+                    }}
                   >
-                    <SymbolLogo symbol={trade.symbol} size="md" />
-                    <span className="min-w-0">
-                      <span className="flex items-center gap-1.5">
-                        <span className="truncate text-sm font-semibold text-white">
-                          {trade.symbol}
-                        </span>
+                    {t("common.all")}
+                  </Button>
+                }
+              />
+            )
+          ) : (
+            <>
+              <div className="jr-head" data-days={byDay}>
+                {sortButton("symbol", t("journal.colSymbol"))}
+                {sortButton("strategy", t("journal.colStrategy"))}
+                {sortButton("date", t("journal.colDate"))}
+                {sortButton("rMultiple", "R")}
+                <span className="jr-sort">{t("common.risk")}</span>
+                {sortButton("pnl", t("journal.colPnl"), "justify-end")}
+                <span />
+              </div>
+              {groups.map((group, g) => {
+                const total = dayTotals.get(group.date);
+                const day = new Date(`${group.date}T12:00:00`);
+                return (
+                  <section
+                    key={group.date}
+                    className="jr-day pm-item"
+                    data-days={byDay}
+                    style={{ "--d": `${0.08 + Math.min(g, 8) * 0.04}s` } as CSSProperties}
+                  >
+                    {byDay && total && (
+                      <header className="jr-day-head">
+                        <span className="tv-figure jr-day-num">{day.getDate()}</span>
+                        <span className="jr-day-name">{dayLabel(day)}</span>
                         <span
                           className={cn(
-                            "shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold leading-none",
-                            directionBadgeClass(trade.direction),
+                            "tv-figure jr-day-total",
+                            total.pnl > 0
+                              ? "text-emerald-400"
+                              : total.pnl < 0
+                                ? "text-red-400"
+                                : "text-slate-300",
                           )}
                         >
-                          {directionLabel(trade.direction)}
+                          {formatPnl(total.pnl)}
                         </span>
-                        {trade.isExample && (
-                          <span className="tv-label shrink-0 text-amber-400">
-                            {t("journal.exampleBadge")}
-                          </span>
-                        )}
-                        {trade.source === "backtest" && (
-                          <span className="tv-label shrink-0 text-[var(--tv-highlight)]">
-                            {t("journal.backtestBadge")}
-                          </span>
-                        )}
-                      </span>
-                      <span className="tv-prose block truncate text-slate-500">
-                        <span className="tv-num">{formatShortDate(trade.date)}</span>
-                        {trade.strategy ? ` · ${trade.strategy}` : ""}
-                      </span>
-                    </span>
-                    <span className="shrink-0 text-right">
-                      <span
-                        className={cn(
-                          "tv-figure block text-sm leading-tight",
-                          be
-                            ? "text-slate-300"
-                            : trade.pnl >= 0
-                              ? "text-emerald-400"
-                              : "text-red-400",
-                        )}
-                      >
-                        {formatPnl(trade.pnl)}
-                      </span>
-                      {(() => {
-                        // R MESURÉ seulement : « 0.0R » pour un risque inconnu
-                        // se lisait comme un trade neutre.
-                        const r = measuredR(trade);
-                        return (
-                          <span
-                            className={cn(
-                              "tv-figure tv-figure-secondary block text-xs",
-                              be || r === null
-                                ? "text-slate-400"
-                                : r >= 0
-                                  ? "text-emerald-400/60"
-                                  : "text-red-400/60",
-                            )}
-                          >
-                            {r === null ? "—" : `${r.toFixed(1)}R`}
-                          </span>
-                        );
-                      })()}
-                    </span>
-                  </button>
-                  <FavoriteButton
-                    active={isTradeFavorite(trade.id)}
-                    onToggle={() => toggleTradeFavorite(trade.id)}
-                    className="h-11 w-11"
-                  />
-                  <button
-                    onClick={() => onEdit(trade)}
-                    aria-label={t("common.edit")}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors active:bg-cyan-500/10 active:text-cyan-400"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              );
-            })
+                      </header>
+                    )}
+                    <div className="glass jr-plate">
+                      {group.rows.map(({ trade, index }) => renderRow(trade, index))}
+                    </div>
+                  </section>
+                );
+              })}
+              {pager}
+            </>
           )}
-          {loadMore}
         </div>
-
-        {/* ── Desktop: Table ── */}
-        <Card
-          className="dash-arrive hidden min-h-0 flex-1 flex-col overflow-hidden md:flex"
-          style={{ "--d": "0.08s" } as CSSProperties}
-        >
-          <div
-            onScroll={onListScroll}
-            className="journal-scroll min-h-0 flex-1 overflow-auto overscroll-contain"
-          >
-            <table className="w-full min-w-[880px]">
-              <thead className="sticky top-0 z-10 bg-[var(--tv-plate-1)]">
-                <tr className="border-b border-white/[0.06]">
-                  {(["date", "symbol", "strategy", "pnl", "rMultiple"] as SortKey[]).map((key) => (
-                    <th
-                      key={key}
-                      onClick={() => handleSort(key)}
-                      className="tv-label px-4 py-2 text-left text-slate-500 cursor-pointer hover:text-slate-300 transition-colors select-none"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        {key === "pnl"
-                          ? t("journal.colPnl")
-                          : key === "rMultiple"
-                            ? t("journal.colRR")
-                            : key === "date"
-                              ? t("journal.colDate")
-                              : key === "symbol"
-                                ? t("journal.colSymbol")
-                                : t("journal.colStrategy")}
-                        <SortIcon col={key} />
-                      </span>
-                    </th>
-                  ))}
-                  <th className="tv-label px-4 py-2 text-left text-slate-500">
-                    {t("common.side")}
-                  </th>
-                  <th className="tv-label px-4 py-2 text-left text-slate-500">
-                    {t("common.risk")}
-                  </th>
-                  <th className="tv-label px-4 py-2 text-right text-slate-500">
-                    {t("common.actions")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.04]">
-                {trades.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-5 py-10 text-center">
-                      <div className="text-sm font-semibold text-white mb-1">
-                        {t("empty.title")}
-                      </div>
-                      <p className="tv-prose text-slate-500 mb-3">{t("empty.subtitle")}</p>
-                      <Button variant="accent" size="sm" onClick={onAdd}>
-                        <Plus className="w-3.5 h-3.5" /> {t("empty.cta")}
-                      </Button>
-                    </td>
-                  </tr>
-                ) : filtered.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="px-5 py-10 text-center text-slate-600 text-sm">
-                      {favoritesOnly ? t("favorites.empty") : t("common.noTradesFound")}
-                    </td>
-                  </tr>
-                ) : (
-                  shown.map((trade, i) => {
-                    const be = isBreakEven(trade);
-                    return (
-                      <tr
-                        key={trade.id}
-                        className="group cursor-pointer transition-colors hover:bg-white/[0.03]"
-                        onClick={() => setViewingIdx(i)}
-                      >
-                        <td className="tv-num px-4 py-1.5 text-sm text-slate-300">
-                          {formatShortDate(trade.date)}
-                        </td>
-                        <td className="px-4 py-1.5">
-                          <span className="inline-flex items-center gap-2 align-middle">
-                            <SymbolLogo symbol={trade.symbol} size="xs" />
-                            <span className="text-sm font-bold text-white">{trade.symbol}</span>
-                          </span>
-                          {trade.isExample && (
-                            <span className="ml-2 text-[11px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-400 border border-amber-500/25 align-middle">
-                              {t("journal.exampleBadge")}
-                            </span>
-                          )}
-                          {trade.source === "backtest" && (
-                            <Badge variant="accent" className="ml-2 align-middle">
-                              {t("journal.backtestBadge")}
-                            </Badge>
-                          )}
-                        </td>
-                        <td className="px-4 py-1.5 text-sm text-slate-400">{trade.strategy}</td>
-                        <td className="px-4 py-1.5">
-                          <span
-                            className={cn(
-                              "tv-figure text-sm",
-                              be
-                                ? "text-slate-300"
-                                : trade.pnl >= 0
-                                  ? "text-emerald-400"
-                                  : "text-red-400",
-                            )}
-                          >
-                            {formatPnl(trade.pnl)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-1.5" onClick={(e) => e.stopPropagation()}>
-                          {measuredR(trade) === null ? (
-                            // Sans R mesuré (risque inconnu, import broker ou à
-                            // relire), rien à éditer ici : le formulaire du
-                            // trade garde le P&L observé et en déduit le R.
-                            <span className="tv-figure text-sm text-slate-500">—</span>
-                          ) : (
-                            <QuickEditCell
-                              value={trade.rMultiple}
-                              suffix="R"
-                              decimals={2}
-                              disabled={be || !onQuickEdit}
-                              onCommit={(v) => onQuickEdit?.(trade.id, { rMultiple: v })}
-                              title={t("journal.quickEditR")}
-                              className={cn(
-                                "tv-figure text-sm",
-                                be
-                                  ? "text-slate-300"
-                                  : trade.rMultiple >= 0
-                                    ? "text-emerald-400"
-                                    : "text-red-400",
-                              )}
-                            />
-                          )}
-                        </td>
-                        <td className="px-4 py-1.5">
-                          <span
-                            className={cn(
-                              "text-[10px] font-bold px-2 py-1 rounded-lg",
-                              directionBadgeClass(trade.direction),
-                            )}
-                          >
-                            {directionLabel(trade.direction)}
-                          </span>
-                        </td>
-                        <td className="px-4 py-1.5" onClick={(e) => e.stopPropagation()}>
-                          <QuickEditCell
-                            value={trade.riskAmount}
-                            prefix={currencySymbol()}
-                            decimals={0}
-                            min={0}
-                            disabled={!onQuickEdit}
-                            onCommit={(v) => onQuickEdit?.(trade.id, { riskAmount: v })}
-                            title={t("journal.quickEditRisk")}
-                            className="tv-figure text-sm text-slate-300"
-                          />
-                        </td>
-                        <td className="px-4 py-1.5">
-                          <div
-                            className="flex items-center justify-end gap-1 opacity-60 transition-opacity group-hover:opacity-100 focus-within:opacity-100 [&:has([data-active])]:opacity-100"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            <FavoriteButton
-                              active={isTradeFavorite(trade.id)}
-                              onToggle={() => toggleTradeFavorite(trade.id)}
-                            />
-                            <button
-                              onClick={() => setViewingIdx(i)}
-                              aria-label={t("missed.preview")}
-                              title={t("missed.preview")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-amber-400 hover:bg-amber-500/10 transition-colors"
-                            >
-                              <Eye className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => onEdit(trade)}
-                              aria-label={t("common.edit")}
-                              title={t("common.edit")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors"
-                            >
-                              <Pencil className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              onClick={() => onDelete(trade.id)}
-                              aria-label={t("common.delete")}
-                              title={t("common.delete")}
-                              className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-500 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-            {loadMore}
-          </div>
-        </Card>
       </div>
 
       {focused && (
@@ -1002,8 +968,8 @@ export default function Journal({
           onNavigate={(dir) => {
             const next = viewingIdx + dir;
             if (next < 0 || next >= filtered.length) return;
-            if (next >= visibleCount) setVisibleCount((c) => c + PAGE_SIZE);
             setViewingIdx(next);
+            setPage(Math.floor(next / PAGE_SIZE) + 1);
           }}
           hasPrev={viewingIdx > 0}
           hasNext={viewingIdx < filtered.length - 1}
@@ -1035,6 +1001,7 @@ function QuickEditCell({
   suffix = "",
   decimals = 2,
   min,
+  unknown = false,
   disabled = false,
 }: {
   value: number;
@@ -1045,6 +1012,8 @@ function QuickEditCell({
   suffix?: string;
   decimals?: number;
   min?: number;
+  /** Valeur jamais saisie : « — », pas « $0 » qui se lirait comme un vrai zéro. */
+  unknown?: boolean;
   disabled?: boolean;
 }) {
   const [editing, setEditing] = useState(false);
@@ -1059,14 +1028,10 @@ function QuickEditCell({
     onCommit(next);
   };
 
+  const shown = unknown ? "—" : `${prefix}${value.toFixed(decimals)}${suffix}`;
+
   if (disabled) {
-    return (
-      <span className={`tv-num ${className ?? ""}`}>
-        {prefix}
-        {value.toFixed(decimals)}
-        {suffix}
-      </span>
-    );
+    return <span className={`tv-num ${className ?? ""}`}>{shown}</span>;
   }
 
   if (editing) {
@@ -1083,7 +1048,7 @@ function QuickEditCell({
           if (e.key === "Escape") setEditing(false);
         }}
         className={cn(
-          "w-20 bg-white/[0.06] border border-cyan-500/50 rounded-md px-1.5 py-0.5",
+          "w-20 bg-white/[0.06] border border-white/25 rounded-md px-1.5 py-0.5",
           "tv-figure text-sm text-white focus:outline-none",
         )}
       />
@@ -1095,7 +1060,7 @@ function QuickEditCell({
       type="button"
       title={title}
       onClick={() => {
-        setDraft(String(value));
+        setDraft(unknown ? "" : String(value));
         setEditing(true);
       }}
       /* `h-8` : la cellule éditable était haute de 20px — la hauteur de son
@@ -1107,13 +1072,11 @@ function QuickEditCell({
         "tv-num",
         className,
         "-mx-1 -my-1 inline-flex h-8 items-center rounded-md px-1 text-left transition-colors",
-        "hover:bg-white/[0.08] hover:ring-1 hover:ring-cyan-500/30",
-        "focus:outline-none focus:ring-1 focus:ring-cyan-500/60",
+        "hover:bg-white/[0.08] hover:ring-1 hover:ring-white/20",
+        "focus:outline-none focus:ring-1 focus:ring-white/20",
       )}
     >
-      {prefix}
-      {value.toFixed(decimals)}
-      {suffix}
+      {shown}
     </button>
   );
 }

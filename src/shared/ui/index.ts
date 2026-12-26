@@ -61,8 +61,6 @@ export type { CardVariant, CardPad } from "./Card";
 
 export { PageContainer } from "./PageContainer";
 
-export { Table, THead, TBody, TR, TH, TD, TableScroll } from "./Table";
-
 export { Modal } from "./Modal";
 export type { ModalSize } from "./Modal";
 
@@ -83,14 +81,18 @@ export { EmptyState } from "./EmptyState";
 export { Metric } from "./Metric";
 export { RollingFigure } from "./RollingFigure";
 export type { MetricProps } from "./Metric";
-export { StreakCard } from "./StreakCard";
-export type { StreakCardProps } from "./StreakCard";
-export { StreakCalendar } from "./StreakCalendar";
-export type { StreakPeriod } from "./StreakCalendar";
 export { BrandWord } from "./Brand";
 export { JarvisMark } from "./JarvisMark";
 export { JarvisOrb } from "./JarvisOrb";
 export { CursorOrb } from "./CursorOrb";
+export { CursorLayer, Cursor3D, CursorGlow } from "./CursorLayer";
+export {
+  CURSOR_STYLES,
+  DEFAULT_CURSOR_STYLE,
+  readCursorStyle,
+  writeCursorStyle,
+  type CursorStyle,
+} from "./cursorPref";
 export type { JarvisOrbState } from "./JarvisOrb";
 export { DateField } from "./DateField";
 export type { DateFieldProps } from "./DateField";

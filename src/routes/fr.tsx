@@ -37,7 +37,7 @@ import { LANDING_ALTERNATES, pageSeo } from "../shared/seo";
  * préférence.
  */
 
-const SEO_TITLE = "TradeVault — Journal de trading et coach IA pour traders";
+const SEO_TITLE = "LUNEA — Journal de trading et coach IA pour traders";
 // ≤ 155 caractères, comme la version anglaise de `routes/index.tsx`. Ce n'est
 // pas la traduction mot à mot de l'anglaise : une description est écrite pour
 // les requêtes de sa langue, pas décalquée de l'autre.

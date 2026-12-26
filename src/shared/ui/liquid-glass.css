@@ -1,0 +1,305 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * LUNEA — COUCHE MONOCHROME (noir / blanc / argent)
+ *
+ * Chargée après `styles.css`, `argent.css` et `button-liquid.css`.
+ * Aucune surface translucide, aucun flou d'arrière-plan : les cartes sont des
+ * plaques opaques à filet clair, la barre du haut est une île noire posée sur
+ * le fond, et les CTA sont noirs à texte blanc.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+:root:root {
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --lg-rim: rgb(255 255 255 / 0.42);
+  --lg-rim-soft: rgb(255 255 255 / 0.08);
+  --lg-x: 50%;
+  --lg-y: 0%;
+}
+
+/* ── LES SURFACES : des plaques opaques, un filet clair ──────────────── */
+.glass,
+.stat-card,
+.stat-card-elevated,
+.panel,
+.dash-panel {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: var(--tv-plate-1, #0d0e10);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition:
+    border-color 220ms var(--lg-out),
+    background-color 220ms var(--lg-out);
+}
+@media (hover: hover) {
+  .card-premium:hover {
+    border-color: rgb(255 255 255 / 0.18);
+    background: var(--tv-plate-2, #141518);
+    box-shadow: none;
+  }
+}
+/* Les fenêtres et menus : plaque opaque, filet clair. */
+.glass-strong {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: #101113;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 24px 60px -28px rgb(0 0 0 / 0.95);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── LES BOUTONS : le geste reste sobre (voir `button-liquid.css`) ───── */
+.btn-primary:focus-visible,
+.btn-accent:focus-visible,
+.btn-ghost:focus-visible,
+.btn-subtle:focus-visible,
+.btn-danger:focus-visible,
+.btn-fill:focus-visible,
+.top-nav-cta:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.8);
+  outline-offset: 3px;
+}
+
+/* ── LA BARRE DU HAUT : une bande noire, un seul filet (2026-12-20) ────
+ * L'île flottante empilait cinq capsules cerclées (la barre, la bascule
+ * %/$, le dock, les outils, le CTA) : des cadres dans un cadre. La barre
+ * devient une bande noire posée sur un filet ; seul le dock garde une piste,
+ * parce que c'est lui qu'on lit. L'état actif est une pastille BLANCHE à
+ * texte noir — le même geste que la bascule %/$ : noir et blanc, rien d'autre. */
+.top-nav {
+  padding: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  background: #010102;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.top-nav-wrap {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.top-nav .top-nav-brand {
+  border-radius: 999px;
+  padding: 4px 8px 4px 4px;
+  transition:
+    background-color 200ms var(--lg-out),
+    transform 200ms var(--lg-out);
+}
+.top-nav .top-nav-brand:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav .top-nav-brand svg {
+  transition: transform 420ms var(--lg-spring);
+}
+.top-nav .top-nav-brand:hover svg {
+  transform: rotate(-8deg) scale(1.05);
+}
+
+.top-nav .top-nav-dock {
+  height: 38px;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 999px;
+  background: #050506;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.top-nav .top-nav-dock-item {
+  height: 30px;
+  gap: 7px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: rgb(255 255 255 / 0.52);
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav .top-nav-dock-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+.top-nav .top-nav-dock-item[aria-expanded="true"] {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav .top-nav-dock-item-on,
+.top-nav .top-nav-dock-item-on:hover,
+.top-nav .top-nav-dock-item-on[aria-expanded="true"] {
+  background: #f4f5f6;
+  box-shadow: none;
+  color: #050506;
+}
+.top-nav .top-nav-dock-label {
+  padding-right: 0;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* Les libellés de tous les espaces sur grand écran (une icône seule ne dit
+   pas où elle mène) ; en dessous, seul l'espace courant garde le sien. */
+@media (max-width: 1179px) {
+  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) {
+    padding: 0 8px;
+  }
+  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) .top-nav-dock-label {
+    display: none;
+  }
+}
+
+/* Les outils : des icônes nues, sans cercle ni piste ; le survol seul les
+   dessine. Préfixés `.top-nav` : `TopAccount.css`, chargée après, porte
+   l'ancienne piste cerclée. */
+.top-nav .top-nav-tools {
+  gap: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.top-nav .top-nav-tools .top-nav-tool {
+  width: 32px;
+  height: 32px;
+}
+.top-nav .top-nav-tool {
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: rgb(255 255 255 / 0.6);
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .top-nav .top-nav-tool:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+.top-nav .top-nav-tool-on,
+.top-nav .top-nav-tool-on:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+.top-nav .top-nav-scope {
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav .top-nav-scope-btn {
+  border-radius: 999px;
+  transition:
+    background-color 180ms var(--lg-out),
+    color 180ms var(--lg-out);
+}
+.top-nav .top-nav-scope-btn[aria-checked="true"] {
+  background: #f4f5f6;
+  color: #050506;
+  box-shadow: none;
+}
+.top-nav .top-nav-menu,
+.top-nav .top-nav-account-menu,
+.top-nav .top-nav-pop {
+  border-radius: 14px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: #0b0b0d;
+  box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.95);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transform-origin: top center;
+  animation: lg-drop 200ms var(--lg-out) both;
+}
+.top-nav .top-nav-menu-item {
+  border-radius: 9px;
+  transition:
+    background-color 150ms var(--lg-out),
+    color 150ms var(--lg-out);
+}
+.top-nav .top-nav-menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+}
+
+/* Le CTA de la barre du haut : sa matière (noir métallique en relief) vient
+   de `theme/argent.css`, comme tous les CTA ; ici, seulement sa géométrie. */
+.top-nav .top-nav-cta,
+.btn-primary.top-nav-cta {
+  height: 34px;
+  padding: 0 13px 0 10px;
+  border-radius: 10px;
+}
+
+/* ── ONGLETS, NAV DE PAGE, SECTIONS ──────────────────────────────────── */
+.tv-subnav,
+.section-tabs {
+  border: 1px solid rgb(255 255 255 / 0.09);
+  border-radius: 999px;
+  background: #0b0c0e;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.tv-subnav-item,
+.section-tab {
+  border-radius: 999px;
+  transition:
+    color 180ms var(--lg-out),
+    background-color 180ms var(--lg-out);
+}
+.tv-subnav-item-active,
+.tv-subnav-item-active:hover,
+.section-tab-active {
+  color: #0a0b0d;
+  background: #f4f5f6;
+  box-shadow: none;
+}
+.section-tabs {
+  border-radius: 999px;
+  padding: 4px;
+}
+
+/* Animations partagées (sans flou de filtre). */
+@keyframes lg-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.animate-fade-in-up {
+  animation-name: lg-rise;
+  animation-duration: 460ms;
+  animation-timing-function: var(--lg-out);
+  animation-fill-mode: both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .top-nav-menu,
+  .top-nav-account-menu,
+  .top-nav-pop {
+    animation: none;
+  }
+  .top-nav-brand,
+  .top-nav-dock-item,
+  .top-nav-tool,
+  .top-nav-cta {
+    transition: none;
+  }
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="chrome" x1="12" y1="8" x2="52" y2="58" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".32" stop-color="#c9cfd4"/>
+      <stop offset=".55" stop-color="#7e868d"/>
+      <stop offset=".78" stop-color="#e7e9ed"/>
+      <stop offset="1" stop-color="#9aa2a9"/>
+    </linearGradient>
+    <radialGradient id="core" cx=".38" cy=".32" r=".75">
+      <stop stop-color="#ffffff"/>
+      <stop offset=".45" stop-color="#e7e9ed"/>
+      <stop offset=".8" stop-color="#aeb5ba"/>
+      <stop offset="1" stop-color="#6f767d"/>
+    </radialGradient>
+    <radialGradient id="ice" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#ffffff" stop-opacity=".85"/>
+      <stop offset=".6" stop-color="#ffffff" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="halo" cx=".5" cy=".5" r=".5">
+      <stop stop-color="#ffffff" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#ice)" opacity=".55"/>
+  <circle cx="32" cy="32" r="22" fill="url(#halo)"/>
+  <g transform="rotate(-28 32 32)">
+    <ellipse cx="32" cy="32" rx="24" ry="10.5" stroke="url(#chrome)" stroke-width="3"/>
+    <ellipse cx="32" cy="32" rx="24" ry="10.5" stroke="#ffffff" stroke-opacity=".5" stroke-width=".9" transform="translate(0 -1.4)"/>
+  </g>
+  <g transform="rotate(42 32 32)">
+    <ellipse cx="32" cy="32" rx="22" ry="13" stroke="url(#chrome)" stroke-width="2.6" stroke-opacity=".92"/>
+    <ellipse cx="32" cy="32" rx="22" ry="13" stroke="#e7ecf1" stroke-opacity=".35" stroke-width=".8"/>
+  </g>
+  <circle cx="32" cy="32" r="9.5" fill="url(#core)"/>
+  <circle cx="32" cy="32" r="9.5" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8"/>
+  <ellipse cx="28.6" cy="28.2" rx="3.2" ry="2.1" fill="#ffffff" fill-opacity=".8"/>
+  <circle cx="35.6" cy="35.2" r="1.6" fill="#ffffff" fill-opacity=".55"/>
+  <circle cx="52.5" cy="17.5" r="1.9" fill="#e7e9ed"/>
+  <circle cx="12" cy="45" r="1.6" fill="#aeb5ba"/>
+  <circle cx="48" cy="49.5" r="1.2" fill="#ffffff" fill-opacity=".85"/>
+</svg>

@@ -257,8 +257,86 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Conséquences : l'étoile d'un trade est aussi dans sa fiche (bureau et feuille mobile) et celle d'un setup manqué dans sa fiche ; tests `tests/favoriteIds.test.ts` et `tests/favoriteDays.test.ts`.
 
 ## D-022 — Chiffres en Lexend, texte en Inter
-- Date : 2026-12-16 · Statut : appliquée (choix du propriétaire, référence MyFundedFutures/Lucid)
+- Date : 2026-12-16 · Statut : REMPLACÉE par D-023 (choix du propriétaire, référence MyFundedFutures/Lucid)
 - Contexte : le propriétaire veut des chiffres plus épais et raffinés, façon tableau de bord de prop firm, sans changer la police de lecture.
 - Décision : `--font-figure` passe à Lexend (Google Fonts 400–800, repli Inter) ; `--font-lucid`/`--font-display` restent Inter ; `.tv-label` reste en Inter ; poids inchangés (héros 700, valeur 600, secondaire = texte, axes 500).
 - Écartées : changer toute l'app en Lexend (lecture des phrases moins sobre) ; police monospace pour les chiffres (trop technique).
 - Conséquences : `GOOGLE_FONTS_URL` charge Lexend ; `AGENTS.md`, `DESIGN_SYSTEM.md` §3 et D-008 mis à jour ; test `tests/figureFont.test.ts`.
+
+## D-023 — Une seule police, Geist (modèle Orbita) — remplace D-022
+- Date : 2026-12-20 · Statut : appliquée (choix du propriétaire, référence orbitajournal.com)
+- Contexte : le propriétaire prend Orbita comme modèle (animations, taille, police, barre, CTA) et demande sa police.
+- Décision : `--font-sans`, `--font-lucid`, `--font-display` et `--font-figure` passent à Geist (Google Fonts 400–800), repli Inter ; chiffres tabulaires inchangés ; Lexend et Space Grotesk ne sont plus chargés.
+- Écartées : garder Lexend pour les chiffres (deux dessins sur un même écran, Orbita n'en a qu'un).
+- Conséquences : `GOOGLE_FONTS_URL` charge Geist + Inter (repli) + Roboto Mono ; `AGENTS.md`, `DESIGN_SYSTEM.md` mis à jour ; test `tests/figureFont.test.ts`.
+
+## D-024 — Lunea : trois plans, cinq environnements, un mouvement
+- Date : 2026-12-20 · Statut : appliquée (brief du propriétaire « design system refinement & performance »)
+- Contexte : huit couches d'ambiance empilées (dont une nappe conique floutée à 40 px qui tournait en continu), blocs noirs ou plaques selon les pages, effets de curseur et 3D sans budget d'appareil. Références étudiées : LiquidJournal (studio de thèmes, fonds « Liquid ») et Orbita (studio d'apparence, arrière-plans monochromes, traînée d'encre).
+- Décision : trois plans — sol (environnement unique, fixe), contenu en VOILE (`--lu-veil`, aucun flou, aucun liseré), flottant en verre (`--lu-float-*`, flou 20 px uniquement sur `.tv-dialog`, `.tv-selection-panel`, `.glass-strong` hors de `.app-main`, repli opaque). Cinq environnements choisis dans Apparence avec aperçu au survol (Cosmos, Obsidienne, Horizon, Mercure, Éclipse ; `data-scene` posé avant la peinture). Mouvement : apparition au défilement (`useReveal`), traînée de mercure (`CursorTrail`), parallaxe de scène ≤ 14 px. 3D : `deviceBudget()` sur les cinq modules, un seul buste Jarvis par écran.
+- Écartées : image 4K par environnement (poids, réseau) — les scènes sont des dégradés et des SVG en ligne ; flou sur les cartes de contenu ; traînée sur écran tactile.
+- Conséquences : `tests/liquidGlass.test.ts` garde le flou au seul verre flottant avec son repli ; `DESIGN_SYSTEM.md` §0 ; `AGENTS.md` (Design) ; tableau de bord empilé sous 1024 px (la page défile au lieu d'écraser la courbe).
+
+## D-025 — La page coule, le fond suit ; la barre se personnalise
+- Date : 2026-12-20 · Statut : appliquée (retour du propriétaire : « on doit sentir que la page descend », « + de sections et personnalisations de la navbar », « petites étoiles filantes tranquilles »)
+- Contexte : le « mode ajusté » (`useAvailableHeight` + `PageContainer fit`) logeait 17 pages dans la fenêtre et faisait défiler des régions internes : la page paraissait bloquée. La barre n'offrait que cinq espaces, sans choix.
+- Décision : retrait du mode ajusté ; `<main>` défile et la page coule (`tests/fullScreenPages.test.ts` garde la règle). Exceptions voulues : Jarvis (fil + champ au bas de l'écran) et le mur Premium. Le tableau du Dashboard reçoit une hauteur fixe en CSS pour sa courbe. Le fond suit le défilement : tuile d'étoiles à mi-vitesse (`.tv-ambient__sky`), poussière selon sa profondeur, pièce de scène ≤ 48 px ; une étoile filante discrète toutes les 9 à 13 s dans les scènes étoilées (jamais en mouvement réduit ni sur appareil modeste). Barre de 40 px : dock en gorge à pastille qui glisse, une icône par page épinglée (`navPins.ts`, appareil, 10 au plus, ordre de la séance), menu « Plus » (phrase de la page, raccourci G + lettre, `useGoShortcuts`) et « Personnaliser ton menu ». Dictée de Jarvis en grains (`VoiceMound`) sur la vraie reconnaissance vocale.
+- Écartées : ordre libre des épingles (la barre doit se lire de la préparation à l'analyse) ; épingles synchronisées en base (préférence d'affichage, comme le fond) ; parallaxe sur `window` (seul `<main>` défile).
+- Conséquences : `PageContainer` n'a plus de `fit`/`height` ; `ScrollArea` est un bloc ordinaire ; `PAGE_DESC` vit dans `navigation.ts` ; `AGENTS.md`, `DESIGN_SYSTEM.md` §0 et §9, skill `ux-navigation`.
+
+## D-026 — News : la Terre libre et le fil ; Jarvis écrit en se décodant
+- Date : 2026-12-20 · Statut : appliquée (retour du propriétaire : « débloque l'earth 3D de son cadre, laisse-la libre », « le globe + le news feed à droite très propre simple », « filtres par Importance, Currencies et date, c'est tout », « j'aime beaucoup l'effet d'impression d'écriture codage »)
+- Contexte : News empilait un poste macro (globe dans une plaque, sessions, régions, flux horaire) au-dessus d'un tableau façon Forex Factory, avec semaine, recherche et période dans un panneau de filtres.
+- Décision : deux colonnes. À gauche la Terre sans plaque ni liseré (bords fondus par un masque), collante pendant que le fil défile, qui se tourne à la main (`ParticleGlobe draggable` : la surface suit le geste, élan borné, retour au focus après 3,2 s) et vise la ligne survolée, choisie, en direct ou prochaine ; légende sous la Terre, jamais dessus ; accent argent. À droite trois pastilles (importance, devises, date : aujourd'hui, demain, cette semaine, semaine suivante) puis le fil groupé par jour. Jarvis : les derniers mots de la réponse se décodent (lettres et chiffres brouillés un instant, ponctuation et Markdown intacts) sous un curseur qui bat, 0,5 à 2,6 s au total.
+- Écartées : recherche texte et navigation libre de semaine en semaine (hors des trois filtres demandés) ; écriture caractère par caractère (casse le Markdown à mi-balise).
+- Conséquences : `MacroTerminal.tsx` et les styles `.ff-*` / `.macro-*` supprimés ; styles `.nw-*` dans `liquid-glass-pages.css` ; `DESIGN_SYSTEM.md` (décor 3D, filtres de page), `FEATURES.md`.
+
+## D-028 — Toute la largeur, pages courtes, moins de texte, app plus légère
+- Date : 2026-12-20 · Statut : appliquée (demande du propriétaire : « utilise l'espace du site », « pages courtes et condensées », « supprime les gros textes inutiles », « ultra léger sans altérer le visuel »)
+- Contexte : la colonne de 1280 px (coupe Orbita, D-023) laissait de grandes marges vides sur un écran de 1440 à 1920 px ; les pages longues empilaient leurs cartes sur une colonne ; beaucoup de sous-titres expliquaient la méthode (contraire à D-020) ; le paquet principal pesait 737 Ko, dont 422 Ko d'icônes Phosphor (six graisses embarquées par icône, deux utilisées).
+- Décision : `PAGE_WIDTH` passe à 1920 px avec une gouttière `PAGE_GUTTER` (barre du haut, en-tête, page) ; condensation en colonnes à `xl` (1280) et `2xl` (1536) : Statistiques (vue d'ensemble sur 12 colonnes, exécution et timing en 2 à 4 colonnes, rangée de 8 KPI), Erreurs (deux colonnes), Bibliothèque (6 vignettes), Apparence (scène et curseur à côté du fond d'écran), Rapports (enseignements à côté des KPI), Plan (Objectifs à droite à partir de 1536 px). Sous-titres et paragraphes d'explication retirés sur 20 écrans ; l'aperçu vide du fond d'écran devient un bouton. L'intro LUNEA ne joue qu'une fois par onglet (`sessionStorage`). Un plugin Vite (`tv-phosphor-weights`) ne garde que les graisses `regular` et `fill` dans les définitions Phosphor, avec repli intact si le format change.
+- Écartées : agrandir le texte pour remplir (moins dense, plus long) ; remplacer Phosphor (changerait les icônes) ; garder Objectifs replié sur grand écran.
+- Conséquences : paquet principal 454 Ko (gzip 138 Ko) ; pages jusqu'à 50 % plus courtes à 1920 px (Statistiques −32 %, Bibliothèque −45 %, Apparence −50 %, Erreurs −10 %) ; tests `tests/phosphorWeights.test.ts` et `tests/luneaIntroLeave.test.ts` ; `AGENTS.md` et `DESIGN_SYSTEM.md` mis à jour (largeur 1920 px).
+
+## D-029 — LUNEA partout, de l'application à la vitrine
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « finir la nouvelle DA de A à Z »)
+- Contexte : l'application était déjà en noir, blanc et argent, mais l'ancien nom restait dans les textes, les courriels et l'extension, et la vitrine montrait les captures et la vidéo de l'ancienne interface verte.
+- Décision : le nom LUNEA remplace TradeVault partout où un utilisateur le lit. Restent tels quels : le domaine et l'adresse de contact, les identifiants techniques (Stripe, stockage local, user-agent), l'application de bureau, et la phrase anglaise du Mode Terminal liée à des clips enregistrés. Captures refaites par `scripts/capture-product.mjs`, vidéo refaite depuis `video/` (Geist, accent blanc).
+- Corrigé au passage : l'objectif mensuel, enregistré en pourcents, était multiplié sans être divisé par 100 ; la page Tarifs affichait l'ancien 15 € au lieu de 9 € ; les jours de la Saisonnalité étaient décalés d'un jour ; la case « Discipline », toujours vide faute de preuves collectées, devient « Trades propres » (part des trades sans erreur cochée).
+
+## D-030 — Une seule barre, un seul titre
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « toutes les pages accessibles dans la navbar, plus de sous-titre ni de sous-navbar »)
+- Décision : le dock montre toutes les pages ; les épingles, le menu « Plus » et les onglets d'espace (`SpaceTabs`) sont retirés. Sur téléphone, « Menu » liste toutes les pages. Chaque page porte le même nom dans la barre et en titre, sans phrase dessous.
+- Dans les pages : Plan de trading, Réglages, Saisonnalité, Rapports et Statistiques posent leurs parties l'une sous l'autre au lieu de les ranger derrière des onglets. Une explication utile passe dans l'infobulle « i ».
+- Remplace : la barre personnalisable et les vols de tuiles de D-025, les phrases d'en-tête de D-023.
+
+## D-031 — Journal en fil de séances, calendrier en relief, taches de lumière
+- Date : 2026-12-22 · Statut : appliquée (demande du propriétaire : « refais complètement le journal et le calendrier, ajoute des taches de glow blanc et gris »)
+- Journal : le résultat de la sélection et sa courbe d'argent en haut ; dessous, une ligne du temps, un repère par jour (date, total) et ses trades sur une plaque. Le R se lit en barre de part et d'autre d'un axe. Trié autrement que par date, la liste redevient une seule plaque.
+- Calendrier : colonne du mois (chiffre, courbe, mesures, année en douze barres cliquables) et grille à droite. Une case est sombre, éclairée par le bas à la couleur de sa journée ; aujourd'hui est cerclé de blanc. La légende est retirée.
+- Lumière : quatre lueurs blanches et grises fixes derrière les pages (`.tv-ambient__glow`) et derrière la vitrine ; les blocs prennent la lumière par le haut (`--lu-veil`) et portent une ombre courte. Ni flou, ni boucle.
+
+## D-032 — Polices servies par le site, app réservée aux comptes connectés
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : l'accueil mobile affichait son contenu en 14 s dans un test local ; un visiteur téléchargeait l'application et deux polices chez Google.
+- Décision : Geist et Roboto Mono dans `public/fonts/` ; le code de l'app ne part que pour une session existante ; icônes publiques par `iconsPublic`, séparées du catalogue de l'app.
+- Écartées : garder Google Fonts (requête à un tiers, texte retardé) ; retirer les visuels de l'accueil.
+- Conséquences : un fichier de police porte sa version dans son nom (cache d'un an) ; une page publique n'importe jamais `shared/ui/icons`.
+
+## D-033 — Un compte neuf est guidé, et noter un trade demande le minimum
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : la plupart des inscrits ne notent aucun trade.
+- Décision : écran de départ (importer, noter, essayer avec des exemples), exemples signalés et retirables, trois premiers pas ; le formulaire accepte le P&L OU le R (`src/domain/tradeResult.ts`) ; trois exemples au plus sont hors quota, en base et dans l'app.
+- Écartées : exemples ajoutés d'office (chiffres pris pour vrais) ; visite guidée en bulles.
+- Conséquences : `FREE_EXAMPLE_TRADES` et la migration du quota portent le même nombre.
+
+## D-034 — L'activation se mesure sans traceur
+- Date : 2026-12-23 · Statut : appliquée, migration à passer
+- Décision : `activation_cohorts` compte par semaine d'inscription sur les tables existantes ; lecture `/dev/growth` par un administrateur ; jamais une ligne par personne. Un seul e-mail de rappel, 2 à 7 jours après l'accueil si aucun trade, envoyé une fois, éteint sans `CRON_ALLOW=first-trade-email`.
+- Écartées : outil d'analyse tiers (consentement, données chez un tiers) ; série de relances.
+
+## D-035 — Un marché se regroupe à la lecture
+- Date : 2026-12-23 · Statut : appliquée
+- Contexte : un import par contrat (`MNQZ5`, `MNQH6`) comptait autant de marchés que d'échéances.
+- Décision : `marketOf` (`src/domain/futuresContracts.ts`) pour les statistiques par marché.
+- Écartées : normaliser le symbole à l'import (les clés de doublon en dépendent : réimporter un ancien fichier recréerait tout).

@@ -1,0 +1,338 @@
+/* ══ RECHERCHE SPOTLIGHT ═════════════════════════════════════════════════
+ * Adaptée d'Apple Spotlight (21st.dev) à l'identité LUNEA : verre sombre,
+ * argent, texte blanc. Le verre reste sur la couche de navigation ; le
+ * contenu (résultats) vit sur une plaque opaque. */
+
+.tv-dialog-wrap.asp-wrap {
+  align-items: flex-start;
+  padding-top: max(12vh, calc(env(safe-area-inset-top, 0px) + 14px));
+}
+
+.tv-dialog-backdrop.asp-backdrop {
+  background: rgb(1 1 2 / 0.72);
+}
+
+.tv-dialog.asp-panel {
+  width: 100%;
+  max-width: 720px;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  outline: none;
+}
+
+.asp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.asp-root {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 10px;
+  transform-origin: 50% 0;
+}
+
+.asp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 100%;
+}
+
+.asp-field {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 18px 0 22px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 30px;
+  background: var(--tv-glass-fill-strong);
+  box-shadow:
+    var(--tv-glass-specular),
+    0 24px 60px -28px rgb(0 0 0 / 0.85);
+}
+
+.asp-search-ic {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--tv-text-secondary);
+}
+
+.asp-search-ic svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.6;
+}
+
+.asp-input-wrap {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.asp-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--tv-text-muted);
+}
+
+.asp-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 2.2vw, 1.35rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--tv-text-primary);
+}
+
+.asp-key,
+.asp-kbd {
+  display: inline-grid;
+  min-width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  place-items: center;
+  padding: 0 5px;
+  border: 1px solid var(--tv-border);
+  border-radius: 6px;
+  background: var(--tv-plate-2);
+  font-family: var(--font-figure);
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+
+/* Les boutons ronds des actions du haut à droite. */
+.asp-shortcut {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 999px;
+  background: var(--tv-glass-fill-strong);
+  box-shadow: var(--tv-glass-specular);
+  color: var(--tv-text-secondary);
+  cursor: pointer;
+  opacity: 0.55;
+  transition:
+    opacity var(--duration-base) var(--tv-ease),
+    color var(--duration-base) var(--tv-ease),
+    border-color var(--duration-base) var(--tv-ease);
+}
+
+.asp-shortcut:hover,
+.asp-shortcut:focus-visible {
+  opacity: 1;
+  border-color: rgb(var(--tv-accent-rgb) / 0.4);
+  color: var(--tv-highlight);
+  outline: none;
+}
+
+.asp-shortcut svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.6;
+}
+
+/* Résultats — plaque opaque, liseré, aucun flou sur le contenu. */
+.asp-results {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+  box-shadow: 0 24px 60px -32px rgb(0 0 0 / 0.85);
+}
+
+.asp-list {
+  max-height: min(54dvh, 460px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.asp-group + .asp-group {
+  margin-top: 4px;
+}
+
+.asp-group-label {
+  padding: 9px 10px 4px;
+  font-family: var(--font-figure);
+  font-size: var(--tv-t-micro);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+
+.asp-row {
+  display: flex;
+  width: 100%;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  text-align: left;
+  color: var(--tv-text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--duration-base) var(--tv-ease),
+    border-color var(--duration-base) var(--tv-ease),
+    color var(--duration-base) var(--tv-ease);
+}
+
+.asp-row.is-active {
+  border-color: var(--tv-border-strong);
+  background: var(--tv-surface-hover);
+  color: var(--tv-text-primary);
+}
+
+.asp-row-ic {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-md);
+  background: var(--tv-plate-2);
+  color: var(--tv-text-secondary);
+}
+
+.asp-row-ic svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.6;
+}
+
+.asp-row-ic.is-accent {
+  border-color: transparent;
+  background: var(--tv-cta);
+  color: #ffffff;
+}
+
+.asp-row-main {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.asp-row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--tv-t-body-sm);
+  font-weight: 600;
+  color: inherit;
+}
+
+.asp-row-desc {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--tv-t-caption);
+  color: var(--tv-text-muted);
+}
+
+.asp-row-right {
+  flex-shrink: 0;
+}
+
+.asp-row-go {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  opacity: 0;
+  color: var(--tv-text-secondary);
+  transition: opacity var(--duration-base) var(--tv-ease);
+}
+
+.asp-row.is-active .asp-row-go,
+.asp-row:hover .asp-row-go {
+  opacity: 1;
+}
+
+.asp-empty {
+  padding: 34px 16px;
+  text-align: center;
+  font-size: var(--tv-t-body-sm);
+  color: var(--tv-text-muted);
+}
+
+.asp-foot {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 9px 16px;
+  border-top: 1px solid var(--tv-border);
+  font-size: var(--tv-t-micro);
+  color: var(--tv-text-muted);
+}
+
+.asp-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Téléphone : pas de survol, donc pas de raccourcis ronds ni de clavier. */
+@media (hover: none), (max-width: 767px) {
+  .asp-shortcut,
+  .asp-foot {
+    display: none;
+  }
+  .asp-field .asp-key,
+  .asp-field .asp-kbd {
+    display: none;
+  }
+  .asp-field {
+    height: 56px;
+    padding: 0 16px 0 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asp-root {
+    filter: none !important;
+    transform: none !important;
+  }
+  .asp-shortcut,
+  .asp-row {
+    transition: none;
+  }
+}

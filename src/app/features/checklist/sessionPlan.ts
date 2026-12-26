@@ -898,10 +898,29 @@ export function sessionMemory(past: readonly PastSession[]): SessionMemory {
 export const GATE_TOKENS = ["bias", "target", "entry", "inv", "risk"] as const;
 export type GateToken = (typeof GATE_TOKENS)[number];
 
-export function fillGate(text: string, values: Readonly<Record<GateToken, string>>): string {
-  return text.replace(/\{(bias|target|entry|inv|risk)\}/g, (_, k: GateToken) =>
-    values[k].trim() ? values[k].trim() : "—",
+/**
+ * Tant qu'un champ du plan est vide, la question reste une phrase complète :
+ * « Prix dans ta zone ? », jamais « Prix dans ta zone : — ? ». Un « : » qui
+ * n'introduisait que la valeur part avec elle ; ailleurs, `blanks` dit la
+ * chose en mots (« Taille = le risque de ton plan, pas plus ? »).
+ */
+export function fillGate(
+  text: string,
+  values: Readonly<Record<GateToken, string>>,
+  blanks: Readonly<Record<GateToken, string>>,
+): string {
+  const empty = GATE_TOKENS.filter((k) => !values[k].trim()).join("|");
+  let out = text;
+  if (empty) {
+    out = out
+      .replace(new RegExp(`^\\s*\\{(?:${empty})\\}\\s*:\\s*`), "")
+      .replace(new RegExp(`\\s*:\\s*\\{(?:${empty})\\}(?=\\s*(?:[?.!]|$))`, "g"), "");
+  }
+  out = out.replace(
+    /\{(bias|target|entry|inv|risk)\}/g,
+    (_, k: GateToken) => values[k].trim() || blanks[k],
   );
+  return out.charAt(0).toUpperCase() + out.slice(1);
 }
 
 export interface GateQuestion {

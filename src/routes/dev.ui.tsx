@@ -1,7 +1,13 @@
 import { TradeExecution } from "@/app/features/journal/TradeExecution";
+import { LuneaIntro } from "@/app/shell/LuneaIntro";
+import { holdLuneaIntro } from "@/app/shell/luneaIntroStore";
 import { assessCompliance, assessExecution } from "@/modules/discipline";
 import {
   PageContainer,
+  BrandWord,
+  RollingFigure,
+  Kpi,
+  KpiGrid,
   Button,
   Input,
   Field,
@@ -13,7 +19,18 @@ import {
   type RangeValue,
 } from "@/shared/ui";
 import { PAGE_META } from "@/app/shell/navigation";
-import { lazy, Suspense, useState, useEffect, useMemo, useCallback, type ReactNode } from "react";
+import {
+  lazy,
+  Fragment,
+  Suspense,
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useCallback,
+  useRef,
+  type ReactNode,
+} from "react";
 import { createFileRoute, ClientOnly } from "@tanstack/react-router";
 import { ThemeProvider } from "@/app/contexts/ThemeContext";
 import { AuthProvider } from "@/app/contexts/AuthContext";
@@ -25,14 +42,23 @@ import { PageActionsProvider } from "@/app/contexts/PageActionsContext";
 import { previewTrades } from "@/app/utils/previewTrades";
 import { handOff } from "@/app/utils/handoff";
 import { computeStats } from "@/domain/tradeCalcs";
+import { regionStats } from "@/app/features/news/macroRegions";
 import { computeQuantStats } from "@/domain/quantStats";
+import { computeBehavioral } from "@/domain/behavioral";
 import { isPage, type Page, type Trade } from "@/app/types";
 import type { Subscription as AboApercu } from "@/app/hooks/useSubscription";
 import PageHead from "@/app/shell/PageHead";
+import Composer from "@/app/features/jarvis/Composer";
+import TypedAnswer from "@/app/features/jarvis/TypedAnswer";
+import { useReveal } from "@/app/shell/useReveal";
+import { CursorLayer } from "@/shared/ui/CursorLayer";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
-import Sidebar from "@/app/shell/Sidebar";
+import TopNav from "@/app/shell/TopNav";
+import { useFiguresHidden, useMoneyUnit } from "@/shared/currency";
+import { useGoShortcuts } from "@/app/shell/useGoShortcuts";
 import MobileNav from "@/app/shell/MobileNav";
+const AppleSpotlight = lazy(() => import("@/app/shell/AppleSpotlight"));
 
 /**
  * BANC D'ESSAI VISUEL — `/dev/ui`, EN DÉVELOPPEMENT UNIQUEMENT.
@@ -74,7 +100,26 @@ const Jarvis = lazy(() => import("@/app/features/jarvis/Jarvis"));
 
 const MonteCarlo = lazy(() => import("@/app/features/monte-carlo/MonteCarlo"));
 const Analytics = lazy(() => import("@/app/features/analytics/Analytics"));
+const ParticleGlobe = lazy(() =>
+  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
+);
+const ParticleEquityCurve = lazy(() =>
+  import("@/shared/ui/particle/ParticleEquityCurve").then((m) => ({
+    default: m.ParticleEquityCurve,
+  })),
+);
+const ParticleAnalytics = lazy(() =>
+  import("@/shared/ui/particle/ParticleAnalytics").then((m) => ({
+    default: m.ParticleAnalytics,
+  })),
+);
+const ParticleAgent = lazy(() => import("@/shared/ui/particle/ParticleAgent"));
+const EquityChart = lazy(() => import("@/app/trading/EquityChart"));
 const Mistakes = lazy(() => import("@/app/features/mistakes/Mistakes"));
+const MistakeMap = lazy(() => import("@/app/features/mistakes/MistakeMap"));
+const EdgeLabCard = lazy(() =>
+  import("@/app/features/analytics/EdgeLabCard").then((m) => ({ default: m.EdgeLabCard })),
+);
 const Goals = lazy(() => import("@/app/features/goals/Goals"));
 const TradingPlan = lazy(() => import("@/app/features/trading-plan/TradingPlan"));
 const Subscription = lazy(() => import("@/app/features/billing/Subscription"));
@@ -110,6 +155,8 @@ const IDS = [
   "montecarlo",
   "analytics",
   "mistakes",
+  "mistakemap",
+  "edgelab",
   "goals",
   "goalsplan",
   "tradingplan",
@@ -117,6 +164,9 @@ const IDS = [
   "platforms",
   "inbox",
   "onboarding",
+  "particles",
+  "intro",
+  "spotlight",
 ] as const;
 type EcranId = (typeof IDS)[number];
 
@@ -198,12 +248,25 @@ function DevUiBody({
   /* `&shell=1` monte le rail et la barre mobile autour de l'écran, comme dans
      `App` : la coque se vérifie avec la page, pas à part. */
   const withShell = new URLSearchParams(location.search).get("shell") === "1";
+  // Comme `App` : apparition au défilement dans la fenêtre de contenu.
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef);
+  const moneyUnit = useMoneyUnit();
+  const figuresHidden = useFiguresHidden();
   const verrou = new URLSearchParams(location.search).get("locked") === "1";
   const shellPage: Page = isPage(previewPage) ? previewPage : "dashboard";
+  // La barre du banc ouvre l'écran du même nom quand il existe : la pastille
+  // du dock et les raccourcis G + lettre se règlent ici.
+  const goShell = (next: Page) => {
+    if ((IDS as readonly string[]).includes(next)) setEcran(next as EcranId);
+  };
+  useGoShortcuts(goShell);
 
   const body = (
     <PageActionsProvider setActions={setHeader}>
-      <div className="min-h-screen bg-[var(--tv-bg)]">
+      {/* Transparent comme le contenu de l'app : le ciel étoilé et la présence
+          en particules, posés dans le fond, doivent se voir sur le banc. */}
+      <div className="min-h-screen">
         <div
           data-dev-ui-navigation
           className="flex flex-wrap items-center gap-1.5 border-b border-[var(--tv-border)] px-3 py-2"
@@ -226,7 +289,7 @@ function DevUiBody({
           ))}
         </div>
         {isPage(previewPage) && (
-          <PageHead page={previewPage} setPage={noop} actions={head.actions} lead={head.lead} />
+          <PageHead page={previewPage} actions={head.actions} lead={head.lead} />
         )}
         {/* `&locked=1` pose le mur d'aperçu sur l'écran, comme `PageGate`. */}
         <PreviewWall
@@ -250,7 +313,6 @@ function DevUiBody({
                 onDelete={noop}
                 onDeleteAll={noop}
                 onAdd={noop}
-                onOpenMissed={noop}
               />
             )}
             {ecran === "library" && <LibraryPage trades={trades} onDelete={noop} onAdd={noop} />}
@@ -282,26 +344,56 @@ function DevUiBody({
             {ecran === "montecarlo" && <MonteCarlo trades={trades} />}
             {ecran === "analytics" && <Analytics trades={trades} />}
             {ecran === "mistakes" && <Mistakes trades={trades} />}
+            {ecran === "mistakemap" && <MistakeMapHarness trades={trades} />}
+            {ecran === "edgelab" && (
+              <div className="mx-auto max-w-3xl p-4">
+                <EdgeLabCard
+                  trades={trades}
+                  allTrades={trades}
+                  accountId={null}
+                  accountName={(id) => id}
+                />
+              </div>
+            )}
             {ecran === "goals" && <Goals trades={trades} />}
             {ecran === "goalsplan" && <PlanHarness trades={trades} />}
-            {ecran === "tradingplan" && <TradingPlan setPage={noop} />}
+            {ecran === "tradingplan" && <TradingPlan trades={trades} />}
             {ecran === "subscription" && <Subscription trades={trades} preview={apercu} />}
             {ecran === "platforms" && <PlatformsHarness />}
             {ecran === "inbox" && <Inbox />}
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
+            {ecran === "particles" && <ParticlesHarness />}
+            {ecran === "intro" && <IntroHarness />}
+            {ecran === "spotlight" && (
+              <AppleSpotlight
+                open
+                onClose={noop}
+                trades={trades}
+                setPage={noop}
+                onAddTrade={noop}
+                onOpenImport={noop}
+                onViewTrade={noop}
+              />
+            )}
           </Suspense>
         </PreviewWall>
       </div>
     </PageActionsProvider>
   );
   if (!withShell) return body;
+  const swapKey = `${moneyUnit}:${figuresHidden ? 1 : 0}`;
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <Sidebar page={shellPage} setPage={noop} totalPnl={0} />
-      <main className="app-main app-frame relative z-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
-        {body}
+    <div className="flex h-dvh flex-col overflow-hidden">
+      <TopNav page={shellPage} setPage={goShell} />
+      <main
+        ref={mainRef}
+        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto"
+      >
+        {/* Même clé que l'App : % / $ et l'œil redessinent la page d'un coup. */}
+        <Fragment key={swapKey}>{body}</Fragment>
       </main>
-      <MobileNav page={shellPage} setPage={noop} onAddTrade={noop} />
+      <MobileNav page={shellPage} setPage={goShell} onAddTrade={noop} />
+      <CursorLayer />
     </div>
   );
 }
@@ -560,6 +652,15 @@ function IconHarness() {
   );
 }
 
+function MistakeMapHarness({ trades }: { trades: Trade[] }) {
+  const report = useMemo(() => computeBehavioral(trades), [trades]);
+  return (
+    <div className="mx-auto max-w-5xl p-4">
+      <MistakeMap trades={trades} report={report} tipDe={(m) => m} />
+    </div>
+  );
+}
+
 function MissedHarness() {
   const [open, setOpen] = useState(true);
   const [saved, setSaved] = useState<unknown>(null);
@@ -672,4 +773,143 @@ function PlatformsHarness() {
       />
     </div>
   );
+}
+
+/* La dictée en grains, rejouée dans le vrai compositeur de Jarvis : une prise
+   simulée (mots toutes les 280 ms, puis arrêt), pour régler le monticule sans
+   micro. Diagnostic du banc uniquement. */
+function VoiceMoundHarness() {
+  const [question, setQuestion] = useState("");
+  const [listening, setListening] = useState(false);
+  const [heard, setHeard] = useState("");
+  const [closing, setClosing] = useState(false);
+  const timer = useRef<ReturnType<typeof setInterval> | null>(null);
+  useEffect(
+    () => () => {
+      if (timer.current) clearInterval(timer.current);
+    },
+    [],
+  );
+  const take = () => {
+    if (listening) return;
+    const words =
+      "Pourquoi je perds plus souvent le vendredi après une série gagnante sur le Nasdaq".split(
+        " ",
+      );
+    let i = 0;
+    setListening(true);
+    setHeard("");
+    timer.current = setInterval(() => {
+      i += 1;
+      setHeard(words.slice(0, i).join(" "));
+      if (i >= words.length && timer.current) {
+        clearInterval(timer.current);
+        setClosing(true);
+        setTimeout(() => {
+          setQuestion(words.join(" "));
+          setClosing(false);
+          setListening(false);
+          setHeard("");
+        }, 900);
+      }
+    }, 280);
+  };
+  return (
+    <div className="max-w-[720px]">
+      <Composer
+        value={question}
+        onChange={setQuestion}
+        onSubmit={() => setQuestion("")}
+        listening={listening}
+        heard={heard}
+        closing={closing}
+        onMic={take}
+        micAvailable
+      />
+    </div>
+  );
+}
+
+/* La réponse de Jarvis qui s'écrit et se décode, rejouable d'un clic.
+   Diagnostic du banc uniquement. */
+const TYPED_SAMPLE = `**Ton vendredi te coûte cher.** Sur les 40 derniers trades, le vendredi après-midi pèse -1 240 $ (n = 11).
+
+- Win rate le vendredi : 36 % contre 58 % les autres jours.
+- Trois des quatre plus grosses pertes arrivent après 15 h.
+
+Garde le vendredi pour la revue de la semaine, pas pour chasser un dernier setup.`;
+
+function TypedAnswerHarness() {
+  const [run, setRun] = useState(0);
+  return (
+    <div className="jarvis-thread max-w-[720px] space-y-3">
+      <button type="button" className="btn-ghost btn-sm" onClick={() => setRun((n) => n + 1)}>
+        Rejouer l'écriture
+      </button>
+      <TypedAnswer key={run} content={TYPED_SAMPLE} />
+    </div>
+  );
+}
+
+function ParticlesHarness() {
+  const stats = regionStats([], Date.now());
+  const equityData = [
+    { date: "2026-01-01", equity: 0 },
+    { date: "2026-01-05", equity: 1200 },
+    { date: "2026-01-10", equity: -400 },
+    { date: "2026-01-15", equity: 2100 },
+    { date: "2026-01-20", equity: 3400 },
+  ];
+  return (
+    <PageContainer className="max-w-[1200px] space-y-6">
+      <div className="flex items-center gap-2">
+        <BrandWord className="text-white" />
+      </div>
+      <VoiceMoundHarness />
+      <TypedAnswerHarness />
+      <KpiGrid>
+        <Kpi label="Trades" value="128" />
+        <Kpi label="Win rate" value="54%" />
+        <Kpi label="P&L" value="+$3,400" />
+        <Kpi label="Expectancy" value="+0.42R" />
+      </KpiGrid>
+      <div className="h-[260px]">
+        <EquityChart data={equityData} />
+      </div>
+      {/* Les modules en particules : globe, courbe, colonnes. */}
+      <div className="h-[420px]">
+        <ParticleGlobe
+          cities={stats.map((r) => ({ id: r.currency, lat: r.lat, lon: r.lon, weight: 0.6 }))}
+          links={[
+            { from: "USD", to: "EUR", value: 0.9 },
+            { from: "EUR", to: "JPY", value: 0.6 },
+            { from: "GBP", to: "USD", value: 0.7 },
+          ]}
+          className="relative h-full w-full"
+        />
+      </div>
+      <div className="h-[360px]">
+        <ParticleEquityCurve
+          values={[100, 104, 101, 108, 112, 106, 99, 103, 111, 118, 115, 121]}
+          className="relative h-full w-full"
+        />
+      </div>
+      <div className="h-[320px]">
+        <ParticleAnalytics values={[3, 5, 2, 7, 4, 6, 8, 5]} className="relative h-full w-full" />
+      </div>
+      <div className="h-[260px]">
+        <ParticleAgent state="idle" />
+      </div>
+      <div className="text-sm text-slate-400">
+        <RollingFigure value="$3,400" />
+      </div>
+    </PageContainer>
+  );
+}
+
+/* L'intro LUNEA, retenue à l'écran tant que ce banc est ouvert : on règle le
+   symbole 3D et la barre sans recharger l'application. */
+function IntroHarness() {
+  useLayoutEffect(() => holdLuneaIntro("intro"), []);
+  return <LuneaIntro />;
 }

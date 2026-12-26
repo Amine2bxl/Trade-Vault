@@ -1,3 +1,4 @@
+import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import { serviceClient, stripe, userFromRequest } from "./billing.server";
 import { findUserId, isAdminEmail } from "./admin.server";
@@ -148,12 +149,12 @@ export async function reservePromoRedemption(
       p_kind: kind,
     });
     if (error) {
-      console.error("[promo] redeem_promo_code failed", error);
+      console.error("[promo] redeem_promo_code failed", safeError(error));
       return "error";
     }
     return (data as RedemptionOutcome) ?? "error";
   } catch (e) {
-    console.error("[promo] redeem_promo_code threw", e);
+    console.error("[promo] redeem_promo_code threw", safeError(e));
     return "error";
   }
 }
@@ -176,9 +177,9 @@ export async function releasePromoRedemption(
       p_code: code,
       p_user_id: userId,
     });
-    if (error) console.error("[promo] release_promo_redemption failed", error);
+    if (error) console.error("[promo] release_promo_redemption failed", safeError(error));
   } catch (e) {
-    console.error("[promo] release_promo_redemption threw", e);
+    console.error("[promo] release_promo_redemption threw", safeError(e));
   }
 }
 

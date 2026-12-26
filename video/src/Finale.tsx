@@ -111,8 +111,9 @@ export const Cta: React.FC = () => {
               transform: `translateY(${(1 - wd) * 110}%)`,
             }}
           >
-            <span style={{ fontWeight: 500, opacity: 0.65 }}>Trade</span>
-            <span style={{ fontWeight: 800 }}>Vault</span>
+            <span style={{ fontWeight: 600, letterSpacing: "0.2em", marginRight: "-0.2em" }}>
+              LUNEA
+            </span>
           </div>
         </div>
         <div
@@ -137,10 +138,9 @@ export const Cta: React.FC = () => {
               padding: "20px 34px",
               borderRadius: 14,
               background: C.accent,
-              color: "#fff",
+              color: "#010102",
               fontWeight: 700,
               fontSize: 30,
-              textShadow: "0 1px 2px rgb(4 18 11 / 0.55)",
               boxShadow: `0 0 48px -14px rgb(${RGB.accent} / 0.45)`,
               opacity: Math.min(1, bt * 1.5),
               transform: `scale(${0.86 + 0.14 * bt})`,
@@ -156,7 +156,7 @@ export const Cta: React.FC = () => {
               <path
                 d="M5 12h14M13 6l6 6-6 6"
                 fill="none"
-                stroke="#fff"
+                stroke="#010102"
                 strokeWidth={2.4}
                 strokeLinecap="round"
                 strokeLinejoin="round"

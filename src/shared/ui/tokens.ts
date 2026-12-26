@@ -48,20 +48,20 @@ export const font = {
 export const color = {
   // Les noms de rampe restent `cyan`/`teal` — ce sont les utilitaires Tailwind
   // que ~700 appels portent déjà — mais leurs valeurs sont RÉGÉNÉRÉES depuis
-  // l'accent du thème (émeraude par défaut). Écrire `text-cyan-400` revient
+  // l'accent du thème (émeraude par défaut). Écrire `text-white/70` revient
   // donc à écrire « la couleur d'accent, cran 400 ».
   brand: "cyan", // primary accent ramp (regenerated from --tv-primary-*)
   brandAlt: "teal", // secondary accent ramp (--tv-secondary-*)
-  profit: "emerald-500",
+  profit: "white",
   loss: "red-500",
   warning: "amber-500",
 } as const;
 
 /** Brand accent CSS variables (themeable at runtime by the ThemeProvider). */
 export const accentVar = {
-  accent: "var(--tv-accent)", // #22e08a par défaut
-  accentAlt: "var(--tv-accent-2)", // #12b981 par défaut
-  highlight: "var(--tv-highlight)", // #5bf0ab par défaut
+  accent: "var(--tv-accent)", // #dfe3e7 par défaut
+  accentAlt: "var(--tv-accent-2)", // #9aa1a8 par défaut
+  highlight: "var(--tv-highlight)", // #ffffff par défaut
 } as const;
 
 /** Surfaces — les plaques opaques partagées par la landing et le produit. */
@@ -126,7 +126,17 @@ export const motion = {
 // largeur du site, pour toutes les pages ». Le cadre de l'app donne déjà les
 // marges ; une colonne plafonnée à 1400 px laissait des bandes vides sur les
 // grands écrans.
-export const PAGE_WIDTH = "max-w-none";
+// COUPE ORBITA (décision du propriétaire, 2026-12-20) : Orbita est le modèle
+// de « taille du site » — une colonne centrée de 1280 px, de l'air autour.
+// Remplace la pleine largeur du 2026-11-15.
+//
+// PALIERS PAR RÉSOLUTION (2026-12-21) : la colonne unique de 1280 px
+// « zoomait » les pages au centre des grands écrans (MacBook 14/16, 1920,
+// 2560). `.tv-frame` (styles.css) porte un palier par famille d'écran :
+// 1280 → 1296, 1440 → 1416, 1600 → 1520, 1728 → 1632, 1920 → 1760,
+// 2304 → 1920, 2560 → 2048. En-tête, barre du haut et pages partagent ce
+// même cadre : les bords restent alignés à toutes les tailles.
+export const PAGE_WIDTH = "tv-frame";
 
 /* LES PAGES DE RÉGLAGES (Réglages, Profil, Apparence, Brokers, Abonnement)
    partagent UNE largeur de lecture : on passe de l'une à l'autre par les
@@ -147,7 +157,7 @@ export const density = {
   /** Roomier variant, reserved for hero/feature surfaces. */
   cardPadLoose: "p-4 md:p-5",
   /** Page gutters — mobile reste un cran plus serré, l'écran est étroit. */
-  pagePad: "px-3 py-2 md:px-5 md:py-3",
+  pagePad: "py-2 md:py-3 xl:py-4",
   /** Vertical rhythm between page sections. */
   sectionGap: "mb-2 md:mb-3",
   /** Grid gap between sibling cards. */

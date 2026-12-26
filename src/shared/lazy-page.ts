@@ -40,7 +40,8 @@ export function reloadForStaleChunk(): boolean {
   return true;
 }
 
-function isChunkError(err: unknown): boolean {
+/** `true` si l'erreur vient d'un fichier de code qui n'a pas pu être chargé. */
+export function isChunkError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err ?? "");
   return /dynamically imported module|Importing a module script failed|error loading dynamically|Failed to fetch|chunk|missing default export/i.test(
     msg,

@@ -1,5 +1,6 @@
+import { fill } from "@/shared/plural";
 import { useState, useMemo, useEffect, useRef, type CSSProperties } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, Star, Target } from "@/shared/ui/icons";
+import { ChevronDown, ChevronLeft, ChevronRight, Star, Target, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade, type MissedOpportunity } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { loadMissedOpportunities } from "@/app/store";
@@ -7,7 +8,7 @@ import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 
 import { cn } from "@/shared/ui/cn";
-import { dayTone, dayToneBorder, dayToneFill, dayToneSegments } from "./calendarTone";
+import { dayTone, dayTileBorder, dayTileFill, dayToneSegments } from "./calendarTone";
 import { monthGrid, weekTotals as weekTotalsOf, type GridDay } from "./calendarGrid";
 import WeekDetailModal from "./WeekDetailModal";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
@@ -15,9 +16,11 @@ import { todayLocalDate } from "@/shared/calendar-date";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
 import MissedSetupDetailModal from "@/app/features/missed/MissedSetupDetailModal";
 import { useT } from "@/app/i18n/LanguageContext";
-import { PageContainer, Kpi, KpiGrid } from "@/shared/ui";
+import { Button, PageContainer, Kpi, KpiGrid } from "@/shared/ui";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
+import { PnlCurve } from "@/app/trading/PnlCurve";
+import "@/app/features/journal/journal.css";
+import "./calendar.css";
 import { formatMoney } from "@/shared/currency";
 import { readJSON, writeJSON } from "@/app/utils/persistence";
 import { loadUserPref, saveUserPref, USER_PREFS_EVENT } from "@/app/utils/userPrefs";
@@ -37,11 +40,16 @@ import {
   shiftCalendarView,
   type CalendarView,
 } from "./calendarView";
+import { weekdayNamesFromMonday } from "@/shared/weekday";
 
 interface CalendarPageProps {
   trades: Trade[];
   /** Deletes a trade from the day-detail modal (confirm handled by caller). */
   onDelete?: (id: string) => void;
+  /** Ouvre la saisie d'un trade sans quitter le calendrier. */
+  onAddTrade?: () => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEditTrade?: (trade: Trade) => void;
 }
 
 const LOCALE_MAP: Record<string, string> = {
@@ -63,7 +71,12 @@ const LOCALE_MAP: Record<string, string> = {
  * A keyed account calendar: switching sub-accounts remounts the month, day and
  * week state, so neither navigation nor an open trade leaks into another one.
  */
-export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
+export default function CalendarPage({
+  trades,
+  onDelete,
+  onAddTrade,
+  onEditTrade,
+}: CalendarPageProps) {
   const { user } = useAuth();
   const { activeId } = useAccounts();
   return (
@@ -71,6 +84,8 @@ export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
       key={`${user?.id ?? "anon"}:${activeId ?? "none"}`}
       trades={trades}
       onDelete={onDelete}
+      onAddTrade={onAddTrade}
+      onEditTrade={onEditTrade}
       userId={user?.id}
       accountId={activeId}
     />
@@ -80,11 +95,12 @@ export default function CalendarPage({ trades, onDelete }: CalendarPageProps) {
 function AccountCalendarPage({
   trades,
   onDelete,
+  onAddTrade,
+  onEditTrade,
   userId,
   accountId,
 }: CalendarPageProps & { userId?: string; accountId: string | null }) {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const locale = LOCALE_MAP[lang] || "en-US";
   const MONTHS = useMemo(
     () =>
@@ -93,13 +109,7 @@ function AccountCalendarPage({
       ),
     [locale],
   );
-  const DAYS = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { weekday: "short" }).format(new Date(2023, 0, 2 + i)),
-      ),
-    [locale],
-  );
+  const DAYS = useMemo(() => weekdayNamesFromMonday(locale), [locale]);
   // Rehydrate the last visited month for THIS user and THIS sub-account.
   // Only the month is stored, never trading data. The wrapper's key ensures
   // that a switch reads the new account's saved month before its first render.
@@ -227,12 +237,6 @@ function AccountCalendarPage({
       if (isBreakEven(t)) map[t.date].breakEven++;
       else if (t.pnl > 0) map[t.date].wins++;
     }
-    // Un taux de réussite PAR JOUR était calculé ici — et n'était affiché nulle
-    // part. Supprimé plutôt que conservé « au cas où » : c'était une quatrième
-    // définition du win rate, sans plancher d'échantillon, prête à être branchée
-    // un jour sur un rendu par un contributeur qui n'aurait pas su qu'elle
-    // n'était pas fiable sur une journée.
-
     return map;
   }, [trades]);
 
@@ -284,6 +288,7 @@ function AccountCalendarPage({
     return {
       total,
       tradingDays,
+      tradeCount,
       winDays,
       beDays,
       avgRR: tradeCount > 0 && knownRCount === tradeCount ? signedRSum / knownRCount : null,
@@ -292,15 +297,14 @@ function AccountCalendarPage({
       // réussite », il n'a pas de taux du tout.
       winRate: decidedTrades > 0 ? totalWins / decidedTrades : null,
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, month, dailyData]);
 
   const selectedTrades = selectedDate ? dailyData[selectedDate]?.trades || [] : [];
 
-  // Heatmap scale — the deepest tint maps to the month's single biggest |P&L|
-  // day, so cell intensity reads as relative magnitude (Topstep/Lucid style),
-  // not just win/loss binary.
-  // Sur téléphone, un montant à quatre chiffres ne tient pas dans une case de
-  // 50px : il passe en forme courte (« €1.2k »), jamais tronqué.
+  // L'échelle de teinte : le jour le plus fort du mois (en |P&L|) prend la
+  // teinte la plus soutenue. Le montant du jour reste lisible sur téléphone
+  // en forme courte (« €1.2k »), jamais tronqué.
   const narrow = useIsNarrow();
   const maxAbsDay = useMemo(() => {
     let m = 0;
@@ -319,6 +323,34 @@ function AccountCalendarPage({
     [calendarRows, dailyData],
   );
 
+  /** Le résultat de chaque jour tradé du mois, dans l'ordre. */
+  const monthSteps = useMemo(
+    () =>
+      calendarRows
+        .flat()
+        .filter((c) => c.inMonth && dailyData[c.date])
+        .map((c) => dailyData[c.date].pnl),
+    [calendarRows, dailyData],
+  );
+  const yearMonths = useMemo(() => {
+    const out = Array.from({ length: 12 }, () => 0);
+    for (const [date, d] of Object.entries(dailyData)) {
+      if (Number(date.slice(0, 4)) === year) out[Number(date.slice(5, 7)) - 1] += d.pnl;
+    }
+    return out;
+  }, [dailyData, year]);
+  const yearTotal = yearMonths.reduce((sum, v) => sum + v, 0);
+  const yearPeak = Math.max(1, ...yearMonths.map(Math.abs));
+
+  const hasTrades = monthlySummary.tradingDays > 0;
+  const heroTone = !hasTrades
+    ? "text-slate-500"
+    : monthlySummary.total > 0
+      ? "text-[var(--tv-chart-green)]"
+      : monthlySummary.total < 0
+        ? "text-[var(--tv-chart-red)]"
+        : "text-slate-200";
+
   /* UNE CASE DU MOIS — partagée par la grille de bureau et celle du
      téléphone : le même jour se dessine de la même façon partout. */
   const renderDay = (cell: GridDay, colIdx: number) => {
@@ -335,16 +367,17 @@ function AccountCalendarPage({
     const isWin = data && !isAllBE && data.pnl > 0;
     const isLoss = data && !isAllBE && data.pnl < 0;
 
-    /* LA CASE. Une teinte SOLIDE du résultat net, à peine posée,
-                       plus soutenue pour une grosse journée du mois ; un liseré
-                       de la même couleur ; un filet en aplats pour une journée
-                       mixte. Aucun dégradé. Un jour d'un mois voisin garde sa
-                       date et ses trades, mais en retrait : contexte, pas
-                       résultat du mois. */
+    /* LA PLAQUE. Sombre, éclairée par le bas à la couleur du résultat net,
+       plus fort pour une grosse journée du mois ; un filet en aplats pour une
+       journée mixte. Un jour d'un mois voisin garde sa date et ses trades,
+       mais en pointillé : contexte, pas résultat du mois. */
     const mag = data && !out && maxAbsDay > 0 ? Math.min(1, Math.abs(data.pnl) / maxAbsDay) : 0;
     const cellStyle: CSSProperties | undefined =
       tone && !out
-        ? { background: dayToneFill(tone, mag), borderColor: dayToneBorder(tone) }
+        ? ({
+            "--cal-tone": dayTileFill(tone, mag),
+            "--cal-edge": dayTileBorder(tone),
+          } as CSSProperties)
         : undefined;
     const segments = tone && !out ? dayToneSegments(tone) : null;
     const summary = `${new Date(`${dateStr}T12:00:00`).toLocaleDateString(locale, {
@@ -361,9 +394,12 @@ function AccountCalendarPage({
     const canFavorite = Boolean(data && data.count > 0);
     const isFavorite = canFavorite && favoriteDays.has(dateStr);
     const favoriteLabel = isFavorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd");
+    const countLabel = data
+      ? `${data.count} ${data.count === 1 ? t("calendar.trade") : t("calendar.trades")}`
+      : "";
 
     return (
-      <div key={dateStr} className="relative flex min-w-0">
+      <div key={dateStr} className="group/cell relative flex min-w-0">
         <button
           onClick={() => {
             if (data) setSelectedDate(dateStr);
@@ -371,23 +407,23 @@ function AccountCalendarPage({
           }}
           disabled={!data && missedCount === 0}
           style={cellStyle}
+          data-lit={cellStyle ? "" : undefined}
+          data-today={isToday ? "" : undefined}
           aria-label={summary}
           className={cn(
-            "cal-cell relative flex min-h-[2.75rem] w-full flex-1 flex-col items-center justify-center gap-0.5 overflow-hidden rounded-lg border px-0.5 text-center transition-[filter,transform] duration-200 md:min-h-[3.5rem] md:gap-1 md:rounded-xl",
-            out ? "cal-cell-out" : !cellStyle && "cal-cell-empty",
-            !cellStyle && !out && missedCount > 0 && "border-amber-500/25",
-            isToday && "ring-1 ring-inset ring-[var(--tv-border-accent)]",
+            "cal-cell cal-tile relative flex min-h-[3.75rem] w-full min-w-0 flex-1 flex-col overflow-hidden border px-1.5 pb-2 pt-1.5 text-left transition-[filter,transform] duration-200 md:min-h-[5.75rem] md:px-3 md:pb-3 md:pt-2.5",
+            out && "cal-cell-out",
             favoritesOnly && !isFavorite && "opacity-30",
-            (data || missedCount > 0) && "cursor-pointer hover:brightness-125 active:scale-[0.97]",
+            (data || missedCount > 0) && "cursor-pointer hover:brightness-125 active:scale-[0.985]",
           )}
         >
           {missedCount > 0 && (
             <span
               className={cn(
-                "absolute right-1 top-1 flex items-center gap-0.5 text-[10px] font-bold text-amber-300 md:right-1.5 md:top-1.5",
+                "absolute bottom-1.5 right-1.5 flex items-center gap-0.5 text-[10px] font-bold text-amber-300 md:bottom-2.5 md:right-2.5",
                 out && "opacity-60",
               )}
-              title={`${missedCount} ${t("missed.title")}`}
+              title={fill(t("count.missed"), { n: missedCount })}
             >
               <Target className="h-2.5 w-2.5" />
               <span className="tv-num hidden md:inline">{missedCount}</span>
@@ -395,13 +431,14 @@ function AccountCalendarPage({
           )}
           <span
             className={cn(
-              "tv-figure text-[13px] font-bold leading-none md:text-base",
+              "tv-figure leading-none",
+              "text-[11px] font-semibold md:text-[13px]",
               out
                 ? "text-slate-600"
                 : isToday
                   ? "text-[var(--tv-highlight)]"
                   : data
-                    ? "text-white"
+                    ? "text-slate-200"
                     : isWeekend
                       ? "text-slate-500"
                       : "text-slate-300",
@@ -410,33 +447,38 @@ function AccountCalendarPage({
             {cell.day}
           </span>
           {data && (
-            <span
-              className={cn(
-                "tv-figure tv-figure-secondary max-w-full truncate text-[10px] font-bold leading-none sm:text-[11px] md:text-[0.875rem]",
-                out && "opacity-70",
-                isAllBE
-                  ? "text-slate-400"
-                  : isWin
-                    ? "text-[var(--tv-chart-green)]"
-                    : isLoss
-                      ? "text-[var(--tv-chart-red)]"
-                      : "text-slate-200",
-              )}
-            >
-              {isAllBE
-                ? t("common.be")
-                : narrow
-                  ? formatMoney(data.pnl, {
-                      compact: Math.abs(data.pnl) >= 1000,
-                      whole: true,
-                    })
-                  : formatMoney(data.pnl)}
+            <span className="mt-auto flex w-full min-w-0 flex-col gap-1">
+              <span
+                className={cn(
+                  "tv-figure tv-figure-secondary max-w-full truncate text-[10.5px] font-semibold leading-none tracking-tight md:text-[1.05rem] 2xl:text-[1.35rem]",
+                  out && "opacity-70",
+                  isAllBE
+                    ? "text-slate-400"
+                    : isWin
+                      ? "text-[var(--tv-chart-green)]"
+                      : isLoss
+                        ? "text-[var(--tv-chart-red)]"
+                        : "text-slate-200",
+                )}
+              >
+                {isAllBE
+                  ? t("common.be")
+                  : narrow
+                    ? formatMoney(data.pnl, {
+                        compact: Math.abs(data.pnl) >= 1000,
+                        whole: true,
+                      })
+                    : formatMoney(data.pnl)}
+              </span>
+              <span className="tv-figure hidden max-w-full truncate text-[10px] leading-none text-slate-500 md:inline xl:text-xs">
+                {countLabel}
+              </span>
             </span>
           )}
           {segments && (
             <span
               aria-hidden
-              className="absolute inset-x-2 bottom-1 flex h-[2px] gap-px overflow-hidden rounded-full md:inset-x-3 md:bottom-1.5"
+              className="absolute inset-x-2 bottom-0.5 flex h-[2px] gap-px overflow-hidden rounded-full md:inset-x-3 md:bottom-1"
             >
               {segments.map((sg, i) => (
                 <span key={i} style={{ flexGrow: sg.share, background: sg.color }} />
@@ -452,9 +494,9 @@ function AccountCalendarPage({
             aria-label={favoriteLabel}
             title={favoriteLabel}
             className={cn(
-              "absolute left-0 top-0 z-10 grid h-7 w-7 place-items-center rounded-lg transition-colors md:left-0.5 md:top-0.5 md:h-5 md:w-5",
+              "absolute right-0.5 top-0.5 z-10 grid h-6 w-6 place-items-center rounded-md transition-opacity duration-150 md:right-1.5 md:top-1.5 md:h-5 md:w-5 md:opacity-0 md:group-hover/cell:opacity-100 md:focus-visible:opacity-100",
               isFavorite
-                ? "text-amber-300 hover:bg-amber-400/10"
+                ? "text-amber-300 hover:bg-amber-400/10 md:opacity-100"
                 : "text-slate-500/80 hover:bg-white/10 hover:text-amber-200 focus-visible:text-amber-200",
             )}
           >
@@ -479,402 +521,381 @@ function AccountCalendarPage({
   );
 
   return (
-    // LA PAGE TIENT DANS L'ÉCRAN, LA GRILLE GARDE SON PLANCHER.
+    // LA PAGE COULE, LA GRILLE GARDE SON PLANCHER (D-025).
     //
-    // La hauteur mesurée est celle de la page (`fit`) : les KPI et l'en-tête du
-    // mois restent en place. Les six lignes de semaine se partagent ce qui
-    // reste (`flex-1`) tant qu'il y a la place ; sur un écran court, chaque
-    // cellule s'arrête à son plancher lisible et c'est la CARTE du calendrier
-    // qui défile (`overflow-y-auto`), jamais la page — et jamais en écrasant
-    // le contenu des cellules (P&L, nombre de trades, pastilles).
-    <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
-      {/* Summary Cards */}
-      <KpiGrid className="tv-flat shrink-0">
-        {(
-          [
-            {
-              label: t("calendar.monthlyPnl"),
-              value: formatMoney(monthlySummary.tradingDays === 0 ? 0 : monthlySummary.total),
-              tone:
-                monthlySummary.tradingDays === 0
-                  ? "neutral"
-                  : monthlySummary.total > 0
-                    ? "pos"
-                    : monthlySummary.total < 0
-                      ? "neg"
-                      : "neutral",
-              delay: 0,
-            },
-            {
-              label: t("calendar.tradingDays"),
-              value: String(monthlySummary.tradingDays),
-              tone: "neutral",
-              delay: 1,
-            },
-            {
-              label: t("calendar.winningDays"),
-              value: `${monthlySummary.winDays}/${monthlySummary.tradingDays}`,
-              tone: monthlySummary.tradingDays === 0 ? "neutral" : "pos",
-              delay: 2,
-            },
-            {
-              label: t("dashboard.avgRR"),
-              value: monthlySummary.avgRR === null ? "—" : monthlySummary.avgRR.toFixed(2),
-              tone: monthlySummary.avgRR === null ? "neutral" : "accent",
-              delay: 3,
-            },
-            {
-              label: t("calendar.totalRR"),
-              value:
-                monthlySummary.totalRR === null ? "—" : `${monthlySummary.totalRR.toFixed(2)}R`,
-              tone:
-                monthlySummary.tradingDays === 0
-                  ? "neutral"
-                  : (monthlySummary.totalRR ?? 0) > 0
-                    ? "pos"
-                    : (monthlySummary.totalRR ?? 0) < 0
-                      ? "neg"
-                      : "neutral",
-              delay: 4,
-            },
-            {
-              label: t("stats.winRate"),
-              value:
-                monthlySummary.winRate === null
-                  ? "\u2014"
-                  : `${(monthlySummary.winRate * 100).toFixed(1)}%`,
-              tone:
-                monthlySummary.winRate === null
-                  ? "neutral"
-                  : monthlySummary.winRate > 0.5
-                    ? "pos"
-                    : monthlySummary.winRate < 0.5
-                      ? "neg"
-                      : "neutral",
-              delay: 5,
-            },
-          ] as const
-        ).map((card) => (
-          /* SIX CASES QUI NE RÉPONDENT À RIEN.
-             Elles portaient `card-premium` : la carte s'éclaircissait au
-             survol, ce qui dans ce produit annonce « je réponds au clic ».
-             Aucune ne répond, et le rembourrage de carte pleine coûtait deux
-             rangées de hauteur sur un téléphone, juste au-dessus du calendrier
-             — la seule chose que cette page existe pour montrer. C'est `Kpi`,
-             la case statique du produit, et la couleur reste ce qu'elle a
-             toujours été : le SIGNE de la valeur. */
-          <Kpi key={card.label} label={card.label} value={card.value} tone={card.tone} />
-        ))}
-      </KpiGrid>
-
-      {/* Calendar — remplit la hauteur restante, jamais plus : la page ne
-          défile pas, la grille des jours s'étire ou se contracte. */}
-      {/* `min-h-0` retiré ici aussi : la permission de rétrécir sous le contenu
-          se propage le long de la chaîne flex. La laisser sur la carte aurait
-          suffi à réécraser la grille, quel que soit le plancher des cellules.
-          `overflow-hidden` reste — il sert les coins arrondis, plus à rogner
-          un débordement. */}
-      <div className="stat-card-elevated tv-flat tv-grow mt-2 flex flex-1 flex-col overflow-x-hidden overflow-y-auto animate-fade-in-up stagger-5 md:mt-3">
-        {/* Compact month/year navigation; direct year jumps without 12 clicks. */}
-        <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-2.5 md:px-5 md:py-3">
-          <h3 className="tv-title hidden tracking-tight sm:block">{t("calendar.title")}</h3>
-          <div className="flex min-w-0 flex-1 items-center justify-center gap-2 sm:flex-none">
-            <button onClick={prevMonth} aria-label={t("common.previous")} className="cal-nav-btn">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <div className="flex min-w-0 items-center justify-center gap-0.5">
-              <div className="relative min-w-0 max-w-[8.5rem] flex-1">
-                <select
-                  aria-label={lang === "fr" ? "Choisir le mois" : "Choose month"}
-                  value={month}
-                  onChange={(event) => navigateTo({ year, month: Number(event.target.value) })}
-                  className="w-full cursor-pointer appearance-none rounded-lg bg-transparent py-2 pl-2 pr-4 text-center text-xs font-semibold capitalize text-[var(--tv-text-primary)] transition-colors hover:bg-[var(--tv-plate-2)] focus-visible:outline-2 focus-visible:outline-[var(--tv-border-accent)] sm:text-sm"
-                >
-                  {MONTHS.map((name, index) => (
-                    <option key={index} value={index}>
-                      {name}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 text-[var(--tv-text-muted)]"
-                />
-              </div>
-              <div className="relative w-[4.25rem] shrink-0">
-                <select
-                  aria-label={lang === "fr" ? "Choisir l'année" : "Choose year"}
-                  value={year}
-                  onChange={(event) => navigateTo({ year: Number(event.target.value), month })}
-                  className="tv-num w-full cursor-pointer appearance-none rounded-lg bg-transparent py-2 pl-1 pr-3 text-center text-xs font-semibold text-[var(--tv-text-primary)] transition-colors hover:bg-[var(--tv-plate-2)] focus-visible:outline-2 focus-visible:outline-[var(--tv-border-accent)] sm:text-sm"
-                >
-                  {years.map((option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  aria-hidden="true"
-                  className="pointer-events-none absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 text-[var(--tv-text-muted)]"
-                />
-              </div>
-            </div>
-            <button onClick={nextMonth} aria-label={t("common.next")} className="cal-nav-btn">
-              <ChevronRight className="h-4 w-4" />
-            </button>
+    // Plus de hauteur mesurée : la page défile avec son fond. Chaque cellule a
+    // un plancher confortable qui suit la hauteur de l'écran (clamp CSS) et
+    // porte la date, le P&L et le nombre de trades sans jamais les écraser.
+    <PageContainer className="flex flex-col">
+      <div className="cal-page">
+        {/* LE MOIS EN UN CHIFFRE, et le chemin qui y mène, jour après jour. */}
+        <section className="glass cal-hero dash-arrive">
+          <span className="tv-label text-slate-500">{t("calendar.monthlyPnl")}</span>
+          <div className={cn("tv-figure cal-hero-value", heroTone)}>
+            {formatMoney(monthlySummary.tradingDays === 0 ? 0 : monthlySummary.total, {
+              signed: hasTrades,
+            })}
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
-            <FavoriteFilterToggle
-              active={favoritesOnly}
-              onToggle={() => setFavoritesOnly((v) => !v)}
+          {hasTrades && (
+            <PnlCurve
+              steps={monthSteps}
+              label={`${MONTHS[month]} ${year} · ${formatMoney(monthlySummary.total, { signed: true })}`}
+              className="cal-hero-curve"
             />
-            <button
-              onClick={goToday}
-              className="flex h-9 shrink-0 items-center rounded-lg px-2.5 text-xs font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.1)] active:scale-95 md:px-3"
-            >
-              {t("calendar.today")}
-            </button>
-          </div>
-        </div>
-        {/* Tout tient sur une page : 7 colonnes de jours sur mobile (la
-            colonne semaine est masquée), 8 sur desktop. Pas de scroll. */}
-        <div className="hidden shrink-0 grid-cols-8 gap-1.5 px-2 md:grid">
-          {DAYS.map((d, i) => (
-            <div key={d + i} className={cn("cal-dow", i >= 5 && "cal-dow-weekend")}>
-              {d}
+          )}
+        </section>
+
+        {/* LA GRILLE — le mois affiché, ses commandes, ses semaines. */}
+        <section className="glass cal-board overflow-hidden dash-arrive">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 md:px-4 md:pt-4">
+            {/* Navigation : mois précédent, mois et année, mois suivant. */}
+            <div className="flex min-w-0 items-center gap-1">
+              <button onClick={prevMonth} aria-label={t("common.previous")} className="cal-nav-btn">
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <div className="flex min-w-0 items-center justify-center">
+                <div className="relative min-w-0">
+                  <select
+                    aria-label={lang === "fr" ? "Choisir le mois" : "Choose month"}
+                    value={month}
+                    onChange={(event) => navigateTo({ year, month: Number(event.target.value) })}
+                    className="cursor-pointer appearance-none rounded-lg bg-transparent py-1.5 pl-2 pr-5 text-center text-sm font-semibold capitalize text-[var(--tv-text-primary)] transition-colors hover:bg-[var(--tv-plate-2)] focus-visible:outline-2 focus-visible:outline-[var(--tv-border-accent)] md:text-base"
+                  >
+                    {MONTHS.map((name, index) => (
+                      <option key={index} value={index}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-1 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--tv-text-muted)]"
+                  />
+                </div>
+                <div className="relative w-[4.75rem] shrink-0">
+                  <select
+                    aria-label={lang === "fr" ? "Choisir l'année" : "Choose year"}
+                    value={year}
+                    onChange={(event) => navigateTo({ year: Number(event.target.value), month })}
+                    className="tv-num w-full cursor-pointer appearance-none rounded-lg bg-transparent py-1.5 pl-1 pr-4 text-center text-sm font-semibold text-[var(--tv-text-primary)] transition-colors hover:bg-[var(--tv-plate-2)] focus-visible:outline-2 focus-visible:outline-[var(--tv-border-accent)] md:text-base"
+                  >
+                    {years.map((option) => (
+                      <option key={option} value={option}>
+                        {option}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--tv-text-muted)]"
+                  />
+                </div>
+              </div>
+              <button onClick={nextMonth} aria-label={t("common.next")} className="cal-nav-btn">
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
-          ))}
-          <div className="cal-dow">{t("calendar.week")}</div>
-        </div>
-        <div className="hidden flex-1 flex-col space-y-1.5 p-2 md:flex">
-          {calendarRows.map((row, rowIdx) => {
-            const week = weekTotals[rowIdx];
-            const weekHasTrades = week.trades + week.outsideTrades > 0;
-            const weekLabel = `${t("calendar.week")} ${rowIdx + 1}`;
-            const weekValue =
-              week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true, whole: true });
-            const weekTone =
-              week.trades === 0
-                ? "text-slate-600"
-                : week.pnl > 0
-                  ? "text-[var(--tv-chart-green)]"
-                  : week.pnl < 0
-                    ? "text-[var(--tv-chart-red)]"
-                    : "text-slate-300";
-            const weekCount = `${week.trades} ${week.trades === 1 ? t("calendar.trade") : t("calendar.trades")}`;
-            return (
-              // PAS de `min-h-0` : la ligne ne descend jamais sous le plancher
-              // de ses cellules, et `flex-1` l'étire dès qu'il y a la place.
-              // Plancher bas (3,5 rem) : un mois de SIX semaines tient dans la
-              // même hauteur qu'un mois de cinq, ses lignes juste un peu moins
-              // hautes — jamais de défilement.
-              <div
-                key={row[0].date}
-                className="pm-item flex flex-1 flex-col gap-0.5"
-                style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
+
+            {/* Actions de la page, dans la carte. */}
+            <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+              <FavoriteFilterToggle
+                active={favoritesOnly}
+                onToggle={() => setFavoritesOnly((v) => !v)}
+              />
+              <button
+                onClick={goToday}
+                className="flex h-9 shrink-0 items-center rounded-full border border-[var(--tv-border)] px-3.5 text-xs font-semibold text-[var(--tv-text-primary)] transition hover:border-[var(--tv-border-accent)] hover:bg-[rgb(var(--tv-accent-rgb)/0.1)] active:scale-95"
               >
-                <div className="grid flex-1 grid-cols-8 gap-1.5">
+                {t("calendar.today")}
+              </button>
+              {onAddTrade && (
+                <Button
+                  variant="accent"
+                  size="sm"
+                  onClick={onAddTrade}
+                  className="shrink-0 max-md:hidden"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden />
+                  {t("common.addTrade")}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          {/* En-têtes des jours (bureau) : libellés nus, alignés sur les cases. */}
+          <div className="cal-dow-row hidden px-2 pt-2 md:grid md:px-4">
+            {DAYS.map((d, i) => (
+              <div key={d + i} className={cn("cal-dow", i >= 5 && "cal-dow-weekend")}>
+                {d}
+              </div>
+            ))}
+            <div className="cal-dow cal-dow-week">{t("calendar.week")}</div>
+          </div>
+
+          {/* LA GRILLE DE BUREAU — 7 jours + le total de la semaine. */}
+          <div
+            className="hidden flex-col gap-1.5 p-2 md:flex md:gap-2 md:p-4"
+            style={{ "--cal-rows": calendarRows.length } as CSSProperties}
+          >
+            {calendarRows.map((row, rowIdx) => {
+              const week = weekTotals[rowIdx];
+              const weekHasTrades = week.trades + week.outsideTrades > 0;
+              const weekLabel = `${t("calendar.week")} ${rowIdx + 1}`;
+              const weekValue = week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true });
+              const weekTone =
+                week.trades === 0
+                  ? "text-slate-600"
+                  : week.pnl > 0
+                    ? "text-[var(--tv-chart-green)]"
+                    : week.pnl < 0
+                      ? "text-[var(--tv-chart-red)]"
+                      : "text-slate-300";
+              const weekCount = `${week.trades} ${
+                week.trades === 1 ? t("calendar.trade") : t("calendar.trades")
+              }`;
+              return (
+                <div
+                  key={row[0].date}
+                  className="cal-row pm-item"
+                  style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
+                >
                   {row.map((cell, colIdx) => renderDay(cell, colIdx))}
 
-                  {/* LA SEMAINE (bureau) — une case qui s'ouvre sur ses trades. */}
+                  {/* LA SEMAINE — une case qui s'ouvre sur ses trades. */}
                   <button
                     type="button"
                     onClick={() => weekHasTrades && setOpenWeek(rowIdx)}
                     disabled={!weekHasTrades}
                     aria-label={`${weekLabel} · ${weekValue} · ${weekCount}`}
                     className={cn(
-                      "cal-week flex flex-col items-center justify-center rounded-xl p-2 text-center",
+                      "cal-week cal-week-tile flex min-w-0 flex-col justify-end gap-1 border pb-3 pl-2.5 pr-0 text-left md:min-h-[5.75rem]",
                       weekHasTrades ? "cursor-pointer" : "opacity-45",
                     )}
                   >
-                    <span className="tv-num tv-label mb-0.5 text-slate-500">{weekLabel}</span>
-                    <span className={cn("tv-figure text-sm leading-none", weekTone)}>
+                    <span className="tv-label text-[10px] font-semibold text-slate-400">
+                      {weekLabel}
+                    </span>
+                    <span
+                      className={cn(
+                        "tv-figure max-w-full truncate text-[13px] font-semibold leading-none tracking-tight 2xl:text-lg",
+                        weekTone,
+                      )}
+                    >
                       {weekValue}
                     </span>
                     {week.trades > 0 && (
-                      <span className="tv-figure tv-figure-secondary mt-1 text-[10px] text-slate-500">
+                      <span className="tv-figure max-w-full truncate text-[10px] leading-none text-slate-500 md:text-[11px]">
                         {weekCount}
                       </span>
                     )}
                   </button>
                 </div>
+              );
+            })}
+          </div>
+
+          {/* ── LA GRILLE DU TÉLÉPHONE ─────────────────────────────────────
+            Lun → ven, puis la SEMAINE en colonne. Samedi et dimanche ne
+            prennent une colonne (fusionnée, W-E) que si le mois compte des
+            trades le week-end. */}
+          <div
+            className={cn(
+              "grid shrink-0 gap-0.5 px-1 pt-2 md:hidden",
+              hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
+            )}
+          >
+            {DAYS.slice(0, 5).map((d) => (
+              <div key={d} className="cal-dow">
+                {d}
               </div>
-            );
-          })}
-        </div>
-        {/* ── LA GRILLE DU TÉLÉPHONE ─────────────────────────────────────
-            Lun → ven, puis la SEMAINE en colonne. L'ancienne version posait
-            une bande « Week N » sous chaque rangée : six lignes de plus, la
-            page s'allongeait d'environ 150px pour un total. Ici le total vit
-            dans la rangée, à côté des jours qu'il additionne, et s'ouvre sur
-            la semaine. Samedi et dimanche ne prennent une colonne (fusionnée,
-            W-E) que si le mois compte des trades le week-end. */}
-        <div
-          className={cn(
-            "grid shrink-0 gap-0.5 px-1 md:hidden",
-            hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
-          )}
-        >
-          {DAYS.slice(0, 5).map((d) => (
-            <div key={d} className="cal-dow">
-              {d}
-            </div>
-          ))}
-          {hasWeekendTrades && (
-            <div className="cal-dow cal-dow-weekend">{t("calendar.weekendShort")}</div>
-          )}
-          <div className="cal-dow cal-dow-week">{t("calendar.weekShort")}</div>
-        </div>
-        <div className="flex flex-1 flex-col gap-0.5 p-1 md:hidden">
-          {calendarRows.map((row, rowIdx) => {
-            const week = weekTotals[rowIdx];
-            const weekHasTrades = week.trades + week.outsideTrades > 0;
-            const sat = row[5];
-            const sun = row[6];
-            const weDays = [sat, sun].filter((c) => dailyData[c.date]?.count);
-            const wePnl = weDays.reduce((sum, c) => sum + dailyData[c.date].pnl, 0);
-            return (
-              <div
-                key={row[0].date}
-                className={cn(
-                  "pm-item grid flex-1 gap-0.5",
-                  hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
-                )}
-                style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
-              >
-                {row.slice(0, 5).map((cell, colIdx) => renderDay(cell, colIdx))}
-                {hasWeekendTrades && (
+            ))}
+            {hasWeekendTrades && (
+              <div className="cal-dow cal-dow-weekend">{t("calendar.weekendShort")}</div>
+            )}
+            <div className="cal-dow cal-dow-week">{t("calendar.weekShort")}</div>
+          </div>
+          <div className="flex flex-col gap-0.5 p-1 md:hidden">
+            {calendarRows.map((row, rowIdx) => {
+              const week = weekTotals[rowIdx];
+              const weekHasTrades = week.trades + week.outsideTrades > 0;
+              const sat = row[5];
+              const sun = row[6];
+              const weDays = [sat, sun].filter((c) => dailyData[c.date]?.count);
+              const wePnl = weDays.reduce((sum, c) => sum + dailyData[c.date].pnl, 0);
+              return (
+                <div
+                  key={row[0].date}
+                  className={cn(
+                    "cal-row-m pm-item grid gap-0.5",
+                    hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
+                  )}
+                  style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}
+                >
+                  {row.slice(0, 5).map((cell, colIdx) => renderDay(cell, colIdx))}
+                  {hasWeekendTrades && (
+                    <button
+                      type="button"
+                      disabled={weDays.length === 0}
+                      onClick={() =>
+                        weDays.length === 1 ? setSelectedDate(weDays[0].date) : setOpenWeek(rowIdx)
+                      }
+                      aria-label={`${t("calendar.weekendShort")} ${sat.day}–${sun.day}`}
+                      className={cn(
+                        "cal-cell cal-tile flex min-h-[3.75rem] min-w-0 flex-col justify-between border p-1.5 text-left",
+                        weDays.length === 0 && "opacity-60",
+                      )}
+                    >
+                      <span className="tv-figure tv-figure-secondary text-[10px] leading-none text-slate-500">
+                        {sat.day}·{sun.day}
+                      </span>
+                      {weDays.length > 0 && (
+                        <span
+                          className={cn(
+                            "tv-figure tv-figure-secondary max-w-full truncate text-[10px] font-bold leading-none",
+                            wePnl > 0
+                              ? "text-[var(--tv-chart-green)]"
+                              : wePnl < 0
+                                ? "text-[var(--tv-chart-red)]"
+                                : "text-slate-400",
+                          )}
+                        >
+                          {formatMoney(wePnl, { compact: Math.abs(wePnl) >= 1000, whole: true })}
+                        </span>
+                      )}
+                    </button>
+                  )}
                   <button
                     type="button"
-                    disabled={weDays.length === 0}
-                    onClick={() =>
-                      weDays.length === 1 ? setSelectedDate(weDays[0].date) : setOpenWeek(rowIdx)
-                    }
-                    aria-label={`${t("calendar.weekendShort")} ${sat.day}–${sun.day}`}
+                    onClick={() => weekHasTrades && setOpenWeek(rowIdx)}
+                    disabled={!weekHasTrades}
+                    aria-label={`${t("calendar.week")} ${rowIdx + 1} · ${
+                      week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true })
+                    }`}
                     className={cn(
-                      "cal-cell cal-cell-empty flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 rounded-lg border text-center",
-                      weDays.length === 0 && "opacity-60",
+                      "cal-week cal-week-tile flex min-h-[3.75rem] min-w-0 flex-col justify-center gap-1 border pl-1.5 text-left",
+                      !weekHasTrades && "opacity-45",
                     )}
                   >
-                    <span className="tv-figure tv-figure-secondary text-[10px] leading-none text-slate-500">
-                      {sat.day}·{sun.day}
+                    <span className="tv-label text-[9px] leading-none text-slate-500">
+                      {t("calendar.weekNum").replace("{n}", String(rowIdx + 1))}
                     </span>
-                    {weDays.length > 0 && (
-                      <span
-                        className={cn(
-                          "tv-figure tv-figure-secondary text-[10px] font-bold leading-none",
-                          wePnl > 0
+                    <span
+                      className={cn(
+                        "tv-figure max-w-full truncate text-[10.5px] font-bold leading-none",
+                        week.trades === 0
+                          ? "text-slate-600"
+                          : week.pnl > 0
                             ? "text-[var(--tv-chart-green)]"
-                            : wePnl < 0
+                            : week.pnl < 0
                               ? "text-[var(--tv-chart-red)]"
-                              : "text-slate-400",
-                        )}
-                      >
-                        {formatMoney(wePnl, { compact: Math.abs(wePnl) >= 1000, whole: true })}
+                              : "text-slate-300",
+                      )}
+                    >
+                      {week.trades === 0
+                        ? "—"
+                        : formatMoney(week.pnl, {
+                            signed: true,
+                            compact: Math.abs(week.pnl) >= 1000,
+                            whole: true,
+                          })}
+                    </span>
+                    {week.trades > 0 && (
+                      <span className="tv-figure text-[9px] leading-none text-slate-500">
+                        {week.trades} {t("calendar.tradesShort")}
                       </span>
                     )}
                   </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => weekHasTrades && setOpenWeek(rowIdx)}
-                  disabled={!weekHasTrades}
-                  aria-label={`${t("calendar.week")} ${rowIdx + 1} · ${
-                    week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true })
-                  }`}
-                  className={cn(
-                    "cal-week cal-week-m flex min-h-[2.75rem] flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 text-center",
-                    !weekHasTrades && "opacity-45",
-                  )}
-                >
-                  <span className="tv-label text-[9px] leading-none text-slate-500">
-                    {t("calendar.weekNum").replace("{n}", String(rowIdx + 1))}
-                  </span>
-                  <span
-                    className={cn(
-                      "tv-figure max-w-full truncate text-[10.5px] font-bold leading-none",
-                      week.trades === 0
-                        ? "text-slate-600"
-                        : week.pnl > 0
-                          ? "text-[var(--tv-chart-green)]"
-                          : week.pnl < 0
-                            ? "text-[var(--tv-chart-red)]"
-                            : "text-slate-300",
-                    )}
-                  >
-                    {week.trades === 0
-                      ? "—"
-                      : formatMoney(week.pnl, {
-                          signed: true,
-                          compact: Math.abs(week.pnl) >= 1000,
-                          whole: true,
-                        })}
-                  </span>
-                  {week.trades > 0 && (
-                    <span className="tv-figure text-[9px] leading-none text-slate-500">
-                      {week.trades} {t("calendar.tradesShort")}
-                    </span>
-                  )}
-                </button>
-              </div>
-            );
-          })}
-        </div>
-      </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
 
-      <div className="hidden shrink-0 md:flex items-center justify-center gap-6 mt-2 px-2 flex-wrap">
-        <div className="flex items-center gap-2">
-          <div
-            className="w-4 h-4 rounded-md border"
-            style={{
-              background: "rgb(var(--tv-chart-green-rgb) / 0.12)",
-              borderColor: "rgb(var(--tv-chart-green-rgb) / 0.38)",
-            }}
-          />
-          <span className="text-[10px] text-slate-500">{t("calendar.legendWinningDay")}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div
-            className="w-4 h-4 rounded-md border"
-            style={{
-              background: "rgb(var(--tv-chart-red-rgb) / 0.12)",
-              borderColor: "rgb(var(--tv-chart-red-rgb) / 0.38)",
-            }}
-          />
-          <span className="text-[10px] text-slate-500">{t("calendar.legendLosingDay")}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div
-            className="w-4 h-4 rounded-md border"
-            style={{
-              background: "rgb(148 163 184 / 0.12)",
-              borderColor: "rgb(148 163 184 / 0.32)",
-            }}
-          />
-          <span className="text-[10px] text-slate-500">{t("calendar.legendBreakEvenDay")}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded-md ring-1 ring-[var(--tv-border-accent)]" />
-          <span className="text-[10px] text-slate-500">{t("calendar.legendToday")}</span>
-        </div>
-        {/* L'intensité : trois aplats, du plus petit au plus gros jour. */}
-        <div className="flex items-center gap-2">
-          <div className="flex gap-0.5">
-            {[0, 0.5, 1].map((k) => (
-              <div
-                key={k}
-                className="h-3 w-3 rounded-[3px]"
-                style={{ background: `rgb(var(--tv-chart-green-rgb) / ${0.06 + 0.1 * k})` }}
-              />
+        <section className="glass cal-side dash-arrive">
+          <KpiGrid cols={2} className="-mx-2.5">
+            {(
+              [
+                {
+                  label: t("calendar.tradingDays"),
+                  value: String(monthlySummary.tradingDays),
+                  tone: "neutral",
+                },
+                {
+                  label: t("stats.trades"),
+                  value: String(monthlySummary.tradeCount),
+                  tone: "neutral",
+                },
+                {
+                  label: t("calendar.winningDays"),
+                  value: `${monthlySummary.winDays}/${monthlySummary.tradingDays}`,
+                  // Un compte de jours, pas un montant : encre blanche.
+                  tone: "neutral",
+                },
+                {
+                  label: t("stats.winRate"),
+                  value:
+                    monthlySummary.winRate === null
+                      ? "\u2014"
+                      : `${(monthlySummary.winRate * 100).toFixed(1)}%`,
+                  tone: "neutral",
+                },
+                {
+                  label: t("dashboard.avgRR"),
+                  value: monthlySummary.avgRR === null ? "—" : monthlySummary.avgRR.toFixed(2),
+                  tone: "neutral",
+                },
+                {
+                  label: t("calendar.totalRR"),
+                  value:
+                    monthlySummary.totalRR === null ? "—" : `${monthlySummary.totalRR.toFixed(2)}R`,
+                  tone:
+                    monthlySummary.tradingDays === 0
+                      ? "neutral"
+                      : (monthlySummary.totalRR ?? 0) > 0
+                        ? "pos"
+                        : (monthlySummary.totalRR ?? 0) < 0
+                          ? "neg"
+                          : "neutral",
+                },
+              ] as const
+            ).map((card) => (
+              <Kpi key={card.label} label={card.label} value={card.value} tone={card.tone} />
+            ))}
+          </KpiGrid>
+          {/* L'ANNÉE EN DOUZE BARRES : un appui ouvre le mois. */}
+          <div className="mt-4 flex items-baseline justify-between">
+            <span className="tv-num text-[13px] font-semibold text-white">{year}</span>
+            <span className="tv-figure text-[13px] text-slate-400">
+              {formatMoney(yearTotal, { signed: yearTotal !== 0 })}
+            </span>
+          </div>
+          <div className="cal-year">
+            {yearMonths.map((pnl, i) => (
+              <button
+                key={i}
+                type="button"
+                className="cal-year-month"
+                aria-pressed={i === month}
+                aria-label={`${MONTHS[i]} ${year} · ${formatMoney(pnl, { signed: pnl !== 0 })}`}
+                title={`${MONTHS[i]} · ${formatMoney(pnl, { signed: pnl !== 0 })}`}
+                onClick={() => navigateTo({ year, month: i })}
+              >
+                <span className="cal-year-bar">
+                  {pnl !== 0 && (
+                    <span
+                      style={{
+                        height: `${(Math.abs(pnl) / yearPeak) * 50}%`,
+                        [pnl > 0 ? "bottom" : "top"]: "50%",
+                        background: `rgb(var(--tv-chart-${pnl > 0 ? "green" : "red"}-rgb) / 0.85)`,
+                      }}
+                    />
+                  )}
+                </span>
+                {MONTHS[i].slice(0, 1)}
+              </button>
             ))}
           </div>
-          <span className="text-[10px] text-slate-500">{t("calendar.legendHeat")}</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="cal-cell-out h-4 w-4 rounded-md border" />
-          <span className="text-[10px] text-slate-500">{t("calendar.legendOutside")}</span>
-        </div>
+        </section>
       </div>
 
       {selectedDate && selectedTrades.length > 0 && (
@@ -889,6 +910,14 @@ function AccountCalendarPage({
             }
           }}
           onDelete={onDelete}
+          onEdit={
+            onEditTrade
+              ? (tr) => {
+                  setSelectedDate(null);
+                  onEditTrade(tr);
+                }
+              : undefined
+          }
           missed={missedByDate[selectedDate] || []}
           onOpenMissed={(m) => {
             setSelectedDate(null);

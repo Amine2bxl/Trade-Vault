@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -57,7 +58,6 @@ import {
   SettingsGroup,
   cn,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { currencySymbol } from "@/shared/currency";
 import tradovateLogo from "@/assets/brands/tradovate.png";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -183,7 +183,6 @@ function browserTimeZone(): string {
 }
 
 export default function Brokers() {
-  const { boxRef, height } = useAvailableHeight();
   const { user } = useAuth();
   const { accounts, activeAccount } = useAccounts();
   const { t, lang } = useT();
@@ -220,8 +219,6 @@ export default function Brokers() {
       <div className="flex min-w-0 items-center gap-2.5">
         <Cable className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <span className="tv-label shrink-0 text-slate-400">{t("brokers.title")}</span>
-        <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-white/[0.12] md:block" />
-        <span className="tv-row-label hidden truncate md:block">{t("brokers.subtitle")}</span>
       </div>
     ),
     [t],
@@ -420,7 +417,7 @@ export default function Brokers() {
       else
         toast(
           res.inserted.length
-            ? t("brokers.syncedNew").replace("{n}", String(res.inserted.length))
+            ? fill(t("brokers.syncedNew"), { n: res.inserted.length })
             : t("brokers.syncedNothing"),
           "success",
         );
@@ -617,10 +614,10 @@ export default function Brokers() {
   );
 
   return (
-    <PageContainer ref={boxRef} measure="settings" fit height={height}>
+    <PageContainer measure="settings">
       {/* Page de mise en place, visitée rarement : sur ordinateur elle défile
           dans sa colonne, l'en-tête et les onglets de la section restent. */}
-      <ScrollArea className="tv-grow space-y-6">
+      <ScrollArea className="space-y-6">
         {/* ── PAS ENCORE CONNECTÉ : la promesse, le geste, la confiance ── */}
         {!hasConnections && connections !== null && (
           <Card
@@ -629,16 +626,11 @@ export default function Brokers() {
           >
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
               <div className="space-y-5 p-4 md:p-5">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-[1.25rem] font-bold tracking-tight text-white">
-                      {t("brokers.heroTitle")}
-                    </h2>
-                    {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
-                  </div>
-                  <p className="tv-prose mt-1.5 max-w-xl text-slate-400 max-md:hidden">
-                    {t("brokers.heroBody")}
-                  </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-[1.25rem] font-bold tracking-tight text-white">
+                    {t("brokers.heroTitle")}
+                  </h2>
+                  {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
                 </div>
 
                 <Steps t={t} />
@@ -767,25 +759,6 @@ export default function Brokers() {
           </Card>
         )}
 
-        {/* Ce que fait la synchro, en clair — sans promesse. Quatre
-            paragraphes de fonctionnement : au bureau, pas sur un téléphone. */}
-        <div className="max-md:hidden">
-          <SettingsGroup title={t("brokers.howTitle")} className="animate-fade-in-up">
-            {(["brokers.how1", "brokers.how2", "brokers.how3", "brokers.how4"] as const).map(
-              (k, i) => (
-                <div key={k} className="tv-set-row tv-set-item">
-                  <span className="tv-set-action-icon tv-figure text-[13px] font-semibold">
-                    {i + 1}
-                  </span>
-                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-slate-300">
-                    {t(k)}
-                  </p>
-                </div>
-              ),
-            )}
-          </SettingsGroup>
-        </div>
-
         <SyncCelebration
           state={celebration}
           onRetry={() => {
@@ -891,14 +864,11 @@ function SetupChecklist({
 
 /** Les trois temps du parcours, pour qu'aucun ne surprenne. */
 function Steps({ t }: { t: T }) {
-  const steps: [TKey, TKey][] = [
-    ["brokers.step1Title", "brokers.step1Body"],
-    ["brokers.step2Title", "brokers.step2Body"],
-    ["brokers.step3Title", "brokers.step3Body"],
-  ];
+  // Trois gestes, un titre chacun : le détail se lit dans le panneau de confiance.
+  const steps: TKey[] = ["brokers.step1Title", "brokers.step2Title", "brokers.step3Title"];
   return (
     <ol className="grid grid-cols-3 gap-2">
-      {steps.map(([title, body], i) => (
+      {steps.map((title, i) => (
         <li
           key={title}
           className="rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-3 py-2.5"
@@ -907,7 +877,6 @@ function Steps({ t }: { t: T }) {
             0{i + 1}
           </span>
           <div className="mt-0.5 text-[13px] font-semibold text-slate-100">{t(title)}</div>
-          <div className="text-xs leading-snug text-slate-500 max-md:hidden">{t(body)}</div>
         </li>
       ))}
     </ol>
@@ -1114,7 +1083,9 @@ function ConnectionCard({
               ) : (
                 <Lock className="h-3.5 w-3.5" />
               )}
-              <span className="hidden sm:inline">{t("brokers.syncNow")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("brokers.syncNow")}
+              </span>
             </Button>
           )}
           {!needsReconnect && (

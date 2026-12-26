@@ -74,7 +74,7 @@ import {
   setCurrency,
   type CurrencyCode,
 } from "@/shared/currency";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import tradovateLogo from "@/assets/brands/tradovate.png";
 import { brokerCapabilities } from "@/backend/brokers.functions";
 import { fmt, oc, type OnboardingCopy } from "./onboardingCopy";
@@ -906,7 +906,9 @@ export default function Onboarding({
       className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-2.5 text-[11px] font-semibold text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
     >
       {sound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-      <span className="hidden sm:inline">{sound ? c.soundOn : c.soundOff}</span>
+      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+        {sound ? c.soundOn : c.soundOff}
+      </span>
     </button>
   );
 
@@ -950,13 +952,7 @@ export default function Onboarding({
                 className="onb-lock-sweep onb-boot-ring"
               />
             </svg>
-            <img
-              src={logoSrc}
-              alt="TradeVault"
-              width={52}
-              height={52}
-              className="h-[52px] w-[52px] rounded-xl"
-            />
+            <LuneaSymbol size={52} title="LUNEA" />
           </div>
           <h1
             className="onb-rise text-[clamp(2.3rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white"
@@ -1024,7 +1020,7 @@ export default function Onboarding({
             <div className="onb-launch-logo relative grid h-16 w-16 shrink-0 place-items-center">
               <span className="absolute inset-0 rounded-full border border-[var(--tv-border-strong)]" />
               <span className="absolute inset-2 rounded-full border border-[var(--tv-border-accent)]" />
-              <img src={logoSrc} alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+              <LuneaSymbol size={36} />
             </div>
             <div className="min-w-0">
               <div className="onb-launch-copy flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--tv-highlight)]">
@@ -1046,14 +1042,8 @@ export default function Onboarding({
           >
             <div className="flex items-center justify-between border-b border-[var(--tv-border)] px-4 py-3">
               <div className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-white">
-                <img
-                  src={logoSrc}
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="h-[18px] w-[18px] rounded"
-                />
-                <span className="truncate">{answers.arena ? acctName : "TradeVault"}</span>
+                <LuneaSymbol size={18} />
+                <span className="truncate">{answers.arena ? acctName : "LUNEA"}</span>
               </div>
               <span className="tv-label flex items-center gap-1.5 text-slate-500">
                 <span className="onb-status-dot h-1.5 w-1.5 rounded-full bg-[var(--tv-accent)]" />
@@ -1774,7 +1764,7 @@ export default function Onboarding({
             <ArrowLeft className="h-5 w-5" />
           </button>
         ) : (
-          <img src={logoSrc} alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+          <LuneaSymbol size={24} />
         )}
         <div
           className="onb-progress"

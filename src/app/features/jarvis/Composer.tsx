@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
-import { ArrowUp, AudioLines, Mic, MicOff, ShieldCheck } from "@/shared/ui/icons";
+import { ArrowUp, AudioLines, Mic, Square } from "@/shared/ui/icons";
+import { VoiceMound } from "@/shared/ui/particle/VoiceMound";
 import { useT } from "@/app/i18n/LanguageContext";
 import { cn } from "@/shared/ui/cn";
 
@@ -37,6 +38,13 @@ import { cn } from "@/shared/ui/cn";
  * La CONVERSATION VOCALE (`onVoice`) : dicter remplit le champ ; parler à
  * Jarvis enchaîne question, réponse dite et écoute suivante, mains libres.
  * Deux gestes différents, deux boutons : la dictée reste pour qui veut relire.
+ *
+ * ══ LA DICTÉE EN GRAINS (D-024) ══
+ *
+ * Pendant la dictée, le champ cède la place à `VoiceMound` : la voix soulève
+ * un monticule de points et chaque mot entendu en sort pour se poser dans le
+ * champ. Au relâchement, le texte rejoint le champ, où il se relit et se
+ * corrige avant l'envoi.
  */
 export default function Composer({
   value,
@@ -47,6 +55,8 @@ export default function Composer({
   onMic,
   micAvailable,
   onVoice,
+  heard = "",
+  closing = false,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -57,6 +67,10 @@ export default function Composer({
   micAvailable?: boolean;
   /** Ouvre la conversation vocale. Absent : navigateur sans reconnaissance. */
   onVoice?: () => void;
+  /** Ce que la dictée en cours a entendu (provisoire puis final). */
+  heard?: string;
+  /** Micro coupé, texte final en route. */
+  closing?: boolean;
 }) {
   const { t } = useT();
   const ref = useRef<HTMLTextAreaElement | null>(null);
@@ -86,45 +100,58 @@ export default function Composer({
           <button
             type="button"
             onClick={onMic}
-            aria-label={t("common.voiceInput")}
+            aria-label={listening ? t("jarvis.dictation.stop") : t("common.voiceInput")}
             aria-pressed={!!listening}
+            disabled={closing}
             className={cn(
               "jarvis-composer-action grid shrink-0 place-items-center rounded-full transition-colors",
               listening
-                ? "bg-red-500/15 text-red-400"
+                ? "bg-white/[0.1] text-white"
                 : "text-slate-400 hover:bg-white/[0.07] hover:text-white",
             )}
           >
-            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+            {listening ? (
+              <Square className="h-3.5 w-3.5 fill-current" />
+            ) : (
+              <Mic className="h-4 w-4" />
+            )}
           </button>
         )}
 
-        <textarea
-          ref={ref}
-          rows={1}
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          onKeyDown={(e) => {
-            // Entrée envoie ; Maj+Entrée va à la ligne. La composition IME
-            // (japonais, chinois) valide aussi avec Entrée : envoyer pendant
-            // qu'elle est en cours couperait le mot en train d'être composé.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              if (pret) onSubmit();
-            }
-          }}
-          disabled={disabled}
-          placeholder={t("jarvis.composerPlaceholder")}
-          aria-label={t("assistant.title")}
-          title={`${t("jarvis.reassure")} ${t("jarvis.composerHint")}`}
-          className="jarvis-composer-input min-h-8 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1 leading-6 text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
-        />
+        {listening ? (
+          <VoiceMound
+            transcript={heard}
+            closing={closing}
+            label={t("jarvis.dictation.listening")}
+          />
+        ) : (
+          <textarea
+            ref={ref}
+            rows={1}
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            onKeyDown={(e) => {
+              // Entrée envoie ; Maj+Entrée va à la ligne. La composition IME
+              // (japonais, chinois) valide aussi avec Entrée : envoyer pendant
+              // qu'elle est en cours couperait le mot en train d'être composé.
+              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                e.preventDefault();
+                if (pret) onSubmit();
+              }
+            }}
+            disabled={disabled}
+            placeholder={t("jarvis.composerPlaceholder")}
+            aria-label={t("assistant.title")}
+            title={`${t("jarvis.reassure")} ${t("jarvis.composerHint")}`}
+            className="jarvis-composer-input min-h-8 min-w-0 flex-1 resize-none bg-transparent px-1.5 py-1 leading-6 text-white outline-none placeholder:text-slate-500 disabled:opacity-50"
+          />
+        )}
 
         {/* CHAMP VIDE : LA VOIX PREND LA PLACE DE L'ENVOI. Un bouton
             « envoyer » grisé ne sert à rien tant qu'il n'y a rien à envoyer ;
             à sa place, la conversation vocale — dès qu'on tape, l'envoi
             revient. Un seul bouton d'action à droite, jamais deux. */}
-        {!pret && onVoice ? (
+        {listening ? null : !pret && onVoice ? (
           <button
             type="button"
             onClick={onVoice}

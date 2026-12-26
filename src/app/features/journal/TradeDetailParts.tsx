@@ -82,18 +82,9 @@ export function TradeMetrics({
     },
   ];
   return (
-    <div
-      className={cn(
-        "grid gap-3",
-        dense
-          ? "grid-cols-2"
-          : includeRR
-            ? "grid-cols-2 sm:grid-cols-3 md:grid-cols-5"
-            : "grid-cols-2 sm:grid-cols-4",
-      )}
-    >
+    <div className={cn("tv-tdetail-metrics", dense && "tv-tdetail-metrics-dense")}>
       {cases.map((c) => (
-        <div key={c.key} className="bg-white/[0.03] rounded-xl px-3 py-2.5">
+        <div key={c.key} className="tv-tdetail-metric">
           <div className="tv-label text-slate-500">{c.label}</div>
           <div className={cn("tv-figure mt-1 text-sm", c.tone ?? "text-white")}>{c.value}</div>
         </div>
@@ -108,7 +99,7 @@ function levelText(
   current: number | null | undefined,
 ): string | null {
   if (initial == null && current == null) return null;
-  const f = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 6 });
+  const f = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 6 });
   if (initial != null && current != null && current !== initial)
     return `${f(initial)} → ${f(current)}`;
   return f((initial ?? current) as number);
@@ -119,55 +110,49 @@ export function TradeRisk({ trade }: TradeProps) {
   const stop = levelText(trade.initialStopLoss, trade.currentStopLoss);
   const target = levelText(trade.initialTakeProfit, trade.currentTakeProfit);
   return (
-    <div className="flex flex-wrap gap-3 md:gap-4 text-xs">
+    <dl className="tv-tdetail-pairs">
       {trade.source === "backtest" && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="tv-label text-[var(--tv-highlight)]">
+        <div className="tv-tdetail-pair">
+          <dt className="text-[var(--tv-highlight)]">
             {t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))}
-          </span>
+          </dt>
         </div>
       )}
       {stop && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">{t("tradeDetail.stopLoss")}: </span>
-          <span className="tv-num text-white font-semibold">{stop}</span>
+        <div className="tv-tdetail-pair">
+          <dt>{t("tradeDetail.stopLoss")}</dt>
+          <dd className="text-white">{stop}</dd>
         </div>
       )}
       {target && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">{t("tradeDetail.takeProfit")}: </span>
-          <span className="tv-num text-white font-semibold">{target}</span>
+        <div className="tv-tdetail-pair">
+          <dt>{t("tradeDetail.takeProfit")}</dt>
+          <dd className="text-white">{target}</dd>
         </div>
       )}
-      <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-        <span className="text-slate-500">{t("tradeDetail.risk")}: </span>
-        <span className="tv-num text-white font-semibold">
-          {trade.riskAmount > 0 ? formatMoney(trade.riskAmount) : "—"}
-        </span>
+      <div className="tv-tdetail-pair">
+        <dt>{t("tradeDetail.risk")}</dt>
+        <dd className="text-white">{trade.riskAmount > 0 ? formatMoney(trade.riskAmount) : "—"}</dd>
       </div>
       {trade.mae != null && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">MAE: </span>
-          <span className="tv-num text-red-400 font-semibold">
-            {formatMoney(-Math.abs(trade.mae))}
-          </span>
+        <div className="tv-tdetail-pair">
+          <dt>MAE</dt>
+          <dd className="text-red-400">{formatMoney(-Math.abs(trade.mae))}</dd>
         </div>
       )}
       {trade.mfe != null && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">MFE: </span>
-          <span className="tv-num text-emerald-400 font-semibold">
-            {formatMoney(Math.abs(trade.mfe), { signed: true })}
-          </span>
+        <div className="tv-tdetail-pair">
+          <dt>MFE</dt>
+          <dd className="text-emerald-400">{formatMoney(Math.abs(trade.mfe), { signed: true })}</dd>
         </div>
       )}
       {trade.slippage != null && (
-        <div className="bg-white/[0.03] rounded-lg px-3 py-2">
-          <span className="text-slate-500">{t("trade.slippage")}: </span>
-          <span className="tv-num text-slate-300 font-semibold">{formatMoney(trade.slippage)}</span>
+        <div className="tv-tdetail-pair">
+          <dt>{t("trade.slippage")}</dt>
+          <dd className="text-slate-300">{formatMoney(trade.slippage)}</dd>
         </div>
       )}
-    </div>
+    </dl>
   );
 }
 
@@ -235,7 +220,7 @@ export function TradeConfluences({ trade, label = true }: LabeledProps) {
             key={c}
             onClick={() => openTrades({ confluence: c })}
             title={t("links.tradesWith").replace("{v}", c)}
-            className="px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/15 text-cyan-400 text-xs font-medium transition-colors hover:border-cyan-400/40"
+            className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/70 transition-colors hover:border-white/20"
           >
             {c}
           </button>
@@ -260,7 +245,7 @@ export function TradeMistakes({ trade, label = true }: LabeledProps) {
             key={m}
             onClick={() => openTrades({ mistake: m })}
             title={t("links.tradesWith").replace("{v}", m)}
-            className="px-2 py-1 rounded-lg border border-transparent bg-red-500/10 text-red-400 text-[10px] font-medium transition-colors hover:border-red-400/40"
+            className="rounded-md border border-transparent bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-400 transition-colors hover:border-red-400/40"
           >
             {m}
           </button>
@@ -305,10 +290,10 @@ export function TradeIntentFlow({
       {label && (
         <span className="tv-label text-slate-500 block">{t("tradeDetail.intentFlow")}</span>
       )}
-      <div className={cn("grid grid-cols-1 gap-2", !stacked && "sm:grid-cols-2")}>
+      <div className={cn("grid grid-cols-1 gap-4", !stacked && "sm:grid-cols-2")}>
         {intent ? (
-          <div className="rounded-xl bg-cyan-500/[0.06] border border-cyan-500/20 p-3">
-            <div className="tv-label text-cyan-300 mb-1.5">{t("tradeDetail.intent")}</div>
+          <div className="tv-flow-col">
+            <div className="tv-label mb-1.5 text-white">{t("tradeDetail.intent")}</div>
             <dl className="text-xs text-slate-300 space-y-1">
               {intent.setup && (
                 <div className="flex justify-between gap-2">
@@ -354,8 +339,8 @@ export function TradeIntentFlow({
           </div>
         ) : null}
         {reflection ? (
-          <div className="rounded-xl bg-amber-500/[0.06] border border-amber-500/20 p-3">
-            <div className="tv-label text-amber-300 mb-1.5">{t("tradeDetail.reflection")}</div>
+          <div className="tv-flow-col">
+            <div className="tv-label mb-1.5 text-amber-300">{t("tradeDetail.reflection")}</div>
             <dl className="text-xs text-slate-300 space-y-1">
               <div className="flex justify-between gap-2">
                 <dt className="text-slate-500">{t("tradeDetail.reflectionPlan")}</dt>

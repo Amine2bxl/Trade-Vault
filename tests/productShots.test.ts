@@ -64,7 +64,7 @@ describe("le mécanisme des captures", () => {
   test("une capture absente rend `null`, jamais un chemin de remplacement", () => {
     // Rendre une URL bidon ferait exactement ce que le glob évite : une requête
     // vers un fichier qui n'existe pas.
-    expect(SHOTS).toMatch(/return CAPTURES\[nom\] \?\? null/);
+    expect(SHOTS).toMatch(/CAPTURES\[nom\] \?\? null/);
   });
 });
 

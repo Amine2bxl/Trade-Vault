@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { Trade } from "@/app/types";
@@ -91,7 +92,7 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
         label={t("experiment.after")}
         value={losses}
         onChange={setLosses}
-        options={LOSSES.map((v) => ({ value: v, label: t("behavior.afterN").replace("{n}", v) }))}
+        options={LOSSES.map((v) => ({ value: v, label: fill(t("behavior.afterN"), { n: v }) }))}
       />
       <SelectPicker
         label={t("experiment.duration")}
@@ -111,7 +112,6 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
         {t("experiment.title")}
         {active && <Badge variant="accent">{t("experiment.running")}</Badge>}
       </h3>
-      <p className="tv-row-label mt-1 max-w-xl">{t("experiment.subtitle")}</p>
 
       {!active || !result ? (
         <div className="mt-3 space-y-3">
@@ -123,10 +123,11 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
       ) : (
         <div className="mt-3 space-y-1.5">
           <p className="tv-prose text-slate-300">
-            {t("experiment.protocol")
-              .replace("{n}", String(active.protocol.maxLosses))
-              .replace("{sessions}", String(active.protocol.targetSessions))
-              .replace("{date}", dateFmt.format(new Date(`${active.protocol.startDay}T00:00:00Z`)))}
+            {fill(t("experiment.protocol"), {
+              n: active.protocol.maxLosses,
+              sessions: active.protocol.targetSessions,
+              date: dateFmt.format(new Date(`${active.protocol.startDay}T00:00:00Z`)),
+            })}
           </p>
           <p className="tv-prose text-slate-300">
             {t("experiment.progress")
@@ -144,7 +145,7 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
               {result.baselineAvgSessionPnl !== null && (
                 <>
                   {" · "}
-                  {t("experiment.baseline").replace("{n}", String(result.baselineSessions))}{" "}
+                  {fill(t("experiment.baseline"), { n: result.baselineSessions })}{" "}
                   <span className="tv-figure">{formatPnl(result.baselineAvgSessionPnl)}</span>
                 </>
               )}

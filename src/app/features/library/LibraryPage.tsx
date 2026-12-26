@@ -1,5 +1,6 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AlertTriangle, ClipboardCheck, Images, Plus, Search } from "@/shared/ui/icons";
+import { AlertTriangle, ClipboardCheck, Images, Search, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -9,7 +10,6 @@ import { useTradeFilter } from "@/app/features/journal/useTradeFilter";
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { stripRichText } from "@/shared/richText";
@@ -28,7 +28,6 @@ import {
   rangeBounds,
   type RangeValue,
 } from "@/shared/ui";
-import LibraryHoverPreview, { type HoverAnchor } from "./LibraryHoverPreview";
 import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
@@ -38,8 +37,10 @@ interface LibraryPageProps {
   trades: Trade[];
   /** Supprime un trade depuis la fiche ouverte (confirmation gérée par l'appelant). */
   onDelete?: (id: string) => void;
-  /** Ouvre le formulaire de saisie depuis l'état vide. */
+  /** Ouvre le formulaire de saisie depuis l'état vide ou la barre. */
   onAdd?: () => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEditTrade?: (trade: Trade) => void;
 }
 
 type PeriodPreset = "all" | "7d" | "30d" | "90d" | "1y";
@@ -84,9 +85,8 @@ const PERIOD_PRESETS: {
  * Seules les captures de la page visible sont signées, et les suivantes se
  * chargent au défilement.
  */
-export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProps) {
+export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: LibraryPageProps) {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const {
     filtered: deepLinked,
     filter: deepFilter,
@@ -107,7 +107,6 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   const [sortDir, setSortDir] = useState<SortDir>("desc");
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<{ trade: Trade; anchor: HoverAnchor } | null>(null);
 
   const dayFmt = useMemo(
     () =>
@@ -212,21 +211,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   const viewingIdx = viewingId ? filtered.findIndex((tr) => tr.id === viewingId) : -1;
   const viewing = viewingIdx >= 0 ? filtered[viewingIdx] : null;
 
-  // L'aperçu flottant ne doit jamais rester figé pendant qu'on fait défiler
-  // ou qu'on redimensionne (que le défilement soit dans la grille ou la page).
-  useEffect(() => {
-    if (!hovered) return;
-    const clear = () => setHovered(null);
-    window.addEventListener("scroll", clear, true);
-    window.addEventListener("resize", clear);
-    return () => {
-      window.removeEventListener("scroll", clear, true);
-      window.removeEventListener("resize", clear);
-    };
-  }, [hovered]);
-
   const onGridScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    setHovered(null);
     const el = e.currentTarget;
     if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
       setVisibleCount((c) => c + PAGE_SIZE);
@@ -285,7 +270,6 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   };
 
   const openTrade = (id: string) => {
-    setHovered(null);
     setViewingId(id);
   };
 
@@ -302,10 +286,10 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   );
 
   return (
-    <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
+    <PageContainer className="flex flex-col">
       {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
       <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
-        <div className="relative min-w-0 flex-1 md:max-w-sm">
+        <div className="relative min-w-0 flex-1 max-sm:basis-full md:max-w-sm">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
           <input
             type="text"
@@ -387,14 +371,20 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           </FilterSection>
         </FilterControls>
         <span className="tv-num ml-auto shrink-0 text-xs text-slate-500" aria-live="polite">
-          {filtered.length} {t("common.trades")}
+          {fill(t("count.trades"), { n: filtered.length })}
         </span>
+        {onAdd && (
+          <Button variant="accent" size="sm" onClick={onAdd} className="shrink-0">
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            {t("common.addTrade")}
+          </Button>
+        )}
       </div>
 
       {deepFilter.trades && deepFilter.trades.length > 0 && (
         <div className="mb-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)] px-3 py-2 text-xs md:mb-3">
           <span className="tv-num font-semibold text-[var(--tv-highlight)]">
-            {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
+            {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
           </span>
           <button
             type="button"
@@ -406,19 +396,12 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
         </div>
       )}
 
-      <ScrollArea onScroll={onGridScroll} className="tv-grow px-0.5 pb-1">
+      <ScrollArea onScroll={onGridScroll} className="px-0.5 pb-1">
         {trades.length === 0 ? (
           <EmptyState
             icon={<Images className="h-7 w-7" />}
             title={t("library.emptyTitle")}
             description={t("library.emptySubtitle")}
-            action={
-              onAdd ? (
-                <Button variant="accent" size="sm" onClick={onAdd}>
-                  <Plus className="h-3.5 w-3.5" /> {t("empty.cta")}
-                </Button>
-              ) : undefined
-            }
           />
         ) : filtered.length === 0 ? (
           <EmptyState
@@ -431,7 +414,8 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {/* Six colonnes en très large : 24 cartes par page = quatre rangées pleines (D-028). */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
               {shown.map((trade, i) => {
                 const be = isBreakEven(trade);
                 const r = measuredR(trade);
@@ -444,7 +428,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                     key={trade.id}
                     variant="plain"
                     hover
-                    className="pm-item group relative overflow-hidden"
+                    className="pm-item relative overflow-hidden"
                     style={{ "--d": `${Math.min(i, 8) * 0.035}s` } as CSSProperties}
                   >
                     <FavoriteButton
@@ -455,31 +439,25 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                     <button
                       type="button"
                       onClick={() => openTrade(trade.id)}
-                      onPointerEnter={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setHovered({
-                          trade,
-                          anchor: { left: rect.left, right: rect.right, top: rect.top },
-                        });
-                      }}
-                      onPointerLeave={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        setHovered((prev) => (prev?.trade.id === trade.id ? null : prev));
-                      }}
                       aria-label={`${t("library.openTrade")} ${trade.symbol} · ${dayFmt.format(
                         new Date(`${trade.date}T12:00:00`),
                       )}`}
                       className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/35">
+                      <div
+                        className={cn(
+                          "relative w-full overflow-hidden bg-white/[0.025] sm:aspect-[16/10]",
+                          // Téléphone : une carte par ligne, sans image à montrer.
+                          firstShot ? "aspect-[16/10]" : "h-24 sm:h-auto",
+                        )}
+                      >
                         {firstShot ? (
                           <ScreenshotImage
                             path={firstShot}
                             url={screenshotUrls[firstShot] ?? ""}
                             alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
                             boxClassName="absolute inset-0 h-full w-full"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            className="h-full w-full object-cover"
                           />
                         ) : (
                           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
@@ -493,7 +471,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                         {(trade.isExample || trade.source === "backtest") && (
                           <div className="absolute left-2 top-2 flex items-center gap-1.5">
                             {trade.isExample && (
-                              <span className="rounded-md border border-amber-500/25 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                              <span className="rounded-md border border-white/15 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
                                 {t("journal.exampleBadge")}
                               </span>
                             )}
@@ -541,20 +519,11 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                             >
                               {formatPnl(trade.pnl)}
                             </div>
-                            <div
-                              className={cn(
-                                "tv-figure tv-figure-secondary text-[11px]",
-                                r === null
-                                  ? "text-slate-500"
-                                  : be
-                                    ? "text-slate-400"
-                                    : r >= 0
-                                      ? "text-[var(--tv-chart-green)]/70"
-                                      : "text-[var(--tv-chart-red)]/70",
-                              )}
-                            >
-                              {r === null ? "—" : `${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
-                            </div>
+                            {r !== null && (
+                              <div className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
+                                {`${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -577,7 +546,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                         )}
 
                         {(quality > 0 || trade.mistakes.length > 0 || trade.reviewPending) && (
-                          <div className="mt-auto flex items-center gap-3 pt-0.5 text-[10px] text-slate-500">
+                          <div className="mt-auto flex h-4 items-center gap-3 text-[10px] text-slate-500">
                             {quality > 0 && (
                               <span
                                 className="inline-flex items-center gap-0.5"
@@ -607,7 +576,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                             )}
                             {trade.reviewPending && (
                               <span
-                                className="ml-auto inline-flex items-center gap-1 text-amber-300/80"
+                                className="ml-auto inline-flex items-center gap-1 text-slate-400"
                                 title={t("journal.reviewNow")}
                               >
                                 <ClipboardCheck className="h-3 w-3" aria-hidden />
@@ -626,8 +595,6 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
         )}
       </ScrollArea>
 
-      {hovered && <LibraryHoverPreview trade={hovered.trade} anchor={hovered.anchor} />}
-
       {viewing && (
         <TradeDetailModal
           trades={[viewing]}
@@ -638,6 +605,14 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
               ? (id) => {
                   onDelete(id);
                   setViewingId(null);
+                }
+              : undefined
+          }
+          onEdit={
+            onEditTrade
+              ? (tr) => {
+                  setViewingId(null);
+                  onEditTrade(tr);
                 }
               : undefined
           }

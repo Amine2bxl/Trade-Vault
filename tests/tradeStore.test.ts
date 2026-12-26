@@ -27,6 +27,8 @@ let upserted: Record<string, unknown>[] = [];
 let transferMode = false;
 let schemaMissing = false;
 let writeError: { code: string; message: string } | null = null;
+/** Quota mensuel de l'offre gratuite, comme le déclencheur Postgres. */
+let monthlyLimit: number | null = null;
 let copiedPaths: string[] = [];
 
 /**
@@ -63,6 +65,16 @@ function makeQuery(table: string) {
     upsert: (row: Record<string, unknown> | Record<string, unknown>[]) => {
       const rows = Array.isArray(row) ? row : [row];
       upserted.push(...rows);
+      if (monthlyLimit !== null) {
+        const full = rows.some(
+          (r) =>
+            [...allRows, ...rows].filter((x) => x.trade_date === r.trade_date).length >
+            monthlyLimit!,
+        );
+        if (!full) allRows.push(...rows);
+        const error = full ? { code: "P0001", message: "PLAN_LIMIT_TRADES: limit" } : null;
+        return Promise.resolve({ data: null, error });
+      }
       if (transferMode && !writeError) {
         for (const r of rows) {
           const index = allRows.findIndex((old) => old.id === r.id);
@@ -104,7 +116,7 @@ mock.module("@/integrations/supabase/client", () => ({
   },
 }));
 
-const { loadUserTrades, rowToTrade, deleteAllTrades, upsertTrade } =
+const { loadUserTrades, rowToTrade, deleteAllTrades, upsertTrade, importTrades } =
   await import("../src/app/store/trades");
 const { setActiveAccountId } = await import("../src/app/store/accounts");
 const { transferTrades } = await import("../src/app/store/tradeTransfer");
@@ -255,12 +267,26 @@ describe("invariants d'écriture", () => {
     expect(SOURCE).toContain("planLimitFromDbError(error)");
   });
 
-  test("l'import s'arrête dès que la limite d'offre est atteinte", () => {
-    // Sinon des centaines de requêtes partent en sachant qu'elles seront toutes
-    // refusées.
-    const importFn = SOURCE.slice(requireIndex(SOURCE, "export async function importTrades"));
-    expect(importFn).toContain("if (planLimitReached) {");
-    expect(importFn).toContain("break;");
+  test("un mois plein n'empêche pas les autres mois d'un import", async () => {
+    // Dix trades par MOIS : 150 lignes de septembre puis 5 d'octobre. Les
+    // lignes de septembre du second lot ne partent même pas en requête.
+    monthlyLimit = 10;
+    upserted = [];
+    allRows = [];
+    const trade = (id: number, trade_date: string) => rowToTrade(row(id, { trade_date }) as never);
+    const file = [
+      ...Array.from({ length: 150 }, (_, i) => trade(i, "2026-09-10")),
+      ...Array.from({ length: 5 }, (_, i) => trade(200 + i, "2026-10-10")),
+    ];
+    const seen: number[] = [];
+    const res = await importTrades("u1", file, (done) => seen.push(done));
+    monthlyLimit = null;
+    expect(res.saved.filter((t) => t.date.startsWith("2026-09"))).toHaveLength(10);
+    expect(res.saved.filter((t) => t.date.startsWith("2026-10"))).toHaveLength(5);
+    expect(res.failed).toBe(140);
+    expect(res.planLimitReached).toBe(true);
+    expect(upserted).toHaveLength(100 + 100 + 5);
+    expect(seen).toEqual([100, 155]);
   });
 });
 

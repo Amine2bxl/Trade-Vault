@@ -1,0 +1,1897 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * ARGENT / LUNEA — la couche de refonte visuelle.
+ *
+ * Ce fichier est importé APRÈS `styles.css` (voir `routes/__root.tsx`) et
+ * surcharge la direction visuelle sans réécrire l'ancienne feuille :
+ *   • Void Black, Graphite, Metallic Silver, Mist White — aucun vert ni cyan ;
+ *   • surfaces opaques, filets d'argent, aucun flou d'arrière-plan ;
+ *   • CTA noirs à texte blanc, liseré clair ;
+ *   • lueurs blanches et ciel étoilé en arrière-plan ;
+ *   • les cadres dans les cadres disparaissent (surfaces plates, filets) ;
+ *   • les transitions de page restent sobres (fondu + translation).
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ── LA PALETTE : chrome, blanc brume, noir profond ─────────────────── */
+:root:root {
+  --tv-primary-h: 247.9;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 248;
+  --tv-secondary-c: 0;
+  --tv-accent: #dfe3e7;
+  --tv-accent-2: #96999d;
+  --tv-highlight: #ffffff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 150 153 157;
+  --tv-highlight-rgb: 255 255 255;
+
+  --tv-graphite: #17181c;
+  --tv-silver: #aeb5ba;
+  --tv-mist: #e7e9ed;
+  /* Presque noir absolu (2026-12-20) : le noir porte le ciel étoilé et les
+     lueurs blanches, les plaques ne s'en détachent que d'un souffle. */
+  --tv-bg: #010102;
+  --tv-bg-rgb: 1 1 2;
+  --tv-plate-0: #050506;
+  --tv-plate-1: #08080a;
+  --tv-plate-1-rgb: 8 8 10;
+  --tv-plate-2: #0e0e10;
+  --tv-plate-3: #151517;
+  --tv-surface-hover: #18181b;
+
+  /* Le verre devient une plaque opaque : plus aucun flou d'arrière-plan. */
+  --tv-glass-fill: #08080a;
+  --tv-glass-fill-solid: #070708;
+  --tv-glass-fill-strong: #0b0b0d;
+  --tv-glass-blur: 0px;
+  --tv-glass-saturate: 100%;
+  --tv-glass-edge: rgb(255 255 255 / 0.1);
+  --tv-glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.08);
+  --tv-glass-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.9);
+
+  /* Filets : des traits d'argent sur le noir. */
+  --tv-border: rgb(255 255 255 / 0.08);
+  --tv-border-strong: rgb(255 255 255 / 0.16);
+  --tv-border-accent: rgb(255 255 255 / 0.4);
+
+  /* CTA : noir à texte blanc. */
+  --tv-cta: #0a0a0b;
+  --tv-cta-hover: #151517;
+  --tv-cta-active: #050506;
+
+  color-scheme: dark;
+}
+
+/* ── LE FOND : un espace visible, de la poussière, une lumière blanche ── */
+body {
+  background-color: var(--tv-bg);
+}
+
+/* La couche d'ambiance : fixe, derrière le contenu de la coque. */
+.tv-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tv-ambient__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* La dérive animée des lumières et la nappe conique floutée à 40 px qui
+   tournait en continu sur 160 % de l'écran ont été retirées (D-024) : un
+   coût GPU permanent pour un effet que la scène porte maintenant, fixe. */
+
+/* ── LES SURFACES : des plaques opaques, des filets, aucun verre ─────── */
+.glass,
+.stat-card,
+.stat-card-elevated,
+.panel {
+  background: var(--tv-plate-1);
+  border: 1px solid var(--tv-border);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Les fenêtres (modales, feuilles) sont encore plus opaques pour la lecture. */
+.glass-strong {
+  background: #0b0b0d;
+  border: 1px solid var(--tv-border-strong);
+  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* ── PLUS DE CADRES DANS LES CADRES ────────────────────────────────────
+ * Un bloc posé dans une carte n'a plus ni fond, ni bordure, ni ombre : il
+ * vit par sa typographie et son filet. Un seul niveau de surface par écran. */
+.panel .panel,
+.panel .glass,
+.panel .stat-card,
+.panel .stat-card-elevated,
+.glass .panel,
+.glass .glass,
+.glass .stat-card,
+.glass .stat-card-elevated,
+.stat-card .panel,
+.stat-card .glass,
+.stat-card .stat-card,
+.stat-card .stat-card-elevated,
+.stat-card-elevated .panel,
+.stat-card-elevated .glass,
+.stat-card-elevated .stat-card,
+.stat-card-elevated .stat-card-elevated {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Les chiffres du tableau de bord : plus de tuiles cerclées DANS le panneau
+   de la courbe. Quatre colonnes posées à plat, séparées par un filet ;
+   l'anneau garde la couleur de la donnée, la pastille d'icône devient
+   neutre (une icône n'est ni un gain ni une perte). */
+.dash-panel .dash-kpi {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 14px 6px;
+}
+@media (max-width: 639px) {
+  .dash-panel .dash-kpi {
+    padding-inline: 8px 4px;
+  }
+}
+.dash-panel .dash-kpi + .dash-kpi {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
+}
+@media (hover: hover) {
+  .dash-panel .dash-kpi:hover {
+    background: transparent;
+    transform: none;
+  }
+}
+.dash-panel .dash-kpi-chip {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* L'en-tête collant : un seul filet, pas un cadre. */
+.top-nav {
+  border-bottom: 1px solid var(--tv-border);
+}
+.top-nav-menu,
+.top-account-menu,
+.top-nav-pop {
+  background: #0b0b0d;
+  border: 1px solid var(--tv-border-strong);
+  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Les onglets de section : une piste discrète, une pastille d'argent. */
+.section-tabs {
+  background: rgb(255 255 255 / 0.03);
+  border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.section-tab-active {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.06));
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.28),
+    0 2px 6px rgb(0 0 0 / 0.5);
+}
+
+/* ── LE CTA : NOIR MÉTALLIQUE EN RELIEF (2026-12-20) ─────────────────────
+   Modèle : le bouton « Réglages » de Préparation (`btn-subtle`), poussé vers
+   le métal brossé. Une seule recette pour toutes les actions pleines :
+     • une face graphite qui s'assombrit au centre (le relief d'une plaque
+       bombée), striée d'un brossage horizontal presque invisible ;
+     • un liseré chromé : arête claire en haut, sombre au milieu, reprise de
+       lumière en bas — c'est lui qui donne le « métal » ;
+     • un biseau intérieur (lumière en haut, ombre en bas) et une ombre
+       portée noire courte : le bouton est posé, pas peint.
+   `!important` parce que trois couches plus anciennes (styles.css,
+   liquid-glass.css, TopAccount.css) déclarent encore leurs fonds. */
+.btn-primary,
+.btn-primary.top-nav-cta,
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add,
+.top-nav-cta,
+.btn-accent,
+.btn-ghost,
+.btn-subtle {
+  --metal-face: linear-gradient(180deg, #2b2d31 0%, #17181b 34%, #0b0c0e 64%, #151619 100%);
+  --metal-brush: repeating-linear-gradient(
+    90deg,
+    rgb(255 255 255 / 0.022) 0 1px,
+    rgb(255 255 255 / 0) 1px 3px
+  );
+  --metal-edge: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.62) 0%,
+    rgb(255 255 255 / 0.16) 28%,
+    rgb(255 255 255 / 0.05) 56%,
+    rgb(255 255 255 / 0.3) 100%
+  );
+  background:
+    var(--btn-sheen, linear-gradient(transparent, transparent)) padding-box,
+    var(--metal-brush) padding-box,
+    var(--metal-face) padding-box,
+    var(--metal-edge) border-box !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.26),
+    inset 0 -1px 0 rgb(0 0 0 / 0.75),
+    inset 0 0 0 1px rgb(0 0 0 / 0.25),
+    0 1px 1px rgb(0 0 0 / 0.7),
+    0 6px 14px -8px rgb(0 0 0 / 0.95) !important;
+}
+/* Secondaires (annuler, réglages) : même métal, un cran plus mat. */
+.btn-ghost,
+.btn-subtle {
+  --metal-face: linear-gradient(180deg, #212327 0%, #131417 40%, #0a0b0d 70%, #111215 100%);
+  --metal-edge: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.42) 0%,
+    rgb(255 255 255 / 0.12) 30%,
+    rgb(255 255 255 / 0.04) 58%,
+    rgb(255 255 255 / 0.2) 100%
+  );
+  color: #f5f5f7 !important;
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover,
+  .btn-primary.top-nav-cta:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .top-nav-cta:hover,
+  .btn-accent:not(:disabled):hover,
+  .btn-ghost:not(:disabled):hover,
+  .btn-subtle:not(:disabled):hover {
+    --metal-face: linear-gradient(180deg, #34373c 0%, #1c1d21 34%, #101114 64%, #1b1c20 100%);
+    --metal-edge: linear-gradient(
+      180deg,
+      rgb(255 255 255 / 0.78) 0%,
+      rgb(255 255 255 / 0.22) 28%,
+      rgb(255 255 255 / 0.07) 56%,
+      rgb(255 255 255 / 0.4) 100%
+    );
+    filter: none;
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.34),
+      inset 0 -1px 0 rgb(0 0 0 / 0.75),
+      inset 0 0 0 1px rgb(0 0 0 / 0.25),
+      0 1px 1px rgb(0 0 0 / 0.7),
+      0 12px 22px -12px rgb(0 0 0 / 1) !important;
+  }
+}
+.btn-primary:focus-visible,
+.btn-accent:focus-visible,
+.btn-ghost:focus-visible,
+.btn-subtle:focus-visible,
+.btn-outline:focus-visible,
+.top-nav-cta:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.75);
+  outline-offset: 2px;
+}
+/* Appui : la plaque s'enfonce — le biseau s'inverse, l'ombre portée tombe. */
+.btn-primary:not(:disabled):active,
+.top-nav-cta:active,
+.btn-accent:not(:disabled):active,
+.btn-ghost:not(:disabled):active,
+.btn-subtle:not(:disabled):active {
+  --metal-face: linear-gradient(180deg, #0a0b0d 0%, #111215 50%, #1a1b1e 100%);
+  filter: none;
+  box-shadow:
+    inset 0 2px 3px rgb(0 0 0 / 0.8),
+    inset 0 -1px 0 rgb(255 255 255 / 0.1),
+    0 1px 0 rgb(255 255 255 / 0.04) !important;
+}
+.btn-primary:disabled {
+  filter: saturate(0) brightness(0.7);
+}
+
+/* La pastille de compteur : encre sur argent. */
+.top-nav-badge {
+  background: #f4f5f6;
+  color: #0a0b0d;
+}
+
+/* ── LA MARQUE LUNEA ────────────────────────────────────────────────────
+ * Le mot s'écrit en capitales espacées (planche d'identité). */
+.top-nav-wordmark {
+  letter-spacing: 0.2em;
+  font-weight: 700;
+}
+.top-nav-brand:hover .top-nav-wordmark {
+  color: #ffffff;
+}
+.tv-brand-glow {
+  filter: drop-shadow(0 0 14px rgb(255 255 255 / 0.28));
+}
+
+/* ── LA TRANSITION DE PAGE : un geste par espace, sans flou (2026-12-21) ──
+ * Cinq arrivées au choix (voir `data-enter` posé par `PageTransition`) :
+ * monter, glisser, se poser, descendre, fondu. Toujours `transform` +
+ * `opacité`, ≤ 300 ms, et jamais deux voyages superposés : le voile ne fait
+ * que fondre, le geste appartient soit au voile (pages sans blocs animés),
+ * soit aux blocs `.dash-arrive` (pages qui en portent). */
+@keyframes tv-enter-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-slide {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-zoom {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes tv-enter-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.page-in {
+  animation: fade-in 180ms var(--tv-ease-out) backwards;
+}
+.page-in[data-enter="rise"] {
+  --enter-kf: tv-enter-rise;
+}
+.page-in[data-enter="slide"] {
+  --enter-kf: tv-enter-slide;
+}
+.page-in[data-enter="zoom"] {
+  --enter-kf: tv-enter-zoom;
+}
+.page-in[data-enter="drop"] {
+  --enter-kf: tv-enter-drop;
+}
+.page-in[data-enter="fade"] {
+  --enter-kf: fade-in;
+}
+/* Le voile porte le geste entier sur les pages sans blocs animés. */
+.page-in[data-enter-scope="page"] {
+  animation-name: var(--enter-kf, tv-enter-rise);
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+/* Sur les pages à blocs, le geste est porté par les blocs eux-mêmes. */
+.page-in[data-enter-scope="blocks"] .dash-arrive {
+  animation-name: var(--enter-kf, lu-rise);
+  animation-duration: 340ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tv-page-veil {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-in,
+  .page-in[data-enter-scope="page"],
+  .page-in[data-enter-scope="blocks"] .dash-arrive {
+    animation: none;
+  }
+}
+
+/* ── TROIS PLANS : SOL, VOILE, VERRE FLOTTANT (D-024, 2026-12-20) ────────
+   Le SOL est l'environnement (`html[data-scene]`, plus bas). Le CONTENU ne
+   porte plus de plaque noire qui trouait le ciel, mais il n'est plus nu non
+   plus : un VOILE — blanc à 1,8 %, une arête haute d'1 px, aucun liseré
+   complet, aucun flou. Les blocs se lisent comme des surfaces posées dans
+   l'espace (Orbita) sans cacher le fond. Un voile dans un voile redevient
+   transparent : la profondeur se compte en un cran, pas en empilement.
+   Les cellules internes (KPI, barres d'outils, tableaux) restent nues.
+   Portée : `.app-main`. Ce qui FLOTTE (modales, feuilles, menus) est rendu
+   hors de `<main>` par portail et porte le verre flottant. */
+html {
+  /* Le voile prend la lumière par le haut (D-031) : une tache douce sous
+     l'arête, qui s'éteint avant le milieu du bloc. */
+  --lu-veil:
+    radial-gradient(75% min(260px, 85%) at 28% 0%, rgb(255 255 255 / 0.058), transparent),
+    rgb(255 255 255 / 0.02);
+  --lu-veil-hover: rgb(255 255 255 / 0.032);
+  --lu-veil-edge:
+    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.028),
+    0 24px 48px -32px rgb(0 0 0 / 0.95);
+  --lu-float-fill: rgb(16 17 19 / 0.76);
+  --lu-float-blur: blur(20px) saturate(1.15);
+}
+.app-main
+  :is(
+    .glass,
+    .dash-panel,
+    .stat-card,
+    .stat-card-elevated,
+    .panel,
+    .card-premium,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-relief,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .calc-market,
+    .tv-mm-stage,
+    .tv-set-hero
+  ) {
+  background: var(--lu-veil) !important;
+  border-color: transparent !important;
+  box-shadow: var(--lu-veil-edge) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+/* Nues : les cellules et bandeaux qui vivent DANS un bloc, et tout voile
+   posé dans un autre voile. */
+.app-main :is(.tv-kpi, .tv-kpi-inset, .tv-missed-leak, .sub-strip, .tv-toolbar, .dash-month-stats),
+.app-main
+  :is(
+    .glass,
+    .dash-panel,
+    .stat-card,
+    .stat-card-elevated,
+    .panel,
+    .card-premium,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-relief,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .calc-market,
+    .tv-mm-stage,
+    .tv-set-hero
+  )
+  :is(
+    .glass,
+    .dash-panel,
+    .stat-card,
+    .stat-card-elevated,
+    .panel,
+    .card-premium,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-relief,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .calc-market,
+    .tv-mm-stage,
+    .tv-set-hero
+  ) {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.app-main :is(.glass, .dash-panel, .stat-card-elevated, .tv-missed-board)::before {
+  display: none !important;
+}
+/* Survol d'un bloc cliquable : le voile s'éclaircit d'un cran, rien ne
+   décolle ni ne s'allume. */
+@media (hover: hover) {
+  .app-main .card-premium:hover {
+    background: var(--lu-veil-hover) !important;
+  }
+}
+
+/* Le VERRE FLOTTANT — la seule matière floutée du produit : menus,
+   sélecteurs, feuilles, modales, palette. Petites surfaces, posées au-dessus
+   du contenu : le flou y donne la profondeur sans coûter un repeint au
+   défilement. Repli opaque sans `backdrop-filter` ou quand le système
+   demande moins de transparence. */
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(.app-main *) {
+    background: var(--lu-float-fill) !important;
+    -webkit-backdrop-filter: var(--lu-float-blur);
+    backdrop-filter: var(--lu-float-blur);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(.app-main *) {
+    background: #111214 !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* ── LE CHIFFRE HÉROS ET SON HORIZON (modèle Orbita) ──────────────────────
+   Le globe en particules se lève sous le P&L : le bandeau grandit, le globe
+   est posé bas et plus large que le contenu, si bien qu'on n'en voit que la
+   calotte — un horizon. Fondu en bas et sur les côtés : il entre dans la
+   page au lieu d'y être posé. Le texte passe devant (ordre d'empilement). */
+.dash-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Le héros prend la hauteur de son contenu : le tableau tient sous lui
+     dans le même écran, sans défilement sur ordinateur. */
+  min-height: 0;
+  justify-content: center;
+}
+/* L'en-tête du tableau de bord est déjà son chiffre héros : on resserre
+   l'en-tête de page au-dessus pour que tout tienne sans défilement. */
+html .app-main:has(.dash-hero) .app-page-head {
+  padding-top: 10px;
+}
+html .app-main:has(.dash-hero) .app-page-titlebar {
+  min-height: 0;
+}
+html .app-main:has(.dash-hero) .app-page-lead {
+  margin-top: 6px;
+}
+html .app-main:has(.dash-hero) .dash-lead {
+  margin: 0;
+}
+.dash-hero > :not(.dash-hero-globe) {
+  position: relative;
+  z-index: 1;
+}
+.dash-hero-globe {
+  /* L'HORIZON (modèle Orbita) : seule la calotte d'un grand globe se lève
+     sous le chiffre, rognée par le héros (`overflow: hidden`). La sphère a un
+     rayon de 0,32 × la boîte (`ParticleGlobe`) : son sommet est à 0,18 × la
+     boîte sous le bord haut — on cale ce sommet à 74 % du héros, sous les actions, et on fond la
+     calotte 120 px plus bas. Le globe entier agrandissait la zone de
+     défilement d'un grand vide noir. */
+  --g: min(1700px, 160vw);
+  position: absolute;
+  left: 50%;
+  top: calc(74% - var(--g) * 0.18);
+  z-index: 0;
+  width: var(--g);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  opacity: 0.95;
+  mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 calc(var(--g) * 0.18 + 50px),
+    transparent calc(var(--g) * 0.18 + 120px)
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 calc(var(--g) * 0.18 + 50px),
+    transparent calc(var(--g) * 0.18 + 120px)
+  );
+}
+
+/* ── JARVIS A UN CORPS : LA SCÈNE ET LA CONVERSATION ──────────────────────
+   Sur grand écran, la page se coupe en deux : à gauche le buste en
+   particules, ancré en bas, qui occupe toute la hauteur ; à droite la
+   conversation. Sur téléphone, le buste se pose au-dessus, plus court. */
+.jarvis-stage-layout {
+  display: grid;
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+/* La scène du buste seulement — le nom `.jarvis-stage` est aussi porté par
+   la coque de la fenêtre Jarvis, qui ne doit ni être masquée ni changer de
+   hauteur. */
+.jarvis-stage-layout > .jarvis-stage {
+  position: relative;
+  height: clamp(180px, 30vh, 260px);
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 70%, transparent 100%);
+}
+/* Sous 1024 px, dès qu'une conversation est ouverte, l'écran va aux réponses :
+   le buste reste, en petit (`.jarvis-tools` n'existe qu'avec des messages). */
+@media (max-width: 1023px) {
+  .jarvis-stage-layout:has(.jarvis-tools) > .jarvis-stage {
+    height: 88px;
+  }
+}
+@media (min-width: 1024px) {
+  .jarvis-stage-layout {
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    grid-template-rows: minmax(0, 1fr);
+    column-gap: 8px;
+  }
+  .jarvis-stage-layout > .jarvis-stage {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
+  }
+}
+
+/* ══ LA COUPE ORBITA (2026-12-20) ════════════════════════════════════════
+   Orbita (orbitajournal.com) est le modèle de structure : barre fine, dock
+   en pilule, titre de page en 26 px serré avec sa phrase, sections sans
+   plaque titrées en 15 px, libellés en casse de phrase, CTA en pilule qui
+   se soulèvent d'un pixel. La MATIÈRE reste celle de LUNEA : noir, argent,
+   métal en relief. Préfixe `html` : ces règles passent devant les feuilles
+   de composants chargées après ce thème. */
+
+/* La barre : 40 px, dock 32 px en gorge, entrées 26 px, CTA pilule 28 px
+   (D-024 : plus fine, un peu de profondeur, voir « LE DOCK » plus bas). */
+html .top-nav-wrap {
+  height: 40px;
+}
+html .top-nav .top-nav-cta,
+html .btn-primary.top-nav-cta {
+  height: 28px;
+  padding: 0 12px 0 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+}
+html .top-nav .top-nav-tools .top-nav-tool {
+  width: 28px;
+  height: 28px;
+}
+
+/* L'en-tête de page : le titre à gauche, les actions à droite. */
+.app-page-titlebar {
+  display: flex;
+  min-height: 36px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.app-page-title {
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  color: var(--tv-text-primary);
+}
+.app-page-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+}
+.app-page-lead {
+  min-width: 0;
+  margin-top: 14px;
+}
+@media (max-width: 767px) {
+  .app-page-title {
+    font-size: 22px;
+  }
+}
+
+/* Les sections : un titre de 15 px demi-gras, une phrase grise. */
+.tv-title,
+.tv-section-title {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tv-text-primary);
+}
+.tv-section-head {
+  margin-bottom: 12px;
+}
+.tv-section-sub {
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--tv-text-secondary);
+}
+
+/* Les libellés : casse de phrase, comme du texte (plus de petites
+   capitales espacées). */
+.tv-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Les CTA : pilules. La matière métal ne change pas ; au survol, le bouton
+   se soulève d'un pixel avec la courbe d'Orbita. */
+.btn-primary,
+.btn-accent,
+.btn-ghost,
+.btn-subtle,
+.tv-entry-button {
+  border-radius: 999px !important;
+  font-weight: 600;
+  transition:
+    translate 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 120ms ease,
+    filter 120ms ease,
+    background 160ms ease;
+}
+@media (hover: hover) {
+  .btn-primary:not(:disabled):hover,
+  .btn-accent:not(:disabled):hover,
+  .tv-entry-button:not(:disabled):hover,
+  .top-nav-cta:hover {
+    translate: 0 -1px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-accent,
+  .btn-ghost,
+  .btn-subtle,
+  .tv-entry-button {
+    transition: none;
+  }
+  .btn-primary:hover,
+  .btn-accent:hover,
+  .tv-entry-button:hover,
+  .top-nav-cta:hover {
+    translate: none;
+  }
+}
+
+/* ── MISTAKES : LA COURBE EN BAS DE PAGE ──────────────────────────────── */
+.tv-mistakes-curve {
+  margin-top: 40px;
+}
+.tv-mistakes-curve-stage {
+  position: relative;
+  height: clamp(300px, 46vh, 520px);
+  margin-inline: -8px;
+}
+.tv-mistakes-curve-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 8px;
+}
+@media (min-width: 768px) {
+  .tv-mistakes-curve-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* Les repères des erreurs, posés sur les grains de la courbe : un anneau sur
+   la journée concernée, un trait vers le bas, la fiche au survol. */
+.mst-mark {
+  position: absolute;
+  z-index: 3;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 9999px;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+}
+.mst-mark-ring {
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.1);
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease,
+    background-color 160ms ease;
+}
+.mst-mark.is-neg .mst-mark-ring {
+  border-color: rgb(248 113 113 / 0.8);
+  background: rgb(248 113 113 / 0.18);
+}
+.mst-mark:hover .mst-mark-ring,
+.mst-mark.is-on .mst-mark-ring,
+.mst-mark:focus-visible .mst-mark-ring {
+  transform: scale(1.35);
+  border-color: rgb(255 255 255 / 0.9);
+}
+.mst-mark:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.45);
+  outline-offset: 2px;
+}
+.mst-mark-arrow {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.42), transparent);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.mst-mark-pop {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 6;
+  display: flex;
+  width: 230px;
+  max-width: 70vw;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  text-align: left;
+  pointer-events: none;
+}
+.mst-mark-pop-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mst-mark-pop-date {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.mst-mark-pop-count {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.mst-mark-pop-pnl {
+  font-size: 15px;
+}
+.mst-mark-pop-names {
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--tv-text-secondary);
+}
+.mst-clean {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border: 1px solid rgb(255 255 255 / 0.16);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.05);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mst-mark-ring {
+    transition: none;
+  }
+}
+
+/* ── UNE SEULE NUIT : LA BARRE SE FOND DANS LE CIEL (2026-12-20) ─────────
+   La barre du haut était un bandeau noir opaque sur un filet : elle coupait
+   le ciel étoilé (fixé sur `body`) et posait un « bloc noir » au-dessus de
+   chaque page. Le contenu défile dans `<main>`, jamais sous la barre : elle
+   peut donc être transparente sans perdre sa lisibilité. Seul le dock garde
+   sa piste, parce que c'est lui qu'on lit. */
+html .top-nav {
+  border-bottom-color: transparent;
+  background: transparent;
+}
+
+/* ── LES PLAQUES QU'ON GARDE DEVIENNENT DES VOILES (2026-12-20) ──────────
+   L'offre d'abonnement garde une surface (on y compare deux formules), mais
+   plus une plaque noire opaque qui trouait le ciel : le voile commun du
+   contenu, le fond passe dessous. */
+.app-main :is(.pw-card, .pw-teaser) {
+  background: var(--lu-veil) !important;
+  box-shadow: var(--lu-veil-edge) !important;
+}
+
+/* ── LES PARTIES D'UNE VUE (`SubNav`) : DES ONGLETS SOULIGNÉS ────────────
+   Deux crans de navigation, deux grammaires (modèle Orbita, « Pattern
+   Intel ») : les vues d'un espace sont la piste en pilule (`SpaceTabs`) ;
+   les parties d'une vue (Vue d'ensemble · Exécution · Horaires, Mission ·
+   Risque…) sont du texte souligné, sans piste. Avant, la pastille blanche
+   sur piste noire du second cran criait plus fort que le premier — et sa
+   piste était un bloc noir de plus. */
+html .tv-subnav {
+  gap: 20px;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html .tv-subnav-item {
+  height: 34px;
+  padding: 0;
+  border-radius: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.5);
+  background: transparent;
+  box-shadow: none;
+}
+html .tv-subnav-item::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 1.5px;
+  border-radius: 1px;
+  background: transparent;
+  transition: background-color 200ms ease;
+}
+@media (hover: hover) {
+  html .tv-subnav-item:hover {
+    color: #ffffff;
+    background: transparent;
+  }
+}
+html .tv-subnav-item-active,
+html .tv-subnav-item-active:hover {
+  color: #ffffff;
+  background: transparent;
+  box-shadow: none;
+}
+html .tv-subnav-item-active::after {
+  background: #ffffff;
+}
+@media (prefers-reduced-motion: reduce) {
+  html .tv-subnav-item::after {
+    transition: none;
+  }
+}
+
+/* La scène du buste de Jarvis n'a plus de fond : l'ancienne plaque
+   (`styles.css`) posait un rectangle noir sur le ciel. */
+.app-main .jarvis-stage {
+  background: transparent;
+}
+
+/* ══ LES ENVIRONNEMENTS — LE SOL (D-024, 2026-12-20) ═════════════════════
+   Une scène par écran, choisie dans Apparence (`html[data-scene]`, posée
+   avant le premier rendu par le script de `__root.tsx`). Chaque scène est
+   un jeu de variables : l'ATMOSPHÈRE (lumières, peinte sur `body::before`),
+   la PIÈCE (crêtes, métal, halo — `.tv-ambient__scene`, la seule couche
+   qui suit le pointeur), la densité d'ÉTOILES. Tout est procédural :
+   dégradés et SVG en ligne, aucune image à charger, rien ne s'anime en
+   boucle. Les mêmes variables peignent les vignettes du sélecteur
+   (`[data-scene]` sur la vignette). */
+html,
+[data-scene] {
+  --lu-scene-atmo:
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.1), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.055), transparent 60%),
+    radial-gradient(120% 80% at 50% -10%, rgb(255 255 255 / 0.045), transparent 62%);
+  --lu-scene-piece: none;
+  --lu-stars: 1;
+}
+[data-scene="obsidian"] {
+  --lu-scene-atmo:
+    url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%20.06%200'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'/%3E%3C/svg%3E")
+      0 0 / 180px 180px repeat,
+    radial-gradient(90rem 46rem at 50% -18%, rgb(255 255 255 / 0.075), transparent 62%),
+    linear-gradient(180deg, transparent 55%, rgb(255 255 255 / 0.018));
+  --lu-scene-piece: linear-gradient(
+    114deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.028) 49%,
+    rgb(255 255 255 / 0.008) 53%,
+    transparent 62%
+  );
+  --lu-stars: 0;
+}
+[data-scene="horizon"] {
+  --lu-scene-atmo:
+    radial-gradient(120% 60% at 50% 112%, rgb(255 255 255 / 0.08), transparent 60%),
+    radial-gradient(60rem 30rem at 50% -10%, rgb(255 255 255 / 0.04), transparent 70%);
+  --lu-scene-piece: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201440%20400'%20preserveAspectRatio='none'%3E%3Cpath%20d='M0%20250L120%20205L210%20230L330%20160L430%20210L560%20150L690%20205L820%20140L950%20200L1070%20165L1190%20215L1320%20170L1440%20210V400H0Z'%20fill='white'%20fill-opacity='.045'/%3E%3Cpath%20d='M0%20300L150%20255L260%20285L400%20225L520%20270L640%20240L780%20290L900%20235L1040%20280L1180%20245L1300%20285L1440%20255V400H0Z'%20fill='white'%20fill-opacity='.03'/%3E%3Cpath%20d='M0%20345L180%20315L320%20340L470%20300L620%20335L760%20310L920%20345L1080%20318L1240%20342L1440%20322V400H0Z'%20fill='%23030304'%20stroke='white'%20stroke-opacity='.14'%20stroke-width='1.2'/%3E%3C/svg%3E")
+    center bottom / 100% 46% no-repeat;
+  --lu-stars: 0.55;
+}
+[data-scene="mercury"] {
+  --lu-scene-atmo:
+    radial-gradient(70rem 40rem at 80% 0%, rgb(255 255 255 / 0.06), transparent 65%),
+    radial-gradient(50rem 40rem at 0% 100%, rgb(255 255 255 / 0.04), transparent 65%);
+  --lu-scene-piece: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%201440%20900'%20preserveAspectRatio='xMidYMid%20slice'%3E%3Cdefs%3E%3ClinearGradient%20id='a'%20x1='0'%20x2='1'%3E%3Cstop%20offset='0'%20stop-color='white'%20stop-opacity='0'/%3E%3Cstop%20offset='.32'%20stop-color='white'%20stop-opacity='.18'/%3E%3Cstop%20offset='.5'%20stop-color='white'%20stop-opacity='.025'/%3E%3Cstop%20offset='.7'%20stop-color='white'%20stop-opacity='.2'/%3E%3Cstop%20offset='1'%20stop-color='white'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3ClinearGradient%20id='b'%20x1='0'%20x2='1'%3E%3Cstop%20offset='0'%20stop-color='white'%20stop-opacity='0'/%3E%3Cstop%20offset='.4'%20stop-color='white'%20stop-opacity='.12'/%3E%3Cstop%20offset='.62'%20stop-color='white'%20stop-opacity='.015'/%3E%3Cstop%20offset='.82'%20stop-color='white'%20stop-opacity='.13'/%3E%3Cstop%20offset='1'%20stop-color='white'%20stop-opacity='0'/%3E%3C/linearGradient%3E%3Cfilter%20id='f'%20x='-10%25'%20y='-30%25'%20width='120%25'%20height='160%25'%3E%3CfeGaussianBlur%20stdDeviation='16'/%3E%3C/filter%3E%3C/defs%3E%3Cg%20filter='url(%23f)'%3E%3Cpath%20d='M-100%20620C300%20480%20620%20760%20980%20560S1500%20420%201600%20520V640C1400%20560%201150%20700%20900%20690S300%20640%20-100%20760Z'%20fill='url(%23a)'/%3E%3Cpath%20d='M-100%20250C320%20150%20640%20350%201000%20220S1500%20110%201600%20190V250C1350%20220%201100%20320%20860%20320S300%20260%20-100%20320Z'%20fill='url(%23b)'/%3E%3C/g%3E%3C/svg%3E")
+    center / cover no-repeat;
+  --lu-stars: 0.25;
+}
+[data-scene="eclipse"] {
+  --lu-scene-atmo: radial-gradient(
+    70rem 50rem at 82% -8%,
+    rgb(255 255 255 / 0.06),
+    transparent 60%
+  );
+  --lu-scene-piece:
+    radial-gradient(
+      circle 38cqmin at 82% -8%,
+      #020203 0 96%,
+      rgb(255 255 255 / 0.55) 97.2%,
+      rgb(255 255 255 / 0.14) 98.6%,
+      transparent 100%
+    ),
+    radial-gradient(
+      circle 64cqmin at 82% -8%,
+      transparent 56%,
+      rgb(255 255 255 / 0.05) 61%,
+      transparent 86%
+    );
+  --lu-stars: 0.85;
+}
+html body {
+  background-image: none;
+}
+html body::before {
+  background: var(--lu-scene-atmo);
+}
+html body::after {
+  opacity: var(--lu-stars);
+}
+/* LES TACHES DE LUMIÈRE (D-031) — quatre lueurs blanches et grises, posées
+   de biais derrière le contenu : elles donnent un avant et un arrière à la
+   page. Des dégradés fixes, sans flou ni boucle. */
+.tv-ambient__glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40rem 28rem at 14% 10%, rgb(255 255 255 / 0.16), transparent 70%),
+    radial-gradient(30rem 34rem at 96% 38%, rgb(200 206 214 / 0.15), transparent 70%),
+    radial-gradient(44rem 26rem at 58% 72%, rgb(255 255 255 / 0.08), transparent 72%),
+    radial-gradient(34rem 28rem at 2% 96%, rgb(188 194 204 / 0.14), transparent 70%);
+}
+html.tv-wallpaper-on .tv-ambient__glow {
+  display: none;
+}
+.tv-ambient__scene {
+  position: absolute;
+  /* Plus de marge en bas : la pièce remonte de 48 px quand la page descend
+     (D-025), sans laisser voir son bord. */
+  inset: -16px -16px -72px;
+  background: var(--lu-scene-piece);
+  will-change: transform;
+}
+/* LE CIEL QUI SUIT LA PAGE (D-025). Dans l'app, la tuile d'étoiles quitte
+   `body::after` (fixe) pour cette couche, que `AmbientField` fait glisser à
+   mi-vitesse du défilement : la page descend, le ciel la suit, plus loin. Le
+   masque, lui, reste fixe : les étoiles s'effacent toujours vers le bas. */
+html.tv-ambient-on body::after {
+  display: none;
+}
+.tv-ambient__sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: var(--lu-stars, 0.85);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.5) 55%, transparent 100%);
+}
+.tv-ambient__sky-tile {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: calc(100% + 720px);
+  background-image: var(--tv-sky);
+  background-size: 720px 720px;
+  will-change: transform;
+}
+html.tv-wallpaper-on:not(.tv-wallpaper-stars) .tv-ambient__sky {
+  display: none;
+}
+html.tv-wallpaper-on.tv-wallpaper-stars .tv-ambient__sky {
+  opacity: 0.9;
+}
+/* La photo personnelle passe devant la scène : la pièce s'efface. */
+html.tv-wallpaper-on .tv-ambient__scene {
+  display: none;
+}
+/* Vignette du sélecteur : la même scène, en miniature. */
+.lu-scene-thumb {
+  position: relative;
+  overflow: hidden;
+  background: var(--tv-bg);
+  /* Les mesures de scène en `cqmin` se rapportent à la vignette ; sur la
+     couche globale (aucun conteneur), elles valent la petite fenêtre. */
+  container-type: size;
+}
+.lu-scene-thumb::before,
+.lu-scene-thumb::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lu-scene-thumb::before {
+  background: var(--lu-scene-atmo);
+  background-size: auto;
+}
+.lu-scene-thumb::after {
+  background:
+    var(--lu-scene-piece),
+    var(--tv-sky) 0 0 / 240px 240px;
+  opacity: 1;
+}
+
+/* Le sélecteur d'environnement : cinq vignettes, la retenue cerclée
+   d'argent. Le survol n'éclaire pas la carte — c'est TOUTE l'app qui
+   change derrière. */
+.lu-scene-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.lu-scene-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 10px;
+  border-radius: 18px;
+  text-align: left;
+  color: #ffffff;
+  transition: background-color 200ms ease;
+}
+.lu-scene-card .lu-scene-thumb {
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: box-shadow 200ms ease;
+}
+@media (hover: hover) {
+  .lu-scene-card:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.lu-scene-card-on .lu-scene-thumb {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 2px #010102,
+    0 0 0 3px #dfe3e7;
+}
+.lu-scene-card:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.lu-scene-name {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lu-scene-desc {
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.5);
+}
+
+/* ══ LE MOUVEMENT (D-024) ════════════════════════════════════════════════
+   Apparition au défilement : un bloc armé par `useReveal` attend, à son
+   état de départ, d'entrer à l'écran ; sa cascade part à l'arrivée. */
+html.lu-reveal .app-main .animate-fade-in-up[data-lu-armed]:not(.lu-in) {
+  animation-play-state: paused;
+}
+/* La traînée de mercure : dans la fenêtre de contenu, derrière les blocs. */
+.lu-trail {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+.tv-scroll-locked .lu-trail {
+  display: none;
+}
+@media (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .lu-trail {
+    display: none;
+  }
+}
+@media print {
+  .lu-trail {
+    display: none;
+  }
+}
+
+/* Tableau de bord empilé (sous 1024 px) : la courbe garde une hauteur
+   lisible, les deux autres panneaux la leur (au-dessus, `.dash-board` a une
+   hauteur fixe en CSS, D-025). */
+@media (max-width: 1023px) {
+  .app-main .dash-board .dash-main {
+    flex: none;
+    height: clamp(340px, 56vh, 480px);
+  }
+}
+
+/* ══ LA DICTÉE EN GRAINS (`VoiceMound`, D-024) ═══════════════════════════
+   Le champ de Jarvis pendant la dictée : les mots entendus en haut, le
+   monticule de points en bas, d'où chaque mot s'envole vers sa place. */
+.lu-voice-mound {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 104px;
+  overflow: hidden;
+  animation: lu-voice-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lu-voice-mound-text {
+  position: absolute;
+  inset: 4px 6px 46px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 20px;
+}
+.lu-voice-mound-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  opacity: 0;
+}
+.lu-voice-mound-words {
+  margin: 0;
+  color: rgb(255 255 255 / 0.94);
+}
+.lu-voice-mound-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+@keyframes lu-voice-in {
+  from {
+    height: 32px;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-voice-mound {
+    animation: none;
+  }
+}
+
+/* ══ LE DOCK (D-024) ═════════════════════════════════════════════════════
+   Une gorge creusée dans la nuit (ombre interne, arête basse claire), des
+   icônes seules, la page ouverte sur une pastille d'argent qui GLISSE d'une
+   entrée à l'autre et porte son nom. Un filet sépare deux espaces. */
+html .top-nav .top-nav-dock {
+  position: relative;
+  height: 32px;
+  gap: 1px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.028);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.7),
+    inset 0 0 0 1px rgb(255 255 255 / 0.055),
+    0 1px 0 rgb(255 255 255 / 0.045);
+}
+html .top-nav .top-nav-dock-item {
+  position: relative;
+  z-index: 1;
+  height: 26px;
+  min-width: 30px;
+  gap: 6px;
+  padding: 0 7px;
+  justify-content: center;
+  background: transparent;
+  color: rgb(255 255 255 / 0.5);
+  transition:
+    color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  html .top-nav .top-nav-dock-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: #ffffff;
+  }
+}
+html .top-nav .top-nav-dock-item-on,
+html .top-nav .top-nav-dock-item-on:hover {
+  padding: 0 11px 0 9px;
+  background: transparent;
+  color: #050506;
+}
+html .top-nav .top-nav-dock-label {
+  display: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
+  display: inline;
+  animation: lu-dock-label 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* La pastille : argent clair, en relief (arête haute, ombre noire courte). */
+.top-nav-dock-ind {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  z-index: 0;
+  height: 26px;
+  width: 0;
+  border-radius: 999px;
+  background: #eef0f2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    inset 0 -1px 0 rgb(0 0 0 / 0.12),
+    0 1px 2px rgb(0 0 0 / 0.55),
+    0 6px 14px -6px rgb(0 0 0 / 0.8);
+  opacity: 0;
+  pointer-events: none;
+}
+.top-nav-dock-ind[data-ready] {
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
+}
+.top-nav-dock-sep {
+  width: 1px;
+  height: 14px;
+  margin: 0 4px;
+  align-self: center;
+  background: rgb(255 255 255 / 0.1);
+}
+@keyframes lu-dock-label {
+  from {
+    opacity: 0;
+    transform: translateX(-3px);
+  }
+}
+/* L'infobulle : le nom de l'entrée, sous la barre, au survol ou au focus. */
+.top-nav-dock [data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 9px);
+  left: 50%;
+  z-index: 5;
+  padding: 4px 8px;
+  border-radius: 7px;
+  background: #16171a;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 8px 20px -8px rgb(0 0 0 / 0.9);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  pointer-events: none;
+  transition:
+    opacity 140ms ease,
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .top-nav-dock [data-tip]:hover::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+    transition-delay: 280ms;
+  }
+}
+.top-nav-dock [data-tip]:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* Quatorze pages dans la barre : entre 1024 et 1279 px les entrées se
+   resserrent, et la page ouverte garde son nom. */
+@media (max-width: 1279px) {
+  html .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) {
+    min-width: 26px;
+    padding: 0 5px;
+  }
+  .top-nav-dock-sep {
+    margin: 0 2px;
+  }
+}
+
+/* « Menu » (téléphone) : toutes les pages, deux par rang. */
+.nav-menu {
+  display: grid;
+  gap: 18px;
+}
+.nav-menu-title {
+  margin-bottom: 6px;
+  color: var(--tv-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.nav-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.nav-menu-item {
+  line-height: 1.2;
+  display: flex;
+  min-height: 46px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.035);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  color: var(--tv-text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+}
+.nav-menu-item[aria-current="page"] {
+  background: #eef0f2;
+  box-shadow: none;
+  color: #050506;
+}
+
+/* La palette des environnements (D-027). */
+.top-nav-palette {
+  position: relative;
+}
+.top-nav-palette-panel {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: -6px;
+  z-index: var(--tv-z-nav);
+  width: 300px;
+  padding: 10px;
+  border-radius: 18px;
+  animation: lu-more-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+.top-nav-palette-head {
+  padding: 2px 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.top-nav-palette-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.top-nav-palette-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--tv-text-secondary);
+  text-align: left;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.top-nav-palette-item:hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.top-nav-palette-item.is-on {
+  border-color: rgb(255 255 255 / 0.32);
+  color: var(--tv-text-primary);
+}
+.top-nav-palette-item .lu-scene-thumb {
+  display: block;
+  height: 46px;
+  border-radius: 8px;
+}
+.top-nav-palette-name {
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.top-nav-palette-more {
+  width: 100%;
+  margin-top: 8px;
+  padding: 9px 6px 3px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+  text-align: left;
+}
+.top-nav-palette-more:hover {
+  color: var(--tv-text-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-palette-panel {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .top-nav-dock-ind[data-ready],
+  .top-nav-dock [data-tip]::after {
+    transition: none;
+  }
+  html .top-nav .top-nav-dock-item-on .top-nav-dock-label {
+    animation: none;
+  }
+}
+/* ═══════════════════════════════════════════════════════════════════════
+   LA MATIÈRE DU DASHBOARD, PAR DOSES (2026-12-20)
+   -----------------------------------------------------------------------
+   Le panneau du Dashboard reste la référence : noir à peine plus clair que
+   la page, voile blanc discret, arête haute. Appliqué à l'identique sur
+   chaque bloc de chaque page, il devenait un papier peint : le même halo
+   blanc partout, lu comme du remplissage. La matière se décline donc en
+   trois doses, selon le rôle du bloc :
+
+     • LE PANNEAU (grandes surfaces : cartes, tableaux, listes, réglages) —
+       voile vertical à peine plus clair en haut, filet blanc à 6 %, arête
+       d'1 px, rayon 22. Pas de lueur radiale.
+     • LA TUILE (petites surfaces : stats, cartes de thème, encarts) — un
+       aplat presque nu (blanc 2,2 %), filet à 5 %, rayon 16, aucune arête :
+       elle se pose sur la page sans concurrencer le panneau.
+     • LE VERRE DE NAVIGATION (barres, menus) — inchangé, il garde sa
+       recette flottante.
+
+   Seul le Dashboard garde le voile d'origine (`--lu-veil`), sans dégradé.
+   ═══════════════════════════════════════════════════════════════════════ */
+
+/* Le Dashboard garde exactement sa surface : voile discret, pas de dégradé. */
+html .app-main :is(.dash-panel, .dash-main) {
+  border: 1px solid transparent !important;
+  background: var(--lu-veil) !important;
+  box-shadow: var(--lu-veil-edge) !important;
+}
+html .app-main .dash-main {
+  border-radius: 26px;
+}
+
+/* LES PANNEAUX — le voile vertical doux, sans halo. */
+html
+  .app-main
+  :is(
+    .glass,
+    .tv-missed-board,
+    .tv-missed-hero,
+    .tv-relief,
+    .tv-account-list,
+    .tv-disclosure,
+    .strategy-welcome,
+    .calc-market,
+    .tv-mm-stage,
+    .tv-set-hero,
+    .tv-set-list,
+    .tv-set-search
+  ) {
+  border: 1px solid rgb(255 255 255 / 0.06) !important;
+  border-radius: 22px;
+  background: linear-gradient(
+    180deg,
+    rgb(255 255 255 / 0.03),
+    rgb(255 255 255 / 0.012) 42%,
+    rgb(255 255 255 / 0.018)
+  ) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* LES TUILES — l'aplat nu, un rayon plus court, aucun voile. */
+html .app-main :is(.stat-card, .stat-card-elevated, .panel, .card-premium) {
+  border: 1px solid rgb(255 255 255 / 0.05) !important;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.022) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* ── LES PARTIES D'UNE VUE (`SubNav`) : MÊME PILULE FLOTTANTE ─────────── */
+html .tv-subnav {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+html .tv-subnav-item {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 9999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+html .tv-subnav-item::after {
+  content: none;
+  display: none;
+}
+@media (hover: hover) {
+  html .tv-subnav-item:hover {
+    background: rgb(255 255 255 / 0.06);
+    color: var(--tv-text-primary);
+  }
+}
+html .tv-subnav-item-active,
+html .tv-subnav-item-active:hover {
+  background: rgb(255 255 255 / 0.14);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+/* La barre d'outils qui porte ces onglets n'est plus un rectangle : elle
+   s'efface et laisse les pilules flotter sur la page. */
+html .app-main .tv-toolbar {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ── RÉGLAGES — LES QUATRE SOUS-PAGES SANS LE BLEU ─────────────────────
+   Le rail reprend la pilule du filtre temporel : blanche à 14 % pour la
+   sous-page ouverte, un voile léger au survol. Les cartes viennent du bloc
+   commun ci-dessus. Les pastilles restent gris/blanc, sans anneau bleu. */
+.set-stack {
+  display: grid;
+  gap: 20px;
+}
+/* Les champs de recherche du rail : la pilule mate, sans anneau coloré. */
+.tv-page--settings .tv-set-search {
+  border-radius: 9999px;
+}
+/* Une seule pilule : la plaque porte le liseré, le champ est nu dedans. */
+.tv-page--settings .tv-set-search input {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.tv-page--settings .tv-set-search input:focus-visible {
+  box-shadow: 0 0 0 2px rgb(var(--tv-accent-rgb) / 0.45);
+}
+.set-badge {
+  display: inline-flex;
+  height: 22px;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.set-badge-cool {
+  border-color: rgb(255 255 255 / 0.2);
+  background: rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+/* Un surtitre est du texte, pas une pastille : aucun fond derrière. */
+.tv-page--settings .tv-set-hero-eyebrow {
+  color: var(--tv-text-secondary);
+}
+
+/* ── LES CURSEURS PERSONNELS (Apparence) ─────────────────────────────────
+   • `.lu-cursor3d`  la bille chromée en volume, qui s'incline et s'étire avec
+     la vitesse (façon Liquid Trading Journal). C'est le curseur par défaut :
+     elle REMPLACE le pointeur système, masqué par `html.tv-cursor-custom` ;
+   • `.lu-cursor-glow` le halo blanc diffus derrière le pointeur (en plus du
+     pointeur natif, qui reste).
+   Rien sur tactile, mouvement réduit ou appareil modeste (`deviceBudget`). */
+@media (hover: hover) and (pointer: fine) {
+  html.tv-cursor-custom,
+  html.tv-cursor-custom * {
+    cursor: none !important;
+  }
+}
+.lu-cursor3d {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+  will-change: transform;
+}
+.lu-cursor3d[data-on="1"] {
+  opacity: 1;
+}
+.lu-cursor3d-ball {
+  position: absolute;
+  top: -12px;
+  left: -12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background:
+    radial-gradient(
+      circle at 31% 25%,
+      #ffffff 0%,
+      #f6f7f9 12%,
+      #c3c9d0 32%,
+      #5a6068 60%,
+      #15171a 88%,
+      #050607 100%
+    ),
+    radial-gradient(circle at 74% 86%, rgb(255 255 255 / 0.5), transparent 55%);
+  box-shadow:
+    inset -2px -3px 6px rgb(0 0 0 / 0.8),
+    inset 1px 2px 3px rgb(255 255 255 / 0.7),
+    0 6px 12px -3px rgb(0 0 0 / 0.85),
+    0 1px 2px rgb(0 0 0 / 0.6);
+}
+.lu-cursor3d-ring {
+  position: absolute;
+  top: -17px;
+  left: -17px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+.lu-cursor-glow {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 60;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.035) 34%,
+    transparent 68%
+  );
+  will-change: transform;
+}
+.lu-cursor-glow[data-on="1"] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-cursor3d,
+  .lu-cursor-glow {
+    display: none;
+  }
+}
+
+/* Le choix du curseur, dans Apparence : quatre vignettes, la retenue cerclée. */
+.lu-cursor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 12px;
+}
+.lu-cursor-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 6px 10px;
+  border-radius: 18px;
+  text-align: left;
+  color: #ffffff;
+  transition: background-color 200ms ease;
+}
+@media (hover: hover) {
+  .lu-cursor-card:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.lu-cursor-prev {
+  position: relative;
+  display: grid;
+  aspect-ratio: 16 / 10;
+  place-items: center;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 13px;
+  background: #0b0c0e;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+  transition: box-shadow 200ms ease;
+}
+.lu-cursor-card-on .lu-cursor-prev {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 0 0 2px #010102,
+    0 0 0 3px #dfe3e7;
+}
+.lu-cursor-card:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.lu-cursor-prev-mark {
+  display: block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 0.45);
+}
+.lu-cursor-prev[data-cursor-prev="trail"] .lu-cursor-prev-mark {
+  width: 46%;
+  height: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75));
+  transform: rotate(-18deg);
+}
+.lu-cursor-prev[data-cursor-prev="orb3d"] .lu-cursor-prev-mark {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background:
+    radial-gradient(
+      circle at 32% 26%,
+      #ffffff 0%,
+      #f1f3f5 14%,
+      #b6bdc5 36%,
+      #454a52 64%,
+      #0a0b0d 94%
+    ),
+    radial-gradient(circle at 72% 84%, rgb(255 255 255 / 0.45), transparent 58%);
+  box-shadow:
+    inset -2px -3px 5px rgb(0 0 0 / 0.75),
+    inset 1px 2px 2px rgb(255 255 255 / 0.6);
+}
+.lu-cursor-prev[data-cursor-prev="glow"] .lu-cursor-prev-mark {
+  width: 76px;
+  height: 76px;
+  border: 0;
+  background: radial-gradient(
+    circle,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.07) 34%,
+    transparent 68%
+  );
+}
+.lu-cursor-name {
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lu-cursor-desc {
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.5);
+}

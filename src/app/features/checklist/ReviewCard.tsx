@@ -233,7 +233,7 @@ export function ClosedCard({
     <Card
       variant="glass"
       pad="default"
-      className="dash-arrive space-y-4"
+      className="dash-arrive space-y-3"
       style={{ "--d": "0.08s" } as CSSProperties}
     >
       <div className="flex items-center gap-2.5">
@@ -268,9 +268,6 @@ export function ClosedCard({
       )}
       <section className="space-y-2.5">
         <SectionLabel>{t("chk.encodeTitle")}</SectionLabel>
-        <p className="tv-prose text-slate-400">
-          {hasTrades ? t("chk.encodeHintTrades") : t("chk.encodeHint")}
-        </p>
         {/* Le trade est déjà au journal (saisi, ou importé du broker) : on
             lui AJOUTE le bilan. En créer un second fausserait toutes les
             statistiques du jour. */}
@@ -309,7 +306,6 @@ export function ClosedCard({
           ses questions, on les ajuste, on les essaie à blanc. */}
       <section className="space-y-2.5 border-t border-[var(--tv-border)] pt-4">
         <SectionLabel>{t("chk.nextSession")}</SectionLabel>
-        <p className="tv-prose text-slate-500">{t("chk.tomorrow")}</p>
         <GatePreview questions={questions} onCustomize={onCustomize} hideList={trying}>
           {questions.length > 0 && (
             <EntryGate

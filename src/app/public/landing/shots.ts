@@ -54,6 +54,7 @@ const CAPTURES: Record<string, string> = Object.fromEntries(
  * Rendre `null` plutôt que de lever : une capture manquante est un état normal
  * du dépôt (elle sera ajoutée), pas une erreur de programmation.
  */
-export function shot(nom: string): string | null {
-  return CAPTURES[nom] ?? null;
+export function shot(nom: string, lang: string = "en"): string | null {
+  // `<nom>-fr.webp` : le même écran, en français. Absent, la version anglaise.
+  return CAPTURES[`${nom}-${lang}`] ?? CAPTURES[nom] ?? null;
 }

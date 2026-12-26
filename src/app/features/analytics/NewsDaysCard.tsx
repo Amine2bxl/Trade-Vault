@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import { Card } from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -23,8 +24,9 @@ export function NewsDaysCard({ trades }: { trades: Trade[] }) {
 
   return (
     <Card className="p-3 md:p-4 animate-fade-in-up stagger-6">
-      <h3 className="tv-title mb-1">{t("analytics.newsDays")}</h3>
-      <p className="tv-hint mb-3">{t("analytics.newsDaysSub")}</p>
+      <div className="mb-3">
+        <h3 className="tv-title">{t("analytics.newsDays")}</h3>
+      </div>
       {loading ? (
         <div className="h-24 rounded-xl bg-white/[0.02] animate-pulse" />
       ) : failed || split.classified === 0 ? (
@@ -42,7 +44,7 @@ export function NewsDaysCard({ trades }: { trades: Trade[] }) {
       )}
       {!loading && split.uncovered > 0 && (
         <p className="tv-hint mt-2">
-          {t("analytics.newsDaysUncovered").replace("{n}", String(split.uncovered))}
+          {fill(t("analytics.newsDaysUncovered"), { n: split.uncovered })}
         </p>
       )}
     </Card>
@@ -70,7 +72,7 @@ function Column({
   return (
     <div className="bg-[var(--tv-plate-1)] px-3.5 py-3">
       <div className="flex items-baseline justify-between gap-2">
-        <span className={cn("tv-label", accent ? "text-amber-300/90" : "text-slate-400")}>
+        <span className={cn("tv-label", accent ? "text-slate-200" : "text-slate-400")}>
           {label}
         </span>
         <span className="tv-figure text-[11px] text-slate-500">n = {b.n}</span>

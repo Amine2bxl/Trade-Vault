@@ -57,7 +57,7 @@ discipliné quand ça compte. »*
 | La méthode | la discipline comme process | 05-checklist · questions en commentaire |
 | La conversion douce | lever l'objection prix | 03-challenge · 06-gratuit |
 
-**Règles qui ne se négocient pas** (AGENTS.md) : aucune promesse de gain, aucun
+**Règles qui ne se négocient pas** (docs/PRODUCT.md) : aucune promesse de gain, aucun
 chiffre, avis ou résultat inventé ; une capture porte « Vraie app · données
 d'exemple », un chiffre d'illustration porte « Exemple illustratif » ; jamais
 de signaux ni de prédiction ; jamais « je suis passé de −X à +Y grâce à

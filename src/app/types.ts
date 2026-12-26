@@ -49,16 +49,26 @@ export type Page = (typeof PAGES)[number];
  * `inbox` n'appartient à aucune section : c'est une surface de notification
  * (cloche dans l'en-tête), pas une destination de navigation.
  */
+/* CINQ ESPACES, PAS VINGT PAGES (modèle Orbita, 2026-12-20). Le dock du haut
+   n'affiche que cinq portes ; dans chaque espace, ses vues sont des onglets en
+   pilule sous le titre (`PageHead`) — on change de vue sans quitter l'espace.
+   Les vues suivent la journée du trader :
+     • Préparation — avant l'ouverture : checklist, plan, objectifs, le
+       calendrier économique, la saisonnalité des marchés, la taille de position ;
+     • Journal — ce qui s'est passé : trades, calendrier, captures, setups manqués ;
+     • Analyse — ce qu'on en apprend : statistiques, erreurs (avec la courbe
+       d'equity), rapports, Monte-Carlo ;
+     • Jarvis — le coach, à part entière.
+   Les réglages vivent dans le compte (barre du haut), pas dans le dock. */
 export const SECTIONS = [
   { id: "dashboard", pages: ["dashboard"] },
   {
     id: "preparation",
-    pages: ["checklist", "calculator", "news"],
+    pages: ["checklist", "tradingplan", "news", "seasonality"],
   },
-  { id: "journal", pages: ["journal", "calendar", "library", "mistakes", "missed"] },
-  { id: "analysis", pages: ["analytics", "seasonality", "reports", "montecarlo"] },
-  { id: "coach", pages: ["insights"] },
-  { id: "strategy", pages: ["tradingplan", "goals"] },
+  { id: "journal", pages: ["journal", "calendar", "library", "missed"] },
+  { id: "analysis", pages: ["analytics", "mistakes", "reports", "montecarlo"] },
+  { id: "jarvis", pages: ["insights"] },
   { id: "settings", pages: ["settings", "profile", "appearance", "subscription"] },
 ] as const satisfies readonly { id: string; pages: readonly Page[] }[];
 
@@ -70,10 +80,29 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 // synchronisation n'est pas encore confirmée de bout en bout, la page sera
 // refaite. Elle quitte la navigation et ⌘K, mais garde sa route : le retour
 // OAuth de Tradovate (`/brokers`) doit continuer d'aboutir.
-export const UNSECTIONED_PAGES: readonly Page[] = ["inbox", "brokers"];
+export const UNSECTIONED_PAGES: readonly Page[] = ["inbox", "brokers", "calculator", "goals"];
 
 /** Pages routables mais absentes de toute navigation (rail, barre, ⌘K). */
-export const HIDDEN_PAGES: readonly Page[] = ["brokers"];
+export const HIDDEN_PAGES: readonly Page[] = ["brokers", "calculator", "goals"];
+
+/**
+ * LES PAGES FUSIONNÉES (D-027) — moins de pages, une seule barre.
+ *
+ * La taille de position vit sous la checklist (on la calcule juste avant
+ * d'entrer), les objectifs sous le plan (les règles et les cibles se lisent
+ * ensemble). Leur adresse reste valable — liens partagés, notifications,
+ * raccourcis — mais mène à la page hôte, à l'ancre de leur bloc.
+ */
+export const MERGED_PAGES = {
+  calculator: { host: "checklist", anchor: "sizing" },
+  goals: { host: "tradingplan", anchor: "goals" },
+} as const satisfies Partial<Record<Page, { host: Page; anchor: string }>>;
+
+/** La page réellement affichée pour une adresse (l'hôte d'une page fusionnée). */
+export function canonicalPage(page: Page): { page: Page; anchor: string | null } {
+  const merged = (MERGED_PAGES as Partial<Record<Page, { host: Page; anchor: string }>>)[page];
+  return merged ? { page: merged.host, anchor: merged.anchor } : { page, anchor: null };
+}
 
 /** Garde d'exécution — la seule façon sûre de valider une valeur stockée. */
 export function isPage(value: unknown): value is Page {

@@ -23,7 +23,11 @@ interface Props {
 }
 
 /** L'essentiel, chiffré — dérivé du payload structuré de la notification. */
-function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, string]> {
+function essentials(
+  n: AppNotification,
+  t: (k: TKey) => string,
+  lang: string,
+): Array<[string, string]> {
   const d = n.data ?? {};
   const rows: Array<[string, string]> = [];
   if (typeof d.streak === "number") rows.push([t("inbox.essStreak"), `${d.streak}`]);
@@ -40,7 +44,7 @@ function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, 
       if (!Number.isNaN(at.getTime()))
         rows.push([
           t("inbox.essTime"),
-          at.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+          at.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
         ]);
     }
     if (typeof d.forecast === "string" && d.forecast)
@@ -54,7 +58,7 @@ function essentials(n: AppNotification, t: (k: TKey) => string): Array<[string, 
 }
 
 export default function NotificationDetailModal({ notification: n, onClose, onMarkRead }: Props) {
-  const { t } = useT();
+  const { t, lang } = useT();
 
   // Marquer lue dès l'ouverture — le badge se désincrémente en direct.
   useEffect(() => {
@@ -65,7 +69,7 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
   const ctaLabel = (n.data?.ctaLabel as string | undefined) ?? t("inbox.ctaDefault");
   const plan = (n.data?.plan as string | undefined) ?? t("inbox.planDefault");
   const catLabel = t(CATEGORY_LABEL[n.category] ?? "inbox.filterJarvis");
-  const rows = essentials(n, t);
+  const rows = essentials(n, t, lang);
 
   const go = () => {
     window.dispatchEvent(new CustomEvent("tv:navigate", { detail: notificationTarget(n) }));
@@ -90,18 +94,22 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
             <span
               className={cn(
                 "tv-label shrink-0 px-2 py-0.5 rounded-full",
-                n.severity === "success" &&
-                  "bg-emerald-500/10 text-emerald-300 border border-emerald-500/20",
+                n.severity === "success" && "bg-white/[0.06] text-white border border-white/10",
                 n.severity === "warning" &&
                   "bg-amber-500/10 text-amber-300 border border-amber-500/20",
                 n.severity === "error" && "bg-red-500/10 text-red-300 border border-red-500/20",
-                n.severity === "info" && "bg-cyan-500/10 text-cyan-300 border border-cyan-500/20",
+                n.severity === "info" && "bg-white/10 text-white border border-white/10",
               )}
             >
               {catLabel}
             </span>
           </div>
-          <p className="tv-row-label truncate">{new Date(n.createdAt).toLocaleString()}</p>
+          <p className="tv-row-label truncate">
+            {new Date(n.createdAt).toLocaleString(lang, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </p>
         </div>
         <button
           onClick={onClose}
@@ -138,10 +146,10 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
         )}
 
         {/* Plan d'action — quoi faire ensuite, en une phrase. */}
-        <div className="flex items-start gap-2.5 rounded-xl border border-cyan-500/20 bg-cyan-500/[0.05] px-3.5 py-3">
-          <Lightbulb className="w-4 h-4 text-cyan-300 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
+          <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
           <div>
-            <div className="tv-label text-cyan-400/80 mb-0.5">{t("inbox.plan")}</div>
+            <div className="tv-label text-white/80 mb-0.5">{t("inbox.plan")}</div>
             <p className="text-[13px] text-slate-300 leading-relaxed">{plan}</p>
           </div>
         </div>

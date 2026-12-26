@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useState } from "react";
 import { Check, X, Lightbulb } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -139,9 +140,10 @@ export default function ProposalsPanel({ userId }: { userId: string }) {
               disent la même chose — d'où vient ce conseil — et forment donc un
               seul paragraphe. */}
           <p className="tv-prose mt-2 pl-[26px] text-slate-500">
-            {t("proposal.basis")
-              .replace("{n}", String(proposal.evidence?.n ?? 0))
-              .replace("{c}", String(proposal.evidence?.comparisons ?? 0))}{" "}
+            {fill(t("proposal.basis"), {
+              n: proposal.evidence?.n ?? 0,
+              c: proposal.evidence?.comparisons ?? 0,
+            })}{" "}
             {t("proposal.association")}
           </p>
 

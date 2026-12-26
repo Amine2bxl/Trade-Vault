@@ -222,13 +222,17 @@ describe("expiration des périodes payées", () => {
     // le plafond, des abonnements échus resteraient `active` indéfiniment —
     // exactement le défaut que ce balayage existe pour corriger.
     expect(LIFECYCLE).toContain("EXPIRY_PAGE");
-    expect(LIFECYCLE).toContain(".range(scanned, scanned + EXPIRY_PAGE - 1)");
+    // La page suivante repart après les lignes RESTÉES en place : celles qu'on
+    // vient de fermer ont quitté le filtre, les compter en sautait autant.
+    // Vérifié sur 1 200 accès dans `cronTasks.test.ts`.
+    expect(LIFECYCLE).toContain(".range(kept, kept + EXPIRY_PAGE - 1)");
   });
 
   test("les envois d'e-mails de cycle de vie sont bornés explicitement", () => {
     // Ce qui déborde d'un passage part au suivant : les fenêtres de relance
-    // durent plusieurs jours et `email_log` empêche tout doublon.
+    // durent plusieurs jours et `email_log` empêche tout doublon. Quatre sortes :
+    // bienvenue manquée, premier trade, fin d'essai, relance.
     expect(LIFECYCLE).toContain("const EMAIL_BATCH = 200;");
-    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(2);
+    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(4);
   });
 });

@@ -151,6 +151,27 @@ describe("les balisages dérivés du contenu visible", () => {
   });
 });
 
+/* ─────────────── Le moteur lit la langue que la page affiche ─────────────── */
+
+describe("titres et descriptions dans la langue servie", () => {
+  test("les pages servies en anglais ne s'annoncent pas en français", () => {
+    // Contact et les quatre pages légales rendaient un corps anglais sous un
+    // titre et une description français : l'extrait affiché par Google ne
+    // correspondait pas à la page.
+    for (const route of ["contact", "terms", "privacy", "cgu", "cookies", "pricing", "__root"]) {
+      const head = stripComments(read(`../src/routes/${route}.tsx`));
+      const texts = [...head.matchAll(/(?:title|description|ROOT_\w+)(?::| =)\s*"([^"]+)"/g)].map(
+        (m) => m[1],
+      );
+      expect(texts.length, route).toBeGreaterThan(1);
+      for (const text of texts) {
+        expect(text, route).not.toMatch(/[àâçéèêîôùû]|\b(les|des|et|ton|tes|une)\b/i);
+        expect(text.length, `${route} : ${text}`).toBeLessThanOrEqual(170);
+      }
+    }
+  });
+});
+
 /* ────────────────────────────── Carte sociale ───────────────────────────── */
 
 describe("la carte sociale peut réellement s'afficher", () => {

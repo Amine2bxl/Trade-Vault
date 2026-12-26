@@ -8,7 +8,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { tierAtLeast } from "@/app/utils/pricing";
+import { tierAtLeast } from "@/domain/plans";
 import { loadUserPref, saveUserPref } from "@/app/utils/userPrefs";
 import { useUserPrefsChange } from "@/app/hooks/useUserPrefsChange";
 import { SettingsAction, SettingsGroup, SettingsRow, Toggle } from "@/shared/ui";

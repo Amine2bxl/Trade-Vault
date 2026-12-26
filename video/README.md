@@ -1,6 +1,6 @@
-# Pub TradeVault — 20 s, 1920×1080, 60 fps
+# Pub LUNEA — 20 s, 1920×1080, 60 fps
 
-Motion design codé avec [Remotion](https://www.remotion.dev) : de vraies captures de l'app (le plan Monte Carlo est devenu celui du calendrier quand sa capture a quitté `src/assets/product/`), les jetons de la landing (émeraude `#22e08a`, fond `#07080a`, Inter), une grille à 120 BPM que l'image et le son partagent.
+Motion design codé avec [Remotion](https://www.remotion.dev) : de vraies captures de l'app (le plan Monte Carlo est devenu celui du calendrier quand sa capture a quitté `src/assets/product/`), les jetons de la landing (noir `#010102`, argent et blanc, Geist), une grille à 120 BPM que l'image et le son partagent.
 
 Dossier isolé : ses dépendances ne touchent ni l'app ni le build Vercel.
 
@@ -39,7 +39,7 @@ Textes, cadrages et surlignages : `src/vertical/script.ts` (accroches dans
 
 | Je veux changer… | Où |
 |---|---|
-| un texte | `copy: [{ at, text }]`, `*mot*` = mot en émeraude |
+| un texte | `copy: [{ at, text }]`, `*mot*` = mot en blanc plein |
 | la durée ou l'ordre d'un plan | `beat` (départ) et `len` (durée) |
 | une capture | le fichier dans `src/assets/product/`, ou l'import dans `src/assets.ts` |
 | le cadrage | `cam: [départ, arrivée]` : `fx`/`fy` = point de l'image (0..1), `z` = zoom, `ax`/`ay` = où ce point tombe à l'écran, `rx`/`ry` = inclinaison 3D |

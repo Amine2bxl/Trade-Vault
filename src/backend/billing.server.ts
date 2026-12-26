@@ -1,3 +1,4 @@
+import { safeError } from "./safe-error";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 // Billing core — Stripe subscriptions over raw REST (no SDK: the Stripe npm
@@ -81,7 +82,7 @@ async function stripePriceId(plan: PaidPlan): Promise<string | undefined> {
     const price = found?.data?.[0];
     if (price?.id && price.unit_amount === attendu) id = price.id;
   } catch (e) {
-    console.error("price lookup failed", e);
+    console.error("price lookup failed", safeError(e));
   }
 
   if (!id) {
@@ -92,7 +93,7 @@ async function stripePriceId(plan: PaidPlan): Promise<string | undefined> {
         if (price?.unit_amount === attendu) id = fromEnv;
         else console.error(`STRIPE_PRICE_${plan.toUpperCase()} ne vaut pas ${attendu} centimes`);
       } catch (e) {
-        console.error("price check failed", e);
+        console.error("price check failed", safeError(e));
       }
     }
   }
@@ -151,10 +152,10 @@ export async function markWebhookProcessed(
       .insert({ provider, event_id: eventId });
     if (!error) return false; // freshly inserted → new event
     if ((error as { code?: string }).code === "23505") return true; // unique_violation → duplicate
-    console.error("[webhook] idempotency insert failed, processing anyway", error);
+    console.error("[webhook] idempotency insert failed, processing anyway", safeError(error));
     return false;
   } catch (e) {
-    console.error("[webhook] idempotency check threw, processing anyway", e);
+    console.error("[webhook] idempotency check threw, processing anyway", safeError(e));
     return false;
   }
 }
@@ -344,7 +345,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
       } catch (e) {
         // Stripe n'a pas ouvert la session : l'usage réservé n'a servi à rien,
         // on le rend au pot avant de répondre.
-        console.error("discount checkout failed", e);
+        console.error("discount checkout failed", safeError(e));
         await releasePromoRedemption(sb, appCode, user.id);
         return json({ error: "checkout failed" }, 500);
       }
@@ -375,7 +376,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
       // La résolution d'un code est un CONFORT : si elle échoue, le checkout
       // doit quand même s'ouvrir. Avant, l'exception remontait jusqu'au
       // gestionnaire global et rendait une page d'erreur 500.
-      console.error("promotion code lookup failed", e);
+      console.error("promotion code lookup failed", safeError(e));
     }
   }
 
@@ -389,7 +390,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
     });
     return json({ url });
   } catch (e) {
-    console.error("checkout failed", e);
+    console.error("checkout failed", safeError(e));
     return json({ error: "checkout failed" }, 500);
   }
 }
@@ -469,7 +470,7 @@ async function openCheckoutSession(
     } catch (e) {
       const refusApparence = /branding_settings/i.test(e instanceof Error ? e.message : String(e));
       if (!avecApparence || !refusApparence) throw e;
-      console.warn("[billing] checkout branding refused, retrying without it", e);
+      console.warn("[billing] checkout branding refused, retrying without it", safeError(e));
     }
   }
   if (!session?.url) throw new Error("Stripe returned a checkout session without a url");
@@ -489,9 +490,9 @@ async function openCheckoutSession(
 export function checkoutBranding(): Record<string, string> {
   const site = (process.env.PUBLIC_SITE_URL ?? "https://tradevault.be").replace(/\/+$/, "");
   return {
-    "branding_settings[display_name]": "TradeVault",
+    "branding_settings[display_name]": "LUNEA",
     "branding_settings[background_color]": "#050607",
-    "branding_settings[button_color]": "#31d68a",
+    "branding_settings[button_color]": "#111214",
     "branding_settings[border_style]": "rounded",
     "branding_settings[font_family]": "inter",
     "branding_settings[icon][type]": "url",
@@ -528,7 +529,7 @@ export async function handlePortal(request: Request): Promise<Response> {
     });
     return json({ url: session.url });
   } catch (e) {
-    console.error("portal failed", e);
+    console.error("portal failed", safeError(e));
     return json({ error: "portal failed" }, 500);
   }
 }
@@ -943,7 +944,7 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
     // renvoyer 500. Sinon, la retransmission de Stripe était dédupliquée
     // comme « déjà traitée » et l'événement — un abonnement payé — était
     // perdu pour toujours, sans erreur remontée à personne.
-    console.error("stripe webhook failed", e);
+    console.error("stripe webhook failed", safeError(e));
     const eventId = event.id ?? null;
     if (eventId) {
       await sb

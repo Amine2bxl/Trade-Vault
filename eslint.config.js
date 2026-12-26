@@ -57,5 +57,12 @@ export default tseslint.config(
       "@typescript-eslint/no-explicit-any": "warn",
     },
   },
+  {
+    // La coquille écrit dans le cache du COMPTE ACTIF (`setTrades`). Une
+    // dépendance oubliée y fait écrire dans le cache d'un autre compte : le
+    // trade ajouté n'apparaît pas. Ici, c'est une erreur, pas un avertissement.
+    files: ["src/app/shell/App.tsx"],
+    rules: { "react-hooks/exhaustive-deps": "error" },
+  },
   eslintPluginPrettier,
 );

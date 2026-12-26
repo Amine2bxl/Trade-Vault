@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { numericText } from "@/shared/ui/NumericText";
 import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "react";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -28,7 +29,6 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { PageContainer, Button, FilterControls, FilterSection, MultiPicker } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { cn } from "@/shared/ui/cn";
 import { CATEGORY_LABEL, notificationTarget } from "./notificationMeta";
 import { cachedInbox, rememberInbox } from "./inboxCache";
@@ -49,26 +49,22 @@ const CATEGORY_ICON: Record<NotificationCategory, typeof Bell> = {
  * La couleur suit la SÉVÉRITÉ, le seul axe sur lequel une notification demande
  * une action différente. Le sujet, lui, est écrit.
  */
-const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string; ring: string }> = {
+const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string }> = {
   info: {
     dot: "bg-[var(--tv-highlight)]",
     icon: "text-slate-300 bg-[var(--tv-plate-3)]",
-    ring: "",
   },
   success: {
     dot: "bg-[var(--tv-chart-green)]",
     icon: "text-[var(--tv-chart-green)] bg-[rgb(var(--tv-chart-green-rgb)/0.1)]",
-    ring: "",
   },
   warning: {
     dot: "bg-amber-400",
     icon: "text-amber-300 bg-amber-500/10",
-    ring: "border-amber-500/20",
   },
   error: {
     dot: "bg-[var(--tv-chart-red)]",
     icon: "text-[var(--tv-chart-red)] bg-[rgb(var(--tv-chart-red-rgb)/0.1)]",
-    ring: "border-[rgb(var(--tv-chart-red-rgb)/0.28)]",
   },
 };
 
@@ -94,11 +90,11 @@ function groupIndex(date: Date): number {
 }
 
 /** « il y a 12 min », « hier, 14:05 », « 3 sept. » — lisible d'un coup d'œil. */
-function whenLabel(iso: string, lang: string): string {
+function whenLabel(iso: string, lang: string, justNow: string): string {
   const d = new Date(iso);
   const diff = Date.now() - d.getTime();
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
-  if (diff < 60_000) return rtf.format(0, "minute");
+  if (diff < 60_000) return justNow;
   if (diff < 3_600_000) return rtf.format(-Math.round(diff / 60_000), "minute");
   const days = daysAgo(d);
   const time = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
@@ -134,7 +130,6 @@ const NO_CATEGORIES: NotificationCategory[] = [];
 export default function Inbox() {
   const { t, lang } = useT();
   const { user } = useAuth();
-  const { boxRef, height } = useAvailableHeight();
   // EN UN TEMPS : la page s'ouvre sur la liste préchargée (`inboxCache`),
   // puis se met à jour en silence. Sans cache, rien ne s'affiche le temps du
   // chargement — pas de squelette — et la liste entre d'un seul geste.
@@ -252,21 +247,9 @@ export default function Inbox() {
 
   const lead = useMemo(
     () => (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Bell className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-        <span className="tv-label shrink-0 text-slate-400">{t("inbox.title")}</span>
-        <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/[0.12]" />
-        <span
-          className={cn(
-            "tv-row-label truncate",
-            unreadTotal > 0 && "font-semibold text-[var(--tv-highlight)]",
-          )}
-        >
-          {unreadTotal > 0
-            ? t("inbox.unreadCount").replace("{n}", String(unreadTotal))
-            : t("inbox.allRead")}
-        </span>
-      </div>
+      <span className="tv-row-label truncate">
+        {unreadTotal > 0 ? fill(t("inbox.unreadCount"), { n: unreadTotal }) : t("inbox.allRead")}
+      </span>
     ),
     [unreadTotal, t],
   );
@@ -333,7 +316,9 @@ export default function Inbox() {
             title={t("inbox.markAllRead")}
           >
             <CheckCheck className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("inbox.markAllRead")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              {t("inbox.markAllRead")}
+            </span>
           </Button>
         )}
       </div>
@@ -354,11 +339,7 @@ export default function Inbox() {
   }, [rest, t]);
 
   return (
-    <PageContainer
-      ref={boxRef}
-      style={height ? { height } : undefined}
-      className="tv-inbox flex h-full flex-col overflow-hidden"
-    >
+    <PageContainer className="tv-inbox flex flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="tv-inbox-list" aria-busy="true" aria-label={t("common.loading")} />
@@ -485,8 +466,6 @@ function Row({
       className="tv-inbox-row pm-item"
       style={{ "--d": `${0.04 + Math.min(index, 10) * 0.035}s` } as CSSProperties}
       data-unread={unread || undefined}
-      data-priority={priority || undefined}
-      data-severity={n.severity}
     >
       <button type="button" onClick={onOpen} className="tv-inbox-open">
         <span className={cn("tv-inbox-icon", priority ? tone.icon : "text-slate-400")}>
@@ -511,7 +490,7 @@ function Row({
               dateTime={n.createdAt}
               title={new Date(n.createdAt).toLocaleString(lang)}
             >
-              {whenLabel(n.createdAt, lang)}
+              {whenLabel(n.createdAt, lang, t("inbox.justNow"))}
             </time>
           </span>
         </span>
@@ -557,9 +536,6 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       <p className="text-sm font-semibold text-slate-200">
         {filtered ? t("inbox.emptyFiltered") : t("inbox.caughtUpTitle")}
       </p>
-      {!filtered && (
-        <p className="tv-hint mt-1.5 max-w-sm leading-relaxed">{t("inbox.caughtUpBody")}</p>
-      )}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { enCount, frCount } from "@/shared/plural";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { generateId } from "@/domain";
 import { events } from "@/modules/events";
@@ -209,8 +210,8 @@ export function initNotificationListeners(): void {
       kind: "discipline_success",
       title: isFr() ? "Séance propre" : "Clean session",
       body: isFr()
-        ? `Journée clôturée : ${summary.tradesToday} trade(s), zéro écart.`
-        : `Day closed with ${summary.tradesToday} trade(s) and zero rule breaks.`,
+        ? `Journée clôturée : ${frCount(summary.tradesToday, "trade", "trades")}, zéro écart.`
+        : `Day closed with ${enCount(summary.tradesToday, "trade", "trades")} and zero rule breaks.`,
       severity: "success",
       channels: ["dashboard"],
     });

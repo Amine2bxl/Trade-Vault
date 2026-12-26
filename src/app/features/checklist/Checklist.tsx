@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Clock, Flame, SlidersHorizontal, TerminalSquare } from "@/shared/ui/icons";
-import { Button, PageContainer, PageToolbar } from "@/shared/ui";
+import { Button, Disclosure, PageContainer, PageToolbar } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -33,11 +33,12 @@ import {
 } from "./checklistDefaults";
 import { getTimeInZone, hydrateConfig, pad, windowState } from "./helpers";
 import ChecklistSettings from "./ChecklistSettings";
+import LotSizeCalculator from "@/app/features/calculator/LotSizeCalculator";
 import TerminalMode from "./TerminalMode";
 import PlanCard from "./PlanCard";
 import LiveCard from "./LiveCard";
 import { ClosedCard, ReviewCard } from "./ReviewCard";
-import { PhaseSteps } from "./checklistParts";
+import { PhaseSteps, SessionStateChip } from "./checklistParts";
 import { BREACH_KEYS, END_KEYS, useBiasWord } from "./checklistLabels";
 import { lastTrade, missedPrefill, tradePrefill, tradeReviewPrefill } from "./sessionHandoff";
 import { assessTrade } from "./executionReview";
@@ -658,18 +659,25 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const questions = useMemo(() => {
     const p = activePlan(day);
     const values = {
-      // Biais pas encore choisi : « — », pas « observation » (ce serait un choix).
-      bias: p.bias ? biasWord(p.bias) : "",
+      // Aucun sens choisi (pas encore, ou journée d'observation) : rien à nommer.
+      bias: p.bias && p.bias !== "none" ? biasWord(p.bias) : "",
       target: p.target,
       entry: p.entry,
       inv: p.invalidation,
       risk: p.risk,
     };
+    const blanks = {
+      bias: t("chk.blank.bias"),
+      target: t("chk.blank.target"),
+      entry: t("chk.blank.entry"),
+      inv: t("chk.blank.inv"),
+      risk: t("chk.blank.risk"),
+    };
     return gateQuestions(config.items.filter(isItemOn).map((it) => it.title)).map((q) => ({
       ...q,
-      text: fillGate(q.text, values),
+      text: fillGate(q.text, values, blanks),
     }));
-  }, [config.items, day, biasWord]);
+  }, [config.items, day, biasWord, t]);
 
   const windowLine =
     win.phase === "before"
@@ -682,6 +690,10 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               .replace("{time}", config.endTime ?? "")
           : t("chk.winOpen").replace("{time}", config.startTime);
   const [terminal, setTerminal] = useState(false);
+  // La taille de position reste sur la page (D-027) mais repliée : elle ne
+  // sert qu'au moment d'entrer, et dépliée elle doublait la longueur de la
+  // préparation. Le lien « Position size » de la séance l'amène ici.
+  const [sizingOpen, setSizingOpen] = useState(false);
 
   const dateStr = nowDate.toLocaleDateString(intlLocale(lang), {
     weekday: "short",
@@ -692,8 +704,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   return (
     <PageContainer className="space-y-3 md:space-y-4">
       {/* Le contexte : lu une fois en arrivant. */}
-      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="tv-figure tv-figure-secondary text-xs text-slate-400">{dateStr}</span>
+        <SessionStateChip state={state} />
         <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
         <span
           className={cn(
@@ -713,7 +726,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
             <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
             <span
               title={t("chk.streakHint")}
-              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-amber-300"
+              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-slate-200"
             >
               <Flame className="h-3 w-3" /> {streak} {t("chk.streakSuffix")}
             </span>
@@ -735,7 +748,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("term.open")}
             >
               <TerminalSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("term.openShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("term.openShort")}
+              </span>
             </Button>
             <Button
               variant="subtle"
@@ -745,7 +760,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("chk.settings")}
             >
               <SlidersHorizontal className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("chk.settingsShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("chk.settingsShort")}
+              </span>
             </Button>
           </>
         }
@@ -771,8 +788,6 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           memory={memory}
           reminder={reminder}
           minRR={minRR}
-          questions={questions}
-          onCustomize={() => setShowSettings(true)}
         />
       )}
 
@@ -845,6 +860,15 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           onPause={pause}
         />
       )}
+
+      {/* ── LA TAILLE DE POSITION (D-027) — la même page, sous la checklist :
+          on la calcule juste avant d'entrer. L'ancienne adresse `/calculator`
+          mène ici, à cette ancre. */}
+      <section id="sizing" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-2">
+        <Disclosure title={t("merged.sizing")} open={sizingOpen} onChange={setSizingOpen}>
+          <LotSizeCalculator onAddTrade={onAddTrade} setPage={setPage} embedded />
+        </Disclosure>
+      </section>
 
       <ChecklistSettings
         open={showSettings}

@@ -1,5 +1,5 @@
-import { Button, EmptyState, PageContainer, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
+import { fill } from "@/shared/plural";
+import { Button, EmptyState, PageContainer } from "@/shared/ui";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthCelebration from "./MonthCelebration";
 import { Loader2, Flag } from "@/shared/ui/icons";
@@ -10,17 +10,14 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { useConfirm } from "@/app/contexts/ConfirmContext";
 import type { Trade } from "@/app/types";
-import { computeStats } from "@/domain/tradeCalcs";
 import { useGoalProgress } from "./useGoalProgress";
 import { buildDataset } from "@/modules/probability/dataset";
 import { forecastCapitalGoal } from "@/modules/probability/goals";
-import { loadStartingBalance } from "@/app/store";
 import { sendPushToSelf } from "@/backend/push.functions";
 import {
   HORIZON,
   type GoalDef,
   type GoalPlan,
-  type MeasureCtx,
   currentMonthIndex,
   deleteGoalPlan,
   accountsWithGoalPlan,
@@ -38,9 +35,15 @@ import { GoalPicker, PlanView } from "./views";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
-export default function Goals({ trades }: { trades: Trade[] }) {
+export default function Goals({
+  trades,
+  embedded,
+}: {
+  trades: Trade[];
+  /** Imbriqué sous le plan (D-027) : pas de second cadre de page. */
+  embedded?: boolean;
+}) {
   const { user } = useAuth();
-  const { boxRef, height } = useAvailableHeight();
   const { activeId, accounts, switchAccount } = useAccounts();
   const { lang, t } = useT();
   const { toast } = useToast();
@@ -56,7 +59,6 @@ export default function Goals({ trades }: { trades: Trade[] }) {
   const [loadFailed, setLoadFailed] = useState(false);
   const [elsewhere, setElsewhere] = useState<string[]>([]);
   const [attempt, setAttempt] = useState(0);
-  const [startingBalance, setStartingBalance] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -72,13 +74,11 @@ export default function Goals({ trades }: { trades: Trade[] }) {
     setLoadFailed(false);
     Promise.all([
       loadGoalPlan(user.id, activeId),
-      loadStartingBalance(user.id),
       accountsWithGoalPlan(user.id).catch(() => [] as string[]),
     ])
-      .then(([p, b, ids]) => {
+      .then(([p, ids]) => {
         if (!active) return;
         setPlan(p);
-        setStartingBalance(b);
         setElsewhere(ids.filter((id) => id !== activeId));
       })
       .catch((e) => {
@@ -98,15 +98,13 @@ export default function Goals({ trades }: { trades: Trade[] }) {
   const reloadLive = () => {
     if (!user || !activeId) return;
     const key = activeId;
-    Promise.all([loadGoalPlan(user.id, key), loadStartingBalance(user.id)])
-      .then(([p, b]) => {
+    loadGoalPlan(user.id, key)
+      .then((p) => {
         if (key !== activeIdRef.current) return;
         setPlan(p);
-        setStartingBalance(b);
       })
       .catch(() => {});
   };
-  useLiveTable("profiles", reloadLive);
   useLiveTable("accounts", reloadLive);
   useLiveTable("goal_plans", reloadLive);
   const otherPlanAccount = accounts.find((a) => elsewhere.includes(a.id)) ?? null;
@@ -152,9 +150,7 @@ export default function Goals({ trades }: { trades: Trade[] }) {
         sendPush({
           data: {
             title: t("goals.yourActionPlanIs"),
-            body: t("goals.aGoalSB")
-              .replace("{a}", String(goals.length))
-              .replace("{b}", String(HORIZON)),
+            body: fill(t("goals.aGoalSB"), { a: goals.length, b: HORIZON }),
             url: "/",
           },
         }).catch(() => {});
@@ -242,17 +238,17 @@ export default function Goals({ trades }: { trades: Trade[] }) {
 
   if (loading) {
     return (
-      <PageContainer>
+      <Frame embedded={embedded}>
         <div className="glass rounded-3xl p-10 flex justify-center">
-          <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
+          <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
         </div>
-      </PageContainer>
+      </Frame>
     );
   }
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
-      <ScrollArea className="tv-grow">
+    <Frame embedded={embedded}>
+      <div>
         {loadFailed ? (
           <EmptyState
             icon={<Flag className="h-6 w-6" />}
@@ -295,12 +291,21 @@ export default function Goals({ trades }: { trades: Trade[] }) {
             forecast={capitalForecast}
           />
         )}
-      </ScrollArea>
+      </div>
 
       {fete && (
         <MonthCelebration mois={fete.mois} total={fete.total} onDone={() => setFete(null)} />
       )}
-    </PageContainer>
+    </Frame>
+  );
+}
+
+/** Le cadre de la page, ou rien quand les objectifs vivent sous le plan. */
+function Frame({ embedded, children }: { embedded?: boolean; children: React.ReactNode }) {
+  return embedded ? (
+    <div className="min-w-0">{children}</div>
+  ) : (
+    <PageContainer>{children}</PageContainer>
   );
 }
 

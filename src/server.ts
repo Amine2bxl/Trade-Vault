@@ -4,7 +4,6 @@ import { consumeLastCapturedError } from "./shared/error-capture";
 import { renderErrorPage } from "./shared/error-page";
 import { SITE_URL } from "./shared/site";
 import { checkRateLimit } from "./backend/rate-limit.server";
-import { logger } from "./shared/logger";
 
 /**
  * Public routes worth indexing. The authenticated app is behind `/` and is
@@ -39,8 +38,9 @@ const PUBLIC_ROUTES = [
  * les URL, y compris celles qui changent vraiment.
  *
  * Le déploiement est le seul moment où le contenu de ces pages peut changer :
- * c'est donc la bonne date. Figée à l'évaluation du module — une fois par
- * démarrage de la fonction, pas une fois par requête.
+ * c'est donc la bonne date. Écrite dans le bundle par `vite.config.ts` : lue au
+ * démarrage de la fonction, elle avançait à chaque démarrage à froid, donc
+ * presque tous les jours. Le repli ne sert qu'au serveur de développement.
  *
  * UTC est ICI le bon choix, contrairement au reste du produit : le `lastmod`
  * d'un sitemap n'appartient à personne en particulier, et le serveur n'a aucun
@@ -49,7 +49,10 @@ const PUBLIC_ROUTES = [
  * « aucune date métier ne repasse par UTC », pour qu'on ne la « corrige » pas
  * par symétrie.)
  */
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+declare const __BUILD_DATE__: string | undefined;
+
+const BUILD_DATE =
+  typeof __BUILD_DATE__ === "string" ? __BUILD_DATE__ : new Date().toISOString().slice(0, 10);
 
 /**
  * `robots.txt` et `sitemap.xml`, GÉNÉRÉS plutôt que livrés en fichiers
@@ -203,43 +206,15 @@ export default {
       }
       if (pathname === "/api/cron/lifecycle-emails" && isCronMethod(request.method)) {
         const { handleLifecycleCron } = await import("./backend/lifecycle-emails.server");
-        // Same daily tick also drives the weekly goal-plan push reminders
-        // (Mondays only — the handler itself gates the day). Best-effort:
-        // a reminder failure must never block the email run.
         const response = await handleLifecycleCron(request);
-        if (response.ok) {
-          try {
-            const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
-            await handleGoalRemindersCron(request);
-          } catch (e) {
-            console.error("[goal-reminders] cron failed", e);
-          }
-          // Rétention de la télémétrie IA (90 jours). Greffée sur ce même tick
-          // quotidien plutôt que sur un cron dédié : `ai_agent_runs` croissait
-          // linéairement sans jamais rien supprimer. Best-effort — une purge
-          // ratée ne doit jamais faire échouer l'envoi des emails.
-          try {
-            const { purgeOldAgentRuns } = await import("./backend/telemetry.server");
-            await purgeOldAgentRuns();
-          } catch (e) {
-            console.error("[telemetry] purge cron failed", e);
-          }
-          // Propositions échues. Greffé sur le même tick quotidien : une
-          // proposition de plus de quatorze jours s'appuie sur des données que
-          // le trader a dépassées, et tant qu'elle reste `pending` elle occupe
-          // une place du budget d'intervention sans rien proposer.
-          // Best-effort, comme les deux au-dessus.
-          try {
-            const { serviceClient } = await import("./backend/billing.server");
-            const { expireStaleProposals } = await import("./backend/proposals.functions");
-            const sb = serviceClient();
-            if (sb) {
-              const expired = await expireStaleProposals(sb);
-              if (expired > 0) console.log("[proposals] expired", expired);
-            }
-          } catch (e) {
-            console.error("[proposals] expiry sweep failed", e);
-          }
+        // Le même passage quotidien porte deux autres tâches, chacune avec son
+        // interrupteur et sa trace : les rappels d'objectifs (le lundi) et
+        // l'entretien de la base. L'échec de l'une n'arrête pas les autres.
+        if (response.status !== 401) {
+          const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
+          await handleGoalRemindersCron(request);
+          const { handleMaintenanceCron } = await import("./backend/maintenance.server");
+          await handleMaintenanceCron(request);
         }
         return response;
       }

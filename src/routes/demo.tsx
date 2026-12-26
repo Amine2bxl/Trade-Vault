@@ -6,9 +6,9 @@ import { LandingDemo } from "@/app/public/LandingDemo";
 export const Route = createFileRoute("/demo")({
   head: () =>
     pageSeo({
-      title: "TradeVault — Démo en vidéo",
+      title: "LUNEA — Démo en vidéo",
       description:
-        "Découvre TradeVault en quelques secondes : tableau de bord, journal de trading, analytics et coach IA.",
+        "Découvre LUNEA en quelques secondes : tableau de bord, journal de trading, analytics et coach IA.",
       path: "/demo",
       index: false,
     }),

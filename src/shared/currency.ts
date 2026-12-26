@@ -96,8 +96,82 @@ export interface MoneyOptions {
   whole?: boolean;
   /** Forme courte « $1.2k » (axes de graphique, cellules étroites). */
   compact?: boolean;
+  /** Avec `compact` : jamais d'arrondi qui fausse un palier d'axe (« $1.25k »). */
+  exact?: boolean;
   /** Devise explicite — sinon la préférence courante. */
   currency?: CurrencyCode;
+  /** Force une unité pour cet appel (soldes de comptes en argent, par ex.). */
+  unit?: MoneyUnit;
+}
+
+/* ── L'UNITÉ D'AFFICHAGE — montants ou pourcentage du capital ───────────────
+   La bascule `% / $` de la barre du haut, comme chez Orbita : en mode
+   pourcentage, chaque montant passe par `formatMoney` et devient sa part du
+   capital de départ du compte actif. Le capital est publié par `TopAccount`
+   (état de module + stockage local), donc aucun composant n'a à le passer. */
+export type MoneyUnit = "money" | "percent";
+
+const UNIT_KEY = "tv.money-unit";
+const CAPITAL_KEY = "tv.money-capital";
+let currentUnit: MoneyUnit = "money";
+let displayCapital = 0;
+
+/** Publie le capital de référence (solde de départ du compte actif). */
+export function setDisplayCapital(value: number): void {
+  if (!Number.isFinite(value) || value <= 0) return;
+  const changed = value !== displayCapital;
+  displayCapital = value;
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(CAPITAL_KEY, String(value));
+    } catch {
+      /* best-effort */
+    }
+  }
+  if (changed) for (const l of listeners) l();
+}
+
+/* ── LES CHIFFRES MASQUÉS — l'œil de la barre du haut ────────────────────
+   Masqués, les montants (P&L, soldes, objectifs, axes) s'écrivent « ••••• »
+   au lieu d'être floutés : rien ne se devine, ni la valeur ni son signe
+   (la couleur reste neutre, voir `.tv-masked`). Même état de module que
+   l'unité : tout passe par `formatMoney`. */
+const HIDE_KEY = "tv.hide-figures";
+export const MASK = "•••••";
+let figuresHidden = false;
+
+export function getFiguresHidden(): boolean {
+  return figuresHidden;
+}
+
+export function setFiguresHidden(next: boolean): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(HIDE_KEY, next ? "1" : "0");
+    } catch {
+      /* best-effort : le masquage reste actif pour la session */
+    }
+  }
+  if (next === figuresHidden) return;
+  figuresHidden = next;
+  for (const l of listeners) l();
+}
+
+export function getMoneyUnit(): MoneyUnit {
+  return currentUnit;
+}
+
+export function setMoneyUnit(next: MoneyUnit): void {
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(UNIT_KEY, next);
+    } catch {
+      /* best-effort */
+    }
+  }
+  if (next === currentUnit) return;
+  currentUnit = next;
+  for (const l of listeners) l();
 }
 
 /**
@@ -106,15 +180,31 @@ export interface MoneyOptions {
  * en JPY → « ¥1,235 ».
  */
 export function formatMoney(value: number, opts: MoneyOptions = {}): string {
+  if (figuresHidden) return MASK;
   const currency = opts.currency ?? getCurrency();
   const v = Number.isFinite(value) ? value : 0;
   const abs = Math.abs(v);
   const negative = v < 0 && abs >= 0.005;
   const sign = negative ? "-" : opts.signed && abs >= 0.005 ? "+" : "";
 
+  // Mode pourcentage : la part du capital de départ du compte actif. Une
+  // devise explicite (grand livre d'un compte) reste en argent.
+  const usePercent =
+    (opts.unit ?? (opts.currency ? "money" : currentUnit)) === "percent" && displayCapital > 0;
+  if (usePercent) {
+    const pct = (v / displayCapital) * 100;
+    const absPct = Math.abs(pct);
+    const pctSign = pct < 0 && absPct >= 0.005 ? "-" : opts.signed && absPct >= 0.005 ? "+" : "";
+    if (opts.exact) return `${pctSign}${trimmed(absPct)}%`;
+    const decimals = opts.whole || opts.compact ? 0 : 2;
+    return `${pctSign}${absPct.toFixed(decimals)}%`;
+  }
+
   if (opts.compact && abs >= 1000) {
     const symbol = currencySymbol(currency);
     const k = abs / 1000;
+    if (opts.exact)
+      return `${sign}${symbolSpaced(symbol)}${k >= 1000 ? `${trimmed(k / 1000)}M` : `${trimmed(k)}k`}`;
     const body =
       k >= 1000 ? `${(k / 1000).toFixed(1)}M` : `${k >= 10 ? Math.round(k) : k.toFixed(1)}k`;
     return `${sign}${symbolSpaced(symbol)}${body}`;
@@ -122,6 +212,9 @@ export function formatMoney(value: number, opts: MoneyOptions = {}): string {
   const decimals = opts.whole || opts.compact ? 0 : undefined;
   return sign + nf(currency, decimals).format(abs);
 }
+
+/** Deux décimales au plus, sans zéro inutile : « 2 », « 1.25 ». */
+const trimmed = (v: number): string => String(Number(v.toFixed(2)));
 
 /** « CHF » s'écrit « CHF 1.2k », « $ » s'écrit « $1.2k ». */
 function symbolSpaced(symbol: string): string {
@@ -141,6 +234,10 @@ const listeners = new Set<() => void>();
 if (typeof window !== "undefined") {
   try {
     current = parseCurrency(window.localStorage.getItem(STORAGE_KEY));
+    currentUnit = window.localStorage.getItem(UNIT_KEY) === "percent" ? "percent" : "money";
+    figuresHidden = window.localStorage.getItem(HIDE_KEY) === "1";
+    const storedCapital = Number(window.localStorage.getItem(CAPITAL_KEY));
+    if (Number.isFinite(storedCapital) && storedCapital > 0) displayCapital = storedCapital;
   } catch {
     /* stockage indisponible (navigation privée) : la valeur du profil suivra */
   }
@@ -185,4 +282,14 @@ function subscribe(cb: () => void): () => void {
 /** La devise courante, qui fait se redessiner le composant quand elle change. */
 export function useCurrency(): CurrencyCode {
   return useSyncExternalStore(subscribe, getCurrency, () => DEFAULT_CURRENCY);
+}
+
+/** L'unité d'affichage courante (`%` ou `$`). */
+export function useMoneyUnit(): MoneyUnit {
+  return useSyncExternalStore(subscribe, getMoneyUnit, () => "money");
+}
+
+/** Les montants sont-ils masqués (l'œil barré) ? */
+export function useFiguresHidden(): boolean {
+  return useSyncExternalStore(subscribe, getFiguresHidden, () => false);
 }

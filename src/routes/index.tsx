@@ -3,16 +3,16 @@ import { LANDING_ALTERNATES, pageSeo } from "../shared/seo";
 import Landing from "@/app/public/landing/Landing";
 
 // The brand comes first and stands alone before the separator, so the browser
-// tab, search results and Google's brand review all read "TradeVault" first.
+// tab, search results and Google's brand review all read "LUNEA" first.
 // The suffix stays because a bare one-word title loses the SEO keywords, and it
 // is what the page actually is.
-const SEO_TITLE = "TradeVault — AI Trading Journal & Performance Analytics";
-// Naturel, au service d'une vraie question : que fait TradeVault pour le trader
+const SEO_TITLE = "LUNEA — AI Trading Journal & Performance Analytics";
+// Naturel, au service d'une vraie question : que fait LUNEA pour le trader
 // qui veut comprendre son historique ? Les mots-clés (trading journal, analysis,
 // performance) viennent du contenu visible de la page, pas d'un bourrage.
 // ≤ 155 caractères.
 const SEO_DESCRIPTION =
-  "TradeVault is the AI trading journal that turns your history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes. Understand your own trading, not generic advice.";
+  "LUNEA is the AI trading journal that turns your history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes. Understand your own trading, not generic advice.";
 
 export const Route = createFileRoute("/")({
   // Routed through the shared SEO builder so the home page gets a single,

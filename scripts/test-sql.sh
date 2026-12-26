@@ -246,6 +246,48 @@ for passe in 1 2; do
 done
 echo "→ assertions plateformes de backtest (RLS A/B, révisions, clôture unique, jugement intact)"
 psql_run -f tests/sql/platforms.sql
+CRON_MIGRATION="supabase/migrations/20261222120000_cron_runs.sql"
+echo "→ migration $CRON_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$CRON_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration cron_runs ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions trace des tâches planifiées (invisible aux clients)"
+psql_run -f tests/sql/cron-runs.sql
+HARDENING_MIGRATION="supabase/migrations/20261223090000_access_hardening.sql"
+echo "→ migration $HARDENING_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$HARDENING_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration access_hardening ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions droits, propriété des comptes et quota"
+psql_run -f tests/sql/access-hardening.sql
+EXAMPLES_MIGRATION="supabase/migrations/20261223150000_example_trades_quota.sql"
+echo "→ migration $EXAMPLES_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$EXAMPLES_MIGRATION"
+done
+echo "→ assertions quota et trades d'exemple"
+psql_run -f tests/sql/example-trades.sql
+ACTIVATION_MIGRATION="supabase/migrations/20261223180000_activation_cohorts.sql"
+echo "→ migration $ACTIVATION_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$ACTIVATION_MIGRATION"
+done
+echo "→ assertions mesure d'activation (nombres seulement, rôle de service seul)"
+psql_run -f tests/sql/activation-cohorts.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

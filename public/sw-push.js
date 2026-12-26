@@ -2,10 +2,11 @@
 // (rather than two) because two service workers cannot both control scope "/"
 // at once without one evicting the other's registration.
 
-// v4 : icônes sans carré de fond (logo vert transparent). Changer le nom
-// purge l'ancien cache à l'activation — sans ça, un PWA installé gardait les
-// anciennes icônes (v3 : le logo violet avait disparu de la même façon).
-const CACHE_NAME = "tradevault-shell-v4";
+// Changer le nom purge l'ancien cache à l'activation.
+const CACHE_NAME = "lunea-shell-v5";
+// Chaque déploiement apporte de nouveaux fichiers à empreinte. Sans plafond,
+// l'appareil gardait ceux de toutes les versions depuis l'installation.
+const MAX_ENTRIES = 160;
 const APP_SHELL = [
   "/",
   "/manifest.webmanifest",
@@ -34,9 +35,55 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-// Network-first for navigations (always get fresh app), falling back to the
-// cached shell when offline. Stale-while-revalidate for same-origin static
-// assets. Cross-origin requests (Supabase API, fonts, etc.) are left alone.
+async function store(request, response) {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response);
+  const keys = await cache.keys();
+  // `keys()` rend l'ordre d'insertion : les plus anciens d'abord.
+  const shell = new Set(APP_SHELL);
+  const extra = keys.filter((k) => !shell.has(new URL(k.url).pathname));
+  await Promise.all(
+    extra.slice(0, Math.max(0, extra.length - MAX_ENTRIES)).map((k) => cache.delete(k)),
+  );
+}
+
+async function navigation(event) {
+  const { request } = event;
+  try {
+    const response = await fetch(request);
+    // La coquille hors ligne suit la dernière version vue : gardée depuis
+    // l'installation, elle réclamait des fichiers retirés du serveur.
+    if (response.ok && new URL(request.url).pathname === "/") {
+      event.waitUntil(store("/", response.clone()).catch(() => {}));
+    }
+    return response;
+  } catch {
+    return (await caches.match("/")) || Response.error();
+  }
+}
+
+// Les fichiers à empreinte ne changent jamais : le cache d'abord, sans réseau.
+async function hashedAsset(event) {
+  const cached = await caches.match(event.request);
+  if (cached) return cached;
+  const response = await fetch(event.request);
+  if (response.ok) event.waitUntil(store(event.request, response.clone()).catch(() => {}));
+  return response;
+}
+
+// Les autres fichiers statiques : la copie tout de suite, la mise à jour derrière.
+async function staticFile(event) {
+  const cached = await caches.match(event.request);
+  const network = fetch(event.request).then((response) => {
+    if (response.ok) event.waitUntil(store(event.request, response.clone()).catch(() => {}));
+    return response;
+  });
+  if (!cached) return network;
+  event.waitUntil(network.catch(() => {}));
+  return cached;
+}
+
+// Cross-origin requests (Supabase API, fonts, etc.) are left alone.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -45,32 +92,16 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).catch(() => caches.match("/").then((res) => res || caches.match(request))),
-    );
-    return;
-  }
-
-  if (/\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?)$/.test(url.pathname)) {
-    event.respondWith(
-      caches.open(CACHE_NAME).then(async (cache) => {
-        const cached = await cache.match(request);
-        const fetchPromise = fetch(request)
-          .then((response) => {
-            if (response.ok) cache.put(request, response.clone());
-            return response;
-          })
-          .catch(() => cached);
-        return cached || fetchPromise;
-      }),
-    );
+  if (request.mode === "navigate") event.respondWith(navigation(event));
+  else if (url.pathname.startsWith("/assets/")) event.respondWith(hashedAsset(event));
+  else if (/\.(?:js|css|png|jpg|jpeg|svg|webp|woff2?)$/.test(url.pathname)) {
+    event.respondWith(staticFile(event));
   }
 });
 
 self.addEventListener("push", (event) => {
   let data = {
-    title: "TradeVault",
+    title: "LUNEA",
     body: "You have a new notification",
     icon: "/icon-512.png",
     badge: "/icon-512.png",
@@ -92,7 +123,9 @@ self.addEventListener("push", (event) => {
       body: data.body,
       icon: data.icon,
       badge: data.badge,
-      tag: "tradevault-notification",
+      // Une notification remplace la précédente du MÊME sujet, pas les autres :
+      // un rapport mensuel effaçait un rappel d'objectif encore non lu.
+      tag: `lunea:${data.url}`,
       renotify: true,
       requireInteraction: false,
       data: { url: data.url },
@@ -102,12 +135,16 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const urlToOpen = (event.notification.data && event.notification.data.url) || "/";
+  const target = new URL(
+    (event.notification.data && event.notification.data.url) || "/",
+    self.location.origin,
+  );
+  const urlToOpen = target.origin === self.location.origin ? target.href : "/";
   event.waitUntil(
     (async () => {
       const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
       for (const client of all) {
-        if (client.url.includes(self.location.origin) && "focus" in client) {
+        if (new URL(client.url).origin === self.location.origin && "focus" in client) {
           try {
             await client.navigate(urlToOpen);
           } catch (_) {}

@@ -1,7 +1,9 @@
-import { LayoutDashboard, Plus } from "@/shared/ui/icons";
-import type { Page } from "../types";
+import { useCallback, useState } from "react";
+import { LayoutGrid, Plus } from "@/shared/ui/icons";
+import { Sheet } from "@/shared/ui/Sheet";
+import { SECTIONS, type Page } from "../types";
 import { preloadPage } from "./pageModules";
-import { MOBILE_SECTIONS, SECTION_META, defaultPageOfSection, sectionForPage } from "./navigation";
+import { MOBILE_PAGES, PAGE_META, SECTION_META } from "./navigation";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "../i18n/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -14,11 +16,11 @@ interface MobileNavProps {
 }
 
 /**
- * LA BARRE DU BAS — Accueil · Préparation · [+] · Journal · Analyse.
+ * LA BARRE DU BAS — Accueil · Journal · [+] · Statistiques · Menu.
  *
- * Pas de menu « Plus » : une section s'ouvre ici, et ses sous-pages se
- * parcourent par les onglets en haut de la page. Les sous-comptes et Jarvis
- * restent en bulles flottantes au-dessus de la barre.
+ * « Menu » ouvre toutes les pages, groupées par moment de la séance : aucune
+ * page n'est cachée derrière un onglet. Il s'allume quand la page ouverte n'a
+ * pas son raccourci dans la barre.
  *
  * LIQUID — une barre SOLIDE (verre presque opaque) : l'onglet actif est une
  * tuile sombre, icône à l'accent ; l'ajout est un carré adouci plein, au
@@ -29,54 +31,39 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
   const { user } = useAuth();
   const hasDraft = useHasTradeDraft(user?.id);
 
-  const activeSection = sectionForPage(page);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
 
-  const items = MOBILE_SECTIONS.map((id) => {
-    const { labelKey, icon } = SECTION_META[id];
-    return {
-      id,
-      target: defaultPageOfSection(id),
-      icon,
-      // L'onglet du tableau de bord lit « Accueil » sur mobile — plus court.
-      label: id === "dashboard" ? t("nav.home") : t(labelKey),
-      active: activeSection === id,
-    };
-  });
-
-  const tab = ({
-    id,
-    target,
-    label,
-    icon: Icon,
-    active,
-  }: {
-    id: string;
-    target: Page;
-    label: string;
-    icon: typeof LayoutDashboard;
-    active: boolean;
-  }) => (
-    <button
-      key={id}
-      type="button"
-      onClick={() => setPage(target)}
-      // Le doigt touche l'écran avant que le clic ne se déclenche : le chunk
-      // part dès ce premier contact.
-      onTouchStart={() => preloadPage(target)}
-      aria-current={active ? "page" : undefined}
-      className={cn("bottom-nav-item", active && "bottom-nav-item-on")}
-    >
-      <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.1 : 1.8} aria-hidden />
-      <span className="text-[11px] font-semibold leading-none">{label}</span>
-    </button>
-  );
+  const tab = (id: Page) => {
+    const { labelKey, icon: Icon } = PAGE_META[id];
+    const active = page === id;
+    return (
+      <button
+        key={id}
+        type="button"
+        onClick={() => setPage(id)}
+        // Le doigt touche l'écran avant que le clic ne se déclenche : le chunk
+        // part dès ce premier contact.
+        onTouchStart={() => preloadPage(id)}
+        aria-current={active ? "page" : undefined}
+        className={cn("bottom-nav-item", active && "bottom-nav-item-on")}
+      >
+        <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.1 : 1.8} aria-hidden />
+        {/* Le tableau de bord lit « Accueil » ici — plus court. */}
+        <span className="text-[11px] font-semibold leading-none">
+          {id === "dashboard" ? t("nav.home") : t(labelKey)}
+        </span>
+      </button>
+    );
+  };
+  const inMenu = !MOBILE_PAGES.includes(page);
 
   return (
-    <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-[var(--tv-z-float)] md:hidden">
+    <nav className="bottom-nav fixed bottom-0 left-0 right-0 z-[var(--tv-z-float)] lg:hidden">
       <div className="bottom-nav-shell">
         {/* 2 + bouton d'ajout + 2 = cinq colonnes. */}
         <div className="grid grid-cols-5 items-center gap-1 px-1.5 py-1.5">
-          {items.slice(0, 2).map(tab)}
+          {MOBILE_PAGES.slice(0, 2).map(tab)}
           {/* L'AJOUT — le seul aplat d'accent de la barre, à la même hauteur
               que les onglets (pas surélevé, pas d'anneau ni de lueur). Sans
               libellé visible : le « + » plein se suffit, et `aria-label` le
@@ -94,9 +81,51 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
               )}
             </span>
           </button>
-          {items.slice(2).map(tab)}
+          {MOBILE_PAGES.slice(2).map(tab)}
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            className={cn("bottom-nav-item", (inMenu || menuOpen) && "bottom-nav-item-on")}
+          >
+            <LayoutGrid className="h-[22px] w-[22px]" strokeWidth={1.8} aria-hidden />
+            <span className="text-[11px] font-semibold leading-none">{t("nav.menu")}</span>
+          </button>
         </div>
       </div>
+      <Sheet open={menuOpen} onClose={closeMenu} title={t("nav.menu")}>
+        <div className="nav-menu">
+          {SECTIONS.map((section) => (
+            <section key={section.id} className="nav-menu-group">
+              {section.pages.length > 1 && (
+                <h3 className="nav-menu-title">{t(SECTION_META[section.id].labelKey)}</h3>
+              )}
+              <div className="nav-menu-grid">
+                {section.pages.map((id) => {
+                  const { labelKey, icon: Icon } = PAGE_META[id];
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className="nav-menu-item"
+                      aria-current={page === id ? "page" : undefined}
+                      onTouchStart={() => preloadPage(id)}
+                      onClick={() => {
+                        closeMenu();
+                        setPage(id);
+                      }}
+                    >
+                      <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+                      <span className="min-w-0">{t(labelKey)}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      </Sheet>
     </nav>
   );
 }

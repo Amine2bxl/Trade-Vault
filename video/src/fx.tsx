@@ -103,7 +103,7 @@ export const Impacts: React.FC = () => {
       style={{
         opacity: o,
         mixBlendMode: "screen",
-        background: `radial-gradient(ellipse 70% 60% at 50% 50%, rgb(207 251 233), rgb(${RGB.accent} / 0.4) 60%, transparent)`,
+        background: `radial-gradient(ellipse 70% 60% at 50% 50%, rgb(255 255 255), rgb(${RGB.accent} / 0.4) 60%, transparent)`,
       }}
     />
   );
@@ -130,7 +130,7 @@ export const Hud: React.FC = () => {
         textTransform: "uppercase",
       }}
     >
-      <div style={{ ...cell, left: 48, top: 42 }}>TradeVault</div>
+      <div style={{ ...cell, left: 48, top: 42 }}>LUNEA</div>
       <div style={{ ...cell, right: 48, top: 42 }}>
         Shot {pad(idx + 1)}/{pad(SCENES.length)}
       </div>

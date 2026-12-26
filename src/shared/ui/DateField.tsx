@@ -3,6 +3,7 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "@/shared/u
 import { cn } from "./cn";
 import { FIELD_BASE } from "./Input";
 import { SelectionPanel } from "./SelectionPanel";
+import { weekdayNames, weekdayNamesFromMonday } from "@/shared/weekday";
 
 /**
  * LE CHAMP DE DATE — celui du produit, plus celui du navigateur.
@@ -25,8 +26,6 @@ import { SelectionPanel } from "./SelectionPanel";
  * manipulations ici restent en nombres (année, mois, jour), et l'unique `Date`
  * construit l'est en LOCAL via `new Date(y, m, d)`.
  */
-
-const MS_JOUR = 86_400_000;
 
 /** "2026-09-03" → [2026, 9, 3]. */
 function partsOf(iso: string): [number, number, number] {
@@ -91,14 +90,9 @@ export function DateField({
 
   /** Les noms de jours, dans l'ordre de la locale (lundi ou dimanche d'abord). */
   const nomsJours = useMemo(() => {
-    // Une semaine de référence connue : 2024-01-01 est un lundi.
-    const base = new Date(2024, 0, 1);
-    const fmt = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
-    const debutDimanche = premierJourSemaine(locale) === 0;
-    return Array.from({ length: 7 }, (_, i) => {
-      const d = new Date(base.getTime() + (debutDimanche ? i - 1 : i) * MS_JOUR);
-      return fmt.format(d);
-    });
+    return premierJourSemaine(locale) === 0
+      ? weekdayNames(locale, "narrow")
+      : weekdayNamesFromMonday(locale, "narrow");
   }, [locale]);
 
   /** Les cases du mois — `null` pour les trous de début de grille. */

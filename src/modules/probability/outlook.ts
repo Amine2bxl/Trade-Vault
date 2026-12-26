@@ -12,7 +12,13 @@
  * Sous `OUTLOOK_MIN_TRADES` trades réels, aucun chiffre : rééchantillonner
  * une poignée d'issues ne ferait que les rejouer.
  */
-import { historicalModel, projectStrategy, type StrategyProjection } from "./strategy";
+import {
+  historicalModel,
+  projectStrategy,
+  validStrategyConfig,
+  type StrategyConfig,
+  type StrategyProjection,
+} from "./strategy";
 
 export const OUTLOOK_MIN_TRADES = 20;
 export const OUTLOOK_TRADES = 100;
@@ -62,21 +68,23 @@ export function journalOutlook(
   const days = new Set(real.map((t) => t.date).filter(Boolean)).size;
   const drawdownLimit = Math.max(1, Math.round(balance * 0.1));
 
-  const projection = projectStrategy(
-    model,
-    {
-      balance,
-      risk: Math.min(balance, riskPerTrade),
-      trades: OUTLOOK_TRADES,
-      perDay: days ? Math.min(10, Math.max(1, Math.round(real.length / days))) : 2,
-      extraCost: 0,
-      target: Math.max(1, Math.round(balance * 0.1)),
-      lossLimit: drawdownLimit,
-      dailyLimit: 0,
-      drawdownType: "static",
-      seed: OUTLOOK_SEED,
-    },
-    OUTLOOK_RUNS,
-  );
+  const config: StrategyConfig = {
+    balance,
+    risk: Math.min(balance, riskPerTrade),
+    trades: OUTLOOK_TRADES,
+    perDay: days ? Math.min(10, Math.max(1, Math.round(real.length / days))) : 2,
+    extraCost: 0,
+    target: Math.max(1, Math.round(balance * 0.1)),
+    lossLimit: drawdownLimit,
+    dailyLimit: 0,
+    drawdownType: "static",
+    seed: OUTLOOK_SEED,
+  };
+  // Le moteur refuse un capital hors de ses bornes (compte grillé sous 100,
+  // compte au-delà d'un million) en LEVANT : la page Analyses tombait. Hors
+  // bornes, aucun chiffre — comme sous l'échantillon minimum.
+  if (!validStrategyConfig(config)) return null;
+
+  const projection = projectStrategy(model, config, OUTLOOK_RUNS);
   return { projection, riskPerTrade, drawdownLimit, sample: model.values.length };
 }

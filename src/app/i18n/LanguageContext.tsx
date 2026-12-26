@@ -10,6 +10,7 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { loadLanguage, saveLanguage } from "../store";
 import { useRealtimeProfile } from "../hooks/useRealtimeProfile";
+import { frenchSpaces } from "@/shared/frenchSpaces";
 import { LANG_NAMES, en, localeLoaders, type Dict, type Lang, type TKey } from "./translations";
 
 interface Ctx {
@@ -19,7 +20,7 @@ interface Ctx {
   langName: string;
 }
 
-const LanguageCtx = createContext<Ctx | null>(null);
+export const LanguageCtx = createContext<Ctx | null>(null);
 
 const STORAGE_KEY = "tv.lang";
 
@@ -55,7 +56,14 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     let active = true;
     localeLoaders[lang]()
       .then((m) => {
-        if (active) setDict(m.default);
+        if (!active) return;
+        setDict(
+          lang === "fr"
+            ? (Object.fromEntries(
+                Object.entries(m.default).map(([k, v]) => [k, frenchSpaces(v as string)]),
+              ) as Dict)
+            : m.default,
+        );
       })
       .catch(() => {
         if (active) setDict(null);

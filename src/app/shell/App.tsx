@@ -1,6 +1,9 @@
+import { fill } from "@/shared/plural";
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
-import { CursorOrb } from "@/shared/ui/CursorOrb";
+import { CursorLayer } from "@/shared/ui/CursorLayer";
+import { useReveal } from "./useReveal";
+import { useGoShortcuts } from "./useGoShortcuts";
 import {
   useState,
   useCallback,
@@ -18,7 +21,8 @@ import { cn } from "@/shared/ui/cn";
 import { reportAppError } from "@/shared/error-reporting";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
-import Sidebar from "./Sidebar";
+import { usePageTitle } from "./pageTitle";
+import TopNav from "./TopNav";
 import ChartDefs from "../trading/ChartDefs";
 import MobileNav from "./MobileNav";
 import PageHead from "./PageHead";
@@ -39,10 +43,8 @@ import {
   MissedOpportunities,
   EconomicNews,
   Seasonality,
-  LotSizeCalculator,
   Settings,
   Reports,
-  Goals,
   TradingPlan,
   Appearance,
   Subscription,
@@ -68,7 +70,7 @@ const TradeDetailModal = lazyPage(() => import("../features/journal/TradeDetailM
 const NotificationDetailModal = lazyPage(() => import("../features/inbox/NotificationDetailModal"));
 import TrustpilotPrompt from "./TrustpilotPrompt";
 import LiveStatus from "./LiveStatus";
-import { Trade, isPage, type Page } from "../types";
+import { Trade, canonicalPage, isPage, type Page } from "../types";
 import { resolveLocation, buildPageUrl, DEFAULT_PAGE } from "../utils/pageUrl";
 import {
   upsertTrade,
@@ -139,7 +141,7 @@ import { previewTrades } from "../utils/previewTrades";
 import { prefetchInbox } from "../features/inbox/inboxCache";
 import { takeCheckoutIntent } from "../features/billing/checkoutIntent";
 import { checkoutErrorKey } from "../features/billing/subscriptionState";
-import { canLogTrade, isPlanLimitError } from "../utils/planLimits";
+import { canLogTrade } from "../utils/planLimits";
 import { computeBehavioral } from "@/domain/behavioral";
 import { useEconomicCalendar } from "../features/news/useEconomicCalendar";
 import { startOfWeek } from "../features/news/economicEvents";
@@ -148,7 +150,13 @@ import { useVerifiedBalances } from "../trading/useBalanceLedger";
 import type { MorphOrigin, OnboardingAction } from "../features/onboarding/Onboarding";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { hasLikelySession } from "../utils/sessionHint";
-import { clearCurrencyCache, setCurrency, useCurrency } from "@/shared/currency";
+import {
+  clearCurrencyCache,
+  setCurrency,
+  useCurrency,
+  useFiguresHidden,
+  useMoneyUnit,
+} from "@/shared/currency";
 import { AccountProvider, useAccounts } from "../contexts/AccountContext";
 import { PageActionsProvider } from "../contexts/PageActionsContext";
 const Landing = lazyPage(() => import("../public/landing/Landing"));
@@ -212,6 +220,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
      déconnexion. La page est remontée quand elle change : chaque montant,
      y compris ceux calculés une fois dans un `useMemo`, se réécrit. */
   const currency = useCurrency();
+  // La devise, l'unité (% / $) et le masque des montants remontent la page
+  // sur une nouvelle clé : tous les montants passent par `formatMoney`.
+  const moneyUnit = useMoneyUnit();
+  const figuresHidden = useFiguresHidden();
   useEffect(() => {
     if (!user?.id) {
       clearCurrencyCache();
@@ -264,7 +276,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       // comme s'il avait été saisi — sans attendre que le trader le relise.
       if (user) void runImportedThroughAutomation(user.id, imported);
     },
-    onOtherAccount: (n) => toast(t("brokers.importedElsewhere").replace("{n}", String(n)), "info"),
+    onOtherAccount: (n) => toast(fill(t("brokers.importedElsewhere"), { n }), "info"),
     // Une connexion qui vient de passer « à reconnecter » : dit une fois, au
     // moment où ça arrive, plutôt que découvert des jours plus tard.
     onActionNeeded: (code) =>
@@ -291,12 +303,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const [page, setPageState] = useState<Page>(() => {
     if (typeof window === "undefined") return DEFAULT_PAGE;
     const { page: resolved } = resolveLocation(window.location.pathname, window.location.search);
-    if (resolved) return resolved;
+    // Une page fusionnée (D-027 : `/calculator`, `/goals`) mène à sa page hôte.
+    if (resolved) return canonicalPage(resolved).page;
     // Reprise unique de l'ancien emplacement : un trader dont l'onglet est
     // ouvert au moment du déploiement reste sur sa page.
     try {
       const saved = sessionStorage.getItem("tv.page");
-      if (isPage(saved)) return saved;
+      if (isPage(saved)) return canonicalPage(saved).page;
     } catch {
       /* sessionStorage indisponible */
     }
@@ -305,6 +318,26 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
 
   const pageRef = useRef(page);
   pageRef.current = page;
+  // La fenêtre de contenu : ses blocs apparaissent quand ils entrent à l'écran.
+  const mainRef = useRef<HTMLElement>(null);
+  useReveal(mainRef);
+
+  /** Fait défiler `<main>` jusqu'à l'ancre d'une page fusionnée (D-027).
+   *  La cible peut arriver avec le chunk différé : on réessaie quelques
+   *  instants au lieu de rater le bloc. */
+  const scrollToAnchor = useCallback((anchor: string) => {
+    if (typeof window === "undefined") return;
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById(anchor);
+      if (el) {
+        el.scrollIntoView({ block: "start", behavior: "smooth" });
+        return;
+      }
+      if (tries++ < 40) window.setTimeout(tick, 60);
+    };
+    window.requestAnimationFrame(tick);
+  }, []);
 
   /**
    * Navigation : l'état ET l'URL changent ensemble, dans le même geste.
@@ -318,17 +351,27 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
    * d'historique qui fait fonctionner le bouton retour ; sans elle, « retour »
    * quitte l'application sur Android.
    */
-  const setPage = useCallback((next: Page) => {
-    // Transition React : l'ancienne page reste affichée pendant que le chunk de
-    // la suivante charge, au lieu de laisser le Suspense remplacer le contenu
-    // par un squelette à chaque navigation (le « chargement comme la première
-    // fois »).
-    startTransition(() => setPageState(next));
-    if (typeof window === "undefined") return;
-    const url = buildPageUrl(next, window.location.search);
-    if (url === `${window.location.pathname}${window.location.search}`) return;
-    window.history.pushState({ page: next }, "", url);
-  }, []);
+  const setPage = useCallback(
+    (next: Page) => {
+      // Page fusionnée (D-027) : on affiche l'hôte et on vise son ancre.
+      const { page: host, anchor } = canonicalPage(next);
+      // Transition React : l'ancienne page reste affichée pendant que le chunk
+      // de la suivante charge, au lieu de laisser le Suspense remplacer le
+      // contenu par un squelette à chaque navigation (le « chargement comme la
+      // première fois »).
+      startTransition(() => setPageState(host));
+      if (anchor) scrollToAnchor(anchor);
+      if (typeof window === "undefined") return;
+      const url = buildPageUrl(host, window.location.search) + (anchor ? `#${anchor}` : "");
+      if (url === `${window.location.pathname}${window.location.search}${window.location.hash}`)
+        return;
+      window.history.pushState({ page: host }, "", url);
+    },
+    [scrollToAnchor],
+  );
+  usePageTitle(page, t);
+  // G puis une lettre : la page, sans la souris (lettres dans le menu « Plus »).
+  useGoShortcuts(setPage);
 
   // Réécriture des ANCIENNES URL `?p=` en chemin propre, une fois, sans entrée
   // d'historique : un lien partagé hier ne doit pas se transformer en
@@ -338,7 +381,15 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       window.location.pathname,
       window.location.search,
     );
-    if (redirectTo && resolved) window.history.replaceState({ page: resolved }, "", redirectTo);
+    if (!resolved) return;
+    const { page: host, anchor } = canonicalPage(resolved);
+    if (redirectTo || host !== resolved) {
+      const url = buildPageUrl(host, window.location.search) + (anchor ? `#${anchor}` : "");
+      window.history.replaceState({ page: host }, "", url);
+    }
+    if (anchor) scrollToAnchor(anchor);
+    // Une seule fois au montage.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // ── Préchargement des pages les plus visitées ──
@@ -377,13 +428,16 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
 
   // Bouton retour / avant du navigateur.
   useEffect(() => {
-    const onPop = () =>
-      setPageState(
-        resolveLocation(window.location.pathname, window.location.search).page ?? DEFAULT_PAGE,
-      );
+    const onPop = () => {
+      const raw =
+        resolveLocation(window.location.pathname, window.location.search).page ?? DEFAULT_PAGE;
+      const { page: host, anchor } = canonicalPage(raw);
+      setPageState(host);
+      if (anchor) scrollToAnchor(anchor);
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, []);
+  }, [scrollToAnchor]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTrade, setEditingTrade] = useState<Trade | null>(null);
   /* LA FILE DE RELECTURE BROKER. Un trade clôturé chez Tradovate arrive ici
@@ -526,7 +580,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   useEffect(() => {
     const m = new URLSearchParams(window.location.search).get("report");
     if (m && /^\d{4}-\d{2}$/.test(m)) setPage("reports");
-  }, []);
+  }, [setPage]);
 
   // Global navigation event — CTA de Jarvis (Premium, notifications) navigue
   // vers une page sans coupler les modales au composant racine.
@@ -554,7 +608,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
     window.addEventListener("tv:navigate", onNavigate);
     return () => window.removeEventListener("tv:navigate", onNavigate);
-  }, []);
+  }, [setPage]);
 
   // L'import CSV s'ouvre depuis n'importe quelle page — Brokers le propose
   // quand la connexion broker n'est pas (encore) possible.
@@ -568,7 +622,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // profile page, where the subscription section reads the promo param.
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get("upgrade")) setPage("profile");
-  }, []);
+  }, [setPage]);
 
   // `/login` & co. redirigent vers `/?auth=…` (voir `pageUrl.ts`). Un trader
   // DÉJÀ connecté qui suit un tel lien arrive sur son tableau de bord : le
@@ -600,8 +654,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
   }, []);
 
+  const userId = user?.id;
   useEffect(() => {
-    if (!user) {
+    if (!userId) {
       setOnboarding("loading");
       return;
     }
@@ -610,9 +665,9 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     const slow = window.setTimeout(() => {
       if (active) setOnboardingSlow(true);
     }, 6_000);
-    loadOnboarding(user.id)
+    loadOnboarding(userId)
       .then((o) => {
-        if (o.onboardedAt) rememberOnboarded(user.id);
+        if (o.onboardedAt) rememberOnboarded(userId);
         if (active) setOnboarding(o.onboardedAt ? "done" : "needed");
       })
       .catch(() => {
@@ -624,7 +679,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       active = false;
       window.clearTimeout(slow);
     };
-  }, [user?.id]);
+  }, [userId]);
 
   // Stats are derived from the trade list — memoized so they recompute only
   // when trades actually change, not on every render of the shell.
@@ -965,7 +1020,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       })();
       return true;
     },
-    [user, trades, tier, lang, toast, t, setPage],
+    [setTrades, user, trades, tier, lang, toast, t, setPage],
   );
 
   /**
@@ -1001,7 +1056,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         toast(t("app.saveTradeFailed"), "error");
       }
     },
-    [user, trades, t, toast],
+    [setTrades, user, trades, t, toast],
   );
 
   const handleDelete = useCallback(
@@ -1022,7 +1077,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         toast(t("app.saveTradeFailed"), "error");
       }
     },
-    [user, t, confirm, toast],
+    [setTrades, user, t, confirm, toast],
   );
 
   const handleDeleteAll = useCallback(async () => {
@@ -1036,7 +1091,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       console.error("Failed to delete trades", e);
       toast(t("app.saveTradeFailed"), "error");
     }
-  }, [user, t, confirm, toast]);
+  }, [setTrades, user, t, confirm, toast]);
 
   const handleEdit = useCallback((trade: Trade) => {
     setEditingTrade(trade);
@@ -1112,7 +1167,40 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setModalOpen(true);
   }, [linked, trades, modalOpen]);
   // Stable — évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
-  const handleOpenMissed = useCallback(() => setPage("missed"), []);
+
+  /** Trois trades d'exemple : proposés à l'accueil et sur un tableau vide. */
+  const loadExamples = useCallback(async () => {
+    if (!user) return;
+    const demo = buildDemoTrades(t("journal.exampleNote"));
+    const ids = new Set(demo.map((d) => d.id));
+    setTrades((prev) => [...demo, ...prev]);
+    try {
+      for (const tr of demo) await upsertTrade(user.id, tr);
+      toast(t("journal.demoInserted"), "success");
+    } catch (e) {
+      console.error("Failed to insert demo trades", e);
+      setTrades((prev) => prev.filter((tr) => !ids.has(tr.id)));
+      toast(t("app.saveTradeFailed"), "error");
+    }
+  }, [setTrades, user, t, toast]);
+
+  /** Retire les exemples encore intacts : un exemple modifié n'en est plus un. */
+  const removeExamples = useCallback(async () => {
+    if (!user) return;
+    const examples = trades.filter((tr) => tr.isExample);
+    setTrades((prev) => prev.filter((tr) => !tr.isExample));
+    try {
+      for (const tr of examples) {
+        await deleteTrade(user.id, tr.id);
+        AutomationEngine.tradeDeleted(user.id, tr.id);
+      }
+      toast(t("firstRun.examplesRemoved"), "success");
+    } catch (e) {
+      console.error("Failed to remove example trades", e);
+      setTrades((prev) => [...examples.filter((x) => !prev.some((p) => p.id === x.id)), ...prev]);
+      toast(t("app.saveTradeFailed"), "error");
+    }
+  }, [setTrades, user, trades, t, toast]);
 
   // Onboarding hand-off: "import" opens the CSV modal right away; "demo"
   // seeds three example trades so Dashboard/Analytics light up instantly;
@@ -1136,18 +1224,10 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         return;
       }
       if (action === "demo") {
-        const demo = buildDemoTrades(t("journal.exampleNote"));
-        setTrades((prev) => [...demo, ...prev]);
-        try {
-          for (const tr of demo) await upsertTrade(user.id, tr);
-          toast(t("journal.demoInserted"), "success");
-        } catch (e) {
-          console.error("Failed to insert demo trades", e);
-          toast(t("app.saveTradeFailed"), "error");
-        }
+        await loadExamples();
       }
     },
-    [user, t, toast, setPage],
+    [user, setPage, loadExamples],
   );
 
   // Import CSV : écriture par lots séquentiels, avec progression réelle et
@@ -1218,7 +1298,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
               }
             }
             if (generated > 0) {
-              toast(t("reports.backfilled").replace("{n}", String(generated)), "success");
+              toast(fill(t("reports.backfilled"), { n: generated }), "success");
             }
           } catch (e) {
             console.error("Report backfill failed", e);
@@ -1227,7 +1307,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       }
       return { saved: saved.length, failed, planLimitReached, conflicts };
     },
-    [user, generateReport, t, toast],
+    [setTrades, user, generateReport, t, toast],
   );
 
   // Le réglage typographique de l'app CONNECTÉE (Inter à approche nulle,
@@ -1246,7 +1326,11 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     // touche que l'app connectée, jamais la vitrine.
     const viewport = document.querySelector<HTMLMetaElement>('meta[name="viewport"]');
     const viewportBefore = viewport?.content;
-    if (viewport && viewportBefore && !/maximum-scale/.test(viewportBefore))
+    // Android, lui, obéirait et bloquerait le pincement : iOS seulement.
+    const ios =
+      /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    if (ios && viewport && viewportBefore && !/maximum-scale/.test(viewportBefore))
       viewport.content = `${viewportBefore}, maximum-scale=1`;
     return () => {
       document.body.classList.remove("tv-app-type");
@@ -1319,10 +1403,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // squelette contextuel jusqu'à ce que les comptes soient prêts.
 
   return (
-    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — content
-    // scrolls inside <main>, so the sidebar rail never moves on any page.
+    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — the
+    // barre du haut reste en place, le contenu défile dans <main>.
     <div
-      className={cn("relative flex h-dvh text-white overflow-hidden", morph && "tv-morph-in")}
+      className={cn(
+        "relative flex h-dvh flex-col text-white overflow-hidden",
+        morph && "tv-morph-in",
+      )}
       style={
         morph
           ? ({
@@ -1337,26 +1424,39 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         if (morph && e.target === e.currentTarget) setMorph(null);
       }}
     >
-      <FirstSessionWelcome />
+      {/* CHAQUE ZONE DU CADRE A SON FILET (2026-12-20). Hors des deux frontières
+          de la page et de Jarvis, une panne de rendu (barre du haut, modale,
+          curseur…) remontait à la racine : tout l'écran tombait en « Error
+          500 ». Désormais seule la zone fautive s'efface ; une modale en panne
+          se ferme et se rouvre saine. */}
+      <PageErrorBoundary label="first_session_welcome" resetKey={page}>
+        <FirstSessionWelcome />
+      </PageErrorBoundary>
       {/* Les dégradés des histogrammes, montés une fois pour toute l'app. */}
-      <ChartDefs />
+      <PageErrorBoundary label="chart_defs" resetKey="chart-defs">
+        <ChartDefs />
+      </PageErrorBoundary>
       {/* Le halo qui suivait le curseur et les deux orbes cyan/teal d'ambiance
           ont été retirés : de la lumière décorative, repeinte en permanence,
           qui teintait chaque carte posée devant elle. Le fond est un à-plat. */}
-      <Sidebar page={page} setPage={setPage} totalPnl={stats.totalPnl} />
-      {/* La FENÊTRE de contenu. Sur desktop elle est, comme le rail, une plaque
-          arrondie et détachée : les deux flottent côte à côte sur le fond de la
-          page, et c'est cet écart — pas une bordure — qui sépare la navigation
-          du produit. Sur mobile le cadre disparaît : l'écran est trop étroit
-          pour s'offrir une marge, le contenu va d'un bord à l'autre. */}
-      <main className="app-main app-frame relative z-0 my-0 mr-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
-        {/* La lueur qui suit le pointeur — le geste de la vitrine, repris tel
-            quel. Bureau et pointeur fin uniquement ; derrière les cartes. */}
-        <CursorOrb />
-        <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
+      <PageErrorBoundary label="top_nav" resetKey={page}>
+        <TopNav page={page} setPage={setPage} />
+      </PageErrorBoundary>
+      {/* La FENÊTRE de contenu : elle prend toute la largeur sous la barre du
+          haut, sans marge latérale. */}
+      <main
+        ref={mainRef}
+        className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
+      >
+        <PageErrorBoundary label="page_head" resetKey={page}>
+          <PageHead page={page} actions={pageActions} lead={pageLead} />
+        </PageErrorBoundary>
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
-            <PageErrorBoundary key={currency} resetKey={page}>
+            <PageErrorBoundary
+              key={`${currency}:${moneyUnit}:${figuresHidden ? 1 : 0}`}
+              resetKey={page}
+            >
               {/* PLUS DE SQUELETTE (2026-11-15) : rien pendant 320 ms, la place
               réservée ; au-delà, un seul anneau (`PageLoader`). Le morceau est
               presque toujours déjà là (préchargement au survol +
@@ -1392,6 +1492,8 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                           setPage("tradingplan");
                         }}
                         onOpenImport={() => setImportOpen(true)}
+                        onLoadExamples={loadExamples}
+                        onRemoveExamples={removeExamples}
                         onEditTrade={handleEdit}
                         onOpenJournal={() => setPage("journal")}
                       />
@@ -1404,7 +1506,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                         onDelete={handleDelete}
                         onDeleteAll={handleDeleteAll}
                         onAdd={handleAdd}
-                        onOpenMissed={handleOpenMissed}
                       />
                     )}
                     {page === "checklist" && (
@@ -1416,10 +1517,20 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                       />
                     )}
                     {page === "calendar" && (
-                      <CalendarPage trades={trades} onDelete={handleDelete} />
+                      <CalendarPage
+                        trades={trades}
+                        onDelete={handleDelete}
+                        onAddTrade={handleAdd}
+                        onEditTrade={handleEdit}
+                      />
                     )}
                     {page === "library" && (
-                      <LibraryPage trades={trades} onDelete={handleDelete} onAdd={handleAdd} />
+                      <LibraryPage
+                        trades={trades}
+                        onDelete={handleDelete}
+                        onAdd={handleAdd}
+                        onEditTrade={handleEdit}
+                      />
                     )}
                     {page === "analytics" && <Analytics trades={shownTrades} />}
                     {page === "mistakes" && <Mistakes trades={shownTrades} />}
@@ -1428,9 +1539,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                     {page === "news" && <EconomicNews />}
                     {page === "seasonality" && (
                       <Seasonality trades={shownTrades} tradesLoading={tradesLoading} />
-                    )}
-                    {page === "calculator" && (
-                      <LotSizeCalculator onAddTrade={handleAdd} setPage={setPage} />
                     )}
                     {page === "settings" && (
                       <Settings
@@ -1441,8 +1549,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                       />
                     )}
                     {page === "reports" && <Reports trades={shownTrades} />}
-                    {page === "goals" && <Goals trades={shownTrades} />}
-                    {page === "tradingplan" && <TradingPlan setPage={setPage} />}
+                    {page === "tradingplan" && <TradingPlan trades={shownTrades} />}
                     {page === "appearance" && <Appearance />}
                     {page === "subscription" && <Subscription trades={shownTrades} />}
                     {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}
@@ -1462,87 +1569,149 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         </PageActionsProvider>
       </main>
       {/* Discreet review nudge — self-gating, never during an active flow */}
-      <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
+      <PageErrorBoundary label="trustpilot_prompt" resetKey={page}>
+        <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
+      </PageErrorBoundary>
       {/* Hors ligne ou synchro en direct qui se reconnecte : dit, sinon muet. */}
-      <LiveStatus />
+      <PageErrorBoundary label="live_status" resetKey={page}>
+        <LiveStatus />
+      </PageErrorBoundary>
       {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
-          choisit dans l'en-tête (`MobileActions`), à côté de Jarvis. Les deux
+          choisit dans l'en-tête (`TopNav`), à côté de Jarvis. Les deux
           bulles réservaient 140 px sous chaque page. */}
-      <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
-      <PageErrorBoundary resetKey={`jarvis-${page}`}>
+      <PageErrorBoundary label="mobile_nav" resetKey={page}>
+        <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
+      </PageErrorBoundary>
+      <PageErrorBoundary label="ai_assistant" resetKey={`jarvis-${page}`}>
         <Suspense fallback={null}>
           <AiAssistant trades={trades} page={page} />
         </Suspense>
       </PageErrorBoundary>
+      {/* Modales : la clé suit l'ouverture, la panne ferme la modale — la
+          rouvrir repart d'un état sain. */}
+      <PageErrorBoundary
+        label="trade_modal"
+        resetKey={`trade-modal-${modalOpen}`}
+        onError={handleCloseModal}
+      >
+        <Suspense fallback={null}>
+          {modalOpen && (
+            <TradeModal
+              trade={editingTrade}
+              usedSymbols={usedSymbols}
+              onClose={handleCloseModal}
+              onSave={handleSave}
+            />
+          )}
+        </Suspense>
+      </PageErrorBoundary>
       <Suspense fallback={null}>
-        {modalOpen && (
-          <TradeModal
-            trade={editingTrade}
-            usedSymbols={usedSymbols}
-            onClose={handleCloseModal}
-            onSave={handleSave}
-          />
-        )}
-      </Suspense>
-      <Suspense fallback={null}>
-        {paletteOpen && (
-          <CommandPalette
-            open={paletteOpen}
-            onClose={() => setPaletteOpen(false)}
-            trades={trades}
-            setPage={setPage}
-            onAddTrade={handleAdd}
-            onOpenImport={() => setImportOpen(true)}
-            onViewTrade={setViewingTrade}
-          />
-        )}
-        {importOpen && (
-          <ImportCsvModal
-            existing={trades}
-            onClose={() => setImportOpen(false)}
-            onImport={handleImportTrades}
-          />
-        )}
+        <PageErrorBoundary
+          label="command_palette"
+          resetKey={`palette-${paletteOpen}`}
+          onError={() => setPaletteOpen(false)}
+        >
+          {paletteOpen && (
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              trades={trades}
+              setPage={setPage}
+              onAddTrade={handleAdd}
+              onOpenImport={() => setImportOpen(true)}
+              onViewTrade={setViewingTrade}
+            />
+          )}
+        </PageErrorBoundary>
+        <PageErrorBoundary
+          label="import_csv_modal"
+          resetKey={`import-${importOpen}`}
+          onError={() => setImportOpen(false)}
+        >
+          {importOpen && (
+            <ImportCsvModal
+              existing={trades}
+              onClose={() => setImportOpen(false)}
+              onImport={handleImportTrades}
+            />
+          )}
+        </PageErrorBoundary>
       </Suspense>
       {/* Repli `null` : la modale s'affiche dès que son chunk est là. Il l'est
           déjà dans le cas normal (préchargé au repos), et sur une connexion
           lente un écran inchangé pendant 100 ms vaut mieux qu'un squelette de
           modale qui clignote. */}
       <Suspense fallback={null}>
-        {viewingTrade && (
-          <TradeDetailModal
-            trades={[viewingTrade]}
-            date={viewingTrade.date}
-            onClose={() => setViewingTrade(null)}
-            onDelete={(id) => {
-              handleDelete(id);
-              setViewingTrade(null);
-            }}
-          />
-        )}
-        {detailNotification && (
-          <NotificationDetailModal
-            notification={detailNotification}
-            onClose={closeNotification}
-            onMarkRead={markNotifRead}
-          />
-        )}
+        <PageErrorBoundary
+          label="trade_detail_modal"
+          resetKey={`trade-detail-${viewingTrade?.id ?? "none"}`}
+          onError={() => setViewingTrade(null)}
+        >
+          {viewingTrade && (
+            <TradeDetailModal
+              trades={[viewingTrade]}
+              date={viewingTrade.date}
+              onClose={() => setViewingTrade(null)}
+              onDelete={(id) => {
+                handleDelete(id);
+                setViewingTrade(null);
+              }}
+              onEdit={(tr) => {
+                setViewingTrade(null);
+                handleEdit(tr);
+              }}
+            />
+          )}
+        </PageErrorBoundary>
+        {/* En panne, la notification se ferme SANS être écartée : elle
+            reviendra, rien n'est écrit pour elle. */}
+        <PageErrorBoundary
+          label="notification_detail_modal"
+          resetKey={`notification-${detailNotification?.id ?? "none"}`}
+          onError={() => setDetailNotification(null)}
+        >
+          {detailNotification && (
+            <NotificationDetailModal
+              notification={detailNotification}
+              onClose={closeNotification}
+              onMarkRead={markNotifRead}
+            />
+          )}
+        </PageErrorBoundary>
       </Suspense>
 
       {/* Passer Pro — la modale ouverte par chaque « Go Pro » (mur d'aperçu,
           quota Jarvis, cadenas multi-comptes…). */}
-      <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+      <PageErrorBoundary
+        label="upgrade_modal"
+        resetKey={`upgrade-${upgradeOpen}`}
+        onError={() => setUpgradeOpen(false)}
+      >
+        <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+      </PageErrorBoundary>
 
       {/* Confirmation d'abonnement — confettis + carte à l'arrivée. */}
-      {showUpgradeSuccess && (
-        <UpgradeSuccessOverlay
-          onClose={() => setShowUpgradeSuccess(false)}
-          onExplore={() => {
-            setShowUpgradeSuccess(false);
-            setPage("analytics");
-          }}
-        />
-      )}
+      <PageErrorBoundary
+        label="upgrade_success_overlay"
+        resetKey={`upgrade-success-${showUpgradeSuccess}`}
+        onError={() => setShowUpgradeSuccess(false)}
+      >
+        {showUpgradeSuccess && (
+          <UpgradeSuccessOverlay
+            onClose={() => setShowUpgradeSuccess(false)}
+            onExplore={() => {
+              setShowUpgradeSuccess(false);
+              setPage("analytics");
+            }}
+          />
+        )}
+      </PageErrorBoundary>
+      {/* Le curseur personnel (sphère 3D par défaut) : au-dessus de tout,
+          hors de la fenêtre de contenu pour ne jamais passer sous la barre
+          du haut ni être rogné par un conteneur. */}
+      <PageErrorBoundary label="cursor_layer" resetKey="cursor-layer">
+        <CursorLayer />
+      </PageErrorBoundary>
     </div>
   );
 }

@@ -1,6 +1,8 @@
 // Web Push (RFC 8291 / aes128gcm) primitives, shared by the user-triggered
 // sender (push.functions.ts) and the monthly-report cron. Server-only.
 
+import { safeError } from "./safe-error";
+
 export interface PushSubRow {
   id: string;
   endpoint: string;
@@ -214,6 +216,30 @@ function getVapidConfig(): {
   return { publicKey, privateKey, subject };
 }
 
+/** Les services de notification des navigateurs. Rien d'autre ne reçoit d'envoi. */
+const PUSH_HOSTS = ["fcm.googleapis.com", "jmt17.google.com"];
+const PUSH_HOST_SUFFIXES = [".push.services.mozilla.com", ".notify.windows.com", ".push.apple.com"];
+
+/**
+ * L'adresse d'un abonnement est écrite par le navigateur, donc par le client :
+ * le serveur ne la contacte que si elle désigne un service de notification
+ * connu, en HTTPS et sur le port standard.
+ */
+export function isPushServiceEndpoint(endpoint: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    return false;
+  }
+  if (url.protocol !== "https:" || url.port || url.username || url.password) return false;
+  const host = url.hostname.toLowerCase();
+  return PUSH_HOSTS.includes(host) || PUSH_HOST_SUFFIXES.some((suffix) => host.endsWith(suffix));
+}
+
+/** Au-delà, un service muet retiendrait la fonction serveur pour rien. */
+const PUSH_TIMEOUT_MS = 10_000;
+
 /**
  * Sends one encrypted Web Push message to every subscription in the list.
  * Returns how many were delivered; `onGone` lets the caller prune dead rows
@@ -232,6 +258,10 @@ export async function sendWebPush(
 
   const results = await Promise.allSettled(
     subscriptions.map(async (sub) => {
+      if (!isPushServiceEndpoint(sub.endpoint)) {
+        await onGone?.(sub.id);
+        return false;
+      }
       try {
         const pub = b64UrlToBytes(sub.p256dh);
         const auth = b64UrlToBytes(sub.auth);
@@ -253,6 +283,8 @@ export async function sendWebPush(
             Authorization: `vapid t=${jwt}, k=${vapid.publicKey}`,
           },
           body: toArrayBuffer(encrypted),
+          redirect: "error",
+          signal: AbortSignal.timeout(PUSH_TIMEOUT_MS),
         });
 
         if (res.ok || res.status === 201) return true;
@@ -260,11 +292,10 @@ export async function sendWebPush(
           await onGone?.(sub.id);
           return false;
         }
-        const text = await res.text().catch(() => "");
-        console.error("[push] send failed", res.status, text);
+        console.error("[push] send failed", res.status);
         return false;
       } catch (e) {
-        console.error("[push] error sending to subscription", e);
+        console.error("[push] error sending to subscription", safeError(e));
         return false;
       }
     }),

@@ -1,47 +1,46 @@
 # État du projet — mémoire durable
 
 ## Objectif
-TradeVault : journal de trading et espace de performance, Jarvis coach IA.
-Chantiers : synchro des backtests par extension Chrome ; capture (image, note, dictée) qui remplit
-le journal ; refonte visuelle de l'app (Inter, icônes, anti-gabarit).
+LUNEA (ex-TradeVault) : journal de trading et espace de performance, Jarvis coach IA.
+Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, presque aucun retour après 7 jours.
 
-## État actuel (2026-12-16)
-- `main` contient #257, #258, #260 (8 captures + note 5 000 car., Inter D-008, icônes D-009),
-  #259 (extension v0.6.x : un trade par ordre d'entrée D-010, revue dans la page D-011) et #256
-  (moteur de capture, respect du plan, Inbox, liens, Stripe par offre, Mode Terminal, setups manqués ;
-  règle « le résultat, jamais le processus » D-020, garde-fou `tests/outputNotProcess.test.ts`).
-- Base : migrations de #256 (`plan_vs_execution`, `missed_setup_model`, `lifetime_license`,
-  `capture_items`) et de #257 (`backtest_platforms`, `backtest_any_site`) appliquées en production.
-- Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites (affiché dans le panneau).
-- PR #254 (Neural Brain) : non fusionnée, exclue de #256 à la demande du propriétaire ; affiche la
-  provenance et la méthode des découvertes, contraire à D-020.
+## État actuel (2026-12-23)
+- Une seule PR ouverte : #269 (branche `claude/wonderful-ride-804cvl`), qui réunit #264, #266 et #268 et la passe
+  complète décrite dans `docs/AUDIT.md`, phase 3. #264 et #268 fermées, leurs branches gardées.
+- Quatre migrations additives écrites et testées, PAS appliquées en production : `cron_runs`,
+  `access_hardening`, `example_trades_quota` (exemples hors quota + verrou), `activation_cohorts`.
+- Tâches planifiées et e-mails éteints : `CRON_SECRET`, `RESEND_API_KEY` et `EMAIL_FROM` absents de Vercel.
+- Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites.
 
 ## Décisions clés
-- ENV-001 à ENV-004 : environnement cloud figé, `graphify-out/` hors git, skills design du dépôt
-  prioritaires, mémoire dans `docs/memory/`.
-- D-001 (remplacée par D-005) / D-005 : extension générique sur tout site de backtest, risque CGU accepté.
-- D-002 : positions ouvertes dans `platform_positions`, jamais dans `trades`.
-- D-004 : ingestion en rôle de service derrière un jeton d'extension, écritures par fonctions SQL.
-- D-006 (remplace D-003) : captures forcées, `<all_urls>` demandé à l'activation d'un site.
-- D-007 : compte de la connexion au choix parmi TOUS les comptes.
-- D-008 : une seule police, Inter. D-009 : icônes Phosphor + `tradeGlyphs`, Lucide seulement en vitrine.
-- D-010 : un trade par ordre d'entrée. D-011 : revue dans la page, adaptateurs déclarés non vérifiés.
-- D-012 à D-019 : checklist (un cerveau, deux peaux), le calculé ne se stocke pas, journal jamais
-  bloqué, voix du Mode Terminal, setups manqués, un seul moteur de capture, l'IA lit / le domaine
-  tranche, la capture n'écrit jamais dans le journal.
-- D-020 : le résultat, jamais le processus (règle universelle, `AGENTS.md`).
-- Numérotation : #256, #259 et #260 avaient chacune leur D-00x ; renumérotées à la fusion du 2026-12-16.
+- ENV-001 à ENV-004 : cloud figé, `graphify-out/` hors git, mémoire `docs/memory/`.
+- D-002 / D-004 / D-010 : positions ouvertes hors de `trades`, ingestion par jeton et fonctions SQL, un trade par ordre d'entrée.
+- D-005 à D-007, D-011 : extension sur tout site de backtest, captures forcées, revue dans la page.
+- D-012 à D-019 : checklist à un cerveau, le calculé ne se stocke pas, journal jamais bloqué, un moteur de capture.
+- D-020 : le résultat, jamais le processus (règle universelle, `docs/PRODUCT.md`).
+- D-023 : une seule police, Geist. D-024 : trois plans, cinq environnements. D-025 : la page coule.
+- D-026 : News = Terre libre + fil. D-027 : chiffres masqués, bascule $/%, pages fusionnées.
+- D-028 : pleine largeur jusqu'à 1920 px, pages condensées. D-029 : LUNEA partout.
+- D-030 : une seule barre, titres sans phrase. D-031 : journal en ligne du temps, calendrier en relief.
+- D-032 : polices servies par le site ; l'app ne se charge pas pour un visiteur.
+- D-033 : compte neuf guidé ; exemples hors quota ; P&L ou R suffit.
+- D-034 : activation mesurée sur les tables du produit, sans traceur ; rappel du premier trade éteint par défaut.
+- D-035 : un marché se regroupe à la lecture, le symbole enregistré ne change pas.
 
 ## Prochaines étapes
-1. Décider du sort de #254 (Neural Brain) : retravailler selon D-020 ou fermer.
-2. Tester l'extension sur la vraie plateforme et sur TradingView (pages réelles → fixtures).
-3. Supprimer le compte de test `tv-capture-e2e@test.dev` et ses fichiers Storage (accord requis).
-4. Publication Chrome Web Store (fiche, politique de confidentialité, justification des permissions).
-5. Régénérer `src/integrations/supabase/types.ts` (tables `platform_*` absentes des types générés).
-6. Vitrine : Phosphor et passe anti-gabarit (exclue de #260).
-7. Jarvis : recherche avec liens, journal vocal ; rattachement trade ↔ séance ; revue de séance.
+1. Propriétaire : appliquer les 4 migrations, fusionner #269, puis suivre « À décider » de `docs/AUDIT.md`.
+2. Lire `/dev/growth` chaque semaine : premier trade et retour à 7 jours.
+3. Tester l'extension sur la vraie plateforme et sur TradingView (pages réelles → fixtures).
+4. Publication Chrome Web Store (fiche, politique de confidentialité, permissions).
+5. Régénérer `src/integrations/supabase/types.ts` après les migrations.
+6. Jarvis : recherche avec liens, journal vocal, rattachement trade ↔ séance.
+7. Supprimer le compte de test `tv-capture-e2e` et ses fichiers (accord requis).
 
 ## Questions ouvertes
-- Exempter le compte de backtest de la limite de comptes de l'offre gratuite ? (aujourd'hui : non)
-- Clips français du Mode Terminal : ElevenLabs (payant) ou F5-TTS local ?
-- Bougies OHLC réelles / MAE-MFE : fournisseur intraday payant ?
+- Offrir le premier import CSV aux comptes gratuits, ou garder dix trades par mois ?
+- #254 (Neural Brain) : retravailler selon D-020 ou abandonner ?
+- E-mails de fin d'essai, relance et code VAULT20 : garder ou retirer ?
+- Bonne adresse du compte X ? Le lien menait à une page absente.
+- Voix du Mode Terminal : les clips anglais disent « TradeVault » (à refaire, payant) ; clips français ?
+- Dix langues partielles se replient sur l'anglais : compléter ou retirer ?
+- Bougies OHLC réelles, MAE-MFE : fournisseur payant ?

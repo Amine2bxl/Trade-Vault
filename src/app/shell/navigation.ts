@@ -56,7 +56,7 @@ export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashbo
   dashboard: { labelKey: "nav.dashboard", icon: LayoutDashboard },
   inbox: { labelKey: "nav.inbox", icon: Bell },
   journal: { labelKey: "nav.journal", icon: BookOpen },
-  checklist: { labelKey: "nav.checklist", icon: ClipboardCheck },
+  checklist: { labelKey: "nav.checklistSizing", icon: ClipboardCheck },
   calendar: { labelKey: "nav.calendar", icon: TvCalendar },
   library: { labelKey: "nav.library", icon: Images },
   analytics: { labelKey: "nav.analytics", icon: BarChart3 },
@@ -70,7 +70,7 @@ export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashbo
   settings: { labelKey: "nav.settings", icon: SettingsIcon },
   reports: { labelKey: "nav.reports", icon: TvReports },
   goals: { labelKey: "nav.goals", icon: TvGoals },
-  tradingplan: { labelKey: "nav.tradingPlan", icon: Map },
+  tradingplan: { labelKey: "nav.planGoals", icon: Map },
   appearance: { labelKey: "nav.appearance", icon: Palette },
   subscription: { labelKey: "nav.subscription", icon: CreditCard },
   // Monte-Carlo portait `BarChart3`, la MÊME icône que « Analyse » et que la
@@ -80,14 +80,35 @@ export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashbo
   brokers: { labelKey: "nav.brokers", icon: Cable },
 };
 
+/**
+ * Les raccourcis « G puis une lettre » (modèle Orbita) : une lettre par page
+ * de la barre, lue dans l'infobulle du dock.
+ * `useGoShortcuts` les écoute ; une lettre ne sert qu'une fois (test).
+ */
+export const PAGE_KEYS: Partial<Record<Page, string>> = {
+  dashboard: "D",
+  checklist: "K",
+  tradingplan: "P",
+  news: "N",
+  seasonality: "S",
+  journal: "J",
+  calendar: "C",
+  library: "B",
+  missed: "M",
+  analytics: "A",
+  mistakes: "E",
+  reports: "R",
+  montecarlo: "T",
+  insights: "I",
+};
+
 /** Libellé + icône de chaque section. */
 export const SECTION_META: Record<SectionId, { labelKey: TKey; icon: typeof LayoutDashboard }> = {
   dashboard: { labelKey: "nav.dashboard", icon: LayoutDashboard },
   preparation: { labelKey: "nav.groupPreparation", icon: ClipboardCheck },
   journal: { labelKey: "nav.groupJournal", icon: BookOpen },
   analysis: { labelKey: "nav.groupAnalysis", icon: BarChart3 },
-  coach: { labelKey: "nav.jarvis", icon: Bot },
-  strategy: { labelKey: "nav.groupStrategy", icon: Map },
+  jarvis: { labelKey: "nav.jarvis", icon: Bot },
   settings: { labelKey: "nav.settings", icon: SettingsIcon },
 };
 
@@ -113,11 +134,19 @@ export function defaultPageOfSection(id: SectionId): Page {
 }
 
 /**
- * Sections de la barre du bas mobile, autour du bouton d'ajout :
- * Accueil · Préparation · [+] · Journal · Analyse. Pas de menu « Plus » : les
- * sous-pages d'une section se parcourent par ses onglets, dans la page.
+ * LES PAGES DU DOCK — toutes, dans l'ordre d'une séance. Les réglages, le
+ * profil, l'apparence et l'abonnement vivent dans le menu du compte ; la boîte
+ * de réception, derrière la cloche.
  */
-export const MOBILE_SECTIONS: SectionId[] = ["dashboard", "preparation", "journal", "analysis"];
+export const DOCK_PAGES: readonly Page[] = SECTIONS.filter((s) => s.id !== "settings")
+  .flatMap((s) => s.pages as readonly Page[])
+  .filter((p) => !HIDDEN_PAGES.includes(p));
+
+/**
+ * Les raccourcis de la barre du bas (mobile) : Accueil · Journal · [+] ·
+ * Statistiques · Menu. « Menu » ouvre la liste de toutes les pages.
+ */
+export const MOBILE_PAGES: readonly Page[] = ["dashboard", "journal", "analytics"];
 
 /** Liste plate (ordre produit) — utilisée par la palette de commandes. */
 export const NAV_ITEMS: NavItem[] = PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map(navItem);

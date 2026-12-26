@@ -1,3 +1,4 @@
+import { enCount, frCount } from "@/shared/plural";
 import type { Trade, TradeStats } from "@/app/types";
 import type { BehaviorSignals } from "@/app/features/jarvis/behaviorSignals";
 import type { DailyRule } from "@/domain/edgeScore";
@@ -6,6 +7,7 @@ import { sampleVerdict, MIN_SAMPLE } from "@/modules/coaching";
 import { formatMoney } from "../copy/templates";
 import type { BriefEvidence, BriefSection, DailyBrief } from "./types";
 import { formatMoney as money } from "@/shared/currency";
+import { weekdayNames } from "@/shared/weekday";
 
 /**
  * Daily Brief (Step 6A) — le résumé contextualisé que Jarvis affiche à
@@ -26,8 +28,8 @@ export interface DailyBriefInput {
   goals?: { kind: string; target: number; current: number }[];
 }
 
-const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const WEEKDAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+const WEEKDAYS = weekdayNames("en-US", "long");
+const WEEKDAYS_FR = weekdayNames("fr-FR", "long");
 
 const GOAL_LABELS: Record<string, { fr: string; en: string }> = {
   capital: { fr: "Capital", en: "Capital" },
@@ -97,8 +99,8 @@ function disciplineSection(input: DailyBriefInput): BriefSection | null {
     });
     if (!verdict.sufficient) {
       lines.push({
-        fr: `Signal faible (${weakest.applicable} occurrences) — trop tôt pour conclure.`,
-        en: `Weak signal (${weakest.applicable} occurrences) — too early to conclude.`,
+        fr: `Signal faible (${frCount(weakest.applicable, "occurrence", "occurrences")}) — trop tôt pour conclure.`,
+        en: `Weak signal (${enCount(weakest.applicable, "occurrence", "occurrences")}) — too early to conclude.`,
       });
     }
   } else {
@@ -186,20 +188,20 @@ function temporalSection(input: DailyBriefInput): BriefSection | null {
   if (best && best.pnl > 0) {
     const low = best.trades < MIN_SAMPLE;
     lines.push({
-      fr: `Meilleur jour : ${weekdayFr(best.key)} — ${best.winRatePct ?? "—"} % sur ${best.trades} trades.`,
-      en: `Best day: ${best.key} — ${best.winRatePct ?? "—"}% over ${best.trades} trades.`,
+      fr: `Meilleur jour : ${weekdayFr(best.key)} — ${best.winRatePct ?? "—"} % sur ${frCount(best.trades, "trade", "trades")}.`,
+      en: `Best day: ${best.key} — ${best.winRatePct ?? "—"}% over ${enCount(best.trades, "trade", "trades")}.`,
     });
     if (low) {
       lines.push({
-        fr: `Signal faible (${best.trades} trades) — trop tôt pour conclure.`,
-        en: `Weak signal (${best.trades} trades) — too early to conclude.`,
+        fr: `Signal faible (${frCount(best.trades, "trade", "trades")}) — trop tôt pour conclure.`,
+        en: `Weak signal (${enCount(best.trades, "trade", "trades")}) — too early to conclude.`,
       });
     }
   }
   if (worst && worst.pnl < 0 && worst.key !== best?.key) {
     lines.push({
-      fr: `Jour le plus coûteux : ${weekdayFr(worst.key)} — ${signedMoney(worst.pnl, "fr")} sur ${worst.trades} trades.`,
-      en: `Costliest day: ${worst.key} — ${signedMoney(worst.pnl, "en")} over ${worst.trades} trades.`,
+      fr: `Jour le plus coûteux : ${weekdayFr(worst.key)} — ${signedMoney(worst.pnl, "fr")} sur ${frCount(worst.trades, "trade", "trades")}.`,
+      en: `Costliest day: ${worst.key} — ${signedMoney(worst.pnl, "en")} over ${enCount(worst.trades, "trade", "trades")}.`,
     });
   }
 

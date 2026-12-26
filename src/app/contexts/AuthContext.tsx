@@ -27,7 +27,8 @@ interface AuthContextType {
   logout: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextType | null>(null);
+/** Exporté pour les tests d'écran ; l'app lit `useAuth()`. */
+export const AuthContext = createContext<AuthContextType | null>(null);
 
 /** `true` quand le fournisseur a été posé par `EnsureAuthProvider`, HORS de
  *  l'application (`/fr`, `/pricing`). Voir `useIsStandaloneAuth`. */

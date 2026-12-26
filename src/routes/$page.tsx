@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, notFound } from "@tanstack/react-router";
 import PublicShell from "@/app/public/PublicShell";
-import { pageSeo } from "../shared/seo";
+import { pageSeo, SITE_NAME } from "../shared/seo";
 import { isPage } from "@/app/types";
 import { resolveLocation, pathForPage } from "@/app/utils/pageUrl";
 
@@ -41,14 +41,21 @@ export const Route = createFileRoute("/$page")({
     }
     if (!page) throw notFound();
   },
-  head: ({ params }) => {
+  // Le titre vient du dictionnaire de l'application, chargé À LA DEMANDE : la
+  // définition d'une route vit dans le chunk d'entrée, et l'importer ici en
+  // statique livrait 140 Ko de textes et toutes les icônes à la vitrine.
+  head: async ({ params }) => {
+    const [{ pageTitle }, { en }] = await Promise.all([
+      import("@/app/shell/pageTitle"),
+      import("@/app/i18n/translations"),
+    ]);
     // Le garde est appliqué INLINE : stocker son résultat dans un booléen
     // ferait perdre le rétrécissement de type à TypeScript sur la ligne
     // suivante, et `pathForPage` n'accepte qu'une page réelle.
     const path = isPage(params.page) ? pathForPage(params.page) : "/";
     return pageSeo({
-      title: "TradeVault",
-      description: "Journal de trading et coach IA.",
+      title: isPage(params.page) ? pageTitle(params.page, en) : SITE_NAME,
+      description: "Trading journal and AI coach.",
       path,
       index: false,
     });

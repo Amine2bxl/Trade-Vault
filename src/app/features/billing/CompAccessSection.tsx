@@ -1,10 +1,11 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useState } from "react";
 import { Gift, Plus, Trash2, ShieldCheck } from "@/shared/ui/icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { Button, Input, SelectPicker } from "@/shared/ui";
-import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/app/utils/pricing";
+import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/domain/plans";
 
 /**
  * Accès offert — le panneau du propriétaire.
@@ -81,7 +82,7 @@ export default function CompAccessSection() {
       toast(t("comp.convertFailed"), "error");
       return;
     }
-    toast(t("comp.convertDone").replace("{n}", String(r.converted)), "success");
+    toast(fill(t("comp.convertDone"), { n: r.converted }), "success");
   };
 
   const reload = useCallback(async () => {
@@ -127,7 +128,7 @@ export default function CompAccessSection() {
   };
 
   return (
-    <div className="glass-strong space-y-4 rounded-3xl p-5">
+    <div className="glass space-y-4 rounded-3xl p-5">
       <div className="flex items-center gap-2.5">
         <span className="grid h-8 w-8 place-items-center rounded-lg tv-accent-fill">
           <Gift className="h-4 w-4" />

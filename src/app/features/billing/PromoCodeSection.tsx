@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { Button, DateField, Input, SelectPicker } from "@/shared/ui";
-import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/app/utils/pricing";
+import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/domain/plans";
 
 /**
  * Codes promo — le panneau du propriétaire.
@@ -166,7 +166,7 @@ export default function PromoCodeSection() {
   };
 
   return (
-    <div className="glass-strong space-y-4 rounded-3xl p-5">
+    <div className="glass space-y-4 rounded-3xl p-5">
       <div className="flex items-center gap-2.5">
         <span className="grid h-8 w-8 place-items-center rounded-lg bg-amber-500">
           <Tag className="h-4 w-4 text-white" />
@@ -263,9 +263,7 @@ export default function PromoCodeSection() {
                     </span>
                     <span
                       className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                        p.active
-                          ? "bg-emerald-400/10 text-emerald-300"
-                          : "bg-white/[0.05] text-slate-500"
+                        p.active ? "bg-emerald-400/10 text-white" : "bg-white/[0.05] text-slate-500"
                       }`}
                     >
                       {p.active ? t("promo.active") : t("promo.paused")}
@@ -278,7 +276,7 @@ export default function PromoCodeSection() {
                       ? ` · ${p.uses_count}/${p.max_uses}`
                       : ` · ${p.uses_count} ${t("promo.uses")}`}
                     {p.expires_at
-                      ? ` · ${t("promo.expires")} ${new Date(p.expires_at).toLocaleDateString()}`
+                      ? ` · ${t("promo.expires")} ${new Date(p.expires_at).toLocaleDateString(lang)}`
                       : ""}
                     {p.note ? ` · ${p.note}` : ""}
                   </div>
@@ -298,7 +296,7 @@ export default function PromoCodeSection() {
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg transition disabled:opacity-50 ${
                     p.active
                       ? "text-slate-500 hover:bg-white/[0.06] hover:text-slate-200"
-                      : "text-emerald-400 hover:bg-emerald-500/10"
+                      : "text-emerald-400 hover:bg-white/[0.06]"
                   }`}
                 >
                   <Power className="h-4 w-4" />
@@ -346,7 +344,7 @@ export default function PromoCodeSection() {
                                 : `-${p.discount_percent ?? 0}%`}
                           </span>
                           <span className="tv-figure tv-figure-secondary text-[10px] text-slate-600">
-                            {new Date(r.created_at).toLocaleDateString()}
+                            {new Date(r.created_at).toLocaleDateString(lang)}
                           </span>
                           <button
                             onClick={() => revoke(r)}

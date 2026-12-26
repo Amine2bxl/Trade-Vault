@@ -12,7 +12,7 @@ import { useT } from "@/app/i18n/LanguageContext";
  * rejouer qu'une fois.
  */
 
-const CONFETTI_COLORS = ["#22e08a", "#5bf0ab", "#12b981", "#e7e9ec", "#f59e0b"];
+const CONFETTI_COLORS = ["#ffffff", "#dfe3e7", "#9aa1a8", "#e7e9ec", "#6b7077"];
 
 interface Piece {
   left: number;
@@ -70,7 +70,7 @@ export default function UpgradeSuccessOverlay({
       </div>
 
       {/* Carte de confirmation. */}
-      <div className="relative w-full max-w-sm rounded-3xl border border-white/[0.12] bg-[#08111e]/95 p-6 text-center shadow-[0_40px_120px_-40px_rgba(0,0,0,.9)] backdrop-blur-xl animate-scale-in">
+      <div className="relative w-full max-w-sm rounded-3xl border border-white/[0.12] bg-[#0d0e10] p-6 text-center border-white/15 shadow-[0_40px_120px_-40px_rgba(0,0,0,.9)] animate-scale-in">
         <button
           onClick={onClose}
           aria-label={t("upgradeOk.close")}
@@ -79,8 +79,8 @@ export default function UpgradeSuccessOverlay({
           <X className="h-4 w-4" />
         </button>
 
-        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-500">
-          <CheckCircle2 className="h-8 w-8 text-[#04101a]" strokeWidth={2.5} />
+        <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-white/10 border border-white/25">
+          <CheckCircle2 className="h-8 w-8 text-white" strokeWidth={2.5} />
         </span>
 
         <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight text-white">

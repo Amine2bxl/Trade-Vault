@@ -125,3 +125,29 @@ export function dayToneBorder(tone: DayTone): string {
   if (sign < 0) return "rgb(var(--tv-chart-red-rgb) / 0.38)";
   return "rgb(148 163 184 / 0.32)";
 }
+
+/**
+ * LA PLAQUE D'UNE CASE — la version « calendrier de performance » : plus
+ * lisible d'un balayage de page, comme la référence du propriétaire (cases
+ * pleines, vert ou rouge francs). L'intensité suit toujours l'ampleur du jour
+ * dans le mois, mais la courbe est adoucie (racine) pour que les journées
+ * moyennes se voient aussi, et le liseré reste discret — c'est le fond qui
+ * porte la couleur. `dayToneFill` / `dayToneBorder` restent inchangés pour
+ * les autres surfaces qui les lisent.
+ */
+export function dayTileFill(tone: DayTone, intensity: number): string {
+  const k = Math.pow(Math.min(1, Math.max(0, intensity)), 0.65);
+  const alpha = (0.11 + 0.25 * k).toFixed(3);
+  const sign = tone.kind === "win" ? 1 : tone.kind === "loss" ? -1 : Math.sign(tone.net);
+  if (tone.kind === "flat" || sign === 0) return "rgb(148 163 184 / 0.07)";
+  return sign > 0
+    ? `rgb(var(--tv-chart-green-rgb) / ${alpha})`
+    : `rgb(var(--tv-chart-red-rgb) / ${alpha})`;
+}
+
+export function dayTileBorder(tone: DayTone): string {
+  const sign = tone.kind === "win" ? 1 : tone.kind === "loss" ? -1 : Math.sign(tone.net);
+  if (sign > 0) return "rgb(var(--tv-chart-green-rgb) / 0.24)";
+  if (sign < 0) return "rgb(var(--tv-chart-red-rgb) / 0.24)";
+  return "rgb(148 163 184 / 0.16)";
+}

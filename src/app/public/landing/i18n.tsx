@@ -27,6 +27,7 @@ import {
 // La langue servie vit dans `shared/lang.ts` — un module sans dépendance, pour
 // que `__root.tsx` puisse la lire sans traîner tout ce dictionnaire dans le
 // chunk d'entrée de chaque route. Réexportée ici par commodité.
+import { frenchSpaces } from "@/shared/frenchSpaces";
 export { SSR_LANG } from "@/shared/lang";
 import { SSR_LANG, FR_PREFIX } from "@/shared/lang";
 import { lireLePassage, noterLePassage } from "./langSwap";
@@ -368,8 +369,8 @@ const M: Record<string, Msg> = {
     fr: "Trop de tentatives. Attends une minute, puis réessaie.",
   },
   "auth.err.network": {
-    en: "Can't reach TradeVault. Check your connection and try again.",
-    fr: "Impossible de joindre TradeVault. Vérifie ta connexion et réessaie.",
+    en: "Can't reach LUNEA. Check your connection and try again.",
+    fr: "Impossible de joindre LUNEA. Vérifie ta connexion et réessaie.",
   },
   "auth.err.oauth_failed": {
     en: "Google sign-in didn't go through. Try again, or use your email.",
@@ -404,7 +405,7 @@ const M: Record<string, Msg> = {
     en: "Password updated. Opening your journal…",
     fr: "Mot de passe mis à jour. Ouverture de ton journal…",
   },
-  "reset.back": { en: "Back to TradeVault", fr: "Retour à TradeVault" },
+  "reset.back": { en: "Back to LUNEA", fr: "Retour à LUNEA" },
   "nav.product": { en: "Product", fr: "Produit" },
 
   "nav.problem": { en: "Problem", fr: "Problème" },
@@ -416,6 +417,8 @@ const M: Record<string, Msg> = {
      hésite entre les deux ; là, le premier ouvre une session existante, le
      second en crée une. La modale laisse basculer de l'un à l'autre, donc se
      tromper ne coûte rien. */
+  "nav.menu": { en: "Menu", fr: "Menu" },
+  "nav.groupNavigate": { en: "Main navigation", fr: "Navigation principale" },
   "nav.signin": { en: "Log in", fr: "Se connecter" },
   "nav.cta": { en: "Get Started", fr: "Commencer" },
   "nav.cta.plan": { en: "Get Started", fr: "Commencer" },
@@ -435,8 +438,8 @@ const M: Record<string, Msg> = {
   "hero.h1a": { en: "You know how to trade.", fr: "Tu sais trader." },
 
   "hero.sub": {
-    en: "TradeVault reads your history and puts a number on what indiscipline costs you - size drift after a loss, overtrading, off-plan entries - then hands you one rule to hold tomorrow.",
-    fr: "TradeVault lit ton historique et chiffre ce que l'indiscipline te coûte - dérive de taille après une perte, overtrading, entrées hors plan - puis te donne une seule règle à tenir demain.",
+    en: "LUNEA reads your history and puts a number on what indiscipline costs you (size drift after a loss, overtrading, off-plan entries), then hands you one rule to hold tomorrow.",
+    fr: "LUNEA lit ton historique et chiffre ce que l'indiscipline te coûte (taille qui grossit après une perte, overtrading, entrées hors plan), puis te donne une seule règle à tenir demain.",
   },
   /* LE TITRE SE LIT EN TROIS TEMPS, ET LE TROISIÈME EST ACCENTUÉ.
      Le second membre restait gris : il énonce le problème, et peindre un
@@ -450,7 +453,7 @@ const M: Record<string, Msg> = {
      un bon titre : il nomme une douleur que la cible reconnaît en une
      seconde. Mais les DEUX temps y disaient la même chose — un constat,
      puis le même constat en plus dur. On sortait du héros en sachant qu'on
-     a un problème, sans savoir ce que TradeVault en fait.
+     a un problème, sans savoir ce que LUNEA en fait.
      Le second temps devient donc la promesse, et c'est le
      différenciateur que personne d'autre ne peut écrire : mettre un
      MONTANT sur une règle cassée. La douleur reste au premier temps, où
@@ -468,7 +471,7 @@ const M: Record<string, Msg> = {
      en troisième rang, en simple lien, derrière l'inscription et les tarifs. */
   "hero.demo": { en: "Watch the demo", fr: "Voir la démo" },
   "hero.demo.len": { en: "20 s", fr: "20 s" },
-  "demo.title": { en: "TradeVault in 20 seconds", fr: "TradeVault en 20 secondes" },
+  "demo.title": { en: "LUNEA in 20 seconds", fr: "LUNEA en 20 secondes" },
   "hero.t1": { en: "No credit card", fr: "Sans carte bancaire" },
   "hero.t2": { en: "Set up in 2 minutes", fr: "Prêt en 2 minutes" },
   /* « Sans abonnement » est devenu faux le jour où le mensuel est revenu.
@@ -518,8 +521,8 @@ const M: Record<string, Msg> = {
      plus le produit. Le sous-titre le nomme donc une fois, ce qui est la
      seule mention autorisée dans le héros. */
   "v2.hero.sub.a": {
-    en: "TradeVault reads your journal, turns your mistakes into euros, and hands you ",
-    fr: "TradeVault lit ton journal, convertit tes erreurs en euros, et te donne ",
+    en: "LUNEA reads your journal, turns your mistakes into euros, and hands you ",
+    fr: "LUNEA lit ton journal, convertit tes erreurs en euros, et te donne ",
   },
   "v2.hero.sub.b": {
     en: "one thing to fix tomorrow",
@@ -535,8 +538,8 @@ const M: Record<string, Msg> = {
   "cout.title.a": { en: "Every one of them has", fr: "Chacun d'eux a" },
   "cout.title.b": { en: "a price.", fr: "un prix." },
   "cout.sub": {
-    en: "Not a feeling, a figure. TradeVault counts each mistake you tick, prices it against your own risk, and tracks whether it recedes.",
-    fr: "Pas une impression, un chiffre. TradeVault compte chaque erreur que tu coches, la chiffre sur ton propre risque, et suit si elle recule.",
+    en: "Not a feeling, a figure. LUNEA counts each mistake you tick, prices it against your own risk, and tracks whether it recedes.",
+    fr: "Pas une impression, un chiffre. LUNEA compte chaque erreur que tu coches, la chiffre sur ton propre risque, et suit si elle recule.",
   },
 
   "v2.s2.t": {
@@ -544,8 +547,8 @@ const M: Record<string, Msg> = {
     fr: "Demande n'importe quoi. Il répond depuis tes trades.",
   },
   "v2.s2.d": {
-    en: "Every claim carries its number, its period and its sample size. It analyses your past - it never predicts the market.",
-    fr: "Chaque affirmation porte son chiffre, sa période et son échantillon. Il analyse ton passé - jamais le marché à venir.",
+    en: "Every claim carries its number, its period and its sample size. It analyses your past and never predicts the market.",
+    fr: "Chaque affirmation porte son chiffre, sa période et son échantillon. Il analyse ton passé, jamais le marché à venir.",
   },
   "v2.s3.t": {
     en: "Which setup pays you. Which one bleeds you.",
@@ -598,8 +601,8 @@ const M: Record<string, Msg> = {
      Le texte alternatif décrit L'ÉCRAN, jamais le résultat qu'on y voit :
      une capture montre le compte d'un trader, pas une promesse. */
   "shot.dashboard.alt": {
-    en: "The TradeVault dashboard: equity curve, key stats and the day's trades.",
-    fr: "Le tableau de bord TradeVault : courbe de capital, statistiques et trades du jour.",
+    en: "The LUNEA dashboard: equity curve, key stats and the day's trades.",
+    fr: "Le tableau de bord LUNEA : courbe de capital, statistiques et trades du jour.",
   },
 
   "shot.jarvis.alt": {
@@ -631,8 +634,8 @@ const M: Record<string, Msg> = {
      synchro broker, il n'y a pas d'API : import CSV, copier-coller, saisie,
      démo). */
   "platforms.label": {
-    en: "Your trades get in - instantly",
-    fr: "Tes trades entrent - en un instant",
+    en: "Start your way",
+    fr: "Commence comme tu veux",
   },
   "platforms.i1": { en: "Universal CSV import", fr: "Import CSV universel" },
   "platforms.i2": { en: "Copy & paste", fr: "Copier-coller" },
@@ -655,8 +658,8 @@ const M: Record<string, Msg> = {
     fr: "Tu prends des trades que ton plan n'autorise pas",
   },
   "problem.p2.d": {
-    en: "FOMO, boredom, the need to win it back. The setup was on no list - and there was nothing to stop you.",
-    fr: "FOMO, ennui, besoin de se refaire. Le setup n'était sur aucune liste - et rien ne t'a arrêté.",
+    en: "FOMO, boredom, the need to win it back. The setup was on no list, and nothing stopped you.",
+    fr: "FOMO, ennui, besoin de se refaire. Le setup n'était sur aucune liste, et rien ne t'a arrêté.",
   },
   "problem.p3.t": { en: "You have no idea what it costs", fr: "Tu ignores ce que ça te coûte" },
   "problem.p3.d": {
@@ -672,7 +675,7 @@ const M: Record<string, Msg> = {
     fr: "La plupart des resets ne sont pas un échec de stratégie. C'est une règle cassée après une perte.",
   },
   "anchor.a.l": { en: "One challenge reset", fr: "Un reset de challenge" },
-  "anchor.a.v": { en: "€200-600", fr: "200-600 €" },
+  "anchor.a.v": { en: "€200–600", fr: "200 à 600 €" },
   "anchor.a.d": {
     en: "Paid again, every time, market price.",
     fr: "Repayé à chaque fois, prix du marché.",
@@ -685,19 +688,19 @@ const M: Record<string, Msg> = {
      publicitaire, pas de widget social, et les cookies de Stripe
      et Google déposés sur LEURS pages, pas sur la nôtre. */
   "cookie.pill": { en: "Cookies", fr: "Cookies" },
-  "cookie.aria": { en: "Cookie preferences", fr: "Préférences de cookies" },
+  "cookie.aria": { en: "Cookies: preferences", fr: "Cookies : préférences" },
   "cookie.done.aria": {
-    en: "Cookies accepted - review preferences",
-    fr: "Cookies acceptés - revoir les préférences",
+    en: "Cookies accepted: review preferences",
+    fr: "Cookies acceptés : revoir les préférences",
   },
   "cookie.title": { en: "Cookies and local storage", fr: "Cookies et stockage local" },
   "cookie.body": {
-    en: "TradeVault stores what it needs to keep you signed in and remember your settings. No analytics tag, no advertising pixel, no social widget.",
-    fr: "TradeVault stocke ce qu'il faut pour te garder connecté et retenir tes réglages. Aucune balise de mesure d'audience, aucun pixel publicitaire, aucun widget social.",
+    en: "LUNEA stores what it needs to keep you signed in and remember your settings. No analytics tag, no advertising pixel, no social widget.",
+    fr: "LUNEA stocke ce qu'il faut pour te garder connecté et retenir tes réglages. Aucune balise de mesure d'audience, aucun pixel publicitaire, aucun widget social.",
   },
   "cookie.note": {
-    en: "Stripe and Google set their own cookies on their own pages when you go there to pay or sign in. Never on TradeVault itself.",
-    fr: "Stripe et Google déposent leurs propres cookies sur leurs propres pages, quand tu y vas pour payer ou te connecter. Jamais sur TradeVault même.",
+    en: "Stripe and Google set their own cookies on their own pages when you go there to pay or sign in. Never on LUNEA itself.",
+    fr: "Stripe et Google déposent leurs propres cookies sur leurs propres pages, quand tu y vas pour payer ou te connecter. Jamais sur LUNEA même.",
   },
   "cookie.more": { en: "Read the details", fr: "Lire le détail" },
   "cookie.accept": { en: "Accept", fr: "J'accepte" },
@@ -711,8 +714,8 @@ const M: Record<string, Msg> = {
   "proof.title.a": { en: "Built by a trader,", fr: "Conçu par un trader," },
   "proof.title.b": { en: "for traders.", fr: "pour les traders." },
   "proof.body": {
-    en: "TradeVault isn't another spreadsheet. It's the tool I wanted the year I kept breaking the same rule and calling it bad luck.",
-    fr: "TradeVault n'est pas un tableur de plus. C'est l'outil que je voulais l'année où je cassais la même règle en appelant ça de la malchance.",
+    en: "LUNEA isn't another spreadsheet. It's the tool I wanted the year I kept breaking the same rule and calling it bad luck.",
+    fr: "LUNEA n'est pas un tableur de plus. C'est l'outil que je voulais l'année où je cassais la même règle en appelant ça de la malchance.",
   },
 
   "proof.f1.l": { en: "metrics per trade", fr: "métriques calculées sur chaque trade" },
@@ -721,10 +724,10 @@ const M: Record<string, Msg> = {
 
   "proof.f3.l": { en: "AI coach available", fr: "coach IA disponible" },
   "proof.quote": {
-    en: "I built TradeVault because no journal ever told me why I was losing. It doesn't promise gains - it shows what your data says, names the habit behind it, and leaves the decision to you.",
-    fr: "J'ai construit TradeVault parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains - il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
+    en: "I built LUNEA because no journal ever told me why I was losing. It doesn't promise gains: it shows what your data says, names the habit behind it, and leaves the decision to you.",
+    fr: "J'ai construit LUNEA parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains : il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
   },
-  "proof.author": { en: "TradeVault's creator", fr: "Le créateur de TradeVault" },
+  "proof.author": { en: "LUNEA's creator", fr: "Le créateur de LUNEA" },
   "proof.author.sub": { en: "Trader, and first user", fr: "Trader, et premier utilisateur" },
   "proof.cta.t": { en: "Ready to transform your trading?", fr: "Prêt à transformer ton trading ?" },
   "proof.cta.d": {
@@ -752,11 +755,11 @@ const M: Record<string, Msg> = {
   "trust.t2": { en: "No orders, ever", fr: "Aucun ordre, jamais" },
   /* « Aucun accès à ton courtier » est devenu inexact avec la synchro
      Tradovate (lecture seule, sur l'offre payante). Ce qui reste vrai, et
-     vérifiable : TradeVault ne passe jamais d'ordre, n'écrit jamais chez le
+     vérifiable : LUNEA ne passe jamais d'ordre, n'écrit jamais chez le
      courtier. */
   "trust.d2": {
-    en: "Read-only, always. TradeVault never places a trade.",
-    fr: "Lecture seule, toujours. TradeVault ne passe jamais un trade.",
+    en: "Read-only, always. LUNEA never places a trade.",
+    fr: "Lecture seule, toujours. LUNEA ne passe jamais un trade.",
   },
   "trust.t3": { en: "Your data is yours", fr: "Tes données t'appartiennent" },
   "trust.d3": { en: "Full export, anytime.", fr: "Export complet, à tout moment." },
@@ -826,8 +829,8 @@ const M: Record<string, Msg> = {
     fr: "Le gratuit est-il vraiment gratuit ?",
   },
   "price.faq1.a": {
-    en: "Yes. No deadline, no card, nothing that expires. Ten new trades a month is the only limit.",
-    fr: "Oui. Sans échéance, sans carte, rien qui expire. Dix nouveaux trades par mois, c'est la seule limite.",
+    en: "Yes. No deadline, no card, nothing that expires. The limits: ten new trades a month, one account, three questions a day to Jarvis.",
+    fr: "Oui. Sans échéance, sans carte, rien qui expire. Les limites : dix nouveaux trades par mois, un compte, trois questions par jour à Jarvis.",
   },
   "price.faq2.q": {
     en: "What if I stay on the free plan?",
@@ -847,15 +850,15 @@ const M: Record<string, Msg> = {
   },
   "price.faq4.q": { en: "How do I pay?", fr: "Comment payer ?" },
   "price.faq4.a": {
-    en: "By card, through Stripe. Your card number never reaches TradeVault.",
-    fr: "Par carte, via Stripe. Ton numéro de carte n'atteint jamais TradeVault.",
+    en: "By card, through Stripe. Your card number never reaches LUNEA.",
+    fr: "Par carte, via Stripe. Ton numéro de carte n'atteint jamais LUNEA.",
   },
 
   /* pricing */
   "pricing.tag": { en: "Pricing", fr: "Tarifs" },
   "pricing.title": {
-    en: "A failed challenge costs more than TradeVault for life",
-    fr: "Un challenge raté coûte plus que TradeVault à vie",
+    en: "A failed challenge costs more than LUNEA for life",
+    fr: "Un challenge raté coûte plus que LUNEA à vie",
   },
 
   "pricing.trust1": { en: "Free plan forever", fr: "Offre gratuite à vie" },
@@ -889,8 +892,8 @@ const M: Record<string, Msg> = {
     fr: "C'est encore un journal de trading ?",
   },
   "faq.a1": {
-    en: "A journal records. TradeVault diagnoses: it checks your own rules on every trade, prices your recurring mistakes, scores your discipline out of 100 and gives you one thing to fix.",
-    fr: "Un journal enregistre. TradeVault diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, note ta discipline sur 100 et te donne une seule chose à corriger.",
+    en: "A journal records. LUNEA diagnoses: it checks your own rules on every trade, prices your recurring mistakes, shows the share of trades you took without a mistake and gives you one thing to fix.",
+    fr: "Un journal enregistre. LUNEA diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, montre la part de tes trades pris sans erreur et te donne une seule chose à corriger.",
   },
   "faq.q2": {
     en: "Does it predict the market or give signals?",
@@ -905,8 +908,8 @@ const M: Record<string, Msg> = {
     fr: "Je suis en challenge prop firm. Concrètement, ça me sert à quoi ?",
   },
   "faq.a3": {
-    en: "It watches the behaviours that end challenges: size drift after a loss, over-traded days, off-plan entries. You get what each one costs you, a discipline score out of 100, and one rule for the next session.",
-    fr: "Il surveille les comportements qui font échouer un challenge : dérive de taille après une perte, journées sur-tradées, entrées hors plan. Tu obtiens le coût de chacun, un score de discipline sur 100, et une règle pour la séance suivante.",
+    en: "It watches the behaviours that end challenges: size drift after a loss, over-traded days, off-plan entries. You get what each one costs you, the share of trades taken without a mistake, and one rule for the next session.",
+    fr: "Il surveille les comportements qui font échouer un challenge : dérive de taille après une perte, journées sur-tradées, entrées hors plan. Tu obtiens le coût de chacun, la part de trades pris sans erreur, et une règle pour la séance suivante.",
   },
 
   "faq.q5": {
@@ -914,16 +917,16 @@ const M: Record<string, Msg> = {
     fr: "Mes données de trading sont-elles sécurisées ?",
   },
   "faq.a5": {
-    en: "Encrypted in transit and at rest. Stripe payments. We never touch your broker account, and your full history is exportable at any time.",
-    fr: "Chiffrées en transit et au repos. Paiements Stripe. On ne touche jamais à ton compte de courtage, et ton historique complet est exportable à tout moment.",
+    en: "Encrypted in transit and at rest. Stripe payments. We never place an order on your broker account, and your full history is exportable at any time.",
+    fr: "Chiffrées en transit et au repos. Paiements Stripe. On ne passe jamais d'ordre sur ton compte de courtage, et ton historique complet est exportable à tout moment.",
   },
   "faq.q6": {
     en: "Can I import my existing history?",
     fr: "Puis-je importer mon historique existant ?",
   },
   "faq.a6": {
-    en: "Yes. Import a CSV from your broker and TradeVault structures it automatically - or paste, log by hand, or start with demo trades.",
-    fr: "Oui. Importe un CSV depuis ton courtier et TradeVault structure tout automatiquement - ou colle, saisis à la main, ou démarre avec des trades de démo.",
+    en: "Yes. Import a CSV from your broker and LUNEA structures it automatically. Or paste, log by hand, or start with demo trades.",
+    fr: "Oui. Importe un CSV depuis ton courtier et LUNEA structure tout automatiquement. Ou colle, saisis à la main, ou démarre avec des trades de démo.",
   },
 
   "cta.note": {
@@ -944,12 +947,17 @@ const M: Record<string, Msg> = {
     fr: "Compte de démonstration · trades d'exemple",
   },
 
+  "lq.jarvis.demo": {
+    en: "Example answer · figures computed on the demo account",
+    fr: "Réponse d'exemple · chiffres calculés sur le compte de démonstration",
+  },
+
   "lq.how.tag": { en: "How it works", fr: "Comment ça marche" },
   "lq.how.title.a": { en: "Four gestures.", fr: "Quatre gestes." },
   "lq.how.title.b": { en: "One habit that sticks.", fr: "Une habitude qui tient." },
   "lq.how.sub": {
-    en: "The loop TradeVault runs with you, session after session.",
-    fr: "La boucle que TradeVault tient avec toi, séance après séance.",
+    en: "The loop LUNEA runs with you, session after session.",
+    fr: "La boucle que LUNEA tient avec toi, séance après séance.",
   },
   "lq.how.1.t": { en: "Log", fr: "Note" },
   "lq.how.1.d": {
@@ -1030,8 +1038,8 @@ const M: Record<string, Msg> = {
   "footer.r3": { en: "FAQ", fr: "FAQ" },
   "footer.r4": { en: "Contact", fr: "Contact" },
   "footer.rights": {
-    en: "© 2026 TradeVault. All rights reserved.",
-    fr: "© 2026 TradeVault. Tous droits réservés.",
+    en: "© 2026 LUNEA. All rights reserved.",
+    fr: "© 2026 LUNEA. Tous droits réservés.",
   },
   "footer.legal": { en: "Legal", fr: "Légal" },
   "footer.privacy": { en: "Privacy", fr: "Confidentialité" },
@@ -1047,5 +1055,5 @@ const M: Record<string, Msg> = {
 export function tr(lang: LandingLang, key: LandingKey): string {
   const m = M[key];
   if (!m) return key;
-  return m[lang] ?? m.en;
+  return lang === "fr" ? frenchSpaces(m.fr) : (m[lang] ?? m.en);
 }

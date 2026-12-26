@@ -4,15 +4,15 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import ThemeSettings from "./ThemeSettings";
 import ThemeStudioModal from "./ThemeStudioModal";
+import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
+import CursorSection from "./CursorSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
-import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
+import { usePageActions } from "@/app/contexts/PageActionsContext";
 
 export default function Appearance() {
   const { t } = useT();
   const { createTheme, active } = useTheme();
-  const { boxRef, height } = useAvailableHeight();
 
   const [studioId, setStudioId] = useState<string | null>(null);
 
@@ -35,27 +35,11 @@ export default function Appearance() {
     setStudioId(id);
   };
 
-  /* MÊME TRAITEMENT QUE RÉGLAGES, PROFIL ET ABONNEMENT : le titre et l'action
-     de la page vivent dans la barre de tête, pas dans un bandeau de pleine
-     largeur au-dessus d'une carte qui répète le même mot. */
-  const lead = useMemo(
-    () => (
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Palette className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-        <span className="tv-label shrink-0 text-slate-400">{t("appearance.title")}</span>
-        <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-white/[0.12] md:block" />
-        <span className="tv-row-label hidden truncate md:block">{t("appearance.subtitle")}</span>
-      </div>
-    ),
-    [t],
-  );
-  usePageLead(lead);
-
   const actions = useMemo(
     () => (
       <Button variant="accent" size="sm" onClick={handleCreateTheme} className="shrink-0">
         <Palette className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{t("studio.create")}</span>
+        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("studio.create")}</span>
       </Button>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -64,7 +48,7 @@ export default function Appearance() {
   usePageActions(actions);
 
   return (
-    <PageContainer ref={boxRef} measure="settings" fit height={height} className="space-y-6">
+    <PageContainer measure="settings" className="space-y-6">
       {/* La carte héros commune aux réglages : le thème actif, ses trois
           couleurs dans le disque. */}
       <SettingsHero
@@ -79,13 +63,23 @@ export default function Appearance() {
         }
         eyebrow={t("appearance.active")}
         title={active.name}
-        subtitle={t("appearance.subtitle")}
       />
       {/* La grille des thèmes défile dans la colonne ; le thème actif reste
           en tête. */}
-      <ScrollArea className="tv-grow animate-fade-in-up stagger-1">
+      <ScrollArea className="animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
-          <WallpaperSection />
+          {/* Très large (2xl) : environnement et curseur à gauche, photo à
+              droite — une rangée au lieu de trois (D-028). */}
+          <div className="grid gap-5 2xl:grid-cols-2">
+            <div className="space-y-5">
+              <SceneSection />
+              {/* Un écran tactile n'a pas de curseur à choisir. */}
+              <div className="[@media(hover:none)]:hidden">
+                <CursorSection />
+              </div>
+            </div>
+            <WallpaperSection />
+          </div>
           <ThemeSettings />
         </div>
       </ScrollArea>

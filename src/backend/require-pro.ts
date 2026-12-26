@@ -37,7 +37,7 @@ const REQUIRE_PRO = process.env.AI_REQUIRE_PRO === "true";
  *  so the UI can prompt an upgrade. */
 class ProRequiredError extends Error {
   constructor() {
-    super("PRO_REQUIRED: an active TradeVault Pro plan or trial is required to use AI features.");
+    super("PRO_REQUIRED: an active LUNEA Pro plan or trial is required to use AI features.");
     this.name = "ProRequiredError";
   }
 }

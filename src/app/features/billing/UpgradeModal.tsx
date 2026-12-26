@@ -27,7 +27,6 @@ export default function UpgradeModal({ open, onClose }: { open: boolean; onClose
         <div className="mb-4 flex items-start justify-between gap-4">
           <div>
             <h2 className="pw-title !text-[1.35rem]">{t("subpage.pw.title")}</h2>
-            <p className="mt-1 text-[13px] text-slate-400">{t("subpage.pw.sub")}</p>
           </div>
           <button
             onClick={onClose}

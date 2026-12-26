@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 import {
   ArrowRight,
@@ -214,7 +215,7 @@ export default function SubscriptionSection({
             type="button"
             onClick={() => setPromo(undefined)}
             aria-label={t("billing.promoRemove")}
-            className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-emerald-300/70 transition hover:text-emerald-200"
+            className="grid h-6 w-6 shrink-0 place-items-center rounded-md text-white/70 transition hover:text-white"
           >
             <X className="h-3.5 w-3.5" />
           </button>
@@ -285,7 +286,6 @@ export default function SubscriptionSection({
           <h2 id="pw-title" className="pw-title">
             {upgrade ? t("subpage.upsell.title") : t("subpage.pw.title")}
           </h2>
-          <p className="pw-sub">{upgrade ? t("subpage.upsell.sub") : t("subpage.pw.sub")}</p>
         </header>
       )}
 
@@ -301,7 +301,7 @@ export default function SubscriptionSection({
           >
             {formatPnl(erreurs.totalCost)}
           </span>
-          <span>{t("subpage.pw.teaser").replace("{n}", String(erreurs.tradesWithMistakes))}</span>
+          <span>{fill(t("subpage.pw.teaser"), { n: erreurs.tradesWithMistakes })}</span>
         </p>
       )}
 

@@ -1,0 +1,599 @@
+/* LUNEA — pages (News, Analyses, Tableau de bord) : plaques opaques, accents blancs. */
+
+/* ── NEWS : LA TERRE LIBRE, LE FIL À DROITE (2026-12-20) ────────────────
+   Deux colonnes sur grand écran : la Terre à gauche, collante pendant que le
+   fil défile ; à droite trois filtres, puis le fil. Aucune plaque : la Terre
+   flotte sur le fond de la page, le fil n'est qu'une suite de lignes. Sur
+   téléphone, la Terre passe au-dessus, plus courte. */
+.nw-layout {
+  display: grid;
+  gap: 4px;
+}
+@media (min-width: 1024px) {
+  .nw-layout {
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: start;
+    gap: 40px;
+  }
+  .nw-globe-col {
+    position: sticky;
+    top: 20px;
+    height: clamp(520px, calc(100dvh - 250px), 860px);
+  }
+  .nw-globe {
+    height: 100%;
+  }
+  /* LE FIL SEUL DÉFILE : la page des news ne défile pas, les filtres et la
+     Terre restent posés. */
+  .nw-feed-col {
+    display: flex;
+    height: clamp(520px, calc(100dvh - 250px), 860px);
+    min-height: 0;
+    flex-direction: column;
+  }
+  .nw-feed-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-right: 6px;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.16) transparent;
+  }
+  .nw-feed-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .nw-feed-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.14);
+  }
+  .nw-feed-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ── LES VILLES AUTOUR DE LA TERRE ── nom toujours lisible, données au
+   survol : la semaine de la place, la prochaine publication et son heure. */
+.nw-cities {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.nw-city-slot {
+  position: absolute;
+  pointer-events: auto;
+  transform: translate(-50%, -50%);
+}
+.nw-city {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--tv-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    color 160ms var(--lg-out),
+    background-color 160ms var(--lg-out),
+    border-color 160ms var(--lg-out);
+}
+.nw-city:hover,
+.nw-city.is-on {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.nw-city:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.4);
+  outline-offset: 2px;
+}
+.nw-city-name {
+  letter-spacing: 0.01em;
+}
+.nw-city-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--tv-highlight);
+  box-shadow: 0 0 6px rgb(255 255 255 / 0.7);
+}
+.nw-city-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: 5;
+  width: 220px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  text-align: left;
+}
+.nw-city-slot[data-side="right"] .nw-city-pop {
+  right: 0;
+  left: auto;
+  transform: none;
+}
+.nw-city-slot[data-side="left"] .nw-city-pop {
+  left: 0;
+  transform: none;
+}
+.nw-city-slot[data-low="true"] .nw-city-pop {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+.nw-city-pop-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.nw-city-pop-city {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.nw-city-pop-cur {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+.nw-city-pop-row {
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+}
+.nw-city-pop-next {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+.nw-city-pop-k {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.nw-city-pop-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tv-text-primary);
+  line-height: 1.35;
+}
+.nw-city-pop-when {
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+}
+.nw-globe-col,
+.nw-feed-col {
+  min-width: 0;
+}
+
+.nw-globe {
+  display: flex;
+  height: clamp(300px, 46vh, 420px);
+  margin: 0;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .nw-globe {
+    /* Elle tient entière sous l'en-tête de page dès l'arrivée. */
+    height: clamp(440px, calc(100dvh - 260px), 720px);
+  }
+}
+.nw-globe-stage {
+  position: relative;
+  min-height: 0;
+  flex: 1;
+}
+.nw-globe-canvas {
+  position: absolute;
+  inset: 0;
+  /* Pas de bord : ce qui touche la limite s'évanouit dans le fond au lieu
+     d'être rogné net (arcs, atmosphère, Terre zoomée sur sa région). */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 82%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 82%, transparent 100%);
+}
+/* La légende sous la Terre, jamais posée dessus : ce qu'elle vise. */
+.nw-globe-cap {
+  display: flex;
+  min-height: 40px;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 0 12px;
+  text-align: center;
+}
+.nw-globe-cap-k {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.nw-globe-cap-t {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nw-globe-cap-sep {
+  margin: 0 6px;
+  color: var(--tv-text-muted);
+}
+
+/* Les trois filtres sur une seule barre légère, le compte au bout. */
+.nw-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.nw-total {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--tv-text-muted);
+}
+
+.nw-feed {
+  padding-top: 6px;
+}
+.nw-day + .nw-day {
+  margin-top: 14px;
+}
+.nw-day-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 10px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.nw-day-tag {
+  padding: 1px 8px;
+  border: 1px solid rgb(255 255 255 / 0.24);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.08);
+  font-size: 11px;
+  color: var(--tv-text-primary);
+}
+.nw-day-n {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--tv-text-muted);
+}
+.nw-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nw-list > li + li {
+  border-top: 1px solid rgb(255 255 255 / 0.05);
+}
+.nw-item {
+  display: grid;
+  grid-template-columns: 66px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  transition:
+    background-color 160ms var(--lg-out),
+    opacity 160ms var(--lg-out);
+}
+/* La ligne que la Terre vise s'éclaire d'un voile ; celle qu'on a choisie
+   d'un clic, d'un cran de plus. Aucun liseré, aucune couleur. */
+.nw-item:hover,
+.nw-item.is-active {
+  background: rgb(255 255 255 / 0.04);
+}
+.nw-item[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.07);
+}
+.nw-item.is-past {
+  opacity: 0.45;
+}
+.nw-item.is-past:hover,
+.nw-item.is-past.is-active {
+  opacity: 0.8;
+}
+.nw-time {
+  font-size: 13px;
+  white-space: nowrap;
+  color: var(--tv-text-secondary);
+}
+.nw-item.is-next .nw-time,
+.nw-item.is-live .nw-time {
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.nw-main {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+}
+.nw-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--tv-text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nw-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: 12px;
+  color: var(--tv-text-muted);
+}
+.nw-cur {
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.nw-val b {
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.nw-val b.is-actual {
+  color: var(--tv-text-primary);
+}
+.nw-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nw-countdown {
+  font-size: 12px;
+  color: var(--tv-text-primary);
+}
+.nw-live {
+  padding: 1px 8px;
+  border: 1px solid rgb(239 68 68 / 0.3);
+  border-radius: 9999px;
+  background: rgb(239 68 68 / 0.12);
+  font-size: 11px;
+  font-weight: 600;
+  color: #fca5a5;
+}
+
+/* L'impact en trois barres, comme les calendriers de marché : 3 rouge,
+   2 orange, 1 jaune ; un point gris pour un jour férié. */
+.nw-impact {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+.nw-impact-bar {
+  width: 3px;
+  border-radius: 1px;
+  background: rgb(255 255 255 / 0.12);
+}
+.nw-impact-bar:nth-of-type(1) {
+  height: 6px;
+}
+.nw-impact-bar:nth-of-type(2) {
+  height: 9px;
+}
+.nw-impact-bar:nth-of-type(3) {
+  height: 12px;
+}
+.nw-impact-bar[data-on="high"] {
+  background: #ef4444;
+}
+.nw-impact-bar[data-on="medium"] {
+  background: #f97316;
+}
+.nw-impact-bar[data-on="low"] {
+  background: #eab308;
+}
+.nw-impact-dot {
+  align-self: center;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--tv-text-muted);
+}
+
+.nw-wait .tv-page-loader {
+  min-height: 360px;
+}
+.nw-empty {
+  padding: 56px 0;
+  font-size: 14px;
+  color: var(--tv-text-muted);
+  text-align: center;
+}
+.nw-reset {
+  margin-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nw-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 20px;
+  padding: 0 10px;
+  font-size: 11px;
+  color: var(--tv-text-muted);
+}
+
+/* L'horaire : confirmé (accent) ou seulement indicatif (ambre). */
+.nw-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--tv-border);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.nw-source-ok {
+  border-color: rgb(var(--tv-accent-rgb) / 0.3);
+  background: rgb(var(--tv-accent-rgb) / 0.08);
+  color: var(--tv-highlight);
+}
+.nw-source-warn {
+  border-color: rgb(245 158 11 / 0.3);
+  background: rgb(245 158 11 / 0.08);
+  color: #fcd34d;
+}
+
+@media (max-width: 767px) {
+  .nw-item {
+    grid-template-columns: 60px minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 10px 6px;
+  }
+  .nw-title {
+    white-space: normal;
+  }
+}
+
+/* ── ANALYSE : la courbe d'equity devient la pièce maîtresse ─────────── */
+@media (min-width: 768px) {
+  .tv-col > div[class*="md:grid-cols-3"] {
+    grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr) !important;
+    gap: 16px;
+  }
+  .tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+    padding: 18px 20px 14px !important;
+    border-radius: 24px;
+  }
+  .tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] > div[class*="h-44"] {
+    height: 280px !important;
+  }
+}
+.tv-col > div[class*="md:grid-cols-3"] > div[class*="md:col-span-2"] {
+  position: relative;
+  background:
+    radial-gradient(90% 120% at 50% 0%, rgb(255 255 255 / 0.055), transparent 58%),
+    linear-gradient(152deg, #121316, #0d0e10 48%, #101113);
+}
+
+/* Tableau de bord : la même matière, la courbe respire. */
+.dash-main {
+  border-radius: 26px;
+}
+.dash-kpi {
+  border-radius: 16px;
+  border-color: rgb(255 255 255 / 0.08);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%), #101113;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition:
+    border-color 180ms var(--lg-out),
+    background-color 180ms var(--lg-out);
+}
+@media (hover: hover) {
+  .dash-kpi:hover {
+    border-color: rgb(255 255 255 / 0.2);
+    background:
+      radial-gradient(120% 140% at 50% 0%, rgb(255 255 255 / 0.08), transparent 60%), #141518;
+  }
+}
+.dash-chart {
+  min-height: 160px;
+}
+.dash-month-track > span {
+  background: linear-gradient(90deg, rgb(174 181 186), rgb(255 255 255));
+}
+
+/* Le point de fin de la courbe d'equity : un anneau qui respire. */
+.eq-end-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eq-pulse 2.8s ease-out infinite;
+}
+@keyframes eq-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ── ANIMATIONS PARTAGÉES ─────────────────────────────────────────────── */
+@keyframes lg-lens-in {
+  from {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lg-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes lg-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+/* La cascade d'arrivée des cartes reste sobre et sans flou. */
+.animate-fade-in-up {
+  animation-name: lg-rise;
+  animation-duration: 460ms;
+  animation-timing-function: var(--lg-out);
+  animation-fill-mode: both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nw-item,
+  .dash-kpi {
+    transition: none;
+  }
+  .animate-fade-in-up,
+  .eq-end-ring {
+    animation: none;
+  }
+}

@@ -1,5 +1,5 @@
 import { usePageActions } from "@/app/contexts/PageActionsContext";
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchMarketSeasonality } from "@/backend/market-history.functions";
 import { MIN_YEARS_PER_MONTH } from "@/domain/marketSeasonality";
@@ -31,9 +31,8 @@ import {
   AXIS_TICK,
   BAR_FILL_GREEN,
   BAR_FILL_RED,
+  BAR_MAX,
   BAR_RADIUS,
-  CHART_GREEN,
-  CHART_RED,
   useChartAnimation,
   EQUITY_GRID,
   moneyAxisProps,
@@ -60,13 +59,12 @@ import {
   KpiGrid,
   ScrollArea,
   SelectPicker,
-  SubNav,
 } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { usePageView } from "@/app/hooks/usePageView";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
 import { formatMoney } from "@/shared/currency";
 import { SeasonalEquity } from "./SeasonalEquity";
+import { weekdayNames } from "@/shared/weekday";
 
 interface SeasonalityProps {
   trades: Trade[];
@@ -118,30 +116,39 @@ function useMarketAssets(): SeasonalAsset[] | null {
 
 export default function Seasonality({ trades, tradesLoading }: SeasonalityProps) {
   const { t } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const market = useMarketAssets();
   const [source, setSource] = usePageView("seasonality.source", SOURCE_VIEWS, "market");
   const hasMarket = !!market && market.length > 0;
-  return (
-    <PageContainer ref={boxRef} fit height={height}>
-      {hasMarket && (
-        <SubNav
-          ariaLabel={t("common.viewMode")}
+  const onMarket = hasMarket && source === "market";
+  /* La source (marchés ou journal) est un réglage de la page, pas un onglet :
+     elle vit avec les actions, à droite du titre. */
+  const sourcePicker = useMemo(
+    () =>
+      hasMarket ? (
+        <SelectPicker
+          label={t("common.viewMode")}
           value={source}
           onChange={setSource}
-          items={[
-            { id: "market", label: t("seasonality.viewMarket") },
-            { id: "journal", label: t("seasonality.viewJournal") },
+          options={[
+            { value: "market", label: t("seasonality.viewMarket") },
+            { value: "journal", label: t("seasonality.viewJournal") },
           ]}
-          className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
         />
-      )}
-      {hasMarket && source === "market" ? (
-        <ScrollArea className="tv-grow">
-          <AssetSeasonality trades={trades} assets={market} />
+      ) : null,
+    [hasMarket, source, setSource, t],
+  );
+  return (
+    <PageContainer>
+      {onMarket ? (
+        <ScrollArea className="">
+          <AssetSeasonality trades={trades} assets={market} sourcePicker={sourcePicker} />
         </ScrollArea>
       ) : (
-        <JournalSeasonality trades={trades} tradesLoading={tradesLoading} />
+        <JournalSeasonality
+          trades={trades}
+          tradesLoading={tradesLoading}
+          sourcePicker={sourcePicker}
+        />
       )}
     </PageContainer>
   );
@@ -151,7 +158,15 @@ export default function Seasonality({ trades, tradesLoading }: SeasonalityProps)
  * Asset seasonal tendencies (curated historical dataset)
  * ============================================================ */
 
-function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: SeasonalAsset[] }) {
+function AssetSeasonality({
+  trades,
+  assets,
+  sourcePicker,
+}: {
+  trades: Trade[];
+  assets: SeasonalAsset[];
+  sourcePicker: ReactNode;
+}) {
   const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
   const { user } = useAuth();
@@ -195,48 +210,51 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
 
   const pageControls = useMemo(
     () => (
-      <FilterControls
-        label={t("common.filters")}
-        summary={`${CATEGORY_LABELS[category]} · ${asset.symbol}`}
-        count={category !== "indices" || asset.symbol !== inCategory[0]?.symbol ? 1 : 0}
-        onReset={() => {
-          writeJSON(catKey, "indices");
-          writeJSON(symKey, "");
-        }}
-        resetLabel={t("common.reset")}
-        doneLabel={t("common.done")}
-        liveLabel={t("filters.live")}
-      >
-        <FilterSection label={t("seasonality.category")} summary={CATEGORY_LABELS[category]}>
-          <SelectPicker
-            inline
-            label={t("seasonality.category")}
-            value={category}
-            onChange={(v) => {
-              writeJSON(catKey, v);
-              writeJSON(symKey, "");
-            }}
-            options={categories.map((c) => ({
-              value: c,
-              label: CATEGORY_LABELS[c],
-            }))}
-          />
-        </FilterSection>
-        <FilterSection label={t("seasonality.asset")} summary={asset.symbol} defaultOpen>
-          <SelectPicker
-            inline
-            label={t("seasonality.asset")}
-            value={asset.symbol}
-            onChange={(v) => writeJSON(symKey, v)}
-            searchLabel={t("picker.search")}
-            moreLabel={t("filters.more")}
-            lessLabel={t("filters.less")}
-            options={inCategory.map((a) => ({ value: a.symbol, label: a.symbol, hint: a.name }))}
-          />
-        </FilterSection>
-      </FilterControls>
+      <>
+        {sourcePicker}
+        <FilterControls
+          label={t("common.filters")}
+          summary={`${CATEGORY_LABELS[category]} · ${asset.symbol}`}
+          count={category !== "indices" || asset.symbol !== inCategory[0]?.symbol ? 1 : 0}
+          onReset={() => {
+            writeJSON(catKey, "indices");
+            writeJSON(symKey, "");
+          }}
+          resetLabel={t("common.reset")}
+          doneLabel={t("common.done")}
+          liveLabel={t("filters.live")}
+        >
+          <FilterSection label={t("seasonality.category")} summary={CATEGORY_LABELS[category]}>
+            <SelectPicker
+              inline
+              label={t("seasonality.category")}
+              value={category}
+              onChange={(v) => {
+                writeJSON(catKey, v);
+                writeJSON(symKey, "");
+              }}
+              options={categories.map((c) => ({
+                value: c,
+                label: CATEGORY_LABELS[c],
+              }))}
+            />
+          </FilterSection>
+          <FilterSection label={t("seasonality.asset")} summary={asset.symbol} defaultOpen>
+            <SelectPicker
+              inline
+              label={t("seasonality.asset")}
+              value={asset.symbol}
+              onChange={(v) => writeJSON(symKey, v)}
+              searchLabel={t("picker.search")}
+              moreLabel={t("filters.more")}
+              lessLabel={t("filters.less")}
+              options={inCategory.map((a) => ({ value: a.symbol, label: a.symbol, hint: a.name }))}
+            />
+          </FilterSection>
+        </FilterControls>
+      </>
     ),
-    [t, category, asset.symbol, inCategory, catKey, symKey],
+    [sourcePicker, t, category, asset.symbol, inCategory, catKey, symKey],
   );
   usePageActions(pageControls);
 
@@ -283,9 +301,9 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
       >
         <div className="flex items-center justify-between mb-4">
           <div>
-            <h3 className="tv-title mb-0.5">
+            <h2 className="tv-title mb-0.5">
               {asset.name} — {t("seasonality.monthlyBias")}
-            </h3>
+            </h2>
           </div>
           {/* La provenance, toujours : qui a servi la série, et qui l'a
               confirmée. */}
@@ -304,7 +322,8 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
                 tick={AXIS_TICK}
                 axisLine={false}
                 tickLine={false}
-                interval={0}
+                interval="preserveStartEnd"
+                minTickGap={4}
               />
               <YAxis
                 tick={AXIS_TICK}
@@ -326,7 +345,7 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
                 }
               />
               <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-              <Bar dataKey="avg" radius={BAR_RADIUS} {...chartAnimation}>
+              <Bar dataKey="avg" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
                 {chartData.map((d, i) => (
                   <Cell
                     key={i}
@@ -378,13 +397,10 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
         style={{ "--d": "0.2s" } as CSSProperties}
       >
         <div className="flex items-center gap-2 mb-4">
-          <Layers className="w-4 h-4 text-cyan-400/70" />
-          <div>
-            <h3 className="tv-title">
-              {CATEGORY_LABELS[category]} — {t("seasonality.heatmapAll")}
-            </h3>
-            <p className="tv-hint">{t("seasonality.heatmapAllSub")}</p>
-          </div>
+          <Layers className="w-4 h-4 text-white/70" />
+          <h2 className="tv-title">
+            {CATEGORY_LABELS[category]} — {t("seasonality.heatmapAll")}
+          </h2>
         </div>
         <div className="space-y-3">
           {monthRows.map((months) => (
@@ -399,7 +415,7 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
                   key={i}
                   className={cn(
                     "tv-label text-center pb-1",
-                    i === currentMonth ? "text-cyan-300" : "text-slate-500",
+                    i === currentMonth ? "text-white" : "text-slate-500",
                   )}
                 >
                   {MONTHS_SHORT[i]}
@@ -421,8 +437,8 @@ function AssetSeasonality({ trades, assets }: { trades: Trade[]; assets: Seasona
       </div>
 
       {/* Disclaimer — moved to the bottom, out of the way of the data. */}
-      <Card className="px-4 py-3 mt-4 flex items-start gap-2.5 border border-cyan-500/10">
-        <Info className="w-4 h-4 text-cyan-400/80 shrink-0 mt-0.5" />
+      <Card className="px-4 py-3 mt-4 flex items-start gap-2.5 border border-white/[0.06]">
+        <Info className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-slate-400">
           {t("seasonality.assetDisclaimer")}
         </p>
@@ -463,7 +479,7 @@ function AssetHeatRow({
         onClick={onSelect}
         className={cn(
           "tv-figure tv-figure-secondary flex items-center text-[10px] truncate pr-1 transition-colors",
-          selected ? "text-cyan-300" : "text-slate-400 hover:text-white",
+          selected ? "text-white" : "text-slate-400 hover:text-white",
         )}
       >
         {asset.symbol}
@@ -473,15 +489,15 @@ function AssetHeatRow({
         const intensity = Math.min(Math.abs(v) / max, 1);
         const bg =
           v >= 0
-            ? `rgb(var(--tv-accent-rgb) / ${0.1 + intensity * 0.6})`
-            : `rgba(239,68,68, ${0.1 + intensity * 0.55})`;
+            ? `rgb(var(--tv-chart-green-rgb) / ${0.1 + intensity * 0.42})`
+            : `rgb(var(--tv-chart-red-rgb) / ${0.1 + intensity * 0.45})`;
         return (
           <div
             key={i}
             title={`${asset.symbol} ${MONTHS_SHORT[i]}: ${v >= 0 ? "+" : ""}${v.toFixed(1)}%`}
             className={cn(
               "tv-figure tv-figure-secondary h-8 rounded-md flex items-center justify-center text-[11px] cursor-default transition-transform hover:scale-[1.08]",
-              i === currentMonth && "ring-1 ring-cyan-400/50",
+              i === currentMonth && "ring-1 ring-white/20",
             )}
             style={{ background: bg, color: "#f1f5f9" }}
           >
@@ -513,18 +529,18 @@ const MONTH_KEYS = [
   "Dec",
 ];
 
-const SEASONALITY_VIEWS = ["year", "week"] as const;
-
-function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
+export function JournalSeasonality({
+  trades,
+  tradesLoading,
+  sourcePicker = null,
+}: SeasonalityProps & { sourcePicker?: ReactNode }) {
+  usePageActions(sourcePicker);
   const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
-  const [view, setView] = usePageView("seasonality", SEASONALITY_VIEWS, "year");
   const monthRows = useMonthRows();
 
   const monthLabel = (m: number) =>
     new Date(2026, m, 1).toLocaleDateString(lang, { month: "short" });
-  const weekdayLabel = (dow: number) =>
-    new Date(2026, 1, 2 + dow).toLocaleDateString(lang, { weekday: "short" });
 
   const data = useMemo(() => {
     const byMonth = Array.from({ length: 12 }, () => ({ pnl: 0, count: 0, wins: 0 }));
@@ -563,8 +579,13 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
       }
     }
 
+    const longMonth = (m: number) => {
+      const s = new Date(2026, m, 1).toLocaleDateString(lang, { month: "long" });
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    };
     const monthly = byMonth.map((m, i) => ({
       month: monthLabel(i),
+      name: longMonth(i),
       key: MONTH_KEYS[i],
       pnl: Math.round(m.pnl * 100) / 100,
       count: m.count,
@@ -573,8 +594,11 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
     const heatMax = Math.max(1, ...years.flatMap(([, arr]) => arr.map(Math.abs)));
 
     const dowOrder = [1, 2, 3, 4, 5, 6, 0].filter((d) => byDow[d].count > 0 || (d >= 1 && d <= 5));
+    const dayNames = weekdayNames(lang);
+    const longDays = weekdayNames(lang, "long");
     const weekdays = dowOrder.map((d) => ({
-      day: weekdayLabel(d),
+      day: dayNames[d],
+      name: longDays[d].charAt(0).toUpperCase() + longDays[d].slice(1),
       pnl: Math.round(byDow[d].pnl * 100) / 100,
       count: byDow[d].count,
     }));
@@ -632,10 +656,10 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   if (trades.length < 5) {
     return (
       <div className="glass rounded-3xl p-14 text-center animate-fade-in">
-        <div className="w-16 h-16 mx-auto rounded-2xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-5">
-          <CalendarRange className="w-7 h-7 text-cyan-400" />
+        <div className="w-16 h-16 mx-auto rounded-2xl bg-white/10 border border-white/10 flex items-center justify-center mb-5">
+          <CalendarRange className="w-7 h-7 text-white/70" />
         </div>
-        <h3 className="tv-title mb-1.5">{t("seasonality.empty")}</h3>
+        <h2 className="tv-title mb-1.5">{t("seasonality.empty")}</h2>
         <p className="text-sm text-slate-500 max-w-sm mx-auto">{t("seasonality.emptySub")}</p>
       </div>
     );
@@ -644,26 +668,26 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
   const { monthly, years, heatMax, weekdays, hours, best, worst, bestDay, bestHour } = data;
 
   return (
-    <div className="tv-fit-col">
+    <div className="tv-col">
       <KpiGrid cols={4} className="mb-4 shrink-0">
         <HighlightCard
           icon={<TrendingUp className="w-4 h-4" />}
           label={t("seasonality.bestMonth")}
-          value={best ? best.month : "—"}
+          value={best ? best.name : "—"}
           sub={best ? formatPnl(best.pnl) : ""}
           positive={!!best && best.pnl >= 0}
         />
         <HighlightCard
           icon={<TrendingDown className="w-4 h-4" />}
           label={t("seasonality.worstMonth")}
-          value={worst ? worst.month : "—"}
+          value={worst ? worst.name : "—"}
           sub={worst ? formatPnl(worst.pnl) : ""}
           positive={!!worst && worst.pnl >= 0}
         />
         <HighlightCard
           icon={<CalendarDays className="w-4 h-4" />}
           label={t("seasonality.bestDay")}
-          value={bestDay ? bestDay.day : "—"}
+          value={bestDay ? bestDay.name : "—"}
           sub={bestDay ? formatPnl(bestDay.pnl) : ""}
           positive={!!bestDay && bestDay.pnl >= 0}
         />
@@ -676,182 +700,153 @@ function JournalSeasonality({ trades, tradesLoading }: SeasonalityProps) {
         />
       </KpiGrid>
 
-      {/* DEUX VUES, UN ÉCRAN : l'année (mois + carte de chaleur) et la
-          semaine (jours + heures). Les quatre graphes s'empilaient sur plus
-          d'un écran. */}
-      <SubNav
-        ariaLabel={t("seasonality.viewsLabel")}
-        value={view}
-        onChange={setView}
-        items={[
-          { id: "year", label: t("seasonality.viewYear") },
-          { id: "week", label: t("seasonality.viewWeek") },
-        ]}
-        className="dash-arrive mb-3 w-fit max-w-full shrink-0 self-start"
-      />
-      <ScrollArea key={view} className="tv-grow animate-fade-in">
-        {view === "year" && (
-          <>
-            <div
-              className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-4"
-              style={{ "--d": "0.06s" } as CSSProperties}
-            >
-              <h3 className="tv-title mb-0.5">{t("seasonality.monthly")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.monthlySub")}
-              </p>
-              <div className="h-56 md:h-64">
-                <ResponsiveContainer debounce={100} width="100%" height="100%">
-                  <BarChart data={monthly} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                    <CartesianGrid {...EQUITY_GRID} />
-                    <XAxis
-                      dataKey="month"
-                      tick={AXIS_TICK}
-                      axisLine={false}
-                      tickLine={false}
-                      interval={0}
-                    />
-                    <YAxis {...moneyAxisProps(monthly.map((d) => d.pnl))} />
-                    <Tooltip
-                      {...tooltipStyle}
-                      formatter={
-                        ((value: unknown) => [
-                          formatMoney(Number(value)),
-                          t("journal.colPnl" as never),
-                        ]) as never
-                      }
-                    />
-                    <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                    <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
-                      {monthly.map((m, i) => (
-                        <Cell
-                          key={i}
-                          /* Le vert de la DONNÉE, pas l'accent du thème : un mois
-                       gagnant est vert sur Amber comme sur Steel. */
-                          fill={
-                            m.count === 0
-                              ? "rgba(100,116,139,0.15)"
-                              : m.pnl >= 0
-                                ? BAR_FILL_GREEN
-                                : BAR_FILL_RED
-                          }
-                        />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div
-              className="glass dash-arrive rounded-3xl p-3 md:p-4"
-              style={{ "--d": "0.12s" } as CSSProperties}
-            >
-              <h3 className="tv-title mb-0.5">{t("seasonality.heatmap")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.heatmapSub")}
-              </p>
-              <div className="space-y-3">
-                {monthRows.map((months) => (
-                  <div
-                    key={months[0]}
-                    className="grid gap-1"
-                    style={{
-                      gridTemplateColumns: `3.2rem repeat(${months.length}, minmax(0,1fr))`,
-                    }}
-                  >
-                    <div />
-                    {months.map((i) => (
-                      <div
-                        key={monthly[i].key}
-                        className="tv-label text-center text-slate-500 pb-1"
-                      >
-                        {monthly[i].month}
-                      </div>
-                    ))}
-                    {years.map(([year, arr]) => (
-                      <YearRow
-                        key={year}
-                        year={year}
-                        values={arr}
-                        heatMax={heatMax}
-                        months={months}
-                      />
-                    ))}
-                  </div>
-                ))}
-              </div>
-            </div>
-          </>
-        )}
-        {view === "week" && (
+      <ScrollArea className="animate-fade-in space-y-4">
+        <>
           <div
-            className="grid md:grid-cols-2 gap-4 dash-arrive"
+            className="glass dash-arrive rounded-3xl p-3 md:p-4 mb-4"
             style={{ "--d": "0.06s" } as CSSProperties}
           >
-            <div className="glass rounded-3xl p-3 md:p-4">
-              <h3 className="tv-title mb-0.5">{t("seasonality.weekday")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.weekdaySub")}
-              </p>
-              <div className="h-48">
-                <ResponsiveContainer debounce={100} width="100%" height="100%">
-                  <BarChart data={weekdays} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                    <CartesianGrid {...EQUITY_GRID} />
-                    <XAxis dataKey="day" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                    <YAxis {...moneyAxisProps(weekdays.map((d) => d.pnl))} />
-                    <Tooltip
-                      {...tooltipStyle}
-                      formatter={
-                        ((value: unknown) => [
-                          formatMoney(Number(value)),
-                          t("journal.colPnl" as never),
-                        ]) as never
-                      }
-                    />
-                    <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                    <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
-                      {weekdays.map((d, i) => (
-                        <Cell key={i} fill={d.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            <div className="glass rounded-3xl p-3 md:p-4">
-              <h3 className="tv-title mb-0.5">{t("seasonality.hourly")}</h3>
-              <p className="tv-hint mb-4 max-md:mb-2 max-md:h-0 max-md:overflow-hidden">
-                {t("seasonality.hourlySub")}
-              </p>
-              <div className="h-48">
-                <ResponsiveContainer debounce={100} width="100%" height="100%">
-                  <BarChart data={hours} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
-                    <CartesianGrid {...EQUITY_GRID} />
-                    <XAxis dataKey="hour" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                    <YAxis {...moneyAxisProps(hours.map((d) => d.pnl))} />
-                    <Tooltip
-                      {...tooltipStyle}
-                      formatter={
-                        ((value: unknown) => [
-                          formatMoney(Number(value)),
-                          t("journal.colPnl" as never),
-                        ]) as never
-                      }
-                    />
-                    <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
-                    <Bar dataKey="pnl" radius={BAR_RADIUS} {...chartAnimation}>
-                      {hours.map((h, i) => (
-                        <Cell key={i} fill={h.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
+            <h2 className="tv-title mb-3">{t("seasonality.monthly")}</h2>
+            <div className="h-56 md:h-64">
+              <ResponsiveContainer debounce={100} width="100%" height="100%">
+                <BarChart data={monthly} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+                  <CartesianGrid {...EQUITY_GRID} />
+                  <XAxis
+                    dataKey="month"
+                    tick={AXIS_TICK}
+                    axisLine={false}
+                    tickLine={false}
+                    interval={0}
+                    tickFormatter={(m: string) =>
+                      monthRows.length > 1 ? m.charAt(0).toUpperCase() : m
+                    }
+                  />
+                  <YAxis {...moneyAxisProps(monthly.map((d) => d.pnl))} />
+                  <Tooltip
+                    {...tooltipStyle}
+                    formatter={
+                      ((value: unknown) => [
+                        formatMoney(Number(value)),
+                        t("journal.colPnl" as never),
+                      ]) as never
+                    }
+                  />
+                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
+                    {monthly.map((m, i) => (
+                      <Cell
+                        key={i}
+                        /* Le vert de la DONNÉE, pas l'accent du thème : un mois
+                       gagnant est vert sur Amber comme sur Steel. */
+                        fill={
+                          m.count === 0
+                            ? "rgba(100,116,139,0.15)"
+                            : m.pnl >= 0
+                              ? BAR_FILL_GREEN
+                              : BAR_FILL_RED
+                        }
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
             </div>
           </div>
-        )}
+
+          <div
+            className="glass dash-arrive rounded-3xl p-3 md:p-4"
+            style={{ "--d": "0.12s" } as CSSProperties}
+          >
+            <h2 className="tv-title mb-3">{t("seasonality.heatmap")}</h2>
+            <div className="space-y-3">
+              {monthRows.map((months) => (
+                <div
+                  key={months[0]}
+                  className="grid gap-1"
+                  style={{
+                    gridTemplateColumns: `3.2rem repeat(${months.length}, minmax(0,1fr))`,
+                  }}
+                >
+                  <div />
+                  {months.map((i) => (
+                    <div key={monthly[i].key} className="tv-label text-center text-slate-500 pb-1">
+                      {monthly[i].month}
+                    </div>
+                  ))}
+                  {years.map(([year, arr]) => (
+                    <YearRow
+                      key={year}
+                      year={year}
+                      values={arr}
+                      heatMax={heatMax}
+                      months={months}
+                    />
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        </>
+        <div
+          className="grid md:grid-cols-2 gap-4 dash-arrive"
+          style={{ "--d": "0.06s" } as CSSProperties}
+        >
+          <div className="glass rounded-3xl p-3 md:p-4">
+            <h2 className="tv-title mb-3">{t("seasonality.weekday")}</h2>
+            <div className="h-48">
+              <ResponsiveContainer debounce={100} width="100%" height="100%">
+                <BarChart data={weekdays} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+                  <CartesianGrid {...EQUITY_GRID} />
+                  <XAxis dataKey="day" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis {...moneyAxisProps(weekdays.map((d) => d.pnl))} />
+                  <Tooltip
+                    {...tooltipStyle}
+                    formatter={
+                      ((value: unknown) => [
+                        formatMoney(Number(value)),
+                        t("journal.colPnl" as never),
+                      ]) as never
+                    }
+                  />
+                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
+                    {weekdays.map((d, i) => (
+                      <Cell key={i} fill={d.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="glass rounded-3xl p-3 md:p-4">
+            <h2 className="tv-title mb-3">{t("seasonality.hourly")}</h2>
+            <div className="h-48">
+              <ResponsiveContainer debounce={100} width="100%" height="100%">
+                <BarChart data={hours} margin={{ top: 4, right: 4, bottom: 0, left: 4 }}>
+                  <CartesianGrid {...EQUITY_GRID} />
+                  <XAxis dataKey="hour" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis {...moneyAxisProps(hours.map((d) => d.pnl))} />
+                  <Tooltip
+                    {...tooltipStyle}
+                    formatter={
+                      ((value: unknown) => [
+                        formatMoney(Number(value)),
+                        t("journal.colPnl" as never),
+                      ]) as never
+                    }
+                  />
+                  <ReferenceLine y={0} stroke="rgba(148,163,184,0.25)" />
+                  <Bar dataKey="pnl" radius={BAR_RADIUS} maxBarSize={BAR_MAX} {...chartAnimation}>
+                    {hours.map((h, i) => (
+                      <Cell key={i} fill={h.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
       </ScrollArea>
     </div>
   );
@@ -880,16 +875,16 @@ function YearRow({
           v === 0
             ? "rgba(100,116,139,0.08)"
             : v > 0
-              ? `rgb(var(--tv-accent-rgb) / ${0.12 + intensity * 0.55})`
-              : `rgba(239,68,68, ${0.12 + intensity * 0.5})`;
+              ? `rgb(var(--tv-chart-green-rgb) / ${0.1 + intensity * 0.42})`
+              : `rgb(var(--tv-chart-red-rgb) / ${0.1 + intensity * 0.45})`;
         return (
           <div
             key={i}
             title={v === 0 ? "—" : formatMoney(v)}
-            className="tv-figure tv-figure-secondary h-9 rounded-lg flex items-center justify-center text-[11px] transition-transform hover:scale-[1.06] cursor-default"
+            className="tv-figure tv-figure-secondary h-9 rounded-lg flex items-center justify-center text-[11px] max-sm:text-[10px] cursor-default"
             style={{ background: bg, color: v === 0 ? "#475569" : "#f1f5f9" }}
           >
-            {v === 0 ? "" : `${v > 0 ? "+" : ""}${Math.round(v)}`}
+            {v === 0 ? "" : formatMoney(v, { signed: true, compact: true })}
           </div>
         );
       })}
@@ -928,7 +923,7 @@ function HighlightCard({
          nom du mois au-dessus. */
       hint={sub ? <span className={positive ? "rp-pos" : "rp-neg"}>{sub}</span> : undefined}
       adornment={
-        <span className={cn("shrink-0", positive ? "text-emerald-400" : "text-red-400")}>
+        <span className="shrink-0 text-slate-500" aria-hidden>
           {icon}
         </span>
       }

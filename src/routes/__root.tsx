@@ -1,4 +1,4 @@
-import { lazyPage, reloadForStaleChunk } from "@/shared/lazy-page";
+import { isChunkError, lazyPage, reloadForStaleChunk } from "@/shared/lazy-page";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   ClientOnly,
@@ -10,29 +10,34 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { Suspense, useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import "../shared/ui/button-liquid.css";
+// La couche « Argent » : monochrome chromé, verre fumé, poussière d'argent et
+// transitions floutées. Importée après `styles.css` pour le surcharger.
+import "../app/theme/argent.css";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
+import { installOriginFill } from "@/shared/ui/originFill";
+import introCss from "../app/shell/lunea-intro.css?url";
+import { LuneaIntro } from "../app/shell/LuneaIntro";
+import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
 /** Site-wide title and description — the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
-const ROOT_TITLE = "TradeVault — Ton coach IA de trading personnel";
+const ROOT_TITLE = "LUNEA — AI Trading Journal and Coach";
 const ROOT_DESCRIPTION =
-  "Pas un simple journal de trading : un coach IA qui lit chacun de tes trades, chiffre les erreurs qui te coûtent le plus et t'impose la discipline. Journal, analytics quantitatives et checklist pré-market.";
+  "LUNEA reads every trade you log, prices the mistakes that cost you most and helps you keep to your own rules. Journal, performance analytics and pre-market checklist.";
 
-/** Google Fonts — chargées en non-bloquant (preload → stylesheet après paint).
- *  Inter porte le texte et l'interface ; Lexend porte les CHIFFRES
- *  (`--font-figure`) : dessin légèrement plus épais et très lisible, celui des
- *  écrans de prop firms comme MyFundedFutures. Roboto Mono sert aux rares
- *  données techniques (codes, heures). */
-const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+/** La police de tout le produit (D-023), préchargée : c'est le seul fichier
+ *  dont le premier écran a besoin (`shared/fonts.css` décrit les autres). */
+const MAIN_FONT_URL = "/fonts/geist-v5-latin.woff2";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";
+import { hasLikelySession } from "@/app/utils/sessionHint";
 
 /**
  * L'APPLICATION EST MONTÉE UNE FOIS, ICI — PAS PAR CHAQUE ROUTE.
@@ -49,17 +54,52 @@ import { pageFromPath } from "@/app/utils/pageUrl";
  * Les deux routes ne rendent plus que leur contenu SERVEUR (la vitrine, ou le
  * squelette public), affiché pendant l'hydratation et le chargement du code.
  */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 const loadApp = () => import("@/app/shell/App");
 const App = lazyPage(loadApp);
 const isAppPath = (pathname: string) => pageFromPath(pathname) !== null;
+/**
+ * SUR `/`, UN VISITEUR ANONYME N'A PAS BESOIN DE L'APPLICATION.
+ *
+ * Sans session ni retour d'OAuth, `App` ne savait rendre que la vitrine — déjà
+ * là, rendue par le serveur. Elle coûtait pourtant 300 Ko de code, le client
+ * Supabase et un deuxième montage de toute la page. Elle se charge donc dès
+ * qu'une session existe : à l'arrivée, ou ouverte dans un autre onglet. La
+ * connexion depuis la vitrine recharge `/` (`AuthModal`), comme sur `/fr`.
+ */
+const needsApp = (pathname: string) => pathname !== "/" || hasLikelySession();
 // Le code de l'application part dès l'évaluation de ce module, en parallèle de
 // l'hydratation — pas après elle.
-if (typeof window !== "undefined" && isAppPath(window.location.pathname)) void loadApp();
+// Son échec éventuel est rattrapé ici : `lazyPage` le reprend au rendu (le
+// rejet restait sinon « Uncaught (in promise) » dans la console).
+if (
+  typeof window !== "undefined" &&
+  isAppPath(window.location.pathname) &&
+  needsApp(window.location.pathname)
+) {
+  loadApp().catch(() => {});
+}
 
 function AppHost({ pathname }: { pathname: string }) {
   // Sur `/`, le contenu serveur EST la vitrine : l'application la reprend
   // telle quelle au lieu d'en recharger une copie.
   const surVitrine = pathname === "/";
+  // Montée une fois, l'application le reste : elle gère seule la déconnexion.
+  const [appele, setAppele] = useState(false);
+  useIsomorphicLayoutEffect(() => {
+    if (appele) return;
+    if (needsApp(pathname)) {
+      setAppele(true);
+      return;
+    }
+    const surSession = () => {
+      if (hasLikelySession()) setAppele(true);
+    };
+    window.addEventListener("storage", surSession);
+    return () => window.removeEventListener("storage", surSession);
+  }, [appele, pathname]);
+
+  if (!appele) return <Outlet />;
   return (
     <ClientOnly fallback={<Outlet />}>
       <Suspense fallback={<Outlet />}>
@@ -74,7 +114,7 @@ function AppHost({ pathname }: { pathname: string }) {
  *
  * La session vit dans `localStorage` : le serveur ne peut pas la voir, et il
  * sert donc la vitrine (`/`) ou son squelette public (`/journal`…) à tout le
- * monde. Un trader connecté qui rouvrait TradeVault voyait ainsi la page de
+ * monde. Un trader connecté qui rouvrait LUNEA voyait ainsi la page de
  * vente une fraction de seconde, puis son application la remplaçait.
  *
  * Ce script lit la présence d'une session (sans réseau) et, sur les seules
@@ -113,15 +153,15 @@ const SESSION_VEIL_SCRIPT =
   "if(/[?&#](code|access_token)=/.test(location.search+location.hash))s=true;" +
   "for(var i=0;!s&&i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k))s=true}" +
   "if(!s)return;var st=document.createElement('style');st.id='tv-session-veil';" +
-  "st.textContent='.landing-root,.public-shell{visibility:hidden!important}" +
-  // Le même couple que `LoadingScreen` : le sigle au-dessus du mot, pour que
-  // la marque ne change pas entre le voile pré-hydratation et l'écran React.
-  'body::before{content:"";position:fixed;inset:0;z-index:2147483646;pointer-events:none;' +
-  "background:url(/icon-192.png) no-repeat center calc(50% - 16px)/34px 34px}" +
-  'body::after{content:"TradeVault";position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;' +
-  "padding-top:28px;pointer-events:none;font:700 15px/1 Inter,system-ui,sans-serif;" +
-  "letter-spacing:-.035em;color:rgb(255 255 255/.95)}';" +
-  "document.head.appendChild(st);setTimeout(function(){st.remove()},10000)}catch(e){}})()";
+  "st.textContent='.landing-root,.public-shell{visibility:hidden!important}';" +
+  // L'intro LUNEA (rendue cachée par le serveur, `LuneaIntro`) se montre dès
+  // la première peinture : graine de lumière, mot, barre déjà en mouvement.
+  // React reprend ensuite le MÊME nœud — aucun relais d'un écran à l'autre.
+  // Marqueur dans <head> plutôt qu'une classe sur <html> : React rend <html>,
+  // une classe ajoutée avant lui serait une divergence d'hydratation.
+  "var m=document.createElement('style');m.id='lunea-intro-on';" +
+  "document.head.appendChild(st);document.head.appendChild(m);" +
+  "setTimeout(function(){st.remove();m.remove()},10000)}catch(e){}})()";
 
 /**
  * LE FOND D'ÉCRAN PERSONNEL AVANT LE PREMIER RENDU.
@@ -134,7 +174,11 @@ const SESSION_VEIL_SCRIPT =
  */
 const WALLPAPER_SCRIPT =
   "(function(){try{var raw=localStorage.getItem('tv-wallpaper-v1');if(!raw)return;" +
-  "var w=JSON.parse(raw)||{};if(typeof w.image!=='string'||" +
+  "var w=JSON.parse(raw)||{};" +
+  // L'environnement (liste blanche : aucune valeur libre n'atteint le DOM).
+  "if(/^(obsidian|horizon|mercury|eclipse)$/.test(w.scene))" +
+  "document.documentElement.setAttribute('data-scene',w.scene);" +
+  "if(typeof w.image!=='string'||" +
   "!/^data:image\\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(w.image))return;" +
   "var r=document.documentElement;r.classList.add('tv-wallpaper-on');" +
   "if(w.stars!==false)r.classList.add('tv-wallpaper-stars');" +
@@ -154,14 +198,7 @@ function NotFoundComponent() {
      le temps qu'un déploiement se propage est le cas le plus fréquent, et
      recharger la résout. Quand ce n'est pas ça, le bouton bordé à côté
      ramène à l'accueil. */
-  return (
-    <ErrorScreen
-      code="404"
-      title="This page slipped the market"
-      subtitle="The page you're looking for doesn't exist or has been moved. Let's get you back on the chart."
-      onRetry={() => window.location.reload()}
-    />
-  );
+  return <ErrorScreen code="404" onRetry={() => window.location.reload()} />;
 }
 
 // Le type vient du routeur : depuis 1.170, `error` y est `unknown` (une
@@ -176,9 +213,14 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   return (
     <ErrorScreen
       code="500"
-      title="Something broke on our end"
-      subtitle="A gear slipped while loading this page. Your data is safe — try again, or head back to your dashboard."
       onRetry={() => {
+        // Un fichier de code qui n'a pas pu être chargé reste en échec dans ce
+        // document (React garde l'import rejeté) : « Réessayer » rejouait la
+        // même erreur. Seul un rechargement complet le redemande.
+        if (isChunkError(error)) {
+          window.location.reload();
+          return;
+        }
         router.invalidate();
         reset();
       }}
@@ -197,7 +239,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         // (`styles.css`, « iOS focus-zoom guard »).
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#050607" },
+      { name: "theme-color", content: "#010102" },
       {
         name: "trustpilot-one-time-domain-verification-id",
         content: "3a2800eb-0ad2-4c9a-bda2-1d3833f70ef0",
@@ -205,7 +247,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "TradeVault" },
+      { name: "apple-mobile-web-app-title", content: "LUNEA" },
       // Exact product name for OS/browser surfaces — must match the OAuth
       // consent screen name character for character.
       { name: "application-name", content: SITE_NAME },
@@ -238,6 +280,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
+      {
+        // L'intro doit être stylée AVANT le JavaScript : le voile la montre
+        // dès la première peinture.
+        rel: "stylesheet",
+        href: introCss,
+      },
       { rel: "manifest", href: "/manifest.webmanifest" },
       // LE LOGO VERT, SANS CARRÉ DE FOND. Les icônes portaient une plaque
       // sombre arrondie : sur un onglet clair, un pavé noir. Elles sont
@@ -250,15 +298,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", type: "image/png", sizes: "192x192", href: "/icon-192.png" },
       { rel: "icon", type: "image/png", sizes: "512x512", href: "/icon-512.png" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Polices Google chargées en NON-BLOQUANT : préchargées (fetch parallèle)
-      // puis basculées en stylesheet après hydratation (voir le swap ci-dessous).
-      // Élimine le render-blocking sans changer le rendu final (font-display: swap).
       {
         rel: "preload",
-        as: "style",
-        href: GOOGLE_FONTS_URL,
+        as: "font",
+        type: "font/woff2",
+        href: MAIN_FONT_URL,
+        crossOrigin: "anonymous",
       },
     ],
   }),
@@ -301,32 +346,9 @@ function RootShell({ children }: { children: ReactNode }) {
         {/* schema.org identity for the brand + application. Rendered here rather
             than through head() so the JSON body is emitted verbatim. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: structuredData() }} />
-        {/* Bascule des polices AU PLUS TÔT.
-         *
-         * Le lien Google Fonts est un `preload as=style` : il se télécharge sans
-         * bloquer le rendu, mais il ne s'applique que le jour où quelqu'un le
-         * transforme en feuille de style. C'était fait dans un `useEffect`,
-         * donc APRÈS l'hydratation — plusieurs centaines de millisecondes de
-         * page entièrement composée dans la pile de repli (Arial/Helvetica),
-         * puis un basculement vers Inter qui remesure chaque titre et
-         * chaque ligne de texte : un reflow de la page complète, à chaque
-         * premier chargement. C'est la source de décalage la plus visible du
-         * produit, et elle n'a rien à voir avec React.
-         *
-         * Ce script s'exécute à l'analyse du document et bascule le lien dès
-         * que le CSS arrive, typiquement bien avant l'hydratation. L'effet
-         * React reste en place comme filet : la bascule est idempotente. */}
         <script dangerouslySetInnerHTML={{ __html: STORAGE_FALLBACK_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: WALLPAPER_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SESSION_VEIL_SCRIPT }} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){var l=document.querySelector(\'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]\');' +
-              'if(!l)return;var s=function(){l.rel="stylesheet"};' +
-              'if(l.sheet){s();return}l.addEventListener("load",s,{once:true})})()',
-          }}
-        />
       </head>
       <body>
         {children}
@@ -339,19 +361,13 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  /* Plus d'interception de Ctrl+R : l'ancienne intro retardait le
+     rechargement de 2,8 s puis en rejouait une seconde après. Le
+     rechargement est natif, et c'est le voile qui ouvre l'intro LUNEA. */
 
   // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
     initAnalytics();
-  }, []);
-
-  // Polices : bascule le <link rel="preload" as="style"> en stylesheet après le
-  // premier rendu — élimine le render-blocking sans changer le rendu final.
-  useEffect(() => {
-    const preload = document.querySelector<HTMLLinkElement>(
-      'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]',
-    );
-    if (preload) preload.rel = "stylesheet";
   }, []);
 
   // Erreurs non capturées du navigateur → même entonnoir que les boundaries.
@@ -361,6 +377,9 @@ function RootComponent() {
   useEffect(() => {
     installGlobalErrorReporting();
   }, []);
+
+  // Remplissage depuis le pointeur sur tous les boutons pleins de l'app.
+  useEffect(() => installOriginFill(), []);
 
   // Stale lazy-chunk guard. Pages are code-split; after a new deploy the old
   // build's chunk hashes 404, so anyone who had the app open across a release
@@ -394,10 +413,13 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes.
-          Les adresses de l'application passent par `AppHost`, qui rend
-          lui-même l'`<Outlet />` (contenu serveur) avant que `App` ne monte. */}
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
+      {/* Une seule intro pour toute l'application (voir `LuneaIntro`). */}
+      {isAppPath(pathname) && (
+        <PageErrorBoundary label="lunea_intro" resetKey="lunea-intro">
+          <LuneaIntro />
+        </PageErrorBoundary>
+      )}
     </QueryClientProvider>
   );
 }

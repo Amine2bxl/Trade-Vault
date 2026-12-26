@@ -22,6 +22,8 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as DevAiRouteImport } from './routes/dev.ai'
+import { Route as DevCronsRouteImport } from './routes/dev.crons'
+import { Route as DevGrowthRouteImport } from './routes/dev.growth'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
 
 const IndexRoute = IndexRouteImport.update({
@@ -89,6 +91,16 @@ const DevAiRoute = DevAiRouteImport.update({
   path: '/dev/ai',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevCronsRoute = DevCronsRouteImport.update({
+  id: '/dev/crons',
+  path: '/dev/crons',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DevGrowthRoute = DevGrowthRouteImport.update({
+  id: '/dev/growth',
+  path: '/dev/growth',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevUiRoute = DevUiRouteImport.update({
   id: '/dev/ui',
   path: '/dev/ui',
@@ -109,6 +121,8 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dev/ai': typeof DevAiRoute
+  '/dev/crons': typeof DevCronsRoute
+  '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
 }
 export interface FileRoutesByTo {
@@ -125,6 +139,8 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dev/ai': typeof DevAiRoute
+  '/dev/crons': typeof DevCronsRoute
+  '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
 }
 export interface FileRoutesById {
@@ -142,6 +158,8 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/terms': typeof TermsRoute
   '/dev/ai': typeof DevAiRoute
+  '/dev/crons': typeof DevCronsRoute
+  '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
 }
 export interface FileRouteTypes {
@@ -160,6 +178,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dev/ai'
+    | '/dev/crons'
+    | '/dev/growth'
     | '/dev/ui'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -176,6 +196,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dev/ai'
+    | '/dev/crons'
+    | '/dev/growth'
     | '/dev/ui'
   id:
     | '__root__'
@@ -192,6 +214,8 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/terms'
     | '/dev/ai'
+    | '/dev/crons'
+    | '/dev/growth'
     | '/dev/ui'
   fileRoutesById: FileRoutesById
 }
@@ -209,6 +233,8 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   TermsRoute: typeof TermsRoute
   DevAiRoute: typeof DevAiRoute
+  DevCronsRoute: typeof DevCronsRoute
+  DevGrowthRoute: typeof DevGrowthRoute
   DevUiRoute: typeof DevUiRoute
 }
 
@@ -305,6 +331,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevAiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/crons': {
+      id: '/dev/crons'
+      path: '/dev/crons'
+      fullPath: '/dev/crons'
+      preLoaderRoute: typeof DevCronsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dev/growth': {
+      id: '/dev/growth'
+      path: '/dev/growth'
+      fullPath: '/dev/growth'
+      preLoaderRoute: typeof DevGrowthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/ui': {
       id: '/dev/ui'
       path: '/dev/ui'
@@ -329,6 +369,8 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   TermsRoute: TermsRoute,
   DevAiRoute: DevAiRoute,
+  DevCronsRoute: DevCronsRoute,
+  DevGrowthRoute: DevGrowthRoute,
   DevUiRoute: DevUiRoute,
 }
 export const routeTree = rootRouteImport

@@ -64,6 +64,13 @@ $$;
 
 -- ── Tables applicatives (colonnes réelles, contraintes réelles) ─────────────
 
+-- Le profil, réduit à ce que lit la mesure d'activation.
+create table if not exists public.profiles (
+  id           uuid primary key references auth.users(id) on delete cascade,
+  created_at   timestamptz not null default now(),
+  onboarded_at timestamptz
+);
+
 create table if not exists public.subscriptions (
   user_id                uuid primary key references auth.users(id) on delete cascade,
   plan                   text not null default 'free'
@@ -123,6 +130,7 @@ create table if not exists public.trades (
   symbol     text not null default 'EURUSD',
   direction  text not null default 'long',
   pnl        numeric not null default 0,
+  is_example boolean not null default false,
   created_at timestamptz not null default now()
 );
 

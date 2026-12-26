@@ -10,7 +10,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode,
 } from "react";
-import { ArrowRight } from "./icons";
+import { ArrowRight } from "./iconsPublic";
 import { cn } from "./cn";
 
 /**

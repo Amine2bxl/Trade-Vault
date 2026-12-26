@@ -1,6 +1,6 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { X, Trash2, ChevronLeft, ChevronRight, Target, Star } from "@/shared/ui/icons";
+import { X, Trash2, ChevronLeft, ChevronRight, Target, Star, Pencil } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -63,6 +63,8 @@ export interface TradeDetailSheetProps {
   hasNext?: boolean;
   positionLabel?: string;
   onDelete?: (id: string) => void;
+  /** Ouvre le formulaire du trade pour le corriger sur place. */
+  onEdit?: (trade: Trade) => void;
   intents: Record<string, TradeIntent>;
   reflections: Record<string, TradeReflection>;
   /** Verdict d'exécution par trade (absent tant que le plan du jour se charge). */
@@ -91,6 +93,7 @@ export default function TradeDetailSheet({
   hasNext,
   positionLabel,
   onDelete,
+  onEdit,
   intents,
   reflections,
   assessments,
@@ -348,6 +351,7 @@ export default function TradeDetailSheet({
               onOpenShot={onOpenShot}
               isFavorite={isTradeFavorite?.(trade.id) ?? false}
               onToggleFavorite={() => onToggleTradeFavorite?.(trade.id)}
+              onEdit={onEdit ? () => onEdit(trade) : undefined}
             />
           ))}
 
@@ -373,6 +377,7 @@ function SheetTrade({
   onOpenShot,
   isFavorite,
   onToggleFavorite,
+  onEdit,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
@@ -382,6 +387,7 @@ function SheetTrade({
   onOpenShot: (paths: string[], index: number) => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
+  onEdit?: () => void;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState<Record<"flow" | "mistakes" | "details", boolean>>({
@@ -415,7 +421,7 @@ function SheetTrade({
               {directionLabel(trade.direction)}
             </span>
             {session && (
-              <span className="tv-label shrink-0 rounded bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
+              <span className="tv-label shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-white/70">
                 {t(`session.${session}` as never)}
               </span>
             )}
@@ -446,6 +452,16 @@ function SheetTrade({
             })()}
           </div>
           <FavoriteButton active={isFavorite} onToggle={onToggleFavorite} className="-mr-1 -mt-1" />
+          {onEdit && (
+            <button
+              type="button"
+              onClick={onEdit}
+              aria-label={t("common.edit")}
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-300 active:bg-white/[0.06]"
+            >
+              <Pencil className="h-4 w-4" aria-hidden />
+            </button>
+          )}
         </div>
       </div>
 

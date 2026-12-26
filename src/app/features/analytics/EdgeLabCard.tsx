@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -20,6 +21,7 @@ import {
   type HoldoutStatus,
 } from "@/modules/research";
 import { Button, Card, SelectPicker, cn } from "@/shared/ui";
+import { weekdayNames } from "@/shared/weekday";
 
 /**
  * CONDITIONS DE PERFORMANCE — EdgeLab (lot 2), dans Analytics.
@@ -72,23 +74,19 @@ export function EdgeLabCard({
   const oosByKey = new Map(oos.cells.map((c) => [c.key, c]));
 
   // Libellés existants du produit : sessions (`session.*`) et jours via Intl.
-  const weekdayFmt = new Intl.DateTimeFormat(intlLocale(lang), {
-    weekday: "long",
-    timeZone: "UTC",
-  });
+  const dayNames = weekdayNames(intlLocale(lang), "long");
   const label = (key: string) => {
     if (dimension === "session") return t(`session.${key as "asia" | "london" | "newyork"}`);
-    // Le 4 janvier 2026 est un dimanche (jour 0).
-    if (dimension === "weekday")
-      return weekdayFmt.format(new Date(Date.UTC(2026, 0, 4 + Number(key))));
+    if (dimension === "weekday") return dayNames[Number(key)] ?? key;
     if (dimension === "account") return accountName(key);
     return key;
   };
   const verdictText = (c: EdgeCell) => {
     if (c.verdict === "insufficient") {
-      return t("edge.verdict.insufficient")
-        .replace("{trades}", String(Math.max(0, MIN_TRADES - c.n)))
-        .replace("{sessions}", String(Math.max(0, MIN_SESSIONS - c.sessions)));
+      return fill(t("edge.verdict.insufficient"), {
+        trades: Math.max(0, MIN_TRADES - c.n),
+        sessions: Math.max(0, MIN_SESSIONS - c.sessions),
+      });
     }
     const base = t(`edge.verdict.${c.verdict}`);
     return c.fragile ? `${base} · ${t("edge.fragile")}` : base;
@@ -124,7 +122,6 @@ export function EdgeLabCard({
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-white/[0.06] px-4 py-3 md:px-5">
         <div className="min-w-0">
           <h3 className="tv-title">{t("edge.title")}</h3>
-          <p className="tv-hint mt-0.5 max-w-xl">{t("edge.subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <SelectPicker
@@ -165,9 +162,7 @@ export function EdgeLabCard({
                     {label(c.key)}
                   </span>
                   <span className="tv-figure text-slate-400">
-                    {t("edge.sample")
-                      .replace("{n}", String(c.n))
-                      .replace("{sessions}", String(c.sessions))}
+                    {fill(t("edge.sample"), { n: c.n, sessions: c.sessions })}
                   </span>
                 </div>
                 <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -230,22 +225,12 @@ export function EdgeLabCard({
           n.protocol.dimension === "session"
             ? t(`session.${n.protocol.cellKey as "asia" | "london" | "newyork"}`)
             : n.protocol.dimension === "weekday"
-              ? weekdayFmt.format(new Date(Date.UTC(2026, 0, 4 + Number(n.protocol.cellKey))))
+              ? (dayNames[Number(n.protocol.cellKey)] ?? n.protocol.cellKey)
               : n.protocol.dimension === "account"
                 ? accountName(n.protocol.cellKey)
                 : n.protocol.cellKey
         }
       />
-
-      <p className="tv-hint border-t border-white/[0.06] px-4 py-3 md:px-5">
-        {t("edge.method")
-          .replace("{iterations}", String(report.iterations || 2000))
-          .replace("{alpha}", String(Math.round(report.alpha * 100)))
-          .replace("{tests}", String(report.tests))
-          .replace("{coverage}", String(Math.round(report.coverage * 100)))
-          .replace("{unknown}", String(report.unknown))
-          .replace("{version}", String(report.version))}
-      </p>
     </Card>
   );
 }

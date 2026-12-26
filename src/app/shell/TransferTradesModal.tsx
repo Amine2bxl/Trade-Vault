@@ -1,3 +1,5 @@
+import { fill } from "@/shared/plural";
+import { radioKeys } from "@/shared/ui/radioKeys";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -226,9 +228,10 @@ export default function TransferTradesModal({
       );
       if (res.transferred > 0)
         toast(
-          t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove")
-            .replace("{n}", String(res.transferred))
-            .replace("{account}", target.name),
+          fill(t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove"), {
+            n: res.transferred,
+            account: target.name,
+          }),
           res.failed > 0 || res.screenshotsFailed > 0 ? "info" : "success",
         );
       setResult(res);
@@ -276,7 +279,6 @@ export default function TransferTradesModal({
             {t("transfer.title")}
             {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
           </h2>
-          <p className="tv-row-label mt-0.5">{t("transfer.subtitle")}</p>
         </div>
         <button
           onClick={onClose}
@@ -317,14 +319,18 @@ export default function TransferTradesModal({
               </h3>
               <p className="mt-1 text-sm text-slate-400">
                 {result.transferred > 0
-                  ? t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove")
-                      .replace("{n}", String(result.transferred))
-                      .replace("{account}", target?.name ?? "")
-                  : t(
-                      result.skipped > 0 && result.failed === 0
-                        ? "transfer.skippedNote"
-                        : "transfer.failed",
-                    ).replace("{n}", String(result.skipped))}
+                  ? fill(t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove"), {
+                      n: result.transferred,
+                      account: target?.name ?? "",
+                    })
+                  : fill(
+                      t(
+                        result.skipped > 0 && result.failed === 0
+                          ? "transfer.skippedNote"
+                          : "transfer.failed",
+                      ),
+                      { n: result.skipped },
+                    )}
               </p>
             </div>
           </div>
@@ -355,9 +361,10 @@ export default function TransferTradesModal({
           </div>
           {resultPartial && (
             <p className="text-sm text-amber-400">
-              {t("transfer.partialNote")
-                .replace("{failed}", String(result.failed))
-                .replace("{shots}", String(result.screenshotsFailed))}
+              {fill(t("transfer.partialNote"), {
+                failed: result.failed,
+                shots: result.screenshotsFailed,
+              })}
             </p>
           )}
           {result.planLimitReached && (
@@ -439,6 +446,7 @@ export default function TransferTradesModal({
                   <div
                     className="grid grid-cols-2 gap-2"
                     role="radiogroup"
+                    onKeyDown={radioKeys}
                     aria-label={t("transfer.mode")}
                   >
                     {(
@@ -462,6 +470,7 @@ export default function TransferTradesModal({
                         type="button"
                         role="radio"
                         aria-checked={mode === m.id}
+                        tabIndex={mode === m.id ? 0 : -1}
                         onClick={() => setMode(m.id)}
                         className={cn(
                           "flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors",
@@ -650,14 +659,14 @@ export default function TransferTradesModal({
                         </div>
                       </div>
                       <p className="col-span-2 text-xs leading-snug text-slate-500">
-                        {t("transfer.keeps").replace("{shots}", String(summary.screenshots))}
+                        {fill(t("transfer.keeps"), { shots: summary.screenshots })}
                       </p>
                     </div>
                   )}
 
                   {skipped > 0 && (
                     <p className="text-xs text-slate-500">
-                      {t("transfer.skippedNote").replace("{n}", String(skipped))}
+                      {fill(t("transfer.skippedNote"), { n: skipped })}
                     </p>
                   )}
 
@@ -686,9 +695,10 @@ export default function TransferTradesModal({
                         />
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
-                        {t("transfer.progress")
-                          .replace("{done}", String(progress.done))
-                          .replace("{total}", String(progress.total))}
+                        {fill(t("transfer.progress"), {
+                          done: progress.done,
+                          total: progress.total,
+                        })}
                       </p>
                     </div>
                   )}
@@ -717,10 +727,9 @@ export default function TransferTradesModal({
                   {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" />}
                   {busy
                     ? t("transfer.running")
-                    : t(mode === "copy" ? "transfer.ctaCopy" : "transfer.ctaMove").replace(
-                        "{n}",
-                        String(summary?.count ?? 0),
-                      )}
+                    : fill(t(mode === "copy" ? "transfer.ctaCopy" : "transfer.ctaMove"), {
+                        n: summary?.count ?? 0,
+                      })}
                 </Button>
               ) : (
                 <Button onClick={openUpgrade}>

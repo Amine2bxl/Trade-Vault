@@ -279,8 +279,7 @@ function itemFromTrade(t: JournalTrade, reviews: Map<string, LocalReview>): Item
 /** Où en est la revue de ce trade — dit sans détour. */
 function reviewState(i: Item): { text: string; tone: string } {
   if (i.open) return { text: "Open", tone: "open" };
-  if (i.review?.sync === "conflict")
-    return { text: "Edited in TradeVault — kept there", tone: "warn" };
+  if (i.review?.sync === "conflict") return { text: "Edited in LUNEA — kept there", tone: "warn" };
   if (i.review?.sync === "error")
     return { text: "Validation not accepted — Retry in Settings", tone: "warn" };
   if (i.review?.sync === "pending") return { text: "Validated · syncing", tone: "ok" };
@@ -425,7 +424,7 @@ $("review").addEventListener("submit", async (e) => {
 
 $("r-delete").addEventListener("click", async () => {
   const t = current?.trade;
-  if (!t || !confirm("Delete this trade from TradeVault? Its screenshots are deleted too.")) return;
+  if (!t || !confirm("Delete this trade from LUNEA? Its screenshots are deleted too.")) return;
   const res = (await chrome.runtime.sendMessage({ type: "delete_trade", id: t.id })) as {
     ok: boolean;
     error?: string;
@@ -798,7 +797,7 @@ async function loadSite() {
   site = null;
   if (t?.id == null) return;
   const url = t.url ? webOrigin(t.url) : null;
-  if (t.url && !url) return; // chrome://, page de TradeVault… : rien à suivre ici
+  if (t.url && !url) return; // chrome://, page de LUNEA… : rien à suivre ici
   site = { origin: url?.origin ?? null, host: url?.hostname ?? null, tabId: t.id };
   allTabs = await chrome.permissions.contains({ origins: ["<all_urls>"] });
 }
@@ -879,9 +878,8 @@ $("capture-all").addEventListener("click", async () => {
 
 // ── État général ─────────────────────────────────────────────────────────
 const ERROR_LABEL: Record<string, string> = {
-  token_expired:
-    "Your connection expired. Reconnect from TradeVault → Settings → Connected platforms.",
-  unauthorized: "TradeVault no longer recognises this extension. Reconnect it from TradeVault.",
+  token_expired: "Your connection expired. Reconnect from LUNEA → Settings → Connected platforms.",
+  unauthorized: "LUNEA no longer recognises this extension. Reconnect it from LUNEA.",
   plan_limit:
     "Your plan's monthly trade limit is reached: closed backtests wait until you upgrade.",
 };
@@ -894,7 +892,7 @@ function render(s: PopupState) {
   chip.dataset.tone = status.authError ? "warn" : status.paired ? "ok" : "";
   const needsConnect = !status.paired || Boolean(status.authError);
   $("connect-card").hidden = !needsConnect;
-  $("connect").textContent = status.authError ? "Reconnect TradeVault" : "Connect TradeVault";
+  $("connect").textContent = status.authError ? "Reconnect LUNEA" : "Connect LUNEA";
   renderSite(s);
   $("sync-line").textContent =
     `${s.open} open · ${s.pending + s.reviewsPending + s.shotsPending} waiting · ${
@@ -946,7 +944,7 @@ $("retry").addEventListener("click", async () => {
   void refresh();
 });
 $("disconnect").addEventListener("click", async () => {
-  if (!confirm("Disconnect this extension from TradeVault?")) return;
+  if (!confirm("Disconnect this extension from LUNEA?")) return;
   await chrome.runtime.sendMessage({ type: "disconnect" });
   accountsLoaded = false;
   void refresh();

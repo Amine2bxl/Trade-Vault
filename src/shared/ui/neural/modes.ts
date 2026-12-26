@@ -55,10 +55,10 @@ const rgb = (hex: number): [number, number, number] => [
 ];
 
 /** L'émeraude de Jarvis (`.tv-orb`) et ses voisins froids : l'identité reste. */
-const EMERALD = rgb(0x22e08a);
-const MINT = rgb(0x6be3a8);
-const CYAN = rgb(0x22d3ee);
-const SKY = rgb(0x38bdf8);
+const EMERALD = rgb(0xdfe3e7);
+const MINT = rgb(0xf4f5f6);
+const CYAN = rgb(0xaeb5ba);
+const SKY = rgb(0x8b949c);
 const PALE = rgb(0xd4fdea);
 
 export const MODE_LOOK: Record<JarvisMode, ModeLook> = {

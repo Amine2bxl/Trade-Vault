@@ -1,3 +1,4 @@
+import { enCount, frCount } from "@/shared/plural";
 import { supabase } from "@/integrations/supabase/client";
 import type { TradeStats } from "@/app/types";
 import type { QuantStats } from "@/domain/quantStats";
@@ -566,7 +567,7 @@ function leakTask(
   const stagesFr: [string, string][] = [
     [
       `Cible ta fuite n°1 : ${m.name}`,
-      `« ${m.name} » t'a coûté environ ${cost} sur ${m.count} trades. Ce mois-ci, marque chaque occurrence dans ton journal — on mesure avant de corriger.`,
+      `« ${m.name} » t'a coûté environ ${cost} sur ${frCount(m.count, "trade", "trades")}. Ce mois-ci, marque chaque occurrence dans ton journal — on mesure avant de corriger.`,
     ],
     [
       `Écris la règle anti « ${m.name} »`,
@@ -592,7 +593,7 @@ function leakTask(
   const stagesEn: [string, string][] = [
     [
       `Target your #1 leak: ${m.name}`,
-      `"${m.name}" cost you about ${cost} across ${m.count} trades. This month, flag every occurrence in your journal — measure before you fix.`,
+      `"${m.name}" cost you about ${cost} across ${enCount(m.count, "trade", "trades")}. This month, flag every occurrence in your journal — measure before you fix.`,
     ],
     [
       `Write the anti-"${m.name}" rule`,

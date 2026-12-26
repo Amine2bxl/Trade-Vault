@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./shared/fonts.css";
 @import "./shared/ui/selection.css";
 @import "./shared/ui/liquid-cta.css";
 
@@ -68,7 +69,9 @@
  * ============================================================ */
 @theme {
   /* ----------------------------------------------------------------
-   * Typographie — Inter porte le texte et l'interface, Lexend porte les
+   * Typographie — UNE police, Geist (D-023, modèle Orbita), pour le texte,
+   * l'interface ET les chiffres (tabulaires). Inter reste le repli immédiat.
+   * Historique : Inter porte le texte et l'interface, Lexend porte les
    * chiffres (`--font-figure`). La grotesque neutre Inter garde la lecture des
    * phrases et des titres ; Lexend, inspirée des écrans de prop firms comme
    * MyFundedFutures, donne aux montants, R et KPI un dessin un peu plus épais
@@ -76,7 +79,8 @@
    * Roboto Mono sert aux rares données techniques (codes, heures).
    * ---------------------------------------------------------------- */
   --font-sans:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   --font-mono:
     "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
@@ -144,17 +148,17 @@
    * ---------------------------------------------------------------- */
   /* Toute la rampe émeraude suit le vert du CTA « Get Started » : aucune
      teinte de l'ancien vert ne peut plus s'afficher par une classe oubliée. */
-  --color-emerald-50: #ecfdf5;
-  --color-emerald-100: #d3fbe7;
-  --color-emerald-200: #a6f7cf;
-  --color-emerald-300: #5bf0ab;
+  --color-emerald-50: #f7f8f9;
+  --color-emerald-100: #eef0f2;
+  --color-emerald-200: #dfe3e7;
+  --color-emerald-300: #d0d5da;
   --color-emerald-400: var(--tv-chart-green);
-  --color-emerald-500: #12b981;
-  --color-emerald-600: #0e9f6e;
-  --color-emerald-700: #0b7f58;
-  --color-emerald-800: #0a6247;
-  --color-emerald-900: #084a37;
-  --color-emerald-950: #042a1f;
+  --color-emerald-500: #e7e9ed;
+  --color-emerald-600: #b4bac0;
+  --color-emerald-700: #838a91;
+  --color-emerald-800: #50565c;
+  --color-emerald-900: #2c2f33;
+  --color-emerald-950: #141618;
   --color-red-400: var(--tv-chart-red);
 
   /* ----------------------------------------------------------------
@@ -180,9 +184,9 @@
      thème lui-même — #22e08a sur le thème par défaut — et le texte blanc est
      porté par une ombre courte (`.tv-accent-fill`), exactement comme sur la
      vitrine. */
-  --tv-cta: var(--tv-accent);
-  --tv-cta-hover: var(--tv-highlight);
-  --tv-cta-active: var(--tv-accent-2);
+  --tv-cta: #0a0a0b;
+  --tv-cta-hover: #151517;
+  --tv-cta-active: #050506;
 
   /* ----------------------------------------------------------------
    * Themeable accent ramps.
@@ -355,20 +359,20 @@
      classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
      P&L n'avait pas le même dessin sur deux écrans. Le nom du jeton reste pour
      ne pas toucher ses ~40 points d'appel. */
   --font-lucid:
-    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
-    sans-serif;
-  /* Les chiffres sont en Lexend, tabulaires, à la graisse de leur rôle : un
-     dessin un peu plus épais et naturel, dans l'esprit des tableaux de bord de
-     prop firms (MyFundedFutures). Inter reste le repli immédiat. */
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  /* Les chiffres sont en Geist tabulaire (D-023), à la graisse de leur rôle.
+     Inter reste le repli immédiat. */
   --font-figure:
-    "Lexend", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
   /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
      monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
@@ -402,7 +406,7 @@
    * ──────────────────────────────────────────────────────────────── */
   /* LIQUID — un noir plus profond : c'est lui qui fait ressortir le papier
      peint d'ambiance et le verre de la couche de navigation. */
-  --tv-bg: #050607;
+  --tv-bg: #010102;
   /* Le même noir, en triplet : un dégradé qui doit s'ÉTEINDRE dans le fond a
      besoin de la couleur avec alpha 0, et `transparent` vaut du noir
      transparent — ce qui donne un voile gris sur toute couleur de fond qui
@@ -415,7 +419,7 @@
      CES QUATRE NOMBRES SONT CEUX QUE `computeThemeVars()` CALCULE, PAS UNE
      APPROXIMATION À L'ŒIL.
 
-     `AGENTS.md` pose la règle : « the :root palette in styles.css is the
+     `docs/DESIGN_SYSTEM.md` pose la règle : « the :root palette in styles.css is the
      SSR/no-JS fallback and must match the default theme ». Elle ne l'était
      pas. Ce bloc annonçait H 210 / C 0.02 — des valeurs plausibles pour un
      gris — alors que le moteur de thème, nourri des ancres réelles du graphite
@@ -433,16 +437,17 @@
      l'estime. */
   /* Recalculé par `computeThemeVars(lucid)` après le passage au vert Lucid
      (#31d68a, relevé sur l'aplat du bouton actif du tableau de bord Lucid). */
-  --tv-primary-h: 157.4;
-  --tv-primary-c: 1.22;
-  --tv-secondary-h: 158;
-  --tv-secondary-c: 1.092;
-  --tv-accent: #31d68a;
-  --tv-accent-2: #1fb574;
-  --tv-highlight: #6be3a8;
-  --tv-accent-rgb: 49 214 138;
-  --tv-accent-2-rgb: 31 181 116;
-  --tv-highlight-rgb: 107 227 168;
+  --tv-primary-h: 247.9;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 248;
+  --tv-secondary-c: 0.35;
+  --tv-accent: #dfe3e7;
+  --tv-on-accent: #0b0d10;
+  --tv-accent-2: #9aa1a8;
+  --tv-highlight: #ffffff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 154 161 168;
+  --tv-highlight-rgb: 255 255 255;
 
   /* ── LE VERT DE LA DONNÉE ──
    *
@@ -494,11 +499,11 @@
    * superposition, et deux cartes côte à côte ne se ressemblent plus. */
   /* LIQUID — matière Revolut : des cartes opaques un cran plus détachées du
      fond, pour que la carte se lise comme un objet posé sur le papier peint. */
-  --tv-plate-0: #0c0d0f;
-  --tv-plate-1: #141517;
-  --tv-plate-1-rgb: 20 21 23;
-  --tv-plate-2: #1c1d20;
-  --tv-plate-3: #25272a;
+  --tv-plate-0: #050506;
+  --tv-plate-1: #08080a;
+  --tv-plate-1-rgb: 8 8 10;
+  --tv-plate-2: #0e0e10;
+  --tv-plate-3: #151517;
 
   /* ══════════════════════════════════════════════════════════════════
    * SEMANTIC LAYER — the TradeVault visual language.
@@ -519,7 +524,7 @@
   --tv-surface-1: var(--tv-plate-1);
   --tv-surface-2: var(--tv-plate-2);
   --tv-surface-3: var(--tv-plate-3);
-  --tv-surface-hover: #2a2c30;
+  --tv-surface-hover: #18181b;
   /* ── LE RAIL ──
    *
    * C'est la seule surface de l'application qui n'est PAS neutre, et c'est
@@ -581,10 +586,10 @@
   --tv-text-muted: #8f959b;
 
   /* L5 data emphasis / L6 risk / L7 discipline */
-  --tv-success: #31d68a;
+  --tv-success: #e7e9ed;
   --tv-warning: #f59e0b;
   --tv-danger: #ef4444;
-  --tv-success-rgb: 16 185 129;
+  --tv-success-rgb: 231 233 237;
   --tv-warning-rgb: 245 158 11;
   --tv-danger-rgb: 239 68 68;
 
@@ -670,11 +675,11 @@
    *   fill-strong  menus, modales, feuilles : du texte dense se lit dessus
    *   specular     l'arête haute éclairée d'1px — blanche, jamais colorée
    *   shadow       l'ombre NOIRE d'un objet qui flotte réellement */
-  --tv-glass-fill: rgb(28 30 34 / 0.52);
-  --tv-glass-fill-solid: rgb(19 20 22 / 0.9);
-  --tv-glass-fill-strong: rgb(22 24 27 / 0.94);
-  --tv-glass-blur: 28px;
-  --tv-glass-saturate: 170%;
+  --tv-glass-fill: #08080a;
+  --tv-glass-fill-solid: #070708;
+  --tv-glass-fill-strong: #0b0b0d;
+  --tv-glass-blur: 0px;
+  --tv-glass-saturate: 100%;
   --tv-glass-edge: rgb(255 255 255 / 0.09);
   --tv-glass-specular: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(255 255 255 / 0.02);
   --tv-glass-shadow: 0 16px 40px -18px rgb(0 0 0 / 0.9);
@@ -1356,9 +1361,8 @@ body {
   position: relative;
   border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 20px;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0.012));
+  background: var(--tv-plate-1);
   padding: 2.25rem 1.5rem 2rem;
-  backdrop-filter: blur(6px);
 }
 .err-carte::before {
   content: "";
@@ -1446,17 +1450,15 @@ body {
     transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .err-cta {
-  background: var(--tv-cta);
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+  background: var(--tv-accent);
+  color: #0a0a0b;
 }
 .err-cta:hover {
-  background: var(--tv-cta-hover);
+  background: #fff;
   transform: translateY(-1px);
 }
 .err-cta:active {
-  background: var(--tv-cta-active);
+  transform: none;
 }
 .err-cta-2 {
   border-color: rgb(255 255 255 / 0.14);
@@ -1534,29 +1536,37 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
+  /* TOUS LES CHIFFRES, MÊME DESSIN QUE LE CHIFFRE HÉROS DU DASHBOARD (2026-12-21).
+     Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Geist
+     tabulaire (`tnum`). Les chiffres mêlés au texte — dates, compteurs,
+     mentions, libellés — n'avaient pas ces réglages et prenaient les chiffres
+     proportionnels de Geist : deux dessins de chiffres sur le même écran.
+     `tabular-nums` est héréditaire : posé ici, tout chiffre de l'écosystème
+     (app, vitrine, pages publiques) suit le même dessin, sans changer la
+     graisse ni la taille de son rôle. */
+  font-variant-numeric: tabular-nums;
   /* Inter : glyphes alternatifs de désambiguïsation (1 vs l, etc.) déjà
-     activés dans l'ancienne pile Inter — on les conserve. */
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+     activés dans l'ancienne pile Inter — on les conserve ; `tnum` en plus pour
+     les chiffres tabulaires. */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
 }
 
 /* Full-height app shell that respects the notch/status bar and the home
  * indicator. On mobile the fixed bottom nav is ~62px tall, so the scroll
  * area only reserves exactly that plus the safe-area inset — no dead gap. */
 .app-main {
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 0;
   /* LAYOUT STABILITY: reserve the scrollbar gutter permanently. Without this,
      navigating from a long page (Journal) to a short one (Calculator) removes
      the scrollbar and every centered container jumps ~8px sideways — the single
      most visible layout shift in the product, on every navigation. */
   scrollbar-gutter: stable;
 }
-/* Sur desktop la fenêtre est encadrée et détachée : sa hauteur doit venir de
-   la RANGÉE flex (viewport moins ses marges), pas d'un `100dvh` qui la ferait
-   dépasser sous la marge basse et se faire couper par la coquille. */
-@media (min-width: 768px) {
+/* Entre 768 et 1023 px, la capsule de section n'est pas encore là : la barre
+   du bas reste visible, on lui réserve sa place. */
+@media (min-width: 768px) and (max-width: 1023px) {
   .app-main {
-    min-height: 0;
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (max-width: 767px) {
@@ -1610,7 +1620,9 @@ body {
  * vitrine. Approche à 0 : à 13–14 px sur fond noir, Inter serré colle. */
 body.tv-app-type {
   font-family: var(--font-lucid);
-  font-feature-settings: normal;
+  /* `tnum` seul : le dessin tabulaire du chiffre héros du Dashboard s'applique
+     à tous les chiffres de l'app, y compris ceux du texte courant. */
+  font-feature-settings: "tnum";
   letter-spacing: 0;
 }
 body.tv-app-type :is(h1, h2, h3, h4, h5, h6, .font-display) {
@@ -1769,8 +1781,6 @@ input[type="number"] {
      papier peint et la page se devinent derrière, avec l'arête spéculaire
      d'1px. Repli opaque plus bas (`@supports not` et transparence réduite). */
   background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   border: 1px solid var(--tv-glass-edge);
 }
 /* Même réponse que les cellules du calendrier : le liseré répond,
@@ -1824,31 +1834,10 @@ input[type="number"] {
   z-index: -1;
   border-radius: inherit;
   background: var(--tv-glass-fill);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   pointer-events: none;
 }
 .tv-glass-solid::before {
   background: var(--tv-glass-fill-solid);
-}
-
-/* Replis : sans flou (navigateur ancien) ou transparence réduite demandée par
-   le système, le verre devient une plaque opaque — jamais un voile illisible. */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .glass-strong,
-  .tv-glass::before,
-  .tv-glass-solid::before {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .glass-strong,
-  .tv-glass::before,
-  .tv-glass-solid::before {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 /* ── Cartes de chiffres (KPI du dashboard, résumé mensuel du calendrier) ──
@@ -2136,11 +2125,19 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   }
 }
 
-/* ══ LA BARRE MOBILE — LIQUID, version SOLIDE ══
+/* ══ LA BARRE MOBILE — LE DOCK À ENCOCHE ══
  *
- * Une barre détachée, presque opaque (90 % + flou) : le contenu qui défile
- * dessous ne la traverse plus, il s'y estompe. Le voile en dégradé sous la
- * barre dissout la dernière ligne avant qu'elle n'atteigne le bord. */
+ * Une pilule de verre détachée du bord, presque opaque : le contenu qui
+ * défile dessous ne la traverse plus, il s'y estompe. Au-dessus de l'onglet
+ * ouvert, l'arête haute s'interrompt : une encoche descend dans la barre, et
+ * l'onglet actif devient une bulle assise dedans.
+ *
+ * La position de l'encoche (`--dock-x`) est posée par `MobileNav` sur la
+ * barre, d'après le bouton ouvert — même principe que la pastille du dock
+ * du haut.
+ *
+ * Le voile en dégradé sous la barre dissout la dernière ligne avant le bord.
+ * Uniquement sous 1024 px : au-dessus, c'est la barre du haut. */
 .bottom-nav {
   padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 10px);
   background: linear-gradient(
@@ -2154,35 +2151,16 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .bottom-nav-shell {
   pointer-events: auto;
   position: relative;
-  isolation: isolate;
-  border-radius: 24px;
+  border-radius: 9999px;
   border: 1px solid var(--tv-glass-edge);
-  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
-  overflow: visible;
-}
-.bottom-nav-shell::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
   background: var(--tv-glass-fill-solid);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
-  pointer-events: none;
+  box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .bottom-nav-shell::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .bottom-nav-shell::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
+/* L'ENCOCHE — un anneau de la couleur du fond autour de la bulle de
+   l'onglet ouvert : la barre s'interrompt sur trois pixels, la bulle se
+   pose dans la découpe. Aucun élément à positionner, donc aucun coin cassé
+   quand l'onglet ouvert est le premier ou le dernier. */
+
 /* Bulles flottantes (dock Jarvis + pilule sous-comptes) : la MÊME surface que
    la barre de navigation — même dégradé (opacité renforcée), même liseré
    accent, mêmes ombres internes, même blur. La forme est posée sur l'élément
@@ -2195,6 +2173,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 
 .bottom-nav-item {
   position: relative;
+  z-index: 1;
   min-width: 44px;
   min-height: 54px;
   width: 100%;
@@ -2202,31 +2181,56 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  border-radius: 16px;
+  gap: 2px;
+  border-radius: 9999px;
   color: rgb(255 255 255 / 0.5);
-  transition:
-    color var(--tv-dur-2) var(--tv-ease),
-    background-color var(--tv-dur-2) var(--tv-ease),
-    transform var(--tv-dur-1) var(--tv-ease);
+  transition: color var(--tv-dur-2) var(--tv-ease);
   -webkit-tap-highlight-color: transparent;
 }
-.bottom-nav-item:active {
+/* La case de l'icône : 40 px, transparente au repos. Sa taille ne change
+   pas quand l'onglet s'ouvre — le libellé ne saute donc jamais. */
+.bottom-nav-orb {
+  display: grid;
+  height: 40px;
+  width: 40px;
+  place-items: center;
+  border-radius: 9999px;
+  border: 1px solid transparent;
+  transition:
+    background-color var(--tv-dur-2) var(--tv-ease),
+    border-color var(--tv-dur-2) var(--tv-ease),
+    box-shadow var(--tv-dur-2) var(--tv-ease),
+    transform var(--tv-dur-2) var(--tv-ease);
+}
+.bottom-nav-label {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+.bottom-nav-item:active .bottom-nav-orb {
   transform: var(--tv-press);
 }
 .bottom-nav-item:focus-visible {
   outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
   outline-offset: -2px;
 }
-/* L'ONGLET ACTIF — une tuile sombre posée dans la barre, l'icône à l'accent,
-   le libellé en blanc. Un état qui se lit d'un coup d'œil, sans trait ni
-   point à chercher. */
+/* L'ONGLET OUVERT — une bulle de verre remontée dans l'encoche, icône à
+   l'accent, libellé en blanc. Un état qui se lit d'un coup d'œil, sans trait
+   décoratif ni lueur. */
 .bottom-nav-item-on {
   color: #fff;
-  background: rgb(255 255 255 / 0.07);
 }
-.bottom-nav-item-on > svg {
+.bottom-nav-item-on .bottom-nav-orb {
+  transform: translateY(-9px);
+  background: var(--tv-plate-3);
+  border-color: var(--tv-glass-edge);
+  box-shadow:
+    0 0 0 3px var(--tv-bg),
+    var(--tv-glass-specular);
   color: var(--tv-accent);
+}
+.bottom-nav-item-on:active .bottom-nav-orb {
+  transform: translateY(-9px) var(--tv-press);
 }
 
 /* L'AJOUT — LE bouton d'action de la barre : un carré adouci plein, à
@@ -2237,7 +2241,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   height: 48px;
   width: 48px;
   place-items: center;
-  border-radius: 16px;
+  border-radius: 9999px;
   background: var(--tv-cta);
   color: #fff;
   box-shadow:
@@ -2350,7 +2354,7 @@ button:active > .bottom-nav-add {
 }
 
 .tv-orb {
-  --orb: 34 224 138;
+  --orb: 206 211 216;
   position: relative;
   display: inline-grid;
   flex-shrink: 0;
@@ -2388,7 +2392,7 @@ button:active > .bottom-nav-add {
   width: 34%;
   height: 34%;
   border-radius: 9999px;
-  background: radial-gradient(circle at 34% 30%, #d4fdea, rgb(var(--orb)) 55%, #12b981);
+  background: radial-gradient(circle at 34% 30%, #ffffff, rgb(var(--orb)) 55%, #3a3e43);
 }
 .tv-orb-wave {
   width: 46%;
@@ -2515,6 +2519,244 @@ svg.lucide {
   stroke-linejoin: round;
 }
 
+/* ══ LA CAPSULE DE NAVIGATION — le verre d'Orbita ══
+ * Une face floutée, une pastille claire qui glisse sous le lien survolé.
+ * Partagée par la vitrine et la barre du haut de l'application : une seule
+ * matière, donc la même sensation partout. */
+.glass-pill {
+  position: relative;
+  isolation: isolate;
+  align-items: center;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 999px;
+}
+.glass-pill-face {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: #0e0f11;
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.16),
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    0 12px 32px -14px rgb(0 0 0 / 0.8);
+  transition: background-color 300ms var(--tv-ease);
+}
+.glass-pill-drop {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  z-index: -1;
+  width: 0;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
+  box-shadow:
+    inset 0 1px 1px rgb(255 255 255 / 0.32),
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 6px 16px -6px rgb(0 0 0 / 0.7);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    width 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 200ms;
+}
+.glass-pill-item {
+  position: relative;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+  transition: color 250ms var(--tv-ease);
+}
+.glass-pill-item:hover,
+.glass-pill-item-on {
+  color: #ffffff;
+}
+
+/* ══ LA BARRE DU HAUT DE L'APPLICATION ══
+ * Petite, collée en haut, la même matière que la vitrine : logo à gauche,
+ * capsule de verre au centre, actions à droite. */
+.top-nav {
+  border-bottom: 1px solid var(--tv-border);
+  background: var(--tv-bg);
+}
+/* Mise en page de la barre : logo à gauche, capsule centrée, actions à
+   droite. Trois colonnes symétriques pour que la capsule soit au milieu
+   exact de l'écran, quelle que soit la largeur des actions. */
+@media (min-width: 1024px) {
+  .top-nav-wrap {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .top-nav-wrap > :first-child {
+    justify-self: start;
+  }
+  .top-nav-wrap > :last-child {
+    justify-self: end;
+  }
+}
+.top-nav-pill .glass-pill-item {
+  height: 36px;
+  padding: 0 11px;
+  font-size: 12.5px;
+}
+.top-nav .tv-account-pill {
+  max-width: 150px;
+}
+.top-nav-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 50%;
+  z-index: var(--tv-z-nav);
+  display: grid;
+  min-width: 210px;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 14px;
+  background: var(--tv-plate-2);
+  box-shadow: var(--tv-elev-3);
+  transform: translateX(-50%);
+}
+.top-nav-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+  text-align: left;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease);
+}
+.top-nav-menu-item:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-menu-item-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+/* Visibilité des actions de la barre : des règles explicites, pour ne
+   jamais dépendre de l'ordre des utilitaires Tailwind. */
+.top-nav-on-sm,
+.top-nav-on-lg,
+.top-nav-on-xl {
+  display: none !important;
+}
+.top-nav-account,
+.top-nav-add-label {
+  display: none;
+}
+@media (min-width: 640px) {
+  .top-nav-icon.top-nav-on-sm {
+    display: grid !important;
+  }
+  .top-nav-account {
+    display: block;
+  }
+  .top-nav-add-label {
+    display: inline;
+  }
+}
+@media (min-width: 1024px) {
+  .top-nav-icon.top-nav-on-lg {
+    display: grid !important;
+  }
+}
+@media (min-width: 1280px) {
+  .top-nav-search.top-nav-on-xl {
+    display: inline-flex !important;
+  }
+  .top-nav-icon.top-nav-off-xl {
+    display: none !important;
+  }
+}
+.top-nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-icon:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #ffffff;
+}
+.top-nav-icon-on {
+  background: rgb(var(--tv-accent-rgb) / 0.1);
+  color: var(--tv-highlight);
+}
+.top-nav-badge {
+  position: absolute;
+  top: 1px;
+  right: 0;
+  display: flex;
+  min-width: 15px;
+  height: 15px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: var(--tv-accent);
+  color: var(--tv-on-accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+}
+.top-nav-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.03);
+  font-size: 12.5px;
+  color: var(--tv-text-muted);
+  transition:
+    background-color 160ms var(--tv-ease),
+    border-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease);
+}
+.top-nav-search:hover {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text-primary);
+}
+.top-nav-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.06);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.tv-topbar-add {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+}
+
 /* ── shared button system ── */
 /* These classes are used by <Button variant="primary|ghost"> across the
  * entire app (not just the landing page). They MUST live in the global
@@ -2560,12 +2802,62 @@ svg.lucide {
   opacity: 0.45;
   cursor: not-allowed;
 }
+/* Remplissage depuis l'origine du pointeur : un disque clair grandit du point
+   d'entrée et couvre le bouton. Les variables `--fill-*` sont posées par
+   `src/shared/ui/originFill.ts` (écouteur délégué, tous les `.btn-primary`).
+   `z-index: -1` dans le contexte isolé du bouton : le disque passe au-dessus
+   du fond mais sous le texte et les icônes. */
+.btn-primary,
+.btn-ghost,
+.btn-fill {
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-primary::after,
+.btn-ghost::after,
+.btn-fill::after {
+  content: "";
+  position: absolute;
+  left: var(--fill-x, 50%);
+  top: var(--fill-y, 50%);
+  z-index: -1;
+  width: var(--fill-size, 0px);
+  height: var(--fill-size, 0px);
+  margin: calc(var(--fill-size, 0px) / -2) 0 0 calc(var(--fill-size, 0px) / -2);
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.2);
+  opacity: 0;
+  transform: scale(0);
+  pointer-events: none;
+  transition:
+    transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.2s ease;
+}
+.btn-primary[data-fill="on"]::after,
+.btn-ghost[data-fill="on"]::after,
+.btn-fill[data-fill="on"]::after {
+  opacity: 1;
+  transform: scale(1);
+}
+.btn-primary[data-press="on"]::after,
+.btn-ghost[data-press="on"]::after,
+.btn-fill[data-press="on"]::after {
+  background: rgb(255 255 255 / 0.3);
+}
+.btn-primary:disabled::after,
+.btn-ghost:disabled::after {
+  display: none;
+}
 .btn-sm {
   padding: 0.5rem 0.95rem;
   font-size: 0.8125rem;
   gap: 0.375rem;
 }
+/* `.btn-ghost` est désormais un bouton PLEIN, comme `.btn-primary` : même
+   aplat d'accent, même texte blanc, même remplissage au pointeur. La classe
+   reste pour les appelants existants. */
 .btn-ghost {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -2574,21 +2866,34 @@ svg.lucide {
   font-size: 0.875rem;
   font-weight: 600;
   border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border-strong);
-  background: var(--tv-plate-3);
-  color: var(--tv-text-primary);
+  border: 1px solid transparent;
+  background: var(--tv-cta);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.4);
   transition:
-    border-color 0.16s ease,
     background-color 0.16s ease,
-    color 0.16s ease;
+    box-shadow 0.16s ease,
+    transform 0.16s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.16s ease;
 }
 .btn-ghost:hover {
-  border-color: var(--tv-border-strong);
-  background: var(--tv-surface-hover);
-  color: var(--tv-text);
+  background: var(--tv-cta-hover);
 }
 .btn-ghost:active {
+  background: var(--tv-cta-active);
   transform: var(--tv-press);
+}
+.btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+/* Les variantes composées de `Button` (`subtle`, `danger`, `accent`) sont
+   pleines aussi : elles portent `.btn-fill` pour le remplissage au pointeur. */
+.btn-fill {
+  position: relative;
 }
 
 /* ══ L'ACTION RONDE — `ActionButton` (shared/ui) ══
@@ -2623,16 +2928,16 @@ svg.lucide {
   height: 22px;
 }
 .tv-action-primary .tv-action-disc {
-  /* Le dégradé + reflet diagonal du CTA LiquidJournal, en vert TradeVault. */
+  /* CTA noir, texte blanc, liseré clair. */
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
-  border-color: transparent;
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(160deg, #1c1e22 0%, #0b0c0e 100%);
+  border-color: rgb(255 255 255 / 0.18);
   color: #fff;
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 8px 18px -10px rgb(6 78 52 / 0.9);
+    inset 0 1px rgb(255 255 255 / 0.22),
+    inset 0 -1px rgb(0 0 0 / 0.6),
+    0 8px 18px -10px rgb(0 0 0 / 0.9);
 }
 .tv-action-primary .tv-action-disc > svg {
   filter: drop-shadow(0 1px 1px rgb(4 18 11 / 0.45));
@@ -2651,7 +2956,8 @@ svg.lucide {
   .tv-action-primary:hover .tv-action-disc {
     background:
       linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-      linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+      linear-gradient(160deg, #26292e 0%, #111214 100%);
+    border-color: rgb(255 255 255 / 0.28);
     scale: 1.035;
   }
   .tv-action:hover .tv-action-label {
@@ -2787,22 +3093,8 @@ a:focus-visible,
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: rgb(15 16 19 / 0.88);
-  -webkit-backdrop-filter: blur(24px) saturate(125%);
-  backdrop-filter: blur(24px) saturate(125%);
+  background: #0c0d0f;
   pointer-events: none;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .rail::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .rail::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 
 .rail-shell {
@@ -3444,20 +3736,21 @@ a:focus-visible,
 .landing-root,
 .err-ecran,
 .tv-public {
-  --tv-primary-h: 156.4;
-  --tv-primary-c: 1.3;
-  --tv-secondary-h: 162.4;
-  --tv-secondary-c: 1.063;
-  --tv-accent: #22e08a;
-  --tv-accent-2: #12b981;
-  --tv-highlight: #5bf0ab;
-  --tv-accent-rgb: 34 224 138;
-  --tv-accent-2-rgb: 18 185 129;
-  --tv-highlight-rgb: 91 240 171;
-  --tv-border-accent: rgb(34 224 138 / 0.35);
-  --tv-cta: #22e08a;
-  --tv-cta-hover: #5bf0ab;
-  --tv-cta-active: #12b981;
+  --tv-primary-h: 247.9;
+  --tv-primary-c: 0;
+  --tv-secondary-h: 248;
+  --tv-secondary-c: 0.35;
+  --tv-accent: #dfe3e7;
+  --tv-on-accent: #0b0d10;
+  --tv-accent-2: #9aa1a8;
+  --tv-highlight: #ffffff;
+  --tv-accent-rgb: 223 227 231;
+  --tv-accent-2-rgb: 154 161 168;
+  --tv-highlight-rgb: 255 255 255;
+  --tv-border-accent: rgb(255 255 255 / 0.35);
+  --tv-cta: #0a0a0b;
+  --tv-cta-hover: #151517;
+  --tv-cta-active: #050506;
 }
 
 /* Le texte blanc sur l'émeraude clair ne tient que porté : 2,3:1 à nu, une
@@ -3465,7 +3758,9 @@ a:focus-visible,
    le faisait déjà sur `.btn-primary` ; tout ce qui est plein sur ces
    surfaces le mérite pour la même raison. */
 .tv-accent-fill,
-.btn-primary {
+.btn-primary,
+.btn-ghost,
+.btn-fill {
   font-weight: 700;
   text-shadow: 0 1px 2px rgb(4 18 11 / 0.55);
 }
@@ -4046,6 +4341,13 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+/* À côté des constats (`.rp-duo`), la demi-feuille est étroite jusqu'à
+   1536px : les quatre cases passent en 2 × 2 (D-028). */
+@media (min-width: 1024px) and (max-width: 1535.98px) {
+  .rp-duo > .rp-kpis:not(:only-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 /* `.rp-kpi` A DISPARU : c'était `.tv-kpi-inset` réécrit — même plaque, même
    liseré, même rayon, à 0.05rem de rembourrage près. Le rapport porte
    maintenant la case du produit ; il ne garde en propre que la GRILLE
@@ -4103,12 +4405,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   border-radius: 0.75rem;
 }
 
-/* LE DÉBRIEF — un filet vertical, pas un encadré teinté. La boîte cyan qui
-   l'entourait en faisait une publicité pour l'IA ; le filet en fait une
-   citation, ce qu'elle est. */
+/* LE DÉBRIEF — du texte courant, sans encadré ni filet. */
 .rp-debrief {
-  padding-left: 0.9rem;
-  border-left: 2px solid rgb(var(--tv-accent-rgb) / 0.45);
   font-size: 0.875rem;
   line-height: 1.65;
   color: var(--tv-text-secondary);
@@ -4153,7 +4451,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    Le verdict en chiffre héros, l'essentiel juste dessous, des sections sans
    sous-titre, les semaines en cellules à barre, le débrief replié. */
 .rp-hero-figure {
-  color: var(--tv-text-primary);
   font: 700 34px/1 var(--font-figure);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.035em;
@@ -4214,11 +4511,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    l'enveloppe coupe la relation de fratrie avec la section précédente. */
 .rp-view {
   display: contents;
-}
-@media screen {
-  .rp-view-off {
-    display: none;
-  }
 }
 .rp-view > .rp-section:first-child {
   border-top: 1px solid var(--tv-border);
@@ -4281,8 +4573,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   flex-shrink: 0;
   place-items: center;
   border-radius: 9999px;
-  background: rgb(251 191 36 / 0.12);
-  color: #fbbf24;
+  background: rgb(255 255 255 / 0.06);
+  color: var(--tv-text);
 }
 .rp-backlog-title {
   padding-top: 7px;
@@ -4440,7 +4732,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   display: block;
   height: 100%;
   border-radius: 999px;
-  background: #fbbf24;
+  background: var(--tv-text-secondary);
 }
 .rp-provisional {
   display: flex;
@@ -4531,8 +4823,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     --tv-border-strong: rgba(255, 255, 255, 0.16);
     --tv-chart-green: #61f8ab;
     --tv-chart-green-rgb: 97 248 171;
-    --tv-accent: #31d68a;
-    --tv-accent-rgb: 49 214 138;
+    --tv-accent: #dfe3e7;
+    --tv-accent-rgb: 223 227 231;
 
     display: block !important;
     width: 100% !important;
@@ -4543,7 +4835,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     /* UNE seule lueur, en haut à droite — la signature de la vitrine. La
        seconde, en bas à gauche, en faisait une nappe décorative. */
     background:
-      radial-gradient(55% 22% at 100% 0%, rgba(34, 224, 138, 0.09), transparent 72%), #0a0b0d !important;
+      radial-gradient(55% 22% at 100% 0%, rgba(255, 255, 255, 0.07), transparent 72%), #0a0b0d !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     color: #f4f6f8 !important;
@@ -4599,6 +4891,9 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .tv-print-sheet .rp-kpis {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
+  .tv-print-sheet .rp-duo > .rp-kpis:not(:only-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
   .tv-print-sheet .rp-curve {
     height: 132px !important;
   }
@@ -4628,7 +4923,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     flex-direction: column;
     gap: 0.55rem;
     padding: 0.2rem 0.2rem 0.75rem;
-    border-bottom: 1px solid rgba(34, 224, 138, 0.3);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
   }
   .rp-mast-row {
     display: flex;
@@ -4641,7 +4936,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: #22e08a;
+    color: #dfe3e7;
   }
   .rp-mast-meta {
     display: grid;
@@ -4666,14 +4961,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-cover-status {
     display: inline-block;
     padding: 0.15rem 0.55rem;
-    border: 1px solid rgba(34, 224, 138, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.24);
     border-radius: 999px;
-    background: rgba(34, 224, 138, 0.08);
+    background: rgba(255, 255, 255, 0.06);
     font-size: 7pt;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #22e08a;
+    color: #dfe3e7;
   }
   .rp-cover-status-live {
     border-color: rgba(251, 191, 36, 0.45);
@@ -4701,7 +4996,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-paper-domain {
     font-weight: 700;
     letter-spacing: 0.02em;
-    color: #22e08a;
+    color: #dfe3e7;
   }
 
   /* Une section ne se coupe pas en deux entre deux pages tant qu'elle tient
@@ -4713,7 +5008,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     page-break-inside: avoid;
   }
   .tv-print-sheet h2,
-  .tv-print-sheet h4 {
+  .tv-print-sheet h3 {
     break-after: avoid;
     page-break-after: avoid;
   }
@@ -4865,6 +5160,13 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 @media (min-width: 640px) {
   .tv-kpi-grid-4 {
     grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* Large (D-028) : une rangée de huit cases tient sur UNE ligne au lieu de
+   deux. Sans `:has`, la grille garde ses quatre colonnes. */
+@media (min-width: 1280px) {
+  .tv-kpi-grid-4:has(> :nth-child(8):last-child) {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
   }
 }
 /* La rangée de cases entre en cascade comme les tuiles du Dashboard
@@ -5282,7 +5584,9 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   overflow-wrap: anywhere;
 }
 
-/* ── L'ÉCRITURE EN DIRECT ── un curseur au bout du texte qui s'écrit. */
+/* ── L'ÉCRITURE EN DIRECT ── un curseur de terminal au bout du texte qui
+   s'écrit et se décode (voir `TypedAnswer`) ; il bat plus bas
+   (`jarvis-caret`), en deux temps nets, sans fondu ni lueur. */
 .jarvis-typing .insights-md > :last-child::after {
   content: "";
   display: inline-block;
@@ -5427,6 +5731,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   transition: transform 0.18s ease;
 }
 .jarvis-switch[aria-checked="true"] .jarvis-switch-knob {
+  background: var(--tv-on-accent);
   transform: translateX(1.125rem);
 }
 .jarvis-danger {
@@ -5739,7 +6044,7 @@ thead .plan-cmp-col.is-pro {
   padding: 0.2rem 0.65rem;
   font-size: 0.6875rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--tv-on-accent);
   box-shadow: none;
 }
 .plan-cmp-name {
@@ -5807,7 +6112,7 @@ thead .plan-cmp-col.is-pro {
 .plan-cmp-cta-hot {
   border-color: transparent;
   background: var(--tv-accent);
-  color: #04120b;
+  color: var(--tv-on-accent);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 .plan-cmp-cta-hot:hover {
@@ -5861,7 +6166,7 @@ thead .plan-cmp-col.is-pro {
 }
 .is-pro .plan-cmp-check {
   background: var(--tv-accent);
-  color: #04120b;
+  color: var(--tv-on-accent);
   box-shadow: none;
 }
 .plan-cmp-check.is-muted {
@@ -5921,286 +6226,8 @@ thead .plan-cmp-col.is-pro {
   }
 }
 
-/* ══ LE CALENDRIER ÉCONOMIQUE — façon Forex Factory ══
- * Un TABLEAU dense, pas une liste de cartes : on doit lire d'un coup d'œil
- * l'heure, la devise, l'impact, l'événement et les trois valeurs (réel,
- * prévu, précédent). Sur téléphone la ligne passe sur deux étages. */
-.ff-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-}
-.ff-week {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 3px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-0);
-}
-.ff-week-btn {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 9px;
-  color: var(--tv-text-secondary);
-}
-.ff-week-btn:hover {
-  background: var(--tv-plate-2);
-  color: var(--tv-text-primary);
-}
-.ff-week-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 0 8px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--tv-text-primary);
-  white-space: nowrap;
-}
-.ff-today {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border-accent);
-  background: rgb(var(--tv-accent-rgb) / 0.1);
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tv-highlight);
-}
-.ff-next {
-  display: inline-flex;
-  min-width: 0;
-  max-width: 560px;
-  flex: 1 1 260px;
-  align-items: center;
-  gap: 10px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-1);
-}
-.ff-source {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 30px;
-  padding: 0 10px;
-  border-radius: 9999px;
-  border: 1px solid var(--tv-border);
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.ff-source-ok {
-  border-color: rgb(var(--tv-accent-rgb) / 0.3);
-  background: rgb(var(--tv-accent-rgb) / 0.08);
-  color: var(--tv-highlight);
-}
-.ff-source-warn {
-  border-color: rgb(245 158 11 / 0.3);
-  background: rgb(245 158 11 / 0.08);
-  color: #fcd34d;
-}
-.ff-source-time {
-  font-weight: 500;
-  color: var(--tv-text-secondary);
-}
-.ff-table {
-  overflow: hidden;
-  border-radius: var(--radius-2xl);
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-1);
-}
-.ff-row {
-  display: grid;
-  grid-template-columns: 76px 72px 64px minmax(0, 1fr) 92px 92px 92px;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 18px;
-  border-top: 1px solid var(--tv-border);
-  font-size: 13px;
-  color: var(--tv-text-primary);
-}
-/* Dans le tableau qui défile, l'en-tête de colonnes reste en haut. */
-.ff-table.tv-scroll .ff-head {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--tv-plate-1);
-}
-.ff-head {
-  min-height: 38px;
-  border-top: 0;
-  background: var(--tv-plate-0);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tv-text-muted);
-}
-.ff-day {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 18px;
-  border-top: 1px solid var(--tv-border-strong);
-  background: var(--tv-plate-2);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--tv-text-secondary);
-}
-/* Aujourd'hui se lit par le texte clair et la pastille « Aujourd'hui » :
-   plus de liseré latéral, motif d'interface générée. */
-.ff-day-today {
-  color: var(--tv-text-primary);
-}
-.ff-day-tag {
-  padding: 1px 7px;
-  border-radius: 9999px;
-  background: rgb(var(--tv-accent-rgb) / 0.14);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
-.ff-time {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--tv-text-secondary);
-}
-.ff-cur {
-  font-size: 12px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.ff-title {
-  min-width: 0;
-  overflow: hidden;
-  font-weight: 500;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.ff-num {
-  text-align: right;
-  white-space: nowrap;
-  color: var(--tv-text-secondary);
-}
-.ff-actual {
-  color: var(--tv-text-primary);
-}
-.ff-num-label {
-  display: none;
-}
-.ff-impact {
-  display: inline-flex;
-  align-items: flex-end;
-  gap: 2px;
-  height: 14px;
-}
-.ff-impact-bar {
-  width: 4px;
-  border-radius: 1px;
-  background: rgb(255 255 255 / 0.1);
-}
-.ff-impact-bar[data-on="high"] {
-  background: #ef4444;
-}
-.ff-impact-bar[data-on="medium"] {
-  background: #f97316;
-}
-.ff-impact-bar[data-on="low"] {
-  background: #eab308;
-}
-.ff-impact-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 9999px;
-  background: var(--tv-text-muted);
-}
-.ff-past {
-  opacity: 0.55;
-}
-.ff-live {
-  background: rgb(var(--tv-accent-rgb) / 0.06);
-}
-/* La prochaine publication : son heure passe à l'accent, sans liseré. */
-.ff-isnext .ff-time {
-  color: var(--tv-accent);
-}
-.ff-live-pill {
-  padding: 0 5px;
-  border-radius: 4px;
-  background: rgb(var(--tv-accent-rgb) / 0.16);
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--tv-highlight);
-}
-@media (max-width: 767px) {
-  .ff-head {
-    display: none;
-  }
-  .ff-row {
-    grid-template-columns: auto auto auto minmax(0, 1fr);
-    grid-template-areas:
-      "time cur impact ."
-      "title title title title"
-      "act fc prev prev";
-    row-gap: 4px;
-    padding: 10px 14px;
-  }
-  .ff-row > :nth-child(1) {
-    grid-area: time;
-  }
-  .ff-row > :nth-child(2) {
-    grid-area: cur;
-  }
-  .ff-row > :nth-child(3) {
-    grid-area: impact;
-  }
-  .ff-row > :nth-child(4) {
-    grid-area: title;
-    white-space: normal;
-  }
-  .ff-row > :nth-child(5) {
-    grid-area: act;
-  }
-  .ff-row > :nth-child(6) {
-    grid-area: fc;
-  }
-  .ff-row > :nth-child(7) {
-    grid-area: prev;
-  }
-  .ff-num {
-    display: inline-flex;
-    gap: 4px;
-    text-align: left;
-    font-size: 12px;
-  }
-  .ff-num-label {
-    display: inline;
-    color: var(--tv-text-muted);
-  }
-  .ff-day {
-    padding: 9px 14px;
-  }
-}
+/* ══ LE CALENDRIER ÉCONOMIQUE ══ la Terre libre et le fil vivent dans
+ * `shared/ui/liquid-glass-pages.css` (bloc « NEWS »). */
 
 /* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
  * Le héros, les panneaux puis les tuiles montent dans l'ordre où l'œil les
@@ -6273,6 +6300,9 @@ thead .plan-cmp-col.is-pro {
   gap: 6px;
   font-size: var(--tv-t-body-sm);
   color: var(--tv-text-secondary);
+  border-radius: 9999px;
+  /* Posé sur les arcs du globe, comme les libellés d'action. */
+  background: rgb(5 6 7 / 0.72);
 }
 .dash-hero-pct {
   padding: 2px 8px;
@@ -6289,6 +6319,15 @@ thead .plan-cmp-col.is-pro {
   .dash-hero-actions {
     gap: 26px;
   }
+}
+
+/* Les libellés sont posés sur le globe : chacun porte son fond, sinon les
+   particules passent derrière les lettres. */
+.dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(5 6 7 / 0.86);
+  color: var(--tv-text-primary);
 }
 
 /* Le sélecteur de période — Jour · Semaine · Mois · Année · Tout. Une
@@ -6310,21 +6349,7 @@ thead .plan-cmp-col.is-pro {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: var(--tv-glass-fill);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .dash-period::before {
-    background: var(--tv-plate-1);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .dash-period::before {
-    background: var(--tv-plate-1);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  background: var(--tv-plate-1);
 }
 .dash-period-btn {
   height: 32px;
@@ -6474,7 +6499,8 @@ thead .plan-cmp-col.is-pro {
  * La courbe coiffée de ses quatre chiffres (deux tiers), le mois puis les
  * derniers trades (un tiers). Une plaque, un rayon, un en-tête : les blocs se
  * lisent comme une seule surface, aucun ne s'étire autour d'un chiffre.
- * Hauteur posée par le composant (`boardH`) : la page ne défile pas. */
+ * Hauteur FIXE en CSS (D-025) : la page défile, le tableau garde une hauteur
+ * lisible et la courbe (`height: 100%`) un parent défini. */
 .dash-board {
   display: flex;
   min-height: 0;
@@ -6487,6 +6513,10 @@ thead .plan-cmp-col.is-pro {
 @media (min-width: 1024px) {
   .dash-board {
     display: grid;
+    /* Le tableau entier (courbe, mois, derniers trades) reste sous le héros
+       dans la même fenêtre : hauteur réduite, plancher bas pour les écrans
+       de portable. */
+    height: clamp(300px, 50vh, 560px);
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
@@ -6837,11 +6867,6 @@ thead .plan-cmp-col.is-pro {
   font-size: var(--tv-t-body);
 }
 
-/* Fenêtre basse : le héros rend de la place (la pilule du compte vit déjà
-   dans le rail). */
-.dash-short .dash-hero .tv-account-pill {
-  display: none;
-}
 /* SUR ORDINATEUR, UN HÉROS PLUS SOBRE. La courbe est l'objet de l'écran : le
    bloc du compte (pilule, chiffre, actions) rend environ 50px à la rangée de
    l'equity, dans les mêmes proportions — chiffre 38, disques 46. */
@@ -6873,16 +6898,6 @@ thead .plan-cmp-col.is-pro {
     width: 20px;
     height: 20px;
   }
-}
-.dash-short .dash-hero-figure {
-  font-size: 38px;
-}
-.dash-short .dash-hero-actions {
-  margin-top: 4px;
-}
-.dash-short .tv-action-disc {
-  width: 44px;
-  height: 44px;
 }
 
 /* La jauge des tuiles de chiffres (`Metric`). */
@@ -6919,12 +6934,8 @@ body::after {
    animation, aucun repeint au défilement. */
 body::before {
   background:
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(
-      48rem 36rem at -6% 104%,
-      rgb(var(--tv-accent-2-rgb, var(--tv-accent-rgb)) / 0.08),
-      transparent 60%
-    ),
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.1), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.055), transparent 60%),
     radial-gradient(40rem 30rem at 50% 45%, rgb(255 255 255 / 0.025), transparent 70%);
 }
 /* Le ciel lui-même : une tuile SVG de points fixes, portée par `body` (et
@@ -6955,12 +6966,8 @@ html.tv-wallpaper-on body::before {
       )
       center / cover no-repeat,
     var(--tv-wallpaper-image, none) center / cover no-repeat,
-    radial-gradient(60rem 40rem at 88% -8%, rgb(var(--tv-accent-rgb) / 0.16), transparent 62%),
-    radial-gradient(
-      48rem 36rem at -6% 104%,
-      rgb(var(--tv-accent-2-rgb, var(--tv-accent-rgb)) / 0.08),
-      transparent 60%
-    );
+    radial-gradient(60rem 40rem at 88% -8%, rgb(255 255 255 / 0.1), transparent 62%),
+    radial-gradient(48rem 36rem at -6% 104%, rgb(255 255 255 / 0.055), transparent 60%);
 }
 html.tv-wallpaper-on:not(.tv-wallpaper-stars) body::after {
   display: none;
@@ -7055,9 +7062,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   display: none;
 }
 .tv-dialog-backdrop {
-  background: rgb(3 4 6 / 0.62);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: rgb(3 4 6 / 0.78);
 }
 .tv-dialog {
   max-height: calc(
@@ -7066,10 +7071,8 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   /* LIQUID — une FEUILLE de verre fort : rayon de feuille (28), papier peint
      et page devinés derrière, arête spéculaire, ombre noire large. */
   border-radius: var(--radius-3xl);
-  border-color: var(--tv-glass-edge);
-  background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  border-color: var(--tv-border-strong);
+  background: #101113;
   box-shadow:
     var(--tv-glass-specular),
     0 30px 80px -24px rgb(0 0 0 / 0.85);
@@ -7089,18 +7092,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
     border-bottom: 0;
     padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .tv-dialog {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .tv-dialog {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -7228,27 +7219,13 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   gap: 2px;
   padding: 6px;
   /* LIQUID — verre fort, comme les menus d'iOS. */
-  border: 1px solid var(--tv-glass-edge);
+  border: 1px solid var(--tv-border-strong);
   border-radius: 20px;
-  background: var(--tv-glass-fill-strong);
-  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
-  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  background: #101113;
   box-shadow:
     var(--tv-glass-specular),
     0 24px 60px -20px rgb(0 0 0 / 0.85);
   transform-origin: top center;
-}
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .section-menu {
-    background: var(--tv-plate-2);
-  }
-}
-@media (prefers-reduced-transparency: reduce) {
-  .section-menu {
-    background: var(--tv-plate-2);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .section-menu {
@@ -7326,7 +7303,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CALENDRIER DU JOURNAL — d'après la référence visuelle fournie
+   LE CALENDRIER — la trame (la matière des cases vit dans `calendar.css`)
    ══════════════════════════════════════════════════════════════════════════
    Des jours SÉPARÉS : chaque case est une plaque, chaque en-tête de jour
    aussi. Le résultat se lit d'abord dans la teinte et le liseré, ensuite
@@ -7354,12 +7331,10 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   transform: scale(0.94);
 }
 .cal-dow {
-  padding: 0.4rem 0;
-  border-radius: 0.5rem;
-  background: var(--tv-plate-2);
+  padding: 0.4rem 0 0.3rem;
   text-align: center;
-  font-size: 0.62rem;
-  font-weight: 700;
+  font-size: 0.65rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--tv-text-muted);
@@ -7369,13 +7344,39 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 @media (min-width: 768px) {
   .cal-dow {
-    padding: 0.55rem 0;
+    padding: 0.55rem 0 0.45rem;
     font-size: 0.68rem;
   }
 }
-.cal-cell-empty {
-  border-color: rgb(255 255 255 / 0.03);
-  background: var(--tv-plate-2);
+/* LA LIGNE D'UNE SEMAINE (bureau) : sept jours + le total de la semaine.
+   L'en-tête des jours suit exactement les mêmes colonnes et le même écart.
+   `display` n'est PAS posé ici : une règle non calée sur une couche l'emporte
+   sur l'utilitaire `hidden` de Tailwind, et l'en-tête de bureau s'affichait
+   sur téléphone. `md:grid` sur l'en-tête et `display: grid` sur la ligne
+   (dont le parent est déjà masqué sur téléphone) suffisent. */
+.cal-dow-row,
+.cal-row {
+  grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 0.9fr);
+  gap: 0.4rem;
+}
+.cal-row {
+  display: grid;
+}
+@media (min-width: 1280px) {
+  .cal-dow-row,
+  .cal-row {
+    gap: 0.5rem;
+  }
+}
+/* LA HAUTEUR D'UNE CASE SUIT L'ÉCRAN. Un mois de 5 semaines respire sur un
+   grand écran ; un mois de 6 semaines tient encore dans la fenêtre. Entre
+   92 px et 152 px : la case porte toujours la date, le montant et le nombre
+   de trades sans les écraser. */
+@media (min-width: 768px) {
+  .cal-cell,
+  .cal-week {
+    min-height: clamp(5.75rem, calc((100dvh - 25rem) / var(--cal-rows, 5)), 9.5rem);
+  }
 }
 /* UN JOUR D'UN MOIS VOISIN — daté, lisible, mais en retrait : pas de plaque,
    un liseré pointillé, le numéro éteint. On comprend d'un coup d'œil « ce
@@ -7386,7 +7387,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: transparent;
 }
 /* La case de semaine (bureau) et sa ligne (téléphone) : même plaque que les
-   jours, un cran plus sombre — c'est un total, pas une journée. */
+   jours, sans teinte de résultat — c'est un total, pas une journée. */
 .cal-week {
   border: 1px solid var(--tv-border);
   background: var(--tv-plate-1);
@@ -7405,12 +7406,6 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .cal-m-grid-7 {
   grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 0.82fr) minmax(0, 1.12fr);
-}
-.cal-week-m {
-  background: var(--tv-plate-2);
-}
-.cal-week-m:not(:disabled):active {
-  border-color: var(--tv-border-strong);
 }
 .cal-dow-week {
   color: var(--tv-text-secondary);
@@ -7452,7 +7447,8 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .sub-hero-top {
   display: flex;
-  flex-wrap: wrap;
+  /* Téléphone : l'un sous l'autre, sinon « Complimentary » écrase le nom. */
+  flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
   gap: 1.25rem 2rem;
@@ -7472,6 +7468,9 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   text-align: left;
 }
 @media (min-width: 640px) {
+  .sub-hero-top {
+    flex-direction: row;
+  }
   .sub-hero-price {
     text-align: right;
   }
@@ -7500,6 +7499,68 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
    blocs choisis de la vitrine (`.tv-glow`). Aucune ombre colorée sur une
    carte, un texte ou un bouton ; aucune animation ; rien à l'impression.
    Intensité unique : `--tv-glow-alpha`. */
+/* ══ LE CADRE COMMUN — UN PALIER PAR FAMILLE D'ÉCRAN ══
+   En-tête de page, barre du haut et contenu partagent ce cadre : même
+   largeur, mêmes marges, donc mêmes bords à toutes les résolutions. Chaque
+   palier a été réglé pour la famille d'écran qu'il vise (voir aussi le
+   `max-width` de `.tv-frame` plus bas). Le padding horizontal vit ici :
+   aucun appelant n'a à le répéter. */
+.tv-frame {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 0.75rem;
+}
+@media (min-width: 768px) {
+  .tv-frame {
+    padding-inline: 1.5rem;
+  }
+}
+/* MacBook 13" / 1280 : le contenu remplit la fenêtre moins les marges. */
+@media (min-width: 1280px) {
+  .tv-frame {
+    max-width: 1296px;
+    padding-inline: 2rem;
+  }
+}
+/* MacBook Air/Pro 14" (1440–1512) : ~1336 px utiles au lieu de 1240. */
+@media (min-width: 1440px) {
+  .tv-frame {
+    max-width: 1416px;
+    padding-inline: 2.5rem;
+  }
+}
+@media (min-width: 1600px) {
+  .tv-frame {
+    max-width: 1520px;
+  }
+}
+/* MacBook Pro 16" (1728) : ~1536 px utiles. */
+@media (min-width: 1728px) {
+  .tv-frame {
+    max-width: 1632px;
+    padding-inline: 3rem;
+  }
+}
+/* Écran externe 1920 : ~1664 px utiles. */
+@media (min-width: 1920px) {
+  .tv-frame {
+    max-width: 1760px;
+  }
+}
+@media (min-width: 2304px) {
+  .tv-frame {
+    max-width: 1920px;
+    padding-inline: 3.5rem;
+  }
+}
+/* Écran 2560 : ~1920 px utiles, jamais collé aux bords. */
+@media (min-width: 2560px) {
+  .tv-frame {
+    max-width: 2048px;
+    padding-inline: 4rem;
+  }
+}
 .tv-page {
   position: relative;
   /* Son propre contexte d'empilement : la lueur (`z-index: -1`) se peint
@@ -7573,12 +7634,18 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   position: relative;
 }
 .tv-glow::before {
-  inset: -12% -8%;
+  /* Pas de débord latéral : il rendait la page défilable de côté. */
+  inset: -12% 0;
   background: radial-gradient(
     50% 50% at 50% 50%,
     rgb(var(--tv-accent-rgb) / var(--tv-glow-alpha)),
     transparent 70%
   );
+}
+/* Dans l'app, la page défile dans `.app-main` : un halo plus large que le bloc
+   y ouvrait un défilement horizontal. */
+.app-main .tv-glow::before {
+  inset-inline: 0;
 }
 @media print {
   .tv-page::before,
@@ -7810,7 +7877,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: var(--tv-accent);
 }
 .pw-radio-check {
-  color: #ffffff;
+  color: var(--tv-on-accent);
   opacity: 0;
   transform: scale(0.4);
   transition:
@@ -8443,9 +8510,9 @@ body.tv-app-type .offer-point-icon {
   transform: scale(0.94);
 }
 .tv-trade-star[data-on="true"] {
-  border-color: rgb(245 158 11 / 0.3);
-  background: rgb(245 158 11 / 0.12);
-  color: #fbbf24;
+  border-color: rgb(255 255 255 / 0.22);
+  background: rgb(255 255 255 / 0.08);
+  color: #fff;
 }
 .tv-trade-star[data-on="true"] svg {
   fill: currentColor;
@@ -8467,8 +8534,8 @@ body.tv-app-type .offer-point-icon {
   color: #fca5a5;
 }
 .tv-trade-badge:is([data-level="2"], [data-conf="mid"]) {
-  border-color: rgb(245 158 11 / 0.3);
-  color: #fcd34d;
+  border-color: var(--tv-border-strong);
+  color: var(--tv-text);
 }
 .tv-trade-badge:is([data-level="4"], [data-level="5"], [data-conf="high"]) {
   border-color: var(--tv-border-accent);
@@ -8477,9 +8544,6 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-form .tv-trade-range {
   --tv-range: var(--tv-accent);
   accent-color: var(--tv-range);
-}
-.tv-trade-strip[data-conf="mid"] .tv-trade-range {
-  --tv-range: #f59e0b;
 }
 .tv-trade-strip[data-conf="low"] .tv-trade-range {
   --tv-range: #f87171;
@@ -8544,6 +8608,10 @@ body.tv-app-type .offer-point-icon {
   transition:
     color 0.15s ease,
     border-color 0.15s ease;
+}
+.tv-trade-drop:focus-within {
+  outline: 2px solid var(--tv-border-accent);
+  outline-offset: 2px;
 }
 .tv-trade-drop:hover {
   border-color: var(--tv-border-accent);
@@ -9398,16 +9466,6 @@ body.tv-app-type .offer-point-icon {
     animation-delay: 320ms;
   }
 }
-/* L'accueil laisse toute la place à la sphère et à son noyau lumineux. */
-.jarvis-accueil-core {
-  /* Présente, pas envahissante : la sphère signe l'accueil, la salutation
-     le porte. */
-  display: grid;
-  place-items: center;
-  width: min(150px, 40vw, 20dvh);
-  height: min(150px, 40vw, 20dvh);
-  margin: 0 auto 18px;
-}
 /* Le mode vocal garde le même cœur et les mêmes bulles de préparation. */
 .jarvis-live {
   display: flex;
@@ -9503,15 +9561,15 @@ body.tv-app-type .offer-point-icon {
   gap: 6px;
   border-radius: 999px;
   font-weight: 600;
-  text-shadow: 0 1px 1px rgb(4 18 11 / 0.35);
+  text-shadow: none;
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
+    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%);
+  border: 1px solid rgb(255 255 255 / 0.18);
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 1px 2px #0412484d,
-    0 14px 26px -12px rgb(6 78 52 / 0.85);
+    inset 0 1px rgb(255 255 255 / 0.18),
+    inset 0 -1px rgb(0 0 0 / 0.6),
+    0 14px 26px -12px rgb(0 0 0 / 0.85);
   transition:
     scale 0.24s var(--tv-ease),
     opacity 0.15s ease,
@@ -9520,14 +9578,14 @@ body.tv-app-type .offer-point-icon {
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
   background:
     linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(135deg, #0b6b47 0%, #10935e 32%, #16b576 58%, #22e08a 100%);
+    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%);
+  border-color: rgb(255 255 255 / 0.28);
   scale: 1.035;
   opacity: 1;
   box-shadow:
-    inset 0 1px #ffffff4d,
-    inset 0 -1px #04124859,
-    0 1px 2px #0412484d,
-    0 18px 34px -14px rgb(34 224 138 / 0.5);
+    inset 0 1px rgb(255 255 255 / 0.22),
+    inset 0 -1px rgb(0 0 0 / 0.55),
+    0 18px 34px -14px rgb(0 0 0 / 0.9);
 }
 .btn-primary.tv-dashboard-add:not(:disabled):active {
   scale: 0.97;
@@ -9550,7 +9608,7 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-modal {
   transform-origin: 50% 15%;
 }
-/* Inbox : une seule anatomie compacte, l'urgence est un liseré discret. */
+/* Inbox : une seule anatomie compacte. L'urgence est dite par l'icône et le point. */
 .tv-inbox-list {
   overflow: hidden;
   border: 1px solid var(--tv-border);
@@ -9563,7 +9621,6 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   gap: 4px;
   min-width: 0;
-  border-left: 2px solid transparent;
   content-visibility: auto;
   contain-intrinsic-size: auto 100px;
   transition: background-color var(--tv-dur-1);
@@ -9576,12 +9633,6 @@ body.tv-app-type .offer-point-icon {
 }
 .tv-inbox-row[data-unread] {
   background: color-mix(in srgb, var(--tv-plate-2) 40%, var(--tv-plate-1));
-}
-.tv-inbox-row[data-priority][data-severity="error"] {
-  border-left-color: var(--tv-chart-red);
-}
-.tv-inbox-row[data-priority][data-severity="warning"] {
-  border-left-color: var(--tv-warning);
 }
 .tv-inbox-open {
   min-width: 0;
@@ -9789,7 +9840,7 @@ body.tv-app-type .offer-point-icon {
   padding: 0 10px;
   border-radius: 9999px;
   background: var(--tv-accent);
-  color: #ffffff;
+  color: var(--tv-on-accent);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -9817,45 +9868,12 @@ body.tv-app-type .offer-point-icon {
   font-weight: 600;
 }
 
-/* ── LE MODE AJUSTÉ — une app, pas des pages qui défilent ──────────────────
-   `PageContainer fit` : sur ordinateur, la page prend la hauteur mesurée
-   (`--fit-h`) et se compose en colonne ; `.tv-grow` prend le reste, ce qui est
-   long vit dans `.tv-scroll`. Téléphone et fenêtres basses : flux normal. */
-@media (min-width: 1024px) and (min-height: 640px) {
-  /* `position: relative` sur le cadre et sur la région qui défile : un
-     descendant positionné en absolu (les libellés `sr-only` des tableaux)
-     s'échappait sinon de la découpe et rallongeait `<main>` — la page
-     redevenait défilable de 200px, invisibles. */
-  .tv-fit {
-    position: relative;
-    display: flex;
-    height: var(--fit-h, auto);
-    min-height: 0;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .tv-fit-col {
-    display: flex;
-    min-height: 0;
-    flex: 1 1 0;
-    flex-direction: column;
-  }
-  .tv-grow {
-    min-height: 0;
-    flex: 1 1 0;
-  }
-  .strategy-layout.tv-grow {
-    align-items: stretch;
-  }
-  .tv-scroll {
-    position: relative;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 0.14) transparent;
-  }
-}
+/* ── LA PAGE COULE (D-025, 2026-12-20) ────────────────────────────────────
+   Le « mode ajusté » (`.tv-fit`, `--fit-h`) logeait chaque page dans la
+   fenêtre et faisait défiler des régions internes : la page paraissait
+   bloquée. Il est retiré : `<main>` défile, la page coule avec son fond.
+   `ScrollArea` (`.tv-scroll`) reste un bloc ordinaire ; seuls Jarvis (le fil
+   et son champ) et le mur Premium gardent une hauteur mesurée. */
 
 /* ── PAGES DE RÉGLAGES — LIQUID ─────────────────────────────────────────────
    Les cinq pages de la section (Réglages, Profil, Apparence, Brokers,
@@ -10037,50 +10055,13 @@ body.tv-app-type .offer-point-icon {
   transition: transform var(--tv-dur-spring) var(--tv-spring);
 }
 .tv-switch[aria-checked="true"] .tv-switch-knob {
+  background: var(--tv-on-accent);
   transform: translateX(18px);
 }
 @media (prefers-reduced-motion: reduce) {
   .tv-switch-knob {
     transition: none;
   }
-}
-/* Le rail des rubriques reprend la pilule du rail principal : même clair,
-   même arête spéculaire, l'icône à l'accent — on reconnaît le geste. */
-.tv-set-rail-item {
-  display: flex;
-  height: 40px;
-  align-items: center;
-  gap: 10px;
-  border-radius: 9999px;
-  padding-inline: 14px;
-  color: var(--tv-text-secondary);
-  font-size: 13.5px;
-  font-weight: 500;
-  transition:
-    background-color var(--tv-dur-1) var(--tv-ease),
-    color var(--tv-dur-1) var(--tv-ease);
-}
-.tv-set-rail-item:hover {
-  background: rgb(255 255 255 / 0.05);
-  color: var(--tv-text-primary);
-}
-.tv-set-rail-item[aria-selected="true"] {
-  background: rgb(255 255 255 / 0.1);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.14),
-    inset 0 0 0 1px rgb(255 255 255 / 0.04);
-  color: var(--tv-text-primary);
-  font-weight: 600;
-}
-.tv-set-rail-item[aria-selected="true"] svg {
-  color: var(--tv-accent);
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] {
-  background: rgb(239 68 68 / 0.1);
-  color: #fca5a5;
-}
-.tv-set-rail-item[data-danger="true"][aria-selected="true"] svg {
-  color: #f87171;
 }
 /* La recherche des réglages : la pilule de recherche du tableau de bord. */
 .tv-set-search {
@@ -10164,7 +10145,7 @@ body.tv-app-type .offer-point-icon {
 }
 .tv-set-hero-media[data-tone="accent"] {
   background: var(--tv-accent);
-  color: #ffffff;
+  color: var(--tv-on-accent);
 }
 .tv-set-hero-eyebrow {
   color: var(--tv-text-muted);
@@ -10206,6 +10187,13 @@ body.tv-app-type .offer-point-icon {
 .tv-set-fact:first-child {
   border-left: 0;
   padding-left: 0;
+}
+/* Deux par ligne sur téléphone : le premier de CHAQUE ligne touche le bord. */
+@media (max-width: 639px) {
+  .tv-set-fact:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
 }
 .tv-set-fact-value {
   margin-top: 6px;
@@ -10325,7 +10313,7 @@ body.tv-app-type .offer-point-icon {
   border: 1px solid var(--tv-border-strong);
   border-radius: var(--radius-xl);
 }
-.strategy-welcome h3 {
+.strategy-welcome h2 {
   color: var(--tv-text-primary);
   font-size: var(--tv-t-h1);
   font-weight: 600;
@@ -11064,6 +11052,14 @@ html.tv-app .tv-action {
   gap: 5px;
   min-width: 56px;
 }
+/* Le globe de points passe derrière ces libellés : une pastille du fond de page
+   les garde lisibles, quel que soit le thème. */
+html.tv-app .dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(var(--tv-bg-rgb) / 0.82);
+  color: var(--tv-text-primary);
+}
 html.tv-app .tv-action-disc {
   width: 40px;
   height: 40px;
@@ -11100,6 +11096,11 @@ html.tv-app .metric-label-row {
 html.tv-app .tv-control {
   height: 36px;
   padding-inline: 10px;
+}
+/* Un champ à loupe garde la place de son icône : `.pl-9` (couche utilities)
+   perd contre la règle au-dessus, et le texte passait sous la loupe. */
+html.tv-app .tv-control.pl-9 {
+  padding-left: 36px;
 }
 html.tv-app .section-picker {
   height: 2.5rem;
@@ -11193,14 +11194,6 @@ html.tv-app .tv-set-label {
   html.tv-app .tv-subnav-item {
     min-height: 34px;
   }
-  /* Calendrier économique : une annonce sur deux lignes serrées. */
-  html.tv-app .ff-row {
-    row-gap: 1px;
-    padding: 6px 12px;
-  }
-  html.tv-app .ff-day {
-    padding: 6px 12px;
-  }
   /* Les champs suivent la densité (le zoom de saisie d'iOS est coupé par la
      balise viewport de l'app, voir `shell/App.tsx`). Spécificité d'un simple
      sélecteur d'élément : une classe de champ garde la main. */
@@ -11271,22 +11264,17 @@ html.tv-app .tv-set-label {
   .dash-kpi-top {
     gap: 5px;
   }
-  .dash-kpi-chip {
-    width: 18px;
-    height: 18px;
-    border-radius: 6px;
-  }
-  .dash-kpi-chip-icon {
-    width: 10px;
-    height: 10px;
-  }
+  /* Quatre cases sur 390 px : la place va au libellé entier, pas à l'icône. */
+  .dash-kpi-chip,
   .dash-kpi-ring {
     display: none;
   }
-  .dash-kpi-label {
+  .dash-kpi-label.tv-label {
     padding-right: 0;
+    font-size: 11px;
+    letter-spacing: 0;
     line-height: 1.1;
-    white-space: normal;
+    white-space: nowrap;
   }
 }
 
@@ -11391,4 +11379,737 @@ html.tv-app .tv-set-label {
 .tv-tdetail-right {
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   REFONTE UI 2 — rail animé, CTA fins, Jarvis futuriste, fiches à plat,
+   Journal et Setups manqués paginés.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* ── LE RAIL : ouverture et fermeture animées ─────────────────────────── */
+.rail {
+  transition:
+    width 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 360ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 360ms var(--tv-ease);
+}
+.rail-label,
+.rail-entry-label,
+.rail-entry-index {
+  transition-property: opacity, transform, max-width, color;
+  transition-duration: 220ms, 280ms, 300ms, 140ms;
+  transition-timing-function:
+    cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1),
+    var(--tv-ease);
+  transition-delay:
+    calc(var(--i, 0) * 18ms + 70ms), calc(var(--i, 0) * 18ms + 70ms),
+    calc(var(--i, 0) * 18ms + 70ms), 0ms;
+}
+.rail-wordmark {
+  display: block;
+  max-width: 150px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+  white-space: nowrap;
+  transition-property: opacity, transform, max-width;
+  transition-duration: 220ms, 280ms, 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: 80ms;
+}
+.rail-entry {
+  gap: 10px;
+  overflow: hidden;
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    gap 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry-label {
+  flex: 1 1 auto;
+  max-width: 150px;
+  opacity: 1;
+  transform: none;
+}
+.rail-entry-index {
+  max-width: 24px;
+  overflow: hidden;
+  opacity: 1;
+  transform: none;
+}
+.rail-collapsed .rail-label,
+.rail-collapsed .rail-entry-label,
+.rail-collapsed .rail-entry-index {
+  display: block;
+  max-width: 0;
+  opacity: 0;
+  transform: translateX(-6px);
+  pointer-events: none;
+  transition-delay: 0ms !important;
+  transition-duration: 120ms, 160ms, 160ms, 140ms;
+}
+.rail-collapsed .rail-entry-index {
+  max-width: 0;
+}
+.rail-collapsed .rail-entry {
+  gap: 0;
+}
+.rail-entry-icon {
+  transition:
+    color 140ms var(--tv-ease),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-entry:hover:not(.rail-entry-active) .rail-entry-icon {
+  transform: translateX(1px);
+}
+.rail-entry:active .rail-entry-icon {
+  transform: scale(0.92);
+}
+.rail-entry-active::before {
+  transform-origin: center;
+  animation: rail-active-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-active-in {
+  from {
+    transform: scaleY(0.25);
+    opacity: 0;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+/* Déploiement interne : la sous-liste s'ouvre à la vertical depuis son
+   entrée, pousse les sections suivantes, puis se stabilise. */
+.rail-subnav {
+  overflow: hidden;
+  transform-origin: top left;
+  animation: rail-subnav-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes rail-subnav-in {
+  from {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    max-height: 600px;
+    transform: none;
+    filter: blur(0);
+  }
+}
+.rail-subentry {
+  animation: rail-subentry-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--j, 0) * 36ms + 80ms);
+}
+@keyframes rail-subentry-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+/* Le chemin inverse : la sous-liste de la section quittée se replie, libère
+   la hauteur et pousse les pages du dessous vers le haut. */
+.rail-subnav-closing {
+  pointer-events: none;
+  animation: rail-subnav-out 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes rail-subnav-out {
+  from {
+    opacity: 1;
+    max-height: 600px;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    max-height: 0;
+    transform: translateY(-8px);
+    filter: blur(6px);
+  }
+}
+.rail-subnav-closing .rail-subentry {
+  animation: rail-subentry-out 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  animation-delay: 0ms;
+}
+@keyframes rail-subentry-out {
+  from {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(4px);
+  }
+}
+/* Flou de mouvement : quand l'index défile à la vertical, les libellés
+   s'étirent selon la vitesse puis reviennent nets (--rail-blur posé par
+   Sidebar). */
+.rail-tree.rail-blurring .rail-entry-label,
+.rail-tree.rail-blurring .rail-subentry-label {
+  filter: blur(var(--rail-blur, 0px));
+  will-change: filter;
+}
+.rail-toggle,
+.rail-collapse {
+  transition:
+    background-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle-icon,
+.rail-collapse-icon {
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rail-toggle:hover .rail-toggle-icon {
+  transform: rotate(-14deg);
+}
+.rail-collapse:hover .rail-collapse-icon {
+  transform: rotate(14deg);
+}
+.rail-toggle:active,
+.rail-collapse:active {
+  transform: scale(0.92);
+}
+
+/* ── CTA : plus fins, rectangles aux coins arrondis, unifiés ───────────── */
+.btn-primary,
+.btn-ghost {
+  height: 2.25rem;
+  padding: 0.5rem 1.05rem;
+  border-radius: 10px;
+  font-size: 0.8125rem;
+}
+.btn-primary.btn-sm,
+.btn-ghost.btn-sm {
+  height: 2rem;
+  padding: 0.375rem 0.75rem;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+}
+/* Le CTA « Ajouter un trade » : la matière « Liquid » de la vitrine —
+   dégradé d'accent, reflet diagonal, liseré clair, relief interne et lueur
+   portée — dans le format fin de l'application (32 px, rayon 10). C'est
+   L'action principale de l'écran ; Jarvis reste du chrome. */
+.btn-primary.tv-entry-button,
+.btn-primary.tv-dashboard-add {
+  position: relative;
+  overflow: hidden;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%) padding-box,
+    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%) padding-box,
+    linear-gradient(155deg, #ffffff45 0%, #ffffff16 34%, #ffffff0d 58%, #ffffff26 100%) border-box;
+  color: #ffffff;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-shadow: none;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 8px 20px -10px rgb(0 0 0 / 0.7);
+  transition:
+    translate 0.24s var(--tv-ease),
+    scale 0.24s var(--tv-ease),
+    box-shadow 0.26s ease,
+    opacity 0.15s ease;
+}
+.btn-primary.tv-entry-button > svg,
+.btn-primary.tv-dashboard-add > svg {
+  width: 16px;
+  height: 16px;
+}
+/* Le balayage de lumière au survol, comme la pilule de la vitrine. */
+.btn-primary.tv-entry-button::before,
+.btn-primary.tv-dashboard-add::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+      100deg,
+      #0000 38%,
+      #ffffff0d 44%,
+      #ffffff4d 49%,
+      #ffffff0d 53%,
+      #0000 60%
+    )
+    130% 0 / 240% 100% no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.btn-primary.tv-entry-button:not(:disabled):hover::before,
+.btn-primary.tv-dashboard-add:not(:disabled):hover::before {
+  opacity: 1;
+  background-position: -30% 0;
+  transition:
+    background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.2s ease;
+}
+.btn-primary.tv-entry-button:not(:disabled):hover,
+.btn-primary.tv-dashboard-add:not(:disabled):hover {
+  background:
+    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
+    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%) padding-box,
+    linear-gradient(155deg, #ffffff5c 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff2e 100%) border-box;
+  translate: 0 -1px;
+  scale: 1.02;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 12px 26px -10px rgb(0 0 0 / 0.8);
+}
+.btn-primary.tv-entry-button:not(:disabled):active,
+.btn-primary.tv-dashboard-add:not(:disabled):active {
+  translate: 0 1px;
+  scale: 0.97;
+  transform: none;
+  box-shadow:
+    inset 0 3px 7px rgb(0 0 0 / 0.45),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 1px 2px rgb(0 0 0 / 0.3);
+}
+@media (pointer: coarse) {
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add {
+    min-height: 44px;
+    height: 44px;
+  }
+}
+.tv-dashboard-add-icon {
+  height: 16px;
+  width: 16px;
+}
+.dash-search {
+  height: 34px;
+  padding: 0 6px 0 11px;
+  border-radius: 10px;
+  font-size: 12.5px;
+}
+.dash-search kbd {
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10.5px;
+}
+.dash-icon-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.tv-draft-badge {
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 8px;
+  font-size: 10px;
+}
+@media (pointer: fine) {
+  .tv-draft-badge {
+    height: 26px;
+    min-height: 0;
+    padding-block: 0;
+  }
+}
+.tv-page-controls-trigger {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: 10px;
+}
+.tv-filter-trigger {
+  height: 32px;
+  padding: 0 9px;
+  gap: 6px;
+  border-radius: 10px;
+}
+.tv-pick-foot {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+}
+
+/* Pagination partagée Journal / Setups manqués. Les commandes restent à
+   gauche pour ne jamais passer sous le bouton flottant Jarvis. */
+.tv-pager {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 14px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--tv-border);
+  background: transparent;
+}
+.tv-pager-info {
+  color: var(--tv-text-muted);
+  font-size: 11.5px;
+}
+.tv-pager-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tv-pager-page {
+  min-width: 46px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.tv-pager-btn {
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid var(--tv-border);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--tv-text-secondary);
+  transition:
+    background-color 140ms var(--tv-ease),
+    border-color 140ms var(--tv-ease),
+    color 140ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
+}
+.tv-pager-btn:hover:not(:disabled) {
+  border-color: var(--tv-border-strong);
+  background: rgb(255 255 255 / 0.05);
+  color: var(--tv-text-primary);
+}
+.tv-pager-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+.tv-pager-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+/* ── FICHES DÉTAIL À PLAT : des sections séparées par des filets ───────── */
+.tv-tdetail-section {
+  min-width: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--tv-border);
+}
+.tv-tdetail-section-first,
+.tv-tdetail-col > .tv-tdetail-section:first-child,
+.tv-tdetail-right > .tv-tdetail-section:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.tv-tdetail-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+  gap: 10px 0;
+}
+.tv-tdetail-metric {
+  min-width: 0;
+  padding: 0 12px;
+  border-left: 1px solid var(--tv-border);
+}
+.tv-tdetail-metric:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.tv-tdetail-metrics-dense {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tv-tdetail-metrics-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tv-tdetail-pairs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 20px;
+}
+.tv-tdetail-pair {
+  display: inline-flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+}
+.tv-tdetail-pair dt {
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.tv-tdetail-pair dd {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.tv-flow-col {
+  min-width: 0;
+  padding-left: 12px;
+  border-left: 1px solid var(--tv-border);
+}
+/* La leçon d'un setup manqué : du texte, pas un panneau encadré. */
+.tv-missed-lesson {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── SETUPS MANQUÉS : un tableau de bord à hauteur fixe, liste paginée ─── */
+.tv-missed-workspace {
+  min-height: 0;
+}
+.tv-missed-aside {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-board {
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background: var(--tv-plate-1);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04);
+}
+.tv-missed-board-head {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 8px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.tv-missed-board .tv-missed-tools {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tv-missed-scroll {
+  padding: 12px 14px 14px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.12) transparent;
+}
+.tv-missed-scroll > section + section {
+  margin-top: 16px;
+}
+.tv-missed-board .tv-missed-list {
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  box-shadow: none;
+}
+.tv-missed-board .tv-missed-month {
+  margin-bottom: 2px;
+  padding-inline: 4px;
+}
+.tv-missed-empty {
+  color: var(--tv-text-muted);
+}
+.tv-missed-hero {
+  padding: 18px 18px 14px;
+  border-radius: 20px;
+}
+.tv-missed-bars {
+  height: 104px;
+  margin-top: 16px;
+}
+.tv-missed-leak {
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.tv-missed-tools .tv-control {
+  font-size: 12.5px;
+}
+@media (min-width: 640px) {
+  .tv-missed-tools .tv-control {
+    height: 34px;
+    min-height: 34px;
+  }
+  .tv-missed-tools > .inline-flex,
+  .tv-missed-tools > .tv-missed-clear {
+    height: 34px;
+  }
+}
+@media (max-width: 1023px) {
+  .tv-missed-workspace {
+    height: auto !important;
+  }
+  .tv-missed-aside {
+    overflow: visible;
+  }
+  .tv-missed-board {
+    overflow: visible;
+  }
+  .tv-missed-scroll {
+    overflow: visible;
+  }
+}
+
+/* ── JARVIS FLOTTANT : une plaque sobre, la marque, le nom ───────────────
+   Le CTA de l'écran, c'est « Ajouter un trade » (aplat d'accent plein).
+   Jarvis est du chrome : même matière que le rail, un filet, aucun dégradé,
+   aucun balayage ni anneau en mouvement. L'ouverture prend le liseré d'accent
+   et la marque passe en aplat. */
+.tv-jarvis-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 12px;
+  background: var(--tv-plate-2);
+  box-shadow:
+    var(--tv-glass-specular),
+    0 10px 26px -16px rgb(0 0 0 / 0.9);
+  transition:
+    border-color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease),
+    transform 140ms var(--tv-ease);
+}
+@media (min-width: 768px) {
+  .tv-jarvis-dock {
+    padding: 5px 12px 5px 5px;
+  }
+}
+.tv-jarvis-dock:hover {
+  border-color: rgb(var(--tv-accent-rgb) / 0.32);
+  background: var(--tv-plate-3);
+}
+.tv-jarvis-dock:active {
+  transform: scale(0.97);
+}
+.tv-jarvis-dock-active,
+.tv-jarvis-dock-active:hover {
+  border-color: var(--tv-border-accent);
+  background: var(--tv-plate-2);
+}
+.tv-jarvis-dock:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.tv-jarvis-dock .tv-jarvis-mark {
+  position: relative;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--tv-plate-3);
+  color: var(--tv-text-primary);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  transition:
+    background-color 160ms var(--tv-ease),
+    color 160ms var(--tv-ease),
+    box-shadow 160ms var(--tv-ease);
+}
+/* L'ancien anneau orbital reste dans la feuille ; on le neutralise ici. */
+.tv-jarvis-dock .tv-jarvis-mark::after {
+  content: none;
+}
+.tv-jarvis-dock:hover .tv-jarvis-mark:not(.tv-jarvis-mark-on) {
+  color: var(--tv-highlight);
+  box-shadow: inset 0 0 0 1px rgb(var(--tv-accent-rgb) / 0.32);
+}
+.tv-jarvis-dock .tv-jarvis-mark.tv-jarvis-mark-on {
+  background: var(--tv-cta);
+  color: #ffffff;
+  box-shadow: none;
+}
+.tv-jarvis-dock-title {
+  color: var(--tv-text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  line-height: 1;
+  transition: color 160ms var(--tv-ease);
+}
+.tv-jarvis-dock:hover .tv-jarvis-dock-title {
+  color: var(--tv-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rail,
+  .rail-label,
+  .rail-wordmark,
+  .rail-entry,
+  .rail-entry-label,
+  .rail-entry-index,
+  .rail-entry-icon,
+  .rail-toggle,
+  .rail-collapse,
+  .rail-toggle-icon,
+  .rail-collapse-icon,
+  .tv-pager-btn {
+    transition: none;
+  }
+  .rail-subnav,
+  .rail-subnav-closing,
+  .rail-subentry,
+  .rail-subnav-closing .rail-subentry,
+  .rail-entry-active::before {
+    animation: none;
+  }
+  .rail-tree.rail-blurring .rail-entry-label,
+  .rail-tree.rail-blurring .rail-subentry-label {
+    filter: none;
+  }
+  .btn-primary.tv-entry-button,
+  .btn-primary.tv-dashboard-add,
+  .btn-primary.tv-entry-button:not(:disabled):hover,
+  .btn-primary.tv-dashboard-add:not(:disabled):hover,
+  .btn-primary.tv-entry-button:not(:disabled):active,
+  .btn-primary.tv-dashboard-add:not(:disabled):active {
+    transition: none;
+    translate: none;
+    scale: none;
+    transform: none;
+  }
+  .btn-primary.tv-entry-button::before,
+  .btn-primary.tv-dashboard-add::before,
+  .btn-primary::after,
+  .btn-ghost::after,
+  .btn-fill::after {
+    display: none;
+  }
+  .btn-ghost,
+  .btn-fill {
+    transition: none;
+  }
+  .glass-pill-drop {
+    transition: none;
+  }
+  .rail-toggle:hover .rail-toggle-icon,
+  .rail-collapse:hover .rail-collapse-icon,
+  .rail-entry:hover:not(.rail-entry-active) .rail-entry-icon,
+  .rail-entry:active .rail-entry-icon {
+    transform: none;
+  }
+  .tv-jarvis-dock,
+  .tv-jarvis-dock:hover,
+  .tv-jarvis-dock:active {
+    transition: none;
+    transform: none;
+  }
+  .tv-pager-btn:active:not(:disabled) {
+    transform: none;
+  }
 }

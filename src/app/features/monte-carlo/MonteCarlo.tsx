@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import {
   useCallback,
   useMemo,
@@ -35,9 +36,7 @@ import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { formatMoney } from "@/shared/currency";
-import { numericText } from "@/shared/ui/NumericText";
 import { nsKey, readJSON, writeJSON } from "@/app/utils/persistence";
 import { rejectFile } from "@/app/features/journal/csvImport";
 import { readStrategyCsv } from "./strategyCsv";
@@ -96,7 +95,6 @@ function StrategyLab({
   storageKey: string;
 }) {
   const { t } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const [source, setSource] = useState<Source | null>(null),
     [strategy, setStrategy] = useState("all");
   const [csv, setCsv] = useState<{ model: StrategyModel; name: string } | null>(null),
@@ -346,7 +344,7 @@ function StrategyLab({
   return (
     // La page tient dans l'écran : la barre d'outils reste en place, la
     // colonne du graphe et celle de l'éditeur défilent chacune chez elle.
-    <PageContainer ref={boxRef} fit height={height} className="strategy-lab flex flex-col">
+    <PageContainer className="strategy-lab flex flex-col">
       <input
         ref={fileInput}
         type="file"
@@ -371,17 +369,17 @@ function StrategyLab({
             <span>
               {source === "csv"
                 ? csv
-                  ? `${csv.name} · ${t("lab.sample").replace("{n}", String(model?.sampleSize ?? 0))}`
+                  ? `${csv.name} · ${fill(t("lab.sample"), { n: model?.sampleSize ?? 0 })}`
                   : t("lab.csv")
                 : source === "manual"
                   ? reference.length
-                    ? t("lab.calibratedSample").replace("{n}", String(reference.length))
+                    ? fill(t("lab.calibratedSample"), { n: reference.length })
                     : t("lab.fixedOutcomes")
-                  : t("lab.sample").replace("{n}", String(journal.sampleSize))}
+                  : fill(t("lab.sample"), { n: journal.sampleSize })}
             </span>
             {model && model.estimated > 0 && (
               <span className="strategy-estimate">
-                {t("lab.estimatedR").replace("{n}", String(model.estimated))}
+                {fill(t("lab.estimatedR"), { n: model.estimated })}
               </span>
             )}
             {source === "journal" && (
@@ -402,12 +400,7 @@ function StrategyLab({
               />
             )}
           </div>
-        ) : (
-          <div className="strategy-toolbar-lead">
-            <FlaskConical className="h-4 w-4 text-[var(--tv-highlight)]" />
-            <h2>{t("lab.title")}</h2>
-          </div>
-        )}
+        ) : null}
         {source && (
           <div className="strategy-toolbar-actions">
             <SelectPicker
@@ -460,11 +453,10 @@ function StrategyLab({
           <span className="strategy-welcome-icon">
             <Dices className="h-6 w-6" />
           </span>
-          <h3>{t("lab.welcomeTitle")}</h3>
-          <p>{t("lab.welcomeBody")}</p>
+          <h2>{t("lab.welcomeTitle")}</h2>
           <div className="strategy-welcome-actions">
             <Button onClick={chooseJournal} disabled={journal.sampleSize < 5}>
-              {t("lab.runJournal").replace("{n}", String(journal.sampleSize))}
+              {fill(t("lab.runJournal"), { n: journal.sampleSize })}
               <ArrowRight className="h-4 w-4" />
             </Button>
             <Button
@@ -490,7 +482,7 @@ function StrategyLab({
           {journal.sampleSize < 5 && <p className="tv-prose text-slate-500">{t("lab.minimum")}</p>}
         </Card>
       ) : (
-        <div className="strategy-layout tv-grow">
+        <div className="strategy-layout">
           <section
             className="strategy-main tv-scroll dash-arrive"
             style={{ "--d": "0.08s" } as CSSProperties}
@@ -498,7 +490,7 @@ function StrategyLab({
           >
             {model && model.kind === "historical" && model.sampleSize < 30 && (
               <p className="strategy-small-sample">
-                {t("lab.smallSample").replace("{n}", String(model.sampleSize))}
+                {fill(t("lab.smallSample"), { n: model.sampleSize })}
               </p>
             )}
             {!model ? (

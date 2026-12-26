@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useId, useState } from "react";
 import { Button, Field, Input, SelectPicker, InfoTip } from "@/shared/ui";
 import { RotateCcw, ArrowRight } from "@/shared/ui/icons";
@@ -207,7 +208,7 @@ export function StrategyEditor({
       </div>
       <p className="strategy-editor-meta tv-figure">
         {((config.risk / config.balance) * 100).toFixed(2)}% {t("lab.ofBalance")} ·{" "}
-        {Math.ceil(config.trades / config.perDay)} {t("mc.days")}
+        {fill(t("count.days"), { n: Math.ceil(config.trades / config.perDay) })}
       </p>
       <details
         className="strategy-editor-section"
@@ -287,11 +288,14 @@ export function StrategyEditor({
         )}
         {effectiveSample !== null && (
           <p className="tv-prose text-slate-500">
-            {t(
-              config.sampling === "session" && sessionsAvailable
-                ? "lab.effectiveSessions"
-                : "lab.effectiveTrades",
-            ).replace("{n}", String(effectiveSample))}
+            {fill(
+              t(
+                config.sampling === "session" && sessionsAvailable
+                  ? "lab.effectiveSessions"
+                  : "lab.effectiveTrades",
+              ),
+              { n: effectiveSample },
+            )}
           </p>
         )}
       </details>

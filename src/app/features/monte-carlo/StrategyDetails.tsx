@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import {
   Area,
@@ -170,9 +171,10 @@ export function StrategyDetails({ result }: { result: StrategyProjection }) {
       <div className="strategy-explanations">
         <p>
           {numericText(
-            t("lab.lossRunReading")
-              .replace("{n}", String(Math.round(result.longestStreak95)))
-              .replace("{r}", formatMoney(c.risk * result.longestStreak95)),
+            fill(t("lab.lossRunReading"), {
+              n: Math.round(result.longestStreak95),
+              r: formatMoney(c.risk * result.longestStreak95),
+            }),
           )}
         </p>
         <p>

@@ -167,7 +167,7 @@ export async function loadTradesWithMeta(
     }
     if (rows.length < TRADES_PAGE_SIZE) return { trades, truncated: false };
   }
-  console.warn(`[ai-tools] historique tronqué à ${TRADES_HARD_CAP} trades pour ${userId}`);
+  console.warn(`[ai-tools] historique tronqué à ${TRADES_HARD_CAP} trades`);
   return { trades, truncated: true };
 }
 

@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { readdirSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { readSource, stripComments } from "./helpers/source";
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from "../src/app/utils/themes";
 
@@ -35,8 +37,8 @@ const all = [...rules(css), ...rules(selection)];
 describe("le langage Liquid", () => {
   test("le fond SSR est celui du thème par défaut", () => {
     const lucid = BUILTIN_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID);
-    expect(lucid?.background).toBe("#050607");
-    expect(css).toMatch(/--tv-bg:\s*#050607;/);
+    expect(lucid?.background).toBe("#010102");
+    expect(css).toMatch(/--tv-bg:\s*#010102;/);
   });
 
   test("le matériau verre est déclaré une fois, en jetons", () => {
@@ -61,14 +63,64 @@ describe("le langage Liquid", () => {
     expect(fautives.map((r) => r.selector)).toEqual([]);
   });
 
-  test("chaque matériau flouté a son repli opaque", () => {
-    const sansFlou = css.match(
-      /@supports not \(\(backdrop-filter: blur\(1px\)\) or \(-webkit-backdrop-filter: blur\(1px\)\)\)/g,
+  test("le flou ne vit que sur le verre flottant, avec son repli", () => {
+    /* D-024 (2026-12-20) : le flou revient, mais pour la seule COUCHE
+       FLOTTANTE (menus, sélecteurs, feuilles, modales), déclarée une fois
+       dans `argent.css`, sous `@supports` et avec un repli opaque quand le
+       système demande moins de transparence. Ailleurs — contenu, coque,
+       vitrine — aucun `backdrop-filter` ne doit revenir par une surcouche. */
+    const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
+    const flottant =
+      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*\)$/;
+    const floues = rules(argent).filter((r) =>
+      /backdrop-filter\s*:\s*var\(--lu-float-blur\)/.test(r.body),
     );
-    const transparenceReduite = css.match(/@media \(prefers-reduced-transparency: reduce\)/g);
-    expect(sansFlou?.length ?? 0).toBeGreaterThanOrEqual(5);
-    expect(transparenceReduite?.length ?? 0).toBeGreaterThanOrEqual(5);
-    expect(selection).toContain("prefers-reduced-transparency: reduce");
+    expect(floues.length).toBeGreaterThan(0);
+    for (const r of floues) expect(r.selector, r.selector).toMatch(flottant);
+    expect(argent).toMatch(/@supports \(\(-webkit-backdrop-filter: blur\(1px\)\)/);
+    expect(argent).toMatch(/@media \(prefers-reduced-transparency: reduce\)/);
+    const files = [
+      "../src/styles.css",
+      "../src/shared/ui/selection.css",
+      "../src/shared/ui/liquid-glass.css",
+      "../src/shared/ui/liquid-glass-pages.css",
+      "../src/shared/ui/liquid-cta.css",
+      "../src/shared/ui/button-liquid.css",
+      "../src/app/shell/lunea-intro.css",
+      "../src/app/theme/argent.css",
+      "../src/app/public/landing/landing.css",
+      "../src/app/shell/TopAccount.css",
+    ];
+    const coupables: string[] = [];
+    for (const f of files) {
+      const src = stripComments(readSource(import.meta.dir, f));
+      // Une requête `@supports (backdrop-filter: …)` teste le flou, elle n'en pose pas.
+      const declarations = src.replace(/@supports[^{]*\{/g, "{");
+      for (const m of declarations.matchAll(/(?:-webkit-)?backdrop-filter\s*:\s*([^;]+)/g)) {
+        const valeur = m[1].trim().toLowerCase();
+        const flottant = f.endsWith("argent.css") && valeur === "var(--lu-float-blur)";
+        if (!valeur.startsWith("none") && !flottant)
+          coupables.push(`${f}: backdrop-filter ${valeur}`);
+      }
+    }
+    expect(coupables).toEqual([]);
+  });
+
+  test("aucun composant ne pose de classe Tailwind de flou d'arrière-plan", () => {
+    const src = resolve(import.meta.dir, "../src");
+    const coupables: string[] = [];
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir)) {
+        const full = join(dir, entry);
+        if (statSync(full).isDirectory()) walk(full);
+        else if (/\.tsx?$/.test(full)) {
+          const code = stripComments(readSource(import.meta.dir, full));
+          if (/\bbackdrop-blur(?:-\w+)?\b/.test(code)) coupables.push(full.slice(src.length + 1));
+        }
+      }
+    };
+    walk(src);
+    expect(coupables).toEqual([]);
   });
 
   test("aucune ombre ne rayonne dans la couleur de l'accent", () => {

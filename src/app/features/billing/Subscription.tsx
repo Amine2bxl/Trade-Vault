@@ -1,3 +1,4 @@
+import { withFrenchFirst } from "@/shared/calendar-date";
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
@@ -17,22 +18,24 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { useSubscription, type Subscription as Sub } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
+import { eur } from "@/app/utils/pricing";
 import {
+  FULL_ACCESS_POINTS,
+  LIMITS,
+  MONTHLY_COPY,
+  MONTHLY_PLAN,
   LIFETIME_COPY,
   LIFETIME_PLAN,
   TIER_BY_ID,
-  eur,
   intervalOf,
   planPrice,
   type PaidPlan,
-} from "@/app/utils/pricing";
-import { FULL_ACCESS_POINTS, LIMITS, MONTHLY_COPY, MONTHLY_PLAN } from "@/domain/plans";
+} from "@/domain/plans";
 import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import SubscriptionSection from "./SubscriptionSection";
-import { etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
+import { estOffert, etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
 import type { Trade } from "@/app/types";
 
 type TFn = (k: TKey) => string;
@@ -75,7 +78,6 @@ export default function Subscription({
   const live = useSubscription();
   const sub = preview !== undefined ? preview : live.sub;
   const loading = preview !== undefined ? false : live.loading;
-  const { boxRef, height } = useAvailableHeight();
   const [busy, setBusy] = useState(false);
 
   const etat = useMemo(() => etatAbonnement(sub), [sub]);
@@ -83,6 +85,7 @@ export default function Subscription({
   const paid = etat !== "free";
   const lifetime = sub?.plan === LIFETIME_PLAN;
   const meta = ETATS[etat];
+  const offert = paid && estOffert(sub);
 
   const nomOffre = !paid
     ? TIER_BY_ID.free.name[lg]
@@ -93,7 +96,11 @@ export default function Subscription({
         : TIER_BY_ID[sub?.plan.startsWith("pro") ? "pro" : "elite"].name[lg];
 
   const dateFmt = useCallback(
-    (d: Date) => d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
+    (d: Date) =>
+      withFrenchFirst(
+        d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
+        lang,
+      ),
     [lang],
   );
   const fin = sub?.currentPeriodEnd ? dateFmt(sub.currentPeriodEnd) : null;
@@ -123,7 +130,7 @@ export default function Subscription({
           <Crown className="h-3.5 w-3.5" />
         </span>
         <span className="font-display shrink-0 text-sm font-bold tracking-tight text-white">
-          {loading ? "TradeVault" : `TradeVault · ${nomOffre}`}
+          {loading ? "LUNEA" : `LUNEA · ${nomOffre}`}
         </span>
         {!loading && aUnAbonnement && <Pastille etat={etat} t={t} />}
       </div>
@@ -133,27 +140,31 @@ export default function Subscription({
   );
   usePageLead(lead);
 
-  const prix = paid && sub ? eur(planPrice(sub.plan as PaidPlan), lang) : eur(0, lang);
+  const prix = offert
+    ? t("sub.payComp")
+    : paid && sub
+      ? eur(planPrice(sub.plan as PaidPlan), lang)
+      : eur(0, lang);
   const rythme = !paid
     ? t("sub.forever")
-    : lifetime
-      ? LIFETIME_COPY.priceNote[lg]
-      : intervalOf(sub?.plan ?? "free") === "yearly"
-        ? t("billing.perYear")
-        : t("billing.perMonth");
+    : offert
+      ? fin
+        ? null
+        : t("sub.noEnd")
+      : lifetime
+        ? LIFETIME_COPY.priceNote[lg]
+        : intervalOf(sub?.plan ?? "free") === "yearly"
+          ? t("billing.perYear")
+          : t("billing.perMonth");
 
   /* Les faits d'un abonnement, sur UNE ligne de texte — plus trois cases. */
   const faits =
-    sub && paid && !lifetime
+    sub && paid && !lifetime && !offert
       ? [
           fin
             ? `${sub.cancelAtPeriodEnd ? t("billing.accessUntil") : t("sub.nextBilling")} ${fin}`
             : null,
-          sub.source === "crypto"
-            ? t("sub.payCrypto")
-            : sub.source === "stripe"
-              ? t("sub.payCard")
-              : t("sub.payComp"),
+          sub.source === "crypto" ? t("sub.payCrypto") : t("sub.payCard"),
           sub.cancelAtPeriodEnd
             ? t("sub.renewStopped")
             : sub.source === "stripe"
@@ -167,8 +178,8 @@ export default function Subscription({
   // Pleine largeur de page, contenu CENTRÉ : la page d'achat n'est pas une
   // colonne de réglages alignée à gauche.
   return (
-    <PageContainer ref={boxRef} fit height={height}>
-      <ScrollArea className="tv-grow space-y-6 pb-4">
+    <PageContainer>
+      <ScrollArea className="space-y-6 pb-4">
         {/* ══ 1 · L'ÉTAT ═══════════════════════════════════════════════════
             Au gratuit, un BANDEAU compact (l'offre, le compteur du mois) :
             une grande carte « Gratuit · 0 € » en tête de page disait surtout
@@ -194,14 +205,14 @@ export default function Subscription({
                     <span className="inline-block h-7 w-48" aria-hidden />
                   ) : (
                     <>
-                      {paid && "TradeVault "}
+                      {paid && "LUNEA "}
                       <span className={paid ? "sub-hero-tier" : undefined}>{nomOffre}</span>
                     </>
                   )}
                 </h1>
                 {!loading && (
                   <p className="mt-2 max-w-xl text-[13px] leading-6 text-slate-400">
-                    {meta.body(t, fin)}
+                    {offert && fin ? t("sub.giftUntil").replace("{date}", fin) : meta.body(t, fin)}
                   </p>
                 )}
               </div>
@@ -210,7 +221,7 @@ export default function Subscription({
                   <div className="tv-figure text-3xl leading-none text-white md:text-4xl">
                     {prix}
                   </div>
-                  <div className="tv-row-label mt-1.5">{rythme}</div>
+                  {rythme && <div className="tv-row-label mt-1.5">{rythme}</div>}
                 </div>
               )}
             </div>
@@ -459,11 +470,11 @@ function Pastille({ etat, t }: { etat: EtatId; t: TFn }) {
     free: "bg-white/[0.05] border-white/[0.08] text-slate-400",
     trialing:
       "bg-[rgb(var(--tv-accent-rgb)/0.12)] border-[var(--tv-border-accent)] text-[var(--tv-highlight)]",
-    active: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
+    active: "bg-white/[0.06] border-white/12 text-white",
     cancelling: "bg-amber-500/10 border-amber-500/30 text-amber-300",
     pastDue: "bg-red-500/10 border-red-500/25 text-red-300",
     expired: "bg-white/[0.05] border-white/[0.08] text-slate-400",
-    lifetime: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
+    lifetime: "bg-white/[0.06] border-white/12 text-white",
   };
   const mot: Record<EtatId, string> = {
     free: t("billing.freePlan"),

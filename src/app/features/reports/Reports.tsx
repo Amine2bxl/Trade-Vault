@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   FileText,
@@ -16,7 +17,7 @@ import {
   ChevronDown,
   Clock3,
 } from "@/shared/ui/icons";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import { SITE_URL } from "@/shared/site";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useToast } from "@/app/contexts/ToastContext";
@@ -34,15 +35,13 @@ import { statsBySession, MIN_BUCKET_SAMPLE } from "@/domain/quantStats";
 import { currencySymbol, formatMoney, useCurrency } from "@/shared/currency";
 import { missingReportMonths } from "./reportMonths";
 import { generateMyMonthlyReport } from "@/backend/reports.functions";
-import { formatPnl, formatPct } from "@/domain/tradeCalcs";
+import { formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
 import { Skeleton } from "@/app/components/Skeleton";
 import EquityChart from "@/app/trading/EquityChart";
 import MarkdownAnswer from "@/app/components/MarkdownAnswer";
 import { cn } from "@/shared/ui/cn";
 import type { Trade } from "@/app/types";
-import { PageContainer, Button, Kpi, ScrollArea, SelectPicker, SubNav } from "@/shared/ui";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
-import { usePageView } from "@/app/hooks/usePageView";
+import { PageContainer, Button, Kpi, ScrollArea, SelectPicker } from "@/shared/ui";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
@@ -117,17 +116,12 @@ function useLiveMonthRow(trades: Trade[], startingBalance: number): MonthlyRepor
   }, [trades, startingBalance]);
 }
 
-const REPORT_VIEWS = ["summary", "detail"] as const;
-type ReportView = (typeof REPORT_VIEWS)[number];
-
 export default function Reports({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
   const { activeAccount, accounts } = useAccounts();
   const { t, lang } = useT();
   const { toast } = useToast();
   const locale = LOCALE_MAP[lang] || "en-US";
-  const { boxRef, height } = useAvailableHeight();
-  const [view, setView] = usePageView("reports", REPORT_VIEWS, "summary");
 
   const [rows, setRows] = useState<MonthlyReportRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -140,7 +134,12 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   });
 
   const refresh = useCallback(async () => {
-    if (!user) return;
+    // Sans compte (déconnexion, banc d'essai) : rien à lire — on sort de
+    // l'attente au lieu de laisser le squelette tourner pour toujours.
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     try {
       setRows(await loadMonthlyReports(user.id));
     } catch (e) {
@@ -222,10 +221,14 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   );
 
   // Le mois affiché : celui qu'on a choisi s'il existe encore, sinon le plus
-  // récent. Un seul rapport est monté à la fois — c'est ce qui permet à
+  // récent QUI A DES TRADES (un mois à peine entamé n'a rien à raconter). Un seul rapport est monté à la fois — c'est ce qui permet à
   // l'impression de n'avoir qu'une feuille à sortir.
   const current = useMemo(
-    () => allRows.find((r) => r.month === selected) ?? allRows[0] ?? null,
+    () =>
+      allRows.find((r) => r.month === selected) ??
+      allRows.find((r) => r.report.trades > 0) ??
+      allRows[0] ??
+      null,
     [allRows, selected],
   );
   const currentIsLive = !!current && current.id.startsWith("live-");
@@ -249,7 +252,9 @@ export default function Reports({ trades }: { trades: Trade[] }) {
             title={t("reports.exportPdf")}
           >
             <Printer className="h-4 w-4" />
-            <span className="hidden sm:inline">{t("reports.exportPdf")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+              {t("reports.exportPdf")}
+            </span>
           </Button>
         )}
         {missing.length > 0 && !loading && (
@@ -263,7 +268,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
             ) : (
               <RefreshCw className="w-4 h-4" />
             )}
-            <span className="hidden sm:inline">
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
               {generating
                 ? t("reports.generating")
                 : missing.length === 1
@@ -280,14 +285,14 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   usePageActions(headerActions);
 
   return (
-    <PageContainer ref={boxRef} fit height={height}>
+    <PageContainer>
       {loading ? (
         <div className="space-y-3" aria-busy="true">
           <Skeleton className="h-11 rounded-2xl" />
           <Skeleton className="h-[420px] rounded-3xl" />
         </div>
       ) : (
-        <div className="tv-fit-col space-y-4">
+        <div className="tv-col space-y-4">
           {/* Historique générable — tous les mois clos qui ont des trades mais
               pas encore de rapport. Hors de la feuille : ce n'est pas du
               rapport, c'est de l'administration. */}
@@ -314,7 +319,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                       <Plus className="h-3.5 w-3.5" aria-hidden />
                       <span className="capitalize">{monthLabel(month, locale)}</span>
                       <span className="tv-figure text-slate-500">
-                        {tradesByMonth.get(month) ?? 0} {t("common.trades")}
+                        {fill(t("count.trades"), { n: tradesByMonth.get(month) ?? 0 })}
                       </span>
                     </button>
                   ))}
@@ -325,8 +330,8 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
           {allRows.length === 0 || !current ? (
             <div className="glass animate-fade-in-up stagger-2 rounded-3xl p-10 text-center md:p-14">
-              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-cyan-500/20 bg-cyan-500/10">
-                <FileText className="h-6 w-6 text-cyan-400" />
+              <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/10">
+                <FileText className="h-6 w-6 text-white/70" />
               </div>
               <h2 className="tv-title mb-1.5">{t("reports.empty")}</h2>
               <p className="mx-auto max-w-sm text-sm text-slate-500">{t("reports.emptySub")}</p>
@@ -337,10 +342,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                   C'était une rangée de pastilles qui défilait à l'horizontale :
                   sur téléphone, douze mois faisaient glisser toute la page de
                   côté. Un seul contrôle compact, de la même largeur partout. */}
-              {/* Le mois et la vue, sur une seule rangée. Deux vues : la
-                  SYNTHÈSE (verdict, essentiel, chiffres, courbe, semaines) et
-                  le DÉTAIL (composition, sessions, comparaison, setups,
-                  erreurs, débrief). Le PDF, lui, imprime tout. */}
               <div className="flex shrink-0 flex-wrap items-center justify-between gap-3">
                 {allRows.length > 1 ? (
                   <MonthSwitcher
@@ -356,16 +357,6 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                 ) : (
                   <span />
                 )}
-                <SubNav
-                  ariaLabel={t("reports.viewsLabel")}
-                  value={view}
-                  onChange={setView}
-                  items={[
-                    { id: "summary", label: t("reports.viewSummary") },
-                    { id: "detail", label: t("reports.viewDetail") },
-                  ]}
-                  className="rp-screen-only w-fit max-w-full"
-                />
               </div>
 
               {!currentIsLive && isLegacyMonthlyReport(current.report) && (
@@ -388,10 +379,9 @@ export default function Reports({ trades }: { trades: Trade[] }) {
                 </div>
               )}
 
-              <ScrollArea className="tv-grow">
+              <ScrollArea className="">
                 <ReportSheet
                   key={current.id}
-                  view={view}
                   row={current}
                   locale={locale}
                   trades={trades}
@@ -411,7 +401,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
               {missing.length === 0 && !rows.some((r) => isLegacyMonthlyReport(r.report)) && (
                 <p className="tv-row-label flex shrink-0 items-center justify-center gap-1.5">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500/70" />
+                  <CheckCircle2 className="h-3.5 w-3.5 text-white/70" />
                   {t("reports.upToDate")}
                 </p>
               )}
@@ -427,9 +417,8 @@ export default function Reports({ trades }: { trades: Trade[] }) {
    LA FEUILLE
    ──────────────────────────────────────────────────────────────────────────*/
 
-function ReportSheet({
+export function ReportSheet({
   row,
-  view,
   locale,
   trades,
   generatedAt,
@@ -437,7 +426,6 @@ function ReportSheet({
   accountName,
 }: {
   row: MonthlyReportRow;
-  view: ReportView;
   locale: string;
   trades: Trade[];
   generatedAt: string;
@@ -447,7 +435,15 @@ function ReportSheet({
   const { t } = useT();
   const currency = useCurrency();
   const r = row.report;
+  /** « 13 gagnants · 7 perdants » : l'issue des trades, dans la langue du compte. */
+  const outcome = [
+    fill(t("count.wins"), { n: r.wins }),
+    fill(t("count.losses"), { n: r.losses }),
+    ...(r.breakEven ? [fill(t("count.flat"), { n: r.breakEven })] : []),
+  ].join(" · ");
   const gain = r.totalPnl >= 0;
+  // Un mois sans trade n'a ni résultat, ni taux, ni moyenne : « — », pas « 0 ».
+  const empty = r.trades === 0;
 
   /* OÙ EN EST LE MOIS. Pour le mois en cours : le jour atteint sur le nombre de
      jours du mois, et la date jusqu'à laquelle les données vont. */
@@ -502,12 +498,13 @@ function ReportSheet({
       );
     if (r.mistakes[0] && r.mistakes[0].cost < 0)
       out.push(
-        t("reports.tkMistakeObserved")
-          .replace("{mistake}", r.mistakes[0].name)
-          .replace("{n}", String(r.mistakes[0].count))
-          .replace("{pnl}", formatPnl(r.mistakes[0].cost)),
+        fill(t("reports.tkMistakeObserved"), {
+          mistake: r.mistakes[0].name,
+          n: r.mistakes[0].count,
+          pnl: formatPnl(r.mistakes[0].cost),
+        }),
       );
-    if (r.prev)
+    if (r.prev && r.trades > 0 && r.prev.trades > 0)
       out.push(
         t(r.totalPnl >= r.prev.totalPnl ? "reports.tkMomUp" : "reports.tkMomDown").replace(
           "{pnl}",
@@ -551,7 +548,7 @@ function ReportSheet({
     [locale, generatedAt],
   );
 
-  const momDelta = r.prev ? r.totalPnl - r.prev.totalPnl : null;
+  const momDelta = r.prev && !empty && r.prev.trades > 0 ? r.totalPnl - r.prev.totalPnl : null;
   const maxWeek = Math.max(0, ...weekly.map((w) => Math.abs(w.pnl)));
   /* Le débrief de Jarvis est replié à l'écran (le rapport se lit en
      chiffres d'abord) et toujours déplié sur le papier. */
@@ -571,8 +568,8 @@ function ReportSheet({
       <div className="rp-print-only rp-masthead">
         <div className="rp-mast-row">
           <span className="rp-paper-brand">
-            <img src={logoSrc} alt="" width={22} height={22} />
-            TradeVault
+            <LuneaSymbol size={22} />
+            LUNEA
           </span>
           <span className="rp-mast-doc">{t("reports.docLabel")}</span>
           <span className={cn("rp-cover-status", inProgress && "rp-cover-status-live")}>
@@ -610,28 +607,14 @@ function ReportSheet({
               mensuel » : le sourcil ne le répéterait que pour rien. */}
           <div className="rp-eyebrow tv-label flex items-center gap-2 text-slate-500">
             {inProgress ? t("reports.currentMonth") : t("reports.docLabel")}
-            {inProgress && (
-              <span className="rp-pill rp-pill-live">
-                <Clock3 className="h-3 w-3" />
-                {t("reports.inProgress")}
-              </span>
-            )}
           </div>
           <h2 className="tv-num font-display mt-0.5 text-xl font-bold capitalize leading-tight text-white md:text-2xl">
             {monthLabel(row.month, locale)}
           </h2>
           <p className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-            <span className="tv-num">
-              {r.trades} {t("common.trades")}
-            </span>
+            <span className="tv-num">{fill(t("count.trades"), { n: r.trades })}</span>
             <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
-            <span className="tv-num">
-              {formatPct(r.winRate)} {t("stats.winRate")}
-            </span>
-            <span aria-hidden className="h-1 w-1 rounded-full bg-slate-700" />
-            <span className="tv-num">
-              {r.wins}W / {r.losses}L{r.breakEven ? ` / ${r.breakEven}BE` : ""}
-            </span>
+            <span className="tv-num">{outcome}</span>
           </p>
           {progress && (
             <p className="rp-progress mt-2">
@@ -649,13 +632,15 @@ function ReportSheet({
         </div>
 
         <div className="rp-verdict">
-          <div className={cn("rp-hero-figure", gain ? "rp-pos" : "rp-neg")}>
-            {formatPnl(r.totalPnl)}
+          <div
+            className={cn("rp-hero-figure", empty ? "text-slate-500" : gain ? "rp-pos" : "rp-neg")}
+          >
+            {empty ? "—" : formatPnl(r.totalPnl)}
           </div>
           <div className="mt-2 flex items-center justify-end gap-2">
             {/* Un mois en cours n'a pas encore de verdict : « mois positif »
                 sur un 12 du mois serait une conclusion prématurée. */}
-            {!inProgress && (
+            {!inProgress && !empty && (
               <span className={cn("rp-pill", gain ? "rp-pill-pos" : "rp-pill-neg")}>
                 {gain ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
                 {gain ? t("reports.positive") : t("reports.negative")}
@@ -682,53 +667,51 @@ function ReportSheet({
         </div>
       )}
 
-      <div className={cn("rp-view", view !== "summary" && "rp-view-off")}>
+      <div className="rp-view">
         {/* ── L'ESSENTIEL — les constats, juste sous le verdict ──────────────
           Ils fermaient la feuille, après huit sections : la valeur du rapport
           arrivait en dernier. Tirés des chiffres, jamais inventés. */}
-        {takeaways.length > 0 && (
-          <section className="rp-section rp-essentials">
-            <SectionTitle>{t("reports.takeaways")}</SectionTitle>
-            <ul className="rp-takeaways">
-              {takeaways.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-          </section>
-        )}
+        {/* Constats et chiffres de tête côte à côte dès 1024px (`.rp-duo`) :
+            trois lignes courtes ne valent pas une rangée pleine (D-028). */}
+        <div className="rp-duo">
+          {takeaways.length > 0 && (
+            <section className="rp-section rp-essentials">
+              <SectionTitle>{t("reports.takeaways")}</SectionTitle>
+              <ul className="rp-takeaways">
+                {takeaways.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </section>
+          )}
 
-        {/* ── LES CHIFFRES DE TÊTE ───────────────────────────────────────── */}
-        <div className="rp-section rp-kpis">
-          <ReportKpi
-            label={t("stats.winRate")}
-            value={formatPct(r.winRate)}
-            sub={`${r.wins}W / ${r.losses}L${r.breakEven ? ` / ${r.breakEven}BE` : ""}`}
-            good={r.winRate >= 0.5}
-          />
-          <ReportKpi
-            label={t("quant.expectancy")}
-            value={formatPnl(r.expectancy)}
-            sub={
-              r.expectancyR === null
-                ? "—"
-                : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
-            }
-            good={r.expectancy >= 0}
-          />
-          <ReportKpi
-            label={t("reports.profitFactor")}
-            value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
-            sub={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
-            good={r.profitFactor !== null && r.profitFactor >= 1}
-            neutral={r.profitFactor === null}
-          />
-          <ReportKpi
-            label={t("reports.maxDrawdown")}
-            value={r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
-            sub={t("dashboard.peakToTrough")}
-            good={false}
-            neutral
-          />
+          {/* ── LES CHIFFRES DE TÊTE ───────────────────────────────────────── */}
+          <div className="rp-section rp-kpis">
+            <Kpi inset label={t("stats.winRate")} value={formatWinRate(r)} hint={outcome} />
+            <Kpi
+              inset
+              label={t("quant.expectancy")}
+              value={empty ? "—" : formatPnl(r.expectancy)}
+              hint={
+                empty || r.expectancyR === null
+                  ? "—"
+                  : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
+              }
+              tone={empty || r.expectancy === 0 ? "neutral" : r.expectancy > 0 ? "pos" : "neg"}
+            />
+            <Kpi
+              inset
+              label={t("reports.profitFactor")}
+              value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
+              hint={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
+            />
+            <Kpi
+              inset
+              label={t("reports.maxDrawdown")}
+              value={empty || r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
+              hint={t("dashboard.peakToTrough")}
+            />
+          </div>
         </div>
 
         {/* ── LA COURBE DU MOIS ──────────────────────────────────────────── */}
@@ -757,7 +740,7 @@ function ReportSheet({
                     {formatPnl(w.pnl)}
                   </div>
                   <div className="tv-num tv-row-label mt-0.5">
-                    {w.trades} {t("common.trades")}
+                    {fill(t("count.trades"), { n: w.trades })}
                   </div>
                   <span className="rp-weekbar" aria-hidden>
                     <span
@@ -771,7 +754,7 @@ function ReportSheet({
           </section>
         )}
       </div>
-      <div className={cn("rp-view", view !== "detail" && "rp-view-off")}>
+      <div className="rp-view">
         {/* Composition et sessions : l'une sous l'autre à l'écran, côte à côte
           sur le papier (`.rp-duo`) — deux blocs courts qui prenaient chacun
           toute la largeur d'une A4. */}
@@ -808,15 +791,17 @@ function ReportSheet({
               <div className="rp-momgrid">
                 <MomCell
                   label={t("stats.totalPnl")}
-                  prev={formatPnl(r.prev.totalPnl)}
-                  now={formatPnl(r.totalPnl)}
+                  prev={r.prev.trades === 0 ? "—" : formatPnl(r.prev.totalPnl)}
+                  now={empty ? "—" : formatPnl(r.totalPnl)}
                   up={r.totalPnl >= r.prev.totalPnl}
+                  neutral={empty}
                 />
                 <MomCell
                   label={t("stats.winRate")}
-                  prev={formatPct(r.prev.winRate)}
-                  now={formatPct(r.winRate)}
+                  prev={r.prev.trades === 0 ? "—" : formatPct(r.prev.winRate)}
+                  now={formatWinRate(r)}
                   up={r.winRate >= r.prev.winRate}
+                  neutral={r.wins + r.losses === 0}
                 />
                 <MomCell
                   label={t("stats.trades")}
@@ -904,7 +889,7 @@ function ReportSheet({
       <div className="rp-print-only rp-paper-foot">
         <span className="rp-paper-domain">{SITE_HOST}</span>
         <span>
-          TradeVault · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
+          LUNEA · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
           {inProgress ? t("reports.inProgress") : printedOn}
         </span>
       </div>
@@ -932,50 +917,13 @@ function SectionTitle({
 }) {
   return (
     <div className="mb-3">
-      <h4 className="flex items-center gap-2">
+      <h3 className="flex items-center gap-2">
         {icon}
         <span className="tv-label shrink-0 text-slate-400">{children}</span>
         <span aria-hidden className="rp-rule h-px flex-1" />
-      </h4>
+      </h3>
       {sub && <p className="tv-row-label mt-1">{sub}</p>}
     </div>
-  );
-}
-
-/**
- * La case chiffrée du rapport.
- *
- * Elle DÉFINISSAIT une fonction `Kpi` locale, qui masquait la primitive du même
- * nom dans `@/shared/ui` : la page paraissait migrée — on y lit bien `<Kpi …>` —
- * alors qu'elle rendait sa propre plaque (`.rp-kpi`, c'est-à-dire
- * `.tv-kpi-inset` réécrit à 0.05rem près). Le masquage est ce qui rend ce genre
- * de copie invisible en revue.
- *
- * Ce composant ne fait plus que TRADUIRE le vocabulaire du rapport
- * (`good`/`neutral`, hérité de la feuille imprimable) vers le ton de la case.
- * `inset` parce qu'elle vit DANS la feuille, qui est déjà une carte.
- */
-function ReportKpi({
-  label,
-  value,
-  sub,
-  good,
-  neutral,
-}: {
-  label: string;
-  value: string;
-  sub: string;
-  good: boolean;
-  neutral?: boolean;
-}) {
-  return (
-    <Kpi
-      inset
-      label={label}
-      value={value}
-      hint={sub}
-      tone={neutral ? "neutral" : good ? "pos" : "warn"}
-    />
   );
 }
 
