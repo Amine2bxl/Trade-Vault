@@ -2,6 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validateProposal } from "@/modules/patterns/proposalSchemas";
+import { addRule, planAfterRulesEdit } from "@/domain/planRules";
+import type { RuleKind } from "@/domain/ruleCheck";
 
 /**
  * L'acceptation d'une proposition — LA seule voie d'écriture de Jarvis.
@@ -155,22 +157,24 @@ async function applyAction(
     };
     const { data } = await sb
       .from("profiles")
-      .select("trading_rules")
+      .select("trading_rules, trading_plan")
       .eq("id", userId)
       .maybeSingle();
     const rules = Array.isArray(data?.trading_rules) ? data.trading_rules : [];
     const id = crypto.randomUUID();
-    const next = [
-      ...rules,
-      {
-        id,
-        kind: metric === "none" ? "custom" : metric,
-        value: threshold === undefined ? "" : String(threshold),
-        text,
-        enabled: true,
-      },
-    ];
-    await sb.from("profiles").update({ trading_rules: next }).eq("id", userId);
+    const next = addRule(rules, {
+      id,
+      kind: (metric === "none" ? "custom" : metric) as RuleKind,
+      value: threshold === undefined ? "" : String(threshold),
+      text,
+      enabled: true,
+    });
+    const plan = data?.trading_plan;
+    const patch: Record<string, unknown> = { trading_rules: next };
+    if (plan && typeof plan === "object" && !Array.isArray(plan)) {
+      patch.trading_plan = planAfterRulesEdit(plan, rules, next);
+    }
+    await sb.from("profiles").update(patch).eq("id", userId);
     return `trading_rule:${id}`;
   }
 

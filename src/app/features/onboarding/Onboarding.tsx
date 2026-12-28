@@ -638,14 +638,13 @@ export default function Onboarding({
 
     // Les garde-fous : écrits dans le plan, et diffusés pour que le
     // vérificateur de l'application les applique dès le premier trade.
-    tasks.push(
-      (async () => {
-        const existing = await loadTradingRules(userId).catch(() => []);
-        const rules = buildRules(answers.guardrails, ruleTexts, money, existing, num);
-        await saveTradingRules(userId, rules);
-        window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: rules }));
-      })(),
-    );
+    const rulesSaved = (async () => {
+      const existing = await loadTradingRules(userId).catch(() => []);
+      const rules = buildRules(answers.guardrails, ruleTexts, money, existing, num);
+      await saveTradingRules(userId, rules);
+      window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: rules }));
+    })();
+    tasks.push(rulesSaved);
 
     /* ── LE RESTE DE L'APPLICATION ──
        Chaque écriture ci-dessous alimente un écran qui, avant, repartait de
@@ -682,6 +681,8 @@ export default function Onboarding({
     // Le plan de trading : ses chiffres de risque nourrissent l'Edge Score.
     tasks.push(
       (async () => {
+        // Après les règles : les deux écrivent les mêmes limites.
+        await rulesSaved.catch(() => {});
         const existing = await loadTradingPlan(userId);
         const city = (tz: string) => tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
         const goal = answers.goal ? L.goal[answers.goal] : null;
@@ -696,7 +697,7 @@ export default function Onboarding({
           preMarket: c.planPre,
           postMarket: answers.leak === "journaling" ? c.planPost : "",
         });
-        await saveTradingPlan(userId, plan);
+        await saveTradingPlan(userId, plan, lang === "fr");
       })(),
     );
 

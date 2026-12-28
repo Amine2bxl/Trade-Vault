@@ -19,6 +19,7 @@ import {
   loadTradingRules,
   saveTradingRules,
 } from "@/app/trading/tradingRules";
+import { addRule, isLinkedKind, linkedRuleText } from "@/domain/planRules";
 import { Button } from "@/shared/ui";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
@@ -45,25 +46,30 @@ const KIND_META: Record<
   max_risk_pct: {
     icon: Percent,
     needsValue: "number",
-    defFr: "Risque max {v}% par trade",
-    defEn: "Max {v}% risk per trade",
+    defFr: "",
+    defEn: "",
   },
   max_trades_day: {
     icon: Hash,
     needsValue: "number",
-    defFr: "Max {v} trades par jour",
-    defEn: "Max {v} trades per day",
+    defFr: "",
+    defEn: "",
   },
   stop_after_losses: {
     icon: OctagonX,
     needsValue: "number",
-    defFr: "Stop après {v} trades perdants",
-    defEn: "Stop after {v} losing trades",
+    defFr: "",
+    defEn: "",
   },
   custom: { icon: PenLine, needsValue: null, defFr: "", defEn: "" },
 };
 
-export default function TradingRulesSection() {
+export default function TradingRulesSection({
+  onEdit,
+}: {
+  /** Prévient le plan affiché au-dessus : il montre les mêmes limites. */
+  onEdit?: (before: TradingRule[], after: TradingRule[]) => void;
+}) {
   const { user } = useAuth();
   const { t, lang } = useT();
   const fr = lang === "fr";
@@ -95,7 +101,15 @@ export default function TradingRulesSection() {
       .catch(() => {});
   });
 
+  // Une limite changée dans le plan, juste au-dessus, change la règle ici.
+  useEffect(() => {
+    const onUpdate = (e: Event) => setRules((e as CustomEvent<TradingRule[]>).detail ?? []);
+    window.addEventListener("tv-rules-updated", onUpdate);
+    return () => window.removeEventListener("tv-rules-updated", onUpdate);
+  }, []);
+
   const persist = async (next: TradingRule[]) => {
+    onEdit?.(rules, next);
     setRules(next);
     if (!user) return;
     try {
@@ -108,7 +122,9 @@ export default function TradingRulesSection() {
   };
 
   const defaultText = (k: RuleKind, v: string) =>
-    (fr ? KIND_META[k].defFr : KIND_META[k].defEn).replace("{v}", v || "…");
+    isLinkedKind(k)
+      ? linkedRuleText(k, v || "…", fr)
+      : (fr ? KIND_META[k].defFr : KIND_META[k].defEn).replace("{v}", v || "…");
 
   const add = () => {
     const meta = KIND_META[kind];
@@ -122,7 +138,7 @@ export default function TradingRulesSection() {
       text: finalText,
       enabled: true,
     };
-    void persist([...rules, rule]);
+    void persist(addRule(rules, rule));
     setAdding(false);
     setValue("");
     setText("");

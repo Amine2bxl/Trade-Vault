@@ -13,7 +13,7 @@ import {
 import { MissedOpportunity } from "@/app/types";
 import { cn } from "@/shared/ui/cn";
 import { CLASS_KEYS, OUTCOME_KEYS, REASON_KEYS, ScreenshotsView } from "./MissedOpportunities";
-import { missedR } from "./missedModel";
+import { missedR, missedReason } from "./missedModel";
 import { directionBadgeClass, directionLabel } from "@/domain/tradeCalcs";
 import { useT } from "@/app/i18n/LanguageContext";
 import { Modal } from "@/shared/ui";
@@ -120,6 +120,7 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
     { label: t("missed.field.stop"), value: missed.stopPrice },
     { label: t("missed.field.target"), value: missed.targetPrice },
   ];
+  const reason = missedReason(missed);
   const hasLevels =
     missed.entryPrice != null || missed.stopPrice != null || missed.targetPrice != null;
 
@@ -219,11 +220,11 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
                     </div>
                   ))}
                 </div>
-                {missed.reasonCode && (
+                {reason && (
                   <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
                     <span className="tv-label text-slate-500">{t("missed.filterReason")}</span>
                     <span className="rounded-md border border-[var(--tv-border)] px-2 py-0.5 font-semibold text-slate-200">
-                      {t(REASON_KEYS[missed.reasonCode])}
+                      {t(REASON_KEYS[reason])}
                     </span>
                   </div>
                 )}
@@ -239,11 +240,11 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
               {text(missed.reasonNotTaken)}
             </Panel>
 
-            {missed.reasonCode && !hasLevels && (
+            {reason && !hasLevels && (
               <div className="tv-tdetail-section tv-tdetail-section-first flex shrink-0 items-center gap-2 text-xs text-slate-400">
                 <span className="tv-label text-slate-500">{t("missed.filterReason")}</span>
                 <span className="rounded-md border border-[var(--tv-border)] px-2 py-0.5 font-semibold text-slate-200">
-                  {t(REASON_KEYS[missed.reasonCode])}
+                  {t(REASON_KEYS[reason])}
                 </span>
               </div>
             )}

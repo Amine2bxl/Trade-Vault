@@ -33,6 +33,54 @@ export const MISSED_OUTCOMES = ["target", "stop", "unknown"] as const;
 export type MissedOutcome = (typeof MISSED_OUTCOMES)[number];
 
 /**
+ * Les mots qui disent une raison, en français et en anglais, sans accents.
+ * L'ordre compte : une contrainte écrite prime sur une émotion.
+ */
+const REASON_WORDS: readonly [MissedReason, RegExp][] = [
+  ["daily_limit", /\b(daily (loss )?limit|max trades|limite (du jour|quotidienne|journaliere))\b/],
+  [
+    "outside_window",
+    /\b(outside (the |my )?(window|session|hours)|hors (de la |de ma )?(session|fenetre|horaires?))\b/,
+  ],
+  [
+    "risk_constraint",
+    /\b(risk (was )?too (high|big)|stop too (wide|big)|risque trop (eleve|grand|gros)|stop trop (large|grand))\b/,
+  ],
+  ["no_confirmation", /\b(no confirmation|(pas de|sans|aucune) confirmation)\b/],
+  [
+    "not_recognized",
+    /\b(not recogni[sz]ed|(didn'?t|did not) (see|notice|recogni[sz]e)|pas (vu|reconnu|remarque))\b/,
+  ],
+  ["fear", /\b(fear|afraid|scared|peur)\b/],
+  ["hesitation", /\b(hesitation|hesitated|hesitating|hesitate|hesite|hesitant)\b/],
+];
+
+const NEGATED =
+  /\b(no|not|without|never|pas|sans|aucune?|jamais)( \w+){0,2} (hesit\w*|fear|afraid|scared|peur)\b/;
+
+/**
+ * La raison que dit un texte libre, ou `null` si le texte ne la nomme pas.
+ *
+ * Les setups notés avant les raisons à choix n'ont que du texte : « Hesitation »
+ * se retrouvait dans « Non précisé ». On ne reconnaît que des mots explicites ;
+ * dans le doute, la raison reste non précisée.
+ */
+export function reasonFromText(text: string | null | undefined): MissedReason | null {
+  const plain = (text ?? "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/’/g, "'")
+    .toLowerCase();
+  if (plain.trim() === "") return null;
+  for (const [reason, words] of REASON_WORDS) {
+    if (!words.test(plain)) continue;
+    if ((reason === "fear" || reason === "hesitation") && NEGATED.test(plain)) continue;
+    return reason;
+  }
+  return null;
+}
+
+/**
  * La classe que la raison suggère — une SUGGESTION, le trader la change :
  * hésiter ou avoir peur devant un setup valide, c'est le manquer par
  * hésitation ; ne pas l'avoir reconnu, c'est le manquer tout court ; une

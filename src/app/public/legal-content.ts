@@ -163,7 +163,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
         h: "What LUNEA is",
         p: "LUNEA, previously called TradeVault, is a trading journal and performance workspace. You record your own trades, it computes statistics from them, and an assistant called Jarvis comments on what it finds. It is provided as is, with no guarantee of availability or of result.",
         list: [
-          "What it knows is what you put in: by hand, by CSV import, by generating demo trades, or by connecting a Tradovate account if you choose to. That connection only reads your account.",
+          "What it knows is what you put in: by hand, by CSV import, or by generating demo trades.",
           "It never places, routes or modifies an order.",
         ],
       },
@@ -227,7 +227,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
         h: "Ce qu'est LUNEA",
         p: "LUNEA, anciennement TradeVault, est un journal de trading et un espace d'analyse de performance. Vous y enregistrez vos propres trades, le service en calcule des statistiques, et un assistant nommé Jarvis commente ce qu'il y trouve. Il est fourni en l'état, sans garantie de disponibilité ni de résultat.",
         list: [
-          "Il ne connaît que ce que vous lui donnez : à la main, par import CSV, en générant des trades de démonstration, ou en connectant un compte Tradovate si vous le choisissez. Cette connexion ne fait que lire votre compte.",
+          "Il ne connaît que ce que vous lui donnez : à la main, par import CSV, ou en générant des trades de démonstration.",
           "Il ne passe, ne transmet et ne modifie jamais un ordre.",
         ],
       },

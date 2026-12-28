@@ -1,3 +1,5 @@
+import { planWithRules } from "@/domain/planRules";
+import type { TradingRule } from "@/domain/ruleCheck";
 import type { AnyClient } from "./trades";
 
 /**
@@ -242,6 +244,12 @@ export interface ProfilePlanData {
   rawPlan: unknown;
 }
 
+/** Le plan brut avec les limites des règles actives, comme l'écran l'affiche. */
+export function enforcedPlan(plan: unknown, rules: unknown): unknown {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return plan ?? null;
+  return planWithRules(plan, Array.isArray(rules) ? (rules as TradingRule[]) : []);
+}
+
 /** Règles + plan du trader (ils sont rattachés à l'UTILISATEUR, pas au compte). */
 export async function loadRulesAndPlan(sb: AnyClient, userId: string): Promise<ProfilePlanData> {
   const { data, error } = await sb
@@ -253,8 +261,8 @@ export async function loadRulesAndPlan(sb: AnyClient, userId: string): Promise<P
   const row = (data ?? {}) as { trading_rules?: unknown; trading_plan?: unknown };
   return {
     rules: parseTradingRules(row.trading_rules),
-    plan: compactTradingPlan(row.trading_plan),
-    rawPlan: row.trading_plan ?? null,
+    plan: compactTradingPlan(enforcedPlan(row.trading_plan, row.trading_rules)),
+    rawPlan: enforcedPlan(row.trading_plan, row.trading_rules),
   };
 }
 

@@ -753,10 +753,8 @@ const M: Record<string, Msg> = {
     fr: "Paiements par Stripe, sauvegardes cloud.",
   },
   "trust.t2": { en: "No orders, ever", fr: "Aucun ordre, jamais" },
-  /* « Aucun accès à ton courtier » est devenu inexact avec la synchro
-     Tradovate (lecture seule, sur l'offre payante). Ce qui reste vrai, et
-     vérifiable : LUNEA ne passe jamais d'ordre, n'écrit jamais chez le
-     courtier. */
+  /* La synchro courtier n'est pas ouverte : ne pas l'annoncer ici. Vrai dans
+     tous les cas : LUNEA ne passe jamais d'ordre. */
   "trust.d2": {
     en: "Read-only, always. LUNEA never places a trade.",
     fr: "Lecture seule, toujours. LUNEA ne passe jamais un trade.",

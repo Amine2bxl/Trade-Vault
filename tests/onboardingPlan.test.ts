@@ -104,6 +104,20 @@ describe("les garde-fous proposés", () => {
     expect(again.filter((r) => r.id === "onb-max-risk")).toHaveLength(1);
   });
 
+  test("une limite répondue remplace celle du trader, jamais deux du même type", () => {
+    const mine = {
+      id: "r1",
+      kind: "max_trades_day" as const,
+      value: "9",
+      text: "Max 9",
+      enabled: true,
+    };
+    const rules = buildRules(base.guardrails, texts, String, [mine]);
+    expect(rules.filter((r) => r.kind === "max_trades_day")).toHaveLength(1);
+    const skipped = buildRules({ ...base.guardrails, maxTrades: null }, texts, String, [mine]);
+    expect(skipped.find((r) => r.id === "r1")).toBeDefined();
+  });
+
   test("un garde-fou désactivé n'écrit aucune règle", () => {
     expect(
       buildRules(

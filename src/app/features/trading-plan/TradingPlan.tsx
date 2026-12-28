@@ -19,6 +19,8 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { Button, Disclosure, PageContainer, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import type { Trade } from "@/app/types";
+import { planAfterRulesEdit } from "@/domain/planRules";
+import type { TradingRule } from "@/domain/ruleCheck";
 import Goals from "@/app/features/goals/Goals";
 import {
   EMPTY_PLAN,
@@ -47,7 +49,7 @@ type PartieId = (typeof PARTIES)[number];
 
 export default function TradingPlan({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
-  const { t } = useT();
+  const { t, lang } = useT();
   const MAX_SETUPS = 5;
 
   const [plan, setPlan] = useState<TradingPlanData>(EMPTY_PLAN);
@@ -90,7 +92,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
   const pendingPlanRef = useRef<TradingPlanData | null>(null);
   const savePlanNow = useCallback(
     (uid: string, data: TradingPlanData, seq: number) => {
-      saveTradingPlan(uid, data)
+      saveTradingPlan(uid, data, lang === "fr")
         .then(() => {
           planGuard.settle(seq, true);
           setSaveState("saved");
@@ -102,7 +104,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
           setSaveState("idle");
         });
     },
-    [planGuard],
+    [planGuard, lang],
   );
 
   // Debounced autosave — only after the initial load, never for it.
@@ -115,13 +117,25 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
           pendingPlanRef.current = next;
           const seq = planGuard.begin();
           if (saveTimer.current) clearTimeout(saveTimer.current);
-          saveTimer.current = setTimeout(() => savePlanNow(user.id, next, seq), 800);
+          saveTimer.current = setTimeout(
+            () => savePlanNow(user.id, pendingPlanRef.current ?? next, seq),
+            800,
+          );
         }
         return next;
       });
     },
     [user, planGuard, savePlanNow],
   );
+
+  /* Une règle changée plus bas change la même limite ici, y compris dans une
+     sauvegarde encore en attente : sinon elle remettrait l'ancienne valeur. */
+  const syncLimits = useCallback((before: TradingRule[], after: TradingRule[]) => {
+    if (pendingPlanRef.current) {
+      pendingPlanRef.current = planAfterRulesEdit(pendingPlanRef.current, before, after);
+    }
+    setPlan((p) => planAfterRulesEdit(p, before, after));
+  }, []);
 
   /* L'OBJECTIF MENSUEL vit sur le profil (`onboarding_monthly_target`), pas
      dans le plan : c'est lui que lit le copilote du tableau de bord. Le plan
@@ -568,7 +582,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
 
       {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
       <div id="plan-rules" className="animate-fade-in-up scroll-mt-6">
-        <TradingRulesSection />
+        <TradingRulesSection onEdit={syncLimits} />
       </div>
 
       {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne

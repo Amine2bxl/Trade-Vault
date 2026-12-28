@@ -237,9 +237,8 @@ export const TIERS: TierDef[] = [
       { fr: "Comptes de trading illimités", en: "Unlimited trading accounts", metered: true },
       { fr: "Erreurs, setups manqués, saisonnalité", en: "Mistakes, missed setups, seasonality" },
       { fr: "Monte-Carlo : ta probabilité de ruine", en: "Monte Carlo: your risk of ruin" },
-      { fr: "Rapports mensuels automatiques", en: "Automatic monthly reports" },
+      { fr: "Rapports mensuels", en: "Monthly reports" },
       { fr: "Jarvis inclus", en: "Jarvis included", metered: true },
-      { fr: "Synchro Tradovate, en lecture seule", en: "Tradovate sync, read-only" },
       {
         fr: "Transfert et recalibrage entre comptes",
         en: "Transfer and rescale trades between accounts",
@@ -270,11 +269,7 @@ const LEGACY_TIERS: TierDef[] = [
       { fr: "Monte-Carlo : ta probabilité de ruine", en: "Monte Carlo: your risk of ruin" },
       { fr: "Saisonnalité : tes heures rentables", en: "Seasonality: your profitable hours" },
       { fr: "Jarvis 20 fois par jour", en: "Jarvis 20 times a day", metered: true },
-      { fr: "Rapports mensuels automatiques", en: "Automatic monthly reports" },
-      {
-        fr: "Synchro Tradovate, en lecture seule",
-        en: "Tradovate sync, read-only",
-      },
+      { fr: "Rapports mensuels", en: "Monthly reports" },
       {
         fr: "Transfert et recalibrage entre comptes",
         en: "Transfer and rescale trades between accounts",

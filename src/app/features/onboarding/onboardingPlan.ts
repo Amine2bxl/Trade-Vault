@@ -24,6 +24,7 @@
  * valeur — la checklist le compare par égalité, et l'ancienne multi-sélection
  * (« emotions, overtrading ») ne déclenchait donc aucun de ses blocs.
  */
+import { isLinkedKind } from "@/domain/planRules";
 import type { TradingRule } from "@/domain/ruleCheck";
 import type { AccountType } from "@/app/store/accounts";
 import type { OnboardingData } from "@/app/store/profile";
@@ -244,7 +245,12 @@ export function buildRules(
       enabled: true,
     });
   }
-  const kept = existing.filter((r) => !r.id.startsWith("onb-"));
+  // Une limite que le trader vient de fixer remplace la sienne du même type :
+  // deux « max trades par jour » se contrediraient.
+  const answered = new Set(generated.map((r) => r.kind).filter(isLinkedKind));
+  const kept = existing.filter(
+    (r) => !r.id.startsWith("onb-") && !(isLinkedKind(r.kind) && answered.has(r.kind)),
+  );
   return [...kept, ...generated];
 }
 

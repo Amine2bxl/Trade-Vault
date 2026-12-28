@@ -4,6 +4,7 @@ import { serviceClient } from "@/backend/billing.server";
 import { loadTradeNotes, loadTradesWithMeta, type AnyClient } from "./trades";
 import {
   compactTradingPlan,
+  enforcedPlan,
   loadGoalPlanFor,
   loadRulesAndPlan,
   loadStartingBalanceFor,
@@ -651,7 +652,7 @@ export const getProfile: ToolDefinition = {
       },
       // jsonb, PAS du texte : l'ancien `txt()` les rendait toujours `null` (B3).
       rules: parseTradingRules(p.trading_rules),
-      plan: compactTradingPlan(p.trading_plan),
+      plan: compactTradingPlan(enforcedPlan(p.trading_plan, p.trading_rules)),
       accounts: ((comptes.data ?? []) as Record<string, unknown>[]).map((a) => ({
         name: a.name,
         type: a.type,

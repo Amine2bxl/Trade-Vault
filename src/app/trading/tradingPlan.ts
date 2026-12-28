@@ -1,4 +1,6 @@
-import { loadProfileRow, updateProfile } from "../store/profileRow";
+import { planWithRules, rulesAfterPlanEdit } from "@/domain/planRules";
+import type { TradingRule } from "@/domain/ruleCheck";
+import { loadProfileRow, updateProfile, type ProfileRow } from "../store/profileRow";
 
 // Written trading plan — the trader's own constitution: mission, markets,
 // risk management, setups, limits, routine. Stored as one jsonb blob on the
@@ -72,13 +74,40 @@ function normalize(raw: unknown): TradingPlanData {
   };
 }
 
-export async function loadTradingPlan(userId: string): Promise<TradingPlanData> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  return normalize((await loadProfileRow(userId))?.trading_plan as any);
+/** Le plan tel qu'il s'applique : les limites communes viennent des règles. */
+function planOf(row: ProfileRow | null): TradingPlanData {
+  return planWithRules(normalize(row?.trading_plan), rulesOf(row));
 }
 
-export async function saveTradingPlan(userId: string, plan: TradingPlanData): Promise<void> {
-  await updateProfile(userId, { trading_plan: plan });
+function rulesOf(row: ProfileRow | null): TradingRule[] {
+  const raw = row?.trading_rules;
+  return Array.isArray(raw) ? (raw as TradingRule[]) : [];
+}
+
+export async function loadTradingPlan(userId: string): Promise<TradingPlanData> {
+  return planOf(await loadProfileRow(userId));
+}
+
+/**
+ * Enregistre le plan ET les règles qu'il modifie, dans la même écriture : une
+ * limite du jour ne peut plus valoir 4 dans le plan et 1 dans l'alerte.
+ */
+export async function saveTradingPlan(
+  userId: string,
+  plan: TradingPlanData,
+  fr = false,
+): Promise<void> {
+  const row = await loadProfileRow(userId);
+  const rules = rulesOf(row);
+  const nextRules = rulesAfterPlanEdit(planOf(row), plan, rules, fr, () => crypto.randomUUID());
+  if (nextRules === rules) {
+    await updateProfile(userId, { trading_plan: plan });
+    return;
+  }
+  await updateProfile(userId, { trading_plan: plan, trading_rules: nextRules });
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: nextRules }));
+  }
 }
 
 /** 0..1 — how much of the plan is filled in (drives the completion ring). */

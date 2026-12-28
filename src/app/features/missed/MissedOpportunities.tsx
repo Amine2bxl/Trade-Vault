@@ -44,7 +44,7 @@ import { intlLocale } from "@/app/i18n/locale";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { takeHandoff } from "@/app/utils/handoff";
-import { missedR } from "./missedModel";
+import { missedR, missedReason } from "./missedModel";
 import { clearFocus, FOCUS_EVENT, readFocus } from "@/app/utils/navigate";
 import { MISSED_REASONS } from "@/domain/missedSetup";
 import { CLASS_KEYS, MissedEditor, REASON_KEYS, ScreenshotsView } from "./MissedEditor";
@@ -306,11 +306,18 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
 
   /* Les filtres de la page : recherche libre (symbole, récit, leçon), raison
      du non-passage, mois, favoris. Tout se combine ; aucun n'écrit en base. */
+  const reasonLabel = useCallback(
+    (m: MissedOpportunity) => {
+      const reason = missedReason(m);
+      return reason ? t(REASON_KEYS[reason]) : "";
+    },
+    [t],
+  );
   const visibleItems = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((m) => {
       if (favoritesOnly && !favoriteMissedIds.has(m.id)) return false;
-      if (reasonFilter !== "all" && m.reasonCode !== reasonFilter) return false;
+      if (reasonFilter !== "all" && missedReason(m) !== reasonFilter) return false;
       if (monthFilter !== "all" && (m.date || "").slice(0, 7) !== monthFilter) return false;
       if (!q) return true;
       const haystack = [
@@ -319,11 +326,11 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
         m.whatHappened,
         m.lessonLearned,
         m.nextTimePlan,
-        m.reasonCode ? t(REASON_KEYS[m.reasonCode]) : "",
+        reasonLabel(m),
       ];
       return haystack.some((v) => (v || "").toLowerCase().includes(q));
     });
-  }, [items, favoritesOnly, favoriteMissedIds, reasonFilter, monthFilter, query, t]);
+  }, [items, favoritesOnly, favoriteMissedIds, reasonFilter, monthFilter, query, reasonLabel]);
 
   const filtering =
     query.trim() !== "" || reasonFilter !== "all" || monthFilter !== "all" || favoritesOnly;
@@ -403,15 +410,18 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
     for (const m of items) {
       const r = missedR(m);
       if (r === null || r <= 0) continue;
-      const key = m.reasonCode ?? "other";
-      const label = m.reasonCode ? t(REASON_KEYS[m.reasonCode]) : t("missed.reason.other");
+      const reason = missedReason(m);
+      const key = reason ?? "other";
+      const label = reason ? t(REASON_KEYS[reason]) : t("missed.reason.other");
       const cur = map.get(key) ?? { key, label, r: 0, n: 0 };
       cur.r += r;
       cur.n += 1;
       map.set(key, cur);
       total += r;
     }
-    const top = [...map.values()].sort((a, b) => b.r - a.r)[0] ?? null;
+    // « Non précisé » n'est pas une fuite : c'est une raison qui manque.
+    const top =
+      [...map.values()].filter((x) => x.key !== "other").sort((a, b) => b.r - a.r)[0] ?? null;
     return { top, share: top && total > 0 ? top.r / total : 0 };
   }, [items, t]);
 
@@ -696,8 +706,8 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                                 </span>
                                 <span className="tv-missed-sub truncate">
                                   {formatShortDate(m.date, lang)}
-                                  {m.reasonCode
-                                    ? ` · ${t(REASON_KEYS[m.reasonCode])}`
+                                  {reasonLabel(m)
+                                    ? ` · ${reasonLabel(m)}`
                                     : m.reasonNotTaken
                                       ? ` · ${m.reasonNotTaken}`
                                       : ""}
