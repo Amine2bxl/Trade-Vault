@@ -107,7 +107,7 @@ interface TradeModalProps {
 // Plafonds d'un trade. Les captures vont dans Storage (compressées), la base ne
 // garde que leurs chemins ; la note est bornée comme dans l'extension.
 const MAX_SCREENSHOTS = 8;
-const MAX_NOTE_LENGTH = 5_000;
+const MAX_NOTE_LENGTH = 10_000;
 
 /* Une fonction, pas une constante : lue au chargement du module, « aujourd'hui »
    restait la veille dans un onglet ouvert depuis hier. */
