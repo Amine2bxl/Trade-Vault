@@ -117,12 +117,9 @@ export const MONTHLY_COPY = {
  * `/pricing` et la modale d'achat. Aucune promesse de gain.
  */
 export const FULL_ACCESS_POINTS: readonly Bi[] = [
-  { fr: "Trades et comptes illimités", en: "Unlimited trades and accounts" },
+  { fr: "Comptes de trading illimités", en: "Unlimited trading accounts" },
   { fr: "Chaque erreur récurrente chiffrée en €", en: "Every recurring mistake priced in €" },
-  {
-    fr: "Tes heures rentables, et celles à ne plus trader",
-    en: "Your profitable hours, and the ones to stop trading",
-  },
+  { fr: "Tes mois forts, et tes mois faibles", en: "Your strong months, and your weak ones" },
   {
     fr: "Jarvis lit tes trades et te donne un plan",
     en: "Jarvis reads your trades, hands you a plan",
@@ -162,7 +159,7 @@ export interface Bi {
  * Une ligne de la liste d'une offre.
  *
  * `metered` marque les lignes qui ne font QUE donner un chiffre déjà porté par
- * `LIMITS` (trades par mois, Jarvis par jour, comptes). La grille tarifaire
+ * `LIMITS` (Jarvis par jour, comptes). La grille tarifaire
  * affiche ces trois chiffres dans un bandeau comparatif au bas de chaque
  * colonne : les répéter en puce au-dessus ferait lire deux fois la même
  * information, dans deux formes différentes. Les autres surfaces (matrice
@@ -209,7 +206,7 @@ export const TIERS: TierDef[] = [
         fr: "Une capture d'écran sur chaque trade",
         en: "A screenshot on every trade",
       },
-      { fr: "10 trades par mois", en: "10 trades a month", metered: true },
+      { fr: "Trades et imports illimités", en: "Unlimited trades and imports" },
       { fr: "Tableau de bord et calendrier", en: "Dashboard and calendar" },
       // Ouvert le 2026-11-15 : voir CE QUE l'on fait est gratuit ; savoir
       // POURQUOI on perd (erreurs, Jarvis, projections) reste payant.
@@ -233,7 +230,6 @@ export const TIERS: TierDef[] = [
     yearly: MONTHLY_EUR * 10,
     featured: true,
     features: [
-      { fr: "Trades illimités", en: "Unlimited trades", metered: true },
       { fr: "Comptes de trading illimités", en: "Unlimited trading accounts", metered: true },
       { fr: "Erreurs, setups manqués, saisonnalité", en: "Mistakes, missed setups, seasonality" },
       { fr: "Monte-Carlo : ta probabilité de ruine", en: "Monte Carlo: your risk of ruin" },
@@ -264,7 +260,6 @@ const LEGACY_TIERS: TierDef[] = [
     yearly: 120,
     featured: true,
     features: [
-      { fr: "Trades illimités", en: "Unlimited trades", metered: true },
       { fr: "Tes erreurs chiffrées en euros", en: "Your mistakes priced in euros" },
       { fr: "Monte-Carlo : ta probabilité de ruine", en: "Monte Carlo: your risk of ruin" },
       {
@@ -394,25 +389,22 @@ export const CAPABILITY_TIER: Record<Capability, Tier> = {
 /**
  * Les limites d'usage par palier.
  *
- * Ce sont elles qui rendent l'offre gratuite RÉELLEMENT gratuite sans la rendre
- * suffisante : on peut tenir un journal sérieux, mais pas piloter plusieurs
- * comptes ni encoder une activité complète. `Infinity` veut dire « aucune
+ * Le journal est complet en gratuit : ni la saisie ni l'import n'ont de plafond
+ * (D-037). Ce qui se compte, c'est le nombre de comptes et de questions à Jarvis. `Infinity` veut dire « aucune
  * limite », et se teste comme tel — pas un 999 magique qu'on finirait par
  * atteindre.
  */
 export interface TierLimits {
   /** Comptes de trading, sous-comptes compris. */
   accounts: number;
-  /** Trades encodables par mois calendaire. */
-  tradesPerMonth: number;
   /** Requêtes Jarvis par jour. */
   jarvisPerDay: number;
 }
 
 export const LIMITS: Record<Tier, TierLimits> = {
-  free: { accounts: 1, tradesPerMonth: 10, jarvisPerDay: 3 },
-  pro: { accounts: 3, tradesPerMonth: Infinity, jarvisPerDay: 20 },
-  elite: { accounts: Infinity, tradesPerMonth: Infinity, jarvisPerDay: Infinity },
+  free: { accounts: 1, jarvisPerDay: 3 },
+  pro: { accounts: 3, jarvisPerDay: 20 },
+  elite: { accounts: Infinity, jarvisPerDay: Infinity },
 };
 
 /** Nombre de comptes de trading autorisés (Infinity au palier Elite). */

@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireProPlan } from "./require-pro";
 import { generateReportForUser } from "./monthly-reports.server";
 
 // On-demand generation for the signed-in user (the cron covers everyone
 // automatically; this powers the "generate now" button on the Reports page).
+// Reports are part of full access: the page wall alone could be bypassed by
+// calling this function directly, and the summary is a paid AI call.
 // Runs with the user's RLS client — the insert passes the own-row policy.
 
 const Input = z.object({
@@ -16,7 +18,7 @@ const Input = z.object({
 });
 
 export const generateMyMonthlyReport = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
+  .middleware([requireProPlan])
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data, context }) => {
     const nowMonth = new Date().toISOString().slice(0, 7);

@@ -272,8 +272,16 @@ export function trialEndingEmail(p: OnboardingProfile, siteUrl: string): Email {
     panel(
       fr ? "Ce que l'accès complet garde ouvert" : "What full access keeps open",
       fr
-        ? ["Trades illimités", "Plusieurs comptes de trading", "Erreurs, saisonnalité et rapports"]
-        : ["Unlimited trades", "Several trading accounts", "Mistakes, seasonality and reports"],
+        ? [
+            "Plusieurs comptes de trading",
+            "Erreurs, saisonnalité et rapports",
+            "Monte-Carlo : ta probabilité de ruine",
+          ]
+        : [
+            "Several trading accounts",
+            "Mistakes, seasonality and reports",
+            "Monte Carlo: your risk of ruin",
+          ],
     ),
     para(
       fr ? `Pour garder l'accès complet : ${offer(lang)}.` : `To keep full access: ${offer(lang)}.`,

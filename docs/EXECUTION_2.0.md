@@ -28,3 +28,14 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | KPI calculés une seule fois | testée | `computeStats` : gains et pertes bruts, payoff, facteur de profit |
 | Anneau et légende cohérents, week-end compris | validée | taux « hors BE », break-even affichés |
 | Français et anglais complets, seuls proposés | testée | `tests/i18nKeys` ; une langue déjà choisie reste active |
+
+## Phase 3 — Offre gratuite
+
+| Fonctionnalité | Statut | Preuve ou reste à faire |
+|---|---|---|
+| Trades et imports sans plafond, côté application | testée | contrôle, compteur et message de blocage retirés |
+| Trades sans plafond, côté base | implémentée | `20261228120000_unlimited_free_trades.sql`, à appliquer avant la mise en production |
+| Un compte en gratuit, compté sous verrou | implémentée | même migration ; `tests/sql/unlimited-trades.sql`, `concurrency.sh` |
+| Rapports et saisonnalité refusés en gratuit par le serveur | testée | `requireProPlan` ; `tests/serverGuards` |
+| Textes de vente alignés (tarifs, FAQ, abonnement, e-mails) | validée | `/pricing`, `/dev/ui?screen=subscription&sub=free` |
+| Paiements et abonnements existants | sans changement | aucun prix, plan ou ligne d'abonnement touché |

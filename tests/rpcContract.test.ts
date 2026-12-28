@@ -118,4 +118,22 @@ describe("les déclencheurs de quota sont bien posés, pas seulement écrits", (
       expect(wired, `${fn} — déclencheur posé`).toBe(true);
     }
   });
+
+  test("l'offre gratuite n'a plus de plafond de trades, mais garde celui des comptes", () => {
+    // La DERNIÈRE instruction gagne : une migration ultérieure qui reposerait
+    // le plafond de trades contredirait l'offre affichée.
+    const all = readdirSync(MIGRATIONS)
+      .filter((f) => f.endsWith(".sql"))
+      .sort()
+      .map((f) => readSource(import.meta.dir, `../supabase/migrations/${f}`))
+      .join("\n")
+      .replace(/^\s*--.*$/gm, "");
+    const last = (needle: string) => all.lastIndexOf(needle);
+    expect(last("drop trigger if exists trades_enforce_quota")).toBeGreaterThan(
+      last("create trigger trades_enforce_quota"),
+    );
+    expect(last("create trigger accounts_enforce_quota")).toBeGreaterThan(
+      last("drop trigger if exists accounts_enforce_quota"),
+    );
+  });
 });

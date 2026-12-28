@@ -72,25 +72,25 @@ fi
 
 echo "CONCURRENCY OK — le verrou de ligne sérialise bien les rédemptions"
 
-# ── Le quota gratuit, douze insertions en même temps ─────────────────────────
-# Chacune compte avant que les autres aient validé : sans verrou, les douze
-# passent. Avec, exactement dix.
+# ── Un seul compte de trading en gratuit, douze créations en même temps ──────
+# Chacune compte avant que les autres aient validé : sans verrou, plusieurs
+# passent. Avec, exactement une.
 U='aaaaaaaa-0000-0000-0000-000000000003'
 run -c "
   insert into auth.users (id, email) values ('$U', 'race3@example.com') on conflict (id) do nothing;
-  delete from public.trades where user_id = '$U';
+  delete from public.accounts where user_id = '$U';
 " >/dev/null
 for i in $(seq 1 12); do
   # shellcheck disable=SC2086
   psql $PSQL_ARGS -v ON_ERROR_STOP=1 -tAq -c "
     begin;
-    insert into public.trades (id, user_id, trade_date) values ('race-$i', '$U', '2026-12-03');
+    insert into public.accounts (user_id, name) values ('$U', 'race-$i');
     select pg_sleep(0.05);
     commit;
   " >/dev/null 2>&1 &
 done
 wait
-KEPT=$(run -c "select count(*) from public.trades where user_id = '$U';" | tr -d '[:space:]')
-run -c "delete from public.trades where user_id = '$U';" >/dev/null
-[ "$KEPT" = "10" ] || fail "quota gratuit : 10 trades attendus sous concurrence, $KEPT enregistrés"
-echo "QUOTA OK — douze insertions simultanées, dix enregistrées"
+KEPT=$(run -c "select count(*) from public.accounts where user_id = '$U';" | tr -d '[:space:]')
+run -c "delete from public.accounts where user_id = '$U';" >/dev/null
+[ "$KEPT" = "1" ] || fail "offre gratuite : 1 compte attendu sous concurrence, $KEPT créés"
+echo "QUOTA OK — douze créations simultanées, un seul compte"

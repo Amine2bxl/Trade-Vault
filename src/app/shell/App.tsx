@@ -139,7 +139,6 @@ import { previewTrades } from "../utils/previewTrades";
 import { prefetchInbox } from "../features/inbox/inboxCache";
 import { takeCheckoutIntent } from "../features/billing/checkoutIntent";
 import { checkoutErrorKey } from "../features/billing/subscriptionState";
-import { canLogTrade } from "../utils/planLimits";
 import { computeBehavioral } from "@/domain/behavioral";
 import { useEconomicCalendar } from "../features/news/useEconomicCalendar";
 import { startOfWeek } from "../features/news/economicEvents";
@@ -205,7 +204,7 @@ interface PublicSlots {
 function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const { user, isAuthenticated, loading } = useAuth();
   const { activeId, accounts, ready: accountsReady, switchAccount } = useAccounts();
-  const { t, lang } = useT();
+  const { t } = useT();
   const { toast } = useToast();
   const confirm = useConfirm();
   const queryClient = useQueryClient();
@@ -252,7 +251,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // sans rafraîchissement (voir `useRealtimeTrades`).
   useLiveSync(user?.id);
   useRealtimeTrades(user?.id, activeId);
-  const { tier, can: canUse, loading: subLoading, checkout } = useSubscription();
+  const { can: canUse, loading: subLoading, checkout } = useSubscription();
   // Synchro broker : le journal se remplit seul pendant que l'app est ouverte.
   // Palier Pro uniquement — hors Pro, aucun appel ne part.
   useBrokerSync({
@@ -944,23 +943,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const handleSave = useCallback(
     async (trade: Trade, meta?: TradeJournalMeta) => {
       if (!user) return false;
-      // Quota mensuel d'encodage. Il porte sur les CRÉATIONS : corriger un
-      // trade déjà saisi reste possible quel que soit le palier — bloquer une
-      // correction serait punitif et sans rapport avec l'offre.
       const previous = trades.find((t) => t.id === trade.id);
-      const isEdit = !!previous;
-      if (!canLogTrade(tier, trades, isEdit)) {
-        setModalOpen(false);
-        setEditingTrade(null);
-        toast(
-          lang === "fr"
-            ? "Limite de 10 trades par mois atteinte — passe à Pro pour encoder sans limite."
-            : "10 trades a month reached — go Pro to log without limits.",
-          "info",
-        );
-        setPage("subscription");
-        return false;
-      }
       setModalOpen(false);
       setEditingTrade(null);
       let snapshot: Trade[] = [];
@@ -1018,7 +1001,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       })();
       return true;
     },
-    [setTrades, user, trades, tier, lang, toast, t, setPage],
+    [setTrades, user, trades, toast, t],
   );
 
   /**
@@ -1231,6 +1214,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // Import CSV : écriture par lots séquentiels, avec progression réelle et
   // comptage honnête des échecs (voir `importTrades`).
   const generateReport = useServerFn(generateMyMonthlyReport);
+  const canReports = canUse("reports");
   const handleImportTrades = useCallback(
     async (
       imported: Trade[],
@@ -1277,35 +1261,37 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         // reports. Generate every past month that has trades but no report
         // yet — in-app only, never emailed. Fire-and-forget so the import
         // modal closes instantly.
-        void (async () => {
-          try {
-            const existing = (await loadMonthlyReports(user.id)).map((r) => r.month);
-            // Même définition que la page Rapports : « mois clos, avec des
-            // trades, sans rapport ». Une seule source de vérité.
-            const missing = missingReportMonths(
-              saved.map((tr) => tr.date),
-              existing,
-            );
-            let generated = 0;
-            for (const month of missing) {
-              try {
-                const res = await generateReport({ data: { month, withAi: false } });
-                if (res.report) generated++;
-              } catch (e) {
-                console.error("Report backfill failed for", month, e);
+        // Les rapports sont dans l'accès complet : le serveur les refuse en gratuit.
+        if (canReports)
+          void (async () => {
+            try {
+              const existing = (await loadMonthlyReports(user.id)).map((r) => r.month);
+              // Même définition que la page Rapports : « mois clos, avec des
+              // trades, sans rapport ». Une seule source de vérité.
+              const missing = missingReportMonths(
+                saved.map((tr) => tr.date),
+                existing,
+              );
+              let generated = 0;
+              for (const month of missing) {
+                try {
+                  const res = await generateReport({ data: { month, withAi: false } });
+                  if (res.report) generated++;
+                } catch (e) {
+                  console.error("Report backfill failed for", month, e);
+                }
               }
+              if (generated > 0) {
+                toast(fill(t("reports.backfilled"), { n: generated }), "success");
+              }
+            } catch (e) {
+              console.error("Report backfill failed", e);
             }
-            if (generated > 0) {
-              toast(fill(t("reports.backfilled"), { n: generated }), "success");
-            }
-          } catch (e) {
-            console.error("Report backfill failed", e);
-          }
-        })();
+          })();
       }
       return { saved: saved.length, failed, planLimitReached, conflicts };
     },
-    [setTrades, user, generateReport, t, toast],
+    [setTrades, user, generateReport, canReports, t, toast],
   );
 
   // Le réglage typographique de l'app CONNECTÉE (Inter à approche nulle,

@@ -288,6 +288,13 @@ for passe in 1 2; do
 done
 echo "→ assertions mesure d'activation (nombres seulement, rôle de service seul)"
 psql_run -f tests/sql/activation-cohorts.sql
+UNLIMITED_MIGRATION="supabase/migrations/20261228120000_unlimited_free_trades.sql"
+echo "→ migration $UNLIMITED_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$UNLIMITED_MIGRATION"
+done
+echo "→ assertions offre gratuite (trades sans plafond, un seul compte)"
+psql_run -f tests/sql/unlimited-trades.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

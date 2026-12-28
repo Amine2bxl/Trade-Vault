@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { withFrenchFirst } from "@/shared/calendar-date";
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import {
@@ -31,7 +32,6 @@ import {
   planPrice,
   type PaidPlan,
 } from "@/domain/plans";
-import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";
 import SubscriptionSection from "./SubscriptionSection";
@@ -186,7 +186,7 @@ export default function Subscription({
             ce qu'on n'a pas. La carte d'achat prend la place du héros.
             Pour un abonné, la carte d'adhésion garde son rôle. */}
         {!loading && etat === "free" ? (
-          <Bandeau trades={trades} t={t} nom={nomOffre} prix={prix} />
+          <Bandeau t={t} nom={nomOffre} prix={prix} />
         ) : (
           <section
             className={cn(
@@ -309,18 +309,16 @@ export default function Subscription({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LE BANDEAU DU GRATUIT — l'offre et le compteur, sur une ligne
+   LE BANDEAU DU GRATUIT — ce que l'offre contient, sur une ligne
    ──────────────────────────────────────────────────────────────────────────*/
 
-/**
- * Le compteur vient de `tradesThisMonth`, la même fonction que celle qui
- * bloque la saisie au-delà de la limite : ce qu'on lit ici est exactement ce
- * qui bloquera.
- */
-function Bandeau({ trades, t, nom, prix }: { trades: Trade[]; t: TFn; nom: string; prix: string }) {
-  const limite = LIMITS.free.tradesPerMonth;
-  const notes = Math.min(tradesThisMonth(trades), limite);
-  const plein = notes >= limite;
+/** Les chiffres viennent de `LIMITS`, ceux que le serveur applique. */
+function Bandeau({ t, nom, prix }: { t: TFn; nom: string; prix: string }) {
+  const contenu = [
+    t("subpage.free.trades"),
+    fill(t("subpage.free.accounts"), { n: LIMITS.free.accounts }),
+    fill(t("subpage.free.jarvis"), { n: LIMITS.free.jarvisPerDay }),
+  ];
   return (
     <section className="sub-strip dash-arrive" aria-label={t("subpage.yourPlan")}>
       <div className="flex min-w-0 items-baseline gap-2">
@@ -328,26 +326,7 @@ function Bandeau({ trades, t, nom, prix }: { trades: Trade[]; t: TFn; nom: strin
         <span className="text-[14px] font-semibold text-white">{nom}</span>
         <span className="tv-figure text-[13px] text-slate-400">{prix}</span>
       </div>
-      <div className="flex min-w-0 basis-full items-center gap-3 sm:max-w-[320px] sm:flex-1 sm:basis-auto">
-        <div
-          className="subp-meter flex-1"
-          role="progressbar"
-          aria-valuemin={0}
-          aria-valuemax={limite}
-          aria-valuenow={notes}
-        >
-          <span
-            className={cn("subp-meter-fill", plein && "subp-meter-fill--full")}
-            style={{ transform: `scaleX(${notes / limite})` }}
-          />
-        </div>
-        <span className={cn("shrink-0 text-[12.5px]", plein ? "text-amber-300" : "text-slate-400")}>
-          <span className="tv-figure font-semibold">
-            {notes}/{limite}
-          </span>{" "}
-          {t("subpage.num.trades")}
-        </span>
-      </div>
+      <p className="min-w-0 text-[12.5px] text-slate-400">{contenu.join(" · ")}</p>
     </section>
   );
 }

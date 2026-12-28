@@ -827,8 +827,8 @@ const M: Record<string, Msg> = {
     fr: "Le gratuit est-il vraiment gratuit ?",
   },
   "price.faq1.a": {
-    en: "Yes. No deadline, no card, nothing that expires. The limits: ten new trades a month, one account, three questions a day to Jarvis.",
-    fr: "Oui. Sans échéance, sans carte, rien qui expire. Les limites : dix nouveaux trades par mois, un compte, trois questions par jour à Jarvis.",
+    en: "Yes. No deadline, no card, nothing that expires. Trades and imports are unlimited. The limits: one account, three questions a day to Jarvis.",
+    fr: "Oui. Sans échéance, sans carte, rien qui expire. Trades et imports sont illimités. Les limites : un compte, trois questions par jour à Jarvis.",
   },
   "price.faq2.q": {
     en: "What if I stay on the free plan?",

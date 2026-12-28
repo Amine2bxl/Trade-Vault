@@ -179,3 +179,22 @@ describe("outils IA à effet de bord", () => {
     expect(proposals).toContain(".middleware([requireSupabaseAuth])");
   });
 });
+
+describe("câblage des gardes — fonctions de l'accès complet", () => {
+  // Le mur d'une page se contourne en appelant la fonction serveur directement.
+  const cases: [string, string, string][] = [
+    ["le rapport mensuel", "../src/backend/reports.functions.ts", "generateMyMonthlyReport"],
+    [
+      "la saisonnalité des marchés",
+      "../src/backend/market-history.functions.ts",
+      "fetchMarketSeasonality",
+    ],
+  ];
+  for (const [name, path, fn] of cases) {
+    test(`${name} exige l'accès complet, côté serveur`, () => {
+      const source = read(path);
+      const body = source.slice(source.indexOf(`export const ${fn}`));
+      expect(body).toContain(".middleware([requireProPlan])");
+    });
+  }
+});

@@ -348,3 +348,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Chiffres : facteur de profit, gains et pertes bruts, payoff viennent de `computeStats` seul.
 - Langues : anglais et français proposés ; une langue déjà choisie n'est jamais changée. Les scénarios enregistrés restent en base et lisibles par Jarvis.
 - Remplace : le dock d'icônes de D-030, la traînée de curseur de D-024.
+
+## D-037 — Le journal gratuit n'a plus de plafond
+- Date : 2026-12-28 · Statut : code prêt, migration `20261228120000` à appliquer avant la mise en production
+- Décision (propriétaire) : trades et imports illimités en gratuit, un seul compte de trading, fonctions avancées payantes.
+- Serveur : rapports et saisonnalité des marchés exigent désormais l'accès complet (`requireProPlan`) ; la limite de comptes se compte sous verrou.
+- Abonnements et prix inchangés : aucun plan, aucun montant, aucune ligne `subscriptions` touchés.

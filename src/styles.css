@@ -8073,28 +8073,6 @@ body.tv-app-type .offer-point-icon {
   line-height: 1.55;
   color: #94a3b8;
 }
-.subp-meter {
-  height: 6px;
-  overflow: hidden;
-  border-radius: 9999px;
-  background: var(--tv-plate-0);
-}
-.subp-meter-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--tv-accent);
-  transform-origin: left;
-  transition: transform var(--tv-dur-spring, 340ms) var(--tv-spring, ease);
-}
-.subp-meter-fill--full {
-  background: rgb(251 191 36);
-}
-@media (prefers-reduced-motion: reduce) {
-  .subp-meter-fill {
-    transition: none;
-  }
-}
 
 /* ══════════════════════════════════════════════════════════════════════════
    CALCULATEUR — LE CHOIX DU MARCHÉ

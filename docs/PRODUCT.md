@@ -43,7 +43,7 @@ Source unique : `src/domain/plans.ts` (partagée par l'app et le serveur).
 
 | Offre | Prix | Esprit |
 | --- | --- | --- |
-| Gratuit | 0 € | « Log your trades. Forever. » — 10 trades par mois, 1 compte |
+| Gratuit | 0 € | « Log your trades. Forever. » — trades et imports illimités, 1 compte |
 | **Mensuel** | **9 € / mois** | Tout TradeVault, sans engagement, résiliable en un clic (portail Stripe) |
 | **Licence à vie** | **49 €, une fois** | Le même accès, payé une fois — moins de 6 mois de mensuel |
 
@@ -64,8 +64,12 @@ converti. Coût de Jarvis : modèle non tranché — aucune promesse « illimit�
 n'est écrite ; la licence à vie inclut Jarvis, ce coût récurrent est à
 surveiller.
 
-Pas d'essai gratuit. Limites appliquées **en base** (`enforce_trade_quota`,
-`enforce_account_quota`). Ancrage de prix : pas les journaux à 20–30 $/mois,
+Pas d'essai gratuit. Le nombre de comptes est limité **en base**
+(`enforce_account_quota`), la copie entre comptes aussi (`enforce_copy_pro`) ;
+rapports, saisonnalité des marchés et outils de compte exigent l'accès complet
+côté serveur (`requireProPlan`). Erreurs, setups manqués et Monte-Carlo se
+calculent dans le navigateur sur les données du trader : leur mur est un écran,
+rien de confidentiel n'est derrière. Ancrage de prix : pas les journaux à 20–30 $/mois,
 mais **le coût d'un challenge raté**.
 
 ## Stratégie commerciale (revue du 2026-11-15)
@@ -90,7 +94,7 @@ avant que le coût par utilisateur (`ai_agent_runs`) ne dépasse la marge.
 
 Principe : **le gratuit installe l'habitude, le payant donne le diagnostic.**
 Gratuit = noter et VOIR ce qu'on fait (journal, calendrier, **Analyses**
-depuis le 2026-11-15, checklist, plan, calculateur, 10 trades/mois, 1
+depuis le 2026-11-15, checklist, plan, calculateur, trades et imports illimités, 1
 compte, Jarvis 3/jour). Payant = comprendre POURQUOI on perd (Erreurs,
 Setups manqués, Monte-Carlo, Saisonnalité, Rapports, Jarvis complet,
 synchro, multi-comptes).
@@ -104,12 +108,8 @@ Recommandations, par ordre de valeur :
 2. **Le calendrier économique en gratuit** (`news`, aujourd'hui payant) :
    c'est l'écran qu'on ouvre CHAQUE matin, il ne coûte qu'un cron, et il fait
    revenir les gratuits — donc il fait convertir. À trancher.
-3. **Le mur au bon moment** : relance douce à 8/10 trades, puis la modale à
-   deux offres à 10/10 — avec le compteur réel (déjà sur la page
-   Abonnement).
-4. Garder 10 trades/mois tant qu'aucune mesure ne dit le contraire ; tester
-   20 si l'activation (1er trade le jour 0) est bonne mais la conversion
-   faible.
+3. **Le mur au bon moment** : à l'ouverture d'une analyse payante, avec les
+   trades du trader déjà dedans. Jamais sur la saisie ni sur l'import (D-037).
 
 ### Réductions — la politique
 

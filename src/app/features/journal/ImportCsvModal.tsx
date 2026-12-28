@@ -4,7 +4,6 @@ import { X, Upload, FileSpreadsheet, Check, Loader2, AlertCircle } from "@/share
 import { Trade } from "@/app/types";
 import { formatPnl } from "@/domain/tradeCalcs";
 import { cn } from "@/shared/ui/cn";
-import { LIMITS } from "@/domain/plans";
 import { useT } from "@/app/i18n/LanguageContext";
 import { Button, Modal, SelectPicker } from "@/shared/ui";
 import {
@@ -41,7 +40,6 @@ interface ImportCsvModalProps {
     failed: number;
     conflicts?: number;
     /** Refus de l'offre gratuite, pas une panne : réessayer n'y changera rien. */
-    planLimitReached?: boolean;
   }>;
 }
 
@@ -97,7 +95,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     conflicts: number;
     invalid: number;
     failed: number;
-    planLimit: boolean;
   } | null>(null);
   const [fileMeta, setFileMeta] = useState<{ name: string; sha256: string } | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -381,7 +378,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             records: await buildRecords(),
           }
         : undefined;
-      const { saved, failed, conflicts, planLimitReached } = await onImport(
+      const { saved, failed, conflicts } = await onImport(
         fresh,
         (done, total) => setProgress({ done, total }),
         provenance,
@@ -393,7 +390,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         conflicts: plan.inFileConflicts + (conflicts ?? 0),
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed,
-        planLimit: planLimitReached ?? false,
       });
     } catch (e) {
       console.error("Import failed", e);
@@ -404,7 +400,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         conflicts: plan.inFileConflicts,
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed: plan.fresh.length,
-        planLimit: false,
       });
     } finally {
       setProgress(null);
@@ -513,33 +508,13 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 .join(" · ")}
             </div>
             {/* Un échec silencieux ferait croire que tout est passé. */}
-            {result.failed > 0 && !result.planLimit && (
+            {result.failed > 0 && (
               <p className="mt-3 tv-prose text-red-400">
                 {fill(t("import.failedRows"), { n: result.failed })}
               </p>
             )}
-            {result.failed > 0 && result.planLimit && (
-              <p className="mx-auto mt-4 max-w-sm tv-prose text-slate-300">
-                {fill(t("import.planLimit"), {
-                  n: result.failed,
-                  limit: LIMITS.free.tradesPerMonth,
-                })}
-              </p>
-            )}
-            <div className="mt-6 flex justify-center gap-2">
-              <Button variant={result.planLimit ? "ghost" : undefined} onClick={onClose}>
-                {t("common.close")}
-              </Button>
-              {result.planLimit && (
-                <Button
-                  onClick={() => {
-                    onClose();
-                    window.dispatchEvent(new CustomEvent("tv:upgrade"));
-                  }}
-                >
-                  {t("import.seePro")}
-                </Button>
-              )}
+            <div className="mt-6 flex justify-center">
+              <Button onClick={onClose}>{t("common.close")}</Button>
             </div>
           </div>
         ) : !parsed ? (

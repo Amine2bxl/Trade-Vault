@@ -7,7 +7,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 ## État actuel (2026-12-23)
 - Une seule PR ouverte : #269 (branche `claude/wonderful-ride-804cvl`), qui réunit #264, #266 et #268 et la passe
   complète décrite dans `docs/AUDIT.md`, phase 3. #264 et #268 fermées, leurs branches gardées.
-- Quatre migrations additives écrites et testées, PAS appliquées en production : `cron_runs`,
+- Cinq migrations additives écrites, PAS appliquées en production : `unlimited_free_trades` (2.0), `cron_runs`,
   `access_hardening`, `example_trades_quota` (exemples hors quota + verrou), `activation_cohorts`.
 - Tâches planifiées et e-mails éteints : `CRON_SECRET`, `RESEND_API_KEY` et `EMAIL_FROM` absents de Vercel.
 - Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites.
@@ -27,11 +27,12 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-032 : polices servies par le site ; l'app ne se charge pas pour un visiteur.
 - D-033 : compte neuf guidé ; exemples hors quota ; P&L ou R suffit.
 - D-034 : activation mesurée sur les tables du produit, sans traceur ; rappel du premier trade éteint par défaut.
+- D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-036 : cinq entrées nommées, saisonnalité sous Timing, curseurs et simulateur retirés.
 - D-035 : un marché se regroupe à la lecture, le symbole enregistré ne change pas.
 
 ## Prochaines étapes
-1. Propriétaire : appliquer les 4 migrations, fusionner #269, puis suivre « À décider » de `docs/AUDIT.md`.
+1. Propriétaire : appliquer les 5 migrations, fusionner #269, puis suivre « À décider » de `docs/AUDIT.md`.
 2. Lire `/dev/growth` chaque semaine : premier trade et retour à 7 jours.
 3. Tester l'extension sur la vraie plateforme et sur TradingView (pages réelles → fixtures).
 4. Publication Chrome Web Store (fiche, politique de confidentialité, permissions).
@@ -40,7 +41,6 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 7. Supprimer le compte de test `tv-capture-e2e` et ses fichiers (accord requis).
 
 ## Questions ouvertes
-- Offrir le premier import CSV aux comptes gratuits, ou garder dix trades par mois ?
 - #254 (Neural Brain) : retravailler selon D-020 ou abandonner ?
 - E-mails de fin d'essai, relance et code VAULT20 : garder ou retirer ?
 - Bonne adresse du compte X ? Le lien menait à une page absente.

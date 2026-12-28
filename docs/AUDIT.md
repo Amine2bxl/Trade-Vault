@@ -144,7 +144,8 @@ Rien de cette liste n'est fait sans l'accord du propriétaire.
 
 1. **Allumer les tâches planifiées**, dans cet ordre :
    1. appliquer, dans l'ordre, `20261222120000_cron_runs.sql`, `20261223090000_access_hardening.sql`,
-      `20261223150000_example_trades_quota.sql` et `20261223180000_activation_cohorts.sql`
+      `20261223150000_example_trades_quota.sql`, `20261223180000_activation_cohorts.sql` et, avant de
+      publier TradeVault 2.0, `20261228120000_unlimited_free_trades.sql`
       (additives, chacune dit comment revenir en arrière) ;
    2. fusionner et mettre en production la PR 269 ;
    3. ajouter `CRON_SECRET` (chaîne aléatoire d'au moins 32 caractères) dans Vercel, puis redéployer :
@@ -158,8 +159,8 @@ Rien de cette liste n'est fait sans l'accord du propriétaire.
    par un : `first-trade-email` (le plus utile), `trial-email`, `winback-email`, `report-push`, `goal-push`, `ai`.
 3. **E-mails de fin d'essai et de relance** : les garder ou les retirer, puisque l'essai n'est plus proposé.
 4. **Code `VAULT20` (−20 %)** cité dans la relance : le garder ou le retirer.
-5. **Quota gratuit et import** : dix trades par mois refusent l'historique qu'un nouvel inscrit apporte. Offrir
-   le premier import, ou garder la limite (le message l'explique maintenant) ?
+5. **Quota gratuit et import** : tranché le 2026-12-28 (D-037), trades et imports sans plafond. La migration
+   `20261228120000` doit passer AVANT la mise en production : sans elle la base refuse encore le onzième trade.
 6. **Compte X** : le lien menait à une page absente, il est retiré. Donner la bonne adresse pour le remettre
    (`src/shared/socials.ts`).
 7. **Mots de passe divulgués** : activer la vérification dans Supabase, Authentication, Passwords.

@@ -268,7 +268,8 @@ describe("invariants d'écriture", () => {
   });
 
   test("un mois plein n'empêche pas les autres mois d'un import", async () => {
-    // Dix trades par MOIS : 150 lignes de septembre puis 5 d'octobre. Les
+    // Base où `20261228120000_unlimited_free_trades` n'est pas encore passée :
+    // dix trades par MOIS, 150 lignes de septembre puis 5 d'octobre. Les
     // lignes de septembre du second lot ne partent même pas en requête.
     monthlyLimit = 10;
     upserted = [];
