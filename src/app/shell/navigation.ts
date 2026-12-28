@@ -90,7 +90,6 @@ export const PAGE_KEYS: Partial<Record<Page, string>> = {
   checklist: "K",
   tradingplan: "P",
   news: "N",
-  seasonality: "S",
   journal: "J",
   calendar: "C",
   library: "B",
@@ -134,10 +133,14 @@ export function defaultPageOfSection(id: SectionId): Page {
 }
 
 /**
- * LES PAGES DU DOCK — toutes, dans l'ordre d'une séance. Les réglages, le
- * profil, l'apparence et l'abonnement vivent dans le menu du compte ; la boîte
- * de réception, derrière la cloche.
+ * LES CINQ ENTRÉES DU DOCK (D-036), dans l'ordre d'une séance. Les réglages
+ * vivent dans le menu du compte ; la boîte de réception, derrière la cloche.
  */
+export const DOCK_SECTIONS: readonly SectionId[] = SECTIONS.map((s) => s.id).filter(
+  (id) => id !== "settings",
+);
+
+/** Les pages derrière ces entrées — chacune est une pilule sous le titre. */
 export const DOCK_PAGES: readonly Page[] = SECTIONS.filter((s) => s.id !== "settings")
   .flatMap((s) => s.pages as readonly Page[])
   .filter((p) => !HIDDEN_PAGES.includes(p));

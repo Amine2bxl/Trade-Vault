@@ -267,7 +267,10 @@ const LEGACY_TIERS: TierDef[] = [
       { fr: "Trades illimités", en: "Unlimited trades", metered: true },
       { fr: "Tes erreurs chiffrées en euros", en: "Your mistakes priced in euros" },
       { fr: "Monte-Carlo : ta probabilité de ruine", en: "Monte Carlo: your risk of ruin" },
-      { fr: "Saisonnalité : tes heures rentables", en: "Seasonality: your profitable hours" },
+      {
+        fr: "Saisonnalité : tes mois forts et faibles",
+        en: "Seasonality: your strong and weak months",
+      },
       { fr: "Jarvis 20 fois par jour", en: "Jarvis 20 times a day", metered: true },
       { fr: "Rapports mensuels", en: "Monthly reports" },
       {

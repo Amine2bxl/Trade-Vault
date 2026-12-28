@@ -12,6 +12,8 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - Tâches planifiées et e-mails éteints : `CRON_SECRET`, `RESEND_API_KEY` et `EMAIL_FROM` absents de Vercel.
 - Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites.
 
+- Exécution de TradeVault 2.0 : avancement par fonctionnalité dans `docs/EXECUTION_2.0.md`.
+
 ## Décisions clés
 - ENV-001 à ENV-004 : cloud figé, `graphify-out/` hors git, mémoire `docs/memory/`.
 - D-002 / D-004 / D-010 : positions ouvertes hors de `trades`, ingestion par jeton et fonctions SQL, un trade par ordre d'entrée.
@@ -25,6 +27,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-032 : polices servies par le site ; l'app ne se charge pas pour un visiteur.
 - D-033 : compte neuf guidé ; exemples hors quota ; P&L ou R suffit.
 - D-034 : activation mesurée sur les tables du produit, sans traceur ; rappel du premier trade éteint par défaut.
+- D-036 : cinq entrées nommées, saisonnalité sous Timing, curseurs et simulateur retirés.
 - D-035 : un marché se regroupe à la lecture, le symbole enregistré ne change pas.
 
 ## Prochaines étapes
@@ -42,5 +45,4 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - E-mails de fin d'essai, relance et code VAULT20 : garder ou retirer ?
 - Bonne adresse du compte X ? Le lien menait à une page absente.
 - Voix du Mode Terminal : les clips anglais disent « TradeVault » (à refaire, payant) ; clips français ?
-- Dix langues partielles se replient sur l'anglais : compléter ou retirer ?
 - Bougies OHLC réelles, MAE-MFE : fournisseur payant ?

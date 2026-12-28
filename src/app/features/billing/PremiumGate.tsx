@@ -4,6 +4,8 @@ import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
 import { PAGE_TIER, PAGE_VALUE, eur } from "@/app/utils/pricing";
 import {
   LIFETIME_COPY,
@@ -215,6 +217,32 @@ export function PageGate({
         {children}
       </PreviewWall>
     </PreviewContext.Provider>
+  );
+}
+
+/**
+ * Le verrou d'un BLOC posé dans une page gratuite : son nom, ce qu'il apporte,
+ * un bouton. Pas d'aperçu flouté — la page autour montre déjà la matière.
+ */
+export function LockedBlock({ page }: { page: Page }) {
+  const { t, lang } = useT();
+  const lg = lang === "fr" ? "fr" : "en";
+  const value = PAGE_VALUE[page];
+  if (!value) return null;
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+      <div className="min-w-0 flex-1 basis-56">
+        <h3 className="tv-title">{value.title[lg]}</h3>
+        <p className="tv-hint mt-1">{value.benefit[lg]}</p>
+      </div>
+      <Button
+        variant="subtle"
+        size="sm"
+        onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
+      >
+        {t("upgrade.goTier").replace("{tier}", TIER_BY_ID.elite.name[lg])}
+      </Button>
+    </Card>
   );
 }
 

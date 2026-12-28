@@ -145,8 +145,8 @@ export const PAGE_VALUE: Partial<Record<Page, { title: Bi; benefit: Bi }>> = {
   seasonality: {
     title: { fr: "Saisonnalité", en: "Seasonality" },
     benefit: {
-      fr: "Tes heures et tes jours rentables — et ceux à ne plus trader.",
-      en: "Your profitable hours and days — and the ones to stop trading.",
+      fr: "Tes mois forts et faibles, et ceux du marché que tu trades.",
+      en: "Your strong and weak months, next to the market you trade.",
     },
   },
 };

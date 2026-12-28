@@ -15,20 +15,50 @@ import { buildMonthlyReport } from "../src/domain/monthlyReport";
 import { monthlyObjective } from "../src/domain/monthlyObjective";
 import { LIFETIME_EUR, MONTHLY_EUR } from "../src/domain/plans";
 import { formatMoney } from "../src/shared/currency";
-import { weekdayNames, weekdayNamesFromMonday } from "../src/shared/weekday";
+import { isoDayName, weekdayNames, weekdayNamesFromMonday } from "../src/shared/weekday";
+import { analyticsInsights } from "../src/domain/analyticsInsights";
 import { Line, LineChart, YAxis } from "recharts";
 import { rendre, seedProfile, seedTrades, texte } from "./helpers/ecran";
 
-describe("Saisonnalité : le meilleur jour porte son vrai nom", () => {
+describe("Timing : le meilleur jour porte son vrai nom", () => {
   // Les mardis du jeu de données gagnent 1 250 $ : +300 (6 octobre),
   // +150 (13), +300 (20), +200 (8 septembre), +200 (15), +100 (22).
-  test("en anglais, mardi est « Tuesday »", () => {
-    const t = texte(rendre(<JournalSeasonality trades={seedTrades} tradesLoading={false} />));
-    expect(t).toContain("Tuesday +$1,250.00");
+  const best = analyticsInsights(seedTrades).day.best!;
+  test("le meilleur jour est mardi, 1 250 $", () => {
+    expect(best.pnl).toBe(1250);
+    expect(isoDayName("en-US", best.key)).toBe("Tuesday");
+    expect(isoDayName("fr-FR", best.key)).toBe("Mardi");
   });
-  test("en français, mardi est « Mardi »", () => {
-    const t = texte(rendre(<JournalSeasonality trades={seedTrades} tradesLoading={false} />, "fr"));
-    expect(t).toContain("Mardi +$1,250.00");
+  test("lundi et dimanche ne sont pas décalés", () => {
+    expect(isoDayName("fr-FR", "1")).toBe("Lundi");
+    expect(isoDayName("fr-FR", "7")).toBe("Dimanche");
+  });
+});
+
+describe("Saisonnalité, sous Timing : les mois du trader", () => {
+  // Octobre 1 320 $, septembre 900 $ sur les vingt trades.
+  test("le meilleur mois et son montant, dans les deux langues", () => {
+    expect(texte(rendre(<JournalSeasonality trades={seedTrades} />))).toContain(
+      "October +$1,320.00",
+    );
+    expect(texte(rendre(<JournalSeasonality trades={seedTrades} />, "fr"))).toContain(
+      "Octobre +$1,320.00",
+    );
+  });
+});
+
+describe("les chiffres d'Analyse viennent d'un seul calcul", () => {
+  const stats = computeStats(seedTrades);
+  test("le facteur de profit est le rapport des deux montants affichés sous lui", () => {
+    expect(stats.profitFactor).toBeCloseTo(stats.grossProfit / stats.grossLoss, 10);
+    expect(stats.payoffRatio).toBeCloseTo(stats.avgWin / Math.abs(stats.avgLoss), 10);
+  });
+  test("un break-even ne change ni le taux, ni le facteur de profit", () => {
+    const be = { ...seedTrades[0], id: "be", pnl: 0, direction: "be" as const };
+    const avec = computeStats([...seedTrades, be]);
+    expect(avec.profitFactor).toBe(stats.profitFactor);
+    expect(avec.winRate).toBe(stats.winRate);
+    expect(avec.breakEven).toBe(stats.breakEven + 1);
   });
 });
 

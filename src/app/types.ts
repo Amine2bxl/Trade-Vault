@@ -49,12 +49,12 @@ export type Page = (typeof PAGES)[number];
  * `inbox` n'appartient à aucune section : c'est une surface de notification
  * (cloche dans l'en-tête), pas une destination de navigation.
  */
-/* CINQ ESPACES, PAS VINGT PAGES (modèle Orbita, 2026-12-20). Le dock du haut
-   n'affiche que cinq portes ; dans chaque espace, ses vues sont des onglets en
-   pilule sous le titre (`PageHead`) — on change de vue sans quitter l'espace.
+/* CINQ ESPACES, PAS VINGT PAGES (D-036). Le dock du haut n'affiche que cinq
+   portes, chacune avec son nom ; dans chaque espace, ses pages sont une rangée
+   de pilules sous le titre (`PageHead`).
    Les vues suivent la journée du trader :
      • Préparation — avant l'ouverture : checklist, plan, objectifs, le
-       calendrier économique, la saisonnalité des marchés, la taille de position ;
+       calendrier économique, la taille de position ;
      • Journal — ce qui s'est passé : trades, calendrier, captures, setups manqués ;
      • Analyse — ce qu'on en apprend : statistiques, erreurs (avec la courbe
        d'equity), rapports, Monte-Carlo ;
@@ -64,7 +64,7 @@ export const SECTIONS = [
   { id: "dashboard", pages: ["dashboard"] },
   {
     id: "preparation",
-    pages: ["checklist", "tradingplan", "news", "seasonality"],
+    pages: ["checklist", "tradingplan", "news"],
   },
   { id: "journal", pages: ["journal", "calendar", "library", "missed"] },
   { id: "analysis", pages: ["analytics", "mistakes", "reports", "montecarlo"] },
@@ -80,22 +80,30 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 // synchronisation n'est pas encore confirmée de bout en bout, la page sera
 // refaite. Elle quitte la navigation et ⌘K, mais garde sa route : le retour
 // OAuth de Tradovate (`/brokers`) doit continuer d'aboutir.
-export const UNSECTIONED_PAGES: readonly Page[] = ["inbox", "brokers", "calculator", "goals"];
+export const UNSECTIONED_PAGES: readonly Page[] = [
+  "inbox",
+  "brokers",
+  "calculator",
+  "goals",
+  "seasonality",
+];
 
 /** Pages routables mais absentes de toute navigation (rail, barre, ⌘K). */
-export const HIDDEN_PAGES: readonly Page[] = ["brokers", "calculator", "goals"];
+export const HIDDEN_PAGES: readonly Page[] = ["brokers", "calculator", "goals", "seasonality"];
 
 /**
  * LES PAGES FUSIONNÉES (D-027) — moins de pages, une seule barre.
  *
  * La taille de position vit sous la checklist (on la calcule juste avant
  * d'entrer), les objectifs sous le plan (les règles et les cibles se lisent
- * ensemble). Leur adresse reste valable — liens partagés, notifications,
+ * ensemble), la saisonnalité sous « Timing » (quand on gagne se lit au même
+ * endroit : heures, jours, mois). Leur adresse reste valable — liens partagés, notifications,
  * raccourcis — mais mène à la page hôte, à l'ancre de leur bloc.
  */
 export const MERGED_PAGES = {
   calculator: { host: "checklist", anchor: "sizing" },
   goals: { host: "tradingplan", anchor: "goals" },
+  seasonality: { host: "analytics", anchor: "seasonality" },
 } as const satisfies Partial<Record<Page, { host: Page; anchor: string }>>;
 
 /** La page réellement affichée pour une adresse (l'hôte d'une page fusionnée). */

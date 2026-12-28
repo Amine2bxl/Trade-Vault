@@ -24,3 +24,10 @@ export function weekdayNamesFromMonday(locale: string, style: WeekdayStyle = "sh
   const [sunday, ...rest] = weekdayNames(locale, style);
   return [...rest, sunday];
 }
+
+/** Le nom complet d'un jour ISO (« 1 » = lundi … « 7 » = dimanche), avec sa
+ *  majuscule : la clé des regroupements par jour (`analyticsInsights`). */
+export function isoDayName(locale: string, key: string): string {
+  const name = weekdayNames(locale, "long")[Number(key) % 7];
+  return name.charAt(0).toUpperCase() + name.slice(1);
+}

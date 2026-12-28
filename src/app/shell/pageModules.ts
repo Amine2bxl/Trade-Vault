@@ -34,7 +34,6 @@ const loadJarvis = () => import("../features/jarvis/Jarvis");
 const loadProfile = () => import("../features/settings/Profile");
 const loadMissed = () => import("../features/missed/MissedOpportunities");
 const loadNews = () => import("../features/news/EconomicNews");
-const loadSeasonality = () => import("../features/seasonality/Seasonality");
 const loadCalculator = () => import("../features/calculator/LotSizeCalculator");
 const loadSettings = () => import("../features/settings/Settings");
 const loadReports = () => import("../features/reports/Reports");
@@ -56,7 +55,6 @@ export const Jarvis = lazyPage(loadJarvis);
 export const Profile = lazyPage(loadProfile);
 export const MissedOpportunities = lazyPage(loadMissed);
 export const EconomicNews = lazyPage(loadNews);
-export const Seasonality = lazyPage(loadSeasonality);
 export const LotSizeCalculator = lazyPage(loadCalculator);
 export const Settings = lazyPage(loadSettings);
 export const Reports = lazyPage(loadReports);
@@ -80,7 +78,6 @@ const LOADERS: Partial<Record<Page, () => Promise<unknown>>> = {
   profile: loadProfile,
   missed: loadMissed,
   news: loadNews,
-  seasonality: loadSeasonality,
   calculator: loadCalculator,
   settings: loadSettings,
   reports: loadReports,

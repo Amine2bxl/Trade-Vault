@@ -1,7 +1,15 @@
 import { expect, test } from "bun:test";
-import { HIDDEN_PAGES, PAGES, SECTIONS, UNSECTIONED_PAGES, type Page } from "../src/app/types";
+import {
+  HIDDEN_PAGES,
+  PAGES,
+  SECTIONS,
+  UNSECTIONED_PAGES,
+  canonicalPage,
+  type Page,
+} from "../src/app/types";
 import {
   DOCK_PAGES,
+  DOCK_SECTIONS,
   MOBILE_PAGES,
   PAGE_KEYS,
   PAGE_META,
@@ -53,11 +61,25 @@ test("every page and every section has a label and an icon", () => {
   }
 });
 
-// D-030 — toutes les pages sont dans la barre : aucun onglet, aucun « Plus ».
+// D-036 — cinq entrées nommées ; chaque page est derrière l'une d'elles.
+test("the bar has five entries, settings excluded", () => {
+  expect([...DOCK_SECTIONS]).toEqual(["dashboard", "preparation", "journal", "analysis", "jarvis"]);
+});
+
 test("every visible page has a door in the bar", () => {
   const inAccountMenu: readonly Page[] = pagesOfSection("settings");
   for (const page of PAGES.filter((p) => !HIDDEN_PAGES.includes(p) && p !== "inbox")) {
-    expect(DOCK_PAGES.includes(page) || inAccountMenu.includes(page)).toBe(true);
+    const section = sectionForPage(page);
+    const inBar = section !== null && DOCK_SECTIONS.includes(section);
+    expect(inBar || inAccountMenu.includes(page)).toBe(true);
+  }
+});
+
+test("a merged page opens its host, at a real anchor", () => {
+  expect(canonicalPage("seasonality")).toEqual({ page: "analytics", anchor: "seasonality" });
+  for (const page of HIDDEN_PAGES) {
+    const { page: host } = canonicalPage(page);
+    if (host !== page) expect(HIDDEN_PAGES).not.toContain(host);
   }
 });
 

@@ -340,3 +340,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Contexte : un import par contrat (`MNQZ5`, `MNQH6`) comptait autant de marchés que d'échéances.
 - Décision : `marketOf` (`src/domain/futuresContracts.ts`) pour les statistiques par marché.
 - Écartées : normaliser le symbole à l'import (les clés de doublon en dépendent : réimporter un ancien fichier recréerait tout).
+
+## D-036 — Cinq entrées nommées, moins de doublons
+- Date : 2026-12-28 · Statut : appliquée (demande du propriétaire : « réorganise la navigation autour de cinq entrées »)
+- Décision : le dock porte Accueil, Préparation, Journal, Analyse, Jarvis, avec leur nom ; les pages d'un espace sont une rangée de pilules sous le titre, sur bureau comme sur téléphone. Chaque page garde son raccourci et son adresse.
+- Fusions et retraits : la saisonnalité devient un bloc de Statistiques › Timing (mois seulement) ; « 100 prochains trades » quitte Statistiques, Monte Carlo garde la projection ; Kelly, payoff, régularité et récupération se replient sous « Plus de mesures » ; simulateur non monté et curseurs décoratifs supprimés.
+- Chiffres : facteur de profit, gains et pertes bruts, payoff viennent de `computeStats` seul.
+- Langues : anglais et français proposés ; une langue déjà choisie n'est jamais changée. Les scénarios enregistrés restent en base et lisibles par Jarvis.
+- Remplace : le dock d'icônes de D-030, la traînée de curseur de D-024.

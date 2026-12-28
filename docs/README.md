@@ -16,6 +16,7 @@ Un document par sujet ; une information vit à un seul endroit.
 | Document | Sujet |
 | --- | --- |
 | [`ARCHITECTURE.md`](ARCHITECTURE.md) | Dossiers, couches, règles de dépendance, frontend, flux de données, règles de placement des fichiers |
+| [`EXECUTION_2.0.md`](EXECUTION_2.0.md) | **Avancement de TradeVault 2.0**, statut réel par fonctionnalité |
 | [`FEATURES.md`](FEATURES.md) | **Index des features** : dossier, point d'entrée, dépendances, où modifier — et les métriques |
 | [`AI.md`](AI.md) | Jarvis et la plateforme IA : providers, contexte, outils, mémoire, boucle de motifs |
 | [`BACKEND.md`](BACKEND.md) | Frontière serveur : server functions, endpoints HTTP, crons, paiement, e-mails, push, OAuth |

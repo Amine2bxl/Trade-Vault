@@ -21,7 +21,6 @@ const DemoModal = lazyPage(() => import("./DemoModal").then((m) => ({ default: m
 import { TrustStrip } from "./Showcase";
 import { TRUSTPILOT_URL } from "@/shared/site";
 import { TourProduit, type EcranBento } from "./Tour";
-import { CursorOrb } from "@/shared/ui/CursorOrb";
 import { LIENS_NAV } from "./nav";
 import MegaNav from "./MegaNav";
 import { closeAuthForm, openAuthForm, setDemoOpen, useLandingModals } from "./landingModals";
@@ -590,7 +589,6 @@ function LandingPage() {
       className="landing-root min-h-screen overflow-x-clip bg-[var(--tv-bg)] text-white"
     >
       {/* La même orbe que dans l'app, sous le contenu (`z-index: 0`). */}
-      <CursorOrb />
       <MegaNav activeSec={activeSec} go={go} open={open} collee={collee} jauge={jaugeRef} />
 
       <main className="relative z-10">

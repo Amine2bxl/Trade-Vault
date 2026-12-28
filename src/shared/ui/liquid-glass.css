@@ -142,17 +142,6 @@
   font-size: 12px;
   font-weight: 600;
 }
-/* Les libellés de tous les espaces sur grand écran (une icône seule ne dit
-   pas où elle mène) ; en dessous, seul l'espace courant garde le sien. */
-@media (max-width: 1179px) {
-  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) {
-    padding: 0 8px;
-  }
-  .top-nav .top-nav-dock-item:not(.top-nav-dock-item-on) .top-nav-dock-label {
-    display: none;
-  }
-}
-
 /* Les outils : des icônes nues, sans cercle ni piste ; le survol seul les
    dessine. Préfixés `.top-nav` : `TopAccount.css`, chargée après, porte
    l'ancienne piste cerclée. */

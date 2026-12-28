@@ -41,11 +41,7 @@ jamais en mouvement réduit, sur appareil modeste ou sur photo sans étoiles.
    `IntersectionObserver`, `src/app/shell/useReveal.ts`).
 2. Pages : même geste, cascade de 40 ms par rang.
 3. Survol : le voile s'éclaircit d'un cran, rien ne décolle.
-4. Curseur : traînée de mercure fine derrière le contenu
-   (`shared/ui/CursorTrail.tsx` ; pointeur fin, bureau, sans
-   `prefers-reduced-motion`, pas sur appareil modeste), boucle arrêtée à
-   l'immobilité. Elle remplace la lueur `CursorOrb` dans l'app (la vitrine la
-   garde).
+4. Curseur : celui du système, dans l'app comme sur la vitrine (D-036).
 5. Parallaxe : scène seulement, amplitude ≤ 14 px au pointeur, ≤ 48 px au
    défilement ; le ciel suit la page à mi-vitesse (D-025).
 6. Barre : la pastille de la page ouverte glisse d'une entrée à l'autre
@@ -71,21 +67,24 @@ et pose une ombre courte. Le vert et le rouge n'éclairent qu'un résultat :
 la case d'un jour du calendrier, par le bas. La courbe d'argent (`PnlCurve`)
 montre un P&L cumulé ; son montant, à côté, porte la couleur.
 
-### La barre (D-030)
+### La barre (D-036)
 
-40 px. Dock en **gorge** (ombre interne, arête basse claire) : une icône par
-page, TOUTES les pages (`DOCK_PAGES`), un filet entre deux groupes, la page
-ouverte sur une pastille d'argent en relief qui porte son nom. Infobulle au
-survol : nom et raccourci (G puis une lettre, `PAGE_KEYS`). Réglages, Profil,
-Apparence et Abonnement sont dans le menu du compte ; la boîte de réception
-derrière la cloche. Sous 1280 px, la marque perd son nom et l'ajout son
-libellé pour laisser la place au dock.
+40 px. Dock en **gorge** (ombre interne, arête basse claire) : cinq entrées
+nommées (`DOCK_SECTIONS` : Accueil, Préparation, Journal, Analyse, Jarvis),
+l'espace ouvert sur une pastille d'argent en relief. Une entrée ouvre la
+première page de son espace ; infobulle au survol : son raccourci (G puis une
+lettre, `PAGE_KEYS`). Réglages, Profil, Apparence et Abonnement sont dans le
+menu du compte ; la boîte de réception derrière la cloche. Sous 1280 px, les
+entrées gardent leur nom et perdent leur icône.
+
+Sous le titre, les pages de l'espace ouvert sont une rangée de pilules
+(`PageHead` → `SectionPages`, matière `.tv-subnav`), sur bureau comme sur
+téléphone où elle défile ; un espace d'une seule page n'en a pas. Dans une
+page, aucun sommaire : ses parties se suivent. Un choix de source ou de période
+reste un sélecteur, à droite du titre.
 
 Téléphone : Accueil · Journal · [+] · Statistiques · **Menu**, qui ouvre la
-liste de toutes les pages. Aucun rang d'onglets sous le titre, aucun sommaire
-dans la page : ce qui était rangé derrière un onglet est posé l'un sous
-l'autre. Un choix de source ou de période reste un sélecteur, à droite du
-titre.
+liste de toutes les pages.
 
 ### 3D et particules — un seul langage
 
@@ -194,7 +193,7 @@ sans champ de particules ni flash plein écran.
    cinq métriques et leur `n`.
 5. La **coupe Orbita** (modèle orbitajournal.com, 2026-12-20) : barre de
    40 px, dock en gorge de 32 px (entrées de 26 px, l'active porte son nom sur
-   une pastille qui glisse ; toutes les pages, D-030) ;
+   une pastille qui glisse ; cinq entrées nommées, D-036) ;
    chaque page ouvre sur son titre visible (26 px, 600, -0,03 em), le même mot
    que dans la barre et sans phrase dessous (D-030), actions à droite — le tableau de
    bord garde son chiffre héros pour titre ; sections titrées en 15 px avec une
@@ -407,7 +406,7 @@ Import unique : `import { … } from "@/shared/ui"`. `shared/ui` n'importe jamai
 | Surfaces | `Card` (+ `CardHeader/Title/Body`), `Modal`, `Sheet`, `PageContainer` |
 | Structure de page | `PageHeader`, `SectionHeader`, `SubNav`, `PageToolbar` |
 | Données | `Kpi`, `KpiGrid`, `Metric`, `Badge`, `EmptyState` |
-| Marque | `BrandWord`, `JarvisMark`, `JarvisOrb`, `CursorOrb` (vitrine), `CursorTrail` (app) |
+| Marque | `BrandWord`, `JarvisMark`, `JarvisOrb` |
 | Utilitaires | `cn` (clsx + tailwind-merge), `usePopPlacement` ; jetons dans `tokens.ts` |
 
 Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +

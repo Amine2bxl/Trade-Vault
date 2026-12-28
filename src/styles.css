@@ -10857,37 +10857,6 @@ body.tv-app-type .offer-point-icon {
   }
 }
 
-/* ══ ANALYSES — « tes 100 prochains trades » ══════════════════════════════
- * Le panneau de projection (`AnalyticsPanels.NextTradesPanel`) : même
- * matière que le tableau de bord (`.dash-panel`), un histogramme, quatre
- * chiffres en clair dessous. */
-.ana-chart {
-  height: 11.5rem;
-}
-.ana-next-stats {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-}
-@media (max-width: 639px) {
-  .ana-next-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .ana-next-stats > span:nth-child(3) {
-    border-left: 0;
-  }
-  .ana-next-stats > span:nth-child(n + 3) {
-    border-top: 1px solid var(--tv-border);
-  }
-}
-.ana-empty {
-  display: grid;
-  min-height: 11.5rem;
-  place-items: center;
-  padding: 0 12px;
-  font-size: var(--tv-t-body-sm);
-  text-align: center;
-  color: var(--tv-text-muted);
-}
-
 /* ══ LA PALETTE ⌘K — la recherche d'une app ═══════════════════════════════
  * Une surface centrée en haut d'écran : le champ, des lignes de même
  * hauteur (vignette 28 px, libellé, valeur), les touches en pied. */

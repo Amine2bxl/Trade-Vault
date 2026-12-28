@@ -1,7 +1,6 @@
 import { fill } from "@/shared/plural";
 import { lazyPage } from "@/shared/lazy-page";
 import { applyFocus, type NavigateDetail } from "@/app/utils/navigate";
-import { CursorLayer } from "@/shared/ui/CursorLayer";
 import { useReveal } from "./useReveal";
 import { useGoShortcuts } from "./useGoShortcuts";
 import {
@@ -42,7 +41,6 @@ import {
   Profile,
   MissedOpportunities,
   EconomicNews,
-  Seasonality,
   Settings,
   Reports,
   TradingPlan,
@@ -370,7 +368,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     [scrollToAnchor],
   );
   usePageTitle(page, t);
-  // G puis une lettre : la page, sans la souris (lettres dans le menu « Plus »).
+  // G puis une lettre : la page, sans la souris.
   useGoShortcuts(setPage);
 
   // Réécriture des ANCIENNES URL `?p=` en chemin propre, une fois, sans entrée
@@ -1449,7 +1447,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         <PageErrorBoundary label="page_head" resetKey={page}>
-          <PageHead page={page} actions={pageActions} lead={pageLead} />
+          <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
         </PageErrorBoundary>
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
@@ -1537,9 +1535,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                     {page === "missed" && <MissedOpportunities />}
                     {page === "insights" && <Jarvis />}
                     {page === "news" && <EconomicNews />}
-                    {page === "seasonality" && (
-                      <Seasonality trades={shownTrades} tradesLoading={tradesLoading} />
-                    )}
                     {page === "settings" && (
                       <Settings
                         trades={trades}
@@ -1705,12 +1700,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
             }}
           />
         )}
-      </PageErrorBoundary>
-      {/* Le curseur personnel (sphère 3D par défaut) : au-dessus de tout,
-          hors de la fenêtre de contenu pour ne jamais passer sous la barre
-          du haut ni être rogné par un conteneur. */}
-      <PageErrorBoundary label="cursor_layer" resetKey="cursor-layer">
-        <CursorLayer />
       </PageErrorBoundary>
     </div>
   );

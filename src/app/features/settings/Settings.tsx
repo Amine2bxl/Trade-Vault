@@ -10,7 +10,8 @@ import {
   AlertTriangle,
   FileText,
 } from "@/shared/ui/icons";
-import { Trade, LANGUAGES } from "@/app/types";
+import { Trade } from "@/app/types";
+import { offeredLanguages, type Lang } from "@/app/i18n/langs";
 import {
   loadLanguage,
   saveLanguage,
@@ -314,7 +315,7 @@ export default function Settings({
                 label={t("profile.language")}
                 value={language}
                 onChange={handleLanguage}
-                options={LANGUAGES.map((l) => ({ value: l.code, label: l.label }))}
+                options={offeredLanguages(language as Lang)}
                 searchLabel={t("picker.search")}
               />
             </SettingsRow>

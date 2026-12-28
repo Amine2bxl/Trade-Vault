@@ -46,7 +46,7 @@ import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { usePushNotifications } from "@/app/hooks/usePushNotifications";
 import { useJarvisVoice } from "../jarvis/jarvisVoice";
-import { LANG_NAMES, type Lang } from "@/app/i18n/translations";
+import { offeredLanguages } from "@/app/i18n/langs";
 import {
   saveOnboarding,
   saveCurrency,
@@ -1098,7 +1098,7 @@ export default function Onboarding({
   let body: ReactNode = null;
 
   if (scene === "identity") {
-    const langs = Object.entries(LANG_NAMES) as [Lang, string][];
+    const langs = offeredLanguages(lang);
     keys.current.enter = next;
     body = (
       <SceneFrame title={c.idTitle} why={lines.identity}>
@@ -1116,7 +1116,7 @@ export default function Onboarding({
         <div className="onb-rise mt-6" style={rise(4)}>
           <div className="tv-label mb-2 text-slate-500">{c.langTitle}</div>
           <div className="flex flex-wrap gap-2">
-            {langs.map(([code, name]) => (
+            {langs.map(({ value: code, label: name }) => (
               <ChoiceChip
                 key={code}
                 label={name}

@@ -6,7 +6,6 @@ import ThemeSettings from "./ThemeSettings";
 import ThemeStudioModal from "./ThemeStudioModal";
 import SceneSection from "./SceneSection";
 import WallpaperSection from "./WallpaperSection";
-import CursorSection from "./CursorSection";
 import { PageContainer, Button, ScrollArea, SettingsHero } from "@/shared/ui";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 
@@ -68,16 +67,9 @@ export default function Appearance() {
           en tête. */}
       <ScrollArea className="animate-fade-in-up stagger-1">
         <div className="space-y-5 pb-2">
-          {/* Très large (2xl) : environnement et curseur à gauche, photo à
-              droite — une rangée au lieu de trois (D-028). */}
+          {/* Très large (2xl) : environnement à gauche, photo à droite. */}
           <div className="grid gap-5 2xl:grid-cols-2">
-            <div className="space-y-5">
-              <SceneSection />
-              {/* Un écran tactile n'a pas de curseur à choisir. */}
-              <div className="[@media(hover:none)]:hidden">
-                <CursorSection />
-              </div>
-            </div>
+            <SceneSection />
             <WallpaperSection />
           </div>
           <ThemeSettings />

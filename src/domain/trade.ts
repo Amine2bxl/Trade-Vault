@@ -116,6 +116,11 @@ export interface TradeStats {
   breakEven: number;
   avgWin: number;
   avgLoss: number;
+  /** Somme des gagnants et des perdants décisifs, en valeur absolue. */
+  grossProfit: number;
+  grossLoss: number;
+  /** Gagnant moyen / perdant moyen ; null tant qu'il manque l'un des deux. */
+  payoffRatio: number | null;
   /** Gains bruts / pertes brutes ; null si aucune perte observée. */
   profitFactor: number | null;
   maxDrawdown: number;

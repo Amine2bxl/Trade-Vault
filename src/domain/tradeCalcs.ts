@@ -13,6 +13,9 @@ export function computeStats(trades: Trade[]): TradeStats {
     breakEven: 0,
     avgWin: 0,
     avgLoss: 0,
+    grossProfit: 0,
+    grossLoss: 0,
+    payoffRatio: null,
     profitFactor: null,
     maxDrawdown: 0,
     maxDrawdownOrderVerified: false,
@@ -50,6 +53,7 @@ export function computeStats(trades: Trade[]): TradeStats {
   const grossProfit = wins.reduce((s, t) => s + t.pnl, 0);
   const grossLoss = Math.abs(losses.reduce((s, t) => s + t.pnl, 0));
   const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : null;
+  const payoffRatio = wins.length > 0 && avgLoss < 0 ? avgWin / Math.abs(avgLoss) : null;
 
   let peak = 0,
     maxDrawdown = 0,
@@ -152,6 +156,9 @@ export function computeStats(trades: Trade[]): TradeStats {
     breakEven: beTrades.length,
     avgWin,
     avgLoss,
+    grossProfit,
+    grossLoss,
+    payoffRatio,
     profitFactor,
     maxDrawdown,
     maxDrawdownOrderVerified,

@@ -51,7 +51,6 @@ import PageHead from "@/app/shell/PageHead";
 import Composer from "@/app/features/jarvis/Composer";
 import TypedAnswer from "@/app/features/jarvis/TypedAnswer";
 import { useReveal } from "@/app/shell/useReveal";
-import { CursorLayer } from "@/shared/ui/CursorLayer";
 import { PreviewWall } from "@/app/features/billing/PremiumGate";
 import { PAGE_VALUE } from "@/app/utils/pricing";
 import TopNav from "@/app/shell/TopNav";
@@ -90,7 +89,6 @@ const MissedEditor = lazy(() =>
 );
 const AccountsManager = lazy(() => import("@/app/features/settings/AccountsManager"));
 const MissedOpportunities = lazy(() => import("@/app/features/missed/MissedOpportunities"));
-const Seasonality = lazy(() => import("@/app/features/seasonality/Seasonality"));
 const Reports = lazy(() => import("@/app/features/reports/Reports"));
 const Settings = lazy(() => import("@/app/features/settings/Settings"));
 const Profile = lazy(() => import("@/app/features/settings/Profile"));
@@ -99,6 +97,11 @@ const Brokers = lazy(() => import("@/app/features/brokers/Brokers"));
 const Jarvis = lazy(() => import("@/app/features/jarvis/Jarvis"));
 
 const MonteCarlo = lazy(() => import("@/app/features/monte-carlo/MonteCarlo"));
+const Seasonality = lazy(() =>
+  import("@/app/features/seasonality/Seasonality").then((m) => ({
+    default: m.SeasonalitySection,
+  })),
+);
 const Analytics = lazy(() => import("@/app/features/analytics/Analytics"));
 const ParticleGlobe = lazy(() =>
   import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
@@ -144,7 +147,6 @@ const IDS = [
   "calculator",
   "news",
   "missed",
-  "seasonality",
   "reports",
   "settings",
   "accounts",
@@ -154,6 +156,7 @@ const IDS = [
   "jarvis",
   "montecarlo",
   "analytics",
+  "seasonality",
   "mistakes",
   "mistakemap",
   "edgelab",
@@ -289,7 +292,7 @@ function DevUiBody({
           ))}
         </div>
         {isPage(previewPage) && (
-          <PageHead page={previewPage} actions={head.actions} lead={head.lead} />
+          <PageHead page={previewPage} setPage={goShell} actions={head.actions} lead={head.lead} />
         )}
         {/* `&locked=1` pose le mur d'aperçu sur l'écran, comme `PageGate`. */}
         <PreviewWall
@@ -322,7 +325,6 @@ function DevUiBody({
             {ecran === "calculator" && <LotSizeCalculator onAddTrade={noop} setPage={noop} />}
             {ecran === "news" && <EconomicNews />}
             {ecran === "missed" && <MissedOpportunities demo />}
-            {ecran === "seasonality" && <Seasonality trades={trades} />}
             {ecran === "reports" && <Reports trades={trades} />}
             {ecran === "accounts" && (
               <PageContainer className="max-w-3xl">
@@ -343,6 +345,11 @@ function DevUiBody({
             {ecran === "jarvis" && <Jarvis />}
             {ecran === "montecarlo" && <MonteCarlo trades={trades} />}
             {ecran === "analytics" && <Analytics trades={trades} />}
+            {ecran === "seasonality" && (
+              <PageContainer>
+                <Seasonality trades={trades} />
+              </PageContainer>
+            )}
             {ecran === "mistakes" && <Mistakes trades={trades} />}
             {ecran === "mistakemap" && <MistakeMapHarness trades={trades} />}
             {ecran === "edgelab" && (
@@ -393,7 +400,6 @@ function DevUiBody({
         <Fragment key={swapKey}>{body}</Fragment>
       </main>
       <MobileNav page={shellPage} setPage={goShell} onAddTrade={noop} />
-      <CursorLayer />
     </div>
   );
 }

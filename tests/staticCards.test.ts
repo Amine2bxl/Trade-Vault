@@ -17,7 +17,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * Parce que la convention a déjà échoué une fois. `Kpi` existait, documentée,
  * et six pages continuaient de redessiner la même case à la main — Journal
- * (`SummaryTile`), Setups manqués (`MissedTile`), Simulateur (`Stat`),
+ * (`SummaryTile`), Setups manqués (`MissedTile`),
  * Calendrier, Saisonnalité (`HighlightCard`), et les deux blocs chiffrés de
  * Jarvis. Chaque copie avait sa propre plaque, son propre rembourrage et sa
  * propre dérive ; deux d'entre elles s'éclaircissaient même au survol, ce qui
@@ -45,7 +45,6 @@ const PORTENT_KPI = [
   "features/monte-carlo/MonteCarlo.tsx",
   "features/reports/Reports.tsx",
   "features/seasonality/Seasonality.tsx",
-  "features/simulator/Simulator.tsx",
   /* `features/billing/Subscription.tsx` a quitté cette liste le 2026-11-15 :
      sur demande du propriétaire (« trop de cases »), ses trois cases de faits
      sont devenues une ligne de texte. Elle n'affiche plus de rangée de cases
