@@ -109,6 +109,7 @@ const FOOTER_PRODUCT: FooterLink[] = [
   { k: "footer.f3", href: "#product" },
   { k: "footer.f4", href: "/pricing" },
   { k: "footer.r1", href: "/demo-site" },
+  { k: "footer.r2", href: "/mistake-cost" },
   { k: "footer.r3", href: "#faq" },
   { k: "footer.r4", href: "/contact" },
 ];

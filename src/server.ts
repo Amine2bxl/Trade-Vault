@@ -3,6 +3,7 @@ import "./shared/error-capture";
 import { consumeLastCapturedError } from "./shared/error-capture";
 import { renderErrorPage } from "./shared/error-page";
 import { SITE_URL } from "./shared/site";
+import { LANDING_ALTERNATES, MISTAKE_COST_PATHS, absoluteUrl } from "./shared/seo";
 import { checkRateLimit } from "./backend/rate-limit.server";
 
 /**
@@ -25,6 +26,9 @@ const PUBLIC_ROUTES = [
      qu'on garde ouverte dans un onglet et qu'un moteur doit pouvoir
      servir directement sur une requête « prix ». */
   { path: "/pricing", priority: "0.8", changefreq: "monthly" },
+  /* L'outil gratuit, une adresse par langue. */
+  { path: "/mistake-cost", priority: "0.8", changefreq: "monthly" },
+  { path: "/fr/cout-erreurs", priority: "0.8", changefreq: "monthly" },
   { path: "/contact", priority: "0.5", changefreq: "monthly" },
 ] as const;
 
@@ -108,10 +112,9 @@ function robotsTxt(request: Request): Response {
   });
 }
 
-/** Les deux adresses de la vitrine. Doit rester aligné sur
- *  `LANDING_ALTERNATES` (`shared/seo.ts`) — la grappe `hreflang` du `<head>` et
- *  celle du sitemap doivent décrire la MÊME paire, sinon Google en ignore une. */
-const LANDING_PATHS: Record<string, string> = { "/": `${SITE_URL}/`, "/fr": `${SITE_URL}/fr` };
+/** Les pages qui ont une adresse par langue. Les mêmes paires que le `<head>` :
+ *  si le sitemap et `hreflang` divergent, Google en ignore un. */
+const LANGUAGE_PAIRS = [LANDING_ALTERNATES, MISTAKE_COST_PATHS];
 
 function sitemapXml(): Response {
   const urls = PUBLIC_ROUTES.map(({ path, priority, changefreq }) => {
@@ -119,12 +122,12 @@ function sitemapXml(): Response {
     // Les alternatives de langue sont déclarées DANS le sitemap en plus du
     // `<head>`. Ce n'est pas une redondance : Google accepte les deux canaux,
     // et un sitemap est lu même quand le rendu de la page échoue.
-    const alt =
-      path in LANDING_PATHS
-        ? `\n    <xhtml:link rel="alternate" hreflang="en" href="${LANDING_PATHS["/"]}"/>` +
-          `\n    <xhtml:link rel="alternate" hreflang="fr" href="${LANDING_PATHS["/fr"]}"/>` +
-          `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${LANDING_PATHS["/"]}"/>`
-        : "";
+    const pair = LANGUAGE_PAIRS.find((p) => p.en === path || p.fr === path);
+    const alt = pair
+      ? `\n    <xhtml:link rel="alternate" hreflang="en" href="${absoluteUrl(pair.en)}"/>` +
+        `\n    <xhtml:link rel="alternate" hreflang="fr" href="${absoluteUrl(pair.fr)}"/>` +
+        `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteUrl(pair.en)}"/>`
+      : "";
     return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${alt}\n  </url>`;
   }).join("\n");
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;

@@ -380,6 +380,7 @@ describe("maillage interne", () => {
       "/cgu",
       "/cookies",
       "/pricing",
+      "/mistake-cost",
       "/",
     ];
     for (const href of targets) {

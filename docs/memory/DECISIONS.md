@@ -354,3 +354,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision (propriétaire) : trades et imports illimités en gratuit, un seul compte de trading, fonctions avancées payantes.
 - Serveur : rapports et saisonnalité des marchés exigent désormais l'accès complet (`requireProPlan`) ; la limite de comptes se compte sous verrou.
 - Abonnements et prix inchangés : aucun plan, aucun montant, aucune ligne `subscriptions` touchés.
+
+## D-038 — Un outil public avant le compte
+- Date : 2026-12-28 · Statut : en place
+- Décision (propriétaire) : `/mistake-cost` et `/fr/cout-erreurs` calculent, dans le navigateur, ce que des comportements repérés dans un CSV ont coûté. Aucune donnée de trade n'est envoyée ni gardée.
+- Règles : des faits, jamais une émotion ; gagnants compris ; un trade compté une fois ; aucun montant sous 20 trades ou 5 cas ; un écart que le hasard explique est annoncé.
+- Exception à « le résultat, jamais le processus » : ici, chaque définition est affichée, parce que le visiteur ne nous connaît pas encore.

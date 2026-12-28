@@ -39,3 +39,19 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Rapports et saisonnalité refusés en gratuit par le serveur | testée | `requireProPlan` ; `tests/serverGuards` |
 | Textes de vente alignés (tarifs, FAQ, abonnement, e-mails) | validée | `/pricing`, `/dev/ui?screen=subscription&sub=free` |
 | Paiements et abonnements existants | sans changement | aucun prix, plan ou ligne d'abonnement touché |
+
+## Phase 4 — Outil public « Combien tes erreurs de trading t'ont-elles coûté ? »
+
+`/mistake-cost` et `/fr/cout-erreurs`, hors de l'application.
+
+| Fonctionnalité | Statut | Preuve ou reste à faire |
+|---|---|---|
+| Import CSV sans compte, format et colonnes reconnus | validée | fichier français (`;`, `€`, heure à part) lu à l'écran ; `tests/mistakeCost` |
+| Ordre jour / mois prouvé par la colonne, sinon demandé | validée | `features/journal/csvDates` |
+| Prévisualisation, colonnes et devise modifiables | validée | 375 et 1440 px |
+| Analyse dans le navigateur, rien d'envoyé | validée | aucun appel réseau pendant l'analyse ; gardé par `tests/mistakeCostPage` |
+| Cinq comportements factuels, définis, avec leur nombre de cas | testée | `domain/mistakeCost` ; aucune émotion nommée |
+| Limites : 20 trades au moins, 5 cas par comportement, hasard signalé | testée | |
+| Image à enregistrer, montants masquables | validée | PNG 1200 × 630 |
+| Partage natif du téléphone | implémentée | à essayer sur un vrai téléphone |
+| Invitation à créer un compte | implémentée | ouvre la fenêtre d'inscription existante |

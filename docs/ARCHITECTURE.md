@@ -80,6 +80,7 @@ le vérifie.
 1. *URL* (`src/routes/`) : `/` monte l'app (`shell/App.tsx`) ou la landing ;
    `/$page` donne une URL à chaque écran authentifié (`/journal`,
    `/analytics`…, jamais indexé) ; pages publiques `/fr`, `/pricing`,
+   `/mistake-cost` et `/fr/cout-erreurs` (outil CSV, tout dans le navigateur),
    `/privacy`, `/terms`, `/cgu`, `/cookies`, `/contact` ; utilitaires `/demo`,
    `/demo-site`, `/reset-password`, `/dev/ui`, `/dev/ai`.
 2. *Écran* : `PAGES` et `SECTIONS` (`app/types.ts`) sont la source unique ;

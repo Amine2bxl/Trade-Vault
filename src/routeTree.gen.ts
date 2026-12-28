@@ -17,6 +17,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as DemoRouteImport } from './routes/demo'
 import { Route as DemoSiteRouteImport } from './routes/demo-site'
 import { Route as FrRouteImport } from './routes/fr'
+import { Route as MistakeCostRouteImport } from './routes/mistake-cost'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
@@ -25,6 +26,7 @@ import { Route as DevAiRouteImport } from './routes/dev.ai'
 import { Route as DevCronsRouteImport } from './routes/dev.crons'
 import { Route as DevGrowthRouteImport } from './routes/dev.growth'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
+import { Route as FrCoutErreursRouteImport } from './routes/fr_.cout-erreurs'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +66,11 @@ const DemoSiteRoute = DemoSiteRouteImport.update({
 const FrRoute = FrRouteImport.update({
   id: '/fr',
   path: '/fr',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MistakeCostRoute = MistakeCostRouteImport.update({
+  id: '/mistake-cost',
+  path: '/mistake-cost',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -106,6 +113,11 @@ const DevUiRoute = DevUiRouteImport.update({
   path: '/dev/ui',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FrCoutErreursRoute = FrCoutErreursRouteImport.update({
+  id: '/fr_/cout-erreurs',
+  path: '/fr/cout-erreurs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -116,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/demo': typeof DemoRoute
   '/demo-site': typeof DemoSiteRoute
   '/fr': typeof FrRoute
+  '/mistake-cost': typeof MistakeCostRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -124,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/dev/crons': typeof DevCronsRoute
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
+  '/fr/cout-erreurs': typeof FrCoutErreursRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -134,6 +148,7 @@ export interface FileRoutesByTo {
   '/demo': typeof DemoRoute
   '/demo-site': typeof DemoSiteRoute
   '/fr': typeof FrRoute
+  '/mistake-cost': typeof MistakeCostRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -142,6 +157,7 @@ export interface FileRoutesByTo {
   '/dev/crons': typeof DevCronsRoute
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
+  '/fr/cout-erreurs': typeof FrCoutErreursRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -153,6 +169,7 @@ export interface FileRoutesById {
   '/demo': typeof DemoRoute
   '/demo-site': typeof DemoSiteRoute
   '/fr': typeof FrRoute
+  '/mistake-cost': typeof MistakeCostRoute
   '/pricing': typeof PricingRoute
   '/privacy': typeof PrivacyRoute
   '/reset-password': typeof ResetPasswordRoute
@@ -161,6 +178,7 @@ export interface FileRoutesById {
   '/dev/crons': typeof DevCronsRoute
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
+  '/fr_/cout-erreurs': typeof FrCoutErreursRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -173,6 +191,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-site'
     | '/fr'
+    | '/mistake-cost'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -181,6 +200,7 @@ export interface FileRouteTypes {
     | '/dev/crons'
     | '/dev/growth'
     | '/dev/ui'
+    | '/fr/cout-erreurs'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -191,6 +211,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-site'
     | '/fr'
+    | '/mistake-cost'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -199,6 +220,7 @@ export interface FileRouteTypes {
     | '/dev/crons'
     | '/dev/growth'
     | '/dev/ui'
+    | '/fr/cout-erreurs'
   id:
     | '__root__'
     | '/'
@@ -209,6 +231,7 @@ export interface FileRouteTypes {
     | '/demo'
     | '/demo-site'
     | '/fr'
+    | '/mistake-cost'
     | '/pricing'
     | '/privacy'
     | '/reset-password'
@@ -217,6 +240,7 @@ export interface FileRouteTypes {
     | '/dev/crons'
     | '/dev/growth'
     | '/dev/ui'
+    | '/fr_/cout-erreurs'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -228,6 +252,7 @@ export interface RootRouteChildren {
   DemoRoute: typeof DemoRoute
   DemoSiteRoute: typeof DemoSiteRoute
   FrRoute: typeof FrRoute
+  MistakeCostRoute: typeof MistakeCostRoute
   PricingRoute: typeof PricingRoute
   PrivacyRoute: typeof PrivacyRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
@@ -236,6 +261,7 @@ export interface RootRouteChildren {
   DevCronsRoute: typeof DevCronsRoute
   DevGrowthRoute: typeof DevGrowthRoute
   DevUiRoute: typeof DevUiRoute
+  FrCoutErreursRoute: typeof FrCoutErreursRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -296,6 +322,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mistake-cost': {
+      id: '/mistake-cost'
+      path: '/mistake-cost'
+      fullPath: '/mistake-cost'
+      preLoaderRoute: typeof MistakeCostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -352,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevUiRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/fr_/cout-erreurs': {
+      id: '/fr_/cout-erreurs'
+      path: '/fr/cout-erreurs'
+      fullPath: '/fr/cout-erreurs'
+      preLoaderRoute: typeof FrCoutErreursRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -364,6 +404,7 @@ const rootRouteChildren: RootRouteChildren = {
   DemoRoute: DemoRoute,
   DemoSiteRoute: DemoSiteRoute,
   FrRoute: FrRoute,
+  MistakeCostRoute: MistakeCostRoute,
   PricingRoute: PricingRoute,
   PrivacyRoute: PrivacyRoute,
   ResetPasswordRoute: ResetPasswordRoute,
@@ -372,6 +413,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevCronsRoute: DevCronsRoute,
   DevGrowthRoute: DevGrowthRoute,
   DevUiRoute: DevUiRoute,
+  FrCoutErreursRoute: FrCoutErreursRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

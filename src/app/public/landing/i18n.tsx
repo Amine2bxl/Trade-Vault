@@ -126,6 +126,8 @@ interface LandingLangCtx {
 
 const Ctx = createContext<LandingLangCtx | null>(null);
 
+const LANDING_PATHS = { en: "/", fr: FR_PREFIX } as const;
+
 /**
  * `pinned` — la langue imposée par l'URL, quand il y en a une.
  *
@@ -143,9 +145,12 @@ const Ctx = createContext<LandingLangCtx | null>(null);
 export function LandingLangProvider({
   children,
   pinned,
+  paths = LANDING_PATHS,
 }: {
   children: ReactNode;
   pinned?: LandingLang;
+  /** L'adresse de CETTE page dans chaque langue ; la vitrine par défaut. */
+  paths?: Readonly<Record<LandingLang, string>>;
 }) {
   // Premier rendu IDENTIQUE des deux côtés — c'est ce qui supprime la
   // divergence d'hydratation.
@@ -191,12 +196,12 @@ export function LandingLangProvider({
       // canonical, `hreflang`, `<html lang>` — pas seulement l'arbre React.
       const routeLang = pinned ?? SSR_LANG;
       if (l !== routeLang && typeof window !== "undefined") {
-        partirVers(l === "fr" ? FR_PREFIX : "/");
+        partirVers(paths[l]);
         return;
       }
       setLangState(l);
     },
-    [pinned],
+    [pinned, paths],
   );
 
   const value = useMemo<LandingLangCtx>(
@@ -1031,6 +1036,7 @@ const M: Record<string, Msg> = {
   "footer.f3": { en: "The product", fr: "Le produit" },
   "footer.f4": { en: "Pricing", fr: "Tarifs" },
 
+  "footer.r2": { en: "What your mistakes cost", fr: "Le coût de tes erreurs" },
   "footer.r1": { en: "Guided demo", fr: "Démo guidée" },
 
   "footer.r3": { en: "FAQ", fr: "FAQ" },

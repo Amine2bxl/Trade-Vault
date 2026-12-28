@@ -256,9 +256,9 @@ const GUESSES: Record<Field, string[]> = {
      colonne date, `mapRowsToTrades` rejette chaque ligne — soixante lignes
      lues, zéro trade, et un message qui ne dit pas quelle colonne manque.
      « time » et « heure » sont volontairement dans la liste : sur un fichier
-     qui porte À LA FOIS « Date » et « Time », `matchScore` donne 1000+ à la
-     correspondance exacte « date », donc la vraie date gagne ; ils ne servent
-     que lorsqu'ils sont la SEULE colonne temporelle. */
+     qui porte À LA FOIS « Date » et « Heure », `guessMapping` les fait passer
+     après toute vraie colonne de date (`CLOCK_ONLY`) ; ils ne servent que
+     lorsqu'ils sont la SEULE colonne temporelle. */
   date: [
     "date",
     "enteredat",
@@ -323,8 +323,24 @@ const GUESSES: Record<Field, string[]> = {
   ],
   risk: ["risk", "risque", "montant risque", "risk amount"],
   rMultiple: ["r multiple", "rmultiple", "r-multiple", "r:r", "multiple r", "ratio r"],
-  entryTime: ["entry time", "entrytime", "enteredat", "open time", "opened", "heure entree"],
-  exitTime: ["exit time", "exittime", "exitedat", "close time", "closed", "heure sortie"],
+  entryTime: [
+    "entry time",
+    "entrytime",
+    "enteredat",
+    "open time",
+    "opened",
+    "heure entree",
+    "heure d'entrée",
+  ],
+  exitTime: [
+    "exit time",
+    "exittime",
+    "exitedat",
+    "close time",
+    "closed",
+    "heure sortie",
+    "heure de sortie",
+  ],
   strategy: ["strategy", "strategie", "setup", "signal", "systeme"],
   /* Les FRAIS ne sont pas du slippage : « Commission » était rangée dans la
      colonne slippage. Ils vont désormais dans `fees`, déclarés tels quels — le
@@ -352,6 +368,9 @@ const GUESSES: Record<Field, string[]> = {
   ],
   notes: ["notes", "note", "comment", "commentaire", "description", "remarque"],
 };
+
+/** En-têtes qui peuvent ne porter qu'une heure. */
+const CLOCK_ONLY = new Set(["heure", "time"]);
 
 /** Enlève accents, ponctuation et espaces : « Date d'entrée » et
  *  « date_entree » deviennent la même chaîne, donc comparables. */
@@ -405,6 +424,9 @@ export function guessMapping(headers: string[]): Partial<Record<Field, number>> 
         const score = matchScore(normalized[i], kw);
         if (score > best) best = score;
       }
+      // « Heure » (cinq lettres) battait « Date » (quatre) : chaque ligne du
+      // fichier perdait alors sa date et l'import était vide.
+      if (field === "date" && CLOCK_ONLY.has(normalized[i])) best = 1;
       if (best > 0) candidates.push({ field, index: i, score: best });
     }
   }

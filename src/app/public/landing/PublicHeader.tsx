@@ -10,12 +10,21 @@ import { LangMenu } from "./LangMenu";
  * la MÊME barre que la vitrine — logo à gauche, capsule de verre au centre,
  * actions à droite — pour que changer de page ne change pas de site.
  */
-export function PublicHeader({ onLogin, onSignup }: { onLogin: () => void; onSignup: () => void }) {
+export function PublicHeader({
+  onLogin,
+  onSignup,
+  current = "pricing",
+}: {
+  onLogin: () => void;
+  onSignup: () => void;
+  /** L'entrée allumée ; `null` quand la page n'est dans aucune. */
+  current?: "pricing" | null;
+}) {
   const { t } = useLandingT();
 
   const items: GlassPillItem[] = [
     { id: "product", label: t("nav.product"), href: "/#product" },
-    { id: "pricing", label: t("pricing.tag"), href: "/pricing", active: true },
+    { id: "pricing", label: t("pricing.tag"), href: "/pricing", active: current === "pricing" },
     { id: "faq", label: t("faq.tag"), href: "/#faq" },
   ];
 

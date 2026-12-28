@@ -71,6 +71,11 @@ export interface PageSeo {
  *  la déclarer ici évite qu'un des deux côtés de la réciprocité `hreflang` soit
  *  écrit à la main — et donc oublié. */
 export const LANDING_ALTERNATES = { en: "/", fr: FR_PREFIX } as const;
+/** L'outil public « combien tes erreurs t'ont coûté ». */
+export const MISTAKE_COST_PATHS = {
+  en: "/mistake-cost",
+  fr: `${FR_PREFIX}/cout-erreurs`,
+} as const;
 
 /** Absolute URL for a route path, without a duplicate slash or trailing one. */
 export function absoluteUrl(path = "/"): string {
