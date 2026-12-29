@@ -21,7 +21,7 @@ import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 import { useEconomicHistory } from "@/app/features/news/useTradeNews";
 import { cn } from "@/shared/ui/cn";
-import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import {
@@ -35,6 +35,7 @@ import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import Lightbox from "@/app/components/Lightbox";
 import { Modal } from "@/shared/ui";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
+import { lazyPage } from "@/shared/lazy-page";
 import { useIsNarrowNow } from "@/app/hooks/useIsNarrow";
 import TradeDetailSheet from "./TradeDetailSheet";
 import { TradeExecution } from "./TradeExecution";
@@ -56,7 +57,7 @@ import {
   TradeRisk,
 } from "./TradeDetailParts";
 
-const ShareTradeDialog = lazy(() => import("./ShareTradeDialog"));
+const ShareTradeDialog = lazyPage(() => import("./ShareTradeDialog"));
 
 interface TradeDetailModalProps {
   trades: Trade[];

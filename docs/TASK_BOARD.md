@@ -17,7 +17,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | terminée | Claude Mac | |
 | TV-003 | P0 | Parcours complet avec un vrai compte, sur la préversion | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-014 | P1 | Corriger les 15 avertissements `exhaustive-deps` | à prendre | prévu : Claude Mac | |
-| TV-008 | P1 | Évaluer le passage à zod 4 | en cours | Claude Windows, `claude/tv-008-zod4` | TV-007, TV-009 |
+| TV-008 | P1 | Évaluer le passage à zod 4 | terminée | Claude Windows, décision D-040 | |
 | TV-002 | P1 | Régénérer `src/integrations/supabase/types.ts` | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-004 | P1 | Essayer l'extension sur Alltra et TradingView, en tirer des fixtures | bloquée | | comptes du propriétaire |
 | TV-005 | P2 | Historique des marchés : source qui répond 403, à vérifier depuis Vercel | à prendre | | |
@@ -25,13 +25,14 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-018 | P1 | Synchronisation MetaTrader 5 : conception et revue de sécurité, puis code | à prendre | prévu : Claude Mac | OWN-2 |
 | TV-019 | P1 | Partager un trade en image | terminée | Claude Mac | |
 | TV-023 | P2 | Partager un mois en image, sur le même modèle | à prendre | | |
+| TV-024 | P1 | Passer à zod 4 selon D-040 | à prendre | prévu : Claude Windows | |
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | en cours | Claude Windows, `claude/tv-022-recharts3` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
-| TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
-| TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | en cours | Claude Windows, `claude/tv-016-webhooks` | |
+| TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
+| TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | terminée | Claude Windows, relu par Claude Mac | |
 | TV-006 | P3 | Supprimer `shots4/` | terminée | session du Mac, à identifier | |
 
 ## Critères d'acceptation
@@ -56,6 +57,7 @@ Pour toutes : portes vertes, aucun test affaibli, compte rendu complet.
 - **TV-020** : lit `cash_ledger`, aucune nouvelle table sans accord.
 - **TV-021** : poids ajouté mesuré et chargé seulement à l'import ; fichier hostile testé.
 - **TV-022** : décision écrite ; pas de code dans l'application.
+- **TV-024** : portes vertes et essai en navigateur (connexion, import, Jarvis) sur la fausse base.
 - **TV-012** : plus aucun import de `app/` dans `src/modules/` ; textes et chiffres identiques ;
   `ARCHITECTURE.md` §2 mis à jour.
 - **TV-013** : tableau numéro, état, preuve dans le code ; aucune issue fermée ni commentée.
