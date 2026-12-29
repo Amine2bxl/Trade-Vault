@@ -67,7 +67,21 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Journal : précédent / suivant aussi depuis un lien direct | validée | 61/140 puis 62/140, au bouton et à la flèche |
 | Journal, téléphone : symbole lisible en entier | validée | 375 px |
 | Statistiques : facteur de profit en toutes lettres, seuil de rentabilité, accès aux sections | validée | 1440 et 375 px |
-| Statistiques : mention « peu de trades » sous 20 trades, infobulle du graphique mensuel | implémentée | pas vues à l'écran |
+| Statistiques : mention « peu de trades » sous 20 trades | validée | filtre 7 jours, 10 trades |
+| Statistiques : nombre de trades dans l'infobulle du graphique mensuel | implémentée | pas vue à l'écran |
 | Checklist : la même fuite rappelée, lien vers la taille de position | validée | 1440 px |
 | Calculateur : « Reprendre le plan » (risque et stop) | testée | `planSizing` ; bouton pas vu à l'écran, il demande un capital de compte |
 | Inbox : alertes répétées groupées, anciennes occurrences dépliables | validée | `tests/notificationPolicy` ; pas vue avec les alertes d'un vrai compte |
+
+## Phase 6 — Livraison et contrôle qualité
+
+| Contrôle | Statut | Preuve ou reste à faire |
+|---|---|---|
+| Typecheck, lint, build | validée | sans erreur |
+| Tests, trois fuseaux (local, New York, Auckland) | validée | 2 478 tests, aucun échec |
+| Tests SQL des migrations | en cours | joués par la CI (job `sql`) ; pas de Postgres en local |
+| Responsive | validée | 1440 et 375 px, aucun débordement horizontal sur les écrans touchés |
+| Traductions français et anglais | testée | parité des clés, `tests/i18nKeys` ; écrans touchés vus dans les deux langues, sauf la checklist (français) |
+| Parcours complet avec un vrai compte | non commencée | à faire sur la préversion, après les migrations |
+| Application des 5 migrations | non commencée | décision du propriétaire ; `20261228120000` avant la mise en production |
+| Mise en production | non commencée | décision du propriétaire |
