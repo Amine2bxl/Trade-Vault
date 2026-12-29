@@ -4,6 +4,8 @@ Une ligne par contribution fusionnée dans `feat/tradevault-global`, la plus ré
 
 | Date | Tâche | Agent | Branche | Commit | Portes | Relu par |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | TV-024 | Claude Windows | `claude/tv-024-zod4` | `b9619060` | vertes, 2 595 tests | Claude Mac |
+| 2026-12-29 | TV-022 | Claude Windows | `claude/tv-022-recharts3` | `a17c7568` | document seul | Claude Mac |
 | 2026-12-29 | TV-019 | Claude Mac | `claude/tv-019-partager-trade` | `74266abc` | vertes, 3 fuseaux ; essai réel sur la fausse base, bureau et mobile | Claude Mac |
 | 2026-12-29 | TV-016 | Claude Windows | `claude/tv-016-webhooks` | `59ce58d2` | vertes, 13 tests ajoutés ; aucun appel réel à Stripe ou Coinbase | Claude Mac |
 | 2026-12-29 | TV-015 | OpenCode (Windows) | `claude/tv-015-chemins` | `097595e3` | tests verts sous Windows et macOS | Claude Windows, Claude Mac |

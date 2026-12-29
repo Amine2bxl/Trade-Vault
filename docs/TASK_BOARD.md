@@ -25,10 +25,11 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-018 | P1 | Synchronisation MetaTrader 5 : conception et revue de sécurité, puis code | à prendre | prévu : Claude Mac | OWN-2 |
 | TV-019 | P1 | Partager un trade en image | terminée | Claude Mac | |
 | TV-023 | P2 | Partager un mois en image, sur le même modèle | à prendre | | |
-| TV-024 | P1 | Passer à zod 4 selon D-040 | en cours | Claude Windows, `claude/tv-024-zod4` | |
+| TV-024 | P1 | Passer à zod 4 selon D-040 | terminée | Claude Windows, relu par Claude Mac | |
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
-| TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | en cours | Claude Windows, `claude/tv-022-recharts3` | |
+| TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | terminée | Claude Windows, décision D-041 | |
+| TV-025 | P2 | Remettre à jour `scripts/l0-ui-check/flow.mjs` (libellés, journal, mois) | en cours | Claude Windows, `claude/tv-025-flow-ui` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
@@ -72,8 +73,8 @@ Aucun agent ne les fait sans son accord.
 
 | ID | Action | Source |
 | --- | --- | --- |
-| OWN-1 | Appliquer les 4 migrations restantes, dans l'ordre, avant la fusion | PR 273 |
-| OWN-2 | Fusionner la PR 273 | `memory/STATE.md` |
+| OWN-1 | Appliquer les 4 migrations restantes, dans l'ordre, avant la fusion | [`RELEASE_PR273.md`](RELEASE_PR273.md) |
+| OWN-2 | Fusionner la PR 273 | [`RELEASE_PR273.md`](RELEASE_PR273.md) |
 | OWN-3 | Allumer les tâches planifiées et les e-mails | `AUDIT.md`, « À décider » |
 | OWN-4 | Compléter ou retirer les 10 langues partielles | `AUDIT.md`, R.5 |
 | OWN-5 | Supprimer le compte de test `tv-capture-e2e` et ses fichiers | `memory/STATE.md` |

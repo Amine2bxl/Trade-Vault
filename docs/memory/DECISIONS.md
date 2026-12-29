@@ -380,7 +380,7 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Écartée : importer `zod/v4` depuis la version 3 installée ; l'alerte resterait.
 
 ## D-041 — Rester sur Recharts 2 pour l'instant
-- Date : 2026-12-29 · Statut : proposée (TV-022)
+- Date : 2026-12-29 · Statut : acceptée (TV-022)
 - Contexte : la version 3 est sortie ; 7 écrans dessinent avec Recharts. Aucune alerte de sécurité ne vise la 2.15.4 (`bun audit`).
 - Essai : 3.11.3 dans un worktree jetable, sous Windows ; page Statistiques comparée à 1440 px avec des trades d'exemple.
 - Ruptures constatées :
