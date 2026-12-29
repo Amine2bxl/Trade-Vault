@@ -99,7 +99,13 @@ export function RemovableChip({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="pr-2 py-1.5 text-slate-600 hover:text-red-400 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+          // Discrète au bureau, où le survol ET le focus la révèlent. Au doigt,
+          // ni l'un ni l'autre : elle reste visible, sur 44 px.
+          className={cn(
+            "grid place-items-center pr-2 py-1.5 text-slate-600 opacity-70 transition-opacity hover:text-red-400",
+            "pointer-fine:sm:opacity-0 pointer-fine:sm:group-hover:opacity-100 focus-visible:opacity-100!",
+            "pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:p-0",
+          )}
         >
           <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeWidth="2.5" d="M6 6l12 12M18 6L6 18" />
