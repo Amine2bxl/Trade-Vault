@@ -6247,14 +6247,21 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 /* TÉLÉPHONE : la feuille MONTE DU BAS, pleine largeur, coins hauts arrondis —
    la feuille d'iOS. Le pouce atteint ses boutons sans changer de prise.
-   Exceptions : les fenêtres ancrées en haut (palette de commandes) et
-   l'aperçu plein écran d'un trade, qui ont leur propre géométrie. */
+   Exceptions : les fenêtres ancrées en haut (palette de commandes) et les
+   pleins écrans (aperçu d'un trade, terminal), qui ont leur propre géométrie. */
 @media (max-width: 639px) {
-  .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(.tv-palette-wrap) {
+  .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(
+      .tv-palette-wrap,
+      .tv-terminal-wrap
+    ) {
     align-items: flex-end;
     padding: max(12px, env(safe-area-inset-top, 0px)) 0 0;
   }
-  .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(.tv-palette-wrap) > .tv-dialog {
+  .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(
+      .tv-palette-wrap,
+      .tv-terminal-wrap
+    )
+    > .tv-dialog {
     max-width: none;
     max-height: calc(100dvh - max(12px, env(safe-area-inset-top, 0px)));
     border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
@@ -6267,7 +6274,11 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     animation: tv-dialog-in 200ms var(--tv-ease) both;
   }
   @media (max-width: 639px) {
-    .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(.tv-palette-wrap) > .tv-dialog {
+    .tv-dialog-wrap:not(.items-start):not(.tv-trade-sheet-wrap):not(
+        .tv-palette-wrap,
+        .tv-terminal-wrap
+      )
+      > .tv-dialog {
       animation: tv-sheet-up var(--tv-dur-spring) var(--tv-spring) both;
     }
   }
