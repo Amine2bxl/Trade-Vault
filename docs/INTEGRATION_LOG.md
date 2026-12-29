@@ -4,6 +4,7 @@ Une ligne par contribution fusionnée dans `feat/tradevault-global`, la plus ré
 
 | Date | Tâche | Agent | Branche | Commit | Portes | Relu par |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | TV-006 | session du Mac, à identifier ; tâche non réservée | `claude/tv-006-supprimer-shots4` | `265df53b` | typecheck et tests verts | Claude Mac |
 | 2026-12-29 | TV-007 | Claude Mac | `claude/tv-007-dependances` | `1c70ae79` | vertes, [`QA_REPORT.md`](QA_REPORT.md) | Claude Mac |
 | 2026-12-29 | TV-001 | Claude Mac | `claude/agent-coordination` | voir `git log` | vertes, [`QA_REPORT.md`](QA_REPORT.md) | Claude Mac |
 
