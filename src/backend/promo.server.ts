@@ -184,11 +184,13 @@ export async function releasePromoRedemption(
 }
 
 /** Le coupon Stripe de la réduction communauté, créé une fois avec un id
- *  déterministe (`coupon_<code>`), réutilisé ensuite — idempotent. Le coupon
+ *  déterministe (`coupon_<code>_<pourcentage>`), réutilisé ensuite. Le
+ *  pourcentage fait partie de l'id : Stripe ne modifie jamais celui d'un coupon
+ *  existant, un code recréé à un autre taux aurait gardé l'ancien. Le coupon
  *  est récurrent (`duration=forever`) : la réduction s'applique à chaque
  *  facture, comme un partenariat influenceur classique. */
 export async function ensureDiscountStripeCoupon(code: string, percent: number): Promise<string> {
-  const couponId = `coupon_${normalizePromoCode(code)?.toLowerCase() ?? "code"}`;
+  const couponId = `coupon_${normalizePromoCode(code)?.toLowerCase() ?? "code"}_${percent}`;
   try {
     await stripe("/coupons", {
       id: couponId,

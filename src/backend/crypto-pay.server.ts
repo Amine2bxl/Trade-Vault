@@ -1,8 +1,7 @@
-import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import {
   applySubscriptionEvent,
-  markWebhookProcessed,
+  processWebhookOnce,
   serviceClient,
   timingSafeEqualHex,
   userFromRequest,
@@ -153,12 +152,15 @@ export async function handleCryptoWebhook(request: Request): Promise<Response> {
   }
   if (event?.type !== "charge:confirmed") return json({ received: true });
 
-  // Drop duplicate deliveries before extending the paid period.
-  if (await markWebhookProcessed(sb, "coinbase", event?.id)) {
-    return json({ received: true, deduped: true });
-  }
-
   const charge: CommerceCharge = event.data ?? {};
+  return processWebhookOnce(sb, "coinbase", event.id, () => creditCharge(sb, charge));
+}
+
+/** Crédite une charge confirmée. Lève si l'écriture échoue : Coinbase réessaie. */
+async function creditCharge(
+  sb: NonNullable<ReturnType<typeof serviceClient>>,
+  charge: CommerceCharge,
+): Promise<Response> {
   const userId = charge.metadata?.user_id;
   const plan = charge.metadata?.plan as PaidPlan;
   const pricing = cryptoPricing(plan);
@@ -169,15 +171,17 @@ export async function handleCryptoWebhook(request: Request): Promise<Response> {
   //
   // CETTE PROLONGATION N'EST PAS IDEMPOTENTE par nature : la rejouer ajoute un
   // mois de plus. La table `processed_webhook_events` couvre le cas normal,
-  // mais elle échoue OUVERT sur incident d'infrastructure — et deux
+  // mais elle laisse passer si le serveur s'arrête avant la marque — et deux
   // prolongations pour une seule charge, c'est un abonnement offert.
   // `crypto_charge_id` est la clé d'idempotence naturelle : une charge déjà
   // portée par la ligne a déjà été créditée, quoi qu'en dise le dédoublonnage.
-  const { data: sub } = await sb
+  const { data: sub, error } = await sb
     .from("subscriptions")
     .select("current_period_end, crypto_charge_id")
     .eq("user_id", userId)
     .maybeSingle();
+  // Continuer sans la ligne ferait perdre les jours restants.
+  if (error) throw new Error(`subscription read failed: ${error.message}`);
 
   if (charge.id && sub?.crypto_charge_id === charge.id) {
     return json({ received: true, deduped: "charge already credited" });
@@ -191,33 +195,17 @@ export async function handleCryptoWebhook(request: Request): Promise<Response> {
   const periodEnd =
     pricing.days > 0 ? new Date(base.getTime() + pricing.days * 24 * 3600 * 1000) : null;
 
-  try {
-    // Passe par `apply_subscription_event` : la ligne est CRÉÉE si elle manque
-    // (un `update` sans ligne cible répondait 200 en perdant le paiement).
-    await applySubscriptionEvent(sb, {
-      userId,
-      plan,
-      status: "active",
-      source: "crypto",
-      cryptoChargeId: charge.id ?? null,
-      currentPeriodEnd: periodEnd ? periodEnd.toISOString() : null,
-      cancelAtPeriodEnd: false,
-      eventAt: new Date().toISOString(),
-    });
-  } catch (e) {
-    // Le traitement critique a échoué : on RETIRE la marque d'idempotence pour
-    // que la nouvelle tentative de Coinbase ne soit pas dédoublonnée comme
-    // « déjà traitée », puis on répond 500 pour la déclencher.
-    console.error("crypto activation failed", safeError(e));
-    const eventId = event.id ?? null;
-    if (eventId) {
-      await sb
-        .from("processed_webhook_events")
-        .delete()
-        .eq("provider", "coinbase")
-        .eq("event_id", eventId);
-    }
-    return json({ error: "activation failed" }, 500);
-  }
+  // Passe par `apply_subscription_event` : la ligne est CRÉÉE si elle manque
+  // (un `update` sans ligne cible répondait 200 en perdant le paiement).
+  await applySubscriptionEvent(sb, {
+    userId,
+    plan,
+    status: "active",
+    source: "crypto",
+    cryptoChargeId: charge.id ?? null,
+    currentPeriodEnd: periodEnd ? periodEnd.toISOString() : null,
+    cancelAtPeriodEnd: false,
+    eventAt: new Date().toISOString(),
+  });
   return json({ received: true });
 }

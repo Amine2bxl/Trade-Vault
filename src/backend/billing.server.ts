@@ -135,29 +135,55 @@ export async function userFromRequest(
   return { id: data.user.id, email: data.user.email };
 }
 
-/** Idempotency guard for signed webhooks. Records `(provider, event_id)` and
- *  reports whether this event was seen before. Providers retry deliveries, so
- *  without this a valid, re-delivered event would re-run its state change.
- *  Fails OPEN (returns "not seen") on any infra error or a missing id, so a
- *  transient DB issue never drops a real payment event. */
-export async function markWebhookProcessed(
+/**
+ * Exécute le traitement d'un webhook signé, puis marque l'événement.
+ *
+ * La marque vient APRÈS le travail, et seulement s'il a réussi. Posée avant,
+ * un serveur arrêté entre les deux laissait un événement « déjà traité » que
+ * personne n'avait traité : la retransmission était ignorée et le paiement
+ * perdu. Dans l'autre sens, un arrêt fait au pire REJOUER l'événement, et les
+ * traitements le supportent : `apply_subscription_event` ignore ce qui est
+ * plus ancien, et une charge crypto déjà créditée est reconnue.
+ *
+ * Laisse passer sur incident de base ou identifiant absent : mieux vaut
+ * rejouer un paiement que l'ignorer.
+ */
+export async function processWebhookOnce(
   sb: AnyClient,
-  provider: string,
+  provider: "stripe" | "coinbase",
   eventId: string | null | undefined,
-): Promise<boolean> {
-  if (!eventId) return false;
+  work: () => Promise<Response>,
+): Promise<Response> {
+  if (eventId) {
+    const { data, error } = await sb
+      .from("processed_webhook_events")
+      .select("event_id")
+      .eq("provider", provider)
+      .eq("event_id", eventId)
+      .maybeSingle();
+    if (error) console.error("[webhook] dedupe read failed, processing anyway", safeError(error));
+    if (data) return json({ received: true, deduped: true });
+  }
+
+  let res: Response;
   try {
+    res = await work();
+  } catch (e) {
+    // Sans marque, le fournisseur réessaie après ce 500.
+    console.error(`${provider} webhook failed`, safeError(e));
+    return json({ error: "handler failed" }, 500);
+  }
+
+  if (eventId && res.ok) {
     const { error } = await sb
       .from("processed_webhook_events")
       .insert({ provider, event_id: eventId });
-    if (!error) return false; // freshly inserted → new event
-    if ((error as { code?: string }).code === "23505") return true; // unique_violation → duplicate
-    console.error("[webhook] idempotency insert failed, processing anyway", safeError(error));
-    return false;
-  } catch (e) {
-    console.error("[webhook] idempotency check threw, processing anyway", safeError(e));
-    return false;
+    // 23505 : une livraison simultanée a posé la marque la première.
+    if (error && (error as { code?: string }).code !== "23505") {
+      console.error("[webhook] dedupe mark failed", safeError(error));
+    }
   }
+  return res;
 }
 
 export async function stripe(
@@ -564,16 +590,16 @@ async function hmacSha256Hex(secret: string, message: string): Promise<string> {
 async function verifyStripeSignature(payload: string, header: string | null): Promise<boolean> {
   const secret = process.env.STRIPE_WEBHOOK_SECRET;
   if (!secret || !header) return false;
-  const parts = Object.fromEntries(
-    header.split(",").map((p) => p.split("=", 2) as [string, string]),
-  );
-  const t = parts.t;
-  const v1 = parts.v1;
-  if (!t || !v1) return false;
+  const parts = header.split(",").map((p) => p.trim().split("=", 2));
+  const t = parts.find(([k]) => k === "t")?.[1];
+  // Pendant la rotation du secret, Stripe envoie une signature `v1` par secret
+  // actif : une seule qui correspond suffit.
+  const v1 = parts.filter(([k, v]) => k === "v1" && v).map(([, v]) => v);
+  if (!t || v1.length === 0) return false;
   // 5-minute tolerance against replay.
   if (Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
   const expected = await hmacSha256Hex(secret, `${t}.${payload}`);
-  return timingSafeEqualHex(expected, v1);
+  return v1.some((sig) => timingSafeEqualHex(expected, sig));
 }
 
 /**
@@ -821,12 +847,7 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
   const type: string = event.type ?? "";
   const obj: StripeSubscriptionObject & StripeCheckoutObject = event.data?.object ?? {};
 
-  // Drop duplicate deliveries before touching subscription state.
-  if (await markWebhookProcessed(sb, "stripe", event.id)) {
-    return json({ received: true, deduped: true });
-  }
-
-  try {
+  return processWebhookOnce(sb, "stripe", event.id, async () => {
     // ── LA LICENCE À VIE : paiement unique confirmé ──
     if (
       (type === "checkout.session.completed" ||
@@ -842,11 +863,12 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
       }
       // Un ancien abonnement encore actif chez ce client : on coupe son
       // renouvellement — il ne doit pas payer deux fois.
-      const { data: prev } = await sb
+      const { data: prev, error: prevError } = await sb
         .from("subscriptions")
         .select("stripe_subscription_id, plan, cancel_at_period_end")
         .eq("user_id", userId)
         .maybeSingle();
+      if (prevError) throw new Error(`subscription read failed: ${prevError.message}`);
       if (
         prev?.stripe_subscription_id &&
         prev.plan !== LIFETIME_PLAN &&
@@ -939,22 +961,6 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
         return json({ received: true, skipped: "out-of-order event" });
       }
     }
-  } catch (e) {
-    // §3 STRIPE_INTEGRATION : on RETIRE la marque d'idempotence avant de
-    // renvoyer 500. Sinon, la retransmission de Stripe était dédupliquée
-    // comme « déjà traitée » et l'événement — un abonnement payé — était
-    // perdu pour toujours, sans erreur remontée à personne.
-    console.error("stripe webhook failed", safeError(e));
-    const eventId = event.id ?? null;
-    if (eventId) {
-      await sb
-        .from("processed_webhook_events")
-        .delete()
-        .eq("provider", "stripe")
-        .eq("event_id", eventId);
-    }
-    return json({ error: "handler failed" }, 500);
-  }
-
-  return json({ received: true });
+    return json({ received: true });
+  });
 }

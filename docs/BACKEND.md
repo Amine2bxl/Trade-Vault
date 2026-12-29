@@ -121,8 +121,8 @@ Les crons acceptent `GET` (Vercel Cron) et `POST` (appel manuel) —
   montant. Un mensuel vendu porte `metadata.offer` : seuls les abonnements d'avant la licence sont convertis
   (`isLegacySubscription`). Checkout refusé (409) si licence possédée ou mensuel déjà actif. Pas d'essai gratuit.
 - **Coinbase Commerce** (`crypto-pay.server.ts`) : même contrat.
-- **Idempotence** : `processed_webhook_events` rend tout rejeu inoffensif ;
-  les transitions passent par la fonction SQL `apply_subscription_event`.
+- **Idempotence** : `processed_webhook_events` rend tout rejeu inoffensif, marque
+  posée après le traitement (`processWebhookOnce`) ; les transitions passent par la fonction SQL `apply_subscription_event`.
 - **Codes promo et accès offerts** : `promo.server.ts`, `admin.server.ts`,
   décision pure dans `domain/promo.ts`.
 - Parcours d'achat réel et tâches du propriétaire (Stripe Tax, webhooks,
