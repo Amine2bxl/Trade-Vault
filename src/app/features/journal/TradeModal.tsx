@@ -1082,7 +1082,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                 <div className="min-w-0">
                   <FormLabel ok={riskOk}>{req("trade.riskAmount")}</FormLabel>
-                  <div className="flex gap-1.5">
+                  <div className="flex items-center gap-1.5">
                     <Input
                       aria-label={t("trade.riskAmount")}
                       type="number"
@@ -1463,7 +1463,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                     ))}
                   </div>
                 )}
-                <div className="flex gap-1.5">
+                <div className="flex items-center gap-1.5">
                   <Input
                     aria-label={t("trade.confluences")}
                     value={newConfluence}
@@ -1633,7 +1633,10 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   <FormLabel className="mb-0">
                     {t("trade.screenshots").replace("{max}", String(MAX_SCREENSHOTS))}
                   </FormLabel>
-                  <span className="text-[11px] text-slate-600">{t("common.pasteHint")}</span>
+                  {/* Un raccourci clavier : sans objet au doigt. */}
+                  <span className="text-[11px] text-slate-600 pointer-coarse:hidden">
+                    {t("common.pasteHint")}
+                  </span>
                 </div>
                 <div className="flex flex-wrap items-start gap-2">
                   {form.screenshots.map((shot, i) => (
