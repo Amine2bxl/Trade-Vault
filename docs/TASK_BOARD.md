@@ -25,7 +25,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-018 | P1 | Synchronisation MetaTrader 5 : conception et revue de sécurité, puis code | à prendre | prévu : Claude Mac | OWN-2 |
 | TV-019 | P1 | Partager un trade en image | terminée | Claude Mac | |
 | TV-023 | P2 | Partager un mois en image, sur le même modèle | à prendre | | |
-| TV-024 | P1 | Passer à zod 4 selon D-040 | à prendre | prévu : Claude Windows | |
+| TV-024 | P1 | Passer à zod 4 selon D-040 | en cours | Claude Windows, `claude/tv-024-zod4` | |
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | en cours | Claude Windows, `claude/tv-022-recharts3` | |

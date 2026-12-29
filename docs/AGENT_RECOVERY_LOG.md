@@ -51,31 +51,8 @@ Blocage :
 Prochaine action :
 ```
 
-**En cours :** équipe Windows.
-
-### TV-015
-Agent, machine : OpenCode, Windows ; relu par Claude Windows
-Branche, worktree : `claude/tv-015-chemins`, `.claude/worktrees/tv-015-chemins`
-Dernier commit : `097595e3`
-Fichiers modifiés : les 4 fichiers de test réservés
-Non commité : rien
-Fait : tout
-Reste : relecture et intégration
-Tests lancés, résultats : Windows, `bun test` 2 576 verts, 0 échec ; typecheck vert
-Blocage : aucun
-Prochaine action : intégration par Claude Mac
-
-### TV-016
-Agent, machine : Claude Windows
-Branche, worktree : `claude/tv-016-webhooks`, `.claude/worktrees/tv-016`
-Dernier commit : `8cee3179`
-Fichiers modifiés : fichiers réservés, plus `tests/checkoutInvariants.test.ts` et `docs/BACKEND.md`
-Non commité : rien
-Fait : tout
-Reste : relecture et intégration
-Tests lancés, résultats : Windows, 2 584 verts, 5 échecs corrigés par TV-015 ; typecheck vert, lint 0 erreur ; build vert avant la dernière fusion de la branche globale
-Blocage : aucun
-Prochaine action : relecture par Claude Mac
+**En cours :** TV-022 et TV-024, Claude Windows ; rien à reprendre hors des branches
+`claude/tv-022-recharts3` et `claude/tv-024-zod4`.
 
 ## Remplaçants
 
