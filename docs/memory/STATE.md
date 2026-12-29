@@ -29,6 +29,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-034 : activation mesurée sur les tables du produit, sans traceur ; rappel du premier trade éteint par défaut.
 - D-042 : l'instrument, refonte visuelle (obsidienne, graphite, argent rare) ; dans la PR 273, par choix du propriétaire (2026-12-29).
 - D-043 : Calendrier et Statistiques gardent leur dessin d'avant D-042, par choix du propriétaire.
+- D-044 : le tableau de bord garde son dessin d'avant D-042 (Terre en fond, courbe verte), par choix du propriétaire.
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
 - D-038 : outil public « coût des erreurs », calculé dans le navigateur.

@@ -36,6 +36,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-029 | P1 | Relire la refonte avec un œil neuf : écrans de Claude Mac, fenêtre « Nouveau trade » et mode terminal en 390 px | terminée | Claude Windows, points 1 et 2 vérifiés dans le code par Claude Mac, [`TV-029_RELECTURE.md`](TV-029_RELECTURE.md) | |
 | TV-030 | P1 | Corriger les points 1 à 7 de TV-029 : filtre du journal, fond du terminal, focus des fenêtres, « Nouveau trade » à 390 px | terminée | Claude Windows, relu et complété par Claude Mac | |
 | TV-031 | P1 | Remettre le Calendrier et les Statistiques d'avant la refonte (demande du propriétaire, D-043) | à relire | Claude Windows, `claude/tv-031-calendrier-stats` | |
+| TV-032 | P1 | Remettre le tableau de bord d'avant la refonte : Terre en fond, courbe d'equity verte (demande du propriétaire, D-044) | à relire | OpenCode (Mac), `claude/tv-026-identite` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |

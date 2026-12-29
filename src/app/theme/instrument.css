@@ -170,23 +170,23 @@
 }
 
 /* La période : une gorge, la case ouverte en plaque claire. */
-html .dash-period {
+html .ins-stage .dash-period {
   padding: 2px;
   border: 0;
   border-radius: 10px;
   background: rgb(255 255 255 / 0.05);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
 }
-html .dash-period::before {
+html .ins-stage .dash-period::before {
   content: none;
 }
-html .dash-period-btn {
+html .ins-stage .dash-period-btn {
   height: 28px;
   padding: 0 12px;
   border-radius: 8px;
   color: var(--tv-text-secondary);
 }
-html .dash-period-btn[aria-pressed="true"] {
+html .ins-stage .dash-period-btn[aria-pressed="true"] {
   background: rgb(255 255 255 / 0.17);
   color: #ffffff;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
@@ -265,7 +265,7 @@ html.tv-app .ins-stage .tv-account-pill {
 }
 
 /* Le point du jour : une ligne posée entre deux feuilles, sans plaque. */
-html .dash-focus {
+html .ins-stage .dash-focus {
   margin: 12px 0;
   padding: 2px 22px;
   border: 0;
@@ -482,7 +482,7 @@ button.ins-row {
   .ins-row-date {
     display: none;
   }
-  html .dash-focus {
+  html .ins-stage .dash-focus {
     padding-inline: 14px;
   }
 }

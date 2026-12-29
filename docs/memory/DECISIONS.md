@@ -413,3 +413,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Garde : le thème commun de D-042 (fond, feuilles, boutons, barre) et les autres pages.
 - Remplace : la page de TV-027 et la partie calendrier de TV-026 ; leur code reste dans l'historique (`5d0c0d66`).
 - Conséquence : ne pas refondre ces deux pages sans une nouvelle demande du propriétaire.
+
+## D-044 — Le tableau de bord garde son dessin d'avant la refonte
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-032
+- Contexte : le propriétaire redemande le tableau de bord tel qu'il était sur la PR 273 le matin, avant TV-026 : la Terre en particules en fond du chiffre héros, la courbe d'equity verte et les quatre tuiles de ratio.
+- Décision : `Dashboard.tsx` revient à `a629a670` ; sa composition vit dans `features/dashboard/dashboard.css`, reprise de `styles.css` et `theme/argent.css` d'avant la refonte. La courbe revient dans `trading/EquityChartLegacy.tsx` (repère du zéro en tirets rouges, montants de l'axe en gras), sans toucher à `EquityChart.tsx` ni à `chartTheme`. Les quatre captures `dashboard*.webp` de la vitrine reviennent à `a629a670`. Dans `instrument.css`, les règles `.dash-period`, `.dash-period-btn` et `.dash-focus` sont limitées à `.ins-stage` pour ne pas habiller le tableau de bord.
+- Garde : le thème commun de D-042 (fond, feuilles, boutons, barre) et les autres pages.
+- Remplace : le tableau de bord de TV-026 ; son code reste dans l'historique (`160b67bc`).
+- Conséquence : ne pas refondre le tableau de bord sans une nouvelle demande du propriétaire.
