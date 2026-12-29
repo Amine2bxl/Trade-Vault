@@ -65,11 +65,6 @@ shared  ──▶ rien de métier             (shared/ui : React, mais jamais ap
 | `modules` | `domain`, `shared`, autres `modules` | `app`, React |
 | `backend` | `domain`, `modules`, `integrations`, `shared`, `process.env` | `app` |
 
-**Exception connue, documentée** : `modules/patterns` importe
-`app/trading/mistakeClusters` (qui dépend des traductions de l'app). La corriger
-demande de sortir les libellés de clusters des traductions ; non fait pour ne
-rien changer au comportement.
-
 `src/backend/ai.functions.ts` (catalogue historique de services IA) n'est
 importé par aucune surface ; il est conservé car `tests/httpPerimeter.test.ts`
 le vérifie.

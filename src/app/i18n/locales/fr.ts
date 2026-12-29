@@ -1107,8 +1107,9 @@ const fr: Dict = {
   "library.quality": "Setup",
   "library.openTrade": "Ouvrir le trade",
 
-  "import.title": "Importer des trades (CSV)",
-  "import.dropHint": "Dépose un fichier CSV ici ou clique pour parcourir",
+  "import.title": "Importer des trades",
+  "import.dropHint": "Dépose ici un fichier CSV ou un rapport MetaTrader, ou clique pour parcourir",
+  "import.metatraderHint": "MetaTrader : enregistre l'historique de ton compte en rapport HTML.",
   "import.rowsDetected": "{n} [ligne trouvée~lignes trouvées]",
   "import.otherFile": "Choisir un autre fichier",
   "import.mapColumns": "Correspondance des colonnes",
@@ -1152,7 +1153,9 @@ const fr: Dict = {
   "import.errTooLarge":
     "Ce fichier est trop volumineux (10 Mo maximum). Découpe ton export en plusieurs fichiers.",
   "import.errNotCsv":
-    "Ce fichier n'est pas un CSV. Exporte ton historique au format CSV depuis ton broker ou ton journal.",
+    "Ce fichier n'est ni un CSV ni un rapport HTML de MetaTrader. Exporte ton historique dans l'un de ces formats.",
+  "import.errNotReport":
+    "Aucun trade fermé dans cette page. Choisis le rapport HTML de l'historique de ton compte MetaTrader.",
   "import.errEmpty": "Ce fichier est vide.",
   "import.errNoHeaders":
     "Aucune donnée lisible — le fichier doit contenir une ligne d'en-tête et au moins un trade.",
