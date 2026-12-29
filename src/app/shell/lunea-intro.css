@@ -35,6 +35,10 @@ html:has(#lunea-intro-on) .lunea-intro,
 .lunea-intro__sky {
   position: absolute;
   inset: 0;
+  /* Le ciel est flou pendant le chargement ; il se défloute quand TradeVault
+     grandit pour ouvrir l'application (D-048). */
+  filter: blur(26px) saturate(1.15);
+  transform: scale(1.08);
   background:
     radial-gradient(42vmin 42vmin at 50% 44%, rgb(255 255 255 / 0.07), transparent 70%),
     radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent 60%),
@@ -56,6 +60,32 @@ html:has(#lunea-intro-on) .lunea-intro,
   animation: lunea-stage-drift 18s ease-in-out infinite alternate;
 }
 
+/* L'ENTRÉE LIQUIDE — la marque et le mot naissent flous, plus grands, puis se
+   posent en se démouillant : une matière amorphe qui prend sa forme. */
+@keyframes lunea-liquid-in {
+  0% {
+    opacity: 0;
+    filter: blur(30px);
+    transform: scale(1.26) translateY(22px);
+  }
+  36% {
+    opacity: 1;
+    filter: blur(11px) saturate(1.12);
+  }
+  64% {
+    filter: blur(1.8px);
+    transform: scale(0.972) translateY(-2px);
+  }
+  82% {
+    transform: scale(1.014);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+
 /* Astra : un champ d'étoiles qui scintille, pour que l'intro soit un ciel. */
 .lunea-intro__astra {
   position: absolute;
@@ -65,7 +95,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   opacity: 0.75;
   animation: lunea-astra-twinkle 6s ease-in-out infinite alternate;
   mix-blend-mode: screen;
-  filter: blur(0.3px);
+  filter: blur(2.4px);
 }
 @keyframes lunea-astra-twinkle {
   0%,
@@ -92,7 +122,8 @@ html:has(#lunea-intro-on) .lunea-intro,
   position: relative;
   width: clamp(260px, 60vmin, 540px);
   aspect-ratio: 1;
-  animation: lunea-mark-breathe 4.8s ease-in-out infinite;
+  animation: lunea-liquid-in 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, filter, opacity;
 }
 .lunea-intro__poster {
   position: absolute;
@@ -101,6 +132,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   height: 100%;
   padding: 4%;
   filter: drop-shadow(0 0 42px rgb(255 255 255 / 0.22));
+  animation: lunea-mark-breathe 4.8s 1.5s ease-in-out infinite;
 }
 @keyframes lunea-mark-breathe {
   0%,
@@ -112,14 +144,15 @@ html:has(#lunea-intro-on) .lunea-intro,
   }
 }
 
-/* Le mot : chromé, et un reflet qui le traverse lentement. */
+/* Le mot : chromé, en Geist, et un reflet qui le traverse lentement. Il entre
+   en dernier, encore flou, puis se pose (lunea-liquid-in). */
 .lunea-intro__word {
   margin-top: clamp(-20px, -2vmin, -8px);
-  font:
-    700 clamp(28px, 4.4vmin, 44px) / 1 Inter,
-    system-ui,
-    sans-serif;
-  letter-spacing: 0.01em;
+  font-family: var(--font-display, Geist), system-ui, sans-serif;
+  font-weight: 640;
+  font-size: clamp(30px, 4.9vmin, 48px);
+  line-height: 1;
+  letter-spacing: -0.025em;
   color: #e9ecef;
   background: linear-gradient(
     100deg,
@@ -135,9 +168,31 @@ html:has(#lunea-intro-on) .lunea-intro,
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation:
-    lunea-word-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both,
-    lunea-sheen 4.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    lunea-word-liquid 1300ms 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, filter, opacity;
 }
+@keyframes lunea-word-liquid {
+  0% {
+    opacity: 0;
+    filter: blur(20px);
+    transform: translateY(14px) scale(1.16);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(6px);
+  }
+  70% {
+    filter: blur(0.8px);
+    transform: translateY(-1px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+/* Le reflet chromé vit dans le dégradé du texte ; un second calque animé
+   n'est pas nécessaire, on garde une seule animation pour la fluidité. */
 @keyframes lunea-word-in {
   from {
     opacity: 0;
@@ -221,11 +276,14 @@ html:has(#lunea-intro-on) .lunea-intro,
   pointer-events: none;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__stage {
-  animation: lunea-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
-  will-change: transform, opacity;
+  animation: lunea-enter 920ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity, filter;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
-  animation: lunea-fade-out 760ms 160ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+  animation: lunea-sky-open 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.lunea-intro[data-phase="leaving"] .lunea-intro__astra {
+  animation: lunea-astra-open 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__foot {
   animation: lunea-fade-out 260ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
@@ -233,13 +291,45 @@ html:has(#lunea-intro-on) .lunea-intro,
 @keyframes lunea-enter {
   0% {
     transform: scale(1);
+    filter: blur(0);
     opacity: 1;
   }
-  60% {
-    opacity: 0.85;
+  55% {
+    opacity: 0.92;
+    filter: blur(0.4px);
   }
   100% {
-    transform: scale(2.8);
+    transform: scale(3.1);
+    filter: blur(7px);
+    opacity: 0;
+  }
+}
+/* Le fond se défloute à mesure que TradeVault grandit, puis s'efface. */
+@keyframes lunea-sky-open {
+  0% {
+    filter: blur(26px) saturate(1.15);
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  55% {
+    filter: blur(0) saturate(1);
+  }
+  100% {
+    filter: blur(0) saturate(1);
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+@keyframes lunea-astra-open {
+  0% {
+    filter: blur(2.4px);
+    opacity: 0.75;
+  }
+  60% {
+    filter: blur(0);
+  }
+  100% {
+    filter: blur(0);
     opacity: 0;
   }
 }
@@ -253,8 +343,17 @@ html:has(#lunea-intro-on) .lunea-intro,
   .lunea-intro__seed,
   .lunea-intro__shine,
   .lunea-intro__word,
-  .lunea-intro__foot {
+  .lunea-intro__foot,
+  .lunea-intro__logo,
+  .lunea-intro__poster {
     animation: none;
+  }
+  .lunea-intro__sky {
+    filter: none;
+    transform: none;
+  }
+  .lunea-intro__astra {
+    filter: blur(0.3px);
   }
   .lunea-intro__bar {
     animation: none;

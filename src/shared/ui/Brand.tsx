@@ -9,7 +9,12 @@ import { cn } from "./cn";
  */
 export function BrandWord({ className }: { className?: string }) {
   return (
-    <span className={cn("leading-none font-bold tracking-[-0.01em] whitespace-nowrap", className)}>
+    <span
+      className={cn(
+        "leading-none font-semibold tracking-[-0.025em] whitespace-nowrap [font-family:var(--font-display,Geist),system-ui,sans-serif]",
+        className,
+      )}
+    >
       TradeVault
     </span>
   );

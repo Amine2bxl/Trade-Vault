@@ -442,3 +442,10 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Scène : le buste est centré dans une colonne limitée à 540 px, avec une lueur derrière lui, une fine ligne de chrome entre la scène et la conversation, et une pastille de verre « Jarvis » en bas.
 - Particules : l'étalement du mode « débit » et l'écart au pointeur du shader du buste sont réduits (`shader.ts`).
 - Garde : les autres écrans et les autres modules en particules (globe, courbe) ne changent pas.
+
+## D-048 — L'entrée de TradeVault est liquide, le fond se défloute en grandissant
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-036
+- Contexte : le propriétaire veut une entrée très fluide et amorphe pour TradeVault, un fond flou qui se défloute quand le nom grandit, et un mot TradeVault plus propre et plus premium en haut.
+- Décision : dans l'intro (`lunea-intro.css`), la marque et le mot entrent par un fondu liquide (`lunea-liquid-in`, `lunea-word-liquid`) : flou 30 px → net, léger dépassement d'échelle, puis pause ; le mot passe en Geist, 640, serré (−0,025 em). Le ciel et les étoiles sont flous (26 px) pendant le chargement ; en sortie, le fond se défloute (`lunea-sky-open`) pendant que la scène grandit jusqu'à ×3,1 avec un léger flou de sortie.
+- Typo : le mot de la barre du haut (`.top-nav-wordmark`) et `BrandWord` passent en Geist demi-gras, serré, en dégradé de chrome discret.
+- Garde : la barre de chargement, le voile pré-hydratation et la sortie en zoom restent ; le mouvement réduit coupe les animations.
