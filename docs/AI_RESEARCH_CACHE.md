@@ -57,6 +57,24 @@ accessibilité, performance. À mesurer avant toute adoption.
 | Grainient, Jiro | payantes | sans objet | Non : dégradés et modèles génériques, contraires au design |
 | HorizonX | inconnue | site injoignable | Non évaluée |
 
+### Bibliothèques et concurrents, vus dans Chrome (TV-027)
+2026-12-29 · Claude Windows · À revoir le 2027-06-29
+Vérifié : pages publiques ouvertes dans le navigateur, licence et dépendances dans npm et GitHub.
+Pas vérifié : poids réel, accessibilité, code payant.
+- **EvilCharts** (Recharts et ECharts, à copier) : barres hachurées et graphiques en gris reprises
+  comme idées, sans code copié.
+- **BoardUI** : 110 composants, `boardui` 0.5.13 (MIT) est un outil en ligne de commande qui dépend de PostHog
+  (mesure d'audience). Non.
+- **metal-fx** 2.0.11 : MIT, aucune dépendance, React seulement. Reste un essai possible sur la vitrine.
+- **bencho** 0.2.0 : MIT dans npm, sans dépôt déclaré ; rien ne prouve que ce paquet vient de bencho.dev.
+- **Kobra** : plus de 120 composants shadcn/ui, partie payante ; le paquet npm `kobra` (2020) n'a aucun rapport.
+- **Grainient** (dégradés) et **Jiro** (modèles de sites, accès à vie payant) : rien pour l'application.
+- **HorizonX** : toujours pas évalué.
+- **Alltra** : noir et blanc, badges neutres, montants peu colorés. **Orbita** : journée en frise avec
+  l'heure courante. **Liquid Journal** : « meilleur setup » et « habitude la plus chère » en tête.
+- Retenu pour Statistiques : trois parties, un point par trade, pertes creuses ou hachurées.
+  Aucune dépendance ajoutée.
+
 ### Direction visuelle et formes de graphiques, avis de ChatGPT et Gemini
 2026-12-29 · Claude Mac · À revoir à la prochaine refonte
 Question posée dans leurs sites, sans donnée d'utilisateur. Réponses à lire comme des avis, pas des mesures.

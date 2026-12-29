@@ -44,10 +44,12 @@ function cellBackground(cell: DayCell | null, maxAbs: number): string {
   if (!cell || cell.count === 0) return "rgb(255 255 255 / 0.045)";
   if (cell.pnl === 0) return "rgb(255 255 255 / 0.12)";
   const a = alphaFor(cell.pnl, maxAbs);
-  return cell.pnl > 0
-    ? `rgb(var(--tv-chart-green-rgb) / ${a})`
-    : `rgb(var(--tv-chart-red-rgb) / ${a})`;
+  return cell.pnl > 0 ? `rgb(var(--tv-chart-green-rgb) / ${a})` : lossHatch(a);
 }
+
+/** Un jour perdant est hachuré : il se distingue d'un gain sans la couleur. */
+const lossHatch = (a: number) =>
+  `repeating-linear-gradient(135deg, rgb(var(--tv-chart-red-rgb) / ${a}) 0 2px, rgb(var(--tv-chart-red-rgb) / ${a * 0.35}) 2px 4px)`;
 
 export function ActivityHeatmap({
   trades,
@@ -416,10 +418,7 @@ export function ActivityHeatmap({
           ))}
           <span className="text-[10px] text-slate-500">{t("analytics.heatMore")}</span>
           <span className="ml-2 flex items-center gap-1">
-            <span
-              className="h-2.5 w-2.5 rounded-[2px]"
-              style={{ background: "rgb(var(--tv-chart-red-rgb) / 0.65)" }}
-            />
+            <span className="h-2.5 w-2.5 rounded-[2px]" style={{ background: lossHatch(0.9) }} />
             <span className="text-[10px] text-slate-500">{t("analytics.heatLoss")}</span>
           </span>
         </div>

@@ -1,56 +1,25 @@
 import { fill } from "@/shared/plural";
 import { lazyPage } from "@/shared/lazy-page";
-import { marketOf } from "@/domain/futuresContracts";
-import { Fragment, Suspense, useEffect, useMemo, useReducer, useState } from "react";
-import { openTrades } from "@/app/utils/navigate";
-import { InfoTip } from "@/shared/ui/InfoTip";
-import { Trade, isBreakEven } from "@/app/types";
-import { easternClockOf } from "@/domain/easternClock";
-import { computeStats, formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
-import {
-  computeQuantStats,
-  getSessionForTrade,
-  hasUnverifiedEtTime,
-  statsByHour,
-  winRateOf,
-  MIN_BUCKET_SAMPLE,
-  TradingSession,
-} from "@/domain/quantStats";
+import { Suspense, useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
+import type { Trade } from "@/app/types";
+import { computeStats, formatPct } from "@/domain/tradeCalcs";
+import { computeQuantStats, MIN_BUCKET_SAMPLE } from "@/domain/quantStats";
+import { analyticsInsights, type InsightBucket } from "@/domain/analyticsInsights";
 import { loadStartingBalance } from "@/app/store";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { nsKey, usePersistedValue, writeJSON } from "@/app/utils/persistence";
 import { useAccounts } from "@/app/contexts/AccountContext";
-import { cn } from "@/shared/ui/cn";
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-  Cell,
-  ComposedChart,
-  Line,
-  CartesianGrid,
-} from "recharts";
+import { usePageActions } from "@/app/contexts/PageActionsContext";
+import { nsKey, usePersistedValue, writeJSON } from "@/app/utils/persistence";
+import { useLiveTable } from "@/app/hooks/useLiveTable";
 import { useT } from "@/app/i18n/LanguageContext";
 import { LockedBlock, usePageLock } from "@/app/features/billing/PremiumGate";
-import { NewsDaysCard } from "./NewsDaysCard";
-import { ActivityHeatmap } from "./ActivityHeatmap";
-import { TradingRadar } from "./TradingRadar";
-import { analyticsInsights, type InsightBucket } from "@/domain/analyticsInsights";
-import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
-import DitherDonutChart, { type DonutSegment } from "./DitherDonutChart";
-import { ChartCard, ChartEmpty } from "./ChartCard";
-import { NEUTRAL_BAR, WR_LINE } from "./analyticsChartTheme";
+import { formatMoney } from "@/shared/currency";
+import { isoDayName, weekdayNames } from "@/shared/weekday";
 import {
-  Button,
   EmptyState,
   PageContainer,
-  Disclosure,
   FilterControls,
   FilterSection,
-  Card,
   Kpi,
   KpiGrid,
   RangePicker,
@@ -58,23 +27,17 @@ import {
   rangeBounds,
   type RangeValue,
 } from "@/shared/ui";
-import {
-  AXIS_TICK,
-  BAR_FILL_GREEN,
-  BAR_FILL_RED,
-  BAR_MAX,
-  BAR_RADIUS,
-  BAR_RADIUS_H,
-  useChartAnimation,
-  EQUITY_GRID,
-  moneyAxisProps,
-  tooltipStyle,
-  formatAxisMoney,
-} from "@/app/trading/chartTheme";
-import { usePageActions } from "@/app/contexts/PageActionsContext";
-import EquityChart from "@/app/trading/EquityChart";
-import { formatMoney } from "@/shared/currency";
-import { useLiveTable } from "@/app/hooks/useLiveTable";
+import { ActivityHeatmap } from "./ActivityHeatmap";
+import { EdgeTable } from "./EdgeTable";
+import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
+import { NewsDaysCard } from "./NewsDaysCard";
+import { ProfileCard } from "./ProfileCard";
+import { ResultDotsCard } from "./ResultDotsCard";
+import { RhythmCard } from "./RhythmCard";
+import { SessionGridCard } from "./SessionGridCard";
+import { StatsResult } from "./StatsResult";
+import { weekDaysWith } from "./statsModel";
+import "./analytics.css";
 
 const SeasonalitySection = lazyPage(() =>
   import("@/app/features/seasonality/Seasonality").then((m) => ({
@@ -82,37 +45,8 @@ const SeasonalitySection = lazyPage(() =>
   })),
 );
 
-/** Rang d'un jour `getDay()` dans une semaine qui commence le lundi. */
-const mondayFirst = (day: number) => (day + 6) % 7;
-
-/** Lundi à vendredi toujours ; samedi et dimanche dès qu'ils portent un trade. */
-function weekDaysWith(count: Record<number, number>): number[] {
-  return [1, 2, 3, 4, 5, 6, 0].filter((d) => (d >= 1 && d <= 5) || (count[d] ?? 0) > 0);
-}
-
-interface KpiItem {
-  label: string;
-  value: string;
-  sub: string;
-  tone: "neutral" | "pos" | "neg" | "warn";
-  info: string;
-}
-
-const kpiTile = (m: KpiItem) => (
-  <Kpi
-    key={m.label}
-    label={m.label}
-    value={m.value}
-    /* La légende passe à la ligne au lieu d'être coupée. */
-    hint={m.sub}
-    wrapHint
-    /* Les montants P&L portent leur signe ; les ratios restent en encre
-       blanche, l'orange dit seulement « à surveiller ». */
-    tone={m.tone}
-    adornment={<InfoTip text={m.info} />}
-  />
-);
-import { isoDayName, weekdayNames } from "@/shared/weekday";
+/** Sous ce nombre, un seul trade déplace encore visiblement chaque ratio. */
+const MIN_READABLE_SAMPLE = 20;
 
 interface AnalyticsProps {
   trades: Trade[];
@@ -148,25 +82,7 @@ const weekdayOf = (date: string) => new Date(`${date}T12:00:00`).getDay();
 const ALL_PERIOD: RangeValue<AnalyticsPeriod> = { kind: "preset", preset: "all" };
 const NO_DAYS: string[] = [];
 
-/** L'étiquette d'une tranche, sur deux lignes : droite, et entière au téléphone. */
-function RangeTick({ x, y, payload }: { x?: number; y?: number; payload?: { value: string } }) {
-  const [from, to] = String(payload?.value ?? "").split(" → ");
-  return (
-    <text x={x} y={y} textAnchor="middle" {...AXIS_TICK} fontSize={10}>
-      <tspan x={x} dy="0.8em">
-        {to ? `${from} →` : from}
-      </tspan>
-      {to && (
-        <tspan x={x} dy="1.2em">
-          {to}
-        </tspan>
-      )}
-    </text>
-  );
-}
-
 export default function Analytics({ trades }: AnalyticsProps) {
-  const chartAnimation = useChartAnimation();
   const { t, lang } = useT();
   const { user } = useAuth();
   const { activeId } = useAccounts();
@@ -240,255 +156,15 @@ export default function Analytics({ trades }: AnalyticsProps) {
       active = false;
     };
   }, [user?.id, activeId, liveRev]);
-  const [showMore, setShowMore] = useState(false);
   const seasonalityLocked = usePageLock("seasonality");
-  const DAY_NAMES = jours;
-  const MONTH_NAMES_SHORT = useMemo(
-    () =>
-      Array.from({ length: 12 }, (_, i) =>
-        new Intl.DateTimeFormat(locale, { month: "short" }).format(new Date(2000, i, 1)),
-      ),
-    [locale],
-  );
-  // Mémoïsé : recalculé à chaque rendu (un survol du camembert en déclenche),
-  // `stats` donnait de nouvelles identités aux séries, et Recharts rejouait
-  // l'animation de chaque graphique pour des valeurs identiques.
+  // Mémoïsés : recalculés à chaque rendu, ils donneraient de nouvelles
+  // identités aux séries, et la courbe rejouerait son animation.
   const stats = useMemo(() => computeStats(cutoffTrades), [cutoffTrades]);
-  const dayOfWeekData = useMemo(
-    () =>
-      Object.entries(stats.pnlByDayOfWeek)
-        .sort(([a], [b]) => mondayFirst(Number(a)) - mondayFirst(Number(b)))
-        .map(([day, data]) => {
-          // `winRateOf` : plancher d'échantillon unique ; `null` coupe la ligne
-          // au lieu de tracer « 0 % » ou « 100 % » sur un ou deux trades.
-          const wr = winRateOf(data);
-          return {
-            day: DAY_NAMES[parseInt(day)],
-            pnl: Math.round(data.pnl * 100) / 100,
-            trades: data.count,
-            winRate: wr === null ? null : Math.round(wr * 100),
-          };
-        }),
-    [stats.pnlByDayOfWeek, DAY_NAMES],
-  );
-  const strategyData = useMemo(
-    () =>
-      Object.entries(stats.pnlByStrategy)
-        .map(([strategy, data]) => {
-          const wr = winRateOf(data);
-          return {
-            strategy,
-            pnl: Math.round(data.pnl * 100) / 100,
-            trades: data.count,
-            winRate: wr === null ? null : Math.round(wr * 100),
-          };
-        })
-        .sort((a, b) => b.pnl - a.pnl),
-    [stats.pnlByStrategy],
-  );
-  const winLossData = useMemo<DonutSegment[]>(() => {
-    // Donut LUNEA en noir, blanc et gris : le canvas ne lit pas les variables
-    // CSS, on pose directement les valeurs (gagnant clair, perdant gris,
-    // neutre gris foncé). Aucun vert hors des montants de P&L.
-    const arr: DonutSegment[] = [
-      { name: t("common.win"), value: stats.wins, color: "#f2f4f6" },
-      { name: t("common.loss"), value: stats.losses, color: "#7b8492" },
-    ];
-    if (stats.breakEven > 0)
-      arr.push({ name: t("common.be"), value: stats.breakEven, color: "#3d434c" });
-    return arr;
-  }, [stats.wins, stats.losses, stats.breakEven, t]);
-  const pnlDistribution = useMemo(() => {
-    const m = (v: number) => formatMoney(v, { whole: true });
-    // Une seule grammaire de couleurs : rouge pour les pertes, gris pour le
-    // neutre, vert pour les gains — les mêmes remplissages que les barres P&L.
-    const b = [
-      { range: `< ${m(-500)}`, count: 0, fill: BAR_FILL_RED },
-      { range: `${m(-500)} → ${m(-200)}`, count: 0, fill: BAR_FILL_RED },
-      { range: `${m(-200)} → ${m(0)}`, count: 0, fill: BAR_FILL_RED },
-      { range: t("common.be"), count: 0, fill: NEUTRAL_BAR },
-      { range: `${m(0)} → ${m(200)}`, count: 0, fill: BAR_FILL_GREEN },
-      { range: `${m(200)} → ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
-      { range: `> ${m(500)}`, count: 0, fill: BAR_FILL_GREEN },
-    ];
-    for (const trade of cutoffTrades) {
-      if (isBreakEven(trade)) b[3].count++;
-      else if (trade.pnl < -500) b[0].count++;
-      else if (trade.pnl < -200) b[1].count++;
-      else if (trade.pnl < 0) b[2].count++;
-      else if (trade.pnl < 200) b[4].count++;
-      else if (trade.pnl < 500) b[5].count++;
-      else b[6].count++;
-    }
-    return b;
-  }, [cutoffTrades, t]);
-  const symbolData = useMemo(() => {
-    const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
-    for (const t of cutoffTrades) {
-      const m = (map[marketOf(t.symbol) ?? "—"] ??= { pnl: 0, count: 0, wins: 0, be: 0 });
-      m.pnl += t.pnl;
-      m.count++;
-      if (isBreakEven(t)) m.be++;
-      else if (t.pnl > 0) m.wins++;
-    }
-    return Object.entries(map)
-      .map(([symbol, data]) => ({
-        symbol,
-        pnl: Math.round(data.pnl * 100) / 100,
-        trades: data.count,
-        winRate: winRateOf({
-          pnl: data.pnl,
-          count: data.count,
-          wins: data.wins,
-          breakEven: data.be,
-        }),
-      }))
-      .sort((a, b) => b.pnl - a.pnl);
-  }, [cutoffTrades]);
-  const monthlyData = useMemo(() => {
-    const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
-    for (const t of cutoffTrades) {
-      const k = t.date.substring(0, 7);
-      if (!map[k]) map[k] = { pnl: 0, count: 0, wins: 0, be: 0 };
-      map[k].pnl += t.pnl;
-      map[k].count++;
-      if (isBreakEven(t)) map[k].be++;
-      else if (t.pnl > 0) map[k].wins++;
-    }
-    return Object.entries(map)
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([key, data]) => {
-        const [y, m] = key.split("-");
-        const wr = winRateOf({ count: data.count, wins: data.wins, breakEven: data.be, pnl: 0 });
-        return {
-          month: `${MONTH_NAMES_SHORT[parseInt(m) - 1]} '${y.slice(-2)}`,
-          pnl: Math.round(data.pnl * 100) / 100,
-          trades: data.count,
-          winRate: wr === null ? null : Math.round(wr * 100),
-        };
-      });
-  }, [cutoffTrades, MONTH_NAMES_SHORT]);
-  // Une seule source pour les quatre écrans qui l'affichent (Accueil, Analyse,
-  // Rapports, Jarvis) : `computeStats`.
-  const isProfitable = stats.profitFactor !== null && stats.profitFactor > 1;
-
   const quant = useMemo(
     () => computeQuantStats(cutoffTrades, startingBalance),
     [cutoffTrades, startingBalance],
   );
-  /* Semaines et « ce qui marche » : calculés par `domain/analyticsInsights`
-     (pur, testé) — la page ne fait que mettre en forme. */
   const insights = useMemo(() => analyticsInsights(cutoffTrades), [cutoffTrades]);
-  const insightTiles = useMemo(() => {
-    const dayName = (k: string) => isoDayName(locale, k);
-    const hourName = (k: string) => `${k.padStart(2, "0")}:00`;
-    const same = (k: string) => k;
-    const tile = (label: string, b: InsightBucket | null, name: (k: string) => string) => ({
-      label,
-      value: b ? name(b.key) : "—",
-      hint: b
-        ? fill(t("analytics.s.tileHint"), {
-            pnl: formatMoney(b.pnl, { signed: true }),
-            n: b.count,
-            wr: b.winRate === null ? "—" : formatPct(b.winRate),
-          })
-        : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE)),
-      // La valeur est un NOM (setup, jour, heure) : encre blanche ; son P&L
-      // signé est dans la mention.
-      tone: "neutral" as const,
-    });
-    return [
-      tile(t("analytics.s.bestSetup"), insights.setup.best, same),
-      tile(t("analytics.s.worstSetup"), insights.setup.worst, same),
-      tile(t("analytics.s.bestSymbol"), insights.symbol.best, same),
-      tile(t("analytics.s.bestDay"), insights.day.best, dayName),
-      tile(t("analytics.s.bestHour"), insights.hour.best, hourName),
-      tile(t("analytics.s.worstHour"), insights.hour.worst, hourName),
-      {
-        label: t("analytics.s.winStreak"),
-        value: String(insights.longestWinStreak),
-        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
-        tone: "neutral" as const,
-      },
-      {
-        label: t("analytics.s.lossStreak"),
-        value: String(insights.longestLossStreak),
-        hint: fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length }),
-        tone: "neutral" as const,
-      },
-    ];
-  }, [insights, locale, t, cutoffTrades.length]);
-
-  // Per-setup table: WR / expectancy / PF / avg R for every strategy used
-  const setupTable = useMemo(() => {
-    const byStrategy: Record<string, Trade[]> = {};
-    for (const tr of cutoffTrades) {
-      (byStrategy[tr.strategy] ??= []).push(tr);
-    }
-    return Object.entries(byStrategy)
-      .map(([strategy, list]) => {
-        const one = computeStats(list);
-        // Les TOTAUX restent affichés quel que soit l'échantillon (une somme est
-        // vraie à toute taille) ; seuls les RATIOS attendent d'être fondés.
-        const enoughSample = one.wins + one.losses >= MIN_BUCKET_SAMPLE;
-        return {
-          strategy,
-          count: one.totalTrades,
-          pnl: one.totalPnl,
-          winRate: enoughSample ? one.winRate : null,
-          expectancy: one.totalPnl / one.totalTrades,
-          profitFactor: enoughSample ? one.profitFactor : null,
-          avgR: one.rSampleSize >= MIN_BUCKET_SAMPLE ? one.avgRR : null,
-        };
-      })
-      .sort((a, b) => b.pnl - a.pnl);
-  }, [cutoffTrades]);
-
-  // Session (rows) × weekday (columns) PnL heatmap
-  const SESSIONS: TradingSession[] = ["london", "newyork", "asia"];
-  const heatmap = useMemo(() => {
-    const map: Record<string, { pnl: number; count: number }> = {};
-    const byDay: Record<number, number> = {};
-    let maxAbs = 0;
-    for (const tr of cutoffTrades) {
-      const s = getSessionForTrade(tr);
-      if (!s) continue;
-      // Même horloge que la session : le jour de New York quand l'instant est
-      // prouvé (un trade de 20 h ET est déjà le lendemain à Paris).
-      const dow = easternClockOf(tr.entryAt)?.weekday ?? new Date(tr.date + "T12:00:00").getDay();
-      byDay[dow] = (byDay[dow] ?? 0) + 1;
-      const k = `${s}-${dow}`;
-      if (!map[k]) map[k] = { pnl: 0, count: 0 };
-      map[k].pnl += tr.pnl;
-      map[k].count++;
-    }
-    for (const v of Object.values(map)) maxAbs = Math.max(maxAbs, Math.abs(v.pnl));
-    return { map, maxAbs, byDay };
-  }, [cutoffTrades]);
-  const weekDays = weekDaysWith(heatmap.byDay);
-
-  // Broker and unreviewed CSV clocks cannot be assumed Eastern.
-  const unverifiedTimeCount = useMemo(
-    () => cutoffTrades.filter(hasUnverifiedEtTime).length,
-    [cutoffTrades],
-  );
-
-  // Win rate per entry hour
-  const hourData = useMemo(() => {
-    const byHour = statsByHour(cutoffTrades);
-    return Object.entries(byHour)
-      .map(([h, b]) => ({
-        hour: `${h}h`,
-        h: Number(h),
-        pnl: Math.round(b.pnl * 100) / 100,
-        // `null` et non 0 : Recharts interrompt la ligne, ce qui SE VOIT.
-        // Tracer 0 % pour un bucket sans échantillon suffisant affichait « heure
-        // catastrophique » là où il n'y a simplement pas de données.
-        winRate: winRateOf(b) !== null ? Math.round(winRateOf(b)! * 100) : null,
-        trades: b.count,
-      }))
-      .sort((a, b) => a.h - b.h);
-  }, [cutoffTrades]);
 
   const pageControls = useMemo(
     () => (
@@ -580,828 +256,119 @@ export default function Analytics({ trades }: AnalyticsProps) {
       </div>
     );
 
-  /* Un taux de réussite ne se juge pas seul : à gain moyen 2,5 fois la perte
-     moyenne, 29 % suffisent à ne rien perdre. Trades décidés seulement, comme
-     le taux affiché au-dessus. */
-  const breakEvenRate =
-    stats.payoffRatio !== null && stats.wins + stats.losses >= MIN_BUCKET_SAMPLE
-      ? 1 / (1 + stats.payoffRatio)
-      : null;
-
-  const mainKpis: KpiItem[] = [
-    {
-      label: t("dashboard.avgRR"),
-      value: stats.avgRR === null ? "—" : `${stats.avgRR.toFixed(2)}R`,
-      // Le n du R moyen n'est pas celui de la période : seuls les
-      // trades au risque initial connu le portent.
-      sub: fill(t("quant.rSample"), { n: stats.rSampleSize, total: stats.totalTrades }),
-      tone: "neutral" as const,
-      info: t("quant.infoAvgRR"),
-    },
-    {
-      label: t("analytics.ob.avgWin"),
-      value: stats.wins > 0 ? formatPnl(stats.avgWin) : "—",
-      sub:
-        stats.avgWinR !== null
-          ? `+${stats.avgWinR.toFixed(2)}R`
-          : fill(t("count.wins"), { n: stats.wins }),
-      tone: "pos" as const,
-      info: t("quant.infoAvgWin"),
-    },
-    {
-      label: t("analytics.ob.avgLoss"),
-      value: stats.losses > 0 ? formatPnl(stats.avgLoss) : "—",
-      sub:
-        stats.avgLossR !== null
-          ? `${stats.avgLossR.toFixed(2)}R`
-          : fill(t("count.losses"), { n: stats.losses }),
-      tone: "neg" as const,
-      info: t("quant.infoAvgLoss"),
-    },
-    {
-      label: t("analytics.ob.maxDd"),
-      value: formatMoney(stats.maxDrawdown, { whole: true }),
-      sub: t("quant.maxDdSub"),
-      tone: "neutral" as const,
-      info: t("quant.infoMaxDd"),
-    },
-  ];
-  const moreKpis: KpiItem[] = [
-    {
-      label: t("quant.payoff"),
-      value: stats.payoffRatio === null ? "—" : stats.payoffRatio.toFixed(2),
-      sub: t("analytics.s.winLossSizeSub"),
-      tone:
-        stats.payoffRatio !== null && stats.payoffRatio < 1
-          ? ("warn" as const)
-          : ("neutral" as const),
-      info: t("quant.infoPayoff"),
-    },
-    {
-      label: t("quant.consistency"),
-      value: quant.consistencyScore !== null ? `${quant.consistencyScore.toFixed(0)}/100` : "—",
-      sub:
-        quant.bestDayShare !== null
-          ? `${t("quant.bestDay")} ${(quant.bestDayShare * 100).toFixed(0)}%`
-          : "—",
-      tone:
-        quant.consistencyScore === null || quant.consistencyScore >= 60
-          ? ("neutral" as const)
-          : ("warn" as const),
-      info: t("quant.infoConsistency"),
-    },
-    {
-      label: t("quant.recovery"),
-      value:
-        quant.recoveryDays === null
-          ? "—"
-          : quant.recoveryDays === -1
-            ? t("quant.inDrawdown")
-            : `${quant.recoveryDays} ${t("quant.daysShort")}`,
-      sub: t("quant.recoverySub"),
-      tone: quant.recoveryDays === -1 ? ("warn" as const) : ("neutral" as const),
-      info: t("quant.infoRecovery"),
-    },
-    {
-      label: "Kelly",
-      value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "—",
-      sub: t("quant.kellyHint"),
-      tone: quant.kelly !== null && quant.kelly <= 0 ? ("warn" as const) : ("neutral" as const),
-      info: t("quant.infoKelly"),
-    },
-  ];
+  /* LES REPÈRES — calculés par `domain/analyticsInsights` (pur, testé), chacun
+     au pied de la partie qu'il résume. La valeur est un NOM : encre blanche,
+     son P&L signé est dans la mention. */
+  const best = (label: string, b: InsightBucket | null, name = (k: string) => k) => (
+    <Kpi
+      key={label}
+      label={label}
+      value={b ? name(b.key) : "—"}
+      hint={
+        b
+          ? fill(t("analytics.s.tileHint"), {
+              pnl: formatMoney(b.pnl, { signed: true }),
+              n: b.count,
+              wr: b.winRate === null ? "—" : formatPct(b.winRate),
+            })
+          : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE))
+      }
+      wrapHint
+    />
+  );
+  const streak = (label: string, n: number) => (
+    <Kpi
+      label={label}
+      value={String(n)}
+      hint={fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length })}
+    />
+  );
+  const hourName = (k: string) => `${k.padStart(2, "0")}:00`;
 
   return (
     <PageContainer>
-      <div className="tv-col space-y-3 md:space-y-4">
-        {/* LE BANDEAU DES RÉSULTATS — quatre chiffres qui répondent d'un coup d'œil :
-            combien, avec quel taux, pour quel facteur, par trade. */}
-        <Card className="animate-fade-in-up stagger-1 p-4 md:p-5">
-          <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr_1fr] md:gap-5">
-            <div className="min-w-0">
-              <span className="tv-label text-slate-500">{t("analytics.ob.netPnl")}</span>
-              <div
-                className={cn(
-                  "tv-figure mt-1 text-3xl leading-none md:text-4xl",
-                  stats.totalPnl > 0
-                    ? "text-[var(--tv-chart-green)]"
-                    : stats.totalPnl < 0
-                      ? "text-[var(--tv-chart-red)]"
-                      : "text-white",
-                )}
-              >
-                {formatPnl(stats.totalPnl)}
-              </div>
-              <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>{fill(t("analytics.ob.nTrades"), { n: cutoffTrades.length })}</span>
-              </div>
-            </div>
-
-            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
-              <span className="tv-label text-slate-500">{t("analytics.profitFactor")}</span>
-              <div className="mt-1 flex flex-wrap items-baseline gap-2">
-                <span className="tv-figure text-2xl leading-none text-white md:text-3xl">
-                  {stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2)}
-                </span>
-                {stats.profitFactor !== null && (
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold",
-                      isProfitable
-                        ? "border-white/12 bg-white/[0.06] text-white"
-                        : "border-[var(--tv-chart-red)]/25 bg-[var(--tv-chart-red)]/[0.08] text-[var(--tv-chart-red)]",
-                    )}
-                  >
-                    {isProfitable ? t("analytics.profitable") : t("analytics.losing")}
-                  </span>
-                )}
-              </div>
-              {/* Le ratio en mots : une barre graduée jusqu'à 3 ne disait rien
-                  de ce que 1,61 veut dire. */}
-              {stats.profitFactor !== null && (
-                <p className="tv-row-label mt-1.5">
-                  {fill(t("analytics.s.pfPlain"), {
-                    won: formatMoney(stats.profitFactor),
-                    lost: formatMoney(1, { whole: true }),
-                  })}
-                </p>
-              )}
-              <div className="tv-row-label mt-1.5 flex items-baseline gap-1.5">
-                <span className="tv-figure text-[var(--tv-chart-green)]">
-                  {formatPnl(stats.grossProfit)}
-                </span>
-                <span className="text-slate-600">÷</span>
-                <span className="tv-figure text-[var(--tv-chart-red)]">
-                  {formatPnl(-stats.grossLoss)}
-                </span>
-              </div>
-            </div>
-
-            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
-              <span className="tv-label text-slate-500">{t("analytics.winRateLabel")}</span>
-              <div className="tv-figure mt-1 text-2xl leading-none text-white md:text-3xl">
-                {formatWinRate(stats)}
-              </div>
-              <div className="tv-row-label mt-1.5 flex flex-wrap items-center gap-x-2">
-                <span>{fill(t("count.wins"), { n: stats.wins })}</span>
-                <span className="text-slate-600">·</span>
-                <span>{fill(t("count.losses"), { n: stats.losses })}</span>
-                {stats.breakEven > 0 && (
-                  <>
-                    <span className="text-slate-600">·</span>
-                    <span>{fill(t("count.flat"), { n: stats.breakEven })}</span>
-                  </>
-                )}
-              </div>
-              {breakEvenRate !== null && (
-                <p className="tv-row-label mt-0.5" title={t("analytics.s.breakEvenHint")}>
-                  {fill(t("analytics.s.breakEvenAt"), { pct: formatPct(breakEvenRate) })}
-                </p>
-              )}
-            </div>
-
-            <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
-              <span className="tv-label text-slate-500">{t("quant.expectancy")}</span>
-              <div
-                className={cn(
-                  "tv-figure mt-1 text-2xl leading-none md:text-3xl",
-                  quant.expectancy > 0
-                    ? "text-[var(--tv-chart-green)]"
-                    : quant.expectancy < 0
-                      ? "text-[var(--tv-chart-red)]"
-                      : "text-white",
-                )}
-              >
-                {formatPnl(quant.expectancy)}
-              </div>
-              <div className="tv-row-label mt-1.5">
-                {quant.expectancyR === null
-                  ? t("analytics.ob.perTrade")
-                  : `${quant.expectancyR >= 0 ? "+" : ""}${quant.expectancyR.toFixed(2)}R · ${t("analytics.ob.perTrade")}`}
-              </div>
-            </div>
-          </div>
-        </Card>
-        {stats.totalTrades < MIN_READABLE_SAMPLE && (
-          <p className="tv-row-label px-1">
-            {fill(t("analytics.s.smallSample"), { n: stats.totalTrades })}
-          </p>
-        )}
-        <nav className="flex flex-wrap gap-1.5" aria-label={t("analytics.s.jump")}>
-          {(
-            [
-              ["overview", "analytics.viewOverview"],
-              ["execution", "analytics.viewExecution"],
-              ["timing", "analytics.viewTiming"],
-            ] as const
-          ).map(([id, label]) => (
-            <Button
-              key={id}
-              variant="ghost"
-              size="sm"
-              onClick={() =>
-                document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
-            >
-              {t(label)}
-            </Button>
-          ))}
-        </nav>
-        <div className="animate-fade-in space-y-8">
-          <section
-            id="overview"
-            className="scroll-mt-24 space-y-3 md:space-y-4"
-            aria-label={t("analytics.viewOverview")}
-          >
-            <SectionHead title={t("analytics.viewOverview")} />
-            <KpiGrid cols={4}>{mainKpis.map(kpiTile)}</KpiGrid>
-            {/* Mesures d'appoint, repliées : elles demandent d'être comprises
-                avant d'être suivies, et l'une d'elles parle de taille de
-                position. */}
-            <Disclosure title={t("analytics.moreMeasures")} open={showMore} onChange={setShowMore}>
-              <KpiGrid cols={4}>{moreKpis.map(kpiTile)}</KpiGrid>
-            </Disclosure>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              <ChartCard
-                title={t("analytics.equityCurve")}
-                className="md:col-span-2 stagger-2 overflow-hidden"
-              >
-                <div className="h-44 md:h-56 chart-draw">
-                  <EquityChart data={stats.equityCurve} />
-                </div>
-              </ChartCard>
-              <ChartCard title={t("analytics.winLoss")} className="stagger-3">
-                <DitherDonutChart
-                  segments={winLossData}
-                  centerValue={formatWinRate(stats)}
-                  centerLabel={
-                    stats.breakEven > 0 ? t("analytics.winRateExclBe") : t("analytics.winRateLabel")
-                  }
-                />
-              </ChartCard>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
-              <ActivityHeatmap trades={cutoffTrades} locale={locale} className="stagger-2" />
-              <TradingRadar
-                stats={stats}
-                quant={quant}
-                payoffRatio={stats.payoffRatio}
-                className="stagger-3"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 gap-4">
-              <ChartCard
-                title={t("analytics.monthlyPerformance")}
-                hint={t("analytics.monthlyPerformanceSub")}
-                className="stagger-4"
-                legend={[
-                  { label: t("journal.colPnl"), kind: "pnl" },
-                  { label: t("analytics.winRateLabel"), kind: "line" },
-                ]}
-              >
-                {monthlyData.length > 0 ? (
-                  <div className="h-44 md:h-52">
-                    <ResponsiveContainer debounce={100} width="100%" height="100%">
-                      <ComposedChart data={monthlyData}>
-                        <CartesianGrid {...EQUITY_GRID} />
-                        <XAxis dataKey="month" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                        <YAxis yAxisId="left" {...moneyAxisProps(monthlyData.map((d) => d.pnl))} />
-                        <YAxis
-                          yAxisId="right"
-                          orientation="right"
-                          tick={AXIS_TICK}
-                          tickFormatter={(v) => `${v}%`}
-                          axisLine={false}
-                          tickLine={false}
-                          domain={[0, 100]}
-                          width={35}
-                        />
-                        {/* Deux séries, deux axes visibles. Le R moyen avait un axe
-                            masqué : sa courbe ne se lisait contre rien. Il reste
-                            au R moyen de la synthèse et au tableau des setups. */}
-                        <Tooltip
-                          {...tooltipStyle}
-                          labelFormatter={(label: any, rows: any) =>
-                            rows?.[0]
-                              ? `${label} · ${fill(t("analytics.ob.nTrades"), { n: rows[0].payload.trades })}`
-                              : label
-                          }
-                          formatter={(value: any, name: any) => {
-                            if (name === "winRate")
-                              return [`${value}%`, t("analytics.winRateLabel")];
-                            return [formatMoney(Number(value)), t("journal.colPnl")];
-                          }}
-                        />
-                        <Bar
-                          yAxisId="left"
-                          dataKey="pnl"
-                          radius={BAR_RADIUS}
-                          maxBarSize={BAR_MAX}
-                          {...chartAnimation}
-                        >
-                          {monthlyData.map((e, i) => (
-                            <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                          ))}
-                        </Bar>
-                        <Line
-                          yAxisId="right"
-                          dataKey="winRate"
-                          {...WR_LINE}
-                          name="winRate"
-                          {...chartAnimation}
-                        />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <ChartEmpty label={t("analytics.noData")} className="h-44 md:h-52" />
-                )}
-              </ChartCard>
-            </div>
-
-            {/* CE QUI MARCHE — meilleur et pire setup, marché, jour, heure de
-                  New York ; au moins cinq trades par case, avec leur n. */}
-            <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
-              <h3 className="tv-title mb-3">{t("analytics.s.whatWorks")}</h3>
-              <KpiGrid cols={4}>
-                {insightTiles.map((k) => (
-                  <Kpi
-                    key={k.label}
-                    label={k.label}
-                    value={k.value}
-                    hint={k.hint}
-                    tone={k.tone}
-                    wrapHint
-                  />
-                ))}
-              </KpiGrid>
-            </Card>
-          </section>
-          <section
-            id="execution"
-            className="scroll-mt-24 space-y-3 md:space-y-4"
-            aria-label={t("analytics.viewExecution")}
-          >
-            <SectionHead title={t("analytics.viewExecution")} />
-            <Card className="overflow-hidden animate-fade-in-up stagger-2">
-              <div className="px-4 md:px-5 py-3 border-b border-white/[0.06]">
-                <h3 className="tv-title">{t("analytics.setupTable")}</h3>
-              </div>
-              {/* Sur téléphone, le tableau garde ses quatre colonnes essentielles
-                (setup, trades, win rate, P&L) au lieu d'imposer 640px de large
-                et de faire défiler la carte de côté. */}
-              <div>
-                <table className="w-full sm:min-w-[640px]">
-                  <thead>
-                    <tr className="border-b border-white/[0.06]">
-                      {[
-                        t("analytics.setupCol"),
-                        t("stats.trades"),
-                        t("analytics.wrCol"),
-                        t("quant.expectancy"),
-                        "PF",
-                        `${t("dashboard.avgRR")}`,
-                        t("journal.colPnl"),
-                      ].map((h, i) => (
-                        <th
-                          key={i}
-                          className={cn(
-                            "tv-label px-3 sm:px-4 py-2.5 text-slate-500",
-                            i === 0 ? "text-left" : "text-right",
-                            i >= 3 && i <= 5 && "hidden sm:table-cell",
-                          )}
-                        >
-                          {h}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-white/[0.04]">
-                    {setupTable.map((row) => (
-                      <tr key={row.strategy} className="hover:bg-white/[0.02] transition-colors">
-                        {/* Un nom de setup long élargissait le tableau au-delà de
-                          l'écran : il se tronque, le nom complet reste au survol. */}
-                        <td
-                          title={row.strategy}
-                          className="px-3 py-2.5 text-xs font-bold text-white sm:px-4"
-                        >
-                          {/* `max-width` n'est pas tenu sur une cellule de tableau :
-                            la borne vit sur un bloc intérieur. */}
-                          <button
-                            type="button"
-                            onClick={() => openTrades({ strategy: row.strategy })}
-                            title={t("links.tradesWith").replace("{v}", row.strategy)}
-                            className="block max-w-[9.5rem] truncate text-left underline-offset-2 hover:underline sm:max-w-none"
-                          >
-                            {row.strategy}
-                          </button>
-                        </td>
-                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-slate-400 text-right">
-                          <button
-                            type="button"
-                            onClick={() => openTrades({ strategy: row.strategy })}
-                            aria-label={t("links.tradesWith").replace("{v}", row.strategy)}
-                            className="underline-offset-2 hover:text-white hover:underline"
-                          >
-                            {row.count}
-                          </button>
-                        </td>
-                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
-                          <span
-                            className={cn(
-                              "font-semibold",
-                              row.winRate === null ? "text-slate-500" : "text-slate-200",
-                            )}
-                          >
-                            {row.winRate === null ? "—" : formatPct(row.winRate)}
-                          </span>
-                        </td>
-                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
-                          <span className="font-semibold text-slate-200">
-                            {formatPnl(row.expectancy)}
-                          </span>
-                        </td>
-                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right text-slate-300 sm:table-cell">
-                          {/* « — » sous l'échantillon minimum : ne rien affirmer vaut
-                            mieux qu'affirmer sur trois trades. */}
-                          {row.profitFactor === null ? "—" : row.profitFactor.toFixed(2)}
-                        </td>
-                        <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
-                          {row.avgR === null ? (
-                            <span className="text-slate-600">—</span>
-                          ) : (
-                            <span className="font-semibold text-slate-200">
-                              {row.avgR >= 0 ? "+" : ""}
-                              {row.avgR.toFixed(2)}R
-                            </span>
-                          )}
-                        </td>
-                        <td className="tv-figure tv-figure-secondary px-4 py-2.5 text-xs text-right">
-                          <span
-                            className={cn(
-                              "font-bold",
-                              row.pnl >= 0
-                                ? "text-[var(--tv-chart-green)]"
-                                : "text-[var(--tv-chart-red)]",
-                            )}
-                          >
-                            {formatPnl(row.pnl)}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </Card>
-            <div className="grid gap-3 md:grid-cols-2 md:gap-4 2xl:grid-cols-4">
-              <ExecutionMatrixCard trades={cutoffTrades} />
-              <ChartCard title={t("analytics.pnlDistribution")} className="stagger-3">
-                <div className="h-40 md:h-48">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <BarChart data={pnlDistribution}>
-                      <CartesianGrid {...EQUITY_GRID} />
-                      <XAxis
-                        dataKey="range"
-                        tick={<RangeTick />}
-                        interval={0}
-                        axisLine={false}
-                        tickLine={false}
-                        height={35}
-                      />
-                      <YAxis
-                        tick={AXIS_TICK}
-                        axisLine={false}
-                        tickLine={false}
-                        allowDecimals={false}
-                      />
-                      <Tooltip {...tooltipStyle} />
-                      <Bar
-                        dataKey="count"
-                        radius={BAR_RADIUS}
-                        maxBarSize={BAR_MAX}
-                        {...chartAnimation}
-                      >
-                        {pnlDistribution.map((e, i) => (
-                          <Cell key={i} fill={e.fill} fillOpacity={0.78} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
-              <ChartCard
-                title={t("analytics.pnlByStrategy")}
-                className="stagger-6"
-                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
-              >
-                <div className="h-40 md:h-48">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <BarChart data={strategyData} layout="vertical">
-                      <XAxis
-                        type="number"
-                        tick={AXIS_TICK}
-                        tickFormatter={(v) => formatAxisMoney(Number(v))}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        dataKey="strategy"
-                        type="category"
-                        tick={AXIS_TICK}
-                        axisLine={false}
-                        tickLine={false}
-                        width={85}
-                      />
-                      <Tooltip
-                        {...tooltipStyle}
-                        formatter={(value: any, _name: any, item: any) => {
-                          const row = item?.payload;
-                          const bits = [formatMoney(Number(value))];
-                          if (row?.trades != null)
-                            bits.push(fill(t("count.trades"), { n: row.trades }));
-                          if (row?.winRate != null) bits.push(`${row.winRate}%`);
-                          return [bits.join(" · "), t("journal.colPnl")];
-                        }}
-                      />
-                      <Bar dataKey="pnl" radius={BAR_RADIUS_H} maxBarSize={28} {...chartAnimation}>
-                        {strategyData.map((e, i) => (
-                          <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                        ))}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
-              <ChartCard
-                title={t("analytics.symbolPerformance")}
-                className="stagger-8"
-                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
-              >
-                <div className="max-h-48 space-y-1 overflow-y-auto md:max-h-64">
-                  {symbolData.map((s) => {
-                    const maxAbs = Math.max(...symbolData.map((x) => Math.abs(x.pnl)), 1);
-                    return (
-                      <div
-                        key={s.symbol}
-                        className="flex items-center gap-3 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-white/[0.02]"
-                      >
-                        <span className="w-14 shrink-0 truncate text-xs font-bold text-white">
-                          {s.symbol}
-                        </span>
-                        <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-white/[0.05]">
-                          <div
-                            className={cn(
-                              "h-full rounded-full",
-                              s.pnl >= 0
-                                ? "bg-[var(--tv-chart-green)]/70"
-                                : "bg-[var(--tv-chart-red)]/70",
-                            )}
-                            style={{
-                              width: `${Math.min((Math.abs(s.pnl) / maxAbs) * 100, 100)}%`,
-                            }}
-                          />
-                        </div>
-                        <span className="tv-num w-9 shrink-0 text-right text-[11px] text-slate-500">
-                          {s.winRate === null ? "—" : formatPct(s.winRate)}
-                        </span>
-                        <span className="tv-num w-7 shrink-0 text-right text-[11px] text-slate-600">
-                          {s.trades}
-                        </span>
-                        <span
-                          className={cn(
-                            "tv-figure w-20 shrink-0 text-right text-xs font-bold",
-                            s.pnl >= 0
-                              ? "text-[var(--tv-chart-green)]"
-                              : "text-[var(--tv-chart-red)]",
-                          )}
-                        >
-                          {formatPnl(s.pnl)}
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </ChartCard>
-            </div>
-          </section>
-          <section
-            id="timing"
-            className="scroll-mt-24 space-y-3 md:space-y-4"
-            aria-label={t("analytics.viewTiming")}
-          >
-            <SectionHead title={t("analytics.viewTiming")} />
-            {unverifiedTimeCount > 0 && (
-              <p className="tv-hint" role="status">
-                {t("analytics.timeZoneUnverified")} ({unverifiedTimeCount})
-              </p>
-            )}
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ChartCard
-                title={t("analytics.heatmap")}
-                hint={t("analytics.heatmapSub")}
-                className="stagger-2"
-                legend={[{ label: t("journal.colPnl"), kind: "pnl" }]}
-              >
-                <div
-                  className="grid gap-1"
-                  style={{ gridTemplateColumns: `auto repeat(${weekDays.length}, minmax(0, 1fr))` }}
-                >
-                  <div />
-                  {weekDays.map((d) => (
-                    <div
-                      key={d}
-                      className="pb-1 text-center text-[11px] font-semibold text-slate-500"
-                    >
-                      {DAY_NAMES[d]}
-                    </div>
-                  ))}
-                  {SESSIONS.map((s) => (
-                    <Fragment key={s}>
-                      <div className="flex items-center pr-2 text-[11px] font-semibold text-slate-500">
-                        {t(`session.${s}` as never)}
-                      </div>
-                      {weekDays.map((d) => {
-                        const cell = heatmap.map[`${s}-${d}`];
-                        const intensity =
-                          cell && heatmap.maxAbs > 0 ? Math.abs(cell.pnl) / heatmap.maxAbs : 0;
-                        return (
-                          <div
-                            key={`${s}-${d}`}
-                            title={
-                              cell
-                                ? `${formatPnl(cell.pnl)} · ${fill(t("count.trades"), { n: cell.count })}`
-                                : ""
-                            }
-                            className={cn(
-                              "flex h-11 flex-col items-center justify-center rounded-lg text-[11px] font-bold transition-transform hover:scale-105",
-                              !cell && "bg-white/[0.02]",
-                            )}
-                            style={
-                              cell
-                                ? {
-                                    background:
-                                      cell.pnl >= 0
-                                        ? `rgb(var(--tv-chart-green-rgb) / ${0.08 + intensity * 0.45})`
-                                        : `rgb(var(--tv-chart-red-rgb) / ${0.08 + intensity * 0.45})`,
-                                  }
-                                : undefined
-                            }
-                          >
-                            {cell && (
-                              <>
-                                {/* Une case fait ~50px sur téléphone : « +$1,234 » en
-                                gras y débordait. Le montant compact (« +$1.2k »)
-                                tient, le détail exact reste dans l'infobulle. */}
-                                <span className="max-w-full truncate px-0.5 text-white">
-                                  <span className="tv-num md:hidden">
-                                    {formatMoney(cell.pnl, { signed: true, compact: true })}
-                                  </span>
-                                  <span className="tv-num hidden md:inline">
-                                    {formatMoney(cell.pnl, { signed: true, whole: true })}
-                                  </span>
-                                </span>
-                                <span className="tv-num font-medium text-white/60">
-                                  {cell.count}
-                                </span>
-                              </>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </Fragment>
-                  ))}
-                </div>
-              </ChartCard>
-              <ChartCard
-                title={t("analytics.byHour")}
-                hint={t("analytics.byHourSub")}
-                className="stagger-3"
-                legend={[
-                  { label: t("journal.colPnl"), kind: "pnl" },
-                  { label: t("analytics.winRateLabel"), kind: "line" },
-                ]}
-              >
-                {hourData.length > 0 ? (
-                  <div className="h-40 md:h-48">
-                    <ResponsiveContainer debounce={100} width="100%" height="100%">
-                      <ComposedChart data={hourData}>
-                        <CartesianGrid {...EQUITY_GRID} />
-                        <XAxis dataKey="hour" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                        <YAxis yAxisId="left" {...moneyAxisProps(hourData.map((d) => d.pnl))} />
-                        <YAxis
-                          yAxisId="right"
-                          orientation="right"
-                          tick={AXIS_TICK}
-                          tickFormatter={(v) => `${v}%`}
-                          axisLine={false}
-                          tickLine={false}
-                          domain={[0, 100]}
-                          width={32}
-                        />
-                        <Tooltip
-                          {...tooltipStyle}
-                          formatter={(value: any, name: any) => [
-                            name === "winRate" ? `${value}%` : formatMoney(Number(value)),
-                            name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
-                          ]}
-                        />
-                        <Bar
-                          yAxisId="left"
-                          dataKey="pnl"
-                          radius={BAR_RADIUS}
-                          maxBarSize={BAR_MAX}
-                          {...chartAnimation}
-                        >
-                          {hourData.map((e, i) => (
-                            <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                          ))}
-                        </Bar>
-                        <Line yAxisId="right" dataKey="winRate" {...WR_LINE} {...chartAnimation} />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </div>
-                ) : (
-                  <ChartEmpty label={t("analytics.noData")} className="h-40 md:h-48" />
-                )}
-              </ChartCard>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <ChartCard
-                title={t("analytics.pnlWinRateByDay")}
-                className="stagger-5"
-                legend={[
-                  { label: t("journal.colPnl"), kind: "pnl" },
-                  { label: t("analytics.winRateLabel"), kind: "line" },
-                ]}
-              >
-                <div className="h-40 md:h-48">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <ComposedChart data={dayOfWeekData}>
-                      <CartesianGrid {...EQUITY_GRID} />
-                      <XAxis dataKey="day" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                      <YAxis yAxisId="left" {...moneyAxisProps(dayOfWeekData.map((d) => d.pnl))} />
-                      <YAxis
-                        yAxisId="right"
-                        orientation="right"
-                        tick={AXIS_TICK}
-                        tickFormatter={(v) => `${v}%`}
-                        axisLine={false}
-                        tickLine={false}
-                        domain={[0, 100]}
-                        width={35}
-                      />
-                      <Tooltip
-                        {...tooltipStyle}
-                        formatter={(value: any, name: any) => [
-                          name === "winRate" ? `${value}%` : formatMoney(Number(value)),
-                          name === "winRate" ? t("analytics.winRateLabel") : t("journal.colPnl"),
-                        ]}
-                      />
-                      <Bar
-                        yAxisId="left"
-                        dataKey="pnl"
-                        radius={BAR_RADIUS}
-                        maxBarSize={BAR_MAX}
-                        {...chartAnimation}
-                      >
-                        {dayOfWeekData.map((e, i) => (
-                          <Cell key={i} fill={e.pnl >= 0 ? BAR_FILL_GREEN : BAR_FILL_RED} />
-                        ))}
-                      </Bar>
-                      <Line yAxisId="right" dataKey="winRate" {...WR_LINE} {...chartAnimation} />
-                    </ComposedChart>
-                  </ResponsiveContainer>
-                </div>
-              </ChartCard>
-              <NewsDaysCard trades={cutoffTrades} />
-            </div>
-            <div id="seasonality" className="scroll-mt-24">
-              {seasonalityLocked ? (
-                <LockedBlock page="seasonality" />
-              ) : (
-                <Suspense fallback={null}>
-                  <SeasonalitySection trades={cutoffTrades} />
-                </Suspense>
-              )}
-            </div>
-          </section>
+      <div className="tv-col st-page space-y-8">
+        <div className="space-y-3">
+          <StatsResult stats={stats} quant={quant} />
+          {stats.totalTrades < MIN_READABLE_SAMPLE && (
+            <p className="tv-row-label px-1">
+              {fill(t("analytics.s.smallSample"), { n: stats.totalTrades })}
+            </p>
+          )}
         </div>
+
+        <Part id="edge" title={t("analytics.viewEdge")}>
+          <div className="st-row is-edge">
+            <EdgeTable
+              trades={cutoffTrades}
+              footer={
+                <KpiGrid className="st-facts">
+                  {best(t("analytics.s.bestSetup"), insights.setup.best)}
+                  {best(t("analytics.s.worstSetup"), insights.setup.worst)}
+                  {best(t("analytics.s.bestSymbol"), insights.symbol.best)}
+                </KpiGrid>
+              }
+            />
+            <ResultDotsCard trades={cutoffTrades} stats={stats} />
+          </div>
+        </Part>
+
+        <Part id="timing" title={t("analytics.viewTiming")}>
+          <div className="st-row is-timing">
+            <RhythmCard
+              trades={cutoffTrades}
+              stats={stats}
+              locale={locale}
+              footer={
+                <KpiGrid className="st-facts">
+                  {best(t("analytics.s.bestDay"), insights.day.best, (k) => isoDayName(locale, k))}
+                  {best(t("analytics.s.bestHour"), insights.hour.best, hourName)}
+                  {best(t("analytics.s.worstHour"), insights.hour.worst, hourName)}
+                </KpiGrid>
+              }
+            />
+            <SessionGridCard trades={cutoffTrades} locale={locale} />
+          </div>
+          <div className="st-row is-edge">
+            <ActivityHeatmap trades={cutoffTrades} locale={locale} />
+            <NewsDaysCard trades={cutoffTrades} />
+          </div>
+          <div id="seasonality" className="scroll-mt-24">
+            {seasonalityLocked ? (
+              <LockedBlock page="seasonality" />
+            ) : (
+              <Suspense fallback={null}>
+                <SeasonalitySection trades={cutoffTrades} />
+              </Suspense>
+            )}
+          </div>
+        </Part>
+
+        <Part id="discipline" title={t("analytics.viewDiscipline")}>
+          <div className="st-row is-half">
+            <ExecutionMatrixCard
+              trades={cutoffTrades}
+              footer={
+                <KpiGrid cols={2} className="st-facts">
+                  {streak(t("analytics.s.winStreak"), insights.longestWinStreak)}
+                  {streak(t("analytics.s.lossStreak"), insights.longestLossStreak)}
+                </KpiGrid>
+              }
+            />
+            <ProfileCard stats={stats} quant={quant} />
+          </div>
+        </Part>
       </div>
     </PageContainer>
   );
 }
 
-/** Le titre d'une partie de la page, seul sur son filet (D-028). */
-/** Sous ce nombre, un seul trade déplace encore visiblement chaque ratio. */
-const MIN_READABLE_SAMPLE = 20;
-
-function SectionHead({ title }: { title: string }) {
+/** Une partie de la page : son titre, seul sur son filet (D-028). */
+function Part({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <div className="border-b border-[var(--tv-border)] pb-2">
-      <h2 className="tv-title">{title}</h2>
-    </div>
+    <section id={id} className="scroll-mt-24 space-y-3" aria-label={title}>
+      <h2 className="tv-title border-b border-[var(--tv-border)] pb-2">{title}</h2>
+      {children}
+    </section>
   );
 }

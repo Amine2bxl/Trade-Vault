@@ -31,7 +31,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | terminée | Claude Windows, décision D-041 | |
 | TV-025 | P2 | Remettre à jour `scripts/l0-ui-check/flow.mjs` (libellés, journal, mois) | terminée | Claude Windows, vérifié sur Mac (10 contrôles sur 10) par Claude Mac | |
 | TV-026 | P1 | Refonte visuelle : thème, composants communs, tableau de bord, journal, puis les autres écrans (D-042) | en cours | Claude Mac, `claude/tv-026-identite` | |
-| TV-027 | P1 | Refondre la page Statistiques (refonte rouverte par le propriétaire le 2026-12-29) | en cours | Claude Windows, `claude/tv-027-statistiques` | |
+| TV-027 | P1 | Refondre la page Statistiques (refonte rouverte par le propriétaire le 2026-12-29) | à relire | Claude Windows, `claude/tv-027-statistiques` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
