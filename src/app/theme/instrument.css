@@ -500,15 +500,16 @@ html .app-main:has(.ins-stage) .app-page-lead {
 
 /* ── LES CASES DE CHIFFRES, PARTOUT (`KpiGrid`) ── une réglette : plus de
    cases séparées par du vide, un filet entre deux mesures. Les traits de la
-   première rangée et de la première colonne tombent hors du cadre rogné. */
-html .app-main .tv-kpi-grid {
+   première rangée et de la première colonne tombent hors du cadre rogné.
+   `tv-kpi-loose` (Calendrier, Statistiques) garde les cases sans filets. */
+html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) {
   gap: 0;
   overflow: hidden;
   border: 1px solid var(--tv-border);
   border-radius: 14px;
   background: var(--tv-plate-1);
 }
-html .app-main .tv-kpi-grid > .tv-kpi {
+html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) > .tv-kpi {
   padding: 12px 16px 13px;
   border: 0 !important;
   border-radius: 0;
@@ -518,22 +519,22 @@ html .app-main .tv-kpi-grid > .tv-kpi {
     0 -1px 0 var(--tv-border) !important;
 }
 /* Dans une feuille, la réglette perd son cadre. */
-html .app-main :is(.glass, .stat-card, .panel) .tv-kpi-grid {
+html .app-main :is(.glass, .stat-card, .panel) .tv-kpi-grid:where(:not(.tv-kpi-loose)) {
   border: 0;
   border-radius: 0;
   background: transparent;
 }
-html .app-main .tv-kpi-value {
+html .app-main .tv-kpi-value:where(:not(.tv-kpi-loose *)) {
   margin-top: 4px;
   font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
 }
 @media (max-width: 639px) {
-  html .app-main .tv-kpi-grid > .tv-kpi {
+  html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) > .tv-kpi {
     padding: 10px 12px;
   }
-  html .app-main .tv-kpi-value {
+  html .app-main .tv-kpi-value:where(:not(.tv-kpi-loose *)) {
     font-size: 17px;
   }
 }

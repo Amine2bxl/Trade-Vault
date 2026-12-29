@@ -405,3 +405,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
   - Fond par défaut : Obsidienne, sans étoiles. Cosmos reste au choix dans Apparence ; un choix enregistré est gardé.
 - Remplace : le globe du tableau de bord et ses quatre anneaux, les boutons de métal noir (D-024), la ligne du temps lumineuse du journal (D-031), la courbe toujours verte.
 - Garde : Geist (D-023), la page qui coule (D-025), la largeur (D-028), la barre à cinq entrées et ses pages (D-036), le flou réservé au flottant.
+
+## D-043 — Calendrier et Statistiques gardent leur dessin d'avant la refonte
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-031
+- Contexte : le propriétaire préfère ces deux pages telles qu'elles étaient sur la PR 273 le matin, avant TV-026 et TV-027.
+- Décision : les deux dossiers reviennent à `a629a670`. Statistiques a sa propre courbe verte (`StatsEquityChart`) ; `tv-kpi-loose` y garde les chiffres sans filets.
+- Garde : le thème commun de D-042 (fond, feuilles, boutons, barre) et les autres pages.
+- Remplace : la page de TV-027 et la partie calendrier de TV-026 ; leur code reste dans l'historique (`5d0c0d66`).
+- Conséquence : ne pas refondre ces deux pages sans une nouvelle demande du propriétaire.
