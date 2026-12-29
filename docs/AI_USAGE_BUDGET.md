@@ -43,9 +43,15 @@ absent s'écrit « inconnu ».
 | 2026-12-29 | OpenCode (Mac) | Ollama, `qwen2.5-coder:7b` | TV-001 | Disponibilité | 1 | environ 2 100 en tout (M) | compris | 0 | oui |
 | 2026-12-29 | Hermes (Mac) | Nous Portal | TV-001 | Disponibilité | 1 | 8 332 en tout (M) | compris | inconnu ; offre gratuite | oui |
 | 2026-12-29 | Codex (Mac) | ChatGPT | TV-001 | Disponibilité | 1 | inconnu | aucune : refusé | inconnu | oui : limite constatée |
+| 2026-12-29 | OpenCode (Windows) | OpenCode, `deepseek-v4.1-flash-free` | TV-001, TV-015 | Disponibilité, puis code | 2 tâches | inconnu | inconnu | 0 : modèle affiché gratuit (F) | oui |
+| 2026-12-29 | Hermes (Windows) | inconnu | TV-001 | Disponibilité | 1 | inconnu | inconnu | inconnu | oui |
 
 ## Constats
 
 - Une question d'un mot coûte 6 000 à 8 000 jetons par OpenCode ou Hermes : leurs
   consignes partent à chaque appel. Regrouper les petites demandes, ou appeler
   Ollama directement (31 jetons d'entrée pour la même question).
+- `opencode-cli run` lancé en arrière-plan reste bloqué sans rien envoyer si son entrée
+  standard est ouverte : ajouter `</dev/null`.
+- `deepseek-v4.1-flash-free` : gratuit pour un temps limité ; selon la documentation d'OpenCode,
+  aucune conservation et aucun entraînement sur les données. D'autres modèles gratuits en font.

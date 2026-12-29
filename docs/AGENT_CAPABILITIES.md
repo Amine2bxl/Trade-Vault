@@ -10,7 +10,7 @@ encore été mesurée. Il commence par une tâche bornée, relue en entier.
 | OpenCode (Mac) | Code borné, avec un modèle au choix | Fichiers à accord obligatoire | essai |
 | Hermes (Mac) | Lecture, tri, documentation | Fichiers à accord obligatoire | essai |
 | Freebuff (Mac) | Inconnu : pas encore testé | Tout, tant qu'il n'est pas testé | aucune |
-| OpenCode (Windows) | Code borné | Fichiers à accord obligatoire | essai |
+| OpenCode (Windows) | Code borné : TV-015, portes vertes du premier coup, aucun défaut à la relecture | Fichiers à accord obligatoire | essai réussi |
 | Hermes (Windows) | Lecture, tri | Fichiers à accord obligatoire | essai |
 | Muse (Windows) | Inconnu : pas encore testé | Tout, tant qu'il n'est pas testé | aucune |
 

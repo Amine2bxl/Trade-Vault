@@ -17,7 +17,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | terminée | Claude Mac | |
 | TV-003 | P0 | Parcours complet avec un vrai compte, sur la préversion | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-014 | P1 | Corriger les 15 avertissements `exhaustive-deps` | à prendre | prévu : Claude Mac | |
-| TV-008 | P1 | Évaluer le passage à zod 4 | à prendre | prévu : Claude Windows | TV-007, TV-009 |
+| TV-008 | P1 | Évaluer le passage à zod 4 | en cours | Claude Windows, `claude/tv-008-zod4` | TV-007, TV-009 |
 | TV-002 | P1 | Régénérer `src/integrations/supabase/types.ts` | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-004 | P1 | Essayer l'extension sur Alltra et TradingView, en tirer des fixtures | bloquée | | comptes du propriétaire |
 | TV-005 | P2 | Historique des marchés : source qui répond 403, à vérifier depuis Vercel | à prendre | | |
@@ -26,7 +26,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-019 | P1 | Partager un trade ou un mois en image | à prendre | prévu : Claude Mac | |
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
-| TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | à prendre | | |
+| TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | en cours | Claude Windows, `claude/tv-022-recharts3` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | en cours | Hermes (Mac), essai, lecture seule | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
