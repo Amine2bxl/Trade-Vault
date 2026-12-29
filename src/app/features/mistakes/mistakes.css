@@ -1,6 +1,6 @@
 /* ══ LES ERREURS (D-042) ══ la courbe et sa légende. */
 .mst-curve {
-  height: clamp(220px, 32vh, 340px);
+  height: clamp(190px, 25vh, 250px);
   padding: 8px 10px 10px 16px;
 }
 .mst-legend {

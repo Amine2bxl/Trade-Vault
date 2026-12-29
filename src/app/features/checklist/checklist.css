@@ -374,3 +374,79 @@
   padding: 8px 0;
   border-bottom: 1px solid var(--tv-border);
 }
+
+/* ══ LA FEUILLE DU PLAN (D-042) ══
+   Quatre rangées réglées : le nom et sa coche à gauche, les champs à droite.
+   La rangée faite s'éteint, l'œil va à la suivante. */
+.tvchk-sheet {
+  overflow: hidden;
+}
+.tvchk-sheet > .tvchk-meter {
+  height: 2px;
+  border-radius: 0;
+}
+.tvchk-row {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-bottom: 1px solid var(--tv-border);
+}
+.tvchk-row-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  align-self: start;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.tvchk-row[data-done] .tvchk-row-title {
+  color: var(--tv-text-secondary);
+}
+.tvchk-row-mark {
+  display: grid;
+  place-items: center;
+  height: 1.125rem;
+  width: 1.125rem;
+  flex-shrink: 0;
+  border-radius: 5px;
+  border: 1px solid var(--tv-border-strong);
+}
+.tvchk-row[data-done] .tvchk-row-mark {
+  border-color: transparent;
+  background: #ffffff;
+  color: #0a0b0d;
+}
+.tvchk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem;
+}
+.tvchk-todo {
+  min-height: 1.875rem;
+  padding: 0 0.7rem;
+  border-radius: 8px;
+  border: 1px dashed var(--tv-border-strong);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--tv-text-secondary);
+}
+.tvchk-todo:hover {
+  color: var(--tv-text-primary);
+}
+.tvchk-todo-late {
+  border-color: rgb(252 211 77 / 0.5);
+  color: rgb(252 211 77);
+}
+@media (min-width: 768px) {
+  .tvchk-row {
+    grid-template-columns: 148px minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.25rem 1.25rem 1.375rem;
+  }
+  .tvchk-foot {
+    padding: 1rem 1.25rem 1rem calc(1.25rem + 148px + 1.25rem);
+  }
+}

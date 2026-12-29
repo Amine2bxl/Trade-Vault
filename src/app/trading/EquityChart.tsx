@@ -283,20 +283,24 @@ function EquityChart({
               /* Un seul point au repos : là où on en est aujourd'hui. */
               dot={(props: { cx?: number; cy?: number; index?: number }) => {
                 const day = data[props.index ?? -1]?.date;
-                if (day !== undefined && marks?.has(day))
+                if (day !== undefined && marks?.has(day)) {
+                  // Au-delà d'une quinzaine, les losanges rétrécissent : la
+                  // courbe doit rester lisible dessous.
+                  const side = marks.size > 14 ? 6 : 9;
                   return (
                     <rect
                       key={`eq-mark-${props.index}`}
-                      x={(props.cx ?? 0) - 4.5}
-                      y={(props.cy ?? 0) - 4.5}
-                      width={9}
-                      height={9}
+                      x={(props.cx ?? 0) - side / 2}
+                      y={(props.cy ?? 0) - side / 2}
+                      width={side}
+                      height={side}
                       transform={`rotate(45 ${props.cx ?? 0} ${props.cy ?? 0})`}
                       fill="var(--tv-plate-1)"
                       stroke={(marks.get(day)?.pnl ?? 0) < 0 ? CHART_RED : "#ffffff"}
-                      strokeWidth={1.75}
+                      strokeWidth={side > 6 ? 1.75 : 1.25}
                     />
                   );
+                }
                 return props.index === data.length - 1 ? (
                   <circle
                     key="eq-bead"

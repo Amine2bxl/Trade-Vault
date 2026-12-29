@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
 import { Check } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { numericText } from "@/shared/ui/NumericText";
@@ -48,6 +48,31 @@ import {
  * le risque et l'état. Ce que l'app sait déjà (news, R:R, historique) est
  * affiché, jamais demandé.
  */
+
+/** Une rangée de la feuille : son nom à gauche, ses champs à droite. */
+function PlanRow({
+  id,
+  title,
+  done,
+  children,
+}: {
+  id?: string;
+  title: string;
+  done: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="tvchk-row" data-done={done || undefined}>
+      <h3 className="tvchk-row-title">
+        <span className="tvchk-row-mark" aria-hidden>
+          {done && <Check className="tvchk-pop h-3 w-3" strokeWidth={3} />}
+        </span>
+        {title}
+      </h3>
+      <div className="min-w-0 space-y-3">{children}</div>
+    </section>
+  );
+}
 
 interface Props {
   day: SessionDay;
@@ -110,6 +135,9 @@ export default function PlanCard({
           { label: "chk.fRisk", target: "chk-step-risk" },
           { label: "chk.fMood", target: "chk-step-mood" },
         ];
+  /** Une rangée est faite quand toutes ses étapes demandées sont écrites. */
+  const stepsDone = (...ids: string[]) =>
+    stepList.every((s, i) => !ids.includes(s.target) || !!steps[i]);
   const jumpTo = (id: string) => {
     const root = document.getElementById(id);
     if (!root) return;
@@ -164,50 +192,21 @@ export default function PlanCard({
         )}
       </aside>
 
-      <Card variant="glass" pad="default" className="space-y-3 lg:order-1">
-        {/* La progression du plan : une barre qui se remplit, et les étapes
-            cliquables qui amènent au champ manquant. Pas de titre : les
-            libellés des étapes disent déjà ce qu'on remplit. */}
-        <div role="group" aria-label={t("chk.progress")} className="space-y-1.5">
-          <div className="tvchk-meter" aria-hidden>
-            <span
-              className="tvchk-meter-fill"
-              style={{ transform: `scaleX(${steps.filter(Boolean).length / stepList.length})` }}
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-1.5">
-            {stepList.map((s, i) => {
-              const done = !!steps[i];
-              return (
-                <button
-                  key={s.target}
-                  type="button"
-                  aria-pressed={done}
-                  onClick={() => jumpTo(s.target)}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-colors",
-                    done
-                      ? "border-[var(--tv-border-strong)] bg-white/[0.08] text-white"
-                      : "border-transparent text-slate-500 hover:bg-white/[0.04] hover:text-slate-200",
-                  )}
-                >
-                  {done ? (
-                    <Check className="tvchk-pop h-3 w-3" strokeWidth={3} aria-hidden />
-                  ) : (
-                    <span
-                      aria-hidden
-                      className="h-1.5 w-1.5 rounded-full border border-current opacity-70"
-                    />
-                  )}
-                  {t(s.label)}
-                </button>
-              );
-            })}
-          </div>
+      <Card variant="glass" pad="none" className="tvchk-sheet lg:order-1">
+        {/* La progression, sur l'arête de la feuille ; ce qui manque se lit à
+            côté du verrou, là où l'on en a besoin. */}
+        <div className="tvchk-meter" aria-hidden>
+          <span
+            className="tvchk-meter-fill"
+            style={{ transform: `scaleX(${steps.filter(Boolean).length / stepList.length})` }}
+          />
         </div>
 
         {/* ══ Contexte ══ */}
-        <section className="space-y-3">
+        <PlanRow
+          title={t("chk.secContext")}
+          done={stepsDone("chk-step-bias", "chk-step-narrative")}
+        >
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
             <span className="tv-label text-slate-500">{t("chk.news")}</span>
             {news.length === 0 ? (
@@ -251,12 +250,15 @@ export default function PlanCard({
               </Field>
             </div>
           )}
-        </section>
+        </PlanRow>
 
         {directional && (
           <>
             {/* ══ Scénario A ══ */}
-            <section className="space-y-3">
+            <PlanRow
+              title={t("chk.secPlanA")}
+              done={stepsDone("chk-step-target", "chk-step-entry", "chk-step-invalidation")}
+            >
               <div className="grid gap-3 sm:grid-cols-3">
                 <div id="chk-step-target">
                   <Field label={t("chk.target")} htmlFor="chk-target">
@@ -306,56 +308,54 @@ export default function PlanCard({
                   ))}
                 </div>
               )}
-            </section>
-
-            {/* ══ Scénario B — facultatif, mais écrit maintenant ou jamais ══ */}
-            <Disclosure
-              title={t("chk.secPlanB")}
-              // Un B commencé mais incomplet bloque le verrou : il doit se voir.
-              open={altOpen || (tried && missing.some((f) => f.startsWith("alt")))}
-              onChange={setAltOpen}
-            >
-              <div className="space-y-3">
-                <Field label={t("chk.altCondition")} htmlFor="chk-alt-cond">
-                  <Input
-                    id="chk-alt-cond"
-                    value={plan.alt.condition}
-                    placeholder={t("chk.altConditionPh")}
-                    onChange={(e) => setAlt({ condition: e.target.value })}
-                  />
-                </Field>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <Field label={t("chk.altBias")}>
-                    <ChoiceGroup<Direction>
-                      label={t("chk.altBias")}
-                      value={plan.alt.bias}
-                      options={[
-                        { value: "long", label: t("common.long"), tone: "positive" },
-                        { value: "short", label: t("common.short"), tone: "negative" },
-                      ]}
-                      onChange={(bias) => setAlt({ bias })}
-                    />
-                  </Field>
-                  <Field label={t("chk.altTarget")} htmlFor="chk-alt-target">
+              <Disclosure
+                title={t("chk.secPlanB")}
+                // Un B commencé mais incomplet bloque le verrou : il doit se voir.
+                open={altOpen || (tried && missing.some((f) => f.startsWith("alt")))}
+                onChange={setAltOpen}
+              >
+                <div className="space-y-3">
+                  <Field label={t("chk.altCondition")} htmlFor="chk-alt-cond">
                     <Input
-                      id="chk-alt-target"
-                      value={plan.alt.target}
-                      onChange={(e) => setAlt({ target: e.target.value })}
+                      id="chk-alt-cond"
+                      value={plan.alt.condition}
+                      placeholder={t("chk.altConditionPh")}
+                      onChange={(e) => setAlt({ condition: e.target.value })}
                     />
                   </Field>
-                  <Field label={t("chk.altEntry")} htmlFor="chk-alt-entry">
-                    <Input
-                      id="chk-alt-entry"
-                      value={plan.alt.entry}
-                      onChange={(e) => setAlt({ entry: e.target.value })}
-                    />
-                  </Field>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <Field label={t("chk.altBias")}>
+                      <ChoiceGroup<Direction>
+                        label={t("chk.altBias")}
+                        value={plan.alt.bias}
+                        options={[
+                          { value: "long", label: t("common.long"), tone: "positive" },
+                          { value: "short", label: t("common.short"), tone: "negative" },
+                        ]}
+                        onChange={(bias) => setAlt({ bias })}
+                      />
+                    </Field>
+                    <Field label={t("chk.altTarget")} htmlFor="chk-alt-target">
+                      <Input
+                        id="chk-alt-target"
+                        value={plan.alt.target}
+                        onChange={(e) => setAlt({ target: e.target.value })}
+                      />
+                    </Field>
+                    <Field label={t("chk.altEntry")} htmlFor="chk-alt-entry">
+                      <Input
+                        id="chk-alt-entry"
+                        value={plan.alt.entry}
+                        onChange={(e) => setAlt({ entry: e.target.value })}
+                      />
+                    </Field>
+                  </div>
                 </div>
-              </div>
-            </Disclosure>
+              </Disclosure>
+            </PlanRow>
 
             {/* ══ Risque ══ */}
-            <section className="space-y-3">
+            <PlanRow title={t("chk.secRisk")} done={stepsDone("chk-step-risk")}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div id="chk-step-risk">
                   <Field label={t("chk.risk")} htmlFor="chk-risk">
@@ -389,12 +389,12 @@ export default function PlanCard({
                   />
                 </Field>
               </div>
-            </section>
+            </PlanRow>
           </>
         )}
 
         {/* ══ État ══ */}
-        <section id="chk-step-mood" className="space-y-3">
+        <PlanRow id="chk-step-mood" title={t("chk.secState")} done={stepsDone("chk-step-mood")}>
           <div role="group" aria-label={t("chk.secState")} className={CHIP_ROW}>
             {EMOTIONAL_STATES.map((m) => (
               <Chip
@@ -410,17 +410,31 @@ export default function PlanCard({
           {mood && RISKY_MOODS.includes(mood) && (
             <p className="tv-prose font-semibold text-amber-300">{t("chk.moodRisky")}</p>
           )}
-        </section>
+        </PlanRow>
 
-        <div className="space-y-2">
+        <div className="tvchk-foot">
           <Button
-            className="h-12 w-full text-sm font-bold sm:w-auto sm:min-w-[260px]"
+            className="h-12 w-full text-sm font-bold sm:w-auto sm:min-w-[240px]"
             onClick={onLock}
           >
             {plan.bias === "none" ? t("chk.lockObserve") : t("chk.lock")}
           </Button>
+          <div role="group" aria-label={t("chk.progress")} className="flex flex-wrap gap-1.5">
+            {stepList.map((s, i) =>
+              steps[i] ? null : (
+                <button
+                  key={s.target}
+                  type="button"
+                  onClick={() => jumpTo(s.target)}
+                  className={cn("tvchk-todo", tried && "tvchk-todo-late")}
+                >
+                  {t(s.label)}
+                </button>
+              ),
+            )}
+          </div>
           {tried && missing.length > 0 && (
-            <p className="tv-prose text-amber-300" role="status">
+            <p className="tv-prose w-full text-amber-300" role="status">
               {t("chk.missing").replace("{list}", missing.map((f) => t(FIELD_KEYS[f])).join(", "))}
             </p>
           )}

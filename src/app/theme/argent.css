@@ -489,6 +489,10 @@ html {
     grid-template-rows: minmax(0, 1fr);
     column-gap: 8px;
   }
+  /* Une conversation ouverte prend la place : le buste recule au tiers. */
+  .jarvis-stage-layout:has(.jarvis-tools) {
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+  }
   .jarvis-stage-layout > .jarvis-stage {
     height: 100%;
     -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent 100%);
