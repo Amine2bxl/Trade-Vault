@@ -85,6 +85,10 @@ Question posée dans leurs sites, sans donnée d'utilisateur. Réponses à lire 
   (avantage, horaires, discipline), environ 7 blocs ; flou de 8 px au plus sur 2 surfaces.
 - Retenu : D-042. Écarté : la réglette qui défile de côté sur téléphone (ChatGPT), une mesure cachée
   n'est pas lue ; les trades propres sortis du tableau de bord (Gemini).
+- **Seconde lecture, ChatGPT, sur les écrans refaits (2026-12-29)**. Retenu : classement des erreurs
+  remonté, étapes de la checklist hiérarchisées, buste de Jarvis réduit quand une conversation est
+  ouverte. Écarté : « remplacer les quatre cartes » du tableau de bord, qui sont déjà une seule
+  réglette ; retirer le buste, signature du produit.
 
 ### Pourquoi les traders abandonnent leur journal
 2026-12-29 · Claude Mac · À revoir le 2027-03-29

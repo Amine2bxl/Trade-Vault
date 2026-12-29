@@ -205,18 +205,22 @@ html.tv-app .ins-stage .tv-account-pill {
   padding: 6px 12px 10px 0;
 }
 .eq-depth {
-  position: relative;
-  height: 58px;
+  display: flex;
+  flex-direction: column;
+  height: 74px;
   flex-shrink: 0;
   border-top: 1px solid rgb(255 255 255 / 0.07);
 }
+/* Le mot a sa propre ligne : posé sur la bande, il couvrait un repli de début
+   de période. */
 .eq-depth-label {
-  position: absolute;
-  bottom: 4px;
-  left: 22px;
-  z-index: 1;
+  flex-shrink: 0;
+  padding: 5px 0 2px 22px;
   color: var(--tv-text-muted);
-  pointer-events: none;
+}
+.eq-depth > .recharts-responsive-container {
+  flex: 1;
+  min-height: 0;
 }
 
 /* ── LA RÉGLETTE ── quatre mesures sur une même ligne, séparées d'un filet. */
@@ -443,10 +447,10 @@ button.ins-row {
     padding: 4px 4px 8px 0;
   }
   .eq-depth {
-    height: 44px;
+    height: 60px;
   }
   .eq-depth-label {
-    left: 14px;
+    padding-left: 14px;
   }
   .ins-strip {
     order: 3;
@@ -672,4 +676,11 @@ html .app-page-title {
   #settings-account > div:not(.tv-set-group) {
     margin-left: 248px;
   }
+}
+
+/* ── L'ACCUEIL ── une seule action par écran : elle est polie. */
+.onb-cta.tv-accent-fill {
+  border: 1px solid #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f5 46%, #d3d8dd 100%);
+  color: #0a0b0d;
 }

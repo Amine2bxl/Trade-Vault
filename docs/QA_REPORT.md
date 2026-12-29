@@ -2,23 +2,22 @@
 
 Dernier passage seulement ; l'historique est dans git.
 
-## 2026-12-29 — `1c70ae79` (TV-007), sur macOS
+## 2026-12-29 — refonte TV-026 et TV-027, sur macOS
 
 | Contrôle | Résultat |
 | --- | --- |
 | Typecheck, application et extension | vert |
-| Lint | 0 erreur, 61 avertissements |
+| Lint | 0 erreur, 50 avertissements |
 | Build | vert |
-| Tests : heure locale, New York, Auckland | 2 567 verts à chaque passage |
-| Tests sous Windows (`da29312e`, par Claude Windows) | 2 562 verts, 5 rouges : séparateur de chemin dans les tests (TV-015) |
-| Tests SQL | non lancés ici (pas de Postgres) ; verts en CI sur `da29312e` |
-| Préversion Vercel | déployée pour `da29312e` ; pages non ouvertes dans ce passage |
-| Traductions | clés français / anglais couvertes par les tests ; 10 langues partielles |
-| Dépendances | `bun audit` : de 50 alertes à 4 ; restent zod 3 (TV-008), esbuild et deux de `minimatch`, outils de développement |
-| Responsive et visuel | 19 pages connectées en 1440 et 390 px, base simulée : aucun débordement, aucune erreur console ; trois pages regardées |
-| Performance | non mesurée ; dernière mesure dans [`AUDIT.md`](AUDIT.md) |
-| Migrations de la PR 273 | relues par Claude Windows : rien ne s'oppose à les appliquer dans l'ordre ; pas exécutées en production |
-| Parcours avec un vrai compte | jamais fait (TV-003) |
+| Tests : heure locale, New York, Auckland | 2 611 verts à chaque passage |
+| Tests sous Windows (TV-027, par Claude Windows) | 2 611 verts |
+| Tests SQL | non lancés : aucune migration dans ce lot |
+| Parcours (`flow.mjs`, base simulée) | 10 contrôles sur 10 : import CSV, saisie du risque, rapport hérité, aucune exception |
+| Checklist | plan vide refusé avec les champs manquants, puis rempli et verrouillé ; bureau et mobile |
+| Visuel, 1440 et 390 px | pages connectées regardées, sans débordement ni erreur console ; vitrine et connexion regardées en 1440 px, vitrine sans débordement à 390 px |
+| Traductions | clés français / anglais couvertes ; clés de TV-027 dans les 12 langues, celles de la checklist en français et anglais |
+| Migrations de la PR 273 | répétées sur Postgres 17, pas exécutées en production |
 
-Avertissements du lint : 27 `only-export-components`, 18 `no-explicit-any`,
-15 `exhaustive-deps`, 1 variable inutilisée.
+Pas fait : vrai compte (TV-003), Safari, téléphone physique, mesure de
+performance, fenêtre « Nouveau trade » et mode terminal en 390 px, page
+Statistiques avec des trades rapprochés du calendrier économique.
