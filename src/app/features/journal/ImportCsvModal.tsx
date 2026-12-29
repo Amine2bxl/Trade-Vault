@@ -5,7 +5,9 @@ import { Trade } from "@/app/types";
 import { formatPnl } from "@/domain/tradeCalcs";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
-import { Button, Modal, SelectPicker } from "@/shared/ui";
+import { Button, ChoiceGroup, Modal, SelectPicker } from "@/shared/ui";
+import { withFrenchFirst } from "@/shared/calendar-date";
+import { intlLocale } from "@/app/i18n/locale";
 import {
   analyzeTradingViewOrders,
   decodeImportBuffer,
@@ -17,13 +19,26 @@ import {
   FIELDS,
   JOURNAL_REQUIRED,
   detectFormat,
-  guessMapping,
   mapRowsToTrades,
+  parseDateTime,
   rejectFile,
   type Field,
   type FileRejection,
 } from "./csvImport";
-import { assignImportKeys, planCsvImport, sha256Hex, type KeyedRow } from "@/domain/importKey";
+import { withReadableDates, type DateOrder } from "./csvDates";
+import {
+  decideDateOrder,
+  earlierReadings,
+  guessJournalMapping,
+  readJournalRows,
+} from "./csvReading";
+import {
+  assignImportKeys,
+  planCsvImport,
+  sha256Hex,
+  type EarlierReading,
+  type KeyedRow,
+} from "@/domain/importKey";
 import type { ImportMeta, RawRowRecord } from "@/app/store/imports";
 
 interface ImportCsvModalProps {
@@ -53,6 +68,9 @@ const ERROR_KEY = {
   unreadable: "import.errUnreadable",
 } as const;
 
+/** Trades mal datés cités en exemple : assez pour reconnaître, sans noyer. */
+const MISREAD_SHOWN = 3;
+
 export default function ImportCsvModal({ existing, onClose, onImport }: ImportCsvModalProps) {
   const { t, lang } = useT();
   const tr = (fr: string, en: string) => (lang === "fr" ? fr : en);
@@ -62,6 +80,10 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     format: string | null;
   } | null>(null);
   const [mapping, setMapping] = useState<Partial<Record<Field, number>>>({});
+  /** Réponse du trader quand le fichier ne prouve pas l'ordre jour / mois. */
+  const [chosenOrder, setChosenOrder] = useState<DateOrder | null>(null);
+  /** « Ce sont d'autres trades » : passe outre l'alerte de mauvaise lecture. */
+  const [addMisread, setAddMisread] = useState(false);
   const [sourceMode, setSourceMode] = useState<"journal" | "orders" | "manual">("journal");
   const [recovery, setRecovery] = useState<{
     warnings: string[];
@@ -92,6 +114,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     imported: number;
     duplicates: number;
     probableDuplicates: number;
+    misread: number;
     conflicts: number;
     invalid: number;
     failed: number;
@@ -128,6 +151,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       setShowManual(false);
       setAnchorDecision({});
       setConfirmedData(false);
+      setChosenOrder(null);
+      setAddMisread(false);
       if (headers.length === 0 || rows.length === 0) {
         // Même si le fichier est irrécupérable, le parcours de saisie reste ouvert.
         setParsed({ headers: ["Date", "Symbol", "P&L", "Direction"], rows: [], format: "Manual" });
@@ -151,7 +176,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
           rows,
           format: orders ? "TradingView Paper Trading" : detectFormat(headers),
         });
-        setMapping(guessMapping(headers));
+        setMapping(guessJournalMapping(headers));
         setSourceMode(orders ? "orders" : "journal");
         if (orders) {
           const symIndex = headers.findIndex((h) => h.trim().toLowerCase() === "symbol");
@@ -191,6 +216,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   const reset = () => {
     setParsed(null);
     setMapping({});
+    setChosenOrder(null);
+    setAddMisread(false);
     setError(null);
     setConfirming(false);
     setSourceMode("journal");
@@ -223,12 +250,26 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     );
   }, [parsed, sourceMode, pointValues, anchorDecision, lang]);
 
+  const dates = useMemo(
+    () =>
+      parsed && sourceMode === "journal"
+        ? decideDateOrder(parsed.rows, mapping, chosenOrder)
+        : null,
+    [parsed, sourceMode, mapping, chosenOrder],
+  );
+  /** `null` : aucune ligne n'est lue tant que l'ordre des dates n'est pas sûr. */
+  const order = dates?.kind === "known" ? dates.order : null;
+  const orderPending = dates !== null && order === null;
+  const readableRows = useMemo(
+    () => (parsed && order ? withReadableDates(parsed.rows, mapping, order) : []),
+    [parsed, mapping, order],
+  );
+
   const problems = useMemo(() => {
-    if (!parsed || sourceMode !== "journal") return [] as number[];
-    return parsed.rows
+    return readableRows
       .map((row, index) => (mapRowsToTrades([row], mapping).valid.length ? -1 : index))
       .filter((index) => index >= 0 && repairedRows[index] === undefined);
-  }, [parsed, sourceMode, mapping, repairedRows]);
+  }, [readableRows, mapping, repairedRows]);
 
   /* Les trades lus du fichier gardent leur identifiant et leur ligne source
      (clés d'occurrence, provenance) ; ceux venus de l'assistant — ordres
@@ -236,8 +277,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
      de ligne source : leur clé se calcule sur leur contenu. */
   const mappedTrades = useMemo(() => {
     const base =
-      parsed && sourceMode === "journal"
-        ? mapRowsToTrades(parsed.rows, mapping, { required: JOURNAL_REQUIRED })
+      parsed && order
+        ? readJournalRows(parsed.rows, mapping, order)
         : {
             valid: [] as Trade[],
             invalid: 0,
@@ -258,16 +299,16 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       sourceRows: [...base.sourceRows, ...extra.map(() => [] as string[])],
       rejected: base.rejected,
     };
-  }, [parsed, sourceMode, mapping, orderAnalysis, repairedRows, manualTrades]);
+  }, [parsed, sourceMode, mapping, order, orderAnalysis, repairedRows, manualTrades]);
 
   const startManual = (rowIndex: number | null) => {
     setShowManual(true);
     setManualError("");
     setRepairIndex(rowIndex);
-    const row = rowIndex === null ? null : parsed?.rows[rowIndex];
+    const row = rowIndex === null ? null : readableRows[rowIndex];
     const get = (f: Field) => row?.[mapping[f] ?? -1] ?? "";
     setManualForm({
-      date: get("date").slice(0, 10),
+      date: parseDateTime(get("date"))?.date ?? "",
       symbol: get("symbol"),
       pnl: get("pnl"),
       direction: /short|sell/i.test(get("direction")) ? "short" : "long",
@@ -309,27 +350,38 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
 
   /** Clés d'occurrence (empreinte asynchrone) : tant qu'elles ne sont pas
    *  calculées, rien ne peut être confirmé. */
-  const [keyed, setKeyed] = useState<KeyedRow<Trade>[] | null>(null);
+  const [keyed, setKeyed] = useState<{
+    rows: KeyedRow<Trade>[];
+    /** Lectures passées possibles de chaque ligne, alignées sur `rows`. */
+    earlier: EarlierReading[][];
+  } | null>(null);
   useEffect(() => {
     let live = true;
     setKeyed(null);
-    void assignImportKeys(mappedTrades.valid, mappedTrades.sourceIds).then((rows) => {
-      if (live) setKeyed(rows);
+    void Promise.all([
+      assignImportKeys(mappedTrades.valid, mappedTrades.sourceIds),
+      parsed && order ? earlierReadings(parsed.rows, mapping, order) : null,
+    ]).then(([rows, earlier]) => {
+      if (!live) return;
+      setKeyed({ rows, earlier: mappedTrades.sourceRows.map((r) => earlier?.get(r) ?? []) });
     });
     return () => {
       live = false;
     };
-  }, [mappedTrades]);
+  }, [mappedTrades, parsed, mapping, order]);
 
   /** Ce que l'import fera exactement — calculé AVANT toute écriture, pour que
    *  la confirmation porte sur des chiffres et pas sur une promesse. */
-  const plan = useMemo(
-    () =>
-      keyed
-        ? planCsvImport(keyed, existing)
-        : { fresh: [], statuses: [], duplicates: 0, probableDuplicates: 0, inFileConflicts: 0 },
-    [keyed, existing],
-  );
+  const { plan, misread, canAddMisread } = useMemo(() => {
+    const rows = keyed?.rows ?? [];
+    const checked = planCsvImport(rows, existing, keyed?.earlier);
+    const unchecked = planCsvImport(rows, existing);
+    return {
+      plan: addMisread ? unchecked : checked,
+      misread: checked.misread,
+      canAddMisread: checked.misread.some((m) => !m.sameId),
+    };
+  }, [keyed, existing, addMisread]);
 
   /** La ligne brute (en-tête → cellule) d'un trade lu. */
   const rawOf = (row: string[]): Record<string, string> => {
@@ -341,12 +393,15 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   /** La preuve de l'import : chaque ligne du fichier, acceptée ou non. */
   const buildRecords = async (): Promise<RawRowRecord[]> => {
     const indexOf = new Map(mappedTrades.valid.map((tr, i) => [tr.id, i]));
-    const records: RawRowRecord[] = plan.statuses.map(({ row, status }) => ({
-      key: row.key,
+    const records: RawRowRecord[] = plan.statuses.map(({ row, status, misread }) => ({
+      // Même identifiant, date autrement lue : ce n'est pas le broker qui se
+      // contredit. Une clé à part évite une fausse quarantaine en base.
+      key: misread ? `misread:${row.key}` : row.key,
       sha256: row.contentSha256,
       status,
       raw: rawOf(mappedTrades.sourceRows[indexOf.get(row.trade.id) ?? -1] ?? []),
       tradeId: status === "accepted" ? row.trade.id : undefined,
+      diagnostic: misread ? "stored_with_earlier_date_reading" : undefined,
     }));
     for (const r of mappedTrades.rejected) {
       const raw = rawOf(r.row);
@@ -387,6 +442,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         imported: saved,
         duplicates: plan.duplicates,
         probableDuplicates: plan.probableDuplicates,
+        misread: plan.misread.length,
         conflicts: plan.inFileConflicts + (conflicts ?? 0),
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed,
@@ -397,6 +453,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         imported: 0,
         duplicates: plan.duplicates,
         probableDuplicates: plan.probableDuplicates,
+        misread: plan.misread.length,
         conflicts: plan.inFileConflicts,
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed: plan.fresh.length,
@@ -410,6 +467,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     orderAnalysis?.anchors.every((candidate) => Boolean(anchorDecision[candidate.symbol])) ?? true;
   const canImport =
     keyed !== null &&
+    !orderPending &&
     mappedTrades.valid.length > 0 &&
     (sourceMode !== "journal" ||
       JOURNAL_REQUIRED.every((f) => mapping[f] !== undefined) ||
@@ -434,6 +492,16 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     tradeId: tr("N° du trade", "Trade ID"),
     notes: formLabel("trade.notes"),
   };
+  /** `YYYY-MM-DD` en toutes lettres : le mois écrit ne se confond pas. */
+  const longDate = (iso: string) =>
+    withFrenchFirst(
+      new Intl.DateTimeFormat(intlLocale(lang), { dateStyle: "long", timeZone: "UTC" }).format(
+        new Date(`${iso}T00:00:00Z`),
+      ),
+      lang,
+    );
+  const misreadDates = misread.filter((m) => m.kind === "date");
+  const misreadTimes = misread.length - misreadDates.length;
   const selectClass =
     "w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-white/20 cursor-pointer";
 
@@ -500,6 +568,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                   fill(t("import.duplicatesSkipped"), { n: result.duplicates }),
                 result.probableDuplicates > 0 &&
                   fill(t("import.probableSkipped"), { n: result.probableDuplicates }),
+                result.misread > 0 && fill(t("import.misreadSkipped"), { n: result.misread }),
                 result.conflicts > 0 &&
                   fill(t("import.conflictsQuarantined"), { n: result.conflicts }),
                 result.invalid > 0 && fill(t("import.invalidSkipped"), { n: result.invalid }),
@@ -725,6 +794,39 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                   ))}
                 </div>
               </div>
+            )}
+
+            {dates && dates.kind !== "mixed" && dates.example && (
+              <div className="rounded-xl border border-white/[0.08] p-3 space-y-2">
+                <p className="text-xs font-semibold text-white">{t("import.dateOrderTitle")}</p>
+                <p className="text-xs text-slate-400">
+                  {fill(t("import.dateOrderHint"), { date: dates.example.raw })}
+                </p>
+                <ChoiceGroup<DateOrder>
+                  label={t("import.dateOrderTitle")}
+                  value={chosenOrder}
+                  onChange={(v) => {
+                    setChosenOrder(v);
+                    setAddMisread(false);
+                    setConfirming(false);
+                  }}
+                  options={[
+                    {
+                      value: "dmy",
+                      label: fill(t("import.dayFirst"), { date: longDate(dates.example.dmy) }),
+                    },
+                    {
+                      value: "mdy",
+                      label: fill(t("import.monthFirst"), { date: longDate(dates.example.mdy) }),
+                    },
+                  ]}
+                />
+              </div>
+            )}
+            {dates?.kind === "mixed" && (
+              <p className="text-xs text-amber-300" role="alert">
+                {t("import.dateMixed")}
+              </p>
             )}
 
             {sourceMode === "orders" && orderAnalysis && (
@@ -1003,8 +1105,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             )}
 
-            {/* Preview */}
-            <div>
+            {/* Preview — rien à montrer tant que l'ordre des dates est inconnu. */}
+            <div className={cn(orderPending && "hidden")}>
               <div className="tv-num tv-label text-slate-400 mb-2">
                 {[
                   t("import.preview"),
@@ -1042,6 +1144,60 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             </div>
 
+            {/* Le même fichier, importé autrefois avec de mauvaises dates : dit
+                AVANT l'import, sinon chaque trade serait doublé en silence. */}
+            {misread.length > 0 && (
+              <div
+                className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3 space-y-2 text-xs"
+                role="status"
+              >
+                {misreadDates.length > 0 && (
+                  <>
+                    <p className="font-semibold text-amber-300">
+                      {fill(t("import.misreadDate"), { n: misreadDates.length })}
+                    </p>
+                    <ul className="text-slate-300 space-y-1">
+                      {misreadDates.slice(0, MISREAD_SHOWN).map(({ row, stored }) => (
+                        <li key={row.key}>
+                          {fill(t("import.misreadExample"), {
+                            trade: `${row.trade.symbol} ${formatPnl(row.trade.pnl)}`,
+                            stored: longDate(stored.date),
+                            file: longDate(row.trade.date),
+                          })}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+                {misreadTimes > 0 && (
+                  <p className="font-semibold text-amber-300">
+                    {fill(t("import.misreadTime"), { n: misreadTimes })}
+                  </p>
+                )}
+                {!addMisread && (
+                  <p className="text-slate-400">
+                    {t(
+                      misread.some((m) => m.sameId) ? "import.misreadFixById" : "import.misreadFix",
+                    )}
+                  </p>
+                )}
+                {canAddMisread && (
+                  <label className="flex gap-2 items-start text-slate-300 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      className="mt-0.5"
+                      checked={addMisread}
+                      onChange={(e) => {
+                        setAddMisread(e.target.checked);
+                        setConfirming(false);
+                      }}
+                    />
+                    <span>{t("import.misreadAdd")}</span>
+                  </label>
+                )}
+              </div>
+            )}
+
             {/* Confirmation chiffrée AVANT écriture : l'utilisateur voit
                 exactement ce qui sera ajouté et ce qui sera ignoré. */}
             {confirming ? (
@@ -1056,6 +1212,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                       fill(t("import.duplicatesSkipped"), { n: plan.duplicates }),
                     plan.probableDuplicates > 0 &&
                       fill(t("import.probableSkipped"), { n: plan.probableDuplicates }),
+                    plan.misread.length > 0 &&
+                      fill(t("import.misreadSkipped"), { n: plan.misread.length }),
                     plan.inFileConflicts > 0 &&
                       fill(t("import.conflictsQuarantined"), { n: plan.inFileConflicts }),
                     mappedTrades.invalid > 0 &&
@@ -1083,7 +1241,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 )}
               >
                 <Upload className="w-4 h-4" />
-                {t("import.importBtn")} ({mappedTrades.valid.length})
+                {t("import.importBtn")}
+                {!orderPending && ` (${mappedTrades.valid.length})`}
               </Button>
             )}
           </>

@@ -1164,6 +1164,23 @@ const en = {
   "import.duplicatesSkipped": "{n} [duplicate|duplicates] skipped",
   "import.probableSkipped":
     "{n} probably already in your journal (same date, symbol and P&L), skipped",
+  "import.dateOrderTitle": "Does this file write the day or the month first?",
+  "import.dateOrderHint": "{date} can be read both ways, and nothing in the file settles it.",
+  "import.dayFirst": "Day first: {date}",
+  "import.monthFirst": "Month first: {date}",
+  "import.dateMixed":
+    "This file mixes day/month and month/day dates. Export it again with one format.",
+  "import.misreadDate":
+    "{n} [trade|trades] from this file [is|are] already in your journal on another day: an earlier import swapped day and month.",
+  "import.misreadExample": "{trade}: {stored} in your journal, {file} in this file",
+  "import.misreadTime":
+    "{n} [trade|trades] from this file [is|are] already in your journal without the entry time.",
+  "import.misreadFix":
+    "Skipped so nothing is doubled. To fix one, edit its date or time in your journal, or delete it there and import this file again.",
+  "import.misreadFixById":
+    "Skipped so nothing is doubled. To fix one, edit its date or time in your journal.",
+  "import.misreadAdd": "These are different trades, add them too",
+  "import.misreadSkipped": "{n} already in your journal with another date or no time, skipped",
   "import.conflictsQuarantined": "{n} [row|rows] set aside: same ID as another, different content",
   "import.analyzing": "Analysing your file…",
   "import.importing": "Importing… {done} / {total}",

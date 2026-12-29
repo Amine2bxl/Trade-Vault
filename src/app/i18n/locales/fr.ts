@@ -1120,6 +1120,24 @@ const fr: Dict = {
   "import.duplicatesSkipped": "{n} [doublon ignoré~doublons ignorés]",
   "import.probableSkipped":
     "{n} sans doute déjà au journal (même date, symbole et P&L), [ignoré~ignorés]",
+  "import.dateOrderTitle": "Ce fichier écrit-il le jour ou le mois en premier ?",
+  "import.dateOrderHint":
+    "{date} peut se lire dans les deux sens, et rien dans le fichier ne tranche.",
+  "import.dayFirst": "Jour d'abord : {date}",
+  "import.monthFirst": "Mois d'abord : {date}",
+  "import.dateMixed":
+    "Ce fichier mélange des dates jour/mois et mois/jour. Exporte-le à nouveau dans un seul format.",
+  "import.misreadDate":
+    "{n} [trade de ce fichier est~trades de ce fichier sont] déjà dans ton journal à un autre jour : un import précédent a inversé le jour et le mois.",
+  "import.misreadExample": "{trade} : {stored} dans ton journal, {file} dans ce fichier",
+  "import.misreadTime":
+    "{n} [trade de ce fichier est~trades de ce fichier sont] déjà dans ton journal sans l'heure d'entrée.",
+  "import.misreadFix":
+    "Rien n'est ajouté en double. Pour corriger un trade, change sa date ou son heure dans ton journal, ou supprime-le puis importe à nouveau ce fichier.",
+  "import.misreadFixById":
+    "Rien n'est ajouté en double. Pour corriger un trade, change sa date ou son heure dans ton journal.",
+  "import.misreadAdd": "Ce sont d'autres trades, ajoute-les aussi",
+  "import.misreadSkipped": "{n} déjà au journal à une autre date ou sans heure, [ignoré~ignorés]",
   "import.conflictsQuarantined":
     "{n} [ligne mise~lignes mises] de côté : même identifiant qu'une autre, contenu différent",
   "import.analyzing": "Analyse de ton fichier…",

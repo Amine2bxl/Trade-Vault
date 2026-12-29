@@ -11,6 +11,7 @@ import {
   type Field,
 } from "../../features/journal/csvImport";
 import {
+  clockColumn,
   dateCells,
   detectDateOrder,
   withReadableDates,
@@ -66,10 +67,7 @@ export function readTable(
 function completeDates(guessed: Mapping, headers: string[]): Mapping {
   const mapping = { ...guessed };
   mapping.date ??= mapping.entryTime ?? mapping.exitTime;
-  if (mapping.entryTime === undefined) {
-    const clock = headers.findIndex((h) => /^(time|heure|hour)$/i.test(h.trim()));
-    mapping.entryTime = clock >= 0 ? clock : mapping.date;
-  }
+  mapping.entryTime ??= clockColumn(headers) ?? mapping.date;
   return mapping;
 }
 
