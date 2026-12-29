@@ -689,7 +689,14 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     setNewConfluence("");
   };
 
-  const removeConfluence = (c: string) => {
+  /* La croix touche le libellé qu'on coche, et la liste sert à TOUS les trades :
+     un appui à côté l'amputait sans retour. */
+  const removeConfluence = async (c: string) => {
+    const ok = await confirm(t("trade.removeConfluenceConfirm").replace("{name}", c), {
+      danger: true,
+      confirmLabel: t("common.remove"),
+    });
+    if (!ok) return;
     const updated = userConfluences.filter((x) => x !== c);
     setUserConfluences(updated);
     saveConfluences(userId, updated);
@@ -1448,7 +1455,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                         key={c}
                         selected={form.confluences.includes(c)}
                         onClick={() => toggleConfluence(c)}
-                        onRemove={() => removeConfluence(c)}
+                        onRemove={() => void removeConfluence(c)}
                         removeLabel={t("common.remove")}
                       >
                         {c}

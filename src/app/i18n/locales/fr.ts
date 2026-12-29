@@ -1042,7 +1042,7 @@ const fr: Dict = {
   "trade.slippage": "Slippage",
   "trade.fillRequired": "Il manque le symbole, le risque ou le résultat",
   "trade.draftBadge": "Brouillon",
-  "trade.removeConfluenceConfirm": "Retirer « {name} » de tes confluences ?",
+  "trade.removeConfluenceConfirm": "Supprimer « {name} » de tes confluences ?",
   "trade.discardDraft": "Supprimer le brouillon",
   "trade.discardDraftConfirm": "Supprimer ce brouillon ?",
   "common.irreversible": "Cette action est irréversible.",
