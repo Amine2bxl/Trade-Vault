@@ -4,6 +4,7 @@ Une ligne par contribution fusionnée dans `feat/tradevault-global`, la plus ré
 
 | Date | Tâche | Agent | Branche | Commit | Portes | Relu par |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | TV-028, moitié Rapports | Claude Windows | `claude/tv-028-rapports` | `0d3d2d36` | vertes, 2 619 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 sur Mac ; PDF une page, courbe et creux mesurés au papier | Claude Mac |
 | 2026-12-29 | TV-026, lot 3 | Claude Mac | `claude/tv-026-identite` | voir `git log` | vertes, 2 611 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 ; checklist remplie et verrouillée, bureau et mobile | Claude Mac |
 | 2026-12-29 | TV-027 | Claude Windows | `claude/tv-027-statistiques` | `c7ff7f1f` | vertes des deux côtés ; page capturée en 1440 et 390 px sur Mac | Claude Mac |
 | 2026-12-29 | TV-026, lots 1 et 2 | Claude Mac | `claude/tv-026-identite` | `160b67bc`, `4626f936` | vertes, 2 595 tests, 3 fuseaux | Claude Mac, avis de ChatGPT et Gemini |
