@@ -27,7 +27,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | à prendre | | |
-| TV-012 | P2 | Sortir `mistakeClusters` de `app/` | en cours | OpenCode (Mac), essai, `claude/tv-012-clusters-domaine` | |
+| TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | en cours | Hermes (Mac), essai, lecture seule | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
 | TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | en cours | Claude Windows, `claude/tv-016-webhooks` | |

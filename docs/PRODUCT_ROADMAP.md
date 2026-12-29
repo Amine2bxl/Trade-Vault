@@ -45,7 +45,7 @@ L'ordre de cette étape dépend des mesures : il sera revu à ce moment-là.
 
 - `TradeModal.tsx` (1 867 lignes), `Onboarding.tsx` (1 815), `App.tsx` (1 739) :
   à découper, un fichier à la fois, sans changement de comportement.
-- `modules/patterns` ne doit plus dépendre de `app/` (TV-012).
+- Fait : `modules/patterns` ne dépend plus de `app/` (TV-012).
 
 ## Hors programme
 

@@ -145,20 +145,7 @@ export const STRATEGIES = [
   "Other",
 ] as const;
 
-export const MISTAKE_OPTIONS = [
-  "No stop loss",
-  "Overtrading",
-  "Revenge trade",
-  "FOMO entry",
-  "Premature exit",
-  "Holding too long",
-  "Size too large",
-  "Ignored plan",
-  "Chased entry",
-  "Averaged down",
-  "Ignored market conditions",
-  "Low liquidity",
-] as const;
+export { MISTAKE_OPTIONS } from "@/domain/mistakeClusters";
 
 export const DEFAULT_CONFLUENCES = [
   "Support/Resistance",
