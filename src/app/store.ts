@@ -89,6 +89,7 @@ export {
 export { type MonthlyReportRow, loadMonthlyReports } from "./store/reports";
 export {
   uploadScreenshot,
+  uploadTradeFile,
   uploadMissedScreenshot,
   getScreenshotUrl,
   getScreenshotUrls,

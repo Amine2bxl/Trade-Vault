@@ -65,6 +65,8 @@ export interface RichTextareaProps {
   maxGrowPx?: number;
   /** Longueur maximale du texte à marques (marques comprises). */
   maxLength?: number;
+  /** Reçoit la fonction de mise en forme, pour une barre d'outils fixe (D-051). */
+  formatRef?: { current: ((cmd: "bold" | "italic" | "underline") => void) | null };
 }
 
 interface Bar {
@@ -90,6 +92,7 @@ export function RichTextarea({
   className,
   maxGrowPx = 420,
   maxLength,
+  formatRef,
 }: RichTextareaProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   // Le dernier texte émis par l'éditeur : quand il revient par `value`, le
@@ -183,6 +186,15 @@ export function RichTextarea({
     emit();
     setActive((a) => ({ ...a, [cmd]: document.queryCommandState(cmd) }));
   };
+
+  // Une barre d'outils fixe peut appliquer les mêmes styles que la mini-barre.
+  useEffect(() => {
+    if (!formatRef) return;
+    formatRef.current = apply;
+    return () => {
+      formatRef.current = null;
+    };
+  });
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;

@@ -36,6 +36,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-048 : entrée liquide de TradeVault (flou → net), fond flou qui se défloute à l'agrandissement, mot TradeVault en Geist chrome.
 - D-049 : la loupe de la barre du haut est un `ExpandingSearch` (icône → champ → résultats), noir/blanc/argent ; règle pour toutes les loupes futures.
 - D-050 : logo net, ciel flou qui se défloute au même rythme que le logo ; loupe ouverte = dock éteint, champ seul et propre.
+- D-051 : formulaire de trade en deux colonnes (images et fichiers à gauche, texte à droite), fichiers/PDF joints (migration `trade_attachments`), barre de style des notes.
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
 - D-038 : outil public « coût des erreurs », calculé dans le navigateur.

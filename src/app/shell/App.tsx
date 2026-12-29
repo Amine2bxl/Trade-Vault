@@ -970,6 +970,14 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       // Captures retirées pendant la modification : leurs fichiers ne sont
       // supprimés qu'une fois le trade enregistré sans elles.
       void removeScreenshotFiles(orphanedScreenshots(previous?.screenshots, trade.screenshots));
+      // Fichiers joints retirés pendant la modification (D-051) : même règle,
+      // leurs fichiers ne partent qu'après l'enregistrement réussi.
+      void removeScreenshotFiles(
+        orphanedScreenshots(
+          previous?.attachments?.map((a) => a.path),
+          (trade.attachments ?? []).map((a) => a.path),
+        ),
+      );
 
       // Intention & réflexion (Phase 0b) — écriture AU MIEUX, jamais bloquante.
       // Le trade est déjà enregistré : une capture qui échoue laisse un trade

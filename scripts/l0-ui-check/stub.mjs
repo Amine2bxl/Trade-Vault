@@ -116,7 +116,19 @@ const server = createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
-    const body = raw ? JSON.parse(raw) : null;
+    // Les envois Storage sont des multipart/form-data : pas du JSON. On répond
+    // avant de parser, pour ne pas faire tomber la doublure (D-051).
+    if (p.startsWith("/storage/v1/")) {
+      if (req.method === "POST" || req.method === "PUT")
+        return send(200, { Key: `stub/${Date.now()}`, Id: `stub-${Date.now()}` });
+      return send(200, []);
+    }
+    let body = null;
+    try {
+      body = raw ? JSON.parse(raw) : null;
+    } catch {
+      return send(400, { message: "stub: invalid JSON" });
+    }
     if (p === "/__state") return send(200, TABLES);
     if (p === "/__reset") {
       SEED = JSON.parse(readFileSync(SEED_PATH, "utf-8"));

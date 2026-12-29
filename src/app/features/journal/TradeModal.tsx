@@ -15,6 +15,12 @@ import {
   Newspaper,
   Star,
   Wallet,
+  Paperclip,
+  FileText,
+  Download,
+  Bold,
+  Italic,
+  Underline,
 } from "@/shared/ui/icons";
 import { Trade, STRATEGIES, MISTAKE_OPTIONS } from "@/app/types";
 import { POINT_VALUES, calcContracts as calcContractsFor } from "@/app/trading/positionCalc";
@@ -25,6 +31,7 @@ import {
   loadAccountBalance,
   saveAccountBalance,
   uploadScreenshot,
+  uploadTradeFile,
   deleteScreenshot,
 } from "@/app/store";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -89,7 +96,12 @@ import { useTradeNews } from "../news/useTradeNews";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { symbolChoices } from "@/app/trading/symbolCatalog";
-import { draftOnlyScreenshots, restoreDraftScreenshots } from "./tradeDraft";
+import {
+  draftOnlyScreenshots,
+  restoreDraftAttachments,
+  restoreDraftScreenshots,
+} from "./tradeDraft";
+import { normalizeAttachments, type TradeAttachment } from "@/domain/trade";
 import { TradePricesSection } from "./TradePricesSection";
 import { applyDefaults, loadTradeDefaults, rememberTradeDefaults } from "./tradeDefaults";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -108,6 +120,19 @@ interface TradeModalProps {
 // garde que leurs chemins ; la note est bornée comme dans l'extension.
 const MAX_SCREENSHOTS = 8;
 const MAX_NOTE_LENGTH = 10_000;
+/* Pièces jointes (D-051) : documents et PDF, 20 Mo chacun, 6 par trade. */
+const MAX_ATTACHMENTS = 6;
+const MAX_FILE_BYTES = 20 * 1024 * 1024;
+const FILE_ACCEPT =
+  ".pdf,.csv,.txt,.md,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.webp,application/pdf,text/plain,text/csv,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/png,image/jpeg,image/webp";
+
+/** Taille lisible d'un fichier : « 431 Ko », « 2,4 Mo ». */
+function fileSize(bytes: number): string {
+  if (!bytes) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
 
 /* Une fonction, pas une constante : lue au chargement du module, « aujourd'hui »
    restait la veille dans un onglet ouvert depuis hier. */
@@ -130,6 +155,7 @@ const defaultForm = {
   setupQuality: 3,
   notes: "",
   screenshots: [] as string[],
+  attachments: [] as TradeAttachment[],
   entryTime: "09:30",
   exitTime: "10:00",
   confluences: [] as string[],
@@ -263,6 +289,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
         setupQuality: trade.setupQuality,
         notes: trade.notes,
         screenshots: trade.screenshots,
+        attachments: normalizeAttachments(trade.attachments),
         entryTime: trade.entryTime,
         exitTime: trade.exitTime,
         confluences: trade.confluences,
@@ -283,6 +310,10 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             ...base,
             ...pending,
             screenshots: restoreDraftScreenshots(pending.screenshots, trade.screenshots),
+            attachments: restoreDraftAttachments(
+              pending.attachments,
+              normalizeAttachments(trade.attachments),
+            ),
           }
         : base;
     }
@@ -292,6 +323,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
         ...newForm(),
         ...saved,
         screenshots: restoreDraftScreenshots(saved.screenshots, []),
+        attachments: restoreDraftAttachments(saved.attachments, []),
       };
     return newForm();
   });
@@ -304,6 +336,11 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
 
   const [showCalc, setShowCalc] = useState(false);
   const [showAdvanced, setShowAdvanced] = useState(false);
+  // Barre de style fixe pour les notes (D-051) + téléversement des fichiers.
+  const notesFormatRef = useRef<((cmd: "bold" | "italic" | "underline") => void) | null>(null);
+  const [filesBusy, setFilesBusy] = useState(false);
+  const [fileNotice, setFileNotice] = useState<string | null>(null);
+  const filesBusyRef = useRef(false);
   const [showIntent, setShowIntent] = useState(false);
   const [showReflection, setShowReflection] = useState(false);
   // Ouvert d'office quand le trade porte déjà un plan ou des prix : on les voit.
@@ -528,6 +565,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   const latestFormRef = useRef(form);
   latestFormRef.current = form;
   const screenshotUrls = useScreenshotUrls(form.screenshots);
+  const attachmentUrls = useScreenshotUrls(form.attachments.map((a) => a.path));
 
   useEffect(() => {
     mountedRef.current = true;
@@ -638,6 +676,12 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     for (const path of draftOnlyScreenshots(form.screenshots, trade?.screenshots)) {
       void deleteScreenshot(path).catch(() => {});
     }
+    for (const path of draftOnlyScreenshots(
+      form.attachments.map((a) => a.path),
+      (trade?.attachments ?? []).map((a) => a.path),
+    )) {
+      void deleteScreenshot(path).catch(() => {});
+    }
     removeKey(draftKey);
     setDraftRestored(false);
     const fresh = newForm();
@@ -679,6 +723,64 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     setForm((f) => ({ ...f, screenshots: f.screenshots.filter((_, i) => i !== idx) }));
   };
 
+  /* FICHIERS JOINTS (D-051) — PDF, CSV, texte, Word, Excel ou image, dans le
+     même bucket privé que les captures. Le trade ne garde que le chemin et
+     la fiche du fichier ; le brouillon les reprend comme les captures. */
+  const handleFileUpload = async (files: FileList | File[] | null) => {
+    if (!files || files.length === 0 || !userId || filesBusyRef.current) return;
+    filesBusyRef.current = true;
+    setFilesBusy(true);
+    setFileNotice(null);
+    try {
+      for (const file of Array.from(files)) {
+        if (latestFormRef.current.attachments.length >= MAX_ATTACHMENTS) {
+          setFileNotice(t("trade.filesMax").replace("{max}", String(MAX_ATTACHMENTS)));
+          break;
+        }
+        if (file.size > MAX_FILE_BYTES) {
+          setFileNotice(t("trade.fileTooLarge").replace("{name}", file.name));
+          continue;
+        }
+        try {
+          const path = await uploadTradeFile(userId, file);
+          if (!mountedRef.current) {
+            void deleteScreenshot(path).catch(() => {});
+            return;
+          }
+          const entry: TradeAttachment = {
+            path,
+            name: file.name,
+            size: file.size,
+            type: file.type || "",
+          };
+          setForm((f) => ({
+            ...f,
+            attachments: [...f.attachments, entry].slice(0, MAX_ATTACHMENTS),
+          }));
+        } catch {
+          setFileNotice(t("trade.fileFailed").replace("{name}", file.name));
+        }
+      }
+    } finally {
+      filesBusyRef.current = false;
+      setFilesBusy(false);
+    }
+  };
+
+  const removeAttachment = (idx: number) => {
+    const removed = form.attachments[idx];
+    if (
+      removed &&
+      draftOnlyScreenshots(
+        [removed.path],
+        (trade?.attachments ?? []).map((a) => a.path),
+      ).length
+    ) {
+      void deleteScreenshot(removed.path).catch(() => {});
+    }
+    setForm((f) => ({ ...f, attachments: f.attachments.filter((_, i) => i !== idx) }));
+  };
+
   const addConfluence = () => {
     const trimmed = newConfluence.trim();
     if (trimmed && !userConfluences.includes(trimmed)) {
@@ -713,8 +815,8 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   };
 
   const handleSave = async () => {
-    // A trade must not be committed before its screenshots finish uploading.
-    if (uploadingRef.current) return;
+    // A trade must not be committed before its files finish uploading.
+    if (uploadingRef.current || filesBusyRef.current) return;
     const isBE = form.direction === "be";
     const risk = riskDollar;
     // Trade importé : le R se déduit du P&L broker (exact, sans arrondi au
@@ -757,6 +859,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
           setupQuality: form.setupQuality,
           notes: form.notes,
           screenshots: form.screenshots,
+          attachments: form.attachments,
           entryTime: form.entryTime,
           exitTime: form.exitTime,
           confluences: form.confluences,
@@ -904,7 +1007,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
         onClose={onClose}
         closeOnBackdrop={!dirty}
         labelledBy="trade-form-title"
-        className="tv-trade-modal tv-compact-form relative flex max-h-[min(92dvh,780px)] flex-col overflow-hidden md:max-w-2xl"
+        className="tv-trade-modal tv-trade-modal-v2 tv-compact-form relative flex max-h-[min(94dvh,880px)] flex-col overflow-hidden md:max-w-[1060px]"
       >
         {/* Le liseré du haut dit le SIGNE de la saisie : vert gagnant, rouge
             perdant, neutre sinon. Un trait plein de deux pixels, sans effet. */}
@@ -952,815 +1055,950 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             e.preventDefault();
             if (isValid && !uploading) void handleSave();
           }}
-          className="tv-trade-form min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5"
+          className="tv-trade-form min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
         >
-          {/* TRADE IMPORTÉ — ce que le broker a exécuté, prérempli et
-              corrigeable. Il ne reste au trader que son jugement. */}
-          {(trade?.broker || trade?.platform) && (
-            <div className="tv-trade-imported mb-3">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="tv-label text-[var(--tv-highlight)]">
-                  {trade.platform
-                    ? t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))
-                    : t("trade.importedFrom").replace("{broker}", "Tradovate")}
-                </span>
-                {trade.brokerAccount && (
-                  <span className="text-[12px] font-semibold text-slate-300">
-                    {trade.brokerAccount}
-                  </span>
-                )}
-              </div>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                {(
-                  [
-                    ["quantity", "trade.execContracts", "1"],
-                    ["entryPrice", "trade.execEntry", "0.25"],
-                    ["exitPrice", "trade.execExit", "0.25"],
-                    ["fees", "trade.execFees", "0.01"],
-                  ] as const
-                ).map(([key, label, step]) => (
-                  <label key={key} className="block min-w-0">
-                    <span className={FORM_LABEL}>{t(label)}</span>
-                    <Input
-                      aria-label={t(label)}
-                      type="number"
-                      step={step}
-                      inputMode="decimal"
-                      value={form[key]}
-                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                      placeholder="—"
-                      className="tv-figure"
-                    />
-                  </label>
-                ))}
-              </div>
-              {trade.reviewPending && (
-                <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
-                  {riskDollar > 0 ? t("trade.reviewHint") : t("trade.reviewHintRisk")}
-                </p>
-              )}
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {/* 1 — LE TRADE */}
-            <FormSection n={1} title={t("trade.secTrade")} done={tradeDone}>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="block min-w-0">
-                  <FormLabel ok={symbolOk}>{req("trade.symbol")}</FormLabel>
-                  <SelectPicker
-                    variant="field"
-                    label={t("trade.symbol")}
-                    value={form.symbol.toUpperCase()}
-                    options={symbolOptions}
-                    onChange={(symbol) => setForm((f) => ({ ...f, symbol }))}
-                    placeholder={t("trade.symbolPh")}
-                    searchLabel={t("trade.symbolSearch")}
-                    icon={form.symbol ? <SymbolLogo symbol={form.symbol} size="xs" /> : undefined}
-                    className="tv-figure"
-                    custom={{
-                      label: (q) => `${t("trade.symbolUse")} ${q.toUpperCase()}`,
-                      onPick: (q) => setForm((f) => ({ ...f, symbol: q.toUpperCase() })),
-                    }}
-                  />
-                </div>
-                <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
-                  <FormLabel>{t("trade.direction")}</FormLabel>
-                  <ChoiceGroup
-                    label={t("trade.direction")}
-                    className="tv-direction"
-                    value={form.direction}
-                    options={[
-                      {
-                        value: "long",
-                        label: t("common.long"),
-                        icon: <ArrowUpRight className="h-3.5 w-3.5" />,
-                        tone: "positive",
-                      },
-                      {
-                        value: "short",
-                        label: t("common.short"),
-                        icon: <ArrowDownRight className="h-3.5 w-3.5" />,
-                        tone: "negative",
-                      },
-                      {
-                        value: "be",
-                        label: t("common.be"),
-                        icon: <Minus className="h-3.5 w-3.5" />,
-                      },
-                    ]}
-                    onChange={(direction) =>
-                      setForm((f) => ({
-                        ...f,
-                        direction,
-                        ...(direction === "be" ? { rMultiple: "0", pnlInput: "" } : {}),
-                      }))
-                    }
-                  />
-                </div>
-                <div className="min-w-0">
-                  <FormLabel ok={!!form.date}>{req("trade.date")}</FormLabel>
-                  <DateField
-                    value={form.date}
-                    onChange={(date) => setForm((f) => ({ ...f, date }))}
-                    locale={intlLocale(lang)}
-                    todayLabel={t("common.today")}
-                    aria-label={t("trade.date")}
-                  />
-                </div>
-              </div>
-              <TradeNewsLine
-                symbol={form.symbol}
-                date={form.date}
-                entryTime={form.entryTime}
-                exitTime={form.exitTime}
-              />
-            </FormSection>
-
-            {/* 2 — RISQUE ET RÉSULTAT */}
-            <FormSection n={2} title={t("trade.secResult")} done={resultDone}>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="min-w-0">
-                  <FormLabel ok={riskOk}>{req("trade.riskAmount")}</FormLabel>
-                  <div className="flex items-center gap-1.5">
-                    <Input
-                      aria-label={t("trade.riskAmount")}
-                      type="number"
-                      step="0.01"
-                      inputMode="decimal"
-                      value={form.riskAmount}
-                      onChange={(e) => setForm((f) => ({ ...f, riskAmount: e.target.value }))}
-                      placeholder={form.riskType === "dollar" ? "200" : "1.0"}
-                      className="tv-figure min-w-0 flex-1"
-                    />
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm((f) => ({
-                          ...f,
-                          riskType: f.riskType === "dollar" ? "percent" : "dollar",
-                        }))
-                      }
-                      aria-label={t("trade.riskUnit")}
-                      title={t("trade.riskUnit")}
-                      className="tv-trade-unit tv-figure"
-                    >
-                      {form.riskType === "dollar" ? currencySymbol() : "%"}
-                    </button>
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <FormLabel ok={rOk && !rMultipleError}>{req("trade.rrMultiple")}</FormLabel>
-                  {pnlLocked ? (
-                    <SignedNumberInput
-                      aria-label={t("trade.rrMultiple")}
-                      value={rDraft ?? (riskDollar > 0 ? derivedR.toFixed(2) : "")}
-                      onValueChange={editBrokerR}
-                      signToggleLabel={t("trade.toggleSign")}
-                      onBlur={() => setRDraft(null)}
-                      disabled={!(riskDollar > 0)}
-                      placeholder="—"
-                      className="tv-figure"
-                    />
-                  ) : (
-                    <SignedNumberInput
-                      aria-label={t("trade.rrMultiple")}
-                      value={shownR}
-                      onValueChange={(value) =>
-                        setForm((f) => ({ ...f, rMultiple: value, pnlInput: "" }))
-                      }
-                      signToggleLabel={t("trade.toggleSign")}
-                      disabled={form.direction === "be"}
-                      placeholder="2.0"
-                      className={cn("tv-figure", rMultipleError && "border-red-500/50")}
-                    />
-                  )}
-                  <p className="mt-1 text-[11px] leading-snug text-slate-500">
-                    {rMultipleError ??
-                      (pnlLocked ? t("trade.rDerivedHint") : t("trade.rrHintShort"))}
-                  </p>
-                </div>
-                <div className="col-span-2 min-w-0 sm:col-span-1">
-                  <FormLabel>{pnlLocked ? t(pnlLabelKey) : t("trade.pnl")}</FormLabel>
-                  {pnlLocked ? (
-                    <SignedNumberInput
-                      aria-label={t(pnlLabelKey)}
-                      value={form.brokerPnl}
-                      onValueChange={(value) => {
-                        setRDraft(null);
-                        setForm((f) => ({ ...f, brokerPnl: value }));
-                      }}
-                      signToggleLabel={t("trade.toggleSign")}
-                      className="tv-figure tv-trade-pnl-input"
-                      data-tone={tone}
-                    />
-                  ) : (
-                    <SignedNumberInput
-                      aria-label={t("trade.pnl")}
-                      value={shownPnl}
-                      onValueChange={(value) => setForm((f) => ({ ...f, pnlInput: value }))}
-                      signToggleLabel={t("trade.toggleSign")}
-                      disabled={form.direction === "be"}
-                      placeholder="400"
-                      className="tv-figure tv-trade-pnl-input"
-                      data-tone={tone}
-                    />
-                  )}
-                </div>
-              </div>
-              {form.riskType === "percent" && (
-                <div className="tv-trade-strip">
-                  <Wallet className="h-3.5 w-3.5 shrink-0 text-slate-500" />
-                  <span className="shrink-0 text-[12px] text-slate-500">
-                    {t("trade.accountBalance")}
-                  </span>
-                  <input
-                    aria-label={t("trade.accountBalance")}
-                    type="number"
-                    value={accountBalance}
-                    onChange={(e) => {
-                      const value = parseFloat(e.target.value) || 0;
-                      setAccountBalance(value);
-                      saveAccountBalance(userId, value);
-                    }}
-                    className="tv-figure min-w-0 flex-1 bg-transparent text-[13px] text-white focus:outline-none"
-                  />
-                  <span className="tv-figure shrink-0 text-[12px] text-slate-400">
-                    = {formatMoney(riskDollar)}
-                  </span>
-                </div>
-              )}
-              <Disclosure title={t("trade.positionCalc")} open={showCalc} onChange={setShowCalc}>
-                <div className={CHIP_ROW}>
-                  {POINT_VALUES.map((p) => (
-                    <Chip
-                      key={p.label}
-                      selected={pointValue === String(p.value)}
-                      onClick={() => setPointValue(String(p.value))}
-                    >
-                      {p.label} <span className="tv-figure">{p.value}</span>
-                    </Chip>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <label className="block min-w-0">
-                    <span className={FORM_LABEL}>{t("trade.stopPoints")}</span>
-                    <Input
-                      aria-label={t("trade.stopPoints")}
-                      type="number"
-                      step="0.25"
-                      min="0"
-                      value={stopPoints}
-                      onChange={(e) => setStopPoints(e.target.value)}
-                      placeholder="10"
-                      className="tv-figure"
-                    />
-                  </label>
-                  <label className="block min-w-0">
-                    <span className={FORM_LABEL}>{t("trade.pointValue")}</span>
-                    <Input
-                      aria-label={t("trade.pointValue")}
-                      type="number"
-                      step="0.5"
-                      min="0"
-                      value={pointValue}
-                      onChange={(e) => setPointValue(e.target.value)}
-                      className="tv-figure"
-                    />
-                  </label>
-                </div>
-                <p
-                  className={cn(
-                    "tv-trade-strip text-[12px]",
-                    calcContracts ? "text-[var(--tv-highlight)]" : "text-slate-500",
-                  )}
-                >
-                  {calcContracts ? (
-                    <>
-                      <span className="tv-figure">
-                        {calcContracts.contracts} {t("trade.contracts")}
-                      </span>
-                      <span className="ml-auto text-slate-400">
-                        {t("trade.effectiveRisk")}:{" "}
-                        <span className="tv-figure">
-                          {formatMoney(calcContracts.effectiveRisk)}
-                        </span>
-                      </span>
-                    </>
-                  ) : (
-                    t("trade.calcHint")
-                  )}
-                </p>
-              </Disclosure>
-              <Disclosure title={t("trade.prices")} open={pricesOpen} onChange={setShowPrices}>
-                <TradePricesSection
-                  symbol={form.symbol}
-                  direction={form.direction}
-                  values={form}
-                  onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
-                  planned={form.planned}
-                  executionShownAbove={!!trade?.broker}
-                  riskDollar={riskDollar}
-                  rMultiple={shownR}
-                  rLocked={pnlLocked}
-                  onUseR={(r) => setForm((f) => ({ ...f, rMultiple: String(r), pnlInput: "" }))}
-                  onUseRisk={(risk) =>
-                    setForm((f) => ({ ...f, riskAmount: String(risk), riskType: "dollar" }))
-                  }
-                />
-              </Disclosure>
-            </FormSection>
-
-            {/* 3 — HORAIRES ET SETUP */}
-            <FormSection n={3} title={t("trade.secTiming")} done={!!form.entryTime && !timeError}>
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                <div className="min-w-0">
-                  <FormLabel>{t("trade.entryTime")}</FormLabel>
-                  <TimeField
-                    value={form.entryTime}
-                    onChange={(entryTime) => setForm((f) => ({ ...f, entryTime }))}
-                    locale={intlLocale(lang)}
-                    aria-label={t("trade.entryTime")}
-                    doneLabel={t("common.done")}
-                  />
-                </div>
-                <div className="min-w-0">
-                  <FormLabel>{t("trade.exitTime")}</FormLabel>
-                  <TimeField
-                    value={form.exitTime}
-                    onChange={(exitTime) => setForm((f) => ({ ...f, exitTime }))}
-                    locale={intlLocale(lang)}
-                    aria-label={t("trade.exitTime")}
-                    doneLabel={t("common.done")}
-                    className={cn(timeError && "border-red-500/50")}
-                  />
-                  {timeError && (
-                    <p role="alert" className="mt-1 text-[11px] text-red-400">
-                      {timeError}
-                    </p>
-                  )}
-                </div>
-                <div className="col-span-2 min-w-0 sm:col-span-1">
-                  <FormLabel>{t("trade.strategy")}</FormLabel>
-                  <SelectPicker
-                    variant="field"
-                    label={t("trade.strategy")}
-                    value={form.strategy}
-                    onChange={(strategy) => setForm((f) => ({ ...f, strategy }))}
-                    searchLabel={t("picker.search")}
-                    options={Array.from(new Set([...planSetups, ...STRATEGIES, form.strategy]))
-                      .filter(Boolean)
-                      .map((value) => ({ value, label: value }))}
-                  />
-                </div>
-              </div>
-              {/* Un tap remplit entrée + sortie, puis tout reste ajustable. */}
-              <div className="flex flex-wrap items-center gap-1.5">
-                <span className="tv-label mr-0.5 text-slate-500">{t("trade.timePresets")}</span>
-                {[
-                  ["09:30", "10:15"],
-                  ["10:00", "11:00"],
-                  ["15:30", "16:00"],
-                  ["16:00", "17:00"],
-                ].map(([a, b]) => {
-                  const on = form.entryTime === a && form.exitTime === b;
-                  return (
-                    <button
-                      key={a}
-                      type="button"
-                      aria-pressed={on}
-                      onClick={() => setForm((f) => ({ ...f, entryTime: a, exitTime: b }))}
-                      className="tv-trade-preset tv-figure"
-                    >
-                      {a} → {b}
-                    </button>
-                  );
-                })}
-              </div>
-            </FormSection>
-
-            {/* 4 — QUALITÉ D'EXÉCUTION */}
-            <FormSection n={4} title={t("trade.secQuality")}>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div className="min-w-0">
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <FormLabel className="mb-0">{t("trade.setupQuality")}</FormLabel>
-                    <span className="tv-trade-badge" data-level={form.setupQuality}>
-                      {qualityLabels[form.setupQuality - 1]}
+          <div className="tv-trade-cols">
+            {/* COLONNE GAUCHE — LES IMAGES ET LES FICHIERS (D-051) */}
+            <aside className="tv-trade-media" aria-label={t("trade.media")}>
+              <div className="tv-trade-media-panel">
+                <div>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="tv-label">
+                      {t("trade.screenshots").replace("{max}", String(MAX_SCREENSHOTS))}
+                    </span>
+                    {/* Un raccourci clavier : sans objet au doigt. */}
+                    <span className="text-[11px] text-slate-600 pointer-coarse:hidden">
+                      {t("common.pasteHint")}
                     </span>
                   </div>
-                  <div
-                    className="flex items-center gap-1.5"
-                    role="radiogroup"
-                    onKeyDown={radioKeys}
-                    aria-label={t("trade.setupQuality")}
-                  >
-                    {[1, 2, 3, 4, 5].map((n) => {
-                      const on = n <= form.setupQuality;
-                      return (
+                  <div className="tv-trade-shots">
+                    {form.screenshots.map((shot, i) => (
+                      <div
+                        key={shot || i}
+                        draggable
+                        onDragStart={() => {
+                          dragIndex.current = i;
+                        }}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          if (dragIndex.current !== null) moveScreenshot(dragIndex.current, i);
+                          dragIndex.current = null;
+                        }}
+                        onDragEnd={() => {
+                          dragIndex.current = null;
+                        }}
+                        className="group relative aspect-square cursor-grab overflow-hidden rounded-xl border border-[var(--tv-border)] active:cursor-grabbing"
+                      >
                         <button
-                          key={n}
                           type="button"
-                          role="radio"
-                          aria-checked={form.setupQuality === n}
-                          aria-label={`${n} / 5`}
-                          tabIndex={form.setupQuality === n ? 0 : -1}
-                          onClick={() => setForm((f) => ({ ...f, setupQuality: n }))}
-                          className="tv-trade-star"
-                          data-on={on}
+                          onClick={() => setLightboxIndex(i)}
+                          className="block h-full w-full"
                         >
-                          <Star className="h-4 w-4" strokeWidth={on ? 2 : 1.75} />
+                          <ScreenshotImage
+                            path={shot}
+                            url={screenshotUrls[shot] ?? ""}
+                            alt={`Screenshot ${i + 1}`}
+                            boxClassName="h-full w-full"
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                          />
                         </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                <div className="min-w-0">
-                  <div className="mb-1 flex items-center justify-between gap-2">
-                    <FormLabel className="mb-0">{t("trade.confidence")}</FormLabel>
-                    <span className="tv-trade-badge" data-conf={confidenceLevel}>
-                      {confidenceLevel === "high"
-                        ? t("trade.confHigh")
-                        : confidenceLevel === "mid"
-                          ? t("trade.confMid")
-                          : t("trade.confLow")}
-                    </span>
-                  </div>
-                  <div className="tv-trade-strip" data-conf={confidenceLevel}>
-                    <input
-                      aria-label={t("trade.confidence")}
-                      type="range"
-                      min="1"
-                      max="100"
-                      value={form.confidence}
-                      onChange={(e) =>
-                        setForm((f) => ({ ...f, confidence: Number(e.target.value) }))
-                      }
-                      className="tv-trade-range min-w-0 flex-1"
-                    />
-                    <span className="tv-figure w-10 shrink-0 text-right text-[13px] text-white">
-                      {form.confidence}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <Disclosure title={t("trade.intent")} open={showIntent} onChange={setShowIntent}>
-                <Field label={t("trade.intentEmotion")}>
-                  <div className={CHIP_ROW}>
-                    {EMOTIONAL_STATES.map((value) => (
-                      <Chip
-                        key={value}
-                        selected={form.intentEmotion === value}
-                        onClick={() =>
-                          setForm((f) => ({
-                            ...f,
-                            intentEmotion: f.intentEmotion === value ? null : value,
-                          }))
-                        }
-                      >
-                        {t(EMOTION_LABELS[value] as never)}
-                      </Chip>
-                    ))}
-                  </div>
-                </Field>
-                <Field label={t("trade.intentReasoning")}>
-                  <Textarea
-                    aria-label={t("trade.intentReasoning")}
-                    value={form.intentReasoning}
-                    onChange={(e) => setForm((f) => ({ ...f, intentReasoning: e.target.value }))}
-                    placeholder={t("trade.intentReasoningPh")}
-                    rows={2}
-                  />
-                </Field>
-                <Field label={t("trade.intentPlan")}>
-                  <Textarea
-                    aria-label={t("trade.intentPlan")}
-                    value={form.intentPlan}
-                    onChange={(e) => setForm((f) => ({ ...f, intentPlan: e.target.value }))}
-                    placeholder={t("trade.intentPlanPh")}
-                    rows={2}
-                  />
-                </Field>
-              </Disclosure>
-            </FormSection>
-
-            {/* 5 — CONFLUENCES ET ERREURS */}
-            <FormSection n={5} title={t("trade.secContext")}>
-              <div>
-                <FormLabel>{t("trade.confluences")}</FormLabel>
-                {userConfluences.length > 0 && (
-                  <div className={cn(CHIP_ROW, "mb-2")}>
-                    {userConfluences.map((c) => (
-                      <RemovableChip
-                        key={c}
-                        selected={form.confluences.includes(c)}
-                        onClick={() => toggleConfluence(c)}
-                        onRemove={() => void removeConfluence(c)}
-                        removeLabel={t("common.remove")}
-                      >
-                        {c}
-                      </RemovableChip>
-                    ))}
-                  </div>
-                )}
-                <div className="flex items-center gap-1.5">
-                  <Input
-                    aria-label={t("trade.confluences")}
-                    value={newConfluence}
-                    onChange={(e) => setNewConfluence(e.target.value)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        e.preventDefault();
-                        addConfluence();
-                      }
-                    }}
-                    placeholder={t("trade.addConfluencePlaceholder")}
-                  />
-                  <Button
-                    type="button"
-                    variant="subtle"
-                    onClick={addConfluence}
-                    aria-label={t("common.add")}
-                    className="tv-trade-unit px-0"
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
-                </div>
-              </div>
-              <div>
-                <FormLabel>{t("trade.mistakes")}</FormLabel>
-                <div className={CHIP_ROW}>
-                  {(showAllMistakes ? MISTAKE_OPTIONS : MISTAKE_OPTIONS.slice(0, 5)).map((m) => (
-                    <Chip
-                      key={m}
-                      tone="danger"
-                      selected={form.mistakes.includes(m)}
-                      onClick={() =>
-                        setForm((f) => ({
-                          ...f,
-                          mistakes: f.mistakes.includes(m)
-                            ? f.mistakes.filter((x) => x !== m)
-                            : [...f.mistakes, m],
-                        }))
-                      }
-                    >
-                      {m}
-                    </Chip>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setShowAllMistakes((v) => !v)}
-                    className="tv-trade-more"
-                  >
-                    {showAllMistakes ? t("common.showLess") : t("common.showMore")}
-                  </button>
-                </div>
-              </div>
-              <Disclosure
-                title={t("trade.reflection")}
-                open={showReflection}
-                onChange={setShowReflection}
-              >
-                <Field label={t("trade.reflectionPlanRespected")}>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {(["yes", "partial", "no"] as const).map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        aria-pressed={form.reflectionPlan === p}
-                        onClick={() =>
-                          setForm((f) => ({
-                            ...f,
-                            reflectionPlan: f.reflectionPlan === p ? null : p,
-                          }))
-                        }
-                        className="tv-trade-plan"
-                        data-plan={p}
-                      >
-                        {p === "yes"
-                          ? t("trade.reflectionYes")
-                          : p === "partial"
-                            ? t("trade.reflectionPartial")
-                            : t("trade.reflectionNo")}
-                      </button>
-                    ))}
-                  </div>
-                </Field>
-                <Field label={t("trade.reflectionReason")}>
-                  <div className={CHIP_ROW}>
-                    {REFLECTION_REASONS.map((r) => (
-                      <Chip
-                        key={r}
-                        tone="warning"
-                        selected={form.reflectionReason === r}
-                        onClick={() =>
-                          setForm((f) => ({
-                            ...f,
-                            reflectionReason: f.reflectionReason === r ? null : r,
-                          }))
-                        }
-                      >
-                        {t(REASON_LABELS[r] as never)}
-                      </Chip>
-                    ))}
-                  </div>
-                </Field>
-                <Field label={t("trade.reflectionNote")}>
-                  <Textarea
-                    aria-label={t("trade.reflectionNote")}
-                    value={form.reflectionNote}
-                    onChange={(e) => setForm((f) => ({ ...f, reflectionNote: e.target.value }))}
-                    placeholder={t("trade.reflectionNotePh")}
-                    rows={2}
-                  />
-                </Field>
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <Field label={t("trade.intensity")}>
-                    <div className={CHIP_ROW} role="group" aria-label={t("trade.intensity")}>
-                      {[1, 2, 3, 4, 5].map((n) => (
-                        <Chip
-                          key={n}
-                          selected={form.intensity === n}
-                          onClick={() =>
-                            setForm((f) => ({ ...f, intensity: f.intensity === n ? null : n }))
-                          }
+                        {/* Rang + flèches de réordonnancement (tactile). */}
+                        <span className="tv-figure absolute left-1.5 top-1.5 grid h-5 w-5 place-items-center rounded-md bg-black/70 text-[11px] text-white">
+                          {i + 1}
+                        </span>
+                        {form.screenshots.length > 1 && (
+                          <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              onClick={() => moveScreenshot(i, i - 1)}
+                              aria-label={t("trade.moveScreenshotLeft")}
+                              className="grid flex-1 place-items-center py-1 text-white disabled:opacity-25"
+                            >
+                              <ArrowLeft className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={i === form.screenshots.length - 1}
+                              onClick={() => moveScreenshot(i, i + 1)}
+                              aria-label={t("trade.moveScreenshotRight")}
+                              className="grid flex-1 place-items-center py-1 text-white disabled:opacity-25"
+                            >
+                              <ArrowRight className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeScreenshot(i)}
+                          aria-label={t("common.remove")}
+                          className="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tv-plate-3)] opacity-60 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
                         >
-                          <span className="tv-figure">{n}</span>
-                        </Chip>
-                      ))}
-                    </div>
-                  </Field>
-                  <Field label={t("trade.reentryUrge")}>
-                    <ChoiceGroup<"yes" | "no">
-                      label={t("trade.reentryUrge")}
-                      value={form.reentryUrge === null ? null : form.reentryUrge ? "yes" : "no"}
-                      options={[
-                        { value: "no", label: t("chk.no") },
-                        { value: "yes", label: t("chk.yes"), tone: "negative" },
-                      ]}
-                      onChange={(v) =>
-                        setForm((f) => {
-                          const next = v === "yes";
-                          return { ...f, reentryUrge: f.reentryUrge === next ? null : next };
-                        })
-                      }
-                    />
-                  </Field>
-                </div>
-              </Disclosure>
-            </FormSection>
-
-            {/* 6 — NOTES ET CAPTURES */}
-            <FormSection n={6} title={t("trade.secNotes")}>
-              <RichTextarea
-                aria-label={t("trade.notes")}
-                value={form.notes}
-                onChange={setNotes}
-                labels={richTextLabels}
-                placeholder={t("trade.notesPlaceholder")}
-                maxLength={MAX_NOTE_LENGTH}
-              />
-              {form.notes.length > MAX_NOTE_LENGTH * 0.8 && (
-                <p
-                  className="tv-figure -mt-1 text-right text-[11px] text-slate-500"
-                  aria-live="polite"
-                >
-                  {form.notes.length} / {MAX_NOTE_LENGTH}
-                </p>
-              )}
-              <div>
-                <div className="mb-1 flex items-center justify-between">
-                  <FormLabel className="mb-0">
-                    {t("trade.screenshots").replace("{max}", String(MAX_SCREENSHOTS))}
-                  </FormLabel>
-                  {/* Un raccourci clavier : sans objet au doigt. */}
-                  <span className="text-[11px] text-slate-600 pointer-coarse:hidden">
-                    {t("common.pasteHint")}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-start gap-2">
-                  {form.screenshots.map((shot, i) => (
-                    <div
-                      key={shot || i}
-                      draggable
-                      onDragStart={() => {
-                        dragIndex.current = i;
-                      }}
-                      onDragOver={(e) => e.preventDefault()}
-                      onDrop={(e) => {
-                        e.preventDefault();
-                        if (dragIndex.current !== null) moveScreenshot(dragIndex.current, i);
-                        dragIndex.current = null;
-                      }}
-                      onDragEnd={() => {
-                        dragIndex.current = null;
-                      }}
-                      className="group relative h-20 w-20 cursor-grab overflow-hidden rounded-xl border border-[var(--tv-border)] active:cursor-grabbing"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setLightboxIndex(i)}
-                        className="block h-full w-full"
-                      >
-                        <ScreenshotImage
-                          path={shot}
-                          url={screenshotUrls[shot] ?? ""}
-                          alt={`Screenshot ${i + 1}`}
-                          boxClassName="h-full w-full"
-                          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+                          <X className="h-3 w-3 text-white" />
+                        </button>
+                      </div>
+                    ))}
+                    {form.screenshots.length < MAX_SCREENSHOTS && (
+                      <label className="tv-trade-drop aspect-square">
+                        {uploading ? (
+                          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--tv-border)] border-t-[var(--tv-accent)]" />
+                        ) : (
+                          <>
+                            <ImagePlus className="h-5 w-5" />
+                            <span className="mt-1 text-[11px]">{t("trade.upload")}</span>
+                          </>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          multiple
+                          onChange={(e) => handleScreenshotUpload(e.target.files)}
+                          className="sr-only"
                         />
-                      </button>
-                      {/* Rang + flèches de réordonnancement (tactile). */}
-                      <span className="tv-figure absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-md bg-black/70 text-[11px] text-white">
-                        {i + 1}
-                      </span>
-                      {form.screenshots.length > 1 && (
-                        <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/60 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
+                      </label>
+                    )}
+                  </div>
+                </div>
+
+                {/* FICHIERS — PDF, CSV, texte, Word, Excel, image. */}
+                <div className="tv-trade-files">
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="tv-label">{t("trade.files")}</span>
+                    <span className="tv-figure text-[11px] text-slate-600">
+                      {form.attachments.length}/{MAX_ATTACHMENTS}
+                    </span>
+                  </div>
+                  {form.attachments.length > 0 && (
+                    <ul className="tv-trade-filelist">
+                      {form.attachments.map((file, i) => (
+                        <li key={file.path} className="tv-trade-file">
+                          <span className="tv-trade-fileicon" aria-hidden>
+                            <FileText className="h-4 w-4" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span
+                              className="block truncate text-[12.5px] text-slate-200"
+                              title={file.name}
+                            >
+                              {file.name}
+                            </span>
+                            <span className="tv-figure block text-[11px] text-slate-500">
+                              {file.size ? fileSize(file.size) : t("trade.files")}
+                            </span>
+                          </span>
+                          <a
+                            href={attachmentUrls[file.path] ?? undefined}
+                            target="_blank"
+                            rel="noreferrer"
+                            aria-label={`${t("common.view")} ${file.name}`}
+                            title={t("common.view")}
+                            className="tv-trade-filebtn"
+                          >
+                            <Download className="h-3.5 w-3.5" />
+                          </a>
                           <button
                             type="button"
-                            disabled={i === 0}
-                            onClick={() => moveScreenshot(i, i - 1)}
-                            aria-label={t("trade.moveScreenshotLeft")}
-                            className="grid flex-1 place-items-center py-1 text-white disabled:opacity-25"
+                            onClick={() => removeAttachment(i)}
+                            aria-label={`${t("common.remove")} ${file.name}`}
+                            title={t("common.remove")}
+                            className="tv-trade-filebtn"
                           >
-                            <ArrowLeft className="h-3.5 w-3.5" />
+                            <X className="h-3.5 w-3.5" />
                           </button>
-                          <button
-                            type="button"
-                            disabled={i === form.screenshots.length - 1}
-                            onClick={() => moveScreenshot(i, i + 1)}
-                            aria-label={t("trade.moveScreenshotRight")}
-                            className="grid flex-1 place-items-center py-1 text-white disabled:opacity-25"
-                          >
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => removeScreenshot(i)}
-                        aria-label={t("common.remove")}
-                        className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--tv-plate-3)] opacity-60 transition-opacity sm:opacity-0 sm:group-hover:opacity-100"
-                      >
-                        <X className="h-3 w-3 text-white" />
-                      </button>
-                    </div>
-                  ))}
-                  {form.screenshots.length < MAX_SCREENSHOTS && (
-                    <label className="tv-trade-drop h-20 w-20 flex-col">
-                      {uploading ? (
-                        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--tv-border)] border-t-[var(--tv-accent)]" />
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {form.attachments.length < MAX_ATTACHMENTS && (
+                    <label className="tv-trade-filedrop">
+                      {filesBusy ? (
+                        <div className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--tv-border)] border-t-[var(--tv-accent)]" />
                       ) : (
-                        <>
-                          <ImagePlus className="h-5 w-5" />
-                          <span className="mt-1 text-[11px]">{t("trade.upload")}</span>
-                        </>
+                        <Paperclip className="h-4 w-4" />
                       )}
+                      <span className="text-[12px]">{t("trade.addFile")}</span>
                       <input
                         type="file"
-                        accept="image/*"
                         multiple
-                        onChange={(e) => handleScreenshotUpload(e.target.files)}
+                        accept={FILE_ACCEPT}
+                        onChange={(e) => {
+                          const picked = Array.from(e.target.files ?? []);
+                          e.target.value = "";
+                          void handleFileUpload(picked);
+                        }}
                         className="sr-only"
                       />
                     </label>
                   )}
+                  <p className="text-[11px] leading-snug text-slate-600">{t("trade.fileHint")}</p>
+                  {fileNotice && (
+                    <p role="alert" className="text-[11px] leading-snug text-amber-300/90">
+                      {fileNotice}
+                    </p>
+                  )}
                 </div>
               </div>
-              <Disclosure
-                title={t("trade.advanced")}
-                open={showAdvanced}
-                onChange={setShowAdvanced}
-              >
-                <div className="grid gap-2.5 sm:grid-cols-3">
-                  {(
-                    [
-                      ["mae", `MAE (${currencySymbol()})`],
-                      ["mfe", `MFE (${currencySymbol()})`],
-                      ["slippage", `${t("trade.slippage")} (${currencySymbol()})`],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <label key={key} className="block min-w-0">
-                      <span className={FORM_LABEL}>{label}</span>
-                      <Input
-                        aria-label={label}
-                        type="number"
-                        step="0.01"
-                        value={form[key]}
-                        onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                        placeholder="—"
-                        className="tv-figure"
-                      />
-                      {key !== "slippage" && (
-                        <span className="mt-1 block text-[11px] leading-snug text-slate-500">
-                          {t(key === "mae" ? "trade.maeHint" : "trade.mfeHint")}
-                        </span>
-                      )}
-                    </label>
-                  ))}
+            </aside>
+
+            {/* COLONNE DROITE — LE TEXTE ET LES CHAMPS */}
+            <div className="tv-trade-fields">
+              {/* TRADE IMPORTÉ — ce que le broker a exécuté, prérempli et
+              corrigeable. Il ne reste au trader que son jugement. */}
+              {(trade?.broker || trade?.platform) && (
+                <div className="tv-trade-imported mb-3">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <span className="tv-label text-[var(--tv-highlight)]">
+                      {trade.platform
+                        ? t("trade.backtestFrom").replace(
+                            "{platform}",
+                            platformLabel(trade.platform),
+                          )
+                        : t("trade.importedFrom").replace("{broker}", "Tradovate")}
+                    </span>
+                    {trade.brokerAccount && (
+                      <span className="text-[12px] font-semibold text-slate-300">
+                        {trade.brokerAccount}
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {(
+                      [
+                        ["quantity", "trade.execContracts", "1"],
+                        ["entryPrice", "trade.execEntry", "0.25"],
+                        ["exitPrice", "trade.execExit", "0.25"],
+                        ["fees", "trade.execFees", "0.01"],
+                      ] as const
+                    ).map(([key, label, step]) => (
+                      <label key={key} className="block min-w-0">
+                        <span className={FORM_LABEL}>{t(label)}</span>
+                        <Input
+                          aria-label={t(label)}
+                          type="number"
+                          step={step}
+                          inputMode="decimal"
+                          value={form[key]}
+                          onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                          placeholder="—"
+                          className="tv-figure"
+                        />
+                      </label>
+                    ))}
+                  </div>
+                  {trade.reviewPending && (
+                    <p className="mt-1.5 text-[11px] leading-snug text-slate-500">
+                      {riskDollar > 0 ? t("trade.reviewHint") : t("trade.reviewHintRisk")}
+                    </p>
+                  )}
                 </div>
-              </Disclosure>
-            </FormSection>
+              )}
+
+              <div className="space-y-3">
+                {/* 1 — LE TRADE */}
+                <FormSection n={1} title={t("trade.secTrade")} done={tradeDone}>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    <div className="block min-w-0">
+                      <FormLabel ok={symbolOk}>{req("trade.symbol")}</FormLabel>
+                      <SelectPicker
+                        variant="field"
+                        label={t("trade.symbol")}
+                        value={form.symbol.toUpperCase()}
+                        options={symbolOptions}
+                        onChange={(symbol) => setForm((f) => ({ ...f, symbol }))}
+                        placeholder={t("trade.symbolPh")}
+                        searchLabel={t("trade.symbolSearch")}
+                        icon={
+                          form.symbol ? <SymbolLogo symbol={form.symbol} size="xs" /> : undefined
+                        }
+                        className="tv-figure"
+                        custom={{
+                          label: (q) => `${t("trade.symbolUse")} ${q.toUpperCase()}`,
+                          onPick: (q) => setForm((f) => ({ ...f, symbol: q.toUpperCase() })),
+                        }}
+                      />
+                    </div>
+                    <div className="order-last col-span-2 min-w-0 sm:order-none sm:col-span-1">
+                      <FormLabel>{t("trade.direction")}</FormLabel>
+                      <ChoiceGroup
+                        label={t("trade.direction")}
+                        className="tv-direction"
+                        value={form.direction}
+                        options={[
+                          {
+                            value: "long",
+                            label: t("common.long"),
+                            icon: <ArrowUpRight className="h-3.5 w-3.5" />,
+                            tone: "positive",
+                          },
+                          {
+                            value: "short",
+                            label: t("common.short"),
+                            icon: <ArrowDownRight className="h-3.5 w-3.5" />,
+                            tone: "negative",
+                          },
+                          {
+                            value: "be",
+                            label: t("common.be"),
+                            icon: <Minus className="h-3.5 w-3.5" />,
+                          },
+                        ]}
+                        onChange={(direction) =>
+                          setForm((f) => ({
+                            ...f,
+                            direction,
+                            ...(direction === "be" ? { rMultiple: "0", pnlInput: "" } : {}),
+                          }))
+                        }
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <FormLabel ok={!!form.date}>{req("trade.date")}</FormLabel>
+                      <DateField
+                        value={form.date}
+                        onChange={(date) => setForm((f) => ({ ...f, date }))}
+                        locale={intlLocale(lang)}
+                        todayLabel={t("common.today")}
+                        aria-label={t("trade.date")}
+                      />
+                    </div>
+                  </div>
+                  <TradeNewsLine
+                    symbol={form.symbol}
+                    date={form.date}
+                    entryTime={form.entryTime}
+                    exitTime={form.exitTime}
+                  />
+                </FormSection>
+
+                {/* 2 — RISQUE ET RÉSULTAT */}
+                <FormSection n={2} title={t("trade.secResult")} done={resultDone}>
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    <div className="min-w-0">
+                      <FormLabel ok={riskOk}>{req("trade.riskAmount")}</FormLabel>
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          aria-label={t("trade.riskAmount")}
+                          type="number"
+                          step="0.01"
+                          inputMode="decimal"
+                          value={form.riskAmount}
+                          onChange={(e) => setForm((f) => ({ ...f, riskAmount: e.target.value }))}
+                          placeholder={form.riskType === "dollar" ? "200" : "1.0"}
+                          className="tv-figure min-w-0 flex-1"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((f) => ({
+                              ...f,
+                              riskType: f.riskType === "dollar" ? "percent" : "dollar",
+                            }))
+                          }
+                          aria-label={t("trade.riskUnit")}
+                          title={t("trade.riskUnit")}
+                          className="tv-trade-unit tv-figure"
+                        >
+                          {form.riskType === "dollar" ? currencySymbol() : "%"}
+                        </button>
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <FormLabel ok={rOk && !rMultipleError}>{req("trade.rrMultiple")}</FormLabel>
+                      {pnlLocked ? (
+                        <SignedNumberInput
+                          aria-label={t("trade.rrMultiple")}
+                          value={rDraft ?? (riskDollar > 0 ? derivedR.toFixed(2) : "")}
+                          onValueChange={editBrokerR}
+                          signToggleLabel={t("trade.toggleSign")}
+                          onBlur={() => setRDraft(null)}
+                          disabled={!(riskDollar > 0)}
+                          placeholder="—"
+                          className="tv-figure"
+                        />
+                      ) : (
+                        <SignedNumberInput
+                          aria-label={t("trade.rrMultiple")}
+                          value={shownR}
+                          onValueChange={(value) =>
+                            setForm((f) => ({ ...f, rMultiple: value, pnlInput: "" }))
+                          }
+                          signToggleLabel={t("trade.toggleSign")}
+                          disabled={form.direction === "be"}
+                          placeholder="2.0"
+                          className={cn("tv-figure", rMultipleError && "border-red-500/50")}
+                        />
+                      )}
+                      <p className="mt-1 text-[11px] leading-snug text-slate-500">
+                        {rMultipleError ??
+                          (pnlLocked ? t("trade.rDerivedHint") : t("trade.rrHintShort"))}
+                      </p>
+                    </div>
+                    <div className="col-span-2 min-w-0 sm:col-span-1">
+                      <FormLabel>{pnlLocked ? t(pnlLabelKey) : t("trade.pnl")}</FormLabel>
+                      {pnlLocked ? (
+                        <SignedNumberInput
+                          aria-label={t(pnlLabelKey)}
+                          value={form.brokerPnl}
+                          onValueChange={(value) => {
+                            setRDraft(null);
+                            setForm((f) => ({ ...f, brokerPnl: value }));
+                          }}
+                          signToggleLabel={t("trade.toggleSign")}
+                          className="tv-figure tv-trade-pnl-input"
+                          data-tone={tone}
+                        />
+                      ) : (
+                        <SignedNumberInput
+                          aria-label={t("trade.pnl")}
+                          value={shownPnl}
+                          onValueChange={(value) => setForm((f) => ({ ...f, pnlInput: value }))}
+                          signToggleLabel={t("trade.toggleSign")}
+                          disabled={form.direction === "be"}
+                          placeholder="400"
+                          className="tv-figure tv-trade-pnl-input"
+                          data-tone={tone}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  {form.riskType === "percent" && (
+                    <div className="tv-trade-strip">
+                      <Wallet className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+                      <span className="shrink-0 text-[12px] text-slate-500">
+                        {t("trade.accountBalance")}
+                      </span>
+                      <input
+                        aria-label={t("trade.accountBalance")}
+                        type="number"
+                        value={accountBalance}
+                        onChange={(e) => {
+                          const value = parseFloat(e.target.value) || 0;
+                          setAccountBalance(value);
+                          saveAccountBalance(userId, value);
+                        }}
+                        className="tv-figure min-w-0 flex-1 bg-transparent text-[13px] text-white focus:outline-none"
+                      />
+                      <span className="tv-figure shrink-0 text-[12px] text-slate-400">
+                        = {formatMoney(riskDollar)}
+                      </span>
+                    </div>
+                  )}
+                  <Disclosure
+                    title={t("trade.positionCalc")}
+                    open={showCalc}
+                    onChange={setShowCalc}
+                  >
+                    <div className={CHIP_ROW}>
+                      {POINT_VALUES.map((p) => (
+                        <Chip
+                          key={p.label}
+                          selected={pointValue === String(p.value)}
+                          onClick={() => setPointValue(String(p.value))}
+                        >
+                          {p.label} <span className="tv-figure">{p.value}</span>
+                        </Chip>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-2.5">
+                      <label className="block min-w-0">
+                        <span className={FORM_LABEL}>{t("trade.stopPoints")}</span>
+                        <Input
+                          aria-label={t("trade.stopPoints")}
+                          type="number"
+                          step="0.25"
+                          min="0"
+                          value={stopPoints}
+                          onChange={(e) => setStopPoints(e.target.value)}
+                          placeholder="10"
+                          className="tv-figure"
+                        />
+                      </label>
+                      <label className="block min-w-0">
+                        <span className={FORM_LABEL}>{t("trade.pointValue")}</span>
+                        <Input
+                          aria-label={t("trade.pointValue")}
+                          type="number"
+                          step="0.5"
+                          min="0"
+                          value={pointValue}
+                          onChange={(e) => setPointValue(e.target.value)}
+                          className="tv-figure"
+                        />
+                      </label>
+                    </div>
+                    <p
+                      className={cn(
+                        "tv-trade-strip text-[12px]",
+                        calcContracts ? "text-[var(--tv-highlight)]" : "text-slate-500",
+                      )}
+                    >
+                      {calcContracts ? (
+                        <>
+                          <span className="tv-figure">
+                            {calcContracts.contracts} {t("trade.contracts")}
+                          </span>
+                          <span className="ml-auto text-slate-400">
+                            {t("trade.effectiveRisk")}:{" "}
+                            <span className="tv-figure">
+                              {formatMoney(calcContracts.effectiveRisk)}
+                            </span>
+                          </span>
+                        </>
+                      ) : (
+                        t("trade.calcHint")
+                      )}
+                    </p>
+                  </Disclosure>
+                  <Disclosure title={t("trade.prices")} open={pricesOpen} onChange={setShowPrices}>
+                    <TradePricesSection
+                      symbol={form.symbol}
+                      direction={form.direction}
+                      values={form}
+                      onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
+                      planned={form.planned}
+                      executionShownAbove={!!trade?.broker}
+                      riskDollar={riskDollar}
+                      rMultiple={shownR}
+                      rLocked={pnlLocked}
+                      onUseR={(r) => setForm((f) => ({ ...f, rMultiple: String(r), pnlInput: "" }))}
+                      onUseRisk={(risk) =>
+                        setForm((f) => ({ ...f, riskAmount: String(risk), riskType: "dollar" }))
+                      }
+                    />
+                  </Disclosure>
+                  {/* Les mesures avancées vivent avec le résultat : MAE et MFE
+                  mesurent le déroulement du trade, pas la note (D-051). */}
+                  <Disclosure
+                    title={t("trade.advanced")}
+                    open={showAdvanced}
+                    onChange={setShowAdvanced}
+                  >
+                    <div className="grid gap-2.5 sm:grid-cols-3">
+                      {(
+                        [
+                          ["mae", `MAE (${currencySymbol()})`],
+                          ["mfe", `MFE (${currencySymbol()})`],
+                          ["slippage", `${t("trade.slippage")} (${currencySymbol()})`],
+                        ] as const
+                      ).map(([key, label]) => (
+                        <label key={key} className="block min-w-0">
+                          <span className={FORM_LABEL}>{label}</span>
+                          <Input
+                            aria-label={label}
+                            type="number"
+                            step="0.01"
+                            value={form[key]}
+                            onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                            placeholder="—"
+                            className="tv-figure"
+                          />
+                          {key !== "slippage" && (
+                            <span className="mt-1 block text-[11px] leading-snug text-slate-500">
+                              {t(key === "mae" ? "trade.maeHint" : "trade.mfeHint")}
+                            </span>
+                          )}
+                        </label>
+                      ))}
+                    </div>
+                  </Disclosure>
+                </FormSection>
+
+                {/* 3 — HORAIRES ET SETUP */}
+                <FormSection
+                  n={3}
+                  title={t("trade.secTiming")}
+                  done={!!form.entryTime && !timeError}
+                >
+                  <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    <div className="min-w-0">
+                      <FormLabel>{t("trade.entryTime")}</FormLabel>
+                      <TimeField
+                        value={form.entryTime}
+                        onChange={(entryTime) => setForm((f) => ({ ...f, entryTime }))}
+                        locale={intlLocale(lang)}
+                        aria-label={t("trade.entryTime")}
+                        doneLabel={t("common.done")}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <FormLabel>{t("trade.exitTime")}</FormLabel>
+                      <TimeField
+                        value={form.exitTime}
+                        onChange={(exitTime) => setForm((f) => ({ ...f, exitTime }))}
+                        locale={intlLocale(lang)}
+                        aria-label={t("trade.exitTime")}
+                        doneLabel={t("common.done")}
+                        className={cn(timeError && "border-red-500/50")}
+                      />
+                      {timeError && (
+                        <p role="alert" className="mt-1 text-[11px] text-red-400">
+                          {timeError}
+                        </p>
+                      )}
+                    </div>
+                    <div className="col-span-2 min-w-0 sm:col-span-1">
+                      <FormLabel>{t("trade.strategy")}</FormLabel>
+                      <SelectPicker
+                        variant="field"
+                        label={t("trade.strategy")}
+                        value={form.strategy}
+                        onChange={(strategy) => setForm((f) => ({ ...f, strategy }))}
+                        searchLabel={t("picker.search")}
+                        options={Array.from(new Set([...planSetups, ...STRATEGIES, form.strategy]))
+                          .filter(Boolean)
+                          .map((value) => ({ value, label: value }))}
+                      />
+                    </div>
+                  </div>
+                  {/* Un tap remplit entrée + sortie, puis tout reste ajustable. */}
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="tv-label mr-0.5 text-slate-500">{t("trade.timePresets")}</span>
+                    {[
+                      ["09:30", "10:15"],
+                      ["10:00", "11:00"],
+                      ["15:30", "16:00"],
+                      ["16:00", "17:00"],
+                    ].map(([a, b]) => {
+                      const on = form.entryTime === a && form.exitTime === b;
+                      return (
+                        <button
+                          key={a}
+                          type="button"
+                          aria-pressed={on}
+                          onClick={() => setForm((f) => ({ ...f, entryTime: a, exitTime: b }))}
+                          className="tv-trade-preset tv-figure"
+                        >
+                          {a} → {b}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </FormSection>
+
+                {/* 4 — QUALITÉ D'EXÉCUTION */}
+                <FormSection n={4} title={t("trade.secQuality")}>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="min-w-0">
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <FormLabel className="mb-0">{t("trade.setupQuality")}</FormLabel>
+                        <span className="tv-trade-badge" data-level={form.setupQuality}>
+                          {qualityLabels[form.setupQuality - 1]}
+                        </span>
+                      </div>
+                      <div
+                        className="flex items-center gap-1.5"
+                        role="radiogroup"
+                        onKeyDown={radioKeys}
+                        aria-label={t("trade.setupQuality")}
+                      >
+                        {[1, 2, 3, 4, 5].map((n) => {
+                          const on = n <= form.setupQuality;
+                          return (
+                            <button
+                              key={n}
+                              type="button"
+                              role="radio"
+                              aria-checked={form.setupQuality === n}
+                              aria-label={`${n} / 5`}
+                              tabIndex={form.setupQuality === n ? 0 : -1}
+                              onClick={() => setForm((f) => ({ ...f, setupQuality: n }))}
+                              className="tv-trade-star"
+                              data-on={on}
+                            >
+                              <Star className="h-4 w-4" strokeWidth={on ? 2 : 1.75} />
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <FormLabel className="mb-0">{t("trade.confidence")}</FormLabel>
+                        <span className="tv-trade-badge" data-conf={confidenceLevel}>
+                          {confidenceLevel === "high"
+                            ? t("trade.confHigh")
+                            : confidenceLevel === "mid"
+                              ? t("trade.confMid")
+                              : t("trade.confLow")}
+                        </span>
+                      </div>
+                      <div className="tv-trade-strip" data-conf={confidenceLevel}>
+                        <input
+                          aria-label={t("trade.confidence")}
+                          type="range"
+                          min="1"
+                          max="100"
+                          value={form.confidence}
+                          onChange={(e) =>
+                            setForm((f) => ({ ...f, confidence: Number(e.target.value) }))
+                          }
+                          className="tv-trade-range min-w-0 flex-1"
+                        />
+                        <span className="tv-figure w-10 shrink-0 text-right text-[13px] text-white">
+                          {form.confidence}%
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                  <Disclosure title={t("trade.intent")} open={showIntent} onChange={setShowIntent}>
+                    <Field label={t("trade.intentEmotion")}>
+                      <div className={CHIP_ROW}>
+                        {EMOTIONAL_STATES.map((value) => (
+                          <Chip
+                            key={value}
+                            selected={form.intentEmotion === value}
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                intentEmotion: f.intentEmotion === value ? null : value,
+                              }))
+                            }
+                          >
+                            {t(EMOTION_LABELS[value] as never)}
+                          </Chip>
+                        ))}
+                      </div>
+                    </Field>
+                    <Field label={t("trade.intentReasoning")}>
+                      <Textarea
+                        aria-label={t("trade.intentReasoning")}
+                        value={form.intentReasoning}
+                        onChange={(e) =>
+                          setForm((f) => ({ ...f, intentReasoning: e.target.value }))
+                        }
+                        placeholder={t("trade.intentReasoningPh")}
+                        rows={2}
+                      />
+                    </Field>
+                    <Field label={t("trade.intentPlan")}>
+                      <Textarea
+                        aria-label={t("trade.intentPlan")}
+                        value={form.intentPlan}
+                        onChange={(e) => setForm((f) => ({ ...f, intentPlan: e.target.value }))}
+                        placeholder={t("trade.intentPlanPh")}
+                        rows={2}
+                      />
+                    </Field>
+                  </Disclosure>
+                </FormSection>
+
+                {/* 5 — CONFLUENCES ET ERREURS */}
+                <FormSection n={5} title={t("trade.secContext")}>
+                  <div>
+                    <FormLabel>{t("trade.confluences")}</FormLabel>
+                    {userConfluences.length > 0 && (
+                      <div className={cn(CHIP_ROW, "mb-2")}>
+                        {userConfluences.map((c) => (
+                          <RemovableChip
+                            key={c}
+                            selected={form.confluences.includes(c)}
+                            onClick={() => toggleConfluence(c)}
+                            onRemove={() => void removeConfluence(c)}
+                            removeLabel={t("common.remove")}
+                          >
+                            {c}
+                          </RemovableChip>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex items-center gap-1.5">
+                      <Input
+                        aria-label={t("trade.confluences")}
+                        value={newConfluence}
+                        onChange={(e) => setNewConfluence(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") {
+                            e.preventDefault();
+                            addConfluence();
+                          }
+                        }}
+                        placeholder={t("trade.addConfluencePlaceholder")}
+                      />
+                      <Button
+                        type="button"
+                        variant="subtle"
+                        onClick={addConfluence}
+                        aria-label={t("common.add")}
+                        className="tv-trade-unit px-0"
+                      >
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                  <div>
+                    <FormLabel>{t("trade.mistakes")}</FormLabel>
+                    <div className={CHIP_ROW}>
+                      {(showAllMistakes ? MISTAKE_OPTIONS : MISTAKE_OPTIONS.slice(0, 5)).map(
+                        (m) => (
+                          <Chip
+                            key={m}
+                            tone="danger"
+                            selected={form.mistakes.includes(m)}
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                mistakes: f.mistakes.includes(m)
+                                  ? f.mistakes.filter((x) => x !== m)
+                                  : [...f.mistakes, m],
+                              }))
+                            }
+                          >
+                            {m}
+                          </Chip>
+                        ),
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setShowAllMistakes((v) => !v)}
+                        className="tv-trade-more"
+                      >
+                        {showAllMistakes ? t("common.showLess") : t("common.showMore")}
+                      </button>
+                    </div>
+                  </div>
+                  <Disclosure
+                    title={t("trade.reflection")}
+                    open={showReflection}
+                    onChange={setShowReflection}
+                  >
+                    <Field label={t("trade.reflectionPlanRespected")}>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {(["yes", "partial", "no"] as const).map((p) => (
+                          <button
+                            key={p}
+                            type="button"
+                            aria-pressed={form.reflectionPlan === p}
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                reflectionPlan: f.reflectionPlan === p ? null : p,
+                              }))
+                            }
+                            className="tv-trade-plan"
+                            data-plan={p}
+                          >
+                            {p === "yes"
+                              ? t("trade.reflectionYes")
+                              : p === "partial"
+                                ? t("trade.reflectionPartial")
+                                : t("trade.reflectionNo")}
+                          </button>
+                        ))}
+                      </div>
+                    </Field>
+                    <Field label={t("trade.reflectionReason")}>
+                      <div className={CHIP_ROW}>
+                        {REFLECTION_REASONS.map((r) => (
+                          <Chip
+                            key={r}
+                            tone="warning"
+                            selected={form.reflectionReason === r}
+                            onClick={() =>
+                              setForm((f) => ({
+                                ...f,
+                                reflectionReason: f.reflectionReason === r ? null : r,
+                              }))
+                            }
+                          >
+                            {t(REASON_LABELS[r] as never)}
+                          </Chip>
+                        ))}
+                      </div>
+                    </Field>
+                    <Field label={t("trade.reflectionNote")}>
+                      <Textarea
+                        aria-label={t("trade.reflectionNote")}
+                        value={form.reflectionNote}
+                        onChange={(e) => setForm((f) => ({ ...f, reflectionNote: e.target.value }))}
+                        placeholder={t("trade.reflectionNotePh")}
+                        rows={2}
+                      />
+                    </Field>
+                    <div className="grid gap-2.5 sm:grid-cols-2">
+                      <Field label={t("trade.intensity")}>
+                        <div className={CHIP_ROW} role="group" aria-label={t("trade.intensity")}>
+                          {[1, 2, 3, 4, 5].map((n) => (
+                            <Chip
+                              key={n}
+                              selected={form.intensity === n}
+                              onClick={() =>
+                                setForm((f) => ({ ...f, intensity: f.intensity === n ? null : n }))
+                              }
+                            >
+                              <span className="tv-figure">{n}</span>
+                            </Chip>
+                          ))}
+                        </div>
+                      </Field>
+                      <Field label={t("trade.reentryUrge")}>
+                        <ChoiceGroup<"yes" | "no">
+                          label={t("trade.reentryUrge")}
+                          value={form.reentryUrge === null ? null : form.reentryUrge ? "yes" : "no"}
+                          options={[
+                            { value: "no", label: t("chk.no") },
+                            { value: "yes", label: t("chk.yes"), tone: "negative" },
+                          ]}
+                          onChange={(v) =>
+                            setForm((f) => {
+                              const next = v === "yes";
+                              return { ...f, reentryUrge: f.reentryUrge === next ? null : next };
+                            })
+                          }
+                        />
+                      </Field>
+                    </div>
+                  </Disclosure>
+                </FormSection>
+
+                {/* 6 — NOTES */}
+                <FormSection n={6} title={t("trade.secNotes")}>
+                  <div
+                    className="tv-trade-stylebar"
+                    role="toolbar"
+                    aria-label={t("trade.textStyle")}
+                  >
+                    <span className="tv-label mr-0.5">{t("trade.textStyle")}</span>
+                    {(
+                      [
+                        ["bold", Bold, t("richText.bold")],
+                        ["italic", Italic, t("richText.italic")],
+                        ["underline", Underline, t("richText.underline")],
+                      ] as const
+                    ).map(([cmd, Icon, label]) => (
+                      <button
+                        key={cmd}
+                        type="button"
+                        aria-label={label}
+                        title={label}
+                        className="tv-trade-stylebtn"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => notesFormatRef.current?.(cmd)}
+                      >
+                        <Icon className="h-3.5 w-3.5" />
+                      </button>
+                    ))}
+                  </div>
+                  <RichTextarea
+                    aria-label={t("trade.notes")}
+                    value={form.notes}
+                    onChange={setNotes}
+                    labels={richTextLabels}
+                    placeholder={t("trade.notesPlaceholder")}
+                    maxLength={MAX_NOTE_LENGTH}
+                    formatRef={notesFormatRef}
+                  />
+                  {form.notes.length > MAX_NOTE_LENGTH * 0.8 && (
+                    <p
+                      className="tv-figure -mt-1 text-right text-[11px] text-slate-500"
+                      aria-live="polite"
+                    >
+                      {form.notes.length} / {MAX_NOTE_LENGTH}
+                    </p>
+                  )}
+                </FormSection>
+              </div>
+            </div>
           </div>
         </form>
         <footer className="shrink-0 border-t border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-4 py-2.5 sm:px-5">

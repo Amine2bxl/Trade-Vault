@@ -42,6 +42,21 @@ export async function uploadScreenshot(userId: string, file: File): Promise<stri
   return path;
 }
 
+/** Téléverse un fichier joint (PDF, CSV, texte, document) dans le même bucket
+ *  privé, sous `<user>/files/`. Le nom lisible est gardé à côté du chemin dans
+ *  `trades.attachments` (D-051). */
+export async function uploadTradeFile(userId: string, file: File): Promise<string> {
+  const clean = file.name.replace(/[^\w.-]+/g, "_").slice(-80) || "file";
+  const path = `${userId}/files/${Date.now()}-${Math.random().toString(36).slice(2, 9)}-${clean}`;
+  const { error } = await supabase.storage.from(SCREENSHOTS_BUCKET).upload(path, file, {
+    cacheControl: "3600",
+    upsert: false,
+    contentType: file.type || "application/octet-stream",
+  });
+  if (error) throw error;
+  return path;
+}
+
 export async function uploadMissedScreenshot(userId: string, file: File): Promise<string> {
   const ext = (file.name.split(".").pop() || "png").toLowerCase();
   const path = `${userId}/missed/${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${ext}`;

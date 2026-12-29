@@ -5,6 +5,7 @@ import {
   provenanceFromRow,
 } from "@/domain/tradeProvenance";
 import { Trade } from "../types";
+import { normalizeAttachments } from "@/domain/trade";
 import { getActiveAccountId } from "./accounts";
 import { storagePathsOf, removeScreenshotFiles, uploadScreenshot } from "./storage";
 import { planLimitFromDbError } from "../utils/planLimits";
@@ -24,6 +25,7 @@ interface TradeRow {
   setup_quality: number;
   notes: string;
   screenshots: string[];
+  attachments?: unknown;
   entry_time: string;
   exit_time: string;
   confluences: string[];
@@ -79,6 +81,7 @@ export function rowToTrade(r: TradeRow): Trade {
     setupQuality: r.setup_quality,
     notes: r.notes ?? "",
     screenshots: r.screenshots ?? [],
+    attachments: normalizeAttachments(r.attachments),
     entryTime: r.entry_time ?? "",
     exitTime: r.exit_time ?? "",
     confluences: r.confluences ?? [],
@@ -130,6 +133,14 @@ function tradeToRow(t: Trade, userId: string): TradeRow {
  */
 let provenanceSupported = true;
 
+/** Faux dès qu'une écriture a prouvé que `trades.attachments` n'existe pas encore. */
+let attachmentsSupported = true;
+
+function isMissingAttachmentsColumn(error: unknown): boolean {
+  const text = JSON.stringify(error ?? "");
+  return /attachments/i.test(text) && /column|schema|does not exist|PGRST204/i.test(text);
+}
+
 /**
  * Écrit des lignes de trades ; en cas de colonne de provenance inconnue,
  * bascule sans elles et réessaie une fois.
@@ -140,7 +151,12 @@ async function writeTradeRows(
   opts: { ignoreDuplicateImportKeys?: boolean } = {},
 ) {
   const attempt = () => {
-    const rows = trades.map((t) => tradeToRow(t, userId)) as never;
+    const rows = trades.map((t) => {
+      const row = tradeToRow(t, userId) as unknown as Record<string, unknown>;
+      if (!attachmentsSupported || !normalizeAttachments(t.attachments).length)
+        delete row.attachments;
+      return row as never;
+    });
     // La clé d'import est l'idempotence d'un import : deux onglets qui
     // importent le même fichier ne créent pas deux fois le même trade.
     return opts.ignoreDuplicateImportKeys && provenanceSupported
@@ -154,6 +170,13 @@ async function writeTradeRows(
   if (res.error && provenanceSupported && isMissingProvenanceColumn(res.error)) {
     console.warn("[trades] colonnes de provenance absentes : écriture sans elles", res.error);
     provenanceSupported = false;
+    res = await attempt();
+  }
+  // La colonne `attachments` (D-051) peut manquer avant sa migration : on
+  // réessaie sans elle plutôt que de refuser tout le trade.
+  if (res.error && attachmentsSupported && isMissingAttachmentsColumn(res.error)) {
+    console.warn("[trades] colonne attachments absente : écriture sans elle", res.error);
+    attachmentsSupported = false;
     res = await attempt();
   }
   return res;
@@ -233,6 +256,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
     setup_quality: t.setupQuality,
     notes: t.notes,
     screenshots: t.screenshots,
+    attachments: normalizeAttachments(t.attachments),
     entry_time: t.entryTime,
     exit_time: t.exitTime,
     confluences: t.confluences,
@@ -418,12 +442,17 @@ export async function importTrades(
 export async function deleteTrade(userId: string, id: string): Promise<void> {
   const { data } = await supabase
     .from("trades")
-    .select("screenshots")
+    .select("screenshots, attachments")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
-  if (data?.screenshots?.length) {
-    await removeScreenshotFiles(storagePathsOf(data.screenshots));
+  const row = data as unknown as { screenshots?: string[] | null; attachments?: unknown } | null;
+  if (row?.screenshots?.length) {
+    await removeScreenshotFiles(storagePathsOf(row.screenshots));
+  }
+  const attached = normalizeAttachments(row?.attachments);
+  if (attached.length) {
+    await removeScreenshotFiles(attached.map((a) => a.path));
   }
   const { error } = await supabase.from("trades").delete().eq("id", id).eq("user_id", userId);
   if (error) throw error;
@@ -441,7 +470,10 @@ export async function deleteAllTrades(userId: string): Promise<void> {
   // images d'un journal que le trader vient d'effacer.
   const allPaths: string[] = [];
   for (let from = 0; from < READ_HARD_CAP; from += READ_PAGE_SIZE) {
-    let selectQ = supabase.from("trades").select("id, screenshots").eq("user_id", userId);
+    let selectQ = supabase
+      .from("trades")
+      .select("id, screenshots, attachments")
+      .eq("user_id", userId);
     if (activeId) selectQ = selectQ.eq("account_id", activeId);
     const { data, error } = await selectQ
       // Ordre stable : sans lui, deux pages peuvent rendre la même ligne et en
@@ -449,8 +481,14 @@ export async function deleteAllTrades(userId: string): Promise<void> {
       .order("id", { ascending: true })
       .range(from, from + READ_PAGE_SIZE - 1);
     if (error) throw error;
-    const rows = (data ?? []) as { screenshots: string[] | null }[];
-    for (const r of rows) allPaths.push(...storagePathsOf(r.screenshots ?? []));
+    const rows = (data ?? []) as unknown as {
+      screenshots: string[] | null;
+      attachments?: unknown;
+    }[];
+    for (const r of rows) {
+      allPaths.push(...storagePathsOf(r.screenshots ?? []));
+      allPaths.push(...normalizeAttachments(r.attachments).map((a) => a.path));
+    }
     if (rows.length < READ_PAGE_SIZE) break;
   }
   if (allPaths.length) {

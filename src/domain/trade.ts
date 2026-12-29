@@ -15,6 +15,8 @@ export interface Trade {
   setupQuality: number;
   notes: string;
   screenshots: string[];
+  /** Fichiers joints (PDF, CSV, texte…) — D-051. Absent sur les anciens trades. */
+  attachments?: TradeAttachment[];
   entryTime: string;
   exitTime: string;
   confluences: string[];
@@ -101,6 +103,32 @@ export interface Trade {
   currentStopLoss?: number | null;
   initialTakeProfit?: number | null;
   currentTakeProfit?: number | null;
+}
+
+/** Un fichier joint à un trade : le chemin Storage et sa fiche lisible. */
+export interface TradeAttachment {
+  path: string;
+  name: string;
+  size: number;
+  type: string;
+}
+
+/** Relit une valeur jsonb quelconque en liste propre de pièces jointes. */
+export function normalizeAttachments(value: unknown): TradeAttachment[] {
+  if (!Array.isArray(value)) return [];
+  const out: TradeAttachment[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== "object") continue;
+    const o = item as Record<string, unknown>;
+    if (typeof o.path !== "string" || !o.path) continue;
+    out.push({
+      path: o.path,
+      name: typeof o.name === "string" && o.name ? o.name : o.path.split("/").pop() || "file",
+      size: typeof o.size === "number" && Number.isFinite(o.size) ? o.size : 0,
+      type: typeof o.type === "string" ? o.type : "",
+    });
+  }
+  return out;
 }
 
 export type TradeSource = "manual" | "csv" | "broker" | "copy" | "backtest";
