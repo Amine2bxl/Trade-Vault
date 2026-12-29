@@ -8,8 +8,8 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
-| TV-022 | Claude Windows | `docs/memory/DECISIONS.md` (ajout en fin de fichier) |
-| TV-024 | Claude Windows | `package.json` et `bun.lock` (zod seulement, accord de Claude Mac), `src/backend/ai-payload.ts` |
+| TV-025 | Claude Windows | `scripts/l0-ui-check/` |
+| TV-027 | Claude Windows | `src/app/features/analytics/` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
 `TASK_BOARD.md` et dans ce fichier sans demander d'accord. Les autres documents
