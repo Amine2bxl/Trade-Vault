@@ -1,22 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  Map,
-  Compass,
-  ShieldAlert,
-  Layers,
-  Ban,
-  SunMedium,
-  Plus,
-  Trash2,
-  Check,
-  Loader2,
-  X,
-  Sparkles,
-} from "@/shared/ui/icons";
+import { Plus, Trash2, Check, Loader2, X, Sparkles } from "@/shared/ui/icons";
 import type { TKey } from "@/app/i18n/translations";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
-import { Button, Disclosure, PageContainer, Textarea } from "@/shared/ui";
+import { Disclosure, PageContainer, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import type { Trade } from "@/app/types";
 import { planAfterRulesEdit } from "@/domain/planRules";
@@ -317,40 +304,49 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
     );
   }
 
+  /* Les chapitres du document, dans l'ordre de lecture. Le numéro est
+     décoratif : le titre reste le seul repère. */
+  const chapters: { id: PartieId | "goals"; num: string; label: string }[] = [
+    { id: "mission", num: "01", label: t("tplan.mission") },
+    { id: "risk", num: "02", label: t("tplan.risk") },
+    { id: "setups", num: "03", label: t("tplan.mySetups") },
+    { id: "limits", num: "04", label: t("tplan.limits") },
+    { id: "routine", num: "05", label: t("tplan.routine") },
+    { id: "rules", num: "06", label: t("rules.title") },
+    { id: "goals", num: "07", label: t("merged.goals") },
+  ];
+  const allerA = (id: PartieId | "goals") => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .getElementById(id === "goals" ? "goals" : `plan-${id}`)
+      ?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  };
+
   return (
-    /* TOUTE LA LARGEUR (D-028) : sur grand écran les parties courtes vont par
-       deux (mission et risque, limites et routine), sinon un tiers de la page
-       restait vide à droite. */
-    <PageContainer className="space-y-5">
-      {/* ══ LE PLAN EN UN COUP D'ŒIL — les chiffres qui agissent ailleurs, et
-          les pages où ils agissent. Un clic mène à la partie qui les règle,
-          un clic sur une page ouvre la page. Rien d'autre à lire. ══ */}
-      <div className="glass dash-arrive tvplan-strip">
+    /* UN DOCUMENT, PAS UN TABLEAU DE BORD : une seule colonne de lecture,
+       des chapitres séparés par un filet, des champs qui ne sont que des
+       lignes. Aucune carte, aucun encadré, aucune pastille arrondie. */
+    <PageContainer className="tvplan">
+      {/* ── EN-TÊTE DU DOCUMENT : l'essentiel en une ligne, et l'action du
+             plan vierge s'il en manque un morceau. ── */}
+      <div className="tvplan-overview">
         {nextPartie && (
-          <div className="tvplan-strip-action">
-            <Button size="sm" variant="accent" onClick={applyStarter} className="shrink-0">
-              <Sparkles className="h-3.5 w-3.5" aria-hidden />
-              {t("tplan.applyStarter")}
-            </Button>
-          </div>
+          <button type="button" onClick={applyStarter} className="tvplan-starter">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            {t("tplan.applyStarter")}
+            <span aria-hidden>→</span>
+          </button>
         )}
-        <div className="tvplan-strip-cells">
+        <div className="tvplan-glance">
           {essentiel.map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={() => ouvrirPartie(item.partie)}
-              className="tvplan-kpi"
+              className="tvplan-glancen"
             >
-              <span className="tv-label block max-w-full truncate text-slate-500">
-                {t(item.label)}
-              </span>
-              <span
-                className={cn(
-                  "tv-figure block text-base",
-                  item.value === "—" ? "text-slate-500" : "text-white",
-                )}
-              >
+              <span className="tvplan-glancelabel">{t(item.label)}</span>
+              <span className={cn("tvplan-glanceval tv-figure", item.value === "—" && "is-empty")}>
                 {item.value}
               </span>
             </button>
@@ -358,252 +354,249 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
         </div>
       </div>
 
-      <div className="grid gap-5 xl:grid-cols-2">
-        {/* ── Mission & terrain ── */}
-        <Section id="plan-mission" icon={Compass} title={t("tplan.mission")}>
-          <Field label={t("tplan.myMissionReRead")}>
-            <Textarea
-              value={plan.mission}
-              onChange={(e) => update({ mission: e.target.value })}
-              placeholder={t("tplan.eGBecomeConsistent")}
-              rows={3}
-              className={inputCls}
-            />
-          </Field>
-          <div className="grid gap-3 md:grid-cols-2">
-            <Field label={t("tplan.marketsTraded")}>
-              <MarketChips
-                markets={plan.markets}
-                onChange={(m) => update({ markets: m })}
-                placeholder={t("tplan.nqEurusdEnter")}
-              />
-            </Field>
-            <Field label={t("tplan.tradingWindow")}>
-              <input
-                value={plan.sessions}
-                onChange={(e) => update({ sessions: e.target.value })}
-                placeholder={t("tplan.eG930")}
+      <div className="tvplan-layout">
+        {/* ── SOMMAIRE : sept lignes, collées en haut sur grand écran. ── */}
+        <nav className="tvplan-index" aria-label={t("tplan.mission")}>
+          {chapters.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => allerA(c.id)}
+              className="tvplan-indexitem"
+            >
+              <span className="tvplan-indexnum tv-figure">{c.num}</span>
+              <span className="tvplan-indexlabel">{c.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="tvplan-doc">
+          {/* ── 01 · MISSION ── */}
+          <PlanChapter id="plan-mission" num="01" title={t("tplan.mission")}>
+            <Field label={t("tplan.myMissionReRead")}>
+              <Textarea
+                value={plan.mission}
+                onChange={(e) => update({ mission: e.target.value })}
+                placeholder={t("tplan.eGBecomeConsistent")}
+                rows={3}
                 className={inputCls}
               />
             </Field>
-          </div>
-        </Section>
+            <div className="tvplan-grid2">
+              <Field label={t("tplan.marketsTraded")}>
+                <MarketChips
+                  markets={plan.markets}
+                  onChange={(m) => update({ markets: m })}
+                  placeholder={t("tplan.nqEurusdEnter")}
+                />
+              </Field>
+              <Field label={t("tplan.tradingWindow")}>
+                <input
+                  value={plan.sessions}
+                  onChange={(e) => update({ sessions: e.target.value })}
+                  placeholder={t("tplan.eG930")}
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+          </PlanChapter>
 
-        {/* ── Risk management ── */}
-        <Section id="plan-risk" icon={ShieldAlert} title={t("tplan.risk")}>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <NumField
-              label={t("tplan.maxRiskTrade")}
-              unit="%"
-              value={plan.risk.maxRiskPerTradePct}
-              onChange={(v) =>
-                update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))
-              }
-              placeholder="1"
-            />
-            <NumField
-              label={t("tplan.maxDailyLoss")}
-              unit="%"
-              value={plan.risk.maxDailyLossPct}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
-              placeholder="3"
-            />
-            <NumField
-              label={t("tplan.maxWeeklyLoss")}
-              unit="%"
-              value={plan.risk.maxWeeklyLossPct}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))}
-              placeholder="6"
-            />
-            <NumField
-              label={t("tplan.minimumRR")}
-              unit="R"
-              value={plan.risk.minRR}
-              onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
-              placeholder="2"
-            />
-            {/* L'objectif du mois vit sur le profil (lu par le Dashboard) :
-                il se règle ici, au même titre que le risque. */}
-            <NumField
-              label={t("tplan.monthlyTarget")}
-              unit="%"
-              value={monthly}
-              onChange={updateMonthly}
-              placeholder="4"
-            />
-          </div>
-          <RiskScale risk={plan.risk} />
-        </Section>
-      </div>
+          {/* ── 02 · RISQUE ── */}
+          <PlanChapter id="plan-risk" num="02" title={t("tplan.risk")}>
+            <div className="tvplan-numgrid">
+              <NumField
+                label={t("tplan.maxRiskTrade")}
+                unit="%"
+                value={plan.risk.maxRiskPerTradePct}
+                onChange={(v) =>
+                  update((p) => ({ ...p, risk: { ...p.risk, maxRiskPerTradePct: v } }))
+                }
+                placeholder="1"
+              />
+              <NumField
+                label={t("tplan.maxDailyLoss")}
+                unit="%"
+                value={plan.risk.maxDailyLossPct}
+                onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, maxDailyLossPct: v } }))}
+                placeholder="3"
+              />
+              <NumField
+                label={t("tplan.maxWeeklyLoss")}
+                unit="%"
+                value={plan.risk.maxWeeklyLossPct}
+                onChange={(v) =>
+                  update((p) => ({ ...p, risk: { ...p.risk, maxWeeklyLossPct: v } }))
+                }
+                placeholder="6"
+              />
+              <NumField
+                label={t("tplan.minimumRR")}
+                unit="R"
+                value={plan.risk.minRR}
+                onChange={(v) => update((p) => ({ ...p, risk: { ...p.risk, minRR: v } }))}
+                placeholder="2"
+              />
+              <NumField
+                label={t("tplan.monthlyTarget")}
+                unit="%"
+                value={monthly}
+                onChange={updateMonthly}
+                placeholder="4"
+              />
+            </div>
+            <RiskScale risk={plan.risk} />
+          </PlanChapter>
 
-      {/* ── Setups ── */}
-      <Section
-        id="plan-setups"
-        icon={Layers}
-        title={t("tplan.mySetups")}
-        action={
-          <span
-            className="flex shrink-0 items-center gap-1.5"
-            role="img"
-            aria-label={`${plan.setups.length}/${MAX_SETUPS}`}
-          >
-            {Array.from({ length: MAX_SETUPS }).map((_, i) => (
-              <span
-                key={i}
-                className="tvplan-slot"
-                data-on={i < plan.setups.length ? "" : undefined}
+          {/* ── 03 · SETUPS ── */}
+          <PlanChapter id="plan-setups" num="03" title={t("tplan.mySetups")}>
+            <div
+              className="tvplan-slots"
+              role="img"
+              aria-label={`${plan.setups.length}/${MAX_SETUPS}`}
+            >
+              {Array.from({ length: MAX_SETUPS }).map((_, i) => (
+                <span
+                  key={i}
+                  className="tvplan-slot"
+                  data-on={i < plan.setups.length ? "" : undefined}
+                />
+              ))}
+              <span className="tvplan-slots-count tv-figure">
+                {plan.setups.length}/{MAX_SETUPS}
+              </span>
+            </div>
+            {plan.setups.length === 0 && (
+              <p className="tvplan-empty">{t("tplan.noSetupDefinedYet")}</p>
+            )}
+            {plan.setups.map((s, i) => (
+              <SetupEditor
+                key={s.id}
+                setup={s}
+                index={i}
+                onChange={(next) =>
+                  update((p) => ({
+                    ...p,
+                    setups: p.setups.map((x) => (x.id === next.id ? next : x)),
+                  }))
+                }
+                onDelete={() =>
+                  update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
+                }
               />
             ))}
-            <span className="tv-figure tv-figure-secondary pl-1 text-xs text-slate-400">
-              {plan.setups.length}/{MAX_SETUPS}
-            </span>
-          </span>
-        }
-      >
-        <div className="space-y-3">
-          {plan.setups.length === 0 && (
-            <div className="rounded-2xl border border-dashed border-white/[0.1] px-4 py-6 text-center text-xs text-slate-500">
-              {t("tplan.noSetupDefinedYet")}
+            {plan.setups.length < MAX_SETUPS && (
+              <button
+                type="button"
+                onClick={() =>
+                  update((p) => ({
+                    ...p,
+                    setups: [
+                      ...p.setups,
+                      { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
+                    ],
+                  }))
+                }
+                className="tvplan-addbtn"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden /> {t("tplan.addASetup")}
+              </button>
+            )}
+          </PlanChapter>
+
+          {/* ── 04 · LIMITES ── */}
+          <PlanChapter id="plan-limits" num="04" title={t("tplan.limits")}>
+            <div className="tvplan-grid2 tvplan-numgrid2">
+              <NumField
+                label={t("tplan.maxTradesDay")}
+                unit=""
+                value={plan.limits.maxTradesPerDay}
+                onChange={(v) =>
+                  update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))
+                }
+                placeholder="3"
+              />
+              <NumField
+                label={t("tplan.stopAfterXLosses")}
+                unit=""
+                value={plan.limits.stopAfterLosses}
+                onChange={(v) =>
+                  update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))
+                }
+                placeholder="2"
+              />
             </div>
-          )}
+            <div className="tvplan-checks">
+              <CheckRow
+                checked={plan.limits.noNews}
+                onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
+                label={t("tplan.noTradingDuringHigh")}
+              />
+              <CheckRow
+                checked={plan.limits.noRevenge}
+                onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
+                label={t("tplan.noRevengeTradingEver")}
+              />
+            </div>
+          </PlanChapter>
 
-          {plan.setups.map((s, i) => (
-            <SetupCard
-              key={s.id}
-              setup={s}
-              index={i}
-              onChange={(next) =>
-                update((p) => ({
-                  ...p,
-                  setups: p.setups.map((x) => (x.id === next.id ? next : x)),
-                }))
-              }
-              onDelete={() =>
-                update((p) => ({ ...p, setups: p.setups.filter((x) => x.id !== s.id) }))
-              }
-            />
-          ))}
+          {/* ── 05 · ROUTINE ── */}
+          <PlanChapter id="plan-routine" num="05" title={t("tplan.routine")}>
+            <div className="tvplan-grid3">
+              <Field label={t("tplan.preMarket")}>
+                <Textarea
+                  value={plan.routine.preMarket}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
+                  }
+                  placeholder={t("tplan.checklistKeyLevelsNews")}
+                  rows={3}
+                  className={inputCls}
+                />
+              </Field>
+              <Field label={t("tplan.postMarket")}>
+                <Textarea
+                  value={plan.routine.postMarket}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
+                  }
+                  placeholder={t("tplan.journalScreenshotsGrade10")}
+                  rows={3}
+                  className={inputCls}
+                />
+              </Field>
+              <Field label={t("tplan.weekly")}>
+                <Textarea
+                  value={plan.routine.weekly}
+                  onChange={(e) =>
+                    update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
+                  }
+                  placeholder={t("tplan.tradeReviewStatsLessons")}
+                  rows={3}
+                  className={inputCls}
+                />
+              </Field>
+            </div>
+          </PlanChapter>
 
-          {plan.setups.length < MAX_SETUPS && (
-            <button
-              onClick={() =>
-                update((p) => ({
-                  ...p,
-                  setups: [
-                    ...p.setups,
-                    { id: crypto.randomUUID(), name: "", rules: "", invalidation: "" },
-                  ],
-                }))
-              }
-              className="flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--tv-border-accent)] text-sm font-semibold text-[var(--tv-highlight)] transition hover:bg-[rgb(var(--tv-accent-rgb)/0.07)]"
-            >
-              <Plus className="h-4 w-4" /> {t("tplan.addASetup")}
-            </button>
-          )}
+          {/* ── 06 · RÈGLES ── */}
+          <PlanChapter id="plan-rules" num="06" title={t("rules.title")}>
+            <TradingRulesSection onEdit={syncLimits} />
+          </PlanChapter>
+
+          {/* ── 07 · OBJECTIFS (repliés par défaut, D-027) ── */}
+          <section id="goals" className="tvplan-chapter tvplan-goals">
+            <Disclosure title={t("merged.goals")} open={showGoals} onChange={setShowGoals}>
+              <Goals trades={trades} embedded />
+            </Disclosure>
+          </section>
         </div>
-      </Section>
-
-      <div className="grid gap-5 xl:grid-cols-2">
-        {/* ── Limits & discipline ── */}
-        <Section id="plan-limits" icon={Ban} title={t("tplan.limits")}>
-          <div className="mb-3 grid grid-cols-2 gap-3">
-            <NumField
-              label={t("tplan.maxTradesDay")}
-              unit=""
-              value={plan.limits.maxTradesPerDay}
-              onChange={(v) =>
-                update((p) => ({ ...p, limits: { ...p.limits, maxTradesPerDay: v } }))
-              }
-              placeholder="3"
-            />
-            <NumField
-              label={t("tplan.stopAfterXLosses")}
-              unit=""
-              value={plan.limits.stopAfterLosses}
-              onChange={(v) =>
-                update((p) => ({ ...p, limits: { ...p.limits, stopAfterLosses: v } }))
-              }
-              placeholder="2"
-            />
-          </div>
-          <div className="grid gap-2.5 md:grid-cols-2">
-            <Toggle
-              checked={plan.limits.noNews}
-              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noNews: v } }))}
-              label={t("tplan.noTradingDuringHigh")}
-            />
-            <Toggle
-              checked={plan.limits.noRevenge}
-              onChange={(v) => update((p) => ({ ...p, limits: { ...p.limits, noRevenge: v } }))}
-              label={t("tplan.noRevengeTradingEver")}
-            />
-          </div>
-        </Section>
-
-        {/* ── Routine ── */}
-        <Section id="plan-routine" icon={SunMedium} title={t("tplan.routine")}>
-          <div className="grid gap-3 md:grid-cols-3">
-            <Field label={t("tplan.preMarket")}>
-              <Textarea
-                value={plan.routine.preMarket}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, preMarket: e.target.value } }))
-                }
-                placeholder={t("tplan.checklistKeyLevelsNews")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-            <Field label={t("tplan.postMarket")}>
-              <Textarea
-                value={plan.routine.postMarket}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, postMarket: e.target.value } }))
-                }
-                placeholder={t("tplan.journalScreenshotsGrade10")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-            <Field label={t("tplan.weekly")}>
-              <Textarea
-                value={plan.routine.weekly}
-                onChange={(e) =>
-                  update((p) => ({ ...p, routine: { ...p.routine, weekly: e.target.value } }))
-                }
-                placeholder={t("tplan.tradeReviewStatsLessons")}
-                rows={4}
-                className={inputCls}
-              />
-            </Field>
-          </div>
-        </Section>
       </div>
-
-      {/* ── Anti-bias rules engine (checked live on every trade save) ── */}
-      <div id="plan-rules" className="animate-fade-in-up scroll-mt-6">
-        <TradingRulesSection onEdit={syncLimits} />
-      </div>
-
-      {/* ── LES OBJECTIFS (D-027) — sous le plan, repliés par défaut pour ne
-          pas noyer le plan dans les détails. L'ancienne adresse `/goals` mène
-          ici, à cette ancre. */}
-      <section id="goals" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-5">
-        <Disclosure title={t("merged.goals")} open={showGoals} onChange={setShowGoals}>
-          <Goals trades={trades} embedded />
-        </Disclosure>
-      </section>
     </PageContainer>
   );
 }
 
 /**
  * L'ÉTAT D'ENREGISTREMENT — dans la barre, à droite, à hauteur constante.
- *
- * Il vivait dans une bande de 16px au-dessus du premier bloc, alignée à
- * droite, et cette bande existait même quand il n'y avait rien à dire : une
- * ligne vide en tête de page, en permanence. Ici il occupe une place qui
- * existe déjà.
  */
 function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
   const { t } = useT();
@@ -611,8 +604,8 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
   return (
     <span
       className={cn(
-        "tv-label flex items-center gap-1 pr-1 whitespace-nowrap",
-        etat === "saved" ? "text-emerald-400" : "text-slate-500",
+        "tvplan-savestate flex items-center gap-1 pr-1 whitespace-nowrap",
+        etat === "saved" && "is-saved",
       )}
       role="status"
     >
@@ -633,53 +626,38 @@ function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
 
 /* ───────────────────────── building blocks ───────────────────────── */
 
-const inputCls =
-  "w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-white/20 transition-colors";
+/* Un champ du plan n'est qu'une ligne : pas de boîte, pas de rayon. */
+const inputCls = "tvplan-input";
 
-/**
- * UNE PARTIE DU PLAN.
- *
- * Elle portait `glass-strong` — la plaque de ce qui FLOTTE (modale, menu) — et
- * un décalage d'animation calculé sur son rang, hérité du temps où les six
- * s'empilaient. Une seule est rendue à la fois : le rang n'existe plus, et la
- * partie est une carte posée sur la page, pas une fenêtre par-dessus.
- *
- * La vignette d'icône passe de la surface d'accent pleine (`tv-accent-fill`,
- * réservée à ce qui AGIT) au liseré discret : un en-tête de section ne
- * déclenche rien.
- */
-function Section({
+/** UN CHAPITRE : un numéro, un titre, une ligne, puis le contenu. */
+function PlanChapter({
   id,
-  icon: Icon,
+  num,
   title,
-  action,
   children,
 }: {
   id: string;
-  icon: typeof Map;
+  num: string;
   title: string;
-  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <div id={id} className="glass animate-fade-in-up scroll-mt-6 rounded-3xl p-3 md:p-4">
-      <div className="mb-3 flex items-center gap-2.5">
-        <span className="card-header-icon shrink-0">
-          <Icon className="h-4 w-4" />
+    <section id={id} className="tvplan-chapter">
+      <header className="tvplan-chapterhead">
+        <span className="tvplan-chapternum tv-figure" aria-hidden>
+          {num}
         </span>
-        <h2 className="tv-title min-w-0 flex-1 truncate">{title}</h2>
-        {action}
-      </div>
-      <div className="space-y-3">{children}</div>
-    </div>
+        <h2 className="tvplan-chaptertitle">{title}</h2>
+      </header>
+      <div className="tvplan-chapterbody">{children}</div>
+    </section>
   );
 }
 
 /**
- * L'ÉCHELLE DU RISQUE — trois limites (trade, jour, semaine) à la même
+ * L'ÉCHELLE DU RISQUE — trois limites (trade, jour, semaine) sur la même
  * échelle : d'un coup d'œil on voit que la perte du jour pèse trois fois le
- * risque d'un trade, et la semaine deux fois le jour. Rendue seulement quand
- * au moins une limite est chiffrée.
+ * risque d'un trade, et la semaine deux fois le jour.
  */
 function RiskScale({ risk }: { risk: TradingPlanData["risk"] }) {
   const { t } = useT();
@@ -695,16 +673,14 @@ function RiskScale({ risk }: { risk: TradingPlanData["risk"] }) {
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.v));
   return (
-    <div className="space-y-1.5" aria-hidden>
+    <div className="tvplan-scale" aria-hidden>
       {rows.map((r) => (
         <div key={r.key} className="tvplan-bar-row">
-          <span className="tv-label w-28 shrink-0 truncate text-slate-500">{t(r.key)}</span>
+          <span className="tvplan-bar-label">{t(r.key)}</span>
           <span className="tvplan-bar">
             <span className="tvplan-bar-fill" style={{ transform: `scaleX(${r.v / max})` }} />
           </span>
-          <span className="tv-figure tv-figure-secondary w-10 shrink-0 text-right text-slate-300">
-            {r.raw}%
-          </span>
+          <span className="tvplan-bar-value tv-figure">{r.raw}%</span>
         </div>
       ))}
     </div>
@@ -713,8 +689,8 @@ function RiskScale({ risk }: { risk: TradingPlanData["risk"] }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="block">
-      <span className="tv-label block text-slate-500 mb-1.5">{label}</span>
+    <label className="tvplan-field">
+      <span className="tvplan-label">{label}</span>
       {children}
     </label>
   );
@@ -734,28 +710,25 @@ function NumField({
   placeholder: string;
 }) {
   return (
-    <label className="block">
-      <span className="tv-label block text-slate-500 mb-1.5 truncate">{label}</span>
-      <div className="relative">
+    <label className="tvplan-numfield">
+      <span className="tvplan-label">{label}</span>
+      <span className="tvplan-numwrap">
         <input
           type="number"
           inputMode="decimal"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={cn(inputCls, "tv-figure pr-8")}
+          className="tvplan-numin tv-figure"
         />
-        {unit && (
-          <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 font-bold">
-            {unit}
-          </span>
-        )}
-      </div>
+        {unit && <span className="tvplan-unit">{unit}</span>}
+      </span>
     </label>
   );
 }
 
-function Toggle({
+/** Une case à cocher, sur sa propre ligne, textuelle : pas d'interrupteur. */
+function CheckRow({
   checked,
   onChange,
   label,
@@ -766,32 +739,16 @@ function Toggle({
 }) {
   return (
     <button
-      onClick={() => onChange(!checked)}
+      type="button"
       role="switch"
       aria-checked={checked}
-      className={cn(
-        "flex items-center gap-3 rounded-xl px-3.5 py-3 border text-left transition",
-        checked
-          ? "bg-white/10 border-white/15"
-          : "bg-white/[0.03] border-white/[0.07] hover:border-white/[0.14]",
-      )}
+      onClick={() => onChange(!checked)}
+      className="tvplan-checkrow"
     >
-      <span
-        className={cn(
-          "w-9 h-5 rounded-full relative transition-colors shrink-0",
-          checked ? "bg-white/10" : "bg-white/[0.1]",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-0.5 w-4 h-4 rounded-full bg-white transition",
-            checked ? "left-[18px]" : "left-0.5",
-          )}
-        />
+      <span className="tvplan-check" data-on={checked ? "" : undefined} aria-hidden>
+        {checked && <Check className="h-3 w-3" />}
       </span>
-      <span className={cn("text-xs font-medium", checked ? "text-white" : "text-slate-400")}>
-        {label}
-      </span>
+      <span className={cn("tvplan-checklabel", checked && "is-on")}>{label}</span>
     </button>
   );
 }
@@ -812,17 +769,15 @@ function MarketChips({
     setDraft("");
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5 bg-white/[0.04] border border-white/[0.08] rounded-xl px-2.5 py-2 focus-within:border-white/20 transition-colors">
+    <div className="tvplan-tags">
       {markets.map((m) => (
-        <span
-          key={m}
-          className="inline-flex items-center gap-1 rounded-lg bg-white/15 border border-white/12 px-2 py-0.5 text-[11px] font-bold text-white"
-        >
+        <span key={m} className="tvplan-tag">
           {m}
           <button
+            type="button"
             onClick={() => onChange(markets.filter((x) => x !== m))}
             aria-label={`remove ${m}`}
-            className="hover:text-white"
+            className="tvplan-tagx"
           >
             <X className="w-3 h-3" />
           </button>
@@ -841,13 +796,14 @@ function MarketChips({
         }}
         onBlur={commit}
         placeholder={markets.length === 0 ? placeholder : ""}
-        className="flex-1 min-w-[90px] bg-transparent text-sm text-white placeholder:text-slate-600 focus:outline-none py-0.5"
+        className="tvplan-taginput"
       />
     </div>
   );
 }
 
-function SetupCard({
+/** UN SETUP — numéroté, à même le document, sans carte autour. */
+function SetupEditor({
   setup,
   index,
   onChange,
@@ -860,39 +816,42 @@ function SetupCard({
 }) {
   const { t } = useT();
   return (
-    <div className="rounded-2xl bg-white/[0.03] border border-white/[0.07] p-4 space-y-2.5">
-      <div className="flex items-center gap-2.5">
-        <span className="tv-num w-6 h-6 rounded-lg bg-white/15 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-          {index + 1}
+    <div className="tvplan-setup">
+      <div className="tvplan-setuphead">
+        <span className="tvplan-setupnum tv-figure" aria-hidden>
+          {String(index + 1).padStart(2, "0")}
         </span>
         <input
           value={setup.name}
           onChange={(e) => onChange({ ...setup, name: e.target.value })}
           placeholder={t("tplan.setupNameEG")}
-          className="flex-1 bg-transparent text-sm font-bold text-white placeholder:text-slate-600 focus:outline-none"
+          aria-label={t("tplan.setupNameEG")}
+          className="tvplan-setupname"
         />
         <button
+          type="button"
           onClick={onDelete}
           aria-label={t("tplan.deleteSetup")}
-          className="w-8 h-8 rounded-lg flex items-center justify-center text-slate-600 hover:text-red-400 hover:bg-red-500/10 transition shrink-0"
+          title={t("tplan.deleteSetup")}
+          className="tvplan-iconbtn"
         >
           <Trash2 className="w-3.5 h-3.5" />
         </button>
       </div>
-      <div className="grid md:grid-cols-2 gap-2.5">
+      <div className="tvplan-setupbody">
         <Textarea
           value={setup.rules}
           onChange={(e) => onChange({ ...setup, rules: e.target.value })}
           placeholder={t("tplan.entryConditionsConfluences")}
           rows={3}
-          className={inputCls + " text-xs"}
+          className={inputCls + " tvplan-input-sm"}
         />
         <Textarea
           value={setup.invalidation}
           onChange={(e) => onChange({ ...setup, invalidation: e.target.value })}
           placeholder={t("tplan.invalidationWhenNotTo")}
           rows={3}
-          className={inputCls + " text-xs"}
+          className={inputCls + " tvplan-input-sm"}
         />
       </div>
     </div>
@@ -900,31 +859,18 @@ function SetupCard({
 }
 
 /**
- * LA JAUGE DE COMPLÉTION — horizontale, et non plus un anneau.
- *
- * L'anneau posait trois problèmes qu'une barre n'a pas :
- *   • sur 64px de diamètre, il fallait loger le pourcentage ET son libellé au
- *     centre, en 10 et 12px. On lisait mal les deux ;
- *   • un arc ne se compare pas d'un coup d'œil. Une longueur, si — c'est tout
- *     l'intérêt d'une jauge : voir « il m'en reste un quart » sans compter ;
- *   • il portait une pointe lumineuse en dur (`#a5f3fc`, un cyan de l'ancienne
- *     identité) qui ne suivait aucun thème.
- *
- * Le remplissage garde son dégradé — de l'accent vers le point clair — parce
- * qu'ici il porte une DIRECTION : la barre se lit de gauche à droite, et la
- * lumière l'accompagne. Le liseré de fin marque la tête de la progression sans
- * pastille rapportée.
+ * LA JAUGE DE COMPLÉTION — une ligne fine dans la barre de la page.
  */
 function CompletionRing({ value, label }: { value: number; label: string }) {
   const pct = Math.round(value * 100);
   return (
-    <div className="animate-fade-in-up w-10 shrink-0 sm:w-44">
+    <div className="tvplan-gaugeline w-10 shrink-0 sm:w-44">
       <div className="mb-1.5 flex items-baseline justify-between gap-3">
-        <span className="tv-label hidden text-slate-500 sm:inline">{label}</span>
+        <span className="tvplan-gaugelabel hidden sm:inline">{label}</span>
         <span className="tv-figure text-sm leading-none text-white">{pct}%</span>
       </div>
       <div
-        className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]"
+        className="tvplan-gaugebar"
         role="progressbar"
         aria-valuenow={pct}
         aria-valuemin={0}
@@ -932,10 +878,9 @@ function CompletionRing({ value, label }: { value: number; label: string }) {
         aria-label={label}
       >
         <div
-          className="h-full rounded-full transition-[width] duration-200 ease-[cubic-bezier(0.33,1,0.68,1)]"
+          className="tvplan-gaugefill"
           style={{
             width: `${Math.max(value > 0 ? 4 : 0, pct)}%`,
-            background: "var(--tv-accent)",
           }}
         />
       </div>

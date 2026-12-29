@@ -496,3 +496,13 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : la modale bureau passe à 1240 px de large et 94 % de la hauteur de l'écran (`TradeDetailModal`).
 - Structure : une bande de repères en haut (entrée, sortie, durée, qualité), puis deux colonnes. À gauche : les captures et les fichiers joints (nom, téléchargement). À droite : les notes, modifiables directement dans l'aperçu (écriture riche, enregistrement au départ du champ, mention « enregistré »), puis l'analyse en sections plates : risque et confiance, confluences et erreurs, exécution et flux avant/après.
 - Enregistrement des notes : `upsertTrade` écrit le trade complet avec la nouvelle note ; l'aperçu garde la valeur écrite sans attendre le rechargement de la liste.
+
+## D-056 — Plan de trading : un document à plat, sans cartes ni pastilles
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-043
+- Contexte : le propriétaire veut la page du plan de trading beaucoup plus propre et intuitive, sans rectangles ni cartes arrondies.
+- Décision : la page devient un document. En tête, une ligne de repères (risque max, perte max/jour, R:R min, trades max/jour, setups) séparés par des filets, et l'action « Appliquer le plan recommandé » en texte souligné. À gauche, un sommaire collé de sept chapitres numérotés ; à droite, le document en une colonne étroite.
+- Chapitres : chaque partie (mission, risque, setups, limites, routine, règles, objectifs) est un chapitre numéroté, séparé du précédent par un simple filet. Aucune carte, aucun fond de verre, aucun rayon.
+- Champs : une ligne seulement (fond transparent, trait bas, accent au focus). Les chiffres sont grands et tabulaires avec leur unité. Les marchés sont des mots séparés par des virgules, pas des bulles. Les limites sont des cases carrées suivies du texte, pas des interrupteurs.
+- Règles : lignes de texte avec case carrée, nature de la règle en petit, croix pour effacer ; le formulaire d'ajout est à plat (liste déroulante pour le type, champs en ligne, action texte).
+- Setups : blocs numérotés à même le document, nom en champ souligné au focus, conditions et invalidation sur deux colonnes. Actions en texte (« Ajouter un setup »), jamais en bouton pastille.
+- CSS : `tradingplan.css` réécrit entier en classes `tvplan-*` plates (thème, filets, typographie), responsive sans débordement à 390 px.
