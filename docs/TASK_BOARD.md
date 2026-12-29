@@ -30,6 +30,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | terminée | Claude Windows, décision D-041 | |
 | TV-025 | P2 | Remettre à jour `scripts/l0-ui-check/flow.mjs` (libellés, journal, mois) | en cours | Claude Windows, `claude/tv-025-flow-ui` | |
+| TV-026 | P1 | Refondre la page Statistiques et ses graphiques (refonte rouverte par le propriétaire le 2026-12-29) | en cours | Claude Windows, `claude/tv-026-statistiques` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
@@ -59,6 +60,8 @@ Pour toutes : portes vertes, aucun test affaibli, compte rendu complet.
 - **TV-021** : poids ajouté mesuré et chargé seulement à l'import ; fichier hostile testé.
 - **TV-022** : décision écrite ; pas de code dans l'application.
 - **TV-024** : portes vertes et essai en navigateur (connexion, import, Jarvis) sur la fausse base.
+- **TV-026** : mêmes chiffres qu'avant ; vert et rouge réservés au résultat ; 1440 et 390 px ;
+  mouvement réduit respecté ; aucune dépendance ajoutée.
 - **TV-012** : plus aucun import de `app/` dans `src/modules/` ; textes et chiffres identiques ;
   `ARCHITECTURE.md` §2 mis à jour.
 - **TV-013** : tableau numéro, état, preuve dans le code ; aucune issue fermée ni commentée.
