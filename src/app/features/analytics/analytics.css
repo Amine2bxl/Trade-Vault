@@ -1,0 +1,513 @@
+/* ══ LES STATISTIQUES (TV-027) ═══════════════════════════════════════════
+   Un résultat, puis trois parties : l'avantage, le moment, la discipline.
+   Matière et palette viennent d'`argent.css` et d'`instrument.css` ; ici,
+   seulement les compositions propres à cette page.
+   Un gain est plein et à droite (ou au-dessus) du zéro ; une perte est
+   hachurée ou creuse, de l'autre côté : tout se lit sans la couleur. */
+
+.st-page {
+  --st-hatch: repeating-linear-gradient(
+    135deg,
+    var(--tv-chart-red) 0 2px,
+    rgb(var(--tv-chart-red-rgb) / 0.3) 2px 4px
+  );
+}
+.st-page .rp-pos {
+  color: var(--tv-chart-green);
+}
+.st-page .rp-neg {
+  color: var(--tv-chart-red);
+}
+.st-row {
+  display: grid;
+  gap: 12px;
+}
+.st-row > * {
+  min-width: 0;
+}
+.st-empty {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  color: var(--tv-text-muted);
+}
+
+/* ── Le résultat ── */
+.ins-block.st-result {
+  overflow: hidden;
+  padding: 0;
+}
+.st-result-head {
+  padding: 20px 22px 4px;
+}
+.st-result-chart {
+  position: relative;
+  height: clamp(280px, 38vh, 400px);
+  padding: 6px 12px 10px 0;
+}
+.st-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border-top: 1px solid var(--tv-border);
+}
+.st-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 22px 16px;
+}
+/* Les filets de la première rangée et de la première colonne tombent hors du
+   cadre rogné. */
+.st-strip > .st-cell {
+  box-shadow:
+    -1px 0 0 var(--tv-border),
+    0 -1px 0 var(--tv-border);
+}
+.st-cell-label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.st-cell .tv-grad {
+  max-width: 300px;
+  margin-block: 2px;
+}
+.st-cell-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px 12px;
+  font-size: 12px;
+  color: var(--tv-text-muted);
+}
+
+/* ── D'où vient le P&L ── */
+.st-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.st-table tr {
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+.st-table thead tr {
+  border-top: 0;
+}
+.st-table :is(th, td) {
+  padding: 11px 0 11px 18px;
+  text-align: left;
+  font-weight: 400;
+  color: var(--tv-text-secondary);
+}
+.st-table :is(th, td):first-child {
+  padding-left: 0;
+}
+.st-table .st-num {
+  text-align: right;
+  white-space: nowrap;
+}
+.st-table thead th {
+  padding-block: 4px 8px;
+  font-size: 12px;
+}
+.st-table thead button {
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 140ms ease;
+}
+.st-table thead button:hover {
+  color: #ffffff;
+}
+.st-table th[aria-sort] button {
+  border-color: #ffffff;
+  color: #ffffff;
+}
+.st-table tbody tr {
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) {
+  .st-table tbody tr:hover {
+    background: rgb(255 255 255 / 0.03);
+  }
+}
+.st-name {
+  display: block;
+  max-width: 14rem;
+  overflow: hidden;
+  font-weight: 600;
+  color: #ffffff;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+button.st-name {
+  min-height: 24px;
+}
+button.st-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.st-bar-cell {
+  width: 24%;
+}
+.st-bar-narrow {
+  display: none;
+}
+.st-table .st-pnl {
+  font-weight: 600;
+}
+
+/* ── Chaque trade est un point ── */
+.st-dots {
+  display: flex;
+  flex-direction: column;
+}
+.st-dots-key {
+  display: flex;
+  gap: 6px 28px;
+  flex-wrap: wrap;
+}
+.st-dots-key dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+}
+.st-dots-key dd {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: #ffffff;
+}
+.st-dots-key dd span {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--tv-text-muted);
+}
+.st-dot {
+  width: 9px;
+  height: 9px;
+}
+.st-readout {
+  min-height: 18px;
+  margin: 10px 0 8px;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.st-dots-plot {
+  display: flex;
+  flex: 1;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid rgb(255 255 255 / 0.16);
+}
+.st-dots-col {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  max-width: 18px;
+  flex: 1 1 0;
+  align-items: flex-end;
+}
+.st-dots-col > span {
+  width: 100%;
+}
+.st-dots-col:hover {
+  background: rgb(255 255 255 / 0.07);
+}
+/* Le zéro : un filet entre la dernière perte et le premier gain. */
+.st-dots-col.is-first-win::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 -0.5px;
+  width: 1px;
+  background: rgb(255 255 255 / 0.28);
+}
+:is(.st-dot, .st-dots-col > span).is-gain {
+  background-image: radial-gradient(
+    circle closest-side,
+    var(--tv-chart-green) 74%,
+    transparent 84%
+  );
+}
+:is(.st-dot, .st-dots-col > span).is-loss {
+  background-image: radial-gradient(
+    circle closest-side,
+    transparent 42%,
+    var(--tv-chart-red) 52% 74%,
+    transparent 84%
+  );
+}
+:is(.st-dot, .st-dots-col > span).is-flat {
+  background-image: radial-gradient(
+    circle closest-side,
+    rgb(255 255 255 / 0.5) 74%,
+    transparent 84%
+  );
+}
+.st-dots-axis {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--tv-text-muted);
+}
+
+/* ── Le rythme ── */
+.st-cols {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.st-cols::-webkit-scrollbar {
+  display: none;
+}
+.st-cols > li {
+  min-width: 24px;
+  flex: 1 1 0;
+  padding-block: 20px 4px;
+  border-radius: 8px;
+  container-type: inline-size;
+  text-align: center;
+  font-size: 12px;
+}
+.st-cols.is-wide > li {
+  min-width: 52px;
+}
+.st-cols > li:hover {
+  background: rgb(255 255 255 / 0.04);
+}
+.st-col {
+  position: relative;
+  display: block;
+  height: 168px;
+  margin-bottom: 26px;
+}
+.st-col-zero {
+  position: absolute;
+  inset-inline: -2px;
+  height: 1px;
+  background: rgb(255 255 255 / 0.22);
+}
+.st-col-bar {
+  position: absolute;
+  left: 50%;
+  width: min(62%, 44px);
+  min-height: 1px;
+  transform: translateX(-50%);
+}
+.st-col-bar.is-gain {
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--tv-chart-green), rgb(var(--tv-chart-green-rgb) / 0.55));
+}
+.st-col-bar.is-loss {
+  border-radius: 0 0 4px 4px;
+  background: var(--st-hatch);
+}
+.st-col-value {
+  position: absolute;
+  left: 50%;
+  display: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+  white-space: nowrap;
+  transform: translate(-50%, calc(-100% - 4px));
+}
+.st-col-value.is-loss {
+  transform: translate(-50%, 4px);
+}
+/* Le montant s'écrit dès que sa colonne est assez large pour lui. */
+@container (min-width: 44px) {
+  .st-col-value {
+    display: block;
+  }
+}
+.st-col-label,
+.st-col-rate,
+.st-col-count {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.st-col-label {
+  color: #ffffff;
+}
+.st-col-rate {
+  margin-top: 5px;
+  color: var(--tv-text-secondary);
+}
+.st-col-count {
+  color: var(--tv-text-muted);
+}
+@container (max-width: 34px) {
+  .st-col-label,
+  .st-col-rate,
+  .st-col-count {
+    font-size: 10.5px;
+  }
+}
+
+/* ── Session × jour ── */
+.st-sessions {
+  display: flex;
+  flex-direction: column;
+}
+.st-grid {
+  display: grid;
+  flex: 1;
+  grid-template-rows: auto;
+  grid-auto-rows: minmax(58px, 1fr);
+  gap: 4px;
+  font-size: 12px;
+}
+.st-grid-day {
+  padding-bottom: 4px;
+  text-align: center;
+  color: var(--tv-text-secondary);
+}
+.st-grid-session {
+  display: flex;
+  align-items: center;
+  padding-right: 10px;
+  color: var(--tv-text-secondary);
+}
+.st-grid-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  color: rgb(255 255 255 / 0.7);
+}
+.st-grid-cell b {
+  font-weight: 600;
+  color: #ffffff;
+}
+.st-grid-cell.is-loss {
+  background-image: repeating-linear-gradient(
+    135deg,
+    transparent 0 5px,
+    rgb(var(--tv-chart-red-rgb) / 0.22) 5px 6px
+  );
+}
+.st-grid-cell.is-empty {
+  background: radial-gradient(circle, rgb(255 255 255 / 0.18) 1.5px, transparent 2px);
+}
+
+/* ── Discipline ── */
+.st-exec {
+  display: flex;
+  flex-direction: column;
+}
+.st-exec-grid {
+  display: grid;
+  flex: 1;
+  grid-template: auto repeat(2, minmax(84px, 1fr)) / auto repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.st-exec-cell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 12px 16px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 12px;
+}
+/* Mal exécuté n'est pas perdu : le tireté le dit, le rouge reste au résultat. */
+.st-exec-cell.is-bad {
+  border-style: dashed;
+  background: transparent;
+}
+.st-exec-cell:not(.is-bad) {
+  background: var(--tv-plate-2);
+}
+.st-profile > .st-cell,
+.st-more > .st-cell {
+  padding-inline: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+.st-profile > .st-cell:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.st-more > .st-cell:first-child {
+  border-top: 0;
+}
+.st-profile .tv-grad {
+  max-width: none;
+}
+
+/* Les repères d'une partie (meilleur setup, meilleure heure, séries). */
+html .app-main .st-page .st-facts {
+  margin-top: 14px;
+  overflow: hidden;
+  border-top: 1px solid var(--tv-border);
+}
+
+@media (min-width: 1024px) {
+  .st-row.is-edge {
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  }
+  .st-row.is-timing {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+  .st-row.is-half {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 767px) {
+  .st-table .st-wide {
+    display: none;
+  }
+  .st-table :is(th, td) {
+    padding-left: 10px;
+  }
+  .st-name {
+    max-width: 8.5rem;
+  }
+  .st-bar-narrow {
+    display: block;
+    width: 8.5rem;
+    max-width: 100%;
+    height: 4px;
+    margin-top: 7px;
+  }
+  .st-page .dash-period-btn {
+    height: 36px;
+  }
+}
+@media (max-width: 639px) {
+  .st-result-head {
+    padding: 14px 14px 2px;
+  }
+  .st-result-chart {
+    height: 268px;
+    padding: 4px 4px 8px 0;
+  }
+  .st-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .st-cell {
+    padding: 12px 14px 13px;
+  }
+  .st-grid {
+    grid-auto-rows: 48px;
+  }
+  .st-grid-cell {
+    font-size: 11px;
+  }
+  .st-grid-session {
+    padding-right: 6px;
+  }
+}

@@ -1,5 +1,5 @@
 import { fill } from "@/shared/plural";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Card } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useAuth } from "@/app/contexts/AuthContext";
@@ -45,7 +45,7 @@ async function loadIntel(userId: string, ids: string[]) {
   return { intents, reflections };
 }
 
-export function ExecutionMatrixCard({ trades }: { trades: Trade[] }) {
+export function ExecutionMatrixCard({ trades, footer }: { trades: Trade[]; footer?: ReactNode }) {
   const { t } = useT();
   const { user } = useAuth();
   const userId = user?.id ?? null;
@@ -113,7 +113,7 @@ export function ExecutionMatrixCard({ trades }: { trades: Trade[] }) {
   }, [data, trades]);
 
   return (
-    <Card className="p-3 md:p-4 animate-fade-in-up">
+    <Card className="st-exec p-3 md:p-4 animate-fade-in-up">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="tv-title">{t("execMatrix.title")}</h3>
       </div>
@@ -121,7 +121,7 @@ export function ExecutionMatrixCard({ trades }: { trades: Trade[] }) {
         <div className="h-[118px] rounded-xl bg-[var(--tv-plate-2)]" aria-hidden />
       ) : (
         <>
-          <div className="grid grid-cols-[auto_1fr_1fr] gap-1.5 text-sm">
+          <div className="st-exec-grid text-sm">
             <span />
             <span className="tv-label text-center text-slate-500">{t("execMatrix.win")}</span>
             <span className="tv-label text-center text-slate-500">{t("execMatrix.loss")}</span>
@@ -137,25 +137,19 @@ export function ExecutionMatrixCard({ trades }: { trades: Trade[] }) {
           </p>
         </>
       )}
+      {footer}
     </Card>
   );
 }
 
 function Cell({ cell, tone, hint }: { cell: MatrixCell; tone: "good" | "bad"; hint?: string }) {
   return (
-    <div
-      className={cn(
-        "rounded-xl border px-3 py-2",
-        tone === "good"
-          ? "border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)]"
-          : "border-red-500/25 bg-red-500/[0.06]",
-      )}
-    >
-      <div className="tv-figure text-lg text-white">{cell.n}</div>
+    <div className={cn("st-exec-cell", tone === "bad" && "is-bad")}>
+      <div className="tv-figure text-2xl text-white">{cell.n}</div>
       <div
         className={cn(
           "tv-figure text-xs",
-          cell.pnl > 0 ? "text-emerald-400" : cell.pnl < 0 ? "text-red-400" : "text-slate-500",
+          cell.pnl > 0 ? "rp-pos" : cell.pnl < 0 ? "rp-neg" : "text-slate-500",
         )}
       >
         {formatMoney(cell.pnl, { signed: true })}
