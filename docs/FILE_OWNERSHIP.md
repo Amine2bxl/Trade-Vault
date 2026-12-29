@@ -9,7 +9,6 @@ feature, jamais `src/` entier.
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
 | TV-015 | OpenCode (Windows) | `tests/ecransSurSeed.test.tsx`, `tests/liveSync.test.ts`, `tests/reachability.test.ts`, `tests/themeCoverage.test.ts` |
-| TV-012 | OpenCode (Mac) | `src/domain/mistakeClusters.ts`, `src/app/types.ts` (réexport), `src/app/trading/mistakeClusters.ts`, `src/modules/patterns/detectors.ts`, `src/modules/patterns/derive.ts` |
 | TV-016 | Claude Windows | `src/backend/billing.server.ts`, `src/backend/crypto-pay.server.ts`, `src/backend/promo.server.ts`, `tests/paymentWebhooks.test.ts` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
