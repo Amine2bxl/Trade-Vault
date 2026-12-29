@@ -60,8 +60,24 @@ html:has(#lunea-intro-on) .lunea-intro,
   animation: lunea-stage-drift 18s ease-in-out infinite alternate;
 }
 
-/* L'ENTRÉE LIQUIDE — la marque et le mot naissent flous, plus grands, puis se
-   posent en se démouillant : une matière amorphe qui prend sa forme. */
+/* L'ENTRÉE — le logo reste NET (D-050) : il se pose par un fondu et une très
+   légère mise à l'échelle, sans jamais flouter. C'est le fond qui porte le
+   flou, et qui se défloute pendant que le logo grandit en sortie. */
+@keyframes lunea-logo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.9) translateY(10px);
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* L'entrée liquide du mot : il naît flou, plus grand, puis se pose. */
 @keyframes lunea-liquid-in {
   0% {
     opacity: 0;
@@ -122,8 +138,8 @@ html:has(#lunea-intro-on) .lunea-intro,
   position: relative;
   width: clamp(260px, 60vmin, 540px);
   aspect-ratio: 1;
-  animation: lunea-liquid-in 1500ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, filter, opacity;
+  animation: lunea-logo-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
 }
 .lunea-intro__poster {
   position: absolute;
@@ -168,7 +184,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   background-clip: text;
   -webkit-text-fill-color: transparent;
   animation:
-    lunea-word-liquid 1300ms 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+    lunea-word-liquid 1100ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, filter, opacity;
 }
 @keyframes lunea-word-liquid {
@@ -279,8 +295,10 @@ html:has(#lunea-intro-on) .lunea-intro,
   animation: lunea-enter 920ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
   will-change: transform, opacity, filter;
 }
+/* Le ciel se défloute avec la MÊME courbe et la MÊME durée que le logo qui
+   grandit : le flou part exactement au rythme de l'agrandissement. */
 .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
-  animation: lunea-sky-open 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lunea-sky-open 920ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__astra {
   animation: lunea-astra-open 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -294,13 +312,13 @@ html:has(#lunea-intro-on) .lunea-intro,
     filter: blur(0);
     opacity: 1;
   }
-  55% {
-    opacity: 0.92;
-    filter: blur(0.4px);
+  62% {
+    filter: blur(0);
+    opacity: 1;
   }
   100% {
     transform: scale(3.1);
-    filter: blur(7px);
+    filter: blur(1.5px);
     opacity: 0;
   }
 }
@@ -308,15 +326,15 @@ html:has(#lunea-intro-on) .lunea-intro,
 @keyframes lunea-sky-open {
   0% {
     filter: blur(26px) saturate(1.15);
-    transform: scale(1.08);
+    transform: scale(1.1);
     opacity: 1;
   }
-  55% {
+  70% {
     filter: blur(0) saturate(1);
   }
   100% {
     filter: blur(0) saturate(1);
-    transform: scale(1.14);
+    transform: scale(1.22);
     opacity: 0;
   }
 }

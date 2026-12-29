@@ -1,4 +1,4 @@
-import { memo, useEffect } from "react";
+import { memo, useEffect, useState } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
 import { Bell, Eye, EyeOff, Plus } from "@/shared/ui/icons";
 import { ExpandingSearch } from "@/shared/ui/ExpandingSearch";
@@ -67,6 +67,9 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   useCurrency();
   const symbol = currencySymbol();
   const hideFigures = useFiguresHidden();
+  // Loupe ouverte : le dock s'efface en douceur pour laisser le champ seul
+  // (D-050) — plus de texte de navigation sous le champ.
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.hideFigures = hideFigures ? "true" : "";
@@ -87,7 +90,12 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const toggleFigures = () => swapInstantly(() => setFiguresHidden(!hideFigures));
 
   return (
-    <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
+    <header
+      className={cn(
+        "top-nav relative z-[var(--tv-z-nav)] shrink-0",
+        searchOpen && "top-nav-searching",
+      )}
+    >
       <div className="top-nav-wrap tv-frame flex h-[50px] items-center gap-3 md:h-[54px]">
         <div className="top-nav-start">
           <button
@@ -153,7 +161,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
               label={t("nav.search")}
               placeholder={t("nav.search")}
               anchor="end"
-              expandedWidth={340}
+              expandedWidth={380}
               items={PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => {
                 const Icon = PAGE_META[p].icon;
                 const section = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(p));
@@ -165,6 +173,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
                   icon: <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />,
                 };
               })}
+              onExpandedChange={setSearchOpen}
               onSelect={(item) => pick(item.id as Page)}
             />
             <button
