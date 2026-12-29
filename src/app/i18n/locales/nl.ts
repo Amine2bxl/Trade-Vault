@@ -197,6 +197,10 @@ const nl: Dict = {
   "push.iosStep1": "Tik op de deelknop in Safari",
   "push.iosStep2": 'Scroll omlaag en tik op "Zet op beginscherm"',
   "push.iosStep3": "Open LUNEA vanaf uw beginscherm",
+  "lab.refCol": "Referentie",
+  "lab.nowCol": "Dit scenario",
+  "lab.changeCol": "Verschil",
+  "lab.streakDist": "Langste verliesreeks",
   "reports.otherTrades":
     "De trades in de app komen niet overeen met dit rapport: het kan meerdere accounts omvatten, of trades zijn sindsdien gewijzigd. De curve, dagen en sessies zijn verborgen.",
 };

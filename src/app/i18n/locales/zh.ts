@@ -193,6 +193,10 @@ const zh: Dict = {
   "push.iosStep1": "点击 Safari 中的分享按钮",
   "push.iosStep2": '向下滚动并点击"添加到主屏幕"',
   "push.iosStep3": "从主屏幕打开 LUNEA",
+  "lab.refCol": "参考",
+  "lab.nowCol": "当前方案",
+  "lab.changeCol": "差异",
+  "lab.streakDist": "最长连续亏损",
   "reports.otherTrades":
     "应用中显示的交易与此报告不一致：报告可能涵盖多个账户，或交易此后有改动。曲线、每日结果和时段已隐藏。",
 };

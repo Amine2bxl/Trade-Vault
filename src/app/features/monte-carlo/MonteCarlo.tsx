@@ -1,18 +1,9 @@
 import { fill } from "@/shared/plural";
-import {
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-  type ChangeEvent,
-  type CSSProperties,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import {
   Button,
-  Card,
   EmptyState,
   Kpi,
-  KpiGrid,
   Modal,
   PageContainer,
   SelectPicker,
@@ -21,22 +12,13 @@ import {
   Field,
   Input,
 } from "@/shared/ui";
-import {
-  ArrowRight,
-  Bookmark,
-  Check,
-  Dices,
-  FlaskConical,
-  Loader2,
-  SlidersHorizontal,
-  Upload,
-  X,
-} from "@/shared/ui/icons";
+import { Bookmark, Check, Dices, FlaskConical, Loader2, Upload, X } from "@/shared/ui/icons";
 import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { formatMoney } from "@/shared/currency";
+import { PnlFigure } from "@/app/trading/PnlFigure";
 import { nsKey, readJSON, writeJSON } from "@/app/utils/persistence";
 import { rejectFile } from "@/app/features/journal/csvImport";
 import { readStrategyCsv } from "./strategyCsv";
@@ -49,11 +31,14 @@ import {
   type StrategyConfig,
   type StrategyMetrics,
   type StrategyModel,
+  type StrategyProjection,
 } from "@/modules/probability/strategy";
-import { StrategyChart, type ProjectionBaseline, type ProjectionView } from "./StrategyChart";
+import { StrategyChart, type ProjectionBaseline } from "./StrategyChart";
+import type { ProjectionView } from "./monteCarloViz";
 import { StrategyEditor } from "./StrategyEditor";
 import { StrategyDetails } from "./StrategyDetails";
 import { useStrategyProjection } from "./useStrategyProjection";
+import "./monte-carlo.css";
 
 type Source = "journal" | "manual" | "csv";
 const DEFAULT_METRICS: StrategyMetrics = {
@@ -68,6 +53,138 @@ interface SavedPlan {
   config: StrategyConfig;
   metrics: StrategyMetrics;
   reference?: number[];
+}
+
+const LEVERS = [
+  ["risk", "lab.halfRisk"],
+  ["wr", "lab.lowerWR"],
+  ["cost", "lab.higherCost"],
+] as const;
+
+const percent = (v: number) => (v * 100).toFixed(1) + "%";
+
+/** Le chiffre de la vue : le résultat médian, le creux à prévoir, ou la chance
+ *  d'atteindre l'objectif, avec la part de chaque issue. */
+function StageFigure({ result, view }: { result: StrategyProjection; view: ProjectionView }) {
+  const { t } = useT();
+  const { config: c } = result;
+  if (view === "capital")
+    return (
+      <PnlFigure
+        label={`${t("lab.medianReturn")} · ${t("lab.tradeAt").replace("{n}", String(c.trades))}`}
+        value={result.medianPnl}
+      />
+    );
+  const over = result.maxDrawdowns.filter((v) => v >= c.lossLimit).length / result.runs;
+  return (
+    <div className="tv-pnl mc-figure">
+      <span className="tv-label mc-figure-label">
+        {t(view === "drawdown" ? "lab.dd95" : "lab.targetFirst")}
+        <InfoTip text={t(view === "drawdown" ? "lab.dd95Help" : "lab.targetFirstHelp")} />
+      </span>
+      <span className="ins-read-row">
+        <span className="tv-figure ins-figure tv-pnl-value">
+          {view === "drawdown" ? formatMoney(result.drawdown95) : percent(result.passProbability)}
+        </span>
+      </span>
+      {view === "drawdown" ? (
+        <p>
+          {t("lab.ddReading")
+            .replace("{p}", (over * 100).toFixed(1))
+            .replace("{dd}", formatMoney(c.lossLimit))}
+        </p>
+      ) : (
+        // Les trois issues sont écrites juste dessous ; la barre les compare.
+        <span className="mc-outcomes" aria-hidden>
+          <i className="is-gain" style={{ flexGrow: result.passProbability }} />
+          <i className="is-neutral" style={{ flexGrow: result.openProbability }} />
+          <i className="is-loss" style={{ flexGrow: result.failProbability }} />
+        </span>
+      )}
+    </div>
+  );
+}
+
+/** Référence, scénario, écart : trois colonnes plutôt que quatre écarts sans
+ *  leurs valeurs. */
+function CompareTable({
+  result,
+  baseline,
+}: {
+  result: StrategyProjection;
+  baseline: ProjectionBaseline;
+}) {
+  const { t } = useT();
+  // L'écart se lit entre les deux valeurs AFFICHÉES : on soustrait donc les
+  // pourcentages arrondis, sinon 90,3 et 91,2 donnaient « +1,0 ».
+  const tenths = (v: number) => Math.round(v * 1000);
+  const points = (now: number, before: number) => {
+    const delta = tenths(now) - tenths(before);
+    return `${delta > 0 ? "+" : ""}${(delta / 10).toFixed(1)} ${t("lab.pp")}`;
+  };
+  const rows = [
+    {
+      label: t("lab.medianReturn"),
+      before: formatMoney(baseline.medianPnl, { signed: true }),
+      now: formatMoney(result.medianPnl, { signed: true }),
+      change: formatMoney(result.medianPnl - baseline.medianPnl, { signed: true }),
+    },
+    {
+      label: t("lab.finishPositive"),
+      before: percent(baseline.profitProbability),
+      now: percent(result.profitProbability),
+      change: points(result.profitProbability, baseline.profitProbability),
+    },
+    {
+      label: t("lab.dd95"),
+      before: formatMoney(baseline.drawdown95),
+      now: formatMoney(result.drawdown95),
+      change: formatMoney(result.drawdown95 - baseline.drawdown95, { signed: true }),
+    },
+    {
+      label: t("lab.targetFirst"),
+      before: percent(baseline.passProbability),
+      now: percent(result.passProbability),
+      change: points(result.passProbability, baseline.passProbability),
+    },
+  ];
+  return (
+    <table>
+      <thead>
+        <tr>
+          <td />
+          <th scope="col">{t("lab.refCol")}</th>
+          <th scope="col">{t("lab.nowCol")}</th>
+          <th scope="col">{t("lab.changeCol")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr key={row.label}>
+            <th scope="row">{row.label}</th>
+            <td className="tv-figure">{row.before}</td>
+            <td className="tv-figure">{row.now}</td>
+            <td className="tv-figure">{row.change}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+/** Le motif de l'écran d'accueil : des trajectoires sans axe ni montant, pour
+ *  qu'on ne les prenne pas pour un résultat. */
+function FanLines() {
+  return (
+    <svg className="mc-fan" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden>
+      {Array.from({ length: 23 }, (_, i) => {
+        const end = (i - 11) * 7;
+        return (
+          <path key={i} d={`M0,80 C160,${80 + end * 0.72} 340,${80 + end * 0.9} 600,${80 + end}`} />
+        );
+      })}
+    </svg>
+  );
 }
 
 /** Le compte est une frontière : un changement remonte le laboratoire et
@@ -103,7 +220,6 @@ function StrategyLab({
     [reference, setReference] = useState<number[]>([]);
   const [view, setView] = useState<ProjectionView>("capital"),
     [cloud, setCloud] = useState(true),
-    [editOpen, setEditOpen] = useState(false),
     [detailsOpen, setDetailsOpen] = useState(false);
   const [baseline, setBaseline] = useState<ProjectionBaseline | null>(null),
     [planOpen, setPlanOpen] = useState(false),
@@ -159,7 +275,6 @@ function StrategyLab({
   const isDemo =
     source === "journal" && selectedTrades.length > 0 && selectedTrades.every((tr) => tr.isExample);
   const enough = !model || model.kind === "planned" || model.sampleSize >= 5;
-  const pct = (v: number) => (v * 100).toFixed(1) + "%";
   const pin = useCallback(() => {
     if (result && !running)
       setBaseline({
@@ -190,6 +305,15 @@ function StrategyLab({
       perDay: days ? Math.min(10, Math.max(1, Math.round(selectedTrades.length / days))) : c.perDay,
     }));
   };
+  // Un journal assez long ouvre directement sur sa projection : la question du
+  // trader est « est-ce que ça tient ? », pas « quelle source ? ». Les autres
+  // sources restent dans la barre.
+  const ready = source === null && journal.sampleSize >= 5;
+  const openJournal = useRef(chooseJournal);
+  openJournal.current = chooseJournal;
+  useEffect(() => {
+    if (ready) openJournal.current();
+  }, [ready]);
   const variant = () => {
     if (model) {
       setMetrics({
@@ -342,9 +466,7 @@ function StrategyLab({
   );
 
   return (
-    // La page tient dans l'écran : la barre d'outils reste en place, la
-    // colonne du graphe et celle de l'éditeur défilent chacune chez elle.
-    <PageContainer className="strategy-lab flex flex-col">
+    <PageContainer className="mc-lab">
       <input
         ref={fileInput}
         type="file"
@@ -353,16 +475,16 @@ function StrategyLab({
         onChange={(e) => void importCsv(e)}
         aria-label={t("lab.importCsv")}
       />
-      <div className="strategy-toolbar dash-arrive">
+      <div className="mc-bar">
         {/* UNE SEULE BARRE. Le titre « Labo de stratégie » et « 10 000 »
             répétaient l'onglet et le compteur de trajectoires du graphe ; la
             provenance, l'échantillon et le filtre de stratégie vivaient sur une
             seconde rangée. Tout ce qui dit D'OÙ viennent les chiffres tient
             maintenant à gauche, les commandes à droite. */}
         {source ? (
-          <div className="strategy-source-line">
+          <div className="mc-source">
             {model && (
-              <span className="strategy-provenance">
+              <span className="mc-provenance">
                 {t(isDemo ? "lab.demo" : source === "manual" ? "lab.hypothesis" : "lab.observed")}
               </span>
             )}
@@ -378,9 +500,7 @@ function StrategyLab({
                   : fill(t("lab.sample"), { n: journal.sampleSize })}
             </span>
             {model && model.estimated > 0 && (
-              <span className="strategy-estimate">
-                {fill(t("lab.estimatedR"), { n: model.estimated })}
-              </span>
+              <span>{fill(t("lab.estimatedR"), { n: model.estimated })}</span>
             )}
             {source === "journal" && (
               <SelectPicker
@@ -402,7 +522,7 @@ function StrategyLab({
           </div>
         ) : null}
         {source && (
-          <div className="strategy-toolbar-actions">
+          <div className="mc-bar-actions">
             <SelectPicker
               label={t("mc.source")}
               value={source}
@@ -414,15 +534,6 @@ function StrategyLab({
               ]}
               disabled={false}
             />
-            <Button
-              variant="subtle"
-              size="sm"
-              onClick={() => setEditOpen(true)}
-              className="lg:hidden"
-            >
-              <SlidersHorizontal className="h-3.5 w-3.5" />
-              {t("lab.adjust")}
-            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -440,56 +551,36 @@ function StrategyLab({
         )}
       </div>
       {csvError && (
-        <p className="strategy-error" role="alert">
+        <p className="mc-error" role="alert">
           {csvError}
         </p>
       )}
       {!source ? (
-        <Card
-          className="strategy-welcome dash-arrive"
-          pad="loose"
-          style={{ "--d": "0.08s" } as CSSProperties}
-        >
-          <span className="strategy-welcome-icon">
-            <Dices className="h-6 w-6" />
-          </span>
-          <h2>{t("lab.welcomeTitle")}</h2>
-          <div className="strategy-welcome-actions">
-            <Button onClick={chooseJournal} disabled={journal.sampleSize < 5}>
-              {fill(t("lab.runJournal"), { n: journal.sampleSize })}
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="subtle"
-              onClick={() => {
-                setSource("manual");
-                if (window.matchMedia("(max-width: 1023px)").matches) setEditOpen(true);
-              }}
-            >
-              {t("lab.build")}
-            </Button>
-            <Button variant="ghost" onClick={() => fileInput.current?.click()}>
-              <Upload className="h-4 w-4" />
-              {t("lab.importCsv")}
-            </Button>
-          </div>
-          {saved && (
-            <Button variant="ghost" onClick={restore}>
-              <Bookmark className="h-3.5 w-3.5" />
-              {t("lab.restorePlan")} · {saved.name}
-            </Button>
-          )}
-          {journal.sampleSize < 5 && <p className="tv-prose text-slate-500">{t("lab.minimum")}</p>}
-        </Card>
+        !ready && (
+          <section className="ins-block mc-welcome">
+            <FanLines />
+            <h2>{t("lab.welcomeTitle")}</h2>
+            <p>{t("lab.minimum")}</p>
+            <div className="mc-welcome-actions">
+              <Button onClick={() => setSource("manual")}>{t("lab.build")}</Button>
+              <Button variant="ghost" onClick={() => fileInput.current?.click()}>
+                <Upload className="h-4 w-4" />
+                {t("lab.importCsv")}
+              </Button>
+              {saved && (
+                <Button variant="ghost" onClick={restore}>
+                  <Bookmark className="h-3.5 w-3.5" />
+                  {t("lab.restorePlan")} · {saved.name}
+                </Button>
+              )}
+            </div>
+          </section>
+        )
       ) : (
-        <div className="strategy-layout">
-          <section
-            className="strategy-main tv-scroll dash-arrive"
-            style={{ "--d": "0.08s" } as CSSProperties}
-            aria-label={t("lab.chartViews")}
-          >
+        <div className="mc-layout">
+          <section className="mc-main" aria-label={t("lab.chartViews")}>
             {model && model.kind === "historical" && model.sampleSize < 30 && (
-              <p className="strategy-small-sample">
+              <p className="mc-small-sample">
                 {fill(t("lab.smallSample"), { n: model.sampleSize })}
               </p>
             )}
@@ -518,48 +609,59 @@ function StrategyLab({
               />
             ) : (
               <>
-                <Card className="strategy-hero" pad="none" aria-busy={running}>
-                  <div className="strategy-hero-top">
-                    <SubNav
-                      ariaLabel={t("lab.chartViews")}
-                      value={view}
-                      onChange={setView}
-                      items={[
-                        { id: "capital", label: t("lab.capital") },
-                        { id: "drawdown", label: t("lab.drawdown") },
-                        { id: "objective", label: t("lab.target") },
-                      ]}
-                    />
-                    <span className="strategy-calculation" role="status">
-                      {running ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          {t("lab.updating")}
-                        </>
-                      ) : (
-                        <>
-                          <Check className="h-3 w-3" />
-                          {t("lab.pathsReady")}
-                        </>
-                      )}
-                    </span>
+                <div className="ins-stage" aria-busy={running}>
+                  <div className="ins-stage-head">
+                    {result ? (
+                      <StageFigure result={result} view={view} />
+                    ) : (
+                      <span className="tv-label">{t("lab.updating")}</span>
+                    )}
+                    <div className="ins-tools">
+                      <SubNav
+                        ariaLabel={t("lab.chartViews")}
+                        value={view}
+                        onChange={setView}
+                        items={[
+                          { id: "capital", label: t("lab.capital") },
+                          { id: "drawdown", label: t("lab.drawdown") },
+                          { id: "objective", label: t("lab.target") },
+                        ]}
+                      />
+                      <span className="mc-status" role="status">
+                        {running ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            {t("lab.updating")}
+                          </>
+                        ) : (
+                          <>
+                            <Check className="h-3 w-3" />
+                            {t("lab.pathsReady")}
+                          </>
+                        )}
+                      </span>
+                    </div>
                   </div>
                   {result ? (
                     <>
-                      <KpiGrid cols={4} className="strategy-top-kpis">
+                      <StrategyChart
+                        result={result}
+                        view={view}
+                        baseline={canCompare ? baseline : null}
+                        cloud={cloud}
+                      />
+                      <div className="mc-kpis">
                         {view === "objective" ? (
                           <>
                             <Kpi
-                              label={t("lab.targetFirst")}
-                              value={pct(result.passProbability)}
-                              adornment={<InfoTip text={t("lab.targetFirstHelp")} />}
+                              label={t("lab.limitFirst")}
+                              value={percent(result.failProbability)}
+                              tone={result.failProbability > 0 ? "neg" : "neutral"}
                             />
                             <Kpi
-                              label={t("lab.limitFirst")}
-                              value={pct(result.failProbability)}
-                              tone="neg"
+                              label={t("lab.stillOpen")}
+                              value={percent(result.openProbability)}
                             />
-                            <Kpi label={t("lab.stillOpen")} value={pct(result.openProbability)} />
                             <Kpi
                               label={t("lab.timeToTarget")}
                               value={
@@ -568,33 +670,34 @@ function StrategyLab({
                                   : String(result.medianTargetTrades)
                               }
                               hint={t("lab.winnersOnly")}
-                              wrapHint
                             />
                           </>
                         ) : (
                           <>
                             <Kpi
-                              label={t("lab.medianReturn")}
-                              value={formatMoney(result.medianPnl, { signed: true })}
-                              tone={
-                                result.medianPnl > 0
-                                  ? "pos"
-                                  : result.medianPnl < 0
-                                    ? "neg"
-                                    : "neutral"
-                              }
-                            />
-                            <Kpi
                               label={t("lab.finishPositive")}
-                              value={pct(result.profitProbability)}
+                              value={percent(result.profitProbability)}
                               adornment={<InfoTip text={t("lab.profitHelp")} />}
                             />
-                            <Kpi
-                              label={t("lab.dd95")}
-                              value={formatMoney(result.drawdown95)}
-                              tone="neg"
-                              adornment={<InfoTip text={t("lab.dd95Help")} />}
-                            />
+                            {view === "capital" ? (
+                              <Kpi
+                                label={t("lab.dd95")}
+                                value={formatMoney(result.drawdown95)}
+                                adornment={<InfoTip text={t("lab.dd95Help")} />}
+                              />
+                            ) : (
+                              <Kpi
+                                label={t("lab.medianReturn")}
+                                value={formatMoney(result.medianPnl, { signed: true })}
+                                tone={
+                                  result.medianPnl > 0
+                                    ? "pos"
+                                    : result.medianPnl < 0
+                                      ? "neg"
+                                      : "neutral"
+                                }
+                              />
+                            )}
                             <Kpi
                               label={t("lab.lossRun95")}
                               value={String(Math.round(result.longestStreak95))}
@@ -603,42 +706,54 @@ function StrategyLab({
                             />
                           </>
                         )}
-                      </KpiGrid>
-                      <StrategyChart
-                        result={result}
-                        view={view}
-                        baseline={canCompare ? baseline : null}
-                        cloud={cloud}
-                      />
-                      <div className="strategy-chart-actions">
-                        <label className="strategy-check">
-                          <input
-                            type="checkbox"
-                            checked={cloud}
-                            onChange={(e) => setCloud(e.target.checked)}
+                        {edge && (
+                          <Kpi
+                            label={t("lab.netEdge")}
+                            value={`${edge.netExpectancyR >= 0 ? "+" : ""}${edge.netExpectancyR.toFixed(3)}R`}
+                            hint={`${formatMoney(edge.netExpectancyR * config.risk, { signed: true })} / ${t("mc.tradeWord")}`}
+                            tone={edge.netExpectancyR > 0 ? "pos" : "neg"}
+                            adornment={<InfoTip text={t("lab.edgeHelp")} />}
                           />
-                          {t("lab.showCloud")}
-                        </label>
-                        <Button
-                          variant={baseline ? "accent" : "ghost"}
-                          size="sm"
-                          onClick={pin}
-                          disabled={running}
-                        >
-                          <Bookmark className="h-3.5 w-3.5" />
-                          {t("lab.pinReference")}
-                        </Button>
+                        )}
+                      </div>
+                      <div className="mc-levers">
+                        <span className="tv-label">{t("lab.stressTitle")}</span>
+                        {LEVERS.map(([what, label]) => (
+                          <Button
+                            key={what}
+                            variant="subtle"
+                            size="sm"
+                            disabled={running}
+                            onClick={() => stress(what)}
+                          >
+                            {t(label)}
+                          </Button>
+                        ))}
+                        <span className="mc-levers-end">
+                          <label className="mc-check">
+                            <input
+                              type="checkbox"
+                              checked={cloud}
+                              onChange={(e) => setCloud(e.target.checked)}
+                            />
+                            {t("lab.showCloud")}
+                          </label>
+                          <Button variant="ghost" size="sm" onClick={pin} disabled={running}>
+                            <Bookmark className="h-3.5 w-3.5" />
+                            {t("lab.pinReference")}
+                          </Button>
+                        </span>
                       </div>
                     </>
                   ) : (
-                    <div className="strategy-chart-loading" role="status">
+                    <div className="mc-loading" role="status">
                       <Loader2 className="h-5 w-5 animate-spin" />
                     </div>
                   )}
-                </Card>
+                </div>
                 {baseline && result && (
-                  <Card pad="tight" className="strategy-comparison">
-                    <div>
+                  <section className="ins-block mc-compare">
+                    <header>
                       <h3>{t("lab.comparison")}</h3>
                       <Button
                         variant="ghost"
@@ -648,165 +763,50 @@ function StrategyLab({
                       >
                         <X className="h-3.5 w-3.5" />
                       </Button>
-                    </div>
+                    </header>
                     {canCompare ? (
-                      <KpiGrid cols={view === "objective" ? 2 : 4}>
-                        <Kpi
-                          label={t("lab.medianDelta")}
-                          value={formatMoney(result.medianPnl - baseline.medianPnl, {
-                            signed: true,
-                          })}
-                        />
-                        <Kpi
-                          label={t("lab.probDelta")}
-                          value={`${(result.profitProbability - baseline.profitProbability) * 100 >= 0 ? "+" : ""}${((result.profitProbability - baseline.profitProbability) * 100).toFixed(1)} ${t("lab.pp")}`}
-                        />
-                        {view !== "objective" && (
-                          <>
-                            <Kpi
-                              label={t("lab.ddDelta")}
-                              value={formatMoney(result.drawdown95 - baseline.drawdown95, {
-                                signed: true,
-                              })}
-                            />
-                            <Kpi
-                              label={t("lab.targetDelta")}
-                              value={`${((result.passProbability - baseline.passProbability) * 100).toFixed(1)} ${t("lab.pp")}`}
-                            />
-                          </>
-                        )}
-                      </KpiGrid>
+                      <CompareTable result={result} baseline={baseline} />
                     ) : (
-                      <p className="tv-prose text-slate-400">{t("lab.incomparable")}</p>
+                      <p>{t("lab.incomparable")}</p>
                     )}
-                  </Card>
-                )}
-                {/* L'AVANTAGE ET LES TESTS DE RÉSISTANCE, UNE LIGNE. Ils tenaient
-                    deux rangées séparées sous le graphe ; ils répondent à la même
-                    question — « mon edge tient-il ? ». */}
-                {(edge || result) && (
-                  <Card className="strategy-stress" pad="tight">
-                    {edge && (
-                      <div className="strategy-edge-summary">
-                        <span className={edge.netExpectancyR > 0 ? "rp-pos" : "rp-neg"}>
-                          {t(edge.netExpectancyR > 0 ? "lab.positiveEdge" : "lab.negativeEdge")}
-                        </span>
-                        <span className="tv-figure">
-                          {edge.netExpectancyR >= 0 ? "+" : ""}
-                          {edge.netExpectancyR.toFixed(3)}R / {t("mc.tradeWord")}
-                        </span>
-                        <InfoTip text={t("lab.edgeHelp")} />
-                      </div>
-                    )}
-                    {result && (
-                      <div className="strategy-stress-actions">
-                        <span className="tv-label text-slate-500">{t("lab.stressTitle")}</span>
-                        <div>
-                          <Button
-                            variant="subtle"
-                            size="sm"
-                            disabled={running}
-                            onClick={() => stress("risk")}
-                          >
-                            {t("lab.halfRisk")}
-                          </Button>
-                          <Button
-                            variant="subtle"
-                            size="sm"
-                            disabled={running}
-                            onClick={() => stress("wr")}
-                          >
-                            {t("lab.lowerWR")}
-                          </Button>
-                          <Button
-                            variant="subtle"
-                            size="sm"
-                            disabled={running}
-                            onClick={() => stress("cost")}
-                          >
-                            {t("lab.higherCost")}
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </Card>
-                )}
-                {result && (
-                  <details
-                    className="strategy-disclosure"
-                    onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
-                  >
-                    <summary>
-                      {t("lab.understandEdge")}
-                      <span>{t("lab.explore")}</span>
-                    </summary>
-                    {detailsOpen && <StrategyDetails result={result} />}
-                  </details>
+                  </section>
                 )}
               </>
             )}
           </section>
-          <aside
-            className="strategy-desktop-editor tv-scroll dash-arrive"
-            style={{ "--d": "0.14s" } as CSSProperties}
-          >
-            <Card pad="tight">
-              {editor}
-              <Button
-                variant="accent"
-                className="w-full"
-                onClick={() => {
-                  setPlanName(saved?.name ?? t("lab.defaultPlanName"));
-                  setPlanOpen(true);
-                }}
-                disabled={!model || running}
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-                {t("lab.savePlan")}
+          <aside className="ins-block mc-rail">
+            {editor}
+            <Button
+              className="w-full"
+              onClick={() => {
+                setPlanName(saved?.name ?? t("lab.defaultPlanName"));
+                setPlanOpen(true);
+              }}
+              disabled={!model || running}
+            >
+              <Bookmark className="h-3.5 w-3.5" />
+              {t("lab.savePlan")}
+            </Button>
+            {saved && (
+              <Button variant="ghost" size="sm" className="w-full" onClick={restore}>
+                {t("lab.restorePlan")}
               </Button>
-              {saved && (
-                <Button variant="ghost" size="sm" className="w-full mt-2" onClick={restore}>
-                  {t("lab.restorePlan")}
-                </Button>
-              )}
-            </Card>
+            )}
           </aside>
+          {result && enough && !error && (
+            <details
+              className="ins-block mc-disclosure"
+              onToggle={(event) => setDetailsOpen(event.currentTarget.open)}
+            >
+              <summary>
+                {t("lab.understandEdge")}
+                <span>{t("lab.explore")}</span>
+              </summary>
+              {detailsOpen && <StrategyDetails result={result} />}
+            </details>
+          )}
         </div>
       )}
-      <Modal
-        open={editOpen && source !== null}
-        onClose={() => setEditOpen(false)}
-        size="sm"
-        labelledBy="strategy-mobile-title"
-      >
-        <div className="strategy-mobile-editor">
-          <div className="strategy-modal-header">
-            <h2 id="strategy-mobile-title">{t("lab.adjust")}</h2>
-            <Button
-              variant="ghost"
-              onClick={() => setEditOpen(false)}
-              aria-label={t("common.close")}
-            >
-              <X className="h-4 w-4" />
-            </Button>
-          </div>
-          {editor}
-          <Button onClick={() => setEditOpen(false)} className="w-full">
-            {t("lab.seeProjection")}
-          </Button>
-          <Button
-            variant="ghost"
-            className="w-full mt-2"
-            onClick={() => {
-              setEditOpen(false);
-              setPlanName(saved?.name ?? t("lab.defaultPlanName"));
-              setPlanOpen(true);
-            }}
-          >
-            {t("lab.savePlan")}
-          </Button>
-        </div>
-      </Modal>
       <Modal
         open={planOpen}
         onClose={() => setPlanOpen(false)}

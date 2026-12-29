@@ -223,13 +223,11 @@ const fr: Dict = {
   "lab.journal": "Mon journal",
   "lab.scenario": "Scénario",
   "lab.csv": "Fichier CSV",
-  "lab.runJournal": "Utiliser {n} [trade~trades]",
   "lab.build": "Construire une stratégie",
   "lab.importCsv": "Importer un CSV",
   "lab.restorePlan": "Reprendre mon plan",
   "lab.minimum":
     "Il faut au moins 5 trades exploitables. Tu peux aussi construire une stratégie hypothétique.",
-  "lab.adjust": "Ajuster la stratégie",
   "lab.newDraw": "Nouveau tirage",
   "lab.demo": "Démonstration",
   "lab.hypothesis": "Hypothèse",
@@ -270,13 +268,7 @@ const fr: Dict = {
     "95e percentile de la plus longue série perdante par trajectoire, sur l’horizon choisi. Les coûts supplémentaires peuvent transformer un trade neutre en perte.",
   "lab.showCloud": "Afficher les 10 000 courbes",
   "lab.pinReference": "Garder en référence",
-  "lab.positiveEdge": "Espérance positive",
-  "lab.negativeEdge": "Espérance non positive",
   "lab.comparison": "Écart avec ta référence",
-  "lab.medianDelta": "Écart de P&L médian",
-  "lab.probDelta": "Écart de probabilité de profit",
-  "lab.ddDelta": "Écart de drawdown · P95",
-  "lab.targetDelta": "Écart de probabilité d’objectif",
   "lab.incomparable": "Garde le même solde initial et le même horizon pour comparer ces scénarios.",
   "lab.stressTitle": "Et si…",
   "lab.halfRisk": "Moitié du risque",
@@ -318,7 +310,6 @@ const fr: Dict = {
   "lab.defaultPlanName": "Mon scénario de stratégie",
   "lab.savedLocally":
     "Enregistré sur cet appareil pour ce compte. La reprise crée un scénario modifiable et ne change ni ton journal ni ton plan de trading.",
-  "lab.seeProjection": "Voir la projection",
   "lab.csvInvalid": "Impossible de lire ce CSV.",
   "lab.csvNoPnl": "Aucune colonne de P&L ou de multiple R reconnue.",
   "lab.csvTooFew":
@@ -353,7 +344,6 @@ const fr: Dict = {
   "lab.precisionHelp":
     "Intervalle de Wilson à 95 % sur la probabilité de profit de ce modèle. Il couvre seulement le bruit du tirage, pas l’incertitude de l’edge historique ni des hypothèses : ce n’est pas une mesure de fiabilité prédictive.",
   "lab.pp": "pts",
-  "lab.finalDistribution": "Où les trajectoires finissent",
   "lab.paths": "Trajectoires",
   "lab.ddExceedance": "Probabilité de dépasser un drawdown",
   "lab.exceeds": "À ce drawdown ou au-delà",
@@ -1558,6 +1548,10 @@ const fr: Dict = {
     "Un trade peut comporter plusieurs erreurs. Ce P&L observé ne mesure pas des pertes évitables.",
   "reports.legacyWarning":
     "Ce rapport archivé utilise d'anciens calculs. Les métriques non vérifiables sont masquées jusqu'au recalcul.",
+  "lab.refCol": "Référence",
+  "lab.nowCol": "Ce scénario",
+  "lab.changeCol": "Écart",
+  "lab.streakDist": "Plus longue série de pertes",
   "reports.otherTrades":
     "Les trades affichés dans l'app ne correspondent pas à ce rapport : il peut couvrir plusieurs comptes, ou des trades ont changé depuis. La courbe, les jours et les sessions sont masqués.",
   "reports.recalculate": "Recalculer",
