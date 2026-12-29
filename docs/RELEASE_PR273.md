@@ -2,7 +2,9 @@
 
 Préparée le 2026-12-29. **Rien n'est appliqué.** Chaque étape marquée « accord » attend un oui explicite du propriétaire.
 
-- Code : PR 273, tête `da29312e`, sur `main` à `e5467b62` (PR 274).
+- Code : PR 273, sur `main` à `e5467b62` (PR 274). Depuis le 2026-12-29, elle contient aussi la refonte
+  visuelle et le travail de `feat/tradevault-global` (choix du propriétaire). Aucune migration ajoutée.
+- La tête de la PR bouge encore : la relever, et vérifier sa CI, juste avant de fusionner.
 - Base : quatre migrations, dans cet ordre.
   1. `20261223090000_access_hardening.sql`
   2. `20261223150000_example_trades_quota.sql`
@@ -55,7 +57,7 @@ select
 
 ### 3. Fusion (accord)
 
-Fusionner la PR 273 avec `--match-head-commit da29312e61a638e9e86cb7a8668dc43eb9aac482`. Vercel met en ligne tout seul.
+Relever la tête avec `gh pr view 273 --json headRefOid,mergeStateStatus`, vérifier que sa CI est verte et que c'est bien elle qui a été validée sur la préversion, puis fusionner avec `--match-head-commit <cette tête>`. Vercel met en ligne tout seul.
 
 ### 4. Contrôles en ligne
 
@@ -112,7 +114,8 @@ commit;
 - Avant et après : chacun lit et écrit ses trades, ne voit pas ceux des autres. Après : un trade ne se rattache plus au compte d'un autre, un visiteur n'écrit plus rien, un compte gratuit dépasse dix trades.
 - Le script de retour arrière passe, et le plafond revient.
 - Production, en lecture seule : aucune ligne rattachée au compte d'un autre dans les douze tables concernées, donc aucune modification légitime ne sera refusée pour cette raison.
-- PR 273 fusionnée localement avec `main` : typecheck, lint (0 erreur), build, 2 569 tests. CI de la PR verte, tests SQL compris (Postgres 16).
+- Avant l'ajout de la refonte (`da29312e`), PR 273 fusionnée localement avec `main` : typecheck, lint (0 erreur), build, 2 569 tests. CI de la PR verte, tests SQL compris (Postgres 16).
+- Avec la refonte : voir [`QA_REPORT.md`](QA_REPORT.md).
 
 ## Pas vérifié
 

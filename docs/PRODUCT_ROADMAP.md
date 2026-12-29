@@ -10,10 +10,11 @@ la rétention, ni la fiabilité attend.
 
 ## 1. Sortir la PR 273
 
-L'écran de départ, l'import fiable et le journal gratuit illimité sont écrits
+L'écran de départ, l'import fiable, le journal gratuit illimité et la refonte visuelle sont écrits
 mais pas en production. Rien d'autre n'a autant d'effet sur l'activation.
 
 - Fait : revue des migrations et des accès (TV-009), dépendances (TV-007).
+- Reste : Rapports et Monte Carlo (TV-028).
 - Propriétaire : quatre migrations dans l'ordre, puis fusion (OWN-1, OWN-2).
 - Parcours complet avec un vrai compte (TV-003).
 

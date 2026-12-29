@@ -16,10 +16,11 @@ pas poussée n'existe pas pour l'autre machine.
 
 - **Branche globale** : `feat/tradevault-global`, tenue par Claude Mac. Elle
   part de `da29312e`, la tête de la PR 273. Tout le travail des agents y arrive.
-- **[PR 273](https://github.com/Amine2bxl/Trade-Vault/pull/273)** : version
-  prête à sortir. On n'y ajoute rien, sauf un correctif bloquant accepté par
-  Claude Mac. Une fois fusionnée, la branche globale ouvre l'unique PR suivante
-  vers `main`.
+- **[PR 273](https://github.com/Amine2bxl/Trade-Vault/pull/273)** : la seule
+  PR vers `main`. Elle reçoit la branche globale, poussée par Claude Mac seul,
+  une fois un lot relu et ses portes vertes (choix du propriétaire du
+  2026-12-29). Après TV-028, on n'y ajoute plus que des correctifs bloquants.
+  Une fois fusionnée, la branche globale ouvre l'unique PR suivante.
 - **Branche de tâche** : `claude/<id>-<sujet>` (ex. `claude/tv-012-motifs`),
   créée depuis la branche globale à jour, dans son propre worktree :
 
