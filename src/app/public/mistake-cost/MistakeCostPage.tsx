@@ -133,7 +133,7 @@ function Drop({
         <input
           ref={input}
           type="file"
-          accept=".csv,.txt,text/csv,text/plain"
+          accept=".csv,.txt,.htm,.html,text/csv,text/plain,text/html"
           aria-label={c.choose}
           className="sr-only"
           tabIndex={-1}
@@ -670,7 +670,7 @@ function Tool({ lang }: { lang: "en" | "fr" }) {
     else go({ at: "preview", table, example });
   };
   const onFile = async (file: File) => {
-    const refused = rejectFile(file);
+    const refused = rejectFile(file, { reports: true });
     if (refused) return setError(c.errors[refused]);
     try {
       open(await file.arrayBuffer(), false);

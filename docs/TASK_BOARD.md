@@ -21,8 +21,14 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-002 | P1 | Régénérer `src/integrations/supabase/types.ts` | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-004 | P1 | Essayer l'extension sur Alltra et TradingView, en tirer des fixtures | bloquée | | comptes du propriétaire |
 | TV-005 | P2 | Historique des marchés : source qui répond 403, à vérifier depuis Vercel | à prendre | | |
-| TV-012 | P2 | Sortir `mistakeClusters` de `app/` | à prendre | prévu : OpenCode (Mac), essai | |
-| TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | à prendre | prévu : Hermes (Mac), essai | |
+| TV-017 | P1 | Lire les rapports MetaTrader 4 et 5 à l'import | terminée | Claude Mac | |
+| TV-018 | P1 | Synchronisation MetaTrader 5 : conception et revue de sécurité, puis code | à prendre | prévu : Claude Mac | OWN-2 |
+| TV-019 | P1 | Partager un trade ou un mois en image | à prendre | prévu : Claude Mac | |
+| TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
+| TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
+| TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | à prendre | | |
+| TV-012 | P2 | Sortir `mistakeClusters` de `app/` | en cours | OpenCode (Mac), essai, `claude/tv-012-clusters-domaine` | |
+| TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | en cours | Hermes (Mac), essai, lecture seule | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
 | TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | en cours | Claude Windows, `claude/tv-016-webhooks` | |
 | TV-006 | P3 | Supprimer `shots4/` | terminée | session du Mac, à identifier | |
@@ -41,6 +47,14 @@ Pour toutes : portes vertes, aucun test affaibli, compte rendu complet.
 - **TV-008** : liste des ruptures dans les 10 fichiers concernés de `src/backend/`, décision
   écrite ; pas de code.
 - **TV-002** : fichier généré, jamais édité ; typecheck vert.
+- **TV-017** : totaux égaux à ceux de MetaTrader sur un vrai rapport ; ordres non exécutés
+  exclus ; second import sans doublon ; bureau et mobile.
+- **TV-018** : aucun mot de passe de courtier demandé ; jeton révocable, lié à un compte ;
+  écriture limitée aux trades de ce compte ; deuxième envoi sans doublon.
+- **TV-019** : montants masqués par défaut ; aucune image envoyée à un serveur ; français et anglais.
+- **TV-020** : lit `cash_ledger`, aucune nouvelle table sans accord.
+- **TV-021** : poids ajouté mesuré et chargé seulement à l'import ; fichier hostile testé.
+- **TV-022** : décision écrite ; pas de code dans l'application.
 - **TV-012** : plus aucun import de `app/` dans `src/modules/` ; textes et chiffres identiques ;
   `ARCHITECTURE.md` §2 mis à jour.
 - **TV-013** : tableau numéro, état, preuve dans le code ; aucune issue fermée ni commentée.

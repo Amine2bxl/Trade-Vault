@@ -30,8 +30,12 @@ mais pas en production. Rien d'autre n'a autant d'effet sur l'activation.
 
 Après deux semaines de mesures dans `/dev/growth` :
 
-- Import CSV : NinjaTrader, TradingView et TopStep sont reconnus. Ajouter
-  Rithmic, cTrader et IBKR, avec de vrais fichiers (G1).
+- Import : NinjaTrader, TradingView, TopStep et les rapports MetaTrader 4 et 5
+  (TV-017) sont reconnus. Ajouter Excel (TV-021), puis Rithmic, cTrader et IBKR,
+  avec de vrais fichiers (G1).
+- Synchronisation MetaTrader 5 : les concurrents l'offrent gratuitement (TV-018).
+- Partager un trade ou un mois en image, montants masqués par défaut (TV-019).
+- Rendement par prop firm : payouts moins frais (TV-020).
 - Règles de prop firms préchargées (G2).
 - E-mails du premier trade, une fois les clés posées (OWN-3).
 
@@ -45,5 +49,6 @@ L'ordre de cette étape dépend des mesures : il sera revu à ce moment-là.
 
 ## Hors programme
 
-Nouvelle refonte visuelle, nouveaux agents IA dans le produit, RAG et MCP : sans
+Replay de marché, réseau social, duels : présents chez les concurrents, écartés
+ici ([`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md)). Nouvelle refonte visuelle, nouveaux agents IA dans le produit, RAG et MCP : sans
 effet démontré sur l'activation. À rouvrir sur décision du propriétaire.

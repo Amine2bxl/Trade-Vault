@@ -27,6 +27,12 @@ import {
 } from "./csvImport";
 import { withReadableDates, type DateOrder } from "./csvDates";
 import {
+  METATRADER_MAPPING,
+  isHtml,
+  readMetaTraderReport,
+  withReportPrices,
+} from "./metatraderReport";
+import {
   decideDateOrder,
   earlierReadings,
   guessJournalMapping,
@@ -66,6 +72,7 @@ const ERROR_KEY = {
   empty: "import.errEmpty",
   noHeaders: "import.errNoHeaders",
   unreadable: "import.errUnreadable",
+  notReport: "import.errNotReport",
 } as const;
 
 /** Trades mal datés cités en exemple : assez pour reconnaître, sans noyer. */
@@ -78,6 +85,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     headers: string[];
     rows: string[][];
     format: string | null;
+    /** Rapport MetaTrader : volume et prix sont lus en plus. */
+    report?: boolean;
   } | null>(null);
   const [mapping, setMapping] = useState<Partial<Record<Field, number>>>({});
   /** Réponse du trader quand le fichier ne prouve pas l'ordre jour / mois. */
@@ -106,7 +115,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   const [manualError, setManualError] = useState("");
   const [showManual, setShowManual] = useState(false);
   const [reading, setReading] = useState(false);
-  const [error, setError] = useState<FileRejection | "unreadable" | null>(null);
+  const [error, setError] = useState<FileRejection | "unreadable" | "notReport" | null>(null);
   /** Étape de confirmation : ce qui SERA écrit, avant d'écrire quoi que ce soit. */
   const [confirming, setConfirming] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -129,7 +138,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     setError(null);
     // Contrôle AVANT lecture : sans lui, choisir un PDF ou un fichier vide ne
     // produisait rien du tout à l'écran et l'application semblait figée.
-    const rejection = rejectFile(file);
+    const rejection = rejectFile(file, { reports: true });
     if (rejection) {
       setError(rejection);
       return;
@@ -137,10 +146,17 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     setReading(true);
     try {
       const decoded = decodeImportBuffer(await file.arrayBuffer(), lang);
+      const report = readMetaTraderReport(decoded.text);
+      if (!report && isHtml(decoded.text)) {
+        setError("notReport");
+        return;
+      }
       // L'empreinte du fichier porte sur le texte décodé : c'est lui que
       // l'import idempotent compare d'un envoi à l'autre.
       setFileMeta({ name: file.name, sha256: await sha256Hex(decoded.text) });
-      const recovered = parseCsvWithRescue(decoded.text, lang);
+      const recovered = report
+        ? { ...report, warnings: [], discarded: 0, fragments: [] }
+        : parseCsvWithRescue(decoded.text, lang);
       const { headers, rows } = recovered;
       const warnings = [...(decoded.warning ? [decoded.warning] : []), ...recovered.warnings];
       setRecovery({ warnings, discarded: recovered.discarded, fragments: recovered.fragments });
@@ -174,9 +190,11 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         setParsed({
           headers,
           rows,
-          format: orders ? "TradingView Paper Trading" : detectFormat(headers),
+          format:
+            report?.platform ?? (orders ? "TradingView Paper Trading" : detectFormat(headers)),
+          report: report !== null,
         });
-        setMapping(guessJournalMapping(headers));
+        setMapping(report ? METATRADER_MAPPING : guessJournalMapping(headers));
         setSourceMode(orders ? "orders" : "journal");
         if (orders) {
           const symIndex = headers.findIndex((h) => h.trim().toLowerCase() === "symbol");
@@ -292,7 +310,10 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       ...manualTrades,
     ];
     return {
-      valid: [...base.valid, ...extra],
+      valid: [
+        ...(parsed?.report ? withReportPrices(base.valid, base.sourceRows) : base.valid),
+        ...extra,
+      ],
       invalid:
         sourceMode === "journal" ? Math.max(0, base.invalid - Object.keys(repairedRows).length) : 0,
       sourceIds: [...base.sourceIds, ...extra.map(() => null)],
@@ -623,11 +644,12 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {reading ? t("import.analyzing") : t("import.dropHint")}
               </div>
               <div className="text-[11px] text-slate-500">
-                NinjaTrader · TradingView · TopStep · LUNEA · CSV
+                MetaTrader 4 / 5 · NinjaTrader · TradingView · TopStep · LUNEA · CSV
               </div>
+              <div className="text-[11px] text-slate-500 mt-1">{t("import.metatraderHint")}</div>
               <input
                 type="file"
-                accept=".csv,text/csv,text/plain"
+                accept=".csv,.htm,.html,text/csv,text/plain,text/html"
                 onChange={(e) => handleFile(e.target.files?.[0])}
                 className="sr-only"
               />

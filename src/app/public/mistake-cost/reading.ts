@@ -23,6 +23,11 @@ import {
   isTradingViewOrders,
   parseCsvWithRescue,
 } from "../../features/journal/importRescue";
+import {
+  METATRADER_MAPPING,
+  isHtml,
+  readMetaTraderReport,
+} from "../../features/journal/metatraderReport";
 import type { Trade } from "@/domain/trade";
 
 export type Currency = "USD" | "EUR" | "GBP" | null;
@@ -39,13 +44,23 @@ export interface FileTable {
 export function readTable(
   buffer: ArrayBuffer,
   lang: "en" | "fr",
-): FileTable | "unreadable" | "noHeaders" | "orders" {
+): FileTable | "unreadable" | "noHeaders" | "orders" | "notReport" {
   let text: string;
   try {
     text = decodeImportBuffer(buffer, lang).text;
   } catch {
     return "unreadable";
   }
+  const report = readMetaTraderReport(text);
+  if (report)
+    return {
+      headers: report.headers,
+      rows: report.rows,
+      format: report.platform,
+      mapping: { ...METATRADER_MAPPING },
+      currency: null,
+    };
+  if (isHtml(text)) return "notReport";
   const { headers, rows } = parseCsvWithRescue(text, lang);
   if (headers.length === 0 || rows.length === 0) return "noHeaders";
   if (isTradingViewOrders(headers)) return "orders";

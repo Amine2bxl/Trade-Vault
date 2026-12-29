@@ -583,12 +583,13 @@ export type FileRejection = "tooLarge" | "notCsv" | "empty" | "noHeaders";
  *
  * Sans ce contrôle, choisir un PDF ou un fichier vide ne produisait
  * strictement rien à l'écran : l'utilisateur croyait l'application figée.
+ *
+ * `reports` : l'appelant sait lire une page HTML (rapport MetaTrader).
  */
-export function rejectFile(file: {
-  name: string;
-  size: number;
-  type: string;
-}): FileRejection | null {
+export function rejectFile(
+  file: { name: string; size: number; type: string },
+  opts?: { reports?: boolean },
+): FileRejection | null {
   if (file.size === 0) return "empty";
   if (file.size > MAX_CSV_BYTES) return "tooLarge";
   const name = file.name.toLowerCase();
@@ -597,5 +598,6 @@ export function rejectFile(file: {
     name.endsWith(".txt") ||
     file.type === "text/csv" ||
     file.type === "text/plain";
-  return looksCsv ? null : "notCsv";
+  const looksReport = opts?.reports === true && /\.html?$/.test(name);
+  return looksCsv || looksReport ? null : "notCsv";
 }

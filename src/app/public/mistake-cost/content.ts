@@ -10,20 +10,23 @@ const en = {
   tag: "Free tool",
   h1: "What did your trading mistakes cost you?",
   sub: "Drop your broker's trade history. You get the amount, the trades behind it, and what the sample can't prove.",
-  drop: "Drop your CSV here",
+  drop: "Drop your CSV or MetaTrader report here",
   choose: "Choose a file",
   example: "Try with an example file",
   privacy:
     "Your file stays on this device. It is read and analysed in this page, never uploaded. No account needed.",
   errors: {
     tooLarge: "This file is over 10 MB. Split your export into several files.",
-    notCsv: "This is not a CSV file. Export your trade history as CSV and try again.",
+    notCsv:
+      "This is neither a CSV nor a MetaTrader HTML report. Export your trade history in one of these formats.",
+    notReport:
+      "No closed trade found on this page. Choose the HTML report of your MetaTrader account history.",
     empty: "This file is empty.",
     noHeaders: "No column names or rows found in this file.",
     unreadable: "This file can't be read as text. Export it again as CSV.",
     orders:
       "This is an order list, not closed trades. Export the list of trades, or import it in LUNEA, which rebuilds trades from orders.",
-  } satisfies Record<FileRejection | "unreadable" | "orders", string>,
+  } satisfies Record<FileRejection | "unreadable" | "orders" | "notReport", string>,
   previewTitle: "Check what was read",
   exampleBadge: "Example file, invented data",
   format: "Format: {name}",
@@ -121,7 +124,7 @@ const en = {
   cta: "Create my free journal",
   faqHow: "Which files work?",
   faqHowBody:
-    "Any CSV with one row per closed trade: a date, a market and a result. Entry and exit times unlock most of the checks. NinjaTrader, TopStep and TradingView exports are recognised.",
+    "Any CSV with one row per closed trade: a date, a market and a result. Entry and exit times unlock most of the checks. NinjaTrader, TopStep and TradingView exports are recognised. MetaTrader 4 and 5: use the HTML report of your account history.",
   home: "Home",
 };
 
@@ -131,14 +134,17 @@ const fr: ToolCopy = {
   tag: "Outil gratuit",
   h1: "Combien tes erreurs de trading t'ont-elles coûté ?",
   sub: "Dépose l'historique de ton broker. Tu obtiens le montant, les trades derrière, et ce que l'échantillon ne prouve pas.",
-  drop: "Dépose ton CSV ici",
+  drop: "Dépose ton CSV ou ton rapport MetaTrader ici",
   choose: "Choisir un fichier",
   example: "Essayer avec un fichier d'exemple",
   privacy:
     "Ton fichier reste sur cet appareil. Il est lu et analysé dans cette page, jamais envoyé. Aucun compte nécessaire.",
   errors: {
     tooLarge: "Ce fichier dépasse 10 Mo. Découpe ton export en plusieurs fichiers.",
-    notCsv: "Ce n'est pas un fichier CSV. Exporte ton historique de trades en CSV et réessaie.",
+    notCsv:
+      "Ce fichier n'est ni un CSV ni un rapport HTML de MetaTrader. Exporte ton historique dans l'un de ces formats.",
+    notReport:
+      "Aucun trade fermé dans cette page. Choisis le rapport HTML de l'historique de ton compte MetaTrader.",
     empty: "Ce fichier est vide.",
     noHeaders: "Aucun nom de colonne ni aucune ligne dans ce fichier.",
     unreadable: "Ce fichier ne se lit pas comme du texte. Exporte-le à nouveau en CSV.",
@@ -244,7 +250,7 @@ const fr: ToolCopy = {
   cta: "Créer mon journal gratuit",
   faqHow: "Quels fichiers marchent ?",
   faqHowBody:
-    "Tout CSV avec une ligne par trade clos : une date, un marché et un résultat. Les heures d'entrée et de sortie ouvrent la plupart des vérifications. Les exports NinjaTrader, TopStep et TradingView sont reconnus.",
+    "Tout CSV avec une ligne par trade clos : une date, un marché et un résultat. Les heures d'entrée et de sortie ouvrent la plupart des vérifications. Les exports NinjaTrader, TopStep et TradingView sont reconnus. MetaTrader 4 et 5 : utilise le rapport HTML de l'historique du compte.",
   home: "Accueil",
 };
 

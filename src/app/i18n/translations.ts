@@ -1151,8 +1151,9 @@ const en = {
   "library.openTrade": "Open trade",
 
   // CSV import
-  "import.title": "Import trades (CSV)",
-  "import.dropHint": "Drop a CSV file here or click to browse",
+  "import.title": "Import trades",
+  "import.dropHint": "Drop a CSV file or a MetaTrader report here, or click to browse",
+  "import.metatraderHint": "MetaTrader: save your account history as an HTML report.",
   "import.rowsDetected": "{n} [row|rows] found",
   "import.otherFile": "Choose another file",
   "import.mapColumns": "Column mapping",
@@ -1193,7 +1194,9 @@ const en = {
     "{n} [trade|trades] could not be saved. Your existing journal is untouched — you can retry with the same file, duplicates will be skipped.",
   "import.errTooLarge": "This file is too large (max 10 MB). Split your export into several files.",
   "import.errNotCsv":
-    "This file is not a CSV. Export your history as CSV from your broker or journal.",
+    "This file is neither a CSV nor a MetaTrader HTML report. Export your history in one of these formats.",
+  "import.errNotReport":
+    "No closed trade found on this page. Choose the HTML report of your MetaTrader account history.",
   "import.errEmpty": "This file is empty.",
   "import.errNoHeaders":
     "No readable data found — the file needs a header row and at least one trade.",
