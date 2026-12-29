@@ -34,6 +34,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-046 : l'ancien logo TradeVault revient, en chrome et particules (sans vert néon), y compris au chargement.
 - D-047 : Jarvis a l'orbe de réflexion `thinking-orbs`, une scène à gauche plus posée et des particules moins étalées.
 - D-048 : entrée liquide de TradeVault (flou → net), fond flou qui se défloute à l'agrandissement, mot TradeVault en Geist chrome.
+- D-049 : la loupe de la barre du haut est un `ExpandingSearch` (icône → champ → résultats), noir/blanc/argent ; règle pour toutes les loupes futures.
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
 - D-038 : outil public « coût des erreurs », calculé dans le navigateur.

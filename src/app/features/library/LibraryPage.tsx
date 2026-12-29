@@ -309,7 +309,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
       <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
         <div className="relative min-w-0 flex-1 max-sm:basis-full md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" />
           <input
             type="text"
             value={searchQuery}

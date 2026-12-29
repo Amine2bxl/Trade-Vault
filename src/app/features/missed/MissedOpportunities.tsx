@@ -584,7 +584,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
               <div className="tv-missed-tools">
                 <div className="relative min-w-[180px] flex-1">
                   <Search
-                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                    className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55"
                     aria-hidden
                   />
                   <Input

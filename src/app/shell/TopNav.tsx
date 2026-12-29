@@ -1,11 +1,14 @@
 import { memo, useEffect } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
-import { Bell, Eye, EyeOff, Plus, Search } from "@/shared/ui/icons";
+import { Bell, Eye, EyeOff, Plus } from "@/shared/ui/icons";
+import { ExpandingSearch } from "@/shared/ui/ExpandingSearch";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
+import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
+import { PAGE_META, SECTION_META } from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n/LanguageContext";
@@ -146,15 +149,24 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
                 <JarvisMark className="h-[17px] w-[17px]" />
               </button>
             )}
-            <button
-              type="button"
-              className="top-nav-tool"
-              aria-label={t("nav.search")}
-              title={t("nav.search")}
-              onClick={() => window.dispatchEvent(new CustomEvent("tv:open-palette"))}
-            >
-              <Search className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
-            </button>
+            <ExpandingSearch
+              label={t("nav.search")}
+              placeholder={t("nav.search")}
+              anchor="end"
+              expandedWidth={340}
+              items={PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => {
+                const Icon = PAGE_META[p].icon;
+                const section = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(p));
+                return {
+                  id: p,
+                  title: t(PAGE_META[p].labelKey),
+                  group: section ? t(SECTION_META[section.id].labelKey) : undefined,
+                  keywords: [p],
+                  icon: <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />,
+                };
+              })}
+              onSelect={(item) => pick(item.id as Page)}
+            />
             <button
               type="button"
               className={cn("top-nav-tool top-nav-tool-opt", hideFigures && "top-nav-tool-on")}
