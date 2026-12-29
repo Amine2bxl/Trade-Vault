@@ -51,7 +51,8 @@ Blocage :
 Prochaine action :
 ```
 
-**En cours :** aucune tâche.
+**En cours :** TV-015 et TV-016, équipe Windows ; points de reprise à remplir par
+Claude Windows à la première pause.
 
 ## Remplaçants
 
