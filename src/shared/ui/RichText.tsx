@@ -13,7 +13,8 @@ import { createPortal } from "react-dom";
 import { domToRichText, parseRichText, richTextToHtml } from "../richText";
 import { cn } from "./cn";
 import { FIELD_BASE } from "./Input";
-import { Bold, Italic, Underline } from "./icons";
+import { Bold, Highlighter, Italic, Underline } from "./icons";
+import { BlurHighlight } from "./BlurHighlight";
 
 /**
  * LES NOTES MISES EN FORME — un vrai espace d'écriture, sans changer la forme.
@@ -33,14 +34,14 @@ import { Bold, Italic, Underline } from "./icons";
 // SSR : `useLayoutEffect` avertit côté serveur — on retombe sur `useEffect`.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-type Command = "bold" | "italic" | "underline";
-const COMMANDS: readonly Command[] = ["bold", "italic", "underline"];
+type Command = "bold" | "italic" | "underline" | "highlight";
+const COMMANDS: readonly Command[] = ["bold", "italic", "underline", "highlight"];
 const SHORTCUT: Record<string, Command> = { b: "bold", i: "italic", u: "underline" };
-const ICON = { bold: Bold, italic: Italic, underline: Underline } as const;
+const ICON = { bold: Bold, italic: Italic, underline: Underline, highlight: Highlighter } as const;
 
 /** Taille de la mini-barre — pour la garder dans l'écran. Au doigt, chaque
  *  bouton garde sa cible de 44 px. */
-const BAR = { fine: { w: 124, h: 44 }, coarse: { w: 148, h: 52 } } as const;
+const BAR = { fine: { w: 160, h: 44 }, coarse: { w: 196, h: 52 } } as const;
 const GAP = 10;
 const EDGE = 8;
 
@@ -50,6 +51,7 @@ export interface RichTextLabels {
   bold: string;
   italic: string;
   underline: string;
+  highlight: string;
 }
 
 export interface RichTextareaProps {
@@ -66,7 +68,7 @@ export interface RichTextareaProps {
   /** Longueur maximale du texte à marques (marques comprises). */
   maxLength?: number;
   /** Reçoit la fonction de mise en forme, pour une barre d'outils fixe (D-051). */
-  formatRef?: { current: ((cmd: "bold" | "italic" | "underline") => void) | null };
+  formatRef?: { current: ((cmd: Command) => void) | null };
 }
 
 interface Bar {
@@ -76,10 +78,69 @@ interface Bar {
   h: number;
 }
 
-function execFormat(cmd: Command): void {
+function execFormat(cmd: Exclude<Command, "highlight">): void {
   // `execCommand` est marqué obsolète mais reste la seule voie qui garde
   // l'annulation native (⌘Z) dans un champ éditable, sur tous les navigateurs.
   document.execCommand(cmd);
+}
+
+/** Le `<mark>` qui entoure (ou non) un nœud dans l'éditeur. */
+function closestMark(node: Node | null, root: HTMLElement): HTMLElement | null {
+  let cur: Node | null = node;
+  while (cur && cur !== root) {
+    if (cur.nodeType === 1 && (cur as HTMLElement).nodeName === "MARK") return cur as HTMLElement;
+    cur = cur.parentNode;
+  }
+  return null;
+}
+
+/** Surligner / retirer le surlignage de la sélection, sans toucher à ⌘Z :
+ *  on enveloppe la sélection dans un `<mark>` (ou on le retire). */
+function toggleHighlight(el: HTMLElement): void {
+  const sel = document.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+  const range = sel.getRangeAt(0);
+  if (!el.contains(range.commonAncestorContainer)) return;
+  const startMark = closestMark(range.startContainer, el);
+  const endMark = closestMark(range.endContainer, el);
+  if (startMark && startMark === endMark) {
+    // Sélection dans un même surlignage : on le retire et on garde la
+    // sélection sur le texte libéré.
+    const parent = startMark.parentNode;
+    if (!parent) return;
+    const first = startMark.firstChild;
+    const last = startMark.lastChild;
+    while (startMark.firstChild) parent.insertBefore(startMark.firstChild, startMark);
+    parent.removeChild(startMark);
+    if (first && last) {
+      const r = document.createRange();
+      r.setStartBefore(first);
+      r.setEndAfter(last);
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+    return;
+  }
+  const frag = range.extractContents();
+  // Pas de surlignage imbriqué : un `<mark>` dans le fragment est aplati.
+  frag.querySelectorAll("mark").forEach((m) => {
+    const p = m.parentNode;
+    if (!p) return;
+    while (m.firstChild) p.insertBefore(m.firstChild, m);
+    p.removeChild(m);
+  });
+  if (!frag.textContent) {
+    // Rien à envelopper : on remet la sélection telle quelle.
+    range.insertNode(frag);
+    return;
+  }
+  const mark = document.createElement("mark");
+  mark.appendChild(frag);
+  range.insertNode(mark);
+  const r = document.createRange();
+  r.selectNodeContents(mark);
+  sel.removeAllRanges();
+  sel.addRange(r);
 }
 
 export function RichTextarea({
@@ -104,6 +165,7 @@ export function RichTextarea({
     bold: false,
     italic: false,
     underline: false,
+    highlight: false,
   });
 
   useIsoLayoutEffect(() => {
@@ -156,10 +218,12 @@ export function RichTextarea({
       );
       const top = below ? Math.min(r.bottom + GAP, window.innerHeight - h - EDGE) : r.top - GAP - h;
       setBar({ left, top, w, h });
+      const selNow = document.getSelection();
       setActive({
         bold: document.queryCommandState("bold"),
         italic: document.queryCommandState("italic"),
         underline: document.queryCommandState("underline"),
+        highlight: !!closestMark(selNow?.anchorNode ?? null, el),
       });
     };
     document.addEventListener("selectionchange", update);
@@ -182,6 +246,13 @@ export function RichTextarea({
       sel.removeAllRanges();
       sel.addRange(saved.current);
     }
+    if (cmd === "highlight") {
+      toggleHighlight(el);
+      emit();
+      const selNow = document.getSelection();
+      setActive((a) => ({ ...a, highlight: !!closestMark(selNow?.anchorNode ?? null, el) }));
+      return;
+    }
     execFormat(cmd);
     emit();
     setActive((a) => ({ ...a, [cmd]: document.queryCommandState(cmd) }));
@@ -197,12 +268,14 @@ export function RichTextarea({
   });
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return;
-    const cmd = SHORTCUT[e.key.toLowerCase()];
+    if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+    const key = e.key.toLowerCase();
+    // ⌘/Ctrl + Maj + H : surligner. Les autres raccourcis n'acceptent pas Maj.
+    const cmd: Command | undefined =
+      e.shiftKey && key === "h" ? "highlight" : e.shiftKey ? undefined : SHORTCUT[key];
     if (!cmd) return;
     e.preventDefault();
-    execFormat(cmd);
-    emit();
+    apply(cmd);
   };
 
   // Place restante sous `maxLength` ; un collage trop long est coupé à la place.
@@ -328,10 +401,17 @@ export function RichTextarea({
  * retours à la ligne sont gardés par `whitespace-pre-wrap` côté appelant.
  */
 export function RichTextView({ value, className }: { value: string; className?: string }) {
+  let highlights = 0;
   return (
-    <div className={cn("tv-rich", className)}>
+    <div className={cn("tv-rich tv-blurhl-para", className)}>
       {parseRichText(value).map((r, i) => {
-        let node: ReactNode = r.text;
+        // Un passage surligné (`==texte==`) entre en Blur Highlight : le
+        // paragraphe arrive du flou, puis le fond se peint sur la phrase.
+        let node: ReactNode = r.highlight ? (
+          <BlurHighlight text={r.text} delay={0.12 * highlights++} />
+        ) : (
+          r.text
+        );
         if (r.italic) node = <em>{node}</em>;
         if (r.bold) node = <strong>{node}</strong>;
         if (r.underline) node = <u>{node}</u>;

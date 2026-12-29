@@ -21,6 +21,7 @@ import {
   Bold,
   Italic,
   Underline,
+  Highlighter,
 } from "@/shared/ui/icons";
 import { Trade, STRATEGIES, MISTAKE_OPTIONS } from "@/app/types";
 import { generateId } from "@/app/store";
@@ -304,7 +305,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   }, []);
 
   // Barre de style fixe pour les notes (D-051) + téléversement des fichiers.
-  const notesFormatRef = useRef<((cmd: "bold" | "italic" | "underline") => void) | null>(null);
+  const notesFormatRef = useRef<
+    ((cmd: "bold" | "italic" | "underline" | "highlight") => void) | null
+  >(null);
   const [filesBusy, setFilesBusy] = useState(false);
   const [fileNotice, setFileNotice] = useState<string | null>(null);
   const filesBusyRef = useRef(false);
@@ -389,6 +392,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       bold: t("richText.bold"),
       italic: t("richText.italic"),
       underline: t("richText.underline"),
+      highlight: t("richText.highlight"),
     }),
     [t],
   );
@@ -1623,6 +1627,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                         ["bold", Bold, t("richText.bold")],
                         ["italic", Italic, t("richText.italic")],
                         ["underline", Underline, t("richText.underline")],
+                        ["highlight", Highlighter, t("richText.highlight")],
                       ] as const
                     ).map(([cmd, Icon, label]) => (
                       <button

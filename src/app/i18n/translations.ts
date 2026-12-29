@@ -891,6 +891,7 @@ const en = {
   "richText.bold": "Bold",
   "richText.italic": "Italic",
   "richText.underline": "Underline",
+  "richText.highlight": "Highlight",
   "trade.updateTrade": "Update trade",
   "trade.saveTrade": "Save trade",
 

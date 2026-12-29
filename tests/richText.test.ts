@@ -23,12 +23,13 @@ import {
 
 const run = (
   text: string,
-  f: Partial<{ bold: boolean; italic: boolean; underline: boolean }> = {},
+  f: Partial<{ bold: boolean; italic: boolean; underline: boolean; highlight: boolean }> = {},
 ) => ({
   text,
   bold: !!f.bold,
   italic: !!f.italic,
   underline: !!f.underline,
+  highlight: !!f.highlight,
 });
 
 describe("lecture", () => {
@@ -55,6 +56,21 @@ describe("lecture", () => {
     ]);
   });
 
+  test("surlignage : marque == et combinaison avec les autres styles", () => {
+    expect(parseRichText("a ==clé== b")).toEqual([
+      run("a "),
+      run("clé", { highlight: true }),
+      run(" b"),
+    ]);
+    expect(parseRichText("==++**__x__**++==")).toEqual([
+      run("x", { bold: true, italic: true, underline: true, highlight: true }),
+    ]);
+  });
+
+  test("un signe égal ordinaire reste du texte", () => {
+    expect(parseRichText("A = B, R == 2")).toEqual([run("A = B, R == 2")]);
+  });
+
   test("une marque sans fermeture sur la ligne reste du texte", () => {
     expect(parseRichText("R ++2\nfin ++")).toEqual([run("R ++2\nfin ++")]);
   });
@@ -77,6 +93,8 @@ describe("écriture", () => {
       run("sortie", { italic: true, underline: true }),
       run(" trop tôt.\nLeçon : "),
       run("attendre", { bold: true, underline: true }),
+      run(" — "),
+      run("phrase clé", { highlight: true, bold: true }),
     ];
     expect(parseRichText(serializeRichText(runs))).toEqual(runs);
   });

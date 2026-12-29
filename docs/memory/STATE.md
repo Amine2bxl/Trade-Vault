@@ -43,6 +43,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-055 : aperçu d'un trade agrandi (1240 px), repères en bande claire, images et fichiers à gauche, notes modifiables à droite puis analyse.
 - D-056 : plan de trading refait en document à plat : sommaire, chapitres numérotés, champs soulignés, cases carrées, aucune carte arrondie.
 - D-057 : bouton de téléchargement animé (remplissage balayé, libellé qui passe au blanc, repli en pastille cochée) pour l'export CSV du journal et les fichiers joints de l'aperçu.
+- D-058 : surlignage des notes (`==texte==`, bouton Surligner, ⌘/Ctrl+Maj+H) avec l'effet Blur Highlight (paragraphe qui sort du flou, fond peint sur les phrases clés).
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
 - D-038 : outil public « coût des erreurs », calculé dans le navigateur.

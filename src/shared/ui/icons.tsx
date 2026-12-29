@@ -94,6 +94,7 @@ export const Quote = adapt(P.Quotes, "Quote");
 export const Bold = adapt(P.TextB, "Bold");
 export const Italic = adapt(P.TextItalic, "Italic");
 export const Underline = adapt(P.TextUnderline, "Underline");
+export const Highlighter = adapt(P.HighlighterCircle, "Highlighter");
 export const Hash = adapt(P.Hash, "Hash");
 export const Tag = adapt(P.Tag, "Tag");
 export const Pipette = adapt(P.Eyedropper, "Pipette");

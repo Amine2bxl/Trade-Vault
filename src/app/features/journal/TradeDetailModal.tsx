@@ -217,6 +217,7 @@ export default function TradeDetailModal({
       bold: t("richText.bold"),
       italic: t("richText.italic"),
       underline: t("richText.underline"),
+      highlight: t("richText.highlight"),
     }),
     [t],
   );

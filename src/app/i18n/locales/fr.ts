@@ -867,6 +867,7 @@ const fr: Dict = {
   "richText.bold": "Gras",
   "richText.italic": "Italique",
   "richText.underline": "Souligné",
+  "richText.highlight": "Surligner",
   "trade.updateTrade": "Mettre à jour le trade",
   "trade.saveTrade": "Enregistrer le trade",
   "tradeDetail.entry": "Entrée",

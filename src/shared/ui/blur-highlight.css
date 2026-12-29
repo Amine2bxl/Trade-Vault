@@ -1,0 +1,72 @@
+/* ==========================================================================
+   BLUR HIGHLIGHT — adaptation locale du composant React Bits Pro.
+
+   Un paragraphe arrive du flou, puis les phrases clés se surlignent d'un
+   balayage. Ici, chaque passage surligné d'une note (marque `==texte==`)
+   devient un `<mark>` qui s'éclaircit et dont le fond se peint de gauche à
+   droite. Le paragraphe entier (`RichTextView`) suit la même entrée.
+   Mouvement réduit : tout est déjà lisible, aucun flou, aucun balayage.
+   ========================================================================== */
+
+.tv-blurhl {
+  position: relative;
+  display: inline;
+  padding: 0 2px;
+  border-radius: 2px;
+  background: transparent;
+  color: inherit;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.tv-blurhl-ink {
+  display: inline;
+  background-image: linear-gradient(
+    100deg,
+    rgb(var(--tv-accent-rgb) / 0.34),
+    rgb(var(--tv-accent-rgb) / 0.2)
+  );
+  background-repeat: no-repeat;
+  background-position: 0 0;
+  background-size: 0% 100%;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  transition: background-size 0.62s var(--tv-ease-out);
+  transition-delay: var(--tv-blurhl-delay, 0s);
+}
+.tv-blurhl[data-on] .tv-blurhl-ink {
+  background-size: 100% 100%;
+}
+
+/* Entrée du paragraphe : du flou vers le net. */
+.tv-blurhl-para {
+  animation: tv-blurhl-in 0.55s var(--tv-ease-out) both;
+}
+@keyframes tv-blurhl-in {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+/* Le surlignage dans l'éditeur, pendant la frappe : visible tout de suite. */
+.tv-rich-editor mark {
+  padding: 0 2px;
+  border-radius: 2px;
+  background: rgb(var(--tv-accent-rgb) / 0.28);
+  color: var(--tv-text-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-blurhl-para {
+    animation: none;
+  }
+  .tv-blurhl-ink {
+    transition: none;
+  }
+}
