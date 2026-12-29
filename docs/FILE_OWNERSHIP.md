@@ -9,7 +9,7 @@ feature, jamais `src/` entier.
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
 | TV-025 | Claude Windows | `scripts/l0-ui-check/` |
-| TV-026 | Claude Windows | `src/app/features/analytics/`, `src/app/trading/EquityChart.tsx`, `src/app/trading/chartTheme.ts` |
+| TV-027 | Claude Windows | `src/app/features/analytics/` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
 `TASK_BOARD.md` et dans ce fichier sans demander d'accord. Les autres documents
