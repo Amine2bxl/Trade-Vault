@@ -194,6 +194,8 @@ const pt: Dict = {
   "push.iosStep1": "Toque no botão Compartilhar no Safari",
   "push.iosStep2": 'Role para baixo e toque em "Adicionar à Tela de Início"',
   "push.iosStep3": "Abra o LUNEA na sua tela de início",
+  "reports.otherTrades":
+    "As operações mostradas na app não correspondem a este relatório: pode abranger várias contas, ou algumas operações mudaram. A curva, os dias e as sessões estão ocultos.",
 };
 
 export default pt;

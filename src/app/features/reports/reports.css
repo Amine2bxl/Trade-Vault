@@ -1,0 +1,550 @@
+/* ══ LES RAPPORTS (TV-028) ════════════════════════════════════════════════
+   L'année en douze mois, puis une feuille. Les règles d'impression communes
+   vivent dans styles.css ; ici, les compositions propres à cette page.
+   Un gain est plein, à droite ou au-dessus du zéro ; une perte est hachurée,
+   de l'autre côté. */
+
+/* ── L'année ── */
+.rs-rail {
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 16px;
+  background: var(--tv-plate-1);
+}
+.rs-rail-year {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 0 16px;
+  border-right: 1px solid var(--tv-border);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.rs-rail-year button {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--tv-text-secondary);
+}
+.rs-rail-year button:first-child {
+  margin-left: -10px;
+}
+.rs-rail-year button:last-child {
+  margin-right: -10px;
+}
+.rs-rail-year button:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.07);
+  color: var(--tv-text-primary);
+}
+.rs-rail-year button:disabled {
+  opacity: 0.3;
+}
+.rs-rail-months {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.rs-month {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 64px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 6px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+  transition: background-color 150ms ease;
+}
+.rs-month-name {
+  text-transform: capitalize;
+}
+button.rs-month:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.05);
+}
+.rs-month:focus-visible,
+.rs-rail-year button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -3px;
+}
+.rs-month.is-empty {
+  color: rgb(255 255 255 / 0.36);
+}
+.rs-month-pnl {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.rs-month-pnl.is-gain {
+  color: var(--tv-chart-green);
+}
+.rs-month-pnl.is-loss {
+  color: var(--tv-chart-red);
+}
+.rs-month[aria-current="true"] {
+  background: rgb(255 255 255 / 0.09);
+  color: var(--tv-text-primary);
+}
+.rs-month[aria-current="true"]::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  left: 12px;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(90deg, #8f959c, #ffffff 45%, #a9afb6);
+}
+/* Le mois en cours : un point clair, comme un voyant. */
+.rs-month.is-live .rs-month-name::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 5px;
+  border-radius: 50%;
+  background: #ffffff;
+  vertical-align: 2px;
+}
+.rs-month.is-missing::before {
+  content: "";
+  position: absolute;
+  inset: 5px 3px;
+  border: 1px dashed var(--tv-border-strong);
+  border-radius: 9px;
+}
+.rs-month.is-missing:disabled {
+  opacity: 0.5;
+}
+.rs-month-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--tv-text-primary);
+}
+@media (max-width: 1099px) {
+  .rs-rail {
+    flex-direction: column;
+  }
+  .rs-rail-year {
+    justify-content: space-between;
+    padding: 8px 16px;
+    border-right: 0;
+    border-bottom: 1px solid var(--tv-border);
+  }
+  .rs-rail-months {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .rs-month {
+    min-height: 54px;
+    padding-inline: 2px;
+  }
+}
+@media (max-width: 639px) {
+  .rs-month-count {
+    display: none;
+  }
+  .rs-month-pnl {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+}
+
+/* ── La feuille ── */
+.rs-sheet .rp-pos {
+  color: var(--tv-chart-green);
+}
+.rs-sheet .rp-neg {
+  color: var(--tv-chart-red);
+}
+.rs-section-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 10px;
+  margin-bottom: 14px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.rs-head {
+  display: grid;
+  gap: 22px 32px;
+}
+@media (min-width: 900px) {
+  .rs-head {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    align-items: end;
+  }
+}
+.rs-title {
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--tv-text-primary);
+}
+.rs-title::first-letter {
+  text-transform: uppercase;
+}
+.rs-pnl {
+  margin-block: 16px 10px;
+}
+.rs-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 14px;
+}
+.rs-progress .tv-grad {
+  width: 186px;
+}
+.rs-notes ul {
+  margin-top: 6px;
+}
+.rs-notes li {
+  padding-block: 9px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--tv-text-primary);
+}
+.rs-notes li + li {
+  border-top: 1px solid var(--tv-border);
+}
+.rs-notes li:last-child {
+  padding-bottom: 0;
+}
+
+/* La réglette des chiffres : des filets, pas des cases. */
+.rs-sheet .rs-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  overflow: hidden;
+  padding: 0;
+}
+.rs-sheet .rs-kpis > .tv-kpi {
+  padding: 16px 24px 18px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow:
+    -1px 0 0 var(--tv-border),
+    0 -1px 0 var(--tv-border) !important;
+}
+@media (max-width: 899px) {
+  .rs-sheet .rs-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rs-sheet .rs-kpis > .tv-kpi {
+    padding: 13px 16px 14px;
+  }
+}
+.rs-curve {
+  height: clamp(240px, 32vh, 320px);
+}
+
+/* ── Les jours et les semaines ── */
+.rs-readout {
+  min-height: 18px;
+  margin-top: -8px;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+}
+.rs-weeks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+}
+.rs-weeks:has(.rs-days) {
+  grid-template-columns: repeat(4, minmax(0, 7fr)) minmax(92px, 3fr);
+}
+/* Février : quatre semaines pleines. */
+.rs-weeks:has(.rs-days):not(:has(> :nth-child(5))) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.rs-week {
+  min-width: 0;
+  padding-inline: 12px;
+  border-left: 1px solid var(--tv-border);
+}
+.rs-week:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.rs-days {
+  display: flex;
+  height: 116px;
+  background: linear-gradient(var(--tv-border-strong), var(--tv-border-strong)) 0
+    var(--rs-zero, 50%) / 100% 1px no-repeat;
+}
+.rs-day {
+  position: relative;
+  min-width: 0;
+  flex: 1 1 0;
+  max-width: 44px;
+}
+.rs-day:not([aria-hidden]):hover {
+  background: rgb(255 255 255 / 0.05);
+}
+.rs-day-bar {
+  position: absolute;
+  right: 12%;
+  left: 12%;
+}
+.rs-day-bar.is-gain {
+  bottom: calc(100% - var(--rs-zero, 50%));
+  border-radius: 3px 3px 0 0;
+  background: var(--tv-chart-green);
+}
+.rs-day-bar.is-loss {
+  top: var(--rs-zero, 50%);
+  border-radius: 0 0 3px 3px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--tv-chart-red) 0 2px,
+    rgb(var(--tv-chart-red-rgb) / 0.3) 2px 4px
+  );
+}
+.rs-week-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 10px;
+}
+.rs-week-pnl {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.rs-week-pnl.is-empty {
+  color: var(--tv-text-muted);
+}
+@media (max-width: 767px) {
+  .rs-weeks,
+  .rs-weeks:has(.rs-days),
+  .rs-weeks:has(.rs-days):not(:has(> :nth-child(5))) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 20px;
+  }
+  .rs-week:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .rs-week:nth-child(even) {
+    padding-right: 0;
+  }
+  .rs-days {
+    height: 72px;
+  }
+  .rs-week.is-empty .rs-days {
+    display: none;
+  }
+  .rs-week.is-empty {
+    align-self: end;
+  }
+}
+.rs-scope {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tv-text-secondary);
+}
+.rs-scope p {
+  max-width: 68ch;
+}
+
+/* ── Le détail : deux colonnes, séparées par un filet ── */
+.rs-columns {
+  display: grid;
+  overflow: hidden;
+  border-top: 1px solid var(--tv-border);
+}
+.rs-columns > .rp-section {
+  min-width: 0;
+  border: 0;
+  box-shadow:
+    -1px 0 0 var(--tv-border),
+    0 -1px 0 var(--tv-border);
+}
+@media (min-width: 900px) {
+  .rs-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rs-columns > .rp-section:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.rs-rows > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(70px, 34%) minmax(84px, auto);
+  align-items: center;
+  gap: 14px;
+  min-height: 34px;
+  font-size: 13px;
+  color: var(--tv-text-primary);
+}
+.rs-rows > li + li {
+  border-top: 1px solid var(--tv-border);
+}
+.rs-row-name {
+  min-width: 0;
+  padding-block: 6px;
+  overflow-wrap: anywhere;
+}
+.rs-row-meta {
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+}
+.rs-row-value {
+  text-align: right;
+  font-weight: 600;
+}
+.rs-aside {
+  font-weight: 500;
+}
+.rs-foot {
+  margin-top: 10px;
+}
+.rs-sub + .rs-sub {
+  margin-top: 24px;
+}
+.rs-sheet .rp-mix > .rp-fill-neg {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--tv-chart-red) 0 2px,
+    rgb(var(--tv-chart-red-rgb) / 0.3) 2px 4px
+  );
+}
+.rs-ledger {
+  width: 100%;
+  font-size: 13px;
+}
+.rs-ledger :is(th, td) {
+  height: 34px;
+  padding: 0 0 0 12px;
+  text-align: right;
+  font-weight: 500;
+}
+.rs-ledger th[scope="row"],
+.rs-ledger thead td {
+  padding-left: 0;
+  text-align: left;
+}
+.rs-ledger th {
+  color: var(--tv-text-secondary);
+}
+.rs-ledger thead th {
+  font-size: 12px;
+}
+.rs-ledger thead th::first-letter {
+  text-transform: uppercase;
+}
+.rs-ledger tbody tr {
+  border-top: 1px solid var(--tv-border);
+}
+.rs-ledger tbody td {
+  color: var(--tv-text-secondary);
+}
+.rs-ledger tbody td:last-child {
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+
+/* ── L'impression ── la courbe est mesurée à la largeur du papier. */
+.rs-sheet[data-printing] .rs-curve {
+  width: 690px;
+  height: 112px;
+}
+@media print {
+  .tv-print-sheet .rs-curve {
+    height: 112px !important;
+  }
+  .tv-print-sheet .rs-head {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+  }
+  .tv-print-sheet .rs-notes li {
+    padding-block: 5px;
+    font-size: 12px;
+  }
+  .tv-print-sheet .rs-pnl {
+    margin-block: 6px 4px;
+    gap: 2px;
+  }
+  .tv-print-sheet .rs-progress {
+    flex-wrap: nowrap;
+    margin-top: 8px;
+  }
+  .tv-print-sheet .rs-progress .tv-grad {
+    width: 90px;
+    flex: none;
+  }
+  .tv-print-sheet .rp-section.rs-kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 0 !important;
+  }
+  .tv-print-sheet .rs-kpis > .tv-kpi {
+    padding: 8px 10px !important;
+  }
+  .tv-print-sheet .rs-section-title {
+    margin-bottom: 6px;
+  }
+  .tv-print-sheet .rs-weeks:has(.rs-days) {
+    grid-template-columns: repeat(4, minmax(0, 7fr)) minmax(84px, 3fr);
+  }
+  .tv-print-sheet .rs-week:nth-child(n + 2) {
+    padding-inline: 10px;
+    border-left: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .tv-print-sheet .rs-week-foot {
+    gap: 0;
+    padding-top: 5px;
+    line-height: 1.3;
+  }
+  .tv-print-sheet .rs-days {
+    height: 48px;
+  }
+  .tv-print-sheet .rs-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 22px;
+  }
+  .tv-print-sheet .rs-columns > .rp-section {
+    box-shadow: none;
+  }
+  .tv-print-sheet .rs-rows > li {
+    grid-template-columns: minmax(0, 1fr) 26% 72px;
+    min-height: 21px;
+    font-size: 11.5px;
+  }
+  .tv-print-sheet .rs-row-meta {
+    font-size: 11px;
+  }
+  .tv-print-sheet .rs-ledger :is(th, td) {
+    height: 21px;
+    font-size: 11.5px;
+  }
+  .tv-print-sheet .rs-row-name {
+    padding-block: 2px;
+  }
+  .tv-print-sheet .rs-sub + .rs-sub {
+    margin-top: 9px;
+  }
+}

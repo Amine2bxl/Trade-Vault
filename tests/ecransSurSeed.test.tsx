@@ -199,6 +199,43 @@ describe("Rapports : un mois sans trade n'affiche pas de résultat", () => {
   });
 });
 
+describe("Rapports : un rapport ne s'illustre pas avec d'autres trades que les siens", () => {
+  const oct = seedTrades.filter((t) => t.date.startsWith("2026-10"));
+  const feuille = (shown: typeof seedTrades) =>
+    texte(
+      rendre(
+        <ReportSheet
+          row={{
+            id: "r",
+            month: "2026-10",
+            createdAt: "",
+            report: buildMonthlyReport("2026-10", oct, [], 25000),
+          }}
+          locale="en-US"
+          trades={shown}
+          generatedAt=""
+          inProgress={false}
+          accountName={null}
+        />,
+        "en",
+      ),
+    );
+
+  test("mêmes trades : courbe et sessions présentes, aucune note", () => {
+    const t = feuille(seedTrades);
+    expect(t).toContain("Cumulative P&L");
+    expect(t).not.toContain("do not add up");
+  });
+
+  test("un trade en moins : la note remplace la courbe, les totaux du rapport restent", () => {
+    const t = feuille(oct.slice(1));
+    expect(t).toContain("do not add up");
+    expect(t).not.toContain("Cumulative P&L");
+    expect(t).toContain(`${oct.length} trades`);
+    expect(t).toContain("Weekly P&L");
+  });
+});
+
 describe("Abonnement : un accès offert n'a pas de prix", () => {
   const row = seed.tables.subscriptions[0];
   const sub = {

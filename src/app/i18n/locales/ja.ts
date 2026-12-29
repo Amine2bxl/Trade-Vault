@@ -192,6 +192,8 @@ const ja: Dict = {
   "push.iosStep1": "Safariで共有ボタンをタップ",
   "push.iosStep2": "下にスクロールして「ホーム画面に追加」をタップ",
   "push.iosStep3": "ホーム画面からLUNEAを開く",
+  "reports.otherTrades":
+    "アプリに表示中の取引がこのレポートと一致しません。複数の口座を対象としているか、その後取引が変更された可能性があります。曲線、日別結果、セッションは非表示です。",
 };
 
 export default ja;
