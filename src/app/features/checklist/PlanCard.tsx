@@ -413,7 +413,10 @@ export default function PlanCard({
         </section>
 
         <div className="space-y-2">
-          <Button className="h-12 w-full text-sm font-bold" onClick={onLock}>
+          <Button
+            className="h-12 w-full text-sm font-bold sm:w-auto sm:min-w-[260px]"
+            onClick={onLock}
+          >
             {plan.bias === "none" ? t("chk.lockObserve") : t("chk.lock")}
           </Button>
           {tried && missing.length > 0 && (

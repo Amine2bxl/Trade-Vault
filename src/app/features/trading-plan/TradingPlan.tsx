@@ -325,16 +325,16 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
       {/* ══ LE PLAN EN UN COUP D'ŒIL — les chiffres qui agissent ailleurs, et
           les pages où ils agissent. Un clic mène à la partie qui les règle,
           un clic sur une page ouvre la page. Rien d'autre à lire. ══ */}
-      <div className="glass dash-arrive space-y-2.5 rounded-2xl px-3 py-3 md:px-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {nextPartie && (
-            <Button size="sm" onClick={applyStarter} className="shrink-0">
+      <div className="glass dash-arrive tvplan-strip">
+        {nextPartie && (
+          <div className="tvplan-strip-action">
+            <Button size="sm" variant="accent" onClick={applyStarter} className="shrink-0">
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
               {t("tplan.applyStarter")}
             </Button>
-          )}
-        </div>
-        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-5">
+          </div>
+        )}
+        <div className="tvplan-strip-cells">
           {essentiel.map((item) => (
             <button
               key={item.label}

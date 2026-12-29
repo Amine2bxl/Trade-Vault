@@ -1,8 +1,8 @@
-/* ══ LE CALENDRIER — LE MOIS EN RELIEF (D-031) ═══════════════════════════
+/* ══ LE CALENDRIER — UN MOIS RÉGLÉ (D-042) ════════════════════════════════
    À gauche, le mois en un chiffre, sa courbe, ses mesures et l'année ; à
-   droite, la grille. Une case est une plaque sombre éclairée PAR LE BAS à la
-   couleur de sa journée : plus la journée pèse dans le mois, plus elle
-   éclaire. */
+   droite, la grille : une seule feuille, des filets entre les jours. Une
+   journée tradée se remplit par le bas, à la hauteur de son poids dans le
+   mois : plein pour un gain, hachuré pour une perte. */
 .cal-page {
   display: grid;
   gap: 14px;
@@ -21,58 +21,105 @@
 .cal-hero,
 .cal-side {
   padding: 18px;
-  border-radius: 22px;
 }
-.cal-hero-value {
-  margin-top: 6px;
-  font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
+.cal-side {
+  align-self: start;
 }
 .cal-hero-curve {
   height: 92px;
   margin-top: 16px;
 }
-.cal-board {
-  border-radius: 22px;
+
+/* ── La grille : des filets, pas des tuiles ── */
+@media (min-width: 768px) {
+  .cal-board :is(.cal-dow-row, .cal-row) {
+    gap: 0;
+  }
+  .cal-grid {
+    margin-top: 6px;
+  }
+  .cal-row {
+    border-top: 1px solid var(--tv-border);
+  }
+  .cal-row > * + * {
+    border-left: 1px solid var(--tv-border);
+  }
 }
 
 /* ── La case ── */
 .cal-tile {
   align-items: flex-start;
   border-color: transparent;
-  border-radius: 13px;
-  background: rgb(255 255 255 / 0.022);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.055);
+  border-radius: 0;
+  background: transparent;
 }
-.cal-tile[data-lit] {
+.cal-tile[data-lit]::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--cal-level, 30%);
+  border-top: 1.5px solid var(--cal-edge);
+  background: var(--cal-tone);
+}
+.cal-tile[data-lit="loss"]::before {
   background:
-    radial-gradient(130% 95% at 50% 118%, var(--cal-tone), transparent 78%),
-    linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.014));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    inset 0 -1.5px 0 var(--cal-edge),
-    0 12px 22px -16px rgb(0 0 0 / 0.95);
+    repeating-linear-gradient(
+      135deg,
+      rgb(var(--tv-chart-red-rgb) / 0.2) 0 1.5px,
+      transparent 1.5px 6px
+    ),
+    var(--cal-tone);
 }
-.cal-tile[data-today] {
-  box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.6),
-    0 0 26px -6px rgb(255 255 255 / 0.42);
+.cal-tile > * {
+  position: relative;
+}
+.cal-tile > .absolute {
+  position: absolute;
+}
+/* Sur l'aplat, la teinte pâlit d'un quart : le montant garde son contraste. */
+.cal-tile[data-lit="gain"] .cal-amount {
+  color: color-mix(in srgb, var(--tv-chart-green) 72%, #ffffff);
+}
+.cal-tile[data-lit="loss"] .cal-amount {
+  color: color-mix(in srgb, var(--tv-chart-red) 58%, #ffffff);
+}
+.cal-count {
+  color: rgb(255 255 255 / 0.72);
+}
+/* Aujourd'hui : la date sur une pastille polie, sans halo. */
+.cal-tile[data-today] .cal-day {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 20px;
+  margin: -3px 0 0 -4px;
+  padding: 0 5px;
+  border-radius: 6px;
+  background: #f4f5f7;
+  color: #0b0c0e;
 }
 .cal-tile.cal-cell-out {
-  background: transparent;
-  box-shadow: none;
+  background: rgb(0 0 0 / 0.22);
 }
 .cal-week-tile {
   border-color: transparent;
-  border-radius: 13px;
-  background: transparent;
-  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.1);
+  border-radius: 0;
+  background: rgb(255 255 255 / 0.028);
 }
 .cal-week-tile:not(:disabled):hover {
   border-color: transparent;
-  background: radial-gradient(90% 90% at 50% 50%, rgb(255 255 255 / 0.08), transparent);
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* ── Téléphone : la même feuille, filets fins ── */
+@media (max-width: 767px) {
+  .cal-row-m {
+    gap: 0;
+    border-top: 1px solid var(--tv-border);
+  }
+  .cal-row-m > * + * {
+    border-left: 1px solid var(--tv-border);
+  }
 }
 
 /* ── L'année en douze barres ── */
@@ -99,8 +146,7 @@
   color: #ffffff;
 }
 .cal-year-month[aria-pressed="true"] {
-  background: rgb(255 255 255 / 0.09);
-  box-shadow: 0 0 22px -6px rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.1);
   color: #ffffff;
 }
 .cal-year-bar {

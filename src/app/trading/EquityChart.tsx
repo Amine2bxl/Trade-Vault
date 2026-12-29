@@ -59,11 +59,14 @@ function EquityChart({
   data,
   legend = true,
   underwater = false,
+  marks,
 }: {
   data: EquityPoint[];
   legend?: boolean;
   /** Ajoute, sous la courbe, la profondeur du creux depuis le dernier sommet. */
   underwater?: boolean;
+  /** Journées à signaler sur le trait : un losange, et son motif au survol. */
+  marks?: ReadonlyMap<string, { label: string; pnl: number }>;
 }) {
   const { t, lang } = useT();
 
@@ -239,6 +242,7 @@ function EquityChart({
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 const val = payload[0].value as number;
+                const mark = marks?.get(label as string);
                 return (
                   <div className="glass-strong rounded-2xl px-3 py-2 shadow-[var(--tv-elev-3)]">
                     <p className="tv-num tv-label text-slate-500">
@@ -252,6 +256,14 @@ function EquityChart({
                       />
                       {formatMoney(Number(val), { signed: true })}
                     </p>
+                    {mark && (
+                      <p className="mt-1.5 max-w-[220px] border-t border-[var(--tv-border)] pt-1.5 text-[12px] leading-snug text-[var(--tv-text-secondary)]">
+                        {mark.label}
+                        <span className="tv-figure ml-1.5 text-white">
+                          {formatMoney(mark.pnl, { signed: true })}
+                        </span>
+                      </p>
+                    )}
                   </div>
                 );
               }}
@@ -269,8 +281,23 @@ function EquityChart({
               clipPath={`url(#${clipId})`}
               isAnimationActive={false}
               /* Un seul point au repos : là où on en est aujourd'hui. */
-              dot={(props: { cx?: number; cy?: number; index?: number }) =>
-                props.index === data.length - 1 ? (
+              dot={(props: { cx?: number; cy?: number; index?: number }) => {
+                const day = data[props.index ?? -1]?.date;
+                if (day !== undefined && marks?.has(day))
+                  return (
+                    <rect
+                      key={`eq-mark-${props.index}`}
+                      x={(props.cx ?? 0) - 4.5}
+                      y={(props.cy ?? 0) - 4.5}
+                      width={9}
+                      height={9}
+                      transform={`rotate(45 ${props.cx ?? 0} ${props.cy ?? 0})`}
+                      fill="var(--tv-plate-1)"
+                      stroke={(marks.get(day)?.pnl ?? 0) < 0 ? CHART_RED : "#ffffff"}
+                      strokeWidth={1.75}
+                    />
+                  );
+                return props.index === data.length - 1 ? (
                   <circle
                     key="eq-bead"
                     cx={props.cx}
@@ -282,8 +309,8 @@ function EquityChart({
                   />
                 ) : (
                   <g key={`eqd-${props.index}`} />
-                )
-              }
+                );
+              }}
               activeDot={{
                 r: 4,
                 strokeWidth: 1.5,

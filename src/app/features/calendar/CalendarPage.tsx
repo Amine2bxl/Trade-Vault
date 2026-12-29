@@ -9,6 +9,7 @@ import { useAccounts } from "@/app/contexts/AccountContext";
 
 import { cn } from "@/shared/ui/cn";
 import { dayTone, dayTileBorder, dayTileFill, dayToneSegments } from "./calendarTone";
+import { PnlFigure } from "@/app/trading/PnlFigure";
 import { monthGrid, weekTotals as weekTotalsOf, type GridDay } from "./calendarGrid";
 import WeekDetailModal from "./WeekDetailModal";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
@@ -343,13 +344,10 @@ function AccountCalendarPage({
   const yearPeak = Math.max(1, ...yearMonths.map(Math.abs));
 
   const hasTrades = monthlySummary.tradingDays > 0;
-  const heroTone = !hasTrades
-    ? "text-slate-500"
-    : monthlySummary.total > 0
-      ? "text-[var(--tv-chart-green)]"
-      : monthlySummary.total < 0
-        ? "text-[var(--tv-chart-red)]"
-        : "text-slate-200";
+  const lastTradedMonth = useMemo<CalendarView | null>(() => {
+    const last = Object.keys(dailyData).reduce((max, d) => (d > max ? d : max), "");
+    return last ? { year: Number(last.slice(0, 4)), month: Number(last.slice(5, 7)) - 1 } : null;
+  }, [dailyData]);
 
   /* UNE CASE DU MOIS — partagée par la grille de bureau et celle du
      téléphone : le même jour se dessine de la même façon partout. */
@@ -377,6 +375,9 @@ function AccountCalendarPage({
         ? ({
             "--cal-tone": dayTileFill(tone, mag),
             "--cal-edge": dayTileBorder(tone),
+            // LE NIVEAU : la case se remplit à la hauteur du poids de la
+            // journée dans le mois, comme une colonne de mercure.
+            "--cal-level": `${Math.round(46 + mag * 24)}%`,
           } as CSSProperties)
         : undefined;
     const segments = tone && !out ? dayToneSegments(tone) : null;
@@ -407,7 +408,7 @@ function AccountCalendarPage({
           }}
           disabled={!data && missedCount === 0}
           style={cellStyle}
-          data-lit={cellStyle ? "" : undefined}
+          data-lit={cellStyle ? (isLoss ? "loss" : "gain") : undefined}
           data-today={isToday ? "" : undefined}
           aria-label={summary}
           className={cn(
@@ -432,7 +433,7 @@ function AccountCalendarPage({
           <span
             className={cn(
               "tv-figure leading-none",
-              "text-[11px] font-semibold md:text-[13px]",
+              "cal-day text-[11px] font-semibold md:text-[13px]",
               out
                 ? "text-slate-600"
                 : isToday
@@ -450,7 +451,7 @@ function AccountCalendarPage({
             <span className="mt-auto flex w-full min-w-0 flex-col gap-1">
               <span
                 className={cn(
-                  "tv-figure tv-figure-secondary max-w-full truncate text-[10.5px] font-semibold leading-none tracking-tight md:text-[1.05rem] 2xl:text-[1.35rem]",
+                  "cal-amount tv-figure tv-figure-secondary max-w-full truncate text-[10.5px] font-semibold leading-none tracking-tight md:text-[1.05rem] 2xl:text-[1.35rem]",
                   out && "opacity-70",
                   isAllBE
                     ? "text-slate-400"
@@ -468,9 +469,9 @@ function AccountCalendarPage({
                         compact: Math.abs(data.pnl) >= 1000,
                         whole: true,
                       })
-                    : formatMoney(data.pnl)}
+                    : formatMoney(data.pnl, { signed: true })}
               </span>
-              <span className="tv-figure hidden max-w-full truncate text-[10px] leading-none text-slate-500 md:inline xl:text-xs">
+              <span className="tv-figure hidden max-w-full cal-count truncate text-[10px] leading-none md:inline xl:text-xs">
                 {countLabel}
               </span>
             </span>
@@ -530,12 +531,28 @@ function AccountCalendarPage({
       <div className="cal-page">
         {/* LE MOIS EN UN CHIFFRE, et le chemin qui y mène, jour après jour. */}
         <section className="glass cal-hero dash-arrive">
-          <span className="tv-label text-slate-500">{t("calendar.monthlyPnl")}</span>
-          <div className={cn("tv-figure cal-hero-value", heroTone)}>
-            {formatMoney(monthlySummary.tradingDays === 0 ? 0 : monthlySummary.total, {
-              signed: hasTrades,
-            })}
-          </div>
+          <PnlFigure
+            label={t("calendar.monthlyPnl")}
+            value={monthlySummary.total}
+            empty={!hasTrades}
+            detail={
+              monthlySummary.totalRR === null
+                ? undefined
+                : `${monthlySummary.totalRR >= 0 ? "+" : ""}${monthlySummary.totalRR.toFixed(1)}R`
+            }
+          />
+          {/* Un mois vide mène au dernier mois tradé au lieu de laisser chercher. */}
+          {!hasTrades && lastTradedMonth && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="mt-4"
+              onClick={() => navigateTo(lastTradedMonth)}
+            >
+              {`${MONTHS[lastTradedMonth.month]} ${lastTradedMonth.year}`}
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+            </Button>
+          )}
           {hasTrades && (
             <PnlCurve
               steps={monthSteps}
@@ -623,7 +640,7 @@ function AccountCalendarPage({
           </div>
 
           {/* En-têtes des jours (bureau) : libellés nus, alignés sur les cases. */}
-          <div className="cal-dow-row hidden px-2 pt-2 md:grid md:px-4">
+          <div className="cal-dow-row hidden pt-2 md:grid">
             {DAYS.map((d, i) => (
               <div key={d + i} className={cn("cal-dow", i >= 5 && "cal-dow-weekend")}>
                 {d}
@@ -634,7 +651,7 @@ function AccountCalendarPage({
 
           {/* LA GRILLE DE BUREAU — 7 jours + le total de la semaine. */}
           <div
-            className="hidden flex-col gap-1.5 p-2 md:flex md:gap-2 md:p-4"
+            className="cal-grid hidden flex-col md:flex"
             style={{ "--cal-rows": calendarRows.length } as CSSProperties}
           >
             {calendarRows.map((row, rowIdx) => {
@@ -700,7 +717,7 @@ function AccountCalendarPage({
             trades le week-end. */}
           <div
             className={cn(
-              "grid shrink-0 gap-0.5 px-1 pt-2 md:hidden",
+              "grid shrink-0 pt-2 md:hidden",
               hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
             )}
           >
@@ -714,7 +731,7 @@ function AccountCalendarPage({
             )}
             <div className="cal-dow cal-dow-week">{t("calendar.weekShort")}</div>
           </div>
-          <div className="flex flex-col gap-0.5 p-1 md:hidden">
+          <div className="flex flex-col pt-1 md:hidden">
             {calendarRows.map((row, rowIdx) => {
               const week = weekTotals[rowIdx];
               const weekHasTrades = week.trades + week.outsideTrades > 0;
@@ -726,7 +743,7 @@ function AccountCalendarPage({
                 <div
                   key={row[0].date}
                   className={cn(
-                    "cal-row-m pm-item grid gap-0.5",
+                    "cal-row-m pm-item grid",
                     hasWeekendTrades ? "cal-m-grid-7" : "cal-m-grid-6",
                   )}
                   style={{ "--d": `${0.14 + rowIdx * 0.035}s` } as CSSProperties}

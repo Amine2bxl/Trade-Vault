@@ -116,7 +116,7 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
       {!active || !result ? (
         <div className="mt-3 space-y-3">
           {pickers}
-          <Button size="sm" onClick={() => void start(null)}>
+          <Button size="sm" variant="accent" onClick={() => void start(null)}>
             {t("experiment.start")}
           </Button>
         </div>
@@ -155,7 +155,7 @@ export function ProgressExperimentCard({ trades }: { trades: Trade[] }) {
           <p className="tv-hint">{t("experiment.caveat")}</p>
           <div className="flex flex-wrap gap-2 pt-1">
             {result.status === "complete" && (
-              <Button size="sm" onClick={() => void close("completed")}>
+              <Button size="sm" variant="accent" onClick={() => void close("completed")}>
                 {t("experiment.complete")}
               </Button>
             )}

@@ -27,6 +27,7 @@ import { formatMoney } from "@/shared/currency";
 import { BehaviorScenarioCard } from "./BehaviorScenarioCard";
 import { ProgressExperimentCard } from "./ProgressExperimentCard";
 import { MistakesCurve } from "./MistakesCurve";
+import "./mistakes.css";
 import { Voie, BandeFamilles, ApresPerte, TON_VOIE, type VoieId } from "./MistakePlanParts";
 
 interface MistakesProps {
@@ -210,6 +211,9 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
             wrapHint
           />
         </KpiGrid>
+
+        {/* ── OÙ ELLES TOMBENT DANS LE PARCOURS ── */}
+        <MistakesCurve trades={trades} />
 
         {/* ── 1 · LE CLASSEMENT DES ERREURS ── */}
         <Card className="animate-fade-in-up overflow-hidden">
@@ -440,87 +444,40 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           )}
         </Card>
 
-        {/* ── 3 · EST-CE QUE ÇA S'AMÉLIORE ? ── */}
-        <Card className="animate-fade-in-up stagger-1 px-4 py-4 md:px-5">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-            <h2 className="tv-title">{t("mistakes.progressTitle")}</h2>
-          </div>
-
-          <div className="mt-4 grid gap-x-4 gap-y-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:gap-8">
-            <div className="min-w-0">
-              <div className="tv-label text-slate-500">{t("mistakes.ratePerTrade")}</div>
-              {rate.recent ? (
-                <>
-                  <div className="tv-figure mt-1.5 text-[2rem] leading-none text-white md:text-[2.5rem]">
-                    {(rate.recent.incidents / rate.recent.trades).toFixed(2)}
-                  </div>
-                  {rate.deltaPct === null ? (
-                    <p className="tv-row-label mt-1.5 max-w-[190px]">{t("mistakes.rateNoBase")}</p>
-                  ) : (
-                    <p
-                      className={cn(
-                        "mt-1.5 flex max-w-[190px] items-baseline gap-1.5 text-xs font-bold",
-                        rate.deltaPct < 0
-                          ? "text-slate-200"
-                          : rate.deltaPct > 0
-                            ? "text-[var(--tv-chart-red)]"
-                            : "text-slate-400",
-                      )}
-                    >
-                      <span className="tv-figure">
-                        {rate.deltaPct > 0 ? "+" : ""}
-                        {rate.deltaPct}%
-                      </span>
-                      <span className="font-normal text-slate-500">
-                        {rate.deltaPct < 0
-                          ? t("mistakes.rateImproving")
-                          : rate.deltaPct > 0
-                            ? t("mistakes.rateWorsening")
-                            : t("mistakes.rateStable")}
-                      </span>
-                    </p>
-                  )}
-                </>
-              ) : (
-                <p className="tv-row-label mt-1.5 max-w-[190px]">{t("mistakes.rateNoBase")}</p>
-              )}
+        {/* ── 3 · EST-CE QUE ÇA S'AMÉLIORE ? ──
+            Le taux et son évolution sont déjà dans la réglette du haut : ici,
+            seulement les semaines, et seulement quand il y en a à comparer. */}
+        {b.weeklyTrend.length > 1 && (
+          <Card className="px-4 py-4 md:px-5">
+            <h2 className="tv-title">{t("mistakes.weeklyTrend")}</h2>
+            <div className="mt-3 h-[132px]">
+              <ResponsiveContainer debounce={100} width="100%" height="100%">
+                <BarChart data={b.weeklyTrend} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
+                  <XAxis dataKey="week" tick={AXIS_TICK} axisLine={false} tickLine={false} />
+                  <YAxis hide allowDecimals={false} />
+                  <Tooltip
+                    {...tooltipStyle}
+                    cursor={{ fill: "rgba(148,163,184,.06)" }}
+                    formatter={(value: number | string) => [`${value}`, t("mistakes.incidents")]}
+                  />
+                  <Bar
+                    dataKey="count"
+                    radius={BAR_RADIUS}
+                    maxBarSize={36}
+                    fill="rgba(255,255,255,0.42)"
+                    {...chartAnimation}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
             </div>
+          </Card>
+        )}
 
-            {b.weeklyTrend.length > 1 && (
-              <div className="min-w-0">
-                <div className="tv-label mb-1.5 text-slate-500">{t("mistakes.weeklyTrend")}</div>
-                <div className="h-[104px]">
-                  <ResponsiveContainer debounce={100} width="100%" height="100%">
-                    <BarChart
-                      data={b.weeklyTrend}
-                      margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
-                    >
-                      <XAxis dataKey="week" tick={AXIS_TICK} axisLine={false} tickLine={false} />
-                      <YAxis hide allowDecimals={false} />
-                      <Tooltip
-                        {...tooltipStyle}
-                        cursor={{ fill: "rgba(148,163,184,.06)" }}
-                        formatter={(value: number | string) => [
-                          `${value}`,
-                          t("mistakes.incidents"),
-                        ]}
-                      />
-                      <Bar
-                        dataKey="count"
-                        radius={BAR_RADIUS}
-                        fill="rgba(255,255,255,0.30)"
-                        {...chartAnimation}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            )}
-          </div>
-        </Card>
-
-        <BehaviorScenarioCard trades={trades} />
-        <ProgressExperimentCard trades={trades} />
+        {/* ── 4 · ESSAYER UNE RÈGLE : le scénario à gauche, l'essai à droite ── */}
+        <div className="grid gap-3 md:gap-4 lg:grid-cols-2 lg:[&>:only-child]:col-span-2">
+          <BehaviorScenarioCard trades={trades} />
+          <ProgressExperimentCard trades={trades} />
+        </div>
 
         {adherence.length > 0 && (
           <Card className="p-3 md:p-4">
@@ -577,9 +534,6 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
             </div>
           </Card>
         )}
-
-        {/* En bas : la courbe d'equity en particules et ses chiffres. */}
-        <MistakesCurve trades={trades} />
       </ScrollArea>
     </PageContainer>
   );
