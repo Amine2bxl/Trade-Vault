@@ -506,3 +506,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Règles : lignes de texte avec case carrée, nature de la règle en petit, croix pour effacer ; le formulaire d'ajout est à plat (liste déroulante pour le type, champs en ligne, action texte).
 - Setups : blocs numérotés à même le document, nom en champ souligné au focus, conditions et invalidation sur deux colonnes. Actions en texte (« Ajouter un setup »), jamais en bouton pastille.
 - CSS : `tradingplan.css` réécrit entier en classes `tvplan-*` plates (thème, filets, typographie), responsive sans débordement à 390 px.
+
+## D-057 — Bouton de téléchargement animé (reprise du « Download Button » beUI)
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-044
+- Contexte : le propriétaire veut l'animation du Download Button de beUI (le bouton entier devient la barre de progression) dans les téléchargements de l'app.
+- Composant : `src/shared/ui/DownloadButton.tsx` + `download-button.css`, avec `motion/react` (déjà présent). Reproduction fidèle décrite par la fiche beUI : remplissage qui balaie la pilule avec bord avant lumineux et rayures qui défilent ; libellé dessiné deux fois, la copie supérieure blanche découpée à la progression (`clip-path`), donc l'encre passe au blanc exactement où le remplissage passe ; pourcentage dans une case fixe ; flèche qui plonge dans le bac en boucle ; à la fin la pilule se replie en pastille ronde avec coche qui éclot, puis se rouvre pendant que la couleur se vide ; un rejet remet le bouton sur « Télécharger ».
+- Accessibilité : vrai bouton, `aria-busy` pendant le travail, barre de progression nommée pour lecteurs d'écran, copie blanche masquée, nom « Téléchargé » à la fin et région vivante polie. En mouvement réduit : pas de rayures ni de flèche animée, pas de ressort, repli sans ressort.
+- Intégration : export CSV du journal (bouton visible dans l'en-tête, plus dans le menu « More » qui se fermait au clic), et téléchargement des fichiers joints dans l'aperçu d'un trade (lecture en flux avec vraie progression, `src/app/utils/download.ts`). Clés `common.download*` ajoutées en anglais et en français.
+- Le son (option `sound` de beUI) n'est pas repris : l'app n'a pas de fournisseur de sons.

@@ -11,7 +11,6 @@ import {
   Eye,
   Pencil,
   Share2,
-  Download,
   FileText,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
@@ -36,6 +35,8 @@ import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import Lightbox from "@/app/components/Lightbox";
 import { Modal, RichTextarea } from "@/shared/ui";
+import { DownloadButton } from "@/shared/ui/DownloadButton";
+import { downloadUrlWithProgress } from "@/app/utils/download";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import { lazyPage } from "@/shared/lazy-page";
 import { useIsNarrowNow } from "@/app/hooks/useIsNarrow";
@@ -651,16 +652,20 @@ export default function TradeDetailModal({
                                 >
                                   {file.name}
                                 </a>
-                                <a
-                                  href={attachmentUrls[file.path] ?? undefined}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  aria-label={`${t("common.view")} ${file.name}`}
-                                  title={t("common.view")}
-                                  className="tv-tdetail-filebtn"
-                                >
-                                  <Download className="h-3.5 w-3.5" />
-                                </a>
+                                <DownloadButton
+                                  className="tv-tdetail-dl"
+                                  labels={{
+                                    download: t("common.download"),
+                                    downloading: t("common.downloading"),
+                                    downloaded: t("common.downloaded"),
+                                    progress: t("common.downloadProgress"),
+                                  }}
+                                  onDownload={async (report) => {
+                                    const url = attachmentUrls[file.path];
+                                    if (!url) throw new Error("missing attachment url");
+                                    await downloadUrlWithProgress(url, file.name, report);
+                                  }}
+                                />
                               </li>
                             ))}
                           </ul>

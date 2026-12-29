@@ -10,7 +10,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Trash,
-  Download,
   Target,
   ClipboardCheck,
 } from "@/shared/ui/icons";
@@ -25,6 +24,7 @@ import {
   directionBadgeClass,
 } from "@/domain/tradeCalcs";
 import { exportTradesCSV } from "./exportCsv";
+import { DownloadButton } from "@/shared/ui/DownloadButton";
 import { cn } from "@/shared/ui/cn";
 import { stripRichText } from "@/shared/richText";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -457,6 +457,24 @@ export default function Journal({
   const headerActions = useMemo(
     () => (
       <div className="flex items-center gap-2 shrink-0">
+        <DownloadButton
+          labels={{
+            download: t("common.exportCsv"),
+            downloading: t("common.downloading"),
+            downloaded: t("common.downloaded"),
+            progress: t("common.downloadProgress"),
+          }}
+          onDownload={async (report) => {
+            // L'export local est quasi instantané : la progression suit les
+            // étapes réelles (préparation, écriture du fichier, fin).
+            report(0.15);
+            await new Promise((r) => setTimeout(r, 140));
+            exportTradesCSV(trades);
+            report(0.7);
+            await new Promise((r) => setTimeout(r, 180));
+            report(1);
+          }}
+        />
         <PageControls label={t("common.more")} closeOnAction>
           {pendingReview.length > 0 && (
             <Button
@@ -475,12 +493,6 @@ export default function Journal({
           )}
           {/* Le raccourci « Brokers » est retiré tant que la page est masquée
               (voir `HIDDEN_PAGES`). */}
-          <Button variant="subtle" size="sm" onClick={() => exportTradesCSV(trades)}>
-            <Download className="w-3.5 h-3.5" />
-            <span className="sr-only md:not-sr-only md:whitespace-nowrap">
-              {t("common.exportCsv")}
-            </span>
-          </Button>
           <Button
             variant="subtle"
             size="sm"
