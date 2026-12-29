@@ -1605,7 +1605,6 @@ const en = {
   "reports.generateAll": "Generate all ({n})",
   "reports.generateOne": "Generate",
   "reports.generatedN": "{n} reports generated.",
-  "reports.available": "Reports to generate",
   "reports.upToDate": "Every closed month has its report.",
   "reports.tkMistakeObserved":
     "Trades tagged {mistake}: {n} [occurrence|occurrences]; combined P&L {pnl}.",
@@ -1614,6 +1613,8 @@ const en = {
     "A trade can have multiple tags. These figures are observations, not estimated avoidable losses.",
   "reports.legacyWarning":
     "This archived report predates the verified calculation methods. Unverifiable metrics are hidden until recalculated.",
+  "reports.otherTrades":
+    "The trades shown in the app do not add up to this report: it may cover several accounts, or trades changed since. The curve, daily results and sessions are hidden.",
   "reports.recalculate": "Recalculate safely",
   "reports.allAccounts": "All accounts",
   "experiment.title": "Experiment: a pause after losses",
@@ -1741,8 +1742,6 @@ const en = {
   "reports.progressDays": "Day {d} of {n} · data through {date}",
   "reports.provisionalNote":
     "Month in progress — these figures are provisional and will keep changing until the month closes.",
-  "reports.prevMonth": "Previous month",
-  "reports.nextMonth": "Next month",
   "reports.pickMonth": "Choose a month",
   "reports.coverAccount": "Account",
   "reports.coverPeriod": "Period",

@@ -1550,7 +1550,6 @@ const fr: Dict = {
   "reports.generateAll": "Tout générer ({n})",
   "reports.generateOne": "Générer",
   "reports.generatedN": "{n} rapports générés.",
-  "reports.available": "Rapports à générer",
   "reports.upToDate": "Chaque mois clos a son rapport.",
   "reports.tkMistakeObserved":
     "Trades marqués « {mistake} » : {n} [mention~mentions], P&L cumulé {pnl}.",
@@ -1559,6 +1558,8 @@ const fr: Dict = {
     "Un trade peut comporter plusieurs erreurs. Ce P&L observé ne mesure pas des pertes évitables.",
   "reports.legacyWarning":
     "Ce rapport archivé utilise d'anciens calculs. Les métriques non vérifiables sont masquées jusqu'au recalcul.",
+  "reports.otherTrades":
+    "Les trades affichés dans l'app ne correspondent pas à ce rapport : il peut couvrir plusieurs comptes, ou des trades ont changé depuis. La courbe, les jours et les sessions sont masqués.",
   "reports.recalculate": "Recalculer",
   "reports.allAccounts": "Tous les comptes",
   "experiment.title": "Expérience : une pause après des pertes",
@@ -1688,8 +1689,6 @@ const fr: Dict = {
   "reports.progressDays": "Jour {d} sur {n} · données jusqu'au {date}",
   "reports.provisionalNote":
     "Mois en cours — ces chiffres sont provisoires et continueront d'évoluer jusqu'à la clôture du mois.",
-  "reports.prevMonth": "Mois précédent",
-  "reports.nextMonth": "Mois suivant",
   "reports.pickMonth": "Choisir un mois",
   "reports.coverAccount": "Compte",
   "reports.coverPeriod": "Période",

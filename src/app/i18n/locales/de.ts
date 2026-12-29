@@ -198,6 +198,8 @@ const de: Dict = {
   "push.iosStep1": "Tippen Sie in Safari auf die Teilen-Schaltfläche",
   "push.iosStep2": 'Scrollen Sie nach unten und tippen Sie auf „Zum Home-Bildschirm"',
   "push.iosStep3": "Öffnen Sie LUNEA über Ihren Home-Bildschirm",
+  "reports.otherTrades":
+    "Die in der App angezeigten Trades passen nicht zu diesem Bericht: Er kann mehrere Konten umfassen, oder Trades wurden seither geändert. Kurve, Tage und Sessions sind ausgeblendet.",
 };
 
 export default de;

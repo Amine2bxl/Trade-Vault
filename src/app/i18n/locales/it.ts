@@ -195,6 +195,8 @@ const it: Dict = {
   "push.iosStep1": "Tocca il pulsante Condividi in Safari",
   "push.iosStep2": 'Scorri e tocca "Aggiungi alla schermata Home"',
   "push.iosStep3": "Apri LUNEA dalla schermata Home",
+  "reports.otherTrades":
+    "I trade mostrati nell'app non corrispondono a questo report: può coprire più conti, oppure alcuni trade sono cambiati. La curva, i giorni e le sessioni sono nascosti.",
 };
 
 export default it;

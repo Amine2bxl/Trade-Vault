@@ -44,6 +44,7 @@ absent s'écrit « inconnu ».
 | 2026-12-29 | Hermes (Mac) | Nous Portal | TV-001 | Disponibilité | 1 | 8 332 en tout (M) | compris | inconnu ; offre gratuite | oui |
 | 2026-12-29 | Codex (Mac) | ChatGPT | TV-001 | Disponibilité | 1 | inconnu | aucune : refusé | inconnu | oui : limite constatée |
 | 2026-12-29 | OpenCode (Windows) | OpenCode, `deepseek-v4.1-flash-free` | TV-001, TV-015 | Disponibilité, puis code | 2 tâches | inconnu | inconnu | 0 : modèle affiché gratuit (F) | oui |
+| 2026-12-29 | OpenCode (Windows) | OpenCode, `deepseek-v4.1-flash-free` | TV-027 | Relecture d'un diff de 40 Ko | 2 | inconnu | aucune : délai dépassé (150 s, puis 540 s) | 0 : modèle affiché gratuit (F) | non |
 | 2026-12-29 | Hermes (Windows) | inconnu | TV-001 | Disponibilité | 1 | inconnu | inconnu | inconnu | oui |
 
 ## Constats
