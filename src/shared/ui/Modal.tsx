@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./cn";
+import { focusPlace, loopTarget, tabStops } from "./focusLoop";
 import { acquireBodyScrollLock } from "./scrollLock";
 
 /**
@@ -15,9 +16,17 @@ import { acquireBodyScrollLock } from "./scrollLock";
  * passent que ce qui les distingue (largeur, hauteur, mise en page).
  *
  * Adds what the hand-rolled copies lacked: `Esc` to close, background
- * scroll-lock, `role="dialog"` + `aria-modal`, and a focusable panel. Renders
- * inline (no portal) to keep the same SSR behaviour the app relies on.
+ * scroll-lock, `role="dialog"` + `aria-modal`, and a focusable panel.
+ *
+ * LE CLAVIER RESTE DANS LA FENÊTRE : Tab boucle sur ses contrôles, et le focus
+ * revient à l'élément d'ouverture quand elle se ferme. Une liste ouverte
+ * par-dessus garde son propre clavier (voir `focusLoop`).
  */
+
+/** Les fenêtres ouvertes, de la première à la dernière. Seule celle du dessus
+ *  répond au clavier : Échap sur une confirmation ne ferme pas le formulaire
+ *  qui l'a demandée. */
+const openPanels: HTMLElement[] = [];
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -65,21 +74,49 @@ export function Modal({
   children,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
+  // Lu par l'effet sans le relancer : beaucoup d'appelants recréent `onClose` à
+  // chaque rendu, et un effet relancé pendant la saisie déplacerait le focus.
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+  // L'élément d'ouverture se lit AVANT le rendu : un `autoFocus` de la fenêtre a
+  // déjà pris le focus quand l'effet s'exécute.
+  const openerRef = useRef<Element | null>(null);
+  const wasOpenRef = useRef(false);
+  if (open !== wasOpenRef.current) {
+    wasOpenRef.current = open;
+    if (open && typeof document !== "undefined") openerRef.current = document.activeElement;
+  }
 
-  // Esc-to-close + optional background scroll-lock while open.
   useEffect(() => {
-    if (!open) return;
+    const panel = panelRef.current;
+    if (!open || !panel) return;
+    const opener = openerRef.current;
+    openPanels.push(panel);
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (openPanels[openPanels.length - 1] !== panel) return;
+      if (e.key === "Escape") onCloseRef.current();
+      if (e.key !== "Tab" || e.defaultPrevented) return;
+      const active = document.activeElement as HTMLElement | null;
+      const target = loopTarget(tabStops(panel), active, focusPlace(panel, active), e.shiftKey);
+      if (!target) return;
+      e.preventDefault();
+      target.focus();
     };
     document.addEventListener("keydown", onKey);
     const releaseScroll = lockScroll ? acquireBodyScrollLock() : () => {};
-    if (focusPanel) panelRef.current?.focus();
+    if (focusPanel) panel.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
+      openPanels.splice(openPanels.indexOf(panel), 1);
       releaseScroll();
+      // Rendre le focus, sauf s'il a déjà été placé ailleurs par l'action qui a
+      // fermé la fenêtre.
+      const active = document.activeElement;
+      const lost = !active || active === document.body || panel.contains(active);
+      if (lost && opener instanceof HTMLElement && opener.isConnected && opener !== document.body)
+        opener.focus({ preventScroll: true });
     };
-  }, [open, onClose, lockScroll, focusPanel]);
+  }, [open, lockScroll, focusPanel]);
 
   if (!open) return null;
 
