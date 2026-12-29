@@ -33,9 +33,13 @@ Dans cet ordre, en s'arrêtant au premier qui suffit :
 1. Une commande : `grep`, tests, typecheck, documentation du dépôt.
 2. [`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md) : la réponse y est peut-être déjà.
 3. Modèle local (Ollama), pour un texte court et sans enjeu.
-4. Modèle gratuit ou déjà compris dans un abonnement.
-5. Modèle payé à l'usage : seulement avec un plafond fixé dans
-   [`AI_USAGE_BUDGET.md`](AI_USAGE_BUDGET.md).
+4. Modèle gratuit ou déjà compris dans un abonnement, listé « utilisable » dans
+   [`AI_PROVIDER_REGISTRY.md`](AI_PROVIDER_REGISTRY.md).
+5. Modèle payé à l'usage ou de facturation inconnue : seulement avec un plafond
+   fixé dans [`AI_USAGE_BUDGET.md`](AI_USAGE_BUDGET.md).
+
+Le bon modèle est le moins cher qui réussit la tâche de façon fiable. Chaque
+appel externe s'ajoute au journal du budget.
 
 La même question n'est posée à plusieurs modèles que pour une décision difficile
 à défaire. Aucune donnée d'utilisateur, aucun secret et aucune faille non

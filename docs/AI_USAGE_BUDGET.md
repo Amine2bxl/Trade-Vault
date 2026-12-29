@@ -2,20 +2,50 @@
 
 ## Plafonds
 
-| Poste | Plafond | État |
-| --- | --- | --- |
-| Modèles payés à l'usage | **aucun plafond fixé** | Interdits jusqu'à décision du propriétaire |
-| Modèles locaux | sans objet | Autorisés |
-| Offres gratuites et abonnements | limite du fournisseur | Autorisés ; on s'arrête à la limite, sans contourner |
+Fixés par le propriétaire (OWN-7). Aucun chiffre n'est supposé à sa place.
 
-Quand un plafond existe : à 80 %, seules les tâches en cours continuent ; à
-100 %, tout appel payant s'arrête.
+| Limite | Valeur |
+| --- | --- |
+| Par jour | non fixée |
+| Par semaine | non fixée |
+| Par fournisseur | non fixée |
+| Par tâche | non fixée |
+| Seuil d'alerte | non fixé |
+| Seuil d'arrêt | non fixé |
+
+**Tant que rien n'est fixé** : aucun appel payé à l'usage ou de facturation
+inconnue. Restent permis les outils locaux, les modèles locaux, les offres
+gratuites et les sessions Claude ouvertes par le propriétaire.
+
+## Quand un seuil est atteint
+
+- **Alerte** : prévenir le coordinateur de la machine ; plus d'appel facultatif.
+- **Arrêt** : tout appel payant s'arrête. Outil local, ou réaffectation. Dépasser
+  un plafond demande l'accord du propriétaire, avant l'appel.
+
+## Avant un appel externe
+
+1. La réponse est-elle dans la documentation ou [`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md) ?
+2. Un autre agent s'en occupe-t-il déjà ([`TASK_BOARD.md`](TASK_BOARD.md)) ?
+3. Un script ou un modèle local suffit-il ?
+4. La question contient-elle un secret, une donnée d'utilisateur ou une faille
+   non corrigée ? Alors elle ne part pas.
 
 ## Journal
 
-Noter les appels externes qui comptent. Une consommation non affichée par le
-fournisseur s'écrit « non mesurée » : elle ne s'estime pas.
+Origine des chiffres : **M** mesuré sur la machine, **F** donné par le
+fournisseur, **E** estimé par un outil d'après un tarif public. Un chiffre
+absent s'écrit « inconnu ».
 
-| Date | Service | But | Consommation |
-| --- | --- | --- | --- |
-| 2026-12-29 | Ollama, Groq, Nous, Codex | Une question d'un mot chacun, pour vérifier la disponibilité | non mesurée |
+| Date | Agent | Fournisseur, modèle | Tâche | But | Appels | Entrée | Sortie | Coût | Utile |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | OpenCode (Mac) | Groq, `gpt-oss-120b` | TV-001 | Disponibilité | 1 | 6 341 (M) | 10, plus 21 de réflexion (M) | 0,002 $ (E) ; facturé : inconnu | oui |
+| 2026-12-29 | OpenCode (Mac) | Ollama, `qwen2.5-coder:7b` | TV-001 | Disponibilité | 1 | environ 2 100 en tout (M) | compris | 0 | oui |
+| 2026-12-29 | Hermes (Mac) | Nous Portal | TV-001 | Disponibilité | 1 | 8 332 en tout (M) | compris | inconnu ; offre gratuite | oui |
+| 2026-12-29 | Codex (Mac) | ChatGPT | TV-001 | Disponibilité | 1 | inconnu | aucune : refusé | inconnu | oui : limite constatée |
+
+## Constats
+
+- Une question d'un mot coûte 6 000 à 8 000 jetons par OpenCode ou Hermes : leurs
+  consignes partent à chaque appel. Regrouper les petites demandes, ou appeler
+  Ollama directement (31 jetons d'entrée pour la même question).

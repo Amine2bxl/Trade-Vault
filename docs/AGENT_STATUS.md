@@ -1,7 +1,8 @@
 # État des agents
 
 Seul ce qui a été vérifié compte comme disponible. Vérifié : une question d'un
-mot, envoyée depuis un dossier vide, a reçu une réponse.
+mot, envoyée depuis un dossier vide, a reçu une réponse. En cas de panne :
+[`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md).
 
 ## Mac — vérifié le 2026-12-29
 
@@ -25,4 +26,5 @@ mot, envoyée depuis un dossier vide, a reçu une réponse.
 
 ## Travail en cours
 
-Voir [`TASK_BOARD.md`](TASK_BOARD.md) : une tâche n'est pas recopiée ici.
+Tâches : [`TASK_BOARD.md`](TASK_BOARD.md). Points de reprise :
+[`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md).

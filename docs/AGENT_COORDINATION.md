@@ -9,7 +9,7 @@ pas poussée n'existe pas pour l'autre machine.
 | --- | --- | --- |
 | Propriétaire | humain | Fusion dans `main`, production, migrations, dépenses, arbitrage final |
 | Directeur technique | Claude Mac | Feuille de route, architecture, accords sur les fichiers partagés, intégration |
-| Coordinateur adjoint | Claude Windows | Coordination des agents Windows ; remplace le directeur technique en son absence |
+| Coordinateur adjoint | Claude Windows | Coordination des agents Windows ; relais temporaire de Claude Mac ([`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md)) |
 | Agent | tout autre agent | Une tâche à la fois, dans ses fichiers réservés |
 
 ## Branches
