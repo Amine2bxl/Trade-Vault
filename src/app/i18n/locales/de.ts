@@ -204,6 +204,8 @@ const de: Dict = {
   "lab.streakDist": "Längste Verlustserie",
   "reports.otherTrades":
     "Die in der App angezeigten Trades passen nicht zu diesem Bericht: Er kann mehrere Konten umfassen, oder Trades wurden seither geändert. Kurve, Tage und Sessions sind ausgeblendet.",
+  "journal.afterWin": "Nach einem Gewinn",
+  "trade.removeConfluenceConfirm": "„{name}“ aus deinen Konfluenzen entfernen?",
 };
 
 export default de;

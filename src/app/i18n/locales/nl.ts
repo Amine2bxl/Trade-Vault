@@ -203,6 +203,8 @@ const nl: Dict = {
   "lab.streakDist": "Langste verliesreeks",
   "reports.otherTrades":
     "De trades in de app komen niet overeen met dit rapport: het kan meerdere accounts omvatten, of trades zijn sindsdien gewijzigd. De curve, dagen en sessies zijn verborgen.",
+  "journal.afterWin": "Na een winst",
+  "trade.removeConfluenceConfirm": "“{name}” uit je confluenties verwijderen?",
 };
 
 export default nl;

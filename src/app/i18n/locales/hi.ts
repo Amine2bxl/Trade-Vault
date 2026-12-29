@@ -202,6 +202,8 @@ const hi: Dict = {
   "lab.streakDist": "सबसे लंबी हार की श्रृंखला",
   "reports.otherTrades":
     "ऐप में दिख रहे ट्रेड इस रिपोर्ट से मेल नहीं खाते: इसमें कई खाते हो सकते हैं, या ट्रेड बाद में बदले गए हैं। कर्व, दैनिक नतीजे और सेशन छिपाए गए हैं।",
+  "journal.afterWin": "लाभ के बाद",
+  "trade.removeConfluenceConfirm": "क्या “{name}” को अपने कॉन्फ्लुएंस से हटाएँ?",
 };
 
 export default hi;

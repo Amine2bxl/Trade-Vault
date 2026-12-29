@@ -1080,6 +1080,7 @@ const en = {
   "trade.slippage": "Slippage",
   "trade.fillRequired": "Symbol, risk and result are needed to save",
   "trade.draftBadge": "Draft",
+  "trade.removeConfluenceConfirm": "Remove “{name}” from your confluences?",
   "trade.discardDraft": "Delete draft",
   "trade.discardDraftConfirm": "Are you sure you want to delete this draft?",
   "common.irreversible": "This action cannot be undone.",
@@ -1809,6 +1810,7 @@ const en = {
   // Journal
   "journal.searchPlaceholder": "Symbol, strategy, notes…",
   "journal.fromJarvis": "from Jarvis",
+  "journal.afterWin": "After a win",
 
   // Demo / example trades
   "journal.exampleBadge": "Example",

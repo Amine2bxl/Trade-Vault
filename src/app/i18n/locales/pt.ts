@@ -202,6 +202,8 @@ const pt: Dict = {
   "lab.streakDist": "Maior sequência de perdas",
   "reports.otherTrades":
     "As operações mostradas na app não correspondem a este relatório: pode abranger várias contas, ou algumas operações mudaram. A curva, os dias e as sessões estão ocultos.",
+  "journal.afterWin": "Depois de um ganho",
+  "trade.removeConfluenceConfirm": "Remover “{name}” das suas confluências?",
 };
 
 export default pt;

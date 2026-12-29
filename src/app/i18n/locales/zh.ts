@@ -199,6 +199,8 @@ const zh: Dict = {
   "lab.streakDist": "最长连续亏损",
   "reports.otherTrades":
     "应用中显示的交易与此报告不一致：报告可能涵盖多个账户，或交易此后有改动。曲线、每日结果和时段已隐藏。",
+  "journal.afterWin": "盈利之后",
+  "trade.removeConfluenceConfirm": "要从你的共振因素中移除“{name}”吗？",
 };
 
 export default zh;

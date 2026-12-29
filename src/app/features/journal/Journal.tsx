@@ -31,6 +31,7 @@ import { stripRichText } from "@/shared/richText";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
+import { linkedFilterParts } from "./linkedFilter";
 import TradeDetailModal from "./TradeDetailModal";
 import { PnlFigure } from "@/app/trading/PnlFigure";
 import { PnlCurve } from "@/app/trading/PnlCurve";
@@ -347,6 +348,10 @@ export default function Journal({
   };
 
   const jours = useMemo(() => weekdayNames(intlLocale(lang)), [lang]);
+  const linkedParts = useMemo(
+    () => linkedFilterParts(deepFilter, t, jours),
+    [deepFilter, t, jours],
+  );
 
   /* Le compteur du bouton « Filtres » ne compte QUE ce qui est dans la
      feuille. La recherche et le segment Résultat restent visibles à l'écran :
@@ -361,13 +366,15 @@ export default function Journal({
     setStrategies([]);
     setDays([]);
     setFavoritesOnly(false);
+    setDeepFilter({});
   };
 
   const activeFilterCount =
     sheetFilterCount +
     (resultFilter !== "all" ? 1 : 0) +
     (searchQuery.trim() ? 1 : 0) +
-    (favoritesOnly ? 1 : 0);
+    (favoritesOnly ? 1 : 0) +
+    (linkedParts.length > 0 ? 1 : 0);
 
   /* LES SETUPS PROPOSÉS — CEUX QU'IL A TRADÉS, LES PLUS FRÉQUENTS D'ABORD.
      La liste mêlait les presets du produit à ses setups : une quinzaine de
@@ -677,6 +684,35 @@ export default function Journal({
   return (
     <PageContainer>
       <div className="flex flex-col">
+        {/* UN LIEN A RÉDUIT LE JOURNAL (page Erreurs, statistiques, Jarvis…). Il se
+            dit AVANT les totaux : ils ne portent que sur ces trades, et se
+            liraient sinon comme ceux du compte. */}
+        {linkedParts.length > 0 && (
+          <div
+            role="status"
+            className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs"
+          >
+            <span className="min-w-0 text-slate-400">
+              {linkedParts.map((part) => (
+                <span key={`${part.label}${part.value}`}>
+                  {part.label && `${part.label} `}
+                  <span className="font-semibold text-white">{part.value}</span>
+                  {" · "}
+                </span>
+              ))}
+              <span className="tv-num">{fill(t("count.trades"), { n: deepLinked.length })}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setDeepFilter({})}
+              className="ml-auto flex shrink-0 items-center gap-1 font-semibold text-slate-400 transition-colors hover:text-white pointer-coarse:-my-2 pointer-coarse:min-h-11 pointer-coarse:pl-3"
+            >
+              {t("common.clear")}
+              <X className="h-3 w-3" />
+            </button>
+          </div>
+        )}
+
         {/* LE RÉSULTAT DE LA SÉLECTION, et le chemin qui y mène. */}
         {filtered.length > 0 && (
           <section className="glass jr-hero dash-arrive">
@@ -703,22 +739,6 @@ export default function Journal({
           </section>
         )}
 
-        {/* Deep-link filter actif — un chip qui permet de revenir à la vue complète */}
-        {deepFilter.trades && deepFilter.trades.length > 0 && (
-          <div className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs">
-            <span className="tv-num text-white font-semibold">
-              {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
-            </span>
-            <button
-              onClick={() => setDeepFilter({})}
-              className="ml-auto flex items-center gap-1 font-semibold text-slate-400 hover:text-white transition-colors"
-            >
-              {t("common.clear")}
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        )}
-
         {/* Recherche directe ; tous les critères dans le même panneau sur PC et mobile. */}
         <div
           className="dash-arrive mb-2.5 flex shrink-0 items-center gap-2 md:mb-3"
@@ -740,6 +760,7 @@ export default function Journal({
             label={t("common.filters")}
             count={activeFilterCount}
             summary={[
+              ...linkedParts.map((part) => part.value),
               favoritesOnly ? t("favorites.only") : "",
               period.kind === "custom"
                 ? `${period.from} – ${period.to}`

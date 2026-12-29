@@ -199,6 +199,8 @@ const ar: Dict = {
   "lab.streakDist": "أطول سلسلة خسائر",
   "reports.otherTrades":
     "الصفقات المعروضة في التطبيق لا تطابق هذا التقرير: قد يشمل عدة حسابات، أو تغيّرت صفقات منذ إنشائه. تم إخفاء المنحنى والأيام والجلسات.",
+  "journal.afterWin": "بعد صفقة رابحة",
+  "trade.removeConfluenceConfirm": "هل تريد إزالة «{name}» من عوامل التوافق لديك؟",
 };
 
 export default ar;
