@@ -35,7 +35,7 @@ Un document par sujet ; une information vit à un seul endroit.
 | [`TASK_BOARD.md`](TASK_BOARD.md) · [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) · [`FILE_OWNERSHIP.md`](FILE_OWNERSHIP.md) · [`PRODUCT_ROADMAP.md`](PRODUCT_ROADMAP.md) | Tâches, fichiers réservés, ordre d'exécution |
 | [`AGENT_STATUS.md`](AGENT_STATUS.md) · [`AGENT_CAPABILITIES.md`](AGENT_CAPABILITIES.md) · [`AGENT_DELEGATION_RULES.md`](AGENT_DELEGATION_RULES.md) · [`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md) | Agents disponibles, capacités, délégation, incidents |
 | [`AI_PROVIDER_REGISTRY.md`](AI_PROVIDER_REGISTRY.md) · [`AI_USAGE_BUDGET.md`](AI_USAGE_BUDGET.md) · [`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md) | IA de développement : services, plafonds, recherches déjà faites |
-| [`SECURITY.md`](SECURITY.md) · [`QA_REPORT.md`](QA_REPORT.md) · [`INTEGRATION_LOG.md`](INTEGRATION_LOG.md) | Règles de sécurité, dernier passage des portes, contributions intégrées |
+| [`SECURITY.md`](SECURITY.md) · [`QA_REPORT.md`](QA_REPORT.md) · [`TV-029_RELECTURE.md`](TV-029_RELECTURE.md) · [`INTEGRATION_LOG.md`](INTEGRATION_LOG.md) | Règles de sécurité, dernier passage des portes, relecture de la refonte, contributions intégrées |
 | [`CHANGELOG.md`](CHANGELOG.md) | Journal des changements structurels |
 
 ## Où modifier une grande feature

@@ -8,7 +8,8 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
-| TV-026 | Claude Mac | `src/styles.css`, `src/app/theme/`, `src/shared/ui/`, `src/app/shell/`, `src/app/trading/`, `src/app/features/` |
+| TV-026 | Claude Mac | `src/styles.css`, `src/app/theme/`, `src/shared/ui/`, `src/app/shell/`, `src/app/trading/`, `src/app/features/`, sauf les fichiers de TV-030 |
+| TV-030 | Claude Windows | `src/app/features/journal/Journal.tsx`, `src/app/features/journal/TradeModal.tsx`, `src/app/features/checklist/checklist.css`, `src/app/theme/argent.css`, `src/shared/ui/Modal.tsx`, `src/shared/ui/Chip.tsx`, et dans `src/styles.css` les seules règles `.tv-dialog*` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
 `TASK_BOARD.md` et dans ce fichier sans demander d'accord. Les autres documents

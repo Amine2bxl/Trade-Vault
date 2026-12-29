@@ -33,7 +33,8 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-026 | P1 | Refonte visuelle : thème, composants communs, tableau de bord, journal, puis les autres écrans (D-042) | en cours | Claude Mac, `claude/tv-026-identite` | |
 | TV-027 | P1 | Refondre la page Statistiques (refonte rouverte par le propriétaire le 2026-12-29) | terminée | Claude Windows, relu par Claude Mac | |
 | TV-028 | P1 | Refondre la page Rapports, puis Monte-Carlo (refonte D-042) | terminée | Claude Windows, relu par Claude Mac | |
-| TV-029 | P1 | Relire la refonte avec un œil neuf : écrans de Claude Mac, fenêtre « Nouveau trade » et mode terminal en 390 px | à prendre | prévu : Claude Windows | |
+| TV-029 | P1 | Relire la refonte avec un œil neuf : écrans de Claude Mac, fenêtre « Nouveau trade » et mode terminal en 390 px | terminée | Claude Windows, points 1 et 2 vérifiés dans le code par Claude Mac, [`TV-029_RELECTURE.md`](TV-029_RELECTURE.md) | |
+| TV-030 | P1 | Corriger les points 1 à 7 de TV-029 : filtre du journal, fond du terminal, focus des fenêtres, « Nouveau trade » à 390 px | en cours | Claude Windows, `claude/tv-030-correctifs` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
@@ -71,6 +72,9 @@ Pour toutes : portes vertes, aucun test affaibli, compte rendu complet.
   rouge réservés au résultat ; 1440 et 390 px ; impression vérifiée ; `flow.mjs` vert ; aucune dépendance ajoutée.
 - **TV-029** : lecture et essais seulement, aucun fichier de l'application modifié ; chaque défaut avec
   écran, taille, étapes et capture ; bloquant ou non.
+- **TV-030** : un commit par point ; le journal filtré l'annonce et se réinitialise, d'où que vienne le
+  filtre ; terminal opaque et plein écran à 390 px ; focus gardé puis rendu, y compris avec une liste
+  ouverte dans la fenêtre ou deux fenêtres superposées ; `flow.mjs` vert.
 - **TV-012** : plus aucun import de `app/` dans `src/modules/` ; textes et chiffres identiques ;
   `ARCHITECTURE.md` §2 mis à jour.
 - **TV-013** : tableau numéro, état, preuve dans le code ; aucune issue fermée ni commentée.
