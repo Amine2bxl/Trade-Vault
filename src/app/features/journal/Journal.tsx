@@ -705,7 +705,7 @@ export default function Journal({
             <button
               type="button"
               onClick={() => setDeepFilter({})}
-              className="ml-auto flex shrink-0 items-center gap-1 font-semibold text-slate-400 transition-colors hover:text-white pointer-coarse:-my-2 pointer-coarse:min-h-11 pointer-coarse:pl-3"
+              className="ml-auto flex shrink-0 items-center gap-1 font-semibold text-slate-400 transition-colors hover:text-white pointer-coarse:-my-2 pointer-coarse:min-h-[44px] pointer-coarse:pl-3"
             >
               {t("common.clear")}
               <X className="h-3 w-3" />
