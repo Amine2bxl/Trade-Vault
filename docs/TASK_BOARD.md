@@ -23,12 +23,13 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-005 | P2 | Historique des marchés : source qui répond 403, à vérifier depuis Vercel | à prendre | | |
 | TV-017 | P1 | Lire les rapports MetaTrader 4 et 5 à l'import | terminée | Claude Mac | |
 | TV-018 | P1 | Synchronisation MetaTrader 5 : conception et revue de sécurité, puis code | à prendre | prévu : Claude Mac | OWN-2 |
-| TV-019 | P1 | Partager un trade ou un mois en image | à prendre | prévu : Claude Mac | |
+| TV-019 | P1 | Partager un trade en image | terminée | Claude Mac | |
+| TV-023 | P2 | Partager un mois en image, sur le même modèle | à prendre | | |
 | TV-020 | P2 | Rendement par prop firm (payouts moins frais) | à prendre | | OWN-1 |
 | TV-021 | P2 | Import Excel (`.xlsx`) | à prendre | | |
 | TV-022 | P2 | Évaluer Recharts 3 : ruptures, poids, tests | en cours | Claude Windows, `claude/tv-022-recharts3` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
-| TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | en cours | Hermes (Mac), essai, lecture seule | |
+| TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
 | TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | en cours | Claude Windows, `claude/tv-016-webhooks` | |
 | TV-006 | P3 | Supprimer `shots4/` | terminée | session du Mac, à identifier | |

@@ -2030,6 +2030,13 @@ const en = {
   "account.typeBacktest": "Backtest",
   "journal.backtestBadge": "Backtest",
   "trade.backtestFrom": "Backtest · {platform}",
+  "shareTrade.title": "Share as image",
+  "shareTrade.showAmount": "Show the amount",
+  "shareTrade.privacy":
+    "Notes, strategy, mistakes, account and size never appear. The image is made on this device.",
+  "shareTrade.share": "Share",
+  "shareTrade.save": "Save image",
+  "shareTrade.failed": "The image couldn't be created or shared. Try again.",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Take profit",
   "platforms.heroTitle": "LUNEA Backtest Sync",

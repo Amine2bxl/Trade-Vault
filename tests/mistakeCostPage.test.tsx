@@ -20,6 +20,8 @@ describe("l'outil public « combien tes erreurs t'ont coûté »", () => {
       `${import.meta.dir}/../src/app/features/journal/csvDates.ts`,
       `${import.meta.dir}/../src/app/features/journal/csvImport.ts`,
       `${import.meta.dir}/../src/app/features/journal/importRescue.ts`,
+      `${import.meta.dir}/../src/app/features/journal/metatraderReport.ts`,
+      `${import.meta.dir}/../src/app/utils/shareImage.ts`,
     ];
     for (const file of files) {
       const source = readFileSync(file, "utf8");

@@ -1980,6 +1980,13 @@ const fr: Dict = {
   "account.typeBacktest": "Backtest",
   "journal.backtestBadge": "Backtest",
   "trade.backtestFrom": "Backtest · {platform}",
+  "shareTrade.title": "Partager en image",
+  "shareTrade.showAmount": "Afficher le montant",
+  "shareTrade.privacy":
+    "Notes, stratégie, erreurs, compte et taille n'apparaissent jamais. L'image est créée sur cet appareil.",
+  "shareTrade.share": "Partager",
+  "shareTrade.save": "Enregistrer l'image",
+  "shareTrade.failed": "L'image n'a pas pu être créée ou partagée. Réessaie.",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Objectif",
   "platforms.heroTitle": "LUNEA Backtest Sync",

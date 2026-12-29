@@ -34,7 +34,7 @@ Après deux semaines de mesures dans `/dev/growth` :
   (TV-017) sont reconnus. Ajouter Excel (TV-021), puis Rithmic, cTrader et IBKR,
   avec de vrais fichiers (G1).
 - Synchronisation MetaTrader 5 : les concurrents l'offrent gratuitement (TV-018).
-- Partager un trade ou un mois en image, montants masqués par défaut (TV-019).
+- Partager en image, montants masqués par défaut : trade fait (TV-019), mois à faire (TV-023).
 - Rendement par prop firm : payouts moins frais (TV-020).
 - Règles de prop firms préchargées (G2).
 - E-mails du premier trade, une fois les clés posées (OWN-3).
