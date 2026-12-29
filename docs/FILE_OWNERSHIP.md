@@ -8,6 +8,7 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
+| TV-007 | Claude Mac | `package.json`, `bun.lock` |
 | TV-009 | Claude Windows | aucun : lecture seule |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans

@@ -14,7 +14,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | --- | --- | --- | --- | --- | --- |
 | TV-001 | P0 | Documents de coordination | terminée | Claude Mac | |
 | TV-009 | P0 | Relire migrations, RLS, authentification, points d'entrée de la PR 273 | en cours | Claude Windows | |
-| TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | à prendre | prévu : Claude Mac | |
+| TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | en cours | Claude Mac, `claude/tv-007-dependances` | |
 | TV-003 | P0 | Parcours complet avec un vrai compte, sur la préversion | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-014 | P1 | Corriger les 15 avertissements `exhaustive-deps` | à prendre | prévu : Claude Mac | |
 | TV-008 | P1 | Évaluer le passage à zod 4 | à prendre | prévu : Claude Windows | TV-007, TV-009 |
