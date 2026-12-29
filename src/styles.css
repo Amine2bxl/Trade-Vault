@@ -4302,85 +4302,10 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 .rp-section + .rp-section {
   border-top: 1px solid var(--tv-border);
 }
-/* `.rp-duo` groupe deux sections courtes que le PDF pose côte à côte. À
-   l'écran il s'efface (`display: contents`) : ses sections restent dans la
-   colonne, et leurs filets de séparation sont repris ici, puisque le
-   regroupement coupe la relation de fratrie que `+` utilise. */
-.rp-duo {
-  display: contents;
-}
-.rp-section + .rp-duo > .rp-section:first-child,
-.rp-duo + .rp-duo > .rp-section:first-child,
-.rp-duo + .rp-section {
-  border-top: 1px solid var(--tv-border);
-}
-
-.rp-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.85rem 1.25rem;
-}
-.rp-verdict {
-  margin-left: auto;
-  text-align: right;
-}
 
 .rp-rule {
   background: linear-gradient(to right, var(--tv-border-strong), transparent);
 }
-
-.rp-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.2rem 0.5rem;
-  border: 1px solid;
-  border-radius: 999px;
-  font-size: 0.63rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.rp-pill-pos {
-  color: var(--tv-chart-green);
-  border-color: rgb(var(--tv-chart-green-rgb) / 0.35);
-  background: rgb(var(--tv-chart-green-rgb) / 0.1);
-}
-.rp-pill-neg {
-  color: var(--tv-chart-red);
-  border-color: rgb(var(--tv-chart-red-rgb) / 0.35);
-  background: rgb(var(--tv-chart-red-rgb) / 0.1);
-}
-
-.rp-kpis {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.55rem;
-}
-/* QUATRE COLONNES SEULEMENT À PARTIR DE 1024px, et pas de 768.
-   Sur une tablette, le rail prend déjà 230px : quatre cases dans les 600px
-   qui restent font 140px chacune, et « Sharpe 1.32 · Sortino 1.87 » y est
-   coupé. La bascule suit la largeur RÉELLE de la colonne de contenu, pas
-   celle de l'écran. */
-@media (min-width: 1024px) {
-  .rp-kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-/* À côté des constats (`.rp-duo`), la demi-feuille est étroite jusqu'à
-   1536px : les quatre cases passent en 2 × 2 (D-028). */
-@media (min-width: 1024px) and (max-width: 1535.98px) {
-  .rp-duo > .rp-kpis:not(:only-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-/* `.rp-kpi` A DISPARU : c'était `.tv-kpi-inset` réécrit — même plaque, même
-   liseré, même rayon, à 0.05rem de rembourrage près. Le rapport porte
-   maintenant la case du produit ; il ne garde en propre que la GRILLE
-   ci-dessus, dont la bascule à 1024px est une décision mesurée. */
 
 /* LA BARRE SEGMENTÉE. Un liseré d'écart entre les segments, pas une bordure :
    deux couleurs pleines qui se touchent se lisent comme une seule masse. */
@@ -4408,66 +4333,12 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   height: 100%;
   border-radius: 999px;
 }
-.rp-barrow {
-  min-width: 0;
-}
-
-.rp-weekgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.9rem;
-}
-.rp-weekcell {
-  min-width: 0;
-}
-
-.rp-momgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
-  gap: 0.55rem;
-}
-.rp-momcell {
-  min-width: 0;
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--tv-border);
-  border-radius: 0.75rem;
-}
 
 /* LE DÉBRIEF — du texte courant, sans encadré ni filet. */
 .rp-debrief {
   font-size: 0.875rem;
   line-height: 1.65;
   color: var(--tv-text-secondary);
-}
-
-/* LE SÉLECTEUR DE PÉRIODE — 32px de haut, la cible tactile minimale. */
-.rp-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  height: 2rem;
-  padding: 0 0.7rem;
-  border: 1px solid var(--tv-border);
-  border-radius: 0.6rem;
-  background: var(--tv-plate-2);
-  color: var(--tv-text-secondary);
-  font-size: 0.72rem;
-  font-weight: 600;
-  white-space: nowrap;
-  transition:
-    background 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
-}
-.rp-chip:hover {
-  background: var(--tv-plate-3);
-  color: var(--tv-text-primary);
-}
-.rp-chip-active {
-  background: var(--tv-plate-3);
-  border-color: var(--tv-border-accent);
-  color: var(--tv-text-primary);
 }
 
 /* Les pièces qui n'existent QUE sur le papier : l'en-tête et le pied de la
@@ -4479,81 +4350,12 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 /* ── LE RAPPORT, CONDENSÉ (Liquid) ─────────────────────────────────────────
    Le verdict en chiffre héros, l'essentiel juste dessous, des sections sans
    sous-titre, les semaines en cellules à barre, le débrief replié. */
-.rp-hero-figure {
-  font: 700 34px/1 var(--font-figure);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.035em;
-}
-@media (min-width: 768px) {
-  .rp-hero-figure {
-    font-size: var(--tv-t-display);
-  }
-}
-.rp-delta {
-  font: 600 12px var(--font-figure);
-  font-variant-numeric: tabular-nums;
-}
-.rp-weekcell {
-  padding: 0.7rem 0.8rem;
-  border-radius: var(--radius-lg);
-  background: var(--tv-plate-2);
-}
-.rp-weekbar {
-  display: block;
-  height: 4px;
-  margin-top: 10px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--tv-plate-3);
-}
-.rp-weekbar > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-}
 @media screen and (min-width: 1024px) {
-  /* Deux sections courtes côte à côte à l'écran aussi : la feuille perd une
-     hauteur entière de section à chaque paire. */
-  .rp-duo {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .rp-duo > .rp-section:only-child {
-    grid-column: 1 / -1;
-  }
-  .rp-duo > .rp-section + .rp-section {
-    border-top: 0;
-    border-left: 1px solid var(--tv-border);
-  }
-  .rp-section + .rp-duo,
-  .rp-duo + .rp-duo {
-    border-top: 1px solid var(--tv-border);
-  }
-  .rp-section + .rp-duo > .rp-section:first-child,
-  .rp-duo + .rp-duo > .rp-section:first-child {
-    border-top: 0;
-  }
 }
 /* Les deux vues de la feuille (Synthèse · Détail). Un enveloppement
    transparent : à l'écran, seule la vue choisie s'affiche ; sur le papier,
    toutes. Le filet de tête de chaque vue est repris ici, puisque
    l'enveloppe coupe la relation de fratrie avec la section précédente. */
-.rp-view {
-  display: contents;
-}
-.rp-view > .rp-section:first-child {
-  border-top: 1px solid var(--tv-border);
-}
-@media not all and (min-width: 1024px) {
-  .rp-view > .rp-duo:first-child > .rp-section:first-child {
-    border-top: 1px solid var(--tv-border);
-  }
-}
-@media screen and (min-width: 1024px) {
-  .rp-view > .rp-duo:first-child {
-    border-top: 1px solid var(--tv-border);
-  }
-}
 /* La note « chiffres provisoires » : sur le papier seulement — à l'écran,
    la pastille « en cours » du verdict la porte déjà. */
 .rp-section.rp-provisional.rp-print-only {
@@ -4584,62 +4386,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-debrief-toggle > svg:last-child {
     display: none;
   }
-}
-/* Les mois clos à rapporter : une bande de puces, pas une liste. */
-.rp-backlog {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  padding: 16px 18px;
-  border: 1px solid var(--tv-border);
-  border-radius: var(--radius-2xl);
-  background: var(--tv-plate-1);
-}
-.rp-backlog-icon {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  flex-shrink: 0;
-  place-items: center;
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.06);
-  color: var(--tv-text);
-}
-.rp-backlog-title {
-  padding-top: 7px;
-  color: var(--tv-text-primary);
-  font-size: 14px;
-  font-weight: 600;
-}
-.rp-backlog-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.rp-backlog-chip {
-  display: inline-flex;
-  height: 34px;
-  align-items: center;
-  gap: 8px;
-  padding: 0 14px 0 10px;
-  border: 1px solid var(--tv-glass-edge);
-  border-radius: 9999px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: var(--tv-glass-specular);
-  color: var(--tv-text-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  transition:
-    background-color var(--tv-dur-1) var(--tv-ease),
-    color var(--tv-dur-1) var(--tv-ease);
-}
-.rp-backlog-chip:hover:not(:disabled) {
-  background: rgb(255 255 255 / 0.08);
-  color: var(--tv-text-primary);
-}
-.rp-backlog-chip:disabled {
-  opacity: 0.5;
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -4675,94 +4421,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
       lui, on retrouverait du texte clair sur du blanc. Une couverture ouvre
       le document ; chaque section reste d'un seul tenant sur sa page.
    ────────────────────────────────────────────────────────────────────────── */
-
-.rp-switch {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-  max-width: 26rem;
-}
-.rp-switch-btn {
-  display: grid;
-  place-items: center;
-  height: 2.5rem;
-  width: 2.5rem;
-  flex-shrink: 0;
-  border: 1px solid var(--tv-border);
-  border-radius: 0.75rem;
-  background: var(--tv-plate-2);
-  color: var(--tv-text-secondary);
-  transition:
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
-}
-.rp-switch-btn:hover:not(:disabled) {
-  background: var(--tv-plate-3);
-  color: var(--tv-text-primary);
-}
-.rp-switch-btn:disabled {
-  opacity: 0.35;
-}
-.rp-switch-label {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  flex: 1;
-  align-items: center;
-  gap: 0.5rem;
-  height: 2.5rem;
-  padding: 0 0.85rem;
-  border: 1px solid var(--tv-border);
-  border-radius: 0.75rem;
-  background: var(--tv-plate-2);
-  color: var(--tv-text-primary);
-  font-size: 0.82rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-.rp-switch-label:focus-visible,
-.rp-switch-label[aria-expanded="true"] {
-  border-color: var(--tv-border-accent);
-  outline: none;
-}
-.rp-switch-live,
-.rp-pill-live {
-  color: #fbbf24;
-  border-color: rgb(251 191 36 / 0.35);
-  background: rgb(251 191 36 / 0.1);
-}
-.rp-switch-live {
-  margin-left: auto;
-  padding: 0.1rem 0.4rem;
-  border: 1px solid rgb(251 191 36 / 0.35);
-  border-radius: 999px;
-  font-size: 0.6rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.rp-progress {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 0.6rem;
-}
-.rp-progress-track {
-  display: block;
-  height: 0.3rem;
-  width: 7rem;
-  overflow: hidden;
-  border-radius: 999px;
-  background: var(--tv-plate-3);
-}
-.rp-progress-track > span {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  background: var(--tv-text-secondary);
-}
 .rp-provisional {
   display: flex;
   align-items: flex-start;
@@ -4771,27 +4429,6 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   font-size: 0.8rem;
   line-height: 1.5;
   background: rgb(251 191 36 / 0.05);
-}
-.rp-takeaways {
-  display: grid;
-  gap: 0.45rem;
-}
-.rp-takeaways li {
-  position: relative;
-  padding-left: 1rem;
-  font-size: 0.85rem;
-  line-height: 1.55;
-  color: var(--tv-text-secondary);
-}
-.rp-takeaways li::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.55em;
-  height: 0.35rem;
-  width: 0.35rem;
-  border-radius: 999px;
-  background: var(--tv-chart-green);
 }
 
 @media print {
@@ -4892,9 +4529,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     transform: none !important;
   }
 
-  .tv-print-sheet .tv-kpi,
-  .tv-print-sheet .rp-momcell,
-  .tv-print-sheet .rp-weekcell {
+  .tv-print-sheet .tv-kpi {
     background: #13151a !important;
     border-color: rgba(255, 255, 255, 0.08) !important;
   }
@@ -4917,31 +4552,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   .rp-eyebrow {
     display: none !important;
   }
-  .tv-print-sheet .rp-kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  }
-  .tv-print-sheet .rp-duo > .rp-kpis:not(:only-child) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
   .tv-print-sheet .rp-curve {
     height: 132px !important;
-  }
-  .tv-print-sheet .rp-setups {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-  .tv-print-sheet .rp-duo {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.4rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    break-inside: avoid;
-    page-break-inside: avoid;
-  }
-  .tv-print-sheet .rp-duo:empty {
-    display: none !important;
-  }
-  .tv-print-sheet .rp-duo > .rp-section {
-    border-top: 0 !important;
   }
   .tv-print-sheet .rp-debrief {
     font-size: 0.92em;

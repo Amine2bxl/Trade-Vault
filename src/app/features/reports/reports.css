@@ -471,11 +471,18 @@ button.rs-month:hover:not(:disabled) {
 /* ── L'impression ── la courbe est mesurée à la largeur du papier. */
 .rs-sheet[data-printing] .rs-curve {
   width: 690px;
-  height: 112px;
+  height: 164px;
+}
+/* Le creux garde peu de hauteur : c'est la courbe qu'on lit sur le papier. */
+.rs-sheet[data-printing] .rs-curve .eq-depth {
+  height: 48px;
 }
 @media print {
   .tv-print-sheet .rs-curve {
-    height: 112px !important;
+    height: 164px !important;
+  }
+  .tv-print-sheet .rs-curve .eq-depth {
+    height: 48px;
   }
   .tv-print-sheet .rs-head {
     grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
