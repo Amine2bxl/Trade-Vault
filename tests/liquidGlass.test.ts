@@ -71,7 +71,7 @@ describe("le langage Liquid", () => {
        vitrine — aucun `backdrop-filter` ne doit revenir par une surcouche. */
     const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
     const flottant =
-      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*\)$/;
+      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*, \.tv-terminal\)$/;
     const floues = rules(argent).filter((r) =>
       /backdrop-filter\s*:\s*var\(--lu-float-blur\)/.test(r.body),
     );
@@ -105,6 +105,17 @@ describe("le langage Liquid", () => {
       }
     }
     expect(coupables).toEqual([]);
+  });
+
+  test("le mode terminal échappe au verre : la page ne se lit pas à travers", () => {
+    /* Il remplace la page au lieu de flotter dessus. Le verre ET son repli sont
+       posés en `!important` : un seul oubli suffit à reprendre son fond. */
+    const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
+    const fenetres = rules(argent).filter(
+      (r) => r.selector.includes(".tv-dialog,") && /background:[^;]*!important/.test(r.body),
+    );
+    expect(fenetres.length).toBe(2);
+    for (const r of fenetres) expect(r.selector).toContain(":not(.app-main *, .tv-terminal)");
   });
 
   test("aucun composant ne pose de classe Tailwind de flou d'arrière-plan", () => {
