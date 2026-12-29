@@ -476,3 +476,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Tableau de bord : la Terre 3D en particules (`ParticleGlobe`, ville et arcs) est retirée du héros ; la section « À corriger aujourd'hui » (`useDailyFocus`) est retirée. Les données et les autres blocs ne changent pas.
 - Marque : dans la barre du haut, le symbole passe de 26 à 30 px et le mot TradeVault de 16 à 19 px, graisse 650, espacement des lettres −0,055 em. Les icônes (favicon.ico, favicon-32, apple-touch, 192/512, maskable) sont régénérées avec le symbole agrandi (×1,45) dans le cadre.
 - Loupe : le champ s'ouvre sur 400 px et montre six pages dès l'ouverture (suggestions à plat) ; les lignes actives s'éclairent et se décallent un peu, le bouton a un fond au survol, la pilule a un reflet argent en haut.
+
+## D-053 — Checklist et calcul de taille côte à côte, page épurée
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-040
+- Contexte : le propriétaire veut la checklist et le calcul de taille de position côte à côte, dans une page très épurée, sans sensation de lourdeur, fluide et souple.
+- Page : la checklist (plan, séance, bilan) est à gauche ; le calcul de taille est à droite, toujours visible, collé sous la barre du haut sur grand écran (≥ 1100 px). Sous 1100 px, les deux s'empilent sans déborder. Le repli `Disclosure` « Position size » est supprimé ; le lien « Position size » de la séance fait défiler jusqu'au calcul.
+- Calcul : interface refaite (`chk-calc-*` dans `checklist.css`) : segments Forex/Futures, capital lu sur le compte, résultat en direct (grand chiffre, lignes fines), risque en quatre pastilles avec jauge de 3 px, paires ou valeurs de point en pilules, stop, puis budget et actions. Filets fins, aucun cadre lourd, transitions douces (courbe 0,22/1/0,36/1), animation d'entrée légère, mouvement réduit respecté, chiffres tabulaires.

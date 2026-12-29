@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Clock, Flame, SlidersHorizontal, TerminalSquare } from "@/shared/ui/icons";
-import { Button, Disclosure, PageContainer, PageToolbar } from "@/shared/ui";
+import { Button, PageContainer, PageToolbar } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -692,13 +692,11 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               .replace("{time}", config.endTime ?? "")
           : t("chk.winOpen").replace("{time}", config.startTime);
   const [terminal, setTerminal] = useState(false);
-  // La taille de position reste sur la page (D-027) mais repliée : elle ne
-  // sert qu'au moment d'entrer, et dépliée elle doublait la longueur de la
-  // préparation. Le lien « Position size » de la séance l'amène ici.
-  const [sizingOpen, setSizingOpen] = useState(false);
+  // La taille de position vit À CÔTÉ de la checklist (D-053) : toujours
+  // visible sur grand écran, empilée dessous sur téléphone. Le lien
+  // « Position size » de la séance l'amène ici en douceur.
   const openSizing = () => {
-    setSizingOpen(true);
-    document.getElementById("sizing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById("sizing")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   };
   const focus = useDailyFocus(trades);
 
@@ -784,69 +782,85 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
         />
       </PageToolbar>
 
-      {day.phase === "plan" && (
-        <PlanCard
-          day={day}
-          act={act}
-          tried={tried}
-          onLock={lock}
-          news={news}
-          history={history}
-          memory={memory}
-          reminder={reminder}
-          minRR={minRR}
-          focus={focus}
-          onSizing={openSizing}
-        />
-      )}
+      <div className="chk-workspace">
+        <div className="chk-workspace-main">
+          {day.phase === "plan" && (
+            <PlanCard
+              day={day}
+              act={act}
+              tried={tried}
+              onLock={lock}
+              news={news}
+              history={history}
+              memory={memory}
+              reminder={reminder}
+              minRR={minRR}
+              focus={focus}
+              onSizing={openSizing}
+            />
+          )}
 
-      {day.phase === "live" && (
-        <LiveCard
-          day={day}
-          facts={facts}
-          limits={limits}
-          blockerText={blockerText}
-          state={state}
-          pauseEnds={pauseEnds}
-          signals={signals}
-          onOverride={override}
-          onPause={pause}
-          questions={questions}
-          minRR={minRR}
-          onLogTrade={() => encodeTrade(false)}
-          onSizing={openSizing}
-          onSwitchB={switchB}
-          onEnd={end}
-          onChangePlan={changePlan}
-        />
-      )}
+          {day.phase === "live" && (
+            <LiveCard
+              day={day}
+              facts={facts}
+              limits={limits}
+              blockerText={blockerText}
+              state={state}
+              pauseEnds={pauseEnds}
+              signals={signals}
+              onOverride={override}
+              onPause={pause}
+              questions={questions}
+              minRR={minRR}
+              onLogTrade={() => encodeTrade(false)}
+              onSizing={openSizing}
+              onSwitchB={switchB}
+              onEnd={end}
+              onChangePlan={changePlan}
+            />
+          )}
 
-      {day.phase === "review" && (
-        <ReviewCard
-          day={day}
-          facts={facts}
-          act={act}
-          observed={observedBreaches}
-          verdict={sessionVerdict}
-          onClose={closeDay}
-        />
-      )}
+          {day.phase === "review" && (
+            <ReviewCard
+              day={day}
+              facts={facts}
+              act={act}
+              observed={observedBreaches}
+              verdict={sessionVerdict}
+              onClose={closeDay}
+            />
+          )}
 
-      {day.phase === "closed" && (
-        <ClosedCard
-          day={day}
-          facts={facts}
-          history={history}
-          verdict={sessionVerdict}
-          onReopen={() => act({ type: "reopenReview" })}
-          onJournal={() => setPage("journal")}
-          onEncodeTrade={() => encodeTrade(true)}
-          onEncodeMissed={encodeMissed}
-          onReviewTrade={reviewTrade}
-          questions={questions}
-          onCustomize={() => setShowSettings(true)}
-        />
-      )}
+          {day.phase === "closed" && (
+            <ClosedCard
+              day={day}
+              facts={facts}
+              history={history}
+              verdict={sessionVerdict}
+              onReopen={() => act({ type: "reopenReview" })}
+              onJournal={() => setPage("journal")}
+              onEncodeTrade={() => encodeTrade(true)}
+              onEncodeMissed={encodeMissed}
+              onReviewTrade={reviewTrade}
+              questions={questions}
+              onCustomize={() => setShowSettings(true)}
+            />
+          )}
+        </div>
+
+        {/* ── LA TAILLE DE POSITION (D-053) — à côté de la checklist, jamais
+            repliée : on la calcule juste avant d'entrer. L'ancienne adresse
+            `/calculator` mène ici, à cette ancre. */}
+        <aside id="sizing" className="chk-workspace-calc" aria-label={t("merged.sizing")}>
+          <LotSizeCalculator
+            onAddTrade={onAddTrade}
+            setPage={setPage}
+            embedded
+            plan={planSizing(day)}
+          />
+        </aside>
+      </div>
 
       {terminal && (
         <TerminalMode
@@ -870,20 +884,6 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           onPause={pause}
         />
       )}
-
-      {/* ── LA TAILLE DE POSITION (D-027) — la même page, sous la checklist :
-          on la calcule juste avant d'entrer. L'ancienne adresse `/calculator`
-          mène ici, à cette ancre. */}
-      <section id="sizing" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-2">
-        <Disclosure title={t("merged.sizing")} open={sizingOpen} onChange={setSizingOpen}>
-          <LotSizeCalculator
-            onAddTrade={onAddTrade}
-            setPage={setPage}
-            embedded
-            plan={planSizing(day)}
-          />
-        </Disclosure>
-      </section>
 
       <ChecklistSettings
         open={showSettings}

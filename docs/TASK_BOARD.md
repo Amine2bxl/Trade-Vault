@@ -44,6 +44,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-037 | P1 | Loupe de la barre du haut : `ExpandingSearch` (icône → champ → résultats), argent/blanc/noir, règle pour toutes les loupes (demande du propriétaire, D-049) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-038 | P1 | Formulaire de trade : ouverture ample, images et fichiers à gauche / texte à droite, fichiers et PDF joints, barre de style des notes (demande du propriétaire, D-051) | à relire | session du Mac, `claude/tv-026-identite` — migration `20261229120000_trade_attachments.sql` à appliquer | |
 | TV-039 | P1 | Tableau de bord sans Terre 3D ni « À corriger aujourd'hui », marque et favicon agrandis, mot plus serré, loupe plus propre (demande du propriétaire, D-052) | à relire | session du Mac, `claude/tv-026-identite` | |
+| TV-040 | P1 | Checklist et calcul de taille côte à côte, page épurée, interface du calcul refaite (demande du propriétaire, D-053) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |
