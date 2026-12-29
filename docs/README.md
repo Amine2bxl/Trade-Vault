@@ -31,6 +31,11 @@ Un document par sujet ; une information vit à un seul endroit.
 | [`DATA_INTEGRITY_LOT1_DESIGN.md`](DATA_INTEGRITY_LOT1_DESIGN.md) | Contrat préparatoire du lot 1 : provenance, fills, cashflows, idempotence, RLS et soldes historiques ; lot 1 non démarré |
 | [`QUANT_AUDIT_COVERAGE.md`](QUANT_AUDIT_COVERAGE.md) | **Traçabilité complète de l'audit du 26 octobre** : tâches, dépendances, état, tests et critères de sortie pour les lots 0–6 |
 | [`QUANT_CORRECTNESS_PROGRESS.md`](QUANT_CORRECTNESS_PROGRESS.md) | Registre opérationnel versionné du lot en cours : changements validés, tâches ouvertes et CI |
+| [`AGENT_COORDINATION.md`](AGENT_COORDINATION.md) | **Travail à plusieurs agents** : rôles, branches, prise de tâche, intégration. Entrée : [`AGENTS.md`](../AGENTS.md) |
+| [`TASK_BOARD.md`](TASK_BOARD.md) · [`FILE_OWNERSHIP.md`](FILE_OWNERSHIP.md) · [`PRODUCT_ROADMAP.md`](PRODUCT_ROADMAP.md) | Tâches, fichiers réservés, ordre d'exécution |
+| [`AGENT_STATUS.md`](AGENT_STATUS.md) · [`AGENT_CAPABILITIES.md`](AGENT_CAPABILITIES.md) · [`AGENT_DELEGATION_RULES.md`](AGENT_DELEGATION_RULES.md) · [`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md) | Agents disponibles, capacités, délégation, incidents |
+| [`AI_PROVIDER_REGISTRY.md`](AI_PROVIDER_REGISTRY.md) · [`AI_USAGE_BUDGET.md`](AI_USAGE_BUDGET.md) · [`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md) | IA de développement : services, plafonds, recherches déjà faites |
+| [`SECURITY.md`](SECURITY.md) · [`QA_REPORT.md`](QA_REPORT.md) · [`INTEGRATION_LOG.md`](INTEGRATION_LOG.md) | Règles de sécurité, dernier passage des portes, contributions intégrées |
 | [`CHANGELOG.md`](CHANGELOG.md) | Journal des changements structurels |
 
 ## Où modifier une grande feature

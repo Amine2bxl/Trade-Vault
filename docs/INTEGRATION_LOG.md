@@ -1,0 +1,9 @@
+# Journal d'intégration
+
+Une ligne par contribution fusionnée dans `feat/tradevault-global`, la plus récente en haut.
+
+| Date | Tâche | Agent | Branche | Commit | Portes | Relu par |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | TV-001 | Claude Mac | `claude/agent-coordination` | voir `git log` | vertes, [`QA_REPORT.md`](QA_REPORT.md) | Claude Mac |
+
+Base : `da29312e` (tête de la PR 273), qui contient tout `main`.
