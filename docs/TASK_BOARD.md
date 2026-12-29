@@ -46,6 +46,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-039 | P1 | Tableau de bord sans Terre 3D ni « À corriger aujourd'hui », marque et favicon agrandis, mot plus serré, loupe plus propre (demande du propriétaire, D-052) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-040 | P1 | Checklist et calcul de taille côte à côte, page épurée, interface du calcul refaite (demande du propriétaire, D-053) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-041 | P1 | Formulaire de trade allégé : retrait du calcul de taille, des prix et du plan, des mesures avancées, de l'avant et de l'après-trade ; confluences et erreurs restructurées (demande du propriétaire, D-054) | à relire | session du Mac, `claude/tv-026-identite` | |
+| TV-042 | P1 | Aperçu d'un trade agrandi, repères lisibles, images et fichiers à gauche, notes modifiables à droite (demande du propriétaire, D-055) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |

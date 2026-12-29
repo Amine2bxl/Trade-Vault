@@ -489,3 +489,10 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : dans `TradeModal`, les blocs repliés « Position size calculator », « Prices and plan », « Advanced: MAE / MFE / slippage », « Before the trade » et « After the trade » sont retirés du formulaire. Il reste six sections courtes : le trade, risque et résultat, horaires et setup, qualité d'exécution, confluences et erreurs, notes.
 - Confluences et erreurs : deux surfaces légères (`tv-trade-chipblock`) avec un titre et un compteur, les puces respirant dedans, puis le champ d'ajout de confluence. Plus aucun repli dans le formulaire.
 - Données : les champs d'intention, de réflexion, de plan et de mesures avancées restent dans l'état et dans l'enregistrement quand ils existent déjà (modifier un trade ne les efface pas) ; seul le calcul de taille local du formulaire disparaît.
+
+## D-055 — Aperçu d'un trade : grande fenêtre, images et fichiers à gauche, notes modifiables à droite
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-042
+- Contexte : le propriétaire veut l'aperçu d'un trade (la modale de visualisation) plus grand et plus lisible pour l'analyse.
+- Décision : la modale bureau passe à 1240 px de large et 94 % de la hauteur de l'écran (`TradeDetailModal`).
+- Structure : une bande de repères en haut (entrée, sortie, durée, qualité), puis deux colonnes. À gauche : les captures et les fichiers joints (nom, téléchargement). À droite : les notes, modifiables directement dans l'aperçu (écriture riche, enregistrement au départ du champ, mention « enregistré »), puis l'analyse en sections plates : risque et confiance, confluences et erreurs, exécution et flux avant/après.
+- Enregistrement des notes : `upsertTrade` écrit le trade complet avec la nouvelle note ; l'aperçu garde la valeur écrite sans attendre le rechargement de la liste.

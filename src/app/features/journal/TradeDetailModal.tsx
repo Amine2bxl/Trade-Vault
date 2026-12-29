@@ -11,9 +11,11 @@ import {
   Eye,
   Pencil,
   Share2,
+  Download,
+  FileText,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
-import { measuredR } from "@/domain/trade";
+import { measuredR, normalizeAttachments } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
 import { getSessionForTrade, getMacroEvents } from "@/domain/quantStats";
 import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
@@ -33,13 +35,14 @@ import {
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import Lightbox from "@/app/components/Lightbox";
-import { Modal } from "@/shared/ui";
+import { Modal, RichTextarea } from "@/shared/ui";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import { lazyPage } from "@/shared/lazy-page";
 import { useIsNarrowNow } from "@/app/hooks/useIsNarrow";
 import TradeDetailSheet from "./TradeDetailSheet";
 import { TradeExecution } from "./TradeExecution";
 import { loadTodaySession } from "@/app/store/sessions";
+import { upsertTrade } from "@/app/store/trades";
 import { sessionFromSnapshot } from "@/app/features/checklist/sessionPlan";
 import {
   assessTrade,
@@ -53,7 +56,6 @@ import {
   TradeIntentFlow,
   TradeMetrics,
   TradeMistakes,
-  TradeNotes,
   TradeRisk,
 } from "./TradeDetailParts";
 
@@ -122,6 +124,12 @@ export default function TradeDetailModal({
     useFavoriteIds(TRADE_FAVORITES_PREF);
   const [lightbox, setLightbox] = useState<{ paths: string[]; index: number } | null>(null);
   const [sharing, setSharing] = useState<Trade | null>(null);
+  // Notes modifiables dans l'aperçu : saisie locale puis enregistrement au
+  // départ du champ. L'aperçu garde la dernière valeur écrite sans attendre
+  // que la liste parente se recharge.
+  const [notesOverride, setNotesOverride] = useState<Record<string, string>>({});
+  const [noteDraft, setNoteDraft] = useState("");
+  const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
   // Plusieurs trades dans la même journée : on en montre UN à la fois, choisi
   // par les pastilles de l'en-tête — pas d'empilement qui force à défiler.
   const [activeIdx, setActiveIdx] = useState(0);
@@ -199,6 +207,18 @@ export default function TradeDetailModal({
   // Screenshots are stored as storage paths (or legacy data: URLs) — resolve
   // them all in one batched signed-URL request.
   const screenshotUrls = useScreenshotUrls(trades.flatMap((tr) => tr.screenshots));
+  const attachmentUrls = useScreenshotUrls(
+    trades.flatMap((tr) => normalizeAttachments(tr.attachments).map((a) => a.path)),
+  );
+  const richTextLabels = useMemo(
+    () => ({
+      toolbar: t("richText.toolbar"),
+      bold: t("richText.bold"),
+      italic: t("richText.italic"),
+      underline: t("richText.underline"),
+    }),
+    [t],
+  );
   const dayPnl = trades.reduce((s, t) => s + t.pnl, 0);
   const d = new Date(date + "T12:00:00");
   const dateStr = d.toLocaleDateString(locale, {
@@ -253,6 +273,37 @@ export default function TradeDetailModal({
     </Suspense>
   );
 
+  // Les notes écrites dans l'aperçu priment sur le snapshot de la liste tant
+  // que le parent ne l'a pas rechargé.
+  const tradesView = trades.map((tr) =>
+    notesOverride[tr.id] !== undefined ? { ...tr, notes: notesOverride[tr.id] } : tr,
+  );
+  const activeTrade = tradesView[Math.min(activeIdx, Math.max(0, tradesView.length - 1))];
+  const activeNotes = activeTrade?.notes ?? "";
+
+  // Le brouillon suit le trade affiché, pas chaque mise à jour de la liste :
+  // une note qu'on vient d'enregistrer ne doit pas relancer l'état « idle ».
+  useEffect(() => {
+    setNoteDraft(activeNotes);
+    setNoteState("idle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTrade?.id]);
+
+  const saveNotes = async () => {
+    if (!activeTrade || !userId) return;
+    if (noteDraft === activeNotes) return;
+    setNoteState("saving");
+    try {
+      await upsertTrade(userId, { ...activeTrade, notes: noteDraft });
+      const id = activeTrade.id;
+      const next = noteDraft;
+      setNotesOverride((o) => ({ ...o, [id]: next }));
+      setNoteState("saved");
+    } catch {
+      setNoteState("idle");
+    }
+  };
+
   if (narrow) {
     return (
       <TradeDetailSheet
@@ -286,20 +337,11 @@ export default function TradeDetailModal({
     );
   }
 
-  const activeTrade = trades[Math.min(activeIdx, Math.max(0, trades.length - 1))];
-  const activeHasShots = !!activeTrade && activeTrade.screenshots.length > 0;
-
   return (
     <Modal
       open
       onClose={onClose}
-      className={cn(
-        "md:max-w-6xl max-h-[96vh] overflow-hidden",
-        // Une capture fixe la hauteur : la galerie et les panneaux se
-        // regardent côte à côte. Sans capture, la fenêtre se resserre sur
-        // son contenu au lieu de laisser un grand vide sous les chiffres.
-        activeHasShots ? "md:h-[min(88dvh,780px)] md:max-h-[88vh]" : "md:max-h-[88vh]",
-      )}
+      className="max-h-[96vh] overflow-hidden md:h-[min(94dvh,900px)] md:max-w-[1240px] md:max-h-[94vh]"
       backdropClassName="bg-black/80"
     >
       <div
@@ -459,9 +501,9 @@ export default function TradeDetailModal({
 
         {/* ── LE CORPS : une seule fiche à la fois, sans défilement ── */}
         <div className="flex min-h-0 flex-1 flex-col">
-          {trades.length > 1 && (
+          {tradesView.length > 1 && (
             <div className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-0.5 pt-3 md:px-6">
-              {trades.map((tr, i) => (
+              {tradesView.map((tr, i) => (
                 <button
                   key={tr.id}
                   type="button"
@@ -498,6 +540,7 @@ export default function TradeDetailModal({
               const intent = intents[trade.id] ?? null;
               const reflection = reflections[trade.id] ?? null;
               const hasShots = trade.screenshots.length > 0;
+              const files = normalizeAttachments(trade.attachments);
               const hasConfluences = trade.confluences.length > 0;
               const hasMistakes = trade.mistakes.length > 0;
               const hasExec = !!assessments[trade.id];
@@ -561,44 +604,101 @@ export default function TradeDetailModal({
                     </div>
                   </div>
 
-                  {/* Deux colonnes à plat, séparées par un filet : la preuve
-                      visuelle et le récit à gauche, les mesures et l'analyse
-                      à droite. Aucun panneau encadré dans la fiche. */}
-                  <div
-                    className={cn(
-                      "grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,1.02fr)_minmax(0,1fr)]",
-                      hasShots && "md:overflow-hidden",
-                    )}
-                  >
-                    <div className="flex min-h-0 min-w-0 flex-col px-4 py-4 md:overflow-y-auto md:px-6">
+                  {/* Bande de repères : entrée, sortie, durée, R:R, qualité.
+                      Une seule rangée lisible avant d'entrer dans le détail. */}
+                  <section className="tv-tdetail-kpis">
+                    <TradeMetrics trade={trade} includeRR={false} />
+                  </section>
+
+                  {/* Deux colonnes à plat, séparées par un filet : à gauche la
+                      preuve visuelle et les fichiers, à droite les notes
+                      modifiables puis l'analyse. Aucun panneau encadré. */}
+                  <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] md:overflow-hidden">
+                    <div className="tv-tdetail-left flex min-h-0 min-w-0 flex-col px-4 py-4 md:overflow-y-auto md:px-6">
                       {hasShots ? (
                         <TradeGallery
                           trade={trade}
                           screenshotUrls={screenshotUrls}
                           onOpen={(paths, index) => setLightbox({ paths, index })}
                         />
-                      ) : (
+                      ) : files.length === 0 ? (
                         <div className="tv-tdetail-empty flex min-h-[140px] flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
                           <Images className="h-5 w-5" aria-hidden />
                           <span className="text-xs">{t("tradeDetail.noChart")}</span>
                         </div>
-                      )}
-                      {trade.notes && (
-                        <section className="tv-tdetail-section flex min-h-0 flex-col">
-                          <span className="tv-label mb-2 flex shrink-0 items-center gap-1.5 text-slate-500">
-                            {t("tradeDetail.notes")}
+                      ) : null}
+                      {files.length > 0 && (
+                        <section className="tv-tdetail-section flex min-w-0 flex-col">
+                          <span className="tv-label mb-2 flex items-center gap-1.5 text-slate-500">
+                            <FileText className="h-3.5 w-3.5" aria-hidden />
+                            {t("trade.files")}
+                            <span className="tv-figure tv-figure-secondary text-[11px]">
+                              {files.length}
+                            </span>
                           </span>
-                          <div className="tv-tdetail-notes min-h-0 flex-1 overflow-y-auto pr-1">
-                            <TradeNotes trade={trade} label={false} embedded />
-                          </div>
+                          <ul className="tv-tdetail-filelist">
+                            {files.map((file) => (
+                              <li key={file.path} className="tv-tdetail-file">
+                                <span className="tv-tdetail-fileicon" aria-hidden>
+                                  <FileText className="h-4 w-4" />
+                                </span>
+                                <a
+                                  href={attachmentUrls[file.path] ?? undefined}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  title={file.name}
+                                  className="tv-tdetail-filename"
+                                >
+                                  {file.name}
+                                </a>
+                                <a
+                                  href={attachmentUrls[file.path] ?? undefined}
+                                  target="_blank"
+                                  rel="noreferrer"
+                                  aria-label={`${t("common.view")} ${file.name}`}
+                                  title={t("common.view")}
+                                  className="tv-tdetail-filebtn"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
                         </section>
                       )}
                     </div>
-                    {/* Colonne droite : mesures puis analyse, en sections
-                        plates séparées par des filets. */}
+                    {/* Colonne droite : notes modifiables, puis l'analyse en
+                        sections plates séparées par des filets. */}
                     <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.06] px-4 py-4 md:overflow-y-auto md:border-l md:border-t-0 md:px-6">
-                      <section className="tv-tdetail-section tv-tdetail-section-first">
-                        <TradeMetrics trade={trade} includeRR={false} />
+                      <section className="tv-tdetail-section tv-tdetail-section-first flex flex-col gap-2">
+                        <div className="flex items-center justify-between gap-2">
+                          <label htmlFor="tv-tdetail-notes" className="tv-label text-slate-500">
+                            {t("tradeDetail.notes")}
+                          </label>
+                          <span className="tv-tdetail-notestate" aria-live="polite">
+                            {noteState === "saved" ? t("common.saved") : ""}
+                          </span>
+                        </div>
+                        <div
+                          onBlur={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                              void saveNotes();
+                            }
+                          }}
+                        >
+                          <RichTextarea
+                            id="tv-tdetail-notes"
+                            value={noteDraft}
+                            onChange={(v) => {
+                              setNoteDraft(v);
+                              setNoteState("idle");
+                            }}
+                            labels={richTextLabels}
+                            aria-label={t("tradeDetail.notes")}
+                            placeholder={t("trade.notesPlaceholder")}
+                            className="tv-tdetail-noteedit"
+                          />
+                        </div>
                       </section>
                       <section className="tv-tdetail-section">
                         <div className="grid gap-4 sm:grid-cols-2">
