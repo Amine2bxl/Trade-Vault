@@ -14,12 +14,13 @@ import { compressImageToDataUrl } from "./image";
 /**
  * LES ENVIRONNEMENTS — le sol de l'application (D-024). Cinq scènes
  * procédurales (dégradés et SVG en ligne : aucune image, aucun réseau),
- * peintes par `argent.css` à partir de `html[data-scene]`. Obsidienne (lumière
- * brossée, sans étoiles) est la scène par défaut depuis D-042 ; la photo personnelle, si elle existe, passe devant.
+ * peintes par `argent.css` à partir de `html[data-scene]`. Cosmos (ciel
+ * étoilé) est la scène par défaut depuis D-045 ; la photo personnelle, si elle
+ * existe, passe devant.
  */
 export const SCENES = ["cosmos", "obsidian", "horizon", "mercury", "eclipse"] as const;
 export type Scene = (typeof SCENES)[number];
-export const DEFAULT_SCENE: Scene = "obsidian";
+export const DEFAULT_SCENE: Scene = "cosmos";
 export const isScene = (v: unknown): v is Scene =>
   typeof v === "string" && (SCENES as readonly string[]).includes(v);
 

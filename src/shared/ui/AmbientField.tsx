@@ -125,7 +125,7 @@ export function AmbientField({
 
     const seed = () => {
       const rand = mulberry32(20261219);
-      const sceneDust = SCENE_DUST[root.dataset.scene ?? "obsidian"] ?? 1;
+      const sceneDust = SCENE_DUST[root.dataset.scene ?? "cosmos"] ?? 1;
       const count = Math.round(
         Math.min(110, Math.max(32, (w * h) / 22000)) *
           Math.max(0.4, density) *

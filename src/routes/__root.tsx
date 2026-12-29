@@ -175,7 +175,8 @@ const SESSION_VEIL_SCRIPT =
  * qu'une valeur corrompue du stockage ne puisse jamais injecter de CSS.
  */
 const WALLPAPER_SCRIPT =
-  "(function(){try{var raw=localStorage.getItem('tv-wallpaper-v1');if(!raw)return;" +
+  "(function(){try{var r=document.documentElement;r.setAttribute('data-scene','cosmos');" +
+  "var raw=localStorage.getItem('tv-wallpaper-v1');if(!raw)return;" +
   "var w=JSON.parse(raw)||{};" +
   // L'environnement (liste blanche : aucune valeur libre n'atteint le DOM).
   "if(/^(cosmos|obsidian|horizon|mercury|eclipse)$/.test(w.scene))" +

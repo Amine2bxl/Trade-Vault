@@ -421,3 +421,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Garde : le thème commun de D-042 (fond, feuilles, boutons, barre) et les autres pages.
 - Remplace : le tableau de bord de TV-026 ; son code reste dans l'historique (`160b67bc`).
 - Conséquence : ne pas refondre le tableau de bord sans une nouvelle demande du propriétaire.
+
+## D-045 — Le fond étoilé revient par défaut
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-033
+- Contexte : D-042 avait posé Obsidienne, sans étoiles, comme scène par défaut ; le propriétaire redemande le fond étoilé.
+- Décision : `DEFAULT_SCENE` redevient `cosmos` (`app/utils/wallpaper.ts`). Le script de pré-peinture de `__root.tsx` pose `data-scene="cosmos"` avant le premier rendu, et `AmbientField` prend Cosmos comme repli. Un choix enregistré dans Apparence est gardé.
+- Garde : les cinq scènes et le sélecteur d'Apparence ; le thème de D-042 ne change pas.
