@@ -1784,7 +1784,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </span>
                 </>
               ) : (
-                <span className="truncate">{t("trade.fillRequired")}</span>
+                // Sur plusieurs lignes plutôt que coupé : c'est la raison pour
+                // laquelle le bouton d'à côté est grisé.
+                <span className="leading-tight">{t("trade.fillRequired")}</span>
               )}
             </div>
             <Button variant="ghost" type="button" onClick={onClose} className="shrink-0">
