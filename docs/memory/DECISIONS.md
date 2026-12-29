@@ -378,3 +378,16 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
   - Les messages d'erreur changent de texte. Aucun code ne les compare ; `proposalSchemas` et `coach.functions` les recopient dans une raison ou un journal.
 - Reste après la migration : les outils de build de TanStack gardent leur propre zod 4.6.5, donc l'alerte reste affichée pour eux jusqu'à leur mise à jour dans `bun.lock`.
 - Écartée : importer `zod/v4` depuis la version 3 installée ; l'alerte resterait.
+
+## D-041 — Rester sur Recharts 2 pour l'instant
+- Date : 2026-12-29 · Statut : proposée (TV-022)
+- Contexte : la version 3 est sortie ; 7 écrans dessinent avec Recharts. Aucune alerte de sécurité ne vise la 2.15.4 (`bun audit`).
+- Essai : 3.11.3 dans un worktree jetable, sous Windows ; page Statistiques comparée à 1440 px avec des trades d'exemple.
+- Ruptures constatées :
+  - Grille : sur les trois graphiques à deux axes nommés (`left` / `right`) de `Analytics.tsx`, les lignes intérieures disparaissent sans erreur (5, 5 et 4 lignes deviennent 2). La grille doit nommer son axe.
+  - Types : 5 erreurs dans 4 fichiers (`TradingRadar`, `Mistakes`, `StrategyDetails` ×2, `EquityChart`).
+  - Tests : 2 échecs, courbe et camembert vides en rendu serveur ; ces deux vérifications seraient à réécrire dans un navigateur.
+  - Poids : 24 Ko de JavaScript compressé en plus sur tout le site (1 312 à 1 336 Ko).
+- Non vérifié : Erreurs et Monte Carlo (aucun graphique affiché dans le banc), survol, mobile, vitesse.
+- Décision : ne pas migrer. Plus lourd, une régression visuelle silencieuse, aucun gain visible pour le trader.
+- À rouvrir si : une alerte de sécurité vise la version 2, une version de React ne la prend plus en charge, ou une fonction de la version 3 devient nécessaire.
