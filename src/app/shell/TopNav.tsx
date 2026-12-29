@@ -188,7 +188,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           </div>
 
           <Button
-            variant="subtle"
+            variant="primary"
             size="sm"
             className="top-nav-cta"
             aria-label={t("common.addTrade")}

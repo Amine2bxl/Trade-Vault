@@ -33,6 +33,7 @@ import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
 import TradeDetailModal from "./TradeDetailModal";
 import { PnlCurve } from "@/app/trading/PnlCurve";
+import { RBar } from "@/app/trading/RBar";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import {
   PageContainer,
@@ -547,7 +548,6 @@ export default function Journal({
     const be = isBreakEven(trade);
     const r = measuredR(trade);
     const tone = be ? "text-slate-300" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400";
-    const share = r === null || be ? 0 : Math.min(1, Math.abs(r) / maxR) * 50;
     return (
       <div key={trade.id} className="jr-row group">
         <button
@@ -592,17 +592,7 @@ export default function Journal({
           <span className="tv-num w-20 shrink-0 text-xs text-slate-500">
             {byDay ? trade.entryTime?.slice(0, 5) : formatShortDate(trade.date, lang)}
           </span>
-          <span className="jr-rbar max-lg:hidden" aria-hidden="true">
-            {share > 0 && (
-              <span
-                style={{
-                  width: `${share}%`,
-                  [r !== null && r >= 0 ? "left" : "right"]: "50%",
-                  background: `rgb(var(--tv-chart-${r !== null && r >= 0 ? "green" : "red"}-rgb) / 0.8)`,
-                }}
-              />
-            )}
-          </span>
+          <RBar r={be ? null : r} max={maxR} className="flex-1 max-lg:hidden" />
         </span>
         <span className="jr-wide jr-over">
           {r === null ? (
@@ -899,7 +889,7 @@ export default function Journal({
               />
             )
           ) : (
-            <>
+            <div className="glass jr-sheet">
               <div className="jr-head" data-days={byDay}>
                 {sortButton("symbol", t("journal.colSymbol"))}
                 {sortButton("strategy", t("journal.colStrategy"))}
@@ -923,7 +913,9 @@ export default function Journal({
                       <header className="jr-day-head">
                         <span className="tv-figure jr-day-num">{day.getDate()}</span>
                         <span className="jr-day-name">{dayLabel(day)}</span>
+                        {/* Un seul trade : son P&L est déjà sur la ligne. */}
                         <span
+                          hidden={group.rows.length < 2 || undefined}
                           className={cn(
                             "tv-figure jr-day-total",
                             total.pnl > 0
@@ -937,14 +929,14 @@ export default function Journal({
                         </span>
                       </header>
                     )}
-                    <div className="glass jr-plate">
+                    <div className="jr-plate">
                       {group.rows.map(({ trade, index }) => renderRow(trade, index))}
                     </div>
                   </section>
                 );
               })}
               {pager}
-            </>
+            </div>
           )}
         </div>
       </div>

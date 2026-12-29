@@ -1,25 +1,17 @@
 import { withFrenchFirst } from "@/shared/calendar-date";
 import { fill } from "@/shared/plural";
 import { numericText } from "@/shared/ui/NumericText";
+import { RBar } from "@/app/trading/RBar";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  Suspense,
-  type CSSProperties,
-} from "react";
+import { useEffect, useMemo, useState, Suspense, type CSSProperties } from "react";
 import {
   Bot,
   ChevronRight,
   ClipboardCheck,
   Target,
+  TrendingDown,
   TrendingUp,
-  Gauge,
-  ShieldCheck,
   Upload,
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
@@ -31,13 +23,7 @@ import {
   formatWinRate,
   formatShortDate,
 } from "@/domain/tradeCalcs";
-import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
 
-/* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
-   l'encre blanche, anneau compris : le vert et le rouge restent aux MONTANTS
-   de P&L — le chiffre héros et le P&L du mois — pour qu'ils gardent leur
-   poids (2026-12-20). */
-const KPI_INK = "#f4f5f6";
 import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -47,7 +33,7 @@ import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
 import { useDailyFocus } from "@/app/features/jarvis/insights/useDailyFocus";
-import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
+import { Button, Graduation, PageContainer, RollingFigure, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
 import { cn } from "@/shared/ui/cn";
@@ -63,46 +49,6 @@ import { monthlyObjective } from "@/domain/monthlyObjective";
 // (landing page), but the equity chart — below the fold — is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChart"));
-/* Le globe en particules, horizon du chiffre héros (modèle Orbita) : chargé
-   à part (WebGL), il ne retarde jamais la première peinture du tableau. */
-const ParticleGlobe = lazyPage(() =>
-  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
-);
-
-/* Les places qui rythment la journée de trading, et d'autres villes du monde :
-   on les relie entre elles pour que le globe vive. Décor : aucun chiffre n'y
-   est lu. */
-const HERO_CITIES = [
-  { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
-  { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
-  { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
-  { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
-  { id: "dxb", lat: 25.2, lon: 55.3, weight: 0.7 },
-  { id: "jnb", lat: -26.2, lon: 28.0, weight: 0.6 },
-  { id: "lax", lat: 34.05, lon: -118.24, weight: 0.75 },
-  { id: "sgp", lat: 1.35, lon: 103.82, weight: 0.7 },
-  { id: "sao", lat: -23.55, lon: -46.63, weight: 0.65 },
-  { id: "bue", lat: -34.6, lon: -58.38, weight: 0.6 },
-  { id: "msk", lat: 55.75, lon: 37.62, weight: 0.7 },
-];
-/* Arcs entre les villes : un maillage léger, pour animer la Terre sans la
-   surcharger. */
-const HERO_LINKS: { from: string; to: string; value: number }[] = (() => {
-  const out: { from: string; to: string; value: number }[] = [];
-  for (let i = 0; i < HERO_CITIES.length; i++) {
-    for (let j = i + 1; j < HERO_CITIES.length; j++) {
-      // On garde ~ la moitié des paires, pour ne pas saturer le globe.
-      if ((i * 7 + j * 13) % 3 !== 0) continue;
-      out.push({
-        from: HERO_CITIES[i].id,
-        to: HERO_CITIES[j].id,
-        value: 0.3 + ((i + j) % 5) * 0.12,
-      });
-    }
-  }
-  return out;
-})();
-
 interface DashboardProps {
   trades: Trade[];
   onAddTrade: () => void;
@@ -160,8 +106,8 @@ function localDateStr(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
-/* Mesure avant la peinture côté client ; repli silencieux côté serveur. */
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
+/** Les derniers trades montrés ; le Journal porte les autres. */
+const RECENT_ROWS = 6;
 
 function periodCutoff(period: Period): string | null {
   const now = new Date();
@@ -175,6 +121,12 @@ function periodCutoff(period: Period): string | null {
   if (period === "month") return localDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
   if (period === "year") return localDateStr(new Date(now.getFullYear(), 0, 1));
   return null;
+}
+
+/** « +$4,280.50 » en « +$4,280 » et « .50 ». */
+function splitCents(money: string): [string, string] {
+  const m = /[.,]\d{2}(?=\D*$)/.exec(money);
+  return m ? [money.slice(0, m.index), money.slice(m.index)] : [money, ""];
 }
 
 /** Jours ouvrés (lun.–ven.) qui restent dans le mois APRÈS aujourd'hui. */
@@ -281,38 +233,10 @@ export default function Dashboard({
   }, [trades, cutoff]);
 
   const stats = useMemo(() => computeStats(filtered), [filtered]);
-  const recentTrades = useMemo(() => [...filtered].sort(newestFirst).slice(0, 12), [filtered]);
-
-  /* ── LA PAGE COULE (D-025, 2026-12-20) ──────────────────────────────────
-     Le tableau de bord ne se loge plus dans ce que la fenêtre laisse : il
-     défile avec la page, comme toutes les autres. Le tableau (courbe +
-     chiffres, mois + derniers trades) garde une hauteur FIXE posée en CSS
-     (`.dash-board`) : un graphe en `height: 100%` ne se dessine que si son
-     parent a une hauteur définie (voir tests/fullScreenPages.test.ts). */
-  const hasTrades = trades.length > 0 && !tradesLoading;
-
-  // Combien de derniers trades tiennent ENTIERS dans leur panneau.
-  const recentRef = useRef<HTMLDivElement | null>(null);
-  const [recentFit, setRecentFit] = useState(4);
-  useIsoLayoutEffect(() => {
-    const box = recentRef.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const count = () => {
-      const rows = Array.from(box.children) as HTMLElement[];
-      const first = rows[0];
-      if (!first) return;
-      const wasHidden = first.hidden;
-      first.hidden = false;
-      const rowH = first.offsetHeight || 1;
-      first.hidden = wasHidden;
-      const n = Math.max(1, Math.floor((box.clientHeight + 1) / rowH));
-      setRecentFit((prev) => (prev === n ? prev : n));
-    };
-    count();
-    const ro = new ResizeObserver(count);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [hasTrades]);
+  const recentTrades = useMemo(
+    () => [...filtered].sort(newestFirst).slice(0, RECENT_ROWS),
+    [filtered],
+  );
 
   const baseline = startingBalance + pnlBefore;
   const periodPct = baseline > 0 ? stats.totalPnl / baseline : null;
@@ -345,71 +269,69 @@ export default function Dashboard({
   const hasObjective = objective.targetAmount !== null;
   const objectiveShare = objective.share;
 
-  /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient,
-     en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
-     nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
+  /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient, en
+     données. La règle graduée situe la valeur sur son échelle ; son repère
+     est le seuil à passer : l'équilibre du taux de réussite, un facteur de 1,
+     un R moyen de 0. */
   const kpis = useMemo(() => {
     const decided = stats.wins + stats.losses;
     const clean = filtered.filter((tr) => !tr.mistakes?.length).length;
+    const evenAt = stats.payoffRatio === null ? null : 1 / (1 + stats.payoffRatio);
     return [
       {
+        id: "wr",
         label: t("stats.winRate"),
         short: t("dashboard.winRateShort"),
-        subShort: t("dashboard.winLoss")
-          .replace("{w}", String(stats.wins))
-          .replace("{l}", String(stats.losses)),
         value: formatWinRate(stats),
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
-        tone: "",
-        pct: stats.winRate,
-        color: KPI_INK,
-        icon: Target,
+        share: stats.winRate,
+        mark: evenAt,
+        markTitle:
+          evenAt === null
+            ? undefined
+            : t("analytics.s.breakEvenAt").replace("{pct}", formatPct(evenAt)),
       },
       {
+        id: "pf",
         label: t("dashboard.profitFactor"),
         short: "PF",
-        subShort: fill(t("count.trades"), { n: stats.totalTrades }),
         value: stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2),
         sub:
           decided > 0
-            ? `${formatMoney(stats.grossProfit, { whole: true })} / ${formatMoney(-stats.grossLoss, { whole: true })}`
+            ? `${formatMoney(stats.grossProfit, { compact: true })} / ${formatMoney(-stats.grossLoss, { compact: true })}`
             : "—",
-        tone: "",
-        pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
-        color: KPI_INK,
-        icon: TrendingUp,
+        share: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
+        mark: 1 / 3,
+        markTitle: "1.00",
       },
       {
+        id: "r",
         label: t("dashboard.avgR"),
         short: t("dashboard.avgR"),
-        subShort: `${stats.rSampleSize} / ${stats.totalTrades}`,
         value:
           stats.avgRR === null
             ? "—"
             : `${stats.avgRR >= 0 ? "+" : "−"}${Math.abs(stats.avgRR).toFixed(2)} R`,
-        sub: t("dashboard.rKnown")
-          .replace("{n}", String(stats.rSampleSize))
-          .replace("{total}", String(stats.totalTrades)),
-        tone: "",
-        pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
-        color: KPI_INK,
-        icon: Gauge,
+        sub: `${stats.rSampleSize} / ${stats.totalTrades}`,
+        // De −1 R à +2 R : un R moyen négatif reste sous le repère.
+        share: stats.avgRR === null ? 0 : (stats.avgRR + 1) / 3,
+        mark: 1 / 3,
+        markTitle: "0 R",
       },
       {
         /* Les trades sans aucune erreur cochée. L'ancien score de discipline
            exige des preuves que le journal ne collecte pas encore : la case
            restait vide pour tout le monde. */
+        id: "clean",
         label: t("dashboard.cleanTrades"),
         short: t("dashboard.cleanShort"),
-        subShort: `${clean} / ${filtered.length}`,
         value: filtered.length > 0 ? formatPct(clean / filtered.length) : "—",
         sub: `${clean} / ${filtered.length}`,
-        tone: "",
-        pct: filtered.length > 0 ? clean / filtered.length : 0,
-        color: KPI_INK,
-        icon: ShieldCheck,
+        share: filtered.length > 0 ? clean / filtered.length : 0,
+        mark: null,
+        markTitle: undefined,
       },
     ];
   }, [filtered, stats, t]);
@@ -421,6 +343,10 @@ export default function Dashboard({
       : t(PERIOD_LONG[period]);
 
   const gain = stats.totalPnl >= 0;
+  // Les décimales se lisent après : elles s'effacent derrière le montant.
+  const [pnlWhole, pnlCents] = splitCents(formatPnl(stats.totalPnl));
+  // L'échelle commune des barres de R de la liste.
+  const maxR = Math.max(1, ...recentTrades.map((tr) => Math.abs(measuredR(tr) ?? 0)));
   /* `streakLabel` / `streakColor` ont été supprimés : la série s'affichait en
      pied de tuile, dans la grille de détail ET dans la carte de série — trois
      fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
@@ -505,41 +431,23 @@ export default function Dashboard({
           flashes for the 50 ms it takes the React Query cache to re-read. */}
         {tradesLoading ? (
           <DeferredFallback reserve="min-h-[420px]">
-            {/* Le squelette suit la MÊME hiérarchie que la page : le hero
-              d'abord, les quatre tuiles ensuite. Il annonçait l'ordre inverse
-              — c'est-à-dire qu'il promettait une mise en page qui n'existe
-              plus, et le contenu réel sautait par-dessus en arrivant. */}
+            {/* Le squelette suit la MÊME hiérarchie que la page : la courbe et
+              sa réglette, puis les derniers trades et l'objectif. */}
             <div className={cn(density.sectionGap)}>
-              <div className="stat-card h-60 skeleton md:h-72" />
+              <div className="stat-card h-[26rem] skeleton md:h-[34rem]" />
             </div>
-            <div className={cn("grid grid-cols-2 md:grid-cols-4", density.gridGap)}>
-              {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="stat-card h-28 skeleton" />
-              ))}
+            <div className={cn("grid lg:grid-cols-[2fr_1fr]", density.gridGap)}>
+              <div className="stat-card h-64 skeleton" />
+              <div className="stat-card h-64 skeleton" />
             </div>
           </DeferredFallback>
         ) : (
           <>
-            {/* ══════════════════════════════════════════════════════════════
-              LA HIÉRARCHIE DE LA PAGE — quatre niveaux, dans cet ordre.
-
-              Avant, la page ouvrait sur un « Bonjour » puis quatre tuiles, et
-              le P&L du mois — la seule chose qu'un trader vient vérifier en
-              ouvrant son journal — apparaissait DEUX FOIS : en petit dans la
-              première tuile, puis en grand au tiers de la page. Le win rate y
-              était aussi deux fois, le R:R deux fois, la série trois fois. Une
-              vingtaine de chiffres se disputaient le même rang.
-
-                1. LE CHIFFRE — le P&L de la période et sa courbe, pleine
-                   largeur, seul en haut. Rien ne le concurrence.
-                2. LES QUATRE AUTRES — ce que le hero ne dit PAS : win rate,
-                   profit factor, R:R, drawdown max. Un chiffre par tuile, et
-                   aucun qui soit déjà affiché ailleurs.
-                3. LA DISCIPLINE — le focus du jour et la série. C'est de la
-                   conduite, pas de la performance : ça vient après.
-                4. LE DÉTAIL — les statistiques secondaires et les derniers
-                   trades. On y descend quand on cherche, pas quand on ouvre.
-              ══════════════════════════════════════════════════════════════ */}
+            {/* LA HIÉRARCHIE (D-042) :
+                1. le P&L de la période posé sur sa courbe, pleine largeur,
+                   ses creux dessous, et la réglette des quatre chiffres ;
+                2. le point du jour, une ligne ;
+                3. les derniers trades (deux tiers) et l'objectif du mois. */}
             {trades.length === 0 ? (
               <FirstRun
                 onAddTrade={onAddTrade}
@@ -551,104 +459,114 @@ export default function Dashboard({
                 {examples > 0 && onRemoveExamples && (
                   <ExamplesNotice count={examples} onRemove={onRemoveExamples} />
                 )}
-                {/* ══ LA MAQUETTE LIQUID v1 ══
-                  1. le compte, le P&L de la période, sa fenêtre, la période,
-                     les quatre actions rondes ;
-                  2. la courbe d'equity (deux tiers) et quatre widgets qui
-                     portent chacun leur échantillon ;
-                  3. les derniers trades (deux tiers) et l'objectif du mois ;
-                  4. la discipline (copilote, série) en dessous. */}
-                <section className="dash-hero dash-arrive" aria-label={t("dashboard.netPnl")}>
-                  {/* Sous le chiffre, l'horizon : le globe en particules se
-                      lève derrière le P&L et prend la couleur du résultat
-                      (vert en gain, rouge en perte) — le seul vert de la scène
-                      reste celui d'un montant. */}
-                  <div className="dash-hero-globe" aria-hidden>
-                    <Suspense fallback={null}>
-                      <ParticleGlobe
-                        cities={HERO_CITIES}
-                        links={HERO_LINKS}
-                        accent={gain ? "#61f8ab" : "#f87171"}
-                        spin={0.05}
-                        draggable
-                        stateKey="dashboard-hero"
-                        className="relative h-full w-full"
-                      />
-                    </Suspense>
-                  </div>
-                  <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
-                  <span
-                    className={cn(
-                      "tv-figure dash-hero-figure",
-                      gain ? "text-emerald-400" : "text-red-400",
-                    )}
-                  >
-                    {/* Le compteur Lucid : le P&L roule quand un trade le change. */}
-                    <RollingFigure value={formatPnl(stats.totalPnl)} />
-                  </span>
-                  {/* Ce que le chiffre couvre, en mots : la période et
-                    l'échantillon. Un P&L sans sa fenêtre ne se lit pas. */}
-                  <p className="dash-hero-meta">
-                    <span>{t("dashboard.netPnl")}</span>
-                    <span aria-hidden>·</span>
-                    <span>{periodLabel}</span>
-                    <span aria-hidden>·</span>
-                    <span className="tv-num">
-                      {fill(t("dashboard.periodTrades"), { n: stats.totalTrades })}
-                    </span>
-                    {periodPct !== null && (
-                      <span
-                        className={cn(
-                          "tv-figure tv-figure-secondary dash-hero-pct",
-                          gain ? "bg-white/[0.06] text-emerald-400" : "bg-red-500/10 text-red-400",
+                <section className="ins-stage dash-arrive" aria-label={t("dashboard.netPnl")}>
+                  <header className="ins-stage-head">
+                    <div className="ins-read">
+                      <p className="ins-read-meta">
+                        <span>{t("dashboard.netPnl")}</span>
+                        <span aria-hidden>·</span>
+                        <span>{periodLabel}</span>
+                        <span aria-hidden>·</span>
+                        <span className="tv-num">
+                          {fill(t("dashboard.periodTrades"), { n: stats.totalTrades })}
+                        </span>
+                      </p>
+                      <p className="ins-read-row">
+                        <span className="tv-figure ins-figure">
+                          <RollingFigure value={pnlWhole} />
+                          <span className="ins-figure-cents">{pnlCents}</span>
+                        </span>
+                        {/* La couleur ET le sens de la flèche : le résultat se
+                            lit sans distinguer le vert du rouge. */}
+                        <span className={cn("tv-figure ins-delta", gain ? "is-gain" : "is-loss")}>
+                          {gain ? (
+                            <TrendingUp className="h-3.5 w-3.5" aria-hidden />
+                          ) : (
+                            <TrendingDown className="h-3.5 w-3.5" aria-hidden />
+                          )}
+                          {periodPct !== null &&
+                            `${periodPct >= 0 ? "+" : ""}${(periodPct * 100).toFixed(2)}%`}
+                        </span>
+                      </p>
+                    </div>
+                    <div className="ins-tools">
+                      <div className="ins-tools-row">
+                        <AccountSwitcher
+                          variant="pill"
+                          balance={startingBalance + stats.totalPnl}
+                        />
+                        <div
+                          className="dash-period"
+                          role="group"
+                          aria-label={t("dashboard.periodAria")}
+                        >
+                          {PERIODS.map((p) => (
+                            <button
+                              key={p}
+                              type="button"
+                              onClick={() => changePeriod(p)}
+                              aria-pressed={period === p}
+                              className="dash-period-btn"
+                            >
+                              {t(PERIOD_SHORT[p])}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="ins-actions">
+                        {onOpenImport && (
+                          <Button variant="ghost" size="sm" onClick={onOpenImport}>
+                            <Upload className="h-3.5 w-3.5" aria-hidden />
+                            {t("dashboard.actionImport")}
+                          </Button>
                         )}
+                        {onOpenChecklist && (
+                          <Button variant="ghost" size="sm" onClick={onOpenChecklist}>
+                            <ClipboardCheck className="h-3.5 w-3.5" aria-hidden />
+                            {t("dashboard.actionChecklist")}
+                          </Button>
+                        )}
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => window.dispatchEvent(new CustomEvent("tv:open-jarvis"))}
+                        >
+                          <Bot className="h-3.5 w-3.5" aria-hidden />
+                          {t("nav.jarvis")}
+                        </Button>
+                      </div>
+                    </div>
+                  </header>
+
+                  <div className="ins-chart chart-draw" aria-label={t("dashboard.equityCurve")}>
+                    {stats.equityCurve.length > 0 ? (
+                      <Suspense
+                        fallback={
+                          <div className="h-full w-full animate-pulse rounded-lg bg-white/[0.03]" />
+                        }
                       >
-                        {periodPct >= 0 ? "+" : ""}
-                        {(periodPct * 100).toFixed(2)}%
-                      </span>
+                        <EquityChart data={stats.equityCurve} legend={false} underwater />
+                      </Suspense>
+                    ) : (
+                      <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
                     )}
-                  </p>
-                  <div className="dash-period" role="group" aria-label={t("dashboard.periodAria")}>
-                    {PERIODS.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => changePeriod(p)}
-                        aria-pressed={period === p}
-                        className="dash-period-btn"
-                      >
-                        {t(PERIOD_SHORT[p])}
-                      </button>
-                    ))}
                   </div>
-                  <div className="dash-hero-actions">
-                    {onOpenImport && (
-                      <ActionButton
-                        icon={<Upload />}
-                        label={t("dashboard.actionImport")}
-                        onClick={onOpenImport}
-                      />
-                    )}
-                    {onOpenChecklist && (
-                      <ActionButton
-                        icon={<ClipboardCheck />}
-                        label={t("dashboard.actionChecklist")}
-                        onClick={onOpenChecklist}
-                      />
-                    )}
-                    <ActionButton
-                      icon={<Bot />}
-                      label={t("nav.jarvis")}
-                      onClick={() => window.dispatchEvent(new CustomEvent("tv:open-jarvis"))}
-                    />
+
+                  <div className="ins-strip">
+                    {kpis.map((k) => (
+                      <div key={k.id} className="ins-cell">
+                        <span className="tv-label ins-cell-label">
+                          <span className="max-sm:hidden">{k.label}</span>
+                          <span className="sm:hidden">{k.short}</span>
+                        </span>
+                        <span className="tv-figure ins-cell-value">{k.value}</span>
+                        <Graduation value={k.share} mark={k.mark} title={k.markTitle} />
+                        <span className="tv-num ins-cell-sub">{k.sub}</span>
+                      </div>
+                    ))}
                   </div>
                 </section>
 
-                {/* ── 2. LE TABLEAU — trois panneaux d'une même matière ──
-                   À gauche, la courbe coiffée de ses quatre chiffres ; à
-                   droite, le mois en cours puis les derniers trades. Même
-                   plaque, même rayon, même en-tête : rien ne s'étire autour
-                   d'un chiffre isolé, la page ne défile pas. */}
                 {steps && (
                   <FirstSteps
                     steps={steps}
@@ -673,268 +591,147 @@ export default function Dashboard({
                     </button>
                   </section>
                 )}
-                <div className="dash-board">
+
+                <div className="ins-lower">
                   <section
-                    className="dash-panel dash-main dash-arrive"
-                    style={{ "--d": "0.04s" } as CSSProperties}
-                    aria-label={t("dashboard.equityCurve")}
+                    className="ins-block dash-arrive"
+                    style={{ "--d": "0.08s" } as CSSProperties}
                   >
-                    <div className="dash-kpis">
-                      {kpis.map((k, i) => {
-                        const share = Math.max(0, Math.min(1, k.pct));
-                        const ringLen = 87.96; // 2π × rayon 14 (viewBox 36)
-                        const Icon = k.icon;
-                        return (
-                          <div
-                            key={k.label}
-                            className="dash-kpi pm-item"
-                            style={
-                              {
-                                "--kpi-color": k.color,
-                                "--d": `${0.1 + i * 0.05}s`,
-                              } as CSSProperties
-                            }
-                          >
-                            {/* Une tuile d'instrument : la pastille d'icône
-                                porte la couleur, la valeur domine, l'anneau
-                                donne la proportion sans mélanger les deux. */}
-                            <div className="dash-kpi-top">
-                              <span className="dash-kpi-chip" aria-hidden>
-                                <Icon className="dash-kpi-chip-icon" strokeWidth={2.1} />
-                              </span>
-                              {/* Téléphone : libellé et provenance courts — quatre
-                                  cases tiennent sur une ligne, chacune garde son n. */}
-                              <span className="tv-label dash-kpi-label">
-                                <span className="max-sm:hidden">{k.label}</span>
-                                <span className="sm:hidden">{k.short}</span>
-                              </span>
-                            </div>
-                            <div className="dash-kpi-row">
-                              <div className="dash-kpi-figures">
-                                <span className={cn("tv-figure dash-kpi-value", k.tone)}>
-                                  {k.value}
-                                </span>
-                                <span className="dash-kpi-sub tv-num">
-                                  <span className="max-sm:hidden">{k.sub}</span>
-                                  <span className="sm:hidden">{k.subShort}</span>
-                                </span>
-                              </div>
-                              <span className="dash-kpi-ring" title={k.sub}>
-                                <svg viewBox="0 0 36 36" focusable="false" aria-hidden>
-                                  <circle className="dash-kpi-ring-track" cx="18" cy="18" r="14" />
-                                  <circle
-                                    className="dash-kpi-ring-fill"
-                                    cx="18"
-                                    cy="18"
-                                    r="14"
-                                    strokeDasharray={`${share * ringLen} ${ringLen}`}
-                                  />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="dash-panel-head">
-                      <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
-                      <span className="dash-legend" aria-hidden>
-                        <i style={{ background: CHART_RED }} />
-                        {t("chart.breakEven")}
-                      </span>
-                      <button
-                        type="button"
-                        className="dash-link ml-auto"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("tv:navigate", { detail: { page: "analytics" } }),
-                          )
-                        }
-                      >
-                        {t("common.viewAll")}
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                    <div className="dash-chart chart-draw">
-                      {stats.equityCurve.length > 0 ? (
-                        <Suspense
-                          fallback={
-                            <div className="h-full w-full animate-pulse rounded-lg bg-white/[0.03]" />
-                          }
-                        >
-                          <EquityChart data={stats.equityCurve} legend={false} />
-                        </Suspense>
-                      ) : (
-                        <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
+                    <div className="ins-block-head">
+                      <h2 className="tv-title">{t("dashboard.recentTrades")}</h2>
+                      {onOpenJournal && (
+                        <button type="button" className="dash-link" onClick={onOpenJournal}>
+                          {t("common.viewAll")}
+                          <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                        </button>
                       )}
                     </div>
+                    {recentTrades.length === 0 ? (
+                      <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
+                    ) : (
+                      <div className="ins-ledger">
+                        {recentTrades.map((trade) => {
+                          const be = isBreakEven(trade);
+                          const RowTag = onEditTrade ? "button" : "div";
+                          const side =
+                            trade.direction === "long"
+                              ? t("common.long")
+                              : trade.direction === "short"
+                                ? t("common.short")
+                                : "BE";
+                          // R MESURÉ seulement : « +0.0 R » pour un risque
+                          // inconnu se lisait comme un trade neutre.
+                          const r = measuredR(trade);
+                          return (
+                            <RowTag
+                              key={trade.id}
+                              {...(onEditTrade
+                                ? {
+                                    type: "button" as const,
+                                    onClick: () => onEditTrade(trade),
+                                    "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`,
+                                  }
+                                : {})}
+                              className="ins-row"
+                            >
+                              <SymbolLogo symbol={trade.symbol} size="sm" />
+                              <span className="ins-row-name">
+                                <b>{trade.symbol}</b>
+                                <span>{side}</span>
+                              </span>
+                              <span className="ins-row-wide ins-row-setup">{trade.strategy}</span>
+                              <span className="ins-row-date tv-num">
+                                {formatShortDate(trade.date, lang)}
+                                {trade.entryTime ? ` · ${trade.entryTime.slice(0, 5)}` : ""}
+                              </span>
+                              <RBar r={be ? null : r} max={maxR} className="ins-row-wide" />
+                              <span className="ins-row-r tv-num">
+                                {r === null
+                                  ? "—"
+                                  : `${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
+                              </span>
+                              <span
+                                className={cn(
+                                  "tv-figure ins-row-pnl",
+                                  be
+                                    ? "text-slate-300"
+                                    : trade.pnl >= 0
+                                      ? "text-emerald-400"
+                                      : "text-red-400",
+                                )}
+                              >
+                                {formatPnl(trade.pnl)}
+                              </span>
+                            </RowTag>
+                          );
+                        })}
+                      </div>
+                    )}
                   </section>
 
-                  <div className="dash-side">
-                    {/* LE MOIS — l'objectif, sa jauge, puis trois chiffres du
-                        mois en cours, sur une ligne. */}
-                    <section
-                      className="dash-panel dash-month dash-arrive"
-                      style={{ "--d": "0.18s" } as CSSProperties}
-                    >
-                      <div className="dash-panel-head">
-                        <h2 className="dash-panel-title">{t("copilot.objTitle")}</h2>
-                        {hasObjective ? (
-                          <span className="tv-figure dash-month-pct">
-                            {formatPct(objectiveShare)}
-                          </span>
-                        ) : (
-                          onSetObjective && (
-                            <button
-                              type="button"
-                              className="dash-link ml-auto"
-                              onClick={onSetObjective}
-                            >
-                              <Target className="h-3.5 w-3.5" aria-hidden />
-                              {t("copilot.objNone")}
-                            </button>
-                          )
-                        )}
-                      </div>
-                      {hasObjective && (
-                        <>
-                          <span className="dash-month-track" aria-hidden>
-                            <span
-                              style={{
-                                width: `${Math.round(Math.min(1, objectiveShare) * 100)}%`,
-                                background: objective.monthPnl >= 0 ? CHART_GREEN : CHART_RED,
-                              }}
-                            />
-                          </span>
-                          <span className="dash-kpi-sub tv-num">
-                            {t("dashboard.objOf")
-                              .replace("{a}", formatMoney(objective.monthPnl, { whole: true }))
-                              .replace(
-                                "{b}",
-                                formatMoney(objective.targetAmount as number, { whole: true }),
-                              )}
-                          </span>
-                        </>
-                      )}
-                      <div className="dash-month-stats">
-                        <span>
-                          <small className="tv-label">{t("dashboard.monthPnl")}</small>
-                          <b
-                            className={cn(
-                              "tv-figure",
-                              objective.monthTrades === 0
-                                ? "text-slate-400"
-                                : objective.monthPnl >= 0
-                                  ? "text-emerald-400"
-                                  : "text-red-400",
+                  <section
+                    className="ins-block ins-goal dash-arrive"
+                    style={{ "--d": "0.14s" } as CSSProperties}
+                  >
+                    <div className="ins-block-head">
+                      <h2 className="tv-title">{t("copilot.objTitle")}</h2>
+                    </div>
+                    {hasObjective ? (
+                      <div className="ins-goal-gauge">
+                        <span className="tv-figure ins-goal-pct">{formatPct(objectiveShare)}</span>
+                        <Graduation value={objectiveShare} />
+                        <span className="tv-num ins-cell-sub">
+                          {t("dashboard.objOf")
+                            .replace("{a}", formatMoney(objective.monthPnl, { whole: true }))
+                            .replace(
+                              "{b}",
+                              formatMoney(objective.targetAmount as number, { whole: true }),
                             )}
-                          >
-                            {objective.monthTrades > 0
-                              ? formatMoney(objective.monthPnl, { whole: true, signed: true })
-                              : "—"}
-                          </b>
-                        </span>
-                        <span>
-                          <small className="tv-label">{t("dashboard.ddShort")}</small>
-                          <b className="tv-figure">
-                            {objective.monthTrades > 0
-                              ? formatMoney(objective.monthDrawdown, { whole: true })
-                              : "—"}
-                          </b>
-                        </span>
-                        <span>
-                          <small className="tv-label">{t("dashboard.daysShort")}</small>
-                          <b className="tv-figure">{daysLeft}</b>
                         </span>
                       </div>
-                    </section>
-
-                    {/* LES DERNIERS TRADES — autant de lignes ENTIÈRES que le
-                        panneau en contient : jamais une ligne coupée, jamais
-                        de défilement. */}
-                    <section
-                      className="dash-panel dash-recent dash-arrive"
-                      style={{ "--d": "0.26s" } as CSSProperties}
-                    >
-                      <div className="dash-panel-head">
-                        <h2 className="dash-panel-title">{t("dashboard.recentTrades")}</h2>
-                        {onOpenJournal && (
-                          <button
-                            type="button"
-                            className="dash-link ml-auto"
-                            onClick={onOpenJournal}
-                          >
-                            {t("common.viewAll")}
-                            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                        )}
-                      </div>
-                      {recentTrades.length === 0 ? (
-                        <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
-                      ) : (
-                        <div ref={recentRef} className="dash-recent-list">
-                          {recentTrades.map((trade, i) => {
-                            const be = isBreakEven(trade);
-                            const RowTag = onEditTrade ? "button" : "div";
-                            const side =
-                              trade.direction === "long"
-                                ? t("common.long")
-                                : trade.direction === "short"
-                                  ? t("common.short")
-                                  : "BE";
-                            // R MESURÉ seulement : « +0.0 R » pour un risque
-                            // inconnu se lisait comme un trade neutre.
-                            const r = measuredR(trade);
-                            return (
-                              <RowTag
-                                key={trade.id}
-                                hidden={i >= recentFit || undefined}
-                                {...(onEditTrade
-                                  ? {
-                                      type: "button" as const,
-                                      onClick: () => onEditTrade(trade),
-                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`,
-                                    }
-                                  : {})}
-                                className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
-                                style={{ "--d": `${0.3 + i * 0.035}s` } as CSSProperties}
-                              >
-                                <SymbolLogo symbol={trade.symbol} size="md" />
-                                <span className="dash-row-main">
-                                  <span className="dash-row-title">
-                                    {trade.symbol} · {side}
-                                  </span>
-                                  <span className="dash-row-sub tv-num">
-                                    {formatShortDate(trade.date, lang)}
-                                    {trade.entryTime ? ` · ${trade.entryTime}` : ""}
-                                  </span>
-                                </span>
-                                <span className="dash-row-end">
-                                  <span
-                                    className={cn(
-                                      "tv-figure dash-row-pnl",
-                                      be
-                                        ? "text-slate-300"
-                                        : trade.pnl >= 0
-                                          ? "text-emerald-400"
-                                          : "text-red-400",
-                                    )}
-                                  >
-                                    {formatPnl(trade.pnl)}
-                                  </span>
-                                  {r !== null && (
-                                    <span className="dash-row-sub tv-num">
-                                      {`${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
-                                    </span>
-                                  )}
-                                </span>
-                              </RowTag>
-                            );
-                          })}
+                    ) : (
+                      onSetObjective && (
+                        <div className="ins-goal-gauge">
+                          <Graduation value={0} />
+                          <Button variant="accent" size="sm" onClick={onSetObjective}>
+                            <Target className="h-3.5 w-3.5" aria-hidden />
+                            {t("copilot.objNone")}
+                          </Button>
                         </div>
-                      )}
-                    </section>
-                  </div>
+                      )
+                    )}
+                    <dl className="ins-facts">
+                      <div>
+                        <dt>{t("dashboard.monthPnl")}</dt>
+                        <dd
+                          className={cn(
+                            "tv-figure",
+                            objective.monthTrades === 0
+                              ? "text-slate-400"
+                              : objective.monthPnl >= 0
+                                ? "text-emerald-400"
+                                : "text-red-400",
+                          )}
+                        >
+                          {objective.monthTrades > 0
+                            ? formatMoney(objective.monthPnl, { whole: true, signed: true })
+                            : "—"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t("dashboard.ddShort")}</dt>
+                        <dd className="tv-figure">
+                          {objective.monthTrades > 0
+                            ? formatMoney(objective.monthDrawdown, { whole: true })
+                            : "—"}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt>{t("dashboard.daysShort")}</dt>
+                        <dd className="tv-figure">{daysLeft}</dd>
+                      </div>
+                    </dl>
+                  </section>
                 </div>
               </>
             )}

@@ -67,11 +67,12 @@ describe("les pages coulent avec leur fond", () => {
     expect(css).not.toContain("var(--fit-h");
   });
 
-  test("le tableau du Dashboard garde une hauteur fixe pour sa courbe", () => {
-    const css = readSource(import.meta.dir, "../src/styles.css");
-    const bloc = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .dash-board {"));
-    const regle = bloc.slice(0, bloc.indexOf("}"));
-    expect(regle).toMatch(/height: clamp\(\d+px, \d+vh, \d+px\)/);
+  test("la courbe du Dashboard garde une hauteur fixe", () => {
+    // `ResponsiveContainer height="100%"` ne dessine rien sans parent défini.
+    const css = readSource(import.meta.dir, "../src/app/theme/instrument.css");
+    const bloc = css.slice(css.indexOf(".ins-chart {"));
+    expect(bloc.slice(0, bloc.indexOf("}"))).toMatch(/height: clamp\(\d+px, \d+vh, \d+px\)/);
+    expect(css).toMatch(/\.ins-chart \{\s*order: 2;\s*height: \d+px;/);
   });
 
   test("seuls Jarvis et le mur Premium gardent une hauteur mesurée", () => {

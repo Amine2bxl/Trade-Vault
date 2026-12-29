@@ -186,14 +186,15 @@ describe("le tableau de bord ne connaît que les deux verts du langage", () => {
     });
   }
 
-  test("les jauges et le cadran passent par les tokens de la donnée", () => {
+  test("la courbe et l'écart du P&L passent par les tokens de la donnée", () => {
     // La présence des tokens, et pas seulement l'absence des hex : supprimer la
     // couleur ferait passer le test ci-dessus tout en effaçant le signe.
-    for (const file of SURFACE) {
-      const code = stripComments(read(join(APP, file)));
-      expect(code, file).toContain("CHART_GREEN");
-      expect(code, file).toContain("CHART_RED");
-    }
+    const courbe = stripComments(read(join(APP, "trading/EquityChart.tsx")));
+    expect(courbe).toContain("CHART_GREEN");
+    expect(courbe).toContain("CHART_RED");
+    const css = readSource(import.meta.dir, "../src/app/theme/instrument.css");
+    expect(css).toMatch(/\.ins-delta\.is-gain \{[^}]*var\(--tv-chart-green\)/);
+    expect(css).toMatch(/\.ins-delta\.is-loss \{[^}]*var\(--tv-chart-red\)/);
   });
 });
 

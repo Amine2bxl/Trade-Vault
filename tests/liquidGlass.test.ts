@@ -88,6 +88,7 @@ describe("le langage Liquid", () => {
       "../src/shared/ui/button-liquid.css",
       "../src/app/shell/lunea-intro.css",
       "../src/app/theme/argent.css",
+      "../src/app/theme/instrument.css",
       "../src/app/public/landing/landing.css",
       "../src/app/shell/TopAccount.css",
     ];

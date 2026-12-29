@@ -1,9 +1,8 @@
 /* ══ LE JOURNAL — UN FIL DE SÉANCES (D-031) ══════════════════════════════
-   En haut, le résultat de la sélection et sa courbe. Dessous, une ligne du
-   temps : chaque jour est un repère lumineux sur un filet d'argent, avec sa
-   date et son total, et ses trades posés sur une plaque en relief à droite. */
+   En haut, le résultat de la sélection et sa courbe. Dessous, le registre :
+   une feuille, un filet par jour. */
 
-/* ── La courbe lumineuse (partagée avec le Calendrier) ── */
+/* ── La courbe (partagée avec le Calendrier) ── */
 .pnl-curve {
   position: relative;
   min-width: 0;
@@ -13,7 +12,6 @@
   width: 100%;
   height: 100%;
   overflow: visible;
-  filter: drop-shadow(0 0 10px rgb(255 255 255 / 0.28));
 }
 .pnl-curve-dot {
   position: absolute;
@@ -23,9 +21,7 @@
   margin-top: -3.5px;
   border-radius: 999px;
   background: #ffffff;
-  box-shadow:
-    0 0 0 4px rgb(255 255 255 / 0.12),
-    0 0 18px 4px rgb(255 255 255 / 0.4);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.14);
 }
 
 /* ── Le héros ── */
@@ -85,7 +81,7 @@
   }
 }
 .jr-head {
-  margin-bottom: 6px;
+  min-height: 40px;
   padding: 0 14px;
 }
 .jr-sort {
@@ -100,24 +96,28 @@
   color: #ffffff;
 }
 
-/* ── Un jour ── */
+/* ── LE REGISTRE (D-042) ── une seule feuille, les jours séparés d'un filet :
+   la date à gauche, ses trades alignés sur les mêmes colonnes à droite. */
+.jr-sheet {
+  overflow: hidden;
+}
 .jr-day {
   position: relative;
+  border-top: 1px solid var(--tv-border);
 }
-.jr-day + .jr-day {
-  margin-top: 14px;
+.jr-day[data-days="false"] {
+  border-top: 0;
 }
 .jr-day-head {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  padding: 0 4px 8px;
+  gap: 8px;
+  padding: 10px 14px 0;
 }
 .jr-day-num {
-  font-size: 1.35rem;
+  font-size: 15px;
   font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: #ffffff;
 }
 .jr-day-name {
@@ -126,71 +126,39 @@
 }
 .jr-day-total {
   margin-left: auto;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+}
+.jr-day-total[hidden] {
+  display: none;
 }
 @media (min-width: 1024px) {
   .jr-head[data-days="true"] {
-    margin-left: 172px;
+    padding-left: 148px;
   }
   .jr-day[data-days="true"] {
     display: grid;
-    grid-template-columns: 148px minmax(0, 1fr);
-    column-gap: 24px;
-  }
-  /* Le filet du temps, et le repère allumé du jour. */
-  .jr-day[data-days="true"]::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: -14px;
-    left: 5px;
-    width: 1px;
-    background: rgb(255 255 255 / 0.12);
-  }
-  .jr-day[data-days="true"]:last-of-type::before {
-    bottom: 0;
-    background: linear-gradient(rgb(255 255 255 / 0.12), transparent);
-  }
-  .jr-day[data-days="true"] .jr-day-head::before {
-    content: "";
-    position: absolute;
-    top: 18px;
-    left: 2px;
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-    background: #ffffff;
-    box-shadow:
-      0 0 0 4px #050506,
-      0 0 16px 4px rgb(255 255 255 / 0.34);
+    grid-template-columns: 134px minmax(0, 1fr);
   }
   .jr-day-head {
-    position: sticky;
-    top: 12px;
     display: grid;
-    align-self: start;
-    grid-template-columns: auto 1fr;
+    align-content: start;
+    grid-template-columns: 24px 1fr;
     gap: 4px 8px;
-    padding: 10px 0 10px 26px;
+    padding: 14px 0 12px 20px;
   }
   .jr-day-num {
-    font-size: 1.75rem;
-  }
-  .jr-day-name {
-    align-self: end;
+    text-align: right;
   }
   .jr-day-total {
-    grid-column: 1 / -1;
+    grid-column: 2;
     margin-left: 0;
   }
 }
 
-/* ── Les trades du jour : une plaque en relief ── */
+/* ── Les trades du jour ── */
 .jr-plate {
   align-self: start;
-  overflow: hidden;
-  border-radius: 16px;
 }
 .jr-row {
   position: relative;
@@ -209,7 +177,7 @@
 }
 @media (hover: hover) {
   .jr-row:hover {
-    background: radial-gradient(70% 160% at 12% 50%, rgb(255 255 255 / 0.075), transparent);
+    background: rgb(255 255 255 / 0.04);
   }
 }
 /* Toute la ligne ouvre le trade : le bouton du symbole s'étend dessous, les
@@ -236,27 +204,4 @@
 .jr-over {
   position: relative;
   z-index: 1;
-}
-/* Le R en barre : à droite de l'axe quand il est gagné, à gauche sinon. */
-.jr-rbar {
-  position: relative;
-  height: 4px;
-  flex: 1;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.06);
-}
-.jr-rbar::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  bottom: -3px;
-  left: 50%;
-  width: 1px;
-  background: rgb(255 255 255 / 0.24);
-}
-.jr-rbar > span {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  border-radius: 999px;
 }

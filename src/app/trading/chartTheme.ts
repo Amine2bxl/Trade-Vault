@@ -79,16 +79,15 @@ export const EQUITY_GRID = {
   vertical: false,
 } as const;
 
-// LE ZÉRO, en tirets rouges.
+// LE ZÉRO, en tirets gris.
 //
 // La courbe d'equity trace un CUMUL de P&L qui part de zéro (voir
 // `tradeCalcs`) : le repère est donc le zéro lui-même, pas la valeur du
 // premier jour. Au-dessus on est en profit, en dessous en perte — et c'est
 // tout ce que la ligne dit. Le pointillé dit « repère », pas « mesure ».
 //
-// Elle peut être rouge sans ambiguïté parce que la COURBE, elle, est toujours
-// verte (voir `EquityChart`) : les deux pastilles de la légende ne peuvent
-// plus se confondre comme lorsque la courbe virait au rouge en perte.
+// Le repère est GRIS depuis D-042 : le rouge ne dit plus que la perte, et la
+// courbe est un trait d'argent (voir `EquityChart`).
 //
 // LE GRAIN DU POINTILLÉ compte autant que sa couleur. Des tirets de 7px à 2px
 // d'épaisseur, c'est une ligne DISCONTINUE : l'œil lit sept petits segments
@@ -97,8 +96,8 @@ export const EQUITY_GRID = {
 // repère d'une règle, pas une série de marques. C'est la sensation de zone
 // d'ancrage : présente sur toute la largeur, jamais bruyante.
 export const EQUITY_FLOOR = {
-  stroke: "var(--tv-chart-red)",
-  strokeWidth: 1.25,
+  stroke: "rgb(255 255 255 / 0.42)",
+  strokeWidth: 1,
   strokeDasharray: "2 3.5",
 } as const;
 
@@ -239,7 +238,7 @@ export const AXIS_TICK = {
   fill: "var(--tv-text-muted)",
   fontSize: 11,
   fontFamily: "var(--font-figure)",
-  fontWeight: 800,
+  fontWeight: 500,
 } as const;
 
 // Compact money labels ($1.2k) so the Y axis stays narrow and readable at any

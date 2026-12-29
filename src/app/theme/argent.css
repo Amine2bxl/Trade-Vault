@@ -5,8 +5,8 @@
  * surcharge la direction visuelle sans réécrire l'ancienne feuille :
  *   • Void Black, Graphite, Metallic Silver, Mist White — aucun vert ni cyan ;
  *   • surfaces opaques, filets d'argent, aucun flou d'arrière-plan ;
- *   • CTA noirs à texte blanc, liseré clair ;
- *   • lueurs blanches et ciel étoilé en arrière-plan ;
+ *   • une seule action polie blanche par écran, les autres mates (D-042) ;
+ *   • une lumière brossée fixe en arrière-plan (scène Obsidienne) ;
  *   • les cadres dans les cadres disparaissent (surfaces plates, filets) ;
  *   • les transitions de page restent sobres (fondu + translation).
  * ══════════════════════════════════════════════════════════════════════ */
@@ -31,17 +31,17 @@
      lueurs blanches, les plaques ne s'en détachent que d'un souffle. */
   --tv-bg: #010102;
   --tv-bg-rgb: 1 1 2;
-  --tv-plate-0: #050506;
-  --tv-plate-1: #08080a;
-  --tv-plate-1-rgb: 8 8 10;
-  --tv-plate-2: #0e0e10;
-  --tv-plate-3: #151517;
-  --tv-surface-hover: #18181b;
+  --tv-plate-0: #08090a;
+  --tv-plate-1: #0d0e10;
+  --tv-plate-1-rgb: 13 14 16;
+  --tv-plate-2: #141518;
+  --tv-plate-3: #1c1d21;
+  --tv-surface-hover: #212327;
 
   /* Le verre devient une plaque opaque : plus aucun flou d'arrière-plan. */
-  --tv-glass-fill: #08080a;
-  --tv-glass-fill-solid: #070708;
-  --tv-glass-fill-strong: #0b0b0d;
+  --tv-glass-fill: #0d0e10;
+  --tv-glass-fill-solid: #0b0c0e;
+  --tv-glass-fill-strong: #111215;
   --tv-glass-blur: 0px;
   --tv-glass-saturate: 100%;
   --tv-glass-edge: rgb(255 255 255 / 0.1);
@@ -49,14 +49,18 @@
   --tv-glass-shadow: 0 24px 60px -28px rgb(0 0 0 / 0.9);
 
   /* Filets : des traits d'argent sur le noir. */
-  --tv-border: rgb(255 255 255 / 0.08);
-  --tv-border-strong: rgb(255 255 255 / 0.16);
+  --tv-border: rgb(255 255 255 / 0.1);
+  --tv-border-strong: rgb(255 255 255 / 0.2);
+
+  /* L'encre (D-042) : le gris des mentions remonte, un journal se lit. */
+  --tv-text-secondary: #b3b8be;
+  --tv-text-muted: #969ca3;
   --tv-border-accent: rgb(255 255 255 / 0.4);
 
-  /* CTA : noir à texte blanc. */
-  --tv-cta: #0a0a0b;
-  --tv-cta-hover: #151517;
-  --tv-cta-active: #050506;
+  /* CTA : la pièce polie, blanche à texte noir (D-042). */
+  --tv-cta: #eef0f2;
+  --tv-cta-hover: #ffffff;
+  --tv-cta-active: #cdd2d8;
 
   color-scheme: dark;
 }
@@ -129,36 +133,6 @@ body {
   box-shadow: none;
 }
 
-/* Les chiffres du tableau de bord : plus de tuiles cerclées DANS le panneau
-   de la courbe. Quatre colonnes posées à plat, séparées par un filet ;
-   l'anneau garde la couleur de la donnée, la pastille d'icône devient
-   neutre (une icône n'est ni un gain ni une perte). */
-.dash-panel .dash-kpi {
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  padding: 4px 14px 6px;
-}
-@media (max-width: 639px) {
-  .dash-panel .dash-kpi {
-    padding-inline: 8px 4px;
-  }
-}
-.dash-panel .dash-kpi + .dash-kpi {
-  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
-}
-@media (hover: hover) {
-  .dash-panel .dash-kpi:hover {
-    background: transparent;
-    transform: none;
-  }
-}
-.dash-panel .dash-kpi-chip {
-  border-color: rgb(255 255 255 / 0.1);
-  background: rgb(255 255 255 / 0.04);
-  color: rgb(255 255 255 / 0.75);
-}
-
 /* L'en-tête collant : un seul filet, pas un cadre. */
 .top-nav {
   border-bottom: 1px solid var(--tv-border);
@@ -187,90 +161,54 @@ body {
     0 2px 6px rgb(0 0 0 / 0.5);
 }
 
-/* ── LE CTA : NOIR MÉTALLIQUE EN RELIEF (2026-12-20) ─────────────────────
-   Modèle : le bouton « Réglages » de Préparation (`btn-subtle`), poussé vers
-   le métal brossé. Une seule recette pour toutes les actions pleines :
-     • une face graphite qui s'assombrit au centre (le relief d'une plaque
-       bombée), striée d'un brossage horizontal presque invisible ;
-     • un liseré chromé : arête claire en haut, sombre au milieu, reprise de
-       lumière en bas — c'est lui qui donne le « métal » ;
-     • un biseau intérieur (lumière en haut, ombre en bas) et une ombre
-       portée noire courte : le bouton est posé, pas peint.
+/* ── LES BOUTONS : UNE PIÈCE POLIE, LE RESTE MAT (D-042) ─────────────────
+   Tous les boutons portaient le même métal noir : aucun ne disait « c'est
+   moi ». L'action de l'écran est maintenant la seule surface polie — blanche,
+   arête vive en haut, reprise d'ombre en bas, encre noire. Les autres sont
+   des plaques mates, un filet, aucune lumière.
    `!important` parce que trois couches plus anciennes (styles.css,
    liquid-glass.css, TopAccount.css) déclarent encore leurs fonds. */
 .btn-primary,
 .btn-primary.top-nav-cta,
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add,
-.top-nav-cta,
+.top-nav-cta {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f3f5 46%, #d3d8dd 100%) !important;
+  border: 1px solid #ffffff !important;
+  color: #0a0b0d !important;
+  text-shadow: none !important;
+  box-shadow:
+    inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 1px 2px rgb(0 0 0 / 0.6),
+    0 10px 22px -14px rgb(0 0 0 / 0.9) !important;
+}
 .btn-accent,
 .btn-ghost,
 .btn-subtle {
-  --metal-face: linear-gradient(180deg, #2b2d31 0%, #17181b 34%, #0b0c0e 64%, #151619 100%);
-  --metal-brush: repeating-linear-gradient(
-    90deg,
-    rgb(255 255 255 / 0.022) 0 1px,
-    rgb(255 255 255 / 0) 1px 3px
-  );
-  --metal-edge: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.62) 0%,
-    rgb(255 255 255 / 0.16) 28%,
-    rgb(255 255 255 / 0.05) 56%,
-    rgb(255 255 255 / 0.3) 100%
-  );
-  background:
-    var(--btn-sheen, linear-gradient(transparent, transparent)) padding-box,
-    var(--metal-brush) padding-box,
-    var(--metal-face) padding-box,
-    var(--metal-edge) border-box !important;
-  border: 1px solid transparent !important;
-  color: #ffffff !important;
-  text-shadow: 0 1px 0 rgb(0 0 0 / 0.6) !important;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.26),
-    inset 0 -1px 0 rgb(0 0 0 / 0.75),
-    inset 0 0 0 1px rgb(0 0 0 / 0.25),
-    0 1px 1px rgb(0 0 0 / 0.7),
-    0 6px 14px -8px rgb(0 0 0 / 0.95) !important;
+  background: rgb(255 255 255 / 0.055) !important;
+  border: 1px solid rgb(255 255 255 / 0.13) !important;
+  color: #f1f2f4 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
 }
-/* Secondaires (annuler, réglages) : même métal, un cran plus mat. */
-.btn-ghost,
-.btn-subtle {
-  --metal-face: linear-gradient(180deg, #212327 0%, #131417 40%, #0a0b0d 70%, #111215 100%);
-  --metal-edge: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.42) 0%,
-    rgb(255 255 255 / 0.12) 30%,
-    rgb(255 255 255 / 0.04) 58%,
-    rgb(255 255 255 / 0.2) 100%
-  );
-  color: #f5f5f7 !important;
+/* L'accent : un cran au-dessus du mat, pour l'action d'un bloc. */
+.btn-accent {
+  background: rgb(255 255 255 / 0.12) !important;
+  border-color: rgb(255 255 255 / 0.24) !important;
+  color: #ffffff !important;
 }
 @media (hover: hover) {
   .btn-primary:not(:disabled):hover,
-  .btn-primary.top-nav-cta:not(:disabled):hover,
-  .btn-primary.tv-entry-button:not(:disabled):hover,
-  .btn-primary.tv-dashboard-add:not(:disabled):hover,
-  .top-nav-cta:hover,
+  .top-nav-cta:hover {
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 52%, #e3e7ea 100%) !important;
+    filter: none;
+  }
   .btn-accent:not(:disabled):hover,
   .btn-ghost:not(:disabled):hover,
   .btn-subtle:not(:disabled):hover {
-    --metal-face: linear-gradient(180deg, #34373c 0%, #1c1d21 34%, #101114 64%, #1b1c20 100%);
-    --metal-edge: linear-gradient(
-      180deg,
-      rgb(255 255 255 / 0.78) 0%,
-      rgb(255 255 255 / 0.22) 28%,
-      rgb(255 255 255 / 0.07) 56%,
-      rgb(255 255 255 / 0.4) 100%
-    );
+    background: rgb(255 255 255 / 0.12) !important;
+    border-color: rgb(255 255 255 / 0.26) !important;
     filter: none;
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.34),
-      inset 0 -1px 0 rgb(0 0 0 / 0.75),
-      inset 0 0 0 1px rgb(0 0 0 / 0.25),
-      0 1px 1px rgb(0 0 0 / 0.7),
-      0 12px 22px -12px rgb(0 0 0 / 1) !important;
   }
 }
 .btn-primary:focus-visible,
@@ -279,24 +217,22 @@ body {
 .btn-subtle:focus-visible,
 .btn-outline:focus-visible,
 .top-nav-cta:focus-visible {
-  outline: 2px solid rgb(255 255 255 / 0.75);
-  outline-offset: 2px;
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
-/* Appui : la plaque s'enfonce — le biseau s'inverse, l'ombre portée tombe. */
+/* Appui : la pièce s'enfonce, son arête s'éteint. */
 .btn-primary:not(:disabled):active,
-.top-nav-cta:active,
+.top-nav-cta:active {
+  background: linear-gradient(180deg, #c9ced4 0%, #e2e6e9 100%) !important;
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.22) !important;
+}
 .btn-accent:not(:disabled):active,
 .btn-ghost:not(:disabled):active,
 .btn-subtle:not(:disabled):active {
-  --metal-face: linear-gradient(180deg, #0a0b0d 0%, #111215 50%, #1a1b1e 100%);
-  filter: none;
-  box-shadow:
-    inset 0 2px 3px rgb(0 0 0 / 0.8),
-    inset 0 -1px 0 rgb(255 255 255 / 0.1),
-    0 1px 0 rgb(255 255 255 / 0.04) !important;
+  background: rgb(255 255 255 / 0.03) !important;
 }
 .btn-primary:disabled {
-  filter: saturate(0) brightness(0.7);
+  opacity: 0.45;
 }
 
 /* La pastille de compteur : encre sur argent. */
@@ -416,22 +352,16 @@ body {
    Portée : `.app-main`. Ce qui FLOTTE (modales, feuilles, menus) est rendu
    hors de `<main>` par portail et porte le verre flottant. */
 html {
-  /* Le voile prend la lumière par le haut (D-031) : une tache douce sous
-     l'arête, qui s'éteint avant le milieu du bloc. */
-  --lu-veil:
-    radial-gradient(75% min(260px, 85%) at 28% 0%, rgb(255 255 255 / 0.058), transparent),
-    rgb(255 255 255 / 0.02);
-  --lu-veil-hover: rgb(255 255 255 / 0.032);
-  --lu-veil-edge:
-    inset 0 1px 0 rgb(255 255 255 / 0.13), inset 0 0 0 1px rgb(255 255 255 / 0.028),
-    0 24px 48px -32px rgb(0 0 0 / 0.95);
+  /* Le graphite prend la lumière par le haut et s'éteint sous 220 px. */
+  --lu-veil: linear-gradient(180deg, #131417, #0c0d0f 220px);
+  --lu-veil-hover: #17181b;
+  --lu-veil-edge: inset 0 1px 0 rgb(255 255 255 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.06);
   --lu-float-fill: rgb(16 17 19 / 0.76);
   --lu-float-blur: blur(20px) saturate(1.15);
 }
 .app-main
   :is(
     .glass,
-    .dash-panel,
     .stat-card,
     .stat-card-elevated,
     .panel,
@@ -454,11 +384,10 @@ html {
 }
 /* Nues : les cellules et bandeaux qui vivent DANS un bloc, et tout voile
    posé dans un autre voile. */
-.app-main :is(.tv-kpi, .tv-kpi-inset, .tv-missed-leak, .sub-strip, .tv-toolbar, .dash-month-stats),
+.app-main :is(.tv-kpi, .tv-kpi-inset, .tv-missed-leak, .sub-strip, .tv-toolbar),
 .app-main
   :is(
     .glass,
-    .dash-panel,
     .stat-card,
     .stat-card-elevated,
     .panel,
@@ -475,7 +404,6 @@ html {
   )
   :is(
     .glass,
-    .dash-panel,
     .stat-card,
     .stat-card-elevated,
     .panel,
@@ -496,7 +424,7 @@ html {
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
-.app-main :is(.glass, .dash-panel, .stat-card-elevated, .tv-missed-board)::before {
+.app-main :is(.glass, .stat-card-elevated, .tv-missed-board)::before {
   display: none !important;
 }
 /* Survol d'un bloc cliquable : le voile s'éclaircit d'un cran, rien ne
@@ -525,69 +453,6 @@ html {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-}
-
-/* ── LE CHIFFRE HÉROS ET SON HORIZON (modèle Orbita) ──────────────────────
-   Le globe en particules se lève sous le P&L : le bandeau grandit, le globe
-   est posé bas et plus large que le contenu, si bien qu'on n'en voit que la
-   calotte — un horizon. Fondu en bas et sur les côtés : il entre dans la
-   page au lieu d'y être posé. Le texte passe devant (ordre d'empilement). */
-.dash-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  /* Le héros prend la hauteur de son contenu : le tableau tient sous lui
-     dans le même écran, sans défilement sur ordinateur. */
-  min-height: 0;
-  justify-content: center;
-}
-/* L'en-tête du tableau de bord est déjà son chiffre héros : on resserre
-   l'en-tête de page au-dessus pour que tout tienne sans défilement. */
-html .app-main:has(.dash-hero) .app-page-head {
-  padding-top: 10px;
-}
-html .app-main:has(.dash-hero) .app-page-titlebar {
-  min-height: 0;
-}
-html .app-main:has(.dash-hero) .app-page-lead {
-  margin-top: 6px;
-}
-html .app-main:has(.dash-hero) .dash-lead {
-  margin: 0;
-}
-.dash-hero > :not(.dash-hero-globe) {
-  position: relative;
-  z-index: 1;
-}
-.dash-hero-globe {
-  /* L'HORIZON (modèle Orbita) : seule la calotte d'un grand globe se lève
-     sous le chiffre, rognée par le héros (`overflow: hidden`). La sphère a un
-     rayon de 0,32 × la boîte (`ParticleGlobe`) : son sommet est à 0,18 × la
-     boîte sous le bord haut — on cale ce sommet à 74 % du héros, sous les actions, et on fond la
-     calotte 120 px plus bas. Le globe entier agrandissait la zone de
-     défilement d'un grand vide noir. */
-  --g: min(1700px, 160vw);
-  position: absolute;
-  left: 50%;
-  top: calc(74% - var(--g) * 0.18);
-  z-index: 0;
-  width: var(--g);
-  aspect-ratio: 1 / 1;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  opacity: 0.95;
-  mask-image: linear-gradient(
-    180deg,
-    #000 0,
-    #000 calc(var(--g) * 0.18 + 50px),
-    transparent calc(var(--g) * 0.18 + 120px)
-  );
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    #000 0,
-    #000 calc(var(--g) * 0.18 + 50px),
-    transparent calc(var(--g) * 0.18 + 120px)
-  );
 }
 
 /* ── JARVIS A UN CORPS : LA SCÈNE ET LA CONVERSATION ──────────────────────
@@ -715,8 +580,7 @@ html .top-nav .top-nav-tools .top-nav-tool {
   text-transform: none;
 }
 
-/* Les CTA : pilules. La matière métal ne change pas ; au survol, le bouton
-   se soulève d'un pixel avec la courbe d'Orbita. */
+/* Les CTA : pilules ; au survol, l'action polie se soulève d'un pixel. */
 .btn-primary,
 .btn-accent,
 .btn-ghost,
@@ -992,6 +856,7 @@ html,
   --lu-scene-piece: none;
   --lu-stars: 1;
 }
+html:not([data-scene]),
 [data-scene="obsidian"] {
   --lu-scene-atmo:
     url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='180'%20height='180'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='.85'%20numOctaves='2'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20values='0%200%200%200%201%200%200%200%200%201%200%200%200%200%201%200%200%200%20.06%200'/%3E%3C/filter%3E%3Crect%20width='180'%20height='180'%20filter='url(%23n)'/%3E%3C/svg%3E")
@@ -1066,7 +931,9 @@ html body::after {
     radial-gradient(44rem 26rem at 58% 72%, rgb(255 255 255 / 0.08), transparent 72%),
     radial-gradient(34rem 28rem at 2% 96%, rgb(188 194 204 / 0.14), transparent 70%);
 }
-html.tv-wallpaper-on .tv-ambient__glow {
+html.tv-wallpaper-on .tv-ambient__glow,
+html:not([data-scene]) .tv-ambient__glow,
+html[data-scene="obsidian"] .tv-ambient__glow {
   display: none;
 }
 .tv-ambient__scene {
@@ -1217,16 +1084,6 @@ html.lu-reveal .app-main .animate-fade-in-up[data-lu-armed]:not(.lu-in) {
 @media print {
   .lu-trail {
     display: none;
-  }
-}
-
-/* Tableau de bord empilé (sous 1024 px) : la courbe garde une hauteur
-   lisible, les deux autres panneaux la leur (au-dessus, `.dash-board` a une
-   hauteur fixe en CSS, D-025). */
-@media (max-width: 1023px) {
-  .app-main .dash-board .dash-main {
-    flex: none;
-    height: clamp(340px, 56vh, 480px);
   }
 }
 
@@ -1527,37 +1384,13 @@ html .top-nav .top-nav-dock-label {
   }
 }
 /* ═══════════════════════════════════════════════════════════════════════
-   LA MATIÈRE DU DASHBOARD, PAR DOSES (2026-12-20)
+   LA MATIÈRE, EN DEUX DOSES (D-042)
    -----------------------------------------------------------------------
-   Le panneau du Dashboard reste la référence : noir à peine plus clair que
-   la page, voile blanc discret, arête haute. Appliqué à l'identique sur
-   chaque bloc de chaque page, il devenait un papier peint : le même halo
-   blanc partout, lu comme du remplissage. La matière se décline donc en
-   trois doses, selon le rôle du bloc :
-
-     • LE PANNEAU (grandes surfaces : cartes, tableaux, listes, réglages) —
-       voile vertical à peine plus clair en haut, filet blanc à 6 %, arête
-       d'1 px, rayon 22. Pas de lueur radiale.
-     • LA TUILE (petites surfaces : stats, cartes de thème, encarts) — un
-       aplat presque nu (blanc 2,2 %), filet à 5 %, rayon 16, aucune arête :
-       elle se pose sur la page sans concurrencer le panneau.
-     • LE VERRE DE NAVIGATION (barres, menus) — inchangé, il garde sa
-       recette flottante.
-
-   Seul le Dashboard garde le voile d'origine (`--lu-veil`), sans dégradé.
+     • LA FEUILLE (cartes, tableaux, listes, réglages) — graphite mat opaque,
+       filet net, arête haute d'un pixel, rayon 18.
+     • LA TUILE (statistiques, encarts) — un cran plus clair, rayon 14, posée
+       sans arête : elle n'entre pas en concurrence avec la feuille.
    ═══════════════════════════════════════════════════════════════════════ */
-
-/* Le Dashboard garde exactement sa surface : voile discret, pas de dégradé. */
-html .app-main :is(.dash-panel, .dash-main) {
-  border: 1px solid transparent !important;
-  background: var(--lu-veil) !important;
-  box-shadow: var(--lu-veil-edge) !important;
-}
-html .app-main .dash-main {
-  border-radius: 26px;
-}
-
-/* LES PANNEAUX — le voile vertical doux, sans halo. */
 html
   .app-main
   :is(
@@ -1574,27 +1407,25 @@ html
     .tv-set-list,
     .tv-set-search
   ) {
-  border: 1px solid rgb(255 255 255 / 0.06) !important;
-  border-radius: 22px;
-  background: linear-gradient(
-    180deg,
-    rgb(255 255 255 / 0.03),
-    rgb(255 255 255 / 0.012) 42%,
-    rgb(255 255 255 / 0.018)
-  ) !important;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05) !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 18px;
+  background: var(--lu-veil) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07) !important;
 }
-
-/* LES TUILES — l'aplat nu, un rayon plus court, aucun voile. */
 html .app-main :is(.stat-card, .stat-card-elevated, .panel, .card-premium) {
-  border: 1px solid rgb(255 255 255 / 0.05) !important;
-  border-radius: 16px;
-  background: rgb(255 255 255 / 0.022) !important;
+  border: 1px solid var(--tv-border) !important;
+  border-radius: 14px;
+  background: var(--tv-plate-1) !important;
   box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+}
+/* Une feuille dans une feuille redevient un simple espace. */
+html
+  .app-main
+  :is(.glass, .stat-card, .stat-card-elevated, .panel, .card-premium)
+  :is(.glass, .stat-card, .stat-card-elevated, .panel) {
+  border-color: transparent !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
 
 /* ── LES PARTIES D'UNE VUE (`SubNav`) : MÊME PILULE FLOTTANTE ─────────── */
