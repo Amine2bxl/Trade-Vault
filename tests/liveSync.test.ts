@@ -285,14 +285,14 @@ const SRC_APP = resolve(import.meta.dir, "../src/app");
 function appSources(): string[] {
   return (readdirSync(SRC_APP, { recursive: true }) as string[])
     .filter((f) => /\.(ts|tsx)$/.test(f) && !/(^|\/)tests\//.test(f) && !/\.test\.tsx?$/.test(f))
-    .map((f) => join(SRC_APP, f));
+    .map((f) => join(SRC_APP, f).replaceAll("\\", "/"));
 }
 
 describe("liveSync — structure", () => {
   test("un seul canal Realtime dans l'app : le moyeu", () => {
     const owners = appSources()
       .filter((f) => stripComments(readSource("/", f)).includes(".channel("))
-      .map((f) => relative(SRC_APP, f));
+      .map((f) => relative(SRC_APP, f).replaceAll("\\", "/"));
     expect(owners).toEqual(["store/liveSync.ts"]);
   });
 });

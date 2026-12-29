@@ -34,9 +34,14 @@ function sourceFiles(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
+    const normalized = full.replaceAll("\\", "/");
     if (statSync(full).isDirectory()) out.push(...sourceFiles(full));
-    else if (/\.tsx?$/.test(full) && !full.includes("/tests/") && !full.endsWith(".test.ts")) {
-      out.push(full);
+    else if (
+      /\.tsx?$/.test(normalized) &&
+      !normalized.includes("/tests/") &&
+      !normalized.endsWith(".test.ts")
+    ) {
+      out.push(normalized);
     }
   }
   return out;
@@ -60,17 +65,17 @@ describe("aucun composant n'est écrit pour personne", () => {
   test("chaque fichier de `src/` est atteint depuis un point d'entrée", () => {
     const unreached: string[] = [];
     for (const file of files) {
-      const rel = relative(SRC, file);
+      const rel = relative(SRC, file).replaceAll("\\", "/");
       if (isEntryPoint(rel)) continue;
       const stem = file.replace(/\.tsx?$/, "");
       const base = stem.split("/").pop() as string;
-      const modulePath = relative(SRC, stem);
+      const modulePath = relative(SRC, stem).replaceAll("\\", "/");
       const referenced =
         blob.includes(modulePath) ||
         new RegExp(`[/"']${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\.tsx?)?["']`).test(
           blob,
         ) ||
-        (base === "index" && blob.includes(relative(SRC, join(file, ".."))));
+        (base === "index" && blob.includes(relative(SRC, join(file, "..")).replaceAll("\\", "/")));
       if (!referenced) unreached.push(rel);
     }
     expect(unreached.sort()).toEqual(Object.keys(UNREACHED).sort());
@@ -98,7 +103,7 @@ describe("aucun composant n'est écrit pour personne", () => {
             readSource(import.meta.dir, relative(import.meta.dir, f)),
           );
         })
-        .map((f) => relative(SRC, f));
+        .map((f) => relative(SRC, f).replaceAll("\\", "/"));
     expect(callers("openSession")).toEqual(["app/features/checklist/Checklist.tsx"]);
     expect(callers("closeSession")).toEqual(["app/features/checklist/Checklist.tsx"]);
   });
