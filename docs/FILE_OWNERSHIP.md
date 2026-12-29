@@ -8,8 +8,7 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
-| TV-026 | Claude Mac | `src/styles.css`, `src/app/theme/`, `src/shared/ui/`, `src/app/shell/`, `src/app/trading/`, `src/app/features/` sauf `reports/` et `monte-carlo/` |
-| TV-028 | Claude Windows | `src/app/features/reports/`, `src/app/features/monte-carlo/` |
+| TV-026 | Claude Mac | `src/styles.css`, `src/app/theme/`, `src/shared/ui/`, `src/app/shell/`, `src/app/trading/`, `src/app/features/` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
 `TASK_BOARD.md` et dans ce fichier sans demander d'accord. Les autres documents
