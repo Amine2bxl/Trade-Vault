@@ -4,7 +4,6 @@ import { Button, Toggle } from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { useToast } from "@/app/contexts/ToastContext";
-import { cn } from "@/shared/ui/cn";
 import {
   prepareWallpaper,
   saveWallpaper,
@@ -94,71 +93,54 @@ export default function WallpaperSection() {
         </div>
       </div>
 
-      <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:items-center">
-        <div
-          className={cn(
-            "relative flex aspect-[16/8] min-h-[104px] items-center justify-center overflow-hidden rounded-2xl border",
-            wallpaper.image
-              ? "border-[var(--tv-border-strong)]"
-              : "border-dashed border-white/[0.10] bg-white/[0.02]",
-          )}
-          style={
-            wallpaper.image
-              ? {
-                  backgroundImage: `linear-gradient(rgb(var(--tv-bg-rgb) / ${wallpaper.dim}), rgb(var(--tv-bg-rgb) / ${Math.min(1, wallpaper.dim + 0.12)})), url("${wallpaper.image}")`,
-                  backgroundSize: "cover",
-                  backgroundPosition: "center",
-                }
-              : undefined
-          }
-        >
-          {wallpaper.image ? (
-            wallpaper.stars && <span aria-hidden className="tv-wallpaper-preview-stars" />
-          ) : (
-            <button
-              type="button"
-              disabled={busy}
-              onClick={() => inputRef.current?.click()}
-              aria-label={t("appearance.wallpaperAdd")}
-              className="absolute inset-0 grid place-items-center rounded-2xl text-slate-500 transition-colors hover:text-slate-200 focus-visible:-outline-offset-4!"
-            >
-              <ImagePlus className="h-6 w-6" aria-hidden />
-            </button>
-          )}
-        </div>
+      {/* Sans photo, il n'y a rien à montrer ni à assombrir : la section tient
+          en une ligne. */}
+      {wallpaper.image && (
+        <div className="mt-4 grid gap-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] sm:items-center">
+          <div
+            className="relative aspect-[16/8] min-h-[104px] overflow-hidden rounded-2xl border border-[var(--tv-border-strong)]"
+            style={{
+              backgroundImage: `linear-gradient(rgb(var(--tv-bg-rgb) / ${wallpaper.dim}), rgb(var(--tv-bg-rgb) / ${Math.min(1, wallpaper.dim + 0.12)})), url("${wallpaper.image}")`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+            }}
+          >
+            {wallpaper.stars && <span aria-hidden className="tv-wallpaper-preview-stars" />}
+          </div>
 
-        <div className="space-y-3.5">
-          <label className="block">
-            <span className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-300">
-              {t("appearance.wallpaperDim")}
-              <span className="tv-figure tv-figure-secondary text-[11px] text-slate-500">
-                {Math.round(wallpaper.dim * 100)}%
+          <div className="space-y-3.5">
+            <label className="block">
+              <span className="flex items-center justify-between gap-2 text-xs font-semibold text-slate-300">
+                {t("appearance.wallpaperDim")}
+                <span className="tv-figure tv-figure-secondary text-[11px] text-slate-500">
+                  {Math.round(wallpaper.dim * 100)}%
+                </span>
               </span>
-            </span>
-            <input
-              type="range"
-              min={WALLPAPER_DIM_MIN}
-              max={WALLPAPER_DIM_MAX}
-              step={0.01}
-              value={wallpaper.dim}
-              onChange={(e) => setWallpaper({ dim: Number(e.target.value) })}
-              aria-label={t("appearance.wallpaperDim")}
-              title={t("appearance.wallpaperDimHint")}
-              className="mt-2 w-full"
-            />
-          </label>
-          <div className="flex items-center justify-between gap-3">
-            <span className="min-w-0 text-xs font-semibold text-slate-300">
-              {t("appearance.wallpaperStars")}
-            </span>
-            <Toggle
-              on={wallpaper.stars}
-              onChange={(stars) => setWallpaper({ stars })}
-              label={t("appearance.wallpaperStars")}
-            />
+              <input
+                type="range"
+                min={WALLPAPER_DIM_MIN}
+                max={WALLPAPER_DIM_MAX}
+                step={0.01}
+                value={wallpaper.dim}
+                onChange={(e) => setWallpaper({ dim: Number(e.target.value) })}
+                aria-label={t("appearance.wallpaperDim")}
+                title={t("appearance.wallpaperDimHint")}
+                className="mt-2 w-full"
+              />
+            </label>
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 text-xs font-semibold text-slate-300">
+                {t("appearance.wallpaperStars")}
+              </span>
+              <Toggle
+                on={wallpaper.stars}
+                onChange={(stars) => setWallpaper({ stars })}
+                label={t("appearance.wallpaperStars")}
+              />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

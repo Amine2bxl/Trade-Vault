@@ -1,0 +1,18 @@
+/* ══ LES ERREURS (D-042) ══ la courbe et sa légende. */
+.mst-curve {
+  height: clamp(220px, 32vh, 340px);
+  padding: 8px 10px 10px 16px;
+}
+.mst-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+  color: var(--tv-text-secondary);
+}
+.mst-legend i {
+  width: 8px;
+  height: 8px;
+  border: 1.75px solid var(--tv-chart-red);
+  rotate: 45deg;
+}

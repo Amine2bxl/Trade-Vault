@@ -30,14 +30,6 @@
   gap: 14px 40px;
   margin-bottom: 18px;
   padding: 18px;
-  border-radius: 22px;
-}
-.jr-hero-value {
-  margin-top: 6px;
-  font-size: clamp(2.1rem, 1.4rem + 2.4vw, 3.5rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.045em;
 }
 .jr-hero-curve {
   height: 110px;
@@ -153,6 +145,30 @@
   .jr-day-total {
     grid-column: 2;
     margin-left: 0;
+  }
+}
+
+/* Téléphone : la date tient dans une marge étroite, à la hauteur de la ligne. */
+@media (max-width: 1023px) {
+  .jr-day[data-days="true"] {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+  }
+  .jr-day-head {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    padding: 11px 0 0 8px;
+  }
+  .jr-day-num {
+    line-height: 1.1;
+  }
+  .jr-day-name {
+    font-size: 11px;
+  }
+  .jr-day-week,
+  .jr-day-total {
+    display: none;
   }
 }
 

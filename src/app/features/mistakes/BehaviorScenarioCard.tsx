@@ -60,7 +60,9 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
               {t("behavior.removedPnl")}{" "}
               <span
                 className={
-                  r.removedPnl < 0 ? "tv-figure text-red-400" : "tv-figure text-emerald-400"
+                  r.removedPnl < 0
+                    ? "tv-figure text-[var(--tv-chart-red)]"
+                    : "tv-figure text-[var(--tv-chart-green)]"
                 }
               >
                 {formatPnl(r.removedPnl)}

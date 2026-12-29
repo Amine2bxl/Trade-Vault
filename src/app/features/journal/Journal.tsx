@@ -32,6 +32,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
 import TradeDetailModal from "./TradeDetailModal";
+import { PnlFigure } from "@/app/trading/PnlFigure";
 import { PnlCurve } from "@/app/trading/PnlCurve";
 import { RBar } from "@/app/trading/RBar";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
@@ -529,7 +530,13 @@ export default function Journal({
   const dayLabel = useMemo(() => {
     const weekday = new Intl.DateTimeFormat(intlLocale(lang), { weekday: "short" });
     const month = new Intl.DateTimeFormat(intlLocale(lang), { month: "short" });
-    return (d: Date) => `${month.format(d)} · ${weekday.format(d)}`;
+    // Deux morceaux : sur téléphone, seul le mois tient sous le quantième.
+    return (d: Date) => (
+      <>
+        {month.format(d)}
+        <span className="jr-day-week"> · {weekday.format(d)}</span>
+      </>
+    );
   }, [lang]);
   const sortButton = (key: SortKey, label: string, className?: string) => (
     <button
@@ -674,17 +681,7 @@ export default function Journal({
         {filtered.length > 0 && (
           <section className="glass jr-hero dash-arrive">
             <div className="min-w-0">
-              <span className="tv-label text-slate-500">{t("stats.totalPnl")}</span>
-              <div
-                className={cn(
-                  "tv-figure jr-hero-value",
-                  summary.totalPnl >= 0
-                    ? "text-[var(--tv-chart-green)]"
-                    : "text-[var(--tv-chart-red)]",
-                )}
-              >
-                {formatPnl(summary.totalPnl)}
-              </div>
+              <PnlFigure label={t("stats.totalPnl")} value={summary.totalPnl} />
               <KpiGrid cols={4} className="-mx-2.5 mt-4">
                 <Kpi label={t("stats.trades")} value={String(summary.totalTrades)} />
                 <Kpi label={t("stats.winRate")} value={formatWinRate(summary)} />

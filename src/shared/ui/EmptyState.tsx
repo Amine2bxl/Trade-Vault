@@ -21,11 +21,11 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={cn("glass rounded-2xl text-center", density.cardPadLoose, className)}>
-      {icon && <div className="mb-3 flex justify-center text-slate-600">{icon}</div>}
-      <p className="text-slate-400 font-semibold">{title}</p>
-      {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
-      {action && <div className="mt-4 flex justify-center">{action}</div>}
+    <div className={cn("glass tv-empty", density.cardPadLoose, className)}>
+      {icon && <div className="tv-empty-icon">{icon}</div>}
+      <p className="tv-empty-title">{title}</p>
+      {description && <p className="tv-empty-text">{description}</p>}
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>
   );
 }

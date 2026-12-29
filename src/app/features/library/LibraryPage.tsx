@@ -32,6 +32,7 @@ import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
+import "./library.css";
 
 interface LibraryPageProps {
   trades: Trade[];
@@ -158,7 +159,13 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       }
       return sortDir === "desc" ? -cmp : cmp;
     });
-    return list;
+    // LES CAPTURES D'ABORD. La page montre des graphiques : les trades qui n'en
+    // ont pas suivent en lignes, au lieu d'occuper une grande case vide. Le tri
+    // choisi reste vrai dans chaque famille, et la fiche suit le même ordre.
+    return [
+      ...list.filter((tr) => tr.screenshots.length > 0),
+      ...list.filter((tr) => tr.screenshots.length === 0),
+    ];
   }, [
     deepLinked,
     favoritesOnly,
@@ -195,6 +202,9 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
 
   const shown = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const hasMore = filtered.length > visibleCount;
+  const withShot = shown.filter((tr) => tr.screenshots.length > 0);
+  const withoutShot = shown.filter((tr) => tr.screenshots.length === 0);
+  const withoutShotTotal = filtered.filter((tr) => tr.screenshots.length === 0).length;
 
   /* Seules les premières captures de la page visible sont signées : ouvrir la
      bibliothèque ne déclenche pas une requête par trade sur tout le compte. */
@@ -415,8 +425,8 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
         ) : (
           <>
             {/* Six colonnes en très large : 24 cartes par page = quatre rangées pleines (D-028). */}
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
-              {shown.map((trade, i) => {
+            <div className="grid empty:hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+              {withShot.map((trade, i) => {
                 const be = isBreakEven(trade);
                 const r = measuredR(trade);
                 const firstShot = trade.screenshots[0] ?? "";
@@ -444,30 +454,14 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                       )}`}
                       className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
                     >
-                      <div
-                        className={cn(
-                          "relative w-full overflow-hidden bg-white/[0.025] sm:aspect-[16/10]",
-                          // Téléphone : une carte par ligne, sans image à montrer.
-                          firstShot ? "aspect-[16/10]" : "h-24 sm:h-auto",
-                        )}
-                      >
-                        {firstShot ? (
-                          <ScreenshotImage
-                            path={firstShot}
-                            url={screenshotUrls[firstShot] ?? ""}
-                            alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
-                            boxClassName="absolute inset-0 h-full w-full"
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
-                            <SymbolLogo symbol={trade.symbol} size="lg" />
-                            <span className="flex items-center gap-1.5 text-[11px] font-medium">
-                              <Images className="h-3.5 w-3.5" />
-                              {t("library.noScreenshot")}
-                            </span>
-                          </div>
-                        )}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/[0.025]">
+                        <ScreenshotImage
+                          path={firstShot}
+                          url={screenshotUrls[firstShot] ?? ""}
+                          alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
+                          boxClassName="absolute inset-0 h-full w-full"
+                          className="h-full w-full object-cover"
+                        />
                         {(trade.isExample || trade.source === "backtest") && (
                           <div className="absolute left-2 top-2 flex items-center gap-1.5">
                             {trade.isExample && (
@@ -590,6 +584,76 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                 );
               })}
             </div>
+            {withoutShot.length > 0 && (
+              <section className={cn("glass lib-list", withShot.length > 0 && "mt-4")}>
+                <h2 className="lib-list-head">
+                  <Images className="h-3.5 w-3.5" aria-hidden />
+                  {t("library.noScreenshot")}
+                  <span className="tv-num">{withoutShotTotal}</span>
+                </h2>
+                <ul>
+                  {withoutShot.map((trade) => {
+                    const r = measuredR(trade);
+                    const be = isBreakEven(trade);
+                    return (
+                      <li key={trade.id}>
+                        <button
+                          type="button"
+                          onClick={() => openTrade(trade.id)}
+                          className="lib-row"
+                          aria-label={`${t("library.openTrade")} ${trade.symbol} · ${dayFmt.format(
+                            new Date(`${trade.date}T12:00:00`),
+                          )}`}
+                        >
+                          <SymbolLogo symbol={trade.symbol} size="sm" />
+                          <span className="lib-row-id">
+                            <b>{trade.symbol}</b>
+                            <span
+                              className={cn(
+                                "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
+                                directionBadgeClass(trade.direction),
+                              )}
+                            >
+                              {directionLabel(trade.direction)}
+                            </span>
+                            {trade.isExample && (
+                              <span className="lib-tag">{t("journal.exampleBadge")}</span>
+                            )}
+                            {trade.source === "backtest" && (
+                              <span className="lib-tag">{t("journal.backtestBadge")}</span>
+                            )}
+                          </span>
+                          <span className="lib-row-date tv-num">
+                            {dayFmt.format(new Date(`${trade.date}T12:00:00`))}
+                          </span>
+                          <span className="lib-row-setup">{trade.strategy}</span>
+                          <span className="lib-row-r tv-figure tv-figure-secondary">
+                            {r === null ? "" : `${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
+                          </span>
+                          <span
+                            className={cn(
+                              "lib-row-pnl tv-figure",
+                              be
+                                ? "text-slate-300"
+                                : trade.pnl >= 0
+                                  ? "text-[var(--tv-chart-green)]"
+                                  : "text-[var(--tv-chart-red)]",
+                            )}
+                          >
+                            {formatPnl(trade.pnl)}
+                          </span>
+                        </button>
+                        <FavoriteButton
+                          active={isTradeFavorite(trade.id)}
+                          onToggle={() => toggleTradeFavorite(trade.id)}
+                          className="lib-row-fav"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
             {loadMore}
           </>
         )}

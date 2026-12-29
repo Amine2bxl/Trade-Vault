@@ -95,3 +95,40 @@
   transform-origin: left center;
   transition: transform var(--tv-dur-3) var(--tv-ease-out);
 }
+
+/* ══ LE PLAN EN UNE RÉGLETTE (D-042) ══ cinq limites, un filet entre elles. */
+.tvplan-strip {
+  overflow: hidden;
+}
+.tvplan-strip-action {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--tv-border);
+}
+.tvplan-strip-cells {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--tv-border);
+}
+.tvplan-strip-cells > .tvplan-kpi {
+  border: 0;
+  border-radius: 0;
+  background: var(--tv-plate-1);
+  padding: 14px 16px;
+}
+.tvplan-strip-cells > .tvplan-kpi:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+@media (min-width: 1024px) {
+  .tvplan-strip-cells {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .tvplan-strip-cells > .tvplan-kpi:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+}
+@media (hover: hover) {
+  .tvplan-strip-cells > .tvplan-kpi:hover {
+    background: var(--tv-plate-2);
+  }
+}
