@@ -32,6 +32,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-044 : le tableau de bord garde son dessin d'avant D-042 (Terre en fond, courbe verte), par choix du propriétaire.
 - D-045 : le fond étoilé (scène Cosmos) revient par défaut, par choix du propriétaire.
 - D-046 : l'ancien logo TradeVault revient, en chrome et particules (sans vert néon), y compris au chargement.
+- D-047 : Jarvis a l'orbe de réflexion `thinking-orbs`, une scène à gauche plus posée et des particules moins étalées.
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
 - D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
 - D-038 : outil public « coût des erreurs », calculé dans le navigateur.

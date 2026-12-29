@@ -39,6 +39,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-032 | P1 | Remettre le tableau de bord d'avant la refonte : Terre en fond, courbe d'equity verte (demande du propriétaire, D-044) | à relire | OpenCode (Mac), `claude/tv-026-identite` | |
 | TV-033 | P1 | Remettre le fond étoilé par défaut, scène Cosmos (demande du propriétaire, D-045) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-034 | P1 | Remettre l'ancien logo TradeVault, en chrome et particules, chargement compris (demande du propriétaire, D-046) | à relire | session du Mac, `claude/tv-026-identite` | |
+| TV-035 | P1 | Orbe `thinking-orbs` dans la case de réflexion de Jarvis, scène à gauche plus posée, particules moins étalées (demande du propriétaire, D-047) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |

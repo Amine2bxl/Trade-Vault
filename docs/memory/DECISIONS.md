@@ -434,3 +434,11 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision : le logo revit en SVG, en chrome blanc et argent, semé de particules comme la marque de Jarvis, avec une lueur d'hologramme. `LuneaSymbol` dessine cette marque (le nom du composant reste pour les appelants) ; `BrandWord` et la barre du haut disent « TradeVault ». `public/branding/tradevault-mark.svg` est la référence pour les images. L'intro de chargement montre ce logo et ce mot, sans moteur 3D (`lunea-logo-3d.ts` retiré). Favicons, icônes PWA, apple-touch, icône de la carte sociale et `og-image.png` sont régénérés en chrome ; cache du service worker en v6.
 - Garde : les icônes des instruments et les logos de services tiers (Tradovate, Google) ne changent pas. Les textes de marque LUNEA des pages gardent leur contenu hors logo.
 - Remplace : le symbole LUNEA à anneaux et l'intro 3D de D-042 / D-024 ; le code reste dans l'historique.
+
+## D-047 — L'orbe de réflexion de Jarvis, une scène à gauche plus posée
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-035
+- Contexte : le propriétaire demande l'effet d'orbe `thinking-orbs` dans la case de réflexion de Jarvis, moins d'étalement des particules du buste à l'écran, et une scène Jarvis à gauche plus propre et plus premium.
+- Décision : `thinking-orbs` (0.3.2) entre dans les dépendances. Pendant la réflexion, `JarvisPresence` montre l'orbe de ce paquet (taille 32 en ligne sur le champ, 64 en scène vocale) dans un anneau de chrome, à la place du cœur neuronal ; sa phase suit le temps écoulé (`listening`, `searching`, `working`, `solving`). Le composant `ThinkingOrb` du paquet ne peint pas sous React 19 (sa `ref` est écrasée par `...rest`) : `src/shared/ui/ThinkingOrbCanvas.tsx` peint ses cadres avec le moteur exporté du paquet (`thinking-orbs/engine`).
+- Scène : le buste est centré dans une colonne limitée à 540 px, avec une lueur derrière lui, une fine ligne de chrome entre la scène et la conversation, et une pastille de verre « Jarvis » en bas.
+- Particules : l'étalement du mode « débit » et l'écart au pointeur du shader du buste sont réduits (`shader.ts`).
+- Garde : les autres écrans et les autres modules en particules (globe, courbe) ne changent pas.

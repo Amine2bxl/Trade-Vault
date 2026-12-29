@@ -1,9 +1,20 @@
 import type { ReactNode } from "react";
+import type { OrbState } from "thinking-orbs";
+import { ThinkingOrbCanvas } from "@/shared/ui/ThinkingOrbCanvas";
 import { JarvisOrb, type JarvisOrbState } from "@/shared/ui";
 import { JarvisNeural, type JarvisMode } from "@/shared/ui/JarvisNeural";
 import { AudioLines, Brain, ScanLine, Sparkles } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
-import { MODE_LABEL } from "../neuralMode";
+import { MODE_LABEL, thinkingPhase, type ThinkingPhase } from "../neuralMode";
+
+/* L'orbe de réflexion (`thinking-orbs`) suit la phase indiquée par le temps
+   écoulé : écoute, recherche, travail, résolution. */
+const ORB_FOR_PHASE: Record<ThinkingPhase, OrbState> = {
+  understanding: "listening",
+  analyzing: "searching",
+  thinking: "working",
+  revising: "solving",
+};
 
 const PHASES = [
   { mode: "understanding", Icon: AudioLines },
@@ -53,6 +64,7 @@ export function JarvisPresence({
         ? "listening"
         : "idle";
   const busy = loading || mode === "writing" || mode === "speaking";
+  const orbState = ORB_FOR_PHASE[thinkingPhase(elapsedMs)];
   return (
     <div
       className="jarvis-presence"
@@ -61,12 +73,23 @@ export function JarvisPresence({
       data-loading={loading}
       data-busy={busy}
     >
-      <JarvisNeural
-        mode={mode}
-        className="jarvis-presence-core"
-        keepAlive={compact}
-        fallback={<JarvisOrb state={state} size={compact ? 36 : 100} />}
-      />
+      {loading ? (
+        <div className="jarvis-presence-core jarvis-thinking-core">
+          <ThinkingOrbCanvas
+            state={orbState}
+            size={compact ? 32 : 64}
+            className="jarvis-thinking-orb"
+            label={t(MODE_LABEL[mode])}
+          />
+        </div>
+      ) : (
+        <JarvisNeural
+          mode={mode}
+          className="jarvis-presence-core"
+          keepAlive={compact}
+          fallback={<JarvisOrb state={state} size={compact ? 36 : 100} />}
+        />
+      )}
       <div className="jarvis-presence-body">
         <p className="jarvis-presence-status" role="status" aria-live="polite">
           {t(MODE_LABEL[mode])}

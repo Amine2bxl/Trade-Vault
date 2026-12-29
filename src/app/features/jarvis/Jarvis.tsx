@@ -229,14 +229,20 @@ export default function Jarvis() {
         {/* La scène : le buste occupe la moitié de la page. Décor vivant,
             aucune information — l'état se lit dans le geste. */}
         <div className="jarvis-stage" aria-hidden>
-          <Suspense fallback={<StaticBust className="h-full w-full" />}>
-            <ParticleAgent
-              state={JARVIS_BUST_MODE[activity]}
-              auto={false}
-              windowPointer
-              className="h-full w-full"
-            />
-          </Suspense>
+          <div className="jarvis-stage-bust">
+            <Suspense fallback={<StaticBust className="h-full w-full" />}>
+              <ParticleAgent
+                state={JARVIS_BUST_MODE[activity]}
+                auto={false}
+                windowPointer
+                className="h-full w-full"
+              />
+            </Suspense>
+          </div>
+          <span className="jarvis-stage-tag">
+            <i className="jarvis-stage-pin" />
+            Jarvis
+          </span>
         </div>
         <div className="jarvis-page dash-arrive flex h-full min-w-0 flex-col">
           {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────

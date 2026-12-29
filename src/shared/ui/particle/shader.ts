@@ -114,15 +114,17 @@ void main() {
   home.x += uGlitch * slip * 0.22;
   glow += uGlitch * abs(slip) * 0.9;
 
-  // DÉBIT — environ un tiers des grains des côtés de la tête la quittent :
-  // vers l'extérieur, en montant, puis s'effacent avant de revenir.
+  // DÉBIT — un peu des grains des côtés de la tête la quittent : vers
+  // l'extérieur, en montant, puis s'effacent avant de revenir. L'écart est
+  // contenu (D-047) : les grains restent près du buste, sans se répandre
+  // dans toute la page.
   // (Famille « impatience ».)
   float leaving = uShed * step(aSeed.x, 0.32) * head * smoothstep(0.1, 0.3, abs(aPos.x));
   float trip = fract(uTime * 0.25 + aSeed.y);
-  home += leaving * 0.9 * vec3(
-    sign(aPos.x) * trip * (0.5 + aSeed.z),
-    trip * trip * 0.35 + (aSeed.z - 0.5) * trip * 0.3,
-    (aSeed.x - 0.16) * trip
+  home += leaving * 0.32 * vec3(
+    sign(aPos.x) * trip * (0.18 + 0.35 * aSeed.z),
+    trip * trip * 0.14 + (aSeed.z - 0.5) * trip * 0.12,
+    (aSeed.x - 0.16) * trip * 0.5
   );
   glow += leaving * (1.0 - trip) * 0.6;
   float fade = 1.0 - leaving * trip;
@@ -133,7 +135,7 @@ void main() {
     cos(uTime * (0.4 + aSeed.y) + aSeed.z * 6.283),
     sin(uTime * (0.45 + aSeed.z) + aSeed.x * 6.283)
   );
-  vec3 p = home + (drift * 0.007 + n0 * lift);
+  vec3 p = home + (drift * 0.005 + n0 * lift);
 
   // POSE — la tête tourne autour de la base du cou, puis tout le buste suit.
   float bend = smoothstep(-0.05, 0.3, hy);
@@ -150,10 +152,11 @@ void main() {
   float persp = CAMERA / (CAMERA - p.z);
   vec2 screen = p.xy * persp;
 
-  // POINTEUR — les particules s'écartent autour du curseur et s'y allument.
+  // POINTEUR — les particules s'écartent un peu autour du curseur et s'y
+  // allument (écart réduit, D-047).
   vec2 away = screen - uPointer.xy;
   float near = exp(-dot(away, away) * 14.0) * uPointer.z;
-  screen += normalize(away + 0.0001) * near * 0.09;
+  screen += normalize(away + 0.0001) * near * 0.04;
 
   gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
 
