@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
 import { Bell, Eye, EyeOff, Plus } from "@/shared/ui/icons";
 import { ExpandingSearch } from "@/shared/ui/ExpandingSearch";
@@ -80,6 +80,29 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     setPage(p);
   };
 
+  // Les pages proposées par la loupe : toutes les destinations visibles,
+  // rangées sous leur section (D-052).
+  const searchItems = useMemo(
+    () =>
+      PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => {
+        const Icon = PAGE_META[p].icon;
+        const section = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(p));
+        return {
+          id: p,
+          title: t(PAGE_META[p].labelKey),
+          group: section ? t(SECTION_META[section.id].labelKey) : undefined,
+          keywords: [p],
+          icon: <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />,
+        };
+      }),
+    [t],
+  );
+  // Les six premières pages, à plat, montrées dès l'ouverture du champ.
+  const suggestionItems = useMemo(
+    () => searchItems.slice(0, 6).map((item) => ({ ...item, group: undefined })),
+    [searchItems],
+  );
+
   // Tous les écrans lisent `formatMoney` : la page est remontée sur la
   // nouvelle unité (ou le masque) d'un seul geste — plus de rechargement.
   const changeUnit = (next: MoneyUnit) => {
@@ -104,7 +127,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             aria-label="TradeVault"
             className="top-nav-brand"
           >
-            <LuneaSymbol className="h-[26px] w-[26px]" />
+            <LuneaSymbol className="h-[30px] w-[30px]" />
             <span className="top-nav-wordmark">TradeVault</span>
           </button>
           <div className="top-nav-phone-account">
@@ -161,18 +184,10 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
               label={t("nav.search")}
               placeholder={t("nav.search")}
               anchor="end"
-              expandedWidth={380}
-              items={PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => {
-                const Icon = PAGE_META[p].icon;
-                const section = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(p));
-                return {
-                  id: p,
-                  title: t(PAGE_META[p].labelKey),
-                  group: section ? t(SECTION_META[section.id].labelKey) : undefined,
-                  keywords: [p],
-                  icon: <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />,
-                };
-              })}
+              expandedWidth={400}
+              suggestions={suggestionItems}
+              suggestionsLabel={t("nav.groupNavigate")}
+              items={searchItems}
               onExpandedChange={setSearchOpen}
               onSelect={(item) => pick(item.id as Page)}
             />

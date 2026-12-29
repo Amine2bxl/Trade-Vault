@@ -246,9 +246,9 @@ body {
 /* Le mot de la barre : Geist, serré, en chrome discret — propre et posé. */
 .top-nav-wordmark {
   font-family: var(--font-display, Geist), system-ui, sans-serif;
-  font-size: 16px;
-  font-weight: 620;
-  letter-spacing: -0.03em;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: -0.055em;
   background: linear-gradient(180deg, #ffffff 0%, #e3e6e9 48%, #9aa1a8 100%);
   -webkit-background-clip: text;
   background-clip: text;

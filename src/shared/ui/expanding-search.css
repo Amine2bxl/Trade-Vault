@@ -23,10 +23,12 @@
   height: 36px;
   border-radius: 999px;
   overflow: hidden;
-  background: linear-gradient(180deg, #17191c 0%, #0c0d0f 100%);
+  background:
+    radial-gradient(120% 140% at 50% 0%, rgb(255 255 255 / 0.07), transparent 60%),
+    linear-gradient(180deg, #17191c 0%, #0b0c0e 100%);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.12),
-    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    inset 0 0 0 1px rgb(255 255 255 / 0.14),
+    inset 0 1px 0 rgb(255 255 255 / 0.12),
     0 12px 32px rgb(0 0 0 / 0.5);
   transition: box-shadow 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -52,6 +54,10 @@
 }
 .es-trigger:hover {
   color: #ffffff;
+}
+.es-root:not([data-expanded]) .es-trigger:hover {
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
 }
 .es-trigger:focus-visible {
   outline: none;
@@ -139,10 +145,13 @@
   cursor: pointer;
   transition:
     background 130ms ease,
-    color 130ms ease;
+    color 130ms ease,
+    padding-left 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 .es-row[data-active="true"] {
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.06));
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.055));
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  padding-left: 13px;
   color: #ffffff;
 }
 .es-row-icon {

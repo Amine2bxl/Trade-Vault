@@ -1,7 +1,6 @@
 import { withFrenchFirst } from "@/shared/calendar-date";
 import "./dashboard.css";
 import { fill } from "@/shared/plural";
-import { numericText } from "@/shared/ui/NumericText";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
 import {
@@ -47,7 +46,6 @@ import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/uti
 import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
-import { useDailyFocus } from "@/app/features/jarvis/insights/useDailyFocus";
 import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
@@ -64,45 +62,6 @@ import { monthlyObjective } from "@/domain/monthlyObjective";
 // (landing page), but the equity chart — below the fold — is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChartLegacy"));
-/* Le globe en particules, horizon du chiffre héros (modèle Orbita) : chargé
-   à part (WebGL), il ne retarde jamais la première peinture du tableau. */
-const ParticleGlobe = lazyPage(() =>
-  import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
-);
-
-/* Les places qui rythment la journée de trading, et d'autres villes du monde :
-   on les relie entre elles pour que le globe vive. Décor : aucun chiffre n'y
-   est lu. */
-const HERO_CITIES = [
-  { id: "syd", lat: -33.9, lon: 151.2, weight: 0.45 },
-  { id: "tyo", lat: 35.7, lon: 139.7, weight: 0.6 },
-  { id: "lon", lat: 51.5, lon: -0.1, weight: 0.85 },
-  { id: "nyc", lat: 40.7, lon: -74.0, weight: 0.9 },
-  { id: "dxb", lat: 25.2, lon: 55.3, weight: 0.7 },
-  { id: "jnb", lat: -26.2, lon: 28.0, weight: 0.6 },
-  { id: "lax", lat: 34.05, lon: -118.24, weight: 0.75 },
-  { id: "sgp", lat: 1.35, lon: 103.82, weight: 0.7 },
-  { id: "sao", lat: -23.55, lon: -46.63, weight: 0.65 },
-  { id: "bue", lat: -34.6, lon: -58.38, weight: 0.6 },
-  { id: "msk", lat: 55.75, lon: 37.62, weight: 0.7 },
-];
-/* Arcs entre les villes : un maillage léger, pour animer la Terre sans la
-   surcharger. */
-const HERO_LINKS: { from: string; to: string; value: number }[] = (() => {
-  const out: { from: string; to: string; value: number }[] = [];
-  for (let i = 0; i < HERO_CITIES.length; i++) {
-    for (let j = i + 1; j < HERO_CITIES.length; j++) {
-      // On garde ~ la moitié des paires, pour ne pas saturer le globe.
-      if ((i * 7 + j * 13) % 3 !== 0) continue;
-      out.push({
-        from: HERO_CITIES[i].id,
-        to: HERO_CITIES[j].id,
-        value: 0.3 + ((i + j) % 5) * 0.12,
-      });
-    }
-  }
-  return out;
-})();
 
 interface DashboardProps {
   trades: Trade[];
@@ -329,7 +288,6 @@ export default function Dashboard({
     return monthlyObjective(trades, startingBalance, monthlyTarget, month);
   }, [trades, startingBalance, monthlyTarget]);
   const daysLeft = tradingDaysLeftInMonth();
-  const focus = useDailyFocus(trades);
 
   /* LE DÉBUT : les étapes qui restent, et les exemples qu'on peut retirer. */
   const examples = useMemo(() => trades.filter((tr) => tr.isExample).length, [trades]);
@@ -560,23 +518,6 @@ export default function Dashboard({
                   3. les derniers trades (deux tiers) et l'objectif du mois ;
                   4. la discipline (copilote, série) en dessous. */}
                 <section className="dash-hero dash-arrive" aria-label={t("dashboard.netPnl")}>
-                  {/* Sous le chiffre, l'horizon : le globe en particules se
-                      lève derrière le P&L et prend la couleur du résultat
-                      (vert en gain, rouge en perte) — le seul vert de la scène
-                      reste celui d'un montant. */}
-                  <div className="dash-hero-globe" aria-hidden>
-                    <Suspense fallback={null}>
-                      <ParticleGlobe
-                        cities={HERO_CITIES}
-                        links={HERO_LINKS}
-                        accent={gain ? "#61f8ab" : "#f87171"}
-                        spin={0.05}
-                        draggable
-                        stateKey="dashboard-hero"
-                        className="relative h-full w-full"
-                      />
-                    </Suspense>
-                  </div>
                   <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
                   <span
                     className={cn(
@@ -662,17 +603,6 @@ export default function Dashboard({
                     }
                     onDismiss={() => writeJSON(stepsKey, true)}
                   />
-                )}
-                {/* LE POINT DU JOUR : une phrase, son échantillon, ses trades. */}
-                {focus && (
-                  <section className="dash-focus dash-arrive" aria-label={t("focus.title")}>
-                    <span className="tv-label dash-focus-label">{t("focus.title")}</span>
-                    <p className="dash-focus-text">{numericText(focus.text)}</p>
-                    <button type="button" onClick={focus.open} className="dash-focus-link">
-                      {fill(t("focus.see"), { n: focus.n })}
-                      <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                  </section>
                 )}
                 <div className="dash-board">
                   <section
