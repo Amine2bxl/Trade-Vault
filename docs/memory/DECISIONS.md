@@ -366,3 +366,15 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision (propriétaire) : la page vide de Jarvis montre trois questions au plus, tirées des chiffres du trader (`insights/dailyFocus`). Un appui remplit le champ ; le trader relit et envoie lui-même.
 - Règles : rien sous l'échantillon minimum, aucune question générique, aucune relance pendant la conversation.
 - Remplace : le retrait des questions suggérées du 2026-11-15, qui étaient écrites d'avance.
+
+## D-040 — Passer à zod 4
+- Date : 2026-12-29 · Statut : proposée (TV-008), code à écrire dans une tâche à part
+- Contexte : l'alerte GHSA-mrhx-c7xc-m3w5 vise zod avant 4.6.6 ; aucun correctif n'est annoncé pour la version 3 dans l'alerte. 12 fichiers importent zod.
+- Essai : zod 4.6.7 dans un worktree jetable, sous Windows. Typecheck, lint et build verts ; `bun test` identique à la branche globale. Pas d'essai en navigateur ni contre un vrai serveur.
+- Décision : migrer. Deux lignes changent, toutes deux dans `src/backend/ai-payload.ts` : `withGlobalByteCeiling` rend `T` (`ZodEffects` n'existe plus) et `ZodIssueCode.custom` devient `"custom"`. Les 11 autres fichiers restent tels quels.
+- Comportements qui changent :
+  - `.uuid()` refuse un identifiant hors RFC 9562. Production : 135 comptes, aucun refusé ; aucune connexion courtier ni proposition enregistrée. Un UUID écrit à la main dans un test doit être valide.
+  - `z.number()` refuse `Infinity`, et `.int()` les entiers au-delà de 2^53 − 1. JSON ne transporte pas `Infinity`.
+  - Les messages d'erreur changent de texte. Aucun code ne les compare ; `proposalSchemas` et `coach.functions` les recopient dans une raison ou un journal.
+- Reste après la migration : les outils de build de TanStack gardent leur propre zod 4.6.5, donc l'alerte reste affichée pour eux jusqu'à leur mise à jour dans `bun.lock`.
+- Écartée : importer `zod/v4` depuis la version 3 installée ; l'alerte resterait.
