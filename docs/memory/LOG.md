@@ -201,3 +201,8 @@ solution), commandes utiles, leçons.
 - Leçon : lancer `scripts/l0-ui-check/pages.mjs` une fois à la fois ; en parallèle il capture l'intro.
 - Audit d'accessibilité : axe-core sur les 19 pages ; restent les libellés plus riches que le texte affiché (volontaire) et le défilement clavier, que Chrome gère seul.
 - Deux tests de source ont suivi un changement voulu : quatre lots d'e-mails, libellé « Win rate ».
+
+## 2026-12-29 — #269, #271 et #272 réunies en une seule PR
+- Les trois étaient empilées (#272 contenait #271, qui contenait #269) et `main` n'avait aucun commit d'avance : la tête de #272 est reprise telle quelle, sans conflit ni réécriture d'historique.
+- Vérifié : typecheck, lint, build, 2 567 tests dans trois fuseaux, `scripts/test-sql.sh`, pages publiques à 1440 et 390 px sans erreur console.
+- Leçon : `scripts/preview.mjs` reconstruit avant de servir ; attendre que le port réponde avant de lancer le navigateur.

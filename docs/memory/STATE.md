@@ -4,11 +4,11 @@
 LUNEA (ex-TradeVault) : journal de trading et espace de performance, Jarvis coach IA.
 Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, presque aucun retour après 7 jours.
 
-## État actuel (2026-12-23)
-- Une seule PR ouverte : #269 (branche `claude/wonderful-ride-804cvl`), qui réunit #264, #266 et #268 et la passe
-  complète décrite dans `docs/AUDIT.md`, phase 3. #264 et #268 fermées, leurs branches gardées.
-- Cinq migrations additives écrites, PAS appliquées en production : `unlimited_free_trades` (2.0), `cron_runs`,
-  `access_hardening`, `example_trades_quota` (exemples hors quota + verrou), `activation_cohorts`.
+## État actuel (2026-12-29)
+- Une seule PR vers `main`, branche `claude/gallant-heisenberg-asce8o` : elle réunit #269 (LUNEA et audit),
+  #271 (TradeVault 2.0) et #272 (dates de l'import CSV). Les trois sont fermées, leurs branches gardées.
+- Production (lu le 2026-12-29) : `cron_runs` appliquée. Restent quatre migrations, dans l'ordre :
+  `access_hardening`, `example_trades_quota`, `activation_cohorts`, `unlimited_free_trades`.
 - Tâches planifiées et e-mails éteints : `CRON_SECRET`, `RESEND_API_KEY` et `EMAIL_FROM` absents de Vercel.
 - Extension : adaptateurs Alltra / TradingView NON vérifiés sur les vrais sites.
 
@@ -34,7 +34,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-035 : un marché se regroupe à la lecture, le symbole enregistré ne change pas.
 
 ## Prochaines étapes
-1. Propriétaire : appliquer les 5 migrations, fusionner #269, puis suivre « À décider » de `docs/AUDIT.md`.
+1. Propriétaire : appliquer les 4 migrations restantes, fusionner la PR unique, puis suivre « À décider » de `docs/AUDIT.md`.
 2. Lire `/dev/growth` chaque semaine : premier trade et retour à 7 jours.
 3. Tester l'extension sur la vraie plateforme et sur TradingView (pages réelles → fixtures).
 4. Publication Chrome Web Store (fiche, politique de confidentialité, permissions).
