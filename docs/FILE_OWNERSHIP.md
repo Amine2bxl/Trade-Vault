@@ -8,7 +8,8 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
-| — | — | aucune |
+| TV-015 | OpenCode (Windows) | `tests/ecransSurSeed.test.tsx`, `tests/liveSync.test.ts`, `tests/reachability.test.ts`, `tests/themeCoverage.test.ts` |
+| TV-016 | Claude Windows | `src/backend/billing.server.ts`, `src/backend/crypto-pay.server.ts`, `src/backend/promo.server.ts`, `tests/paymentWebhooks.test.ts` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans
 `TASK_BOARD.md` et dans ce fichier sans demander d'accord. Les autres documents
