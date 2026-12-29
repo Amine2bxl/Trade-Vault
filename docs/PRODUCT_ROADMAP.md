@@ -13,8 +13,7 @@ la rétention, ni la fiabilité attend.
 L'écran de départ, l'import fiable et le journal gratuit illimité sont écrits
 mais pas en production. Rien d'autre n'a autant d'effet sur l'activation.
 
-- Revue des migrations, de la RLS et des points d'entrée (TV-009).
-- Mise à jour des dépendances (TV-007).
+- Fait : revue des migrations et des accès (TV-009), dépendances (TV-007).
 - Propriétaire : quatre migrations dans l'ordre, puis fusion (OWN-1, OWN-2).
 - Parcours complet avec un vrai compte (TV-003).
 
@@ -22,6 +21,7 @@ mais pas en production. Rien d'autre n'a autant d'effet sur l'activation.
 
 - Dépendances manquantes dans les hooks React : un bug réel du journal est venu
   de là (TV-014).
+- Webhooks de paiement (TV-016).
 - Validation des entrées : passage à zod 4 à évaluer (TV-008).
 - Types Supabase régénérés (TV-002).
 - Extension essayée sur les vrais sites (TV-004).

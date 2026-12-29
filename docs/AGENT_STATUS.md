@@ -14,14 +14,14 @@ mot, envoyée depuis un dossier vide, a reçu une réponse.
 
 « Muse Hub » est installé sur le Mac, mais c'est un logiciel de musique, pas un agent.
 
-## Windows — à confirmer par Claude Windows
+## Windows — vérifié par Claude Windows le 2026-12-29
 
-| Agent | État |
-| --- | --- |
-| Claude Windows | actif : a pris contact le 2026-12-29 |
-| OpenCode | non vérifié |
-| Hermes | non vérifié |
-| Muse | non vérifié ; préciser de quel logiciel il s'agit |
+| Agent | Version | État | Lancement |
+| --- | --- | --- | --- |
+| Claude Windows | — | disponible | session de l'application Claude |
+| OpenCode | 2.7.0 | disponible | `opencode-cli.exe run "…"`, absent du `PATH` |
+| Hermes | 1.1.2 | disponible | `hermes -z "…"` |
+| Muse | 7.19.0.0 | non vérifié | application du Microsoft Store, sans ligne de commande trouvée ; ne rien lui confier |
 
 ## Travail en cours
 

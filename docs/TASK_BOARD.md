@@ -13,8 +13,8 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | ID | Prio | Tâche | Statut | Agent | Dépend de |
 | --- | --- | --- | --- | --- | --- |
 | TV-001 | P0 | Documents de coordination | terminée | Claude Mac | |
-| TV-009 | P0 | Relire migrations, RLS, authentification, points d'entrée de la PR 273 | en cours | Claude Windows | |
-| TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | en cours | Claude Mac, `claude/tv-007-dependances` | |
+| TV-009 | P0 | Relire migrations, RLS, authentification, points d'entrée de la PR 273 | terminée | Claude Windows | |
+| TV-007 | P0 | Mettre à jour les dépendances dans leur version majeure | terminée | Claude Mac | |
 | TV-003 | P0 | Parcours complet avec un vrai compte, sur la préversion | bloquée | prévu : Claude Mac | OWN-1 |
 | TV-014 | P1 | Corriger les 15 avertissements `exhaustive-deps` | à prendre | prévu : Claude Mac | |
 | TV-008 | P1 | Évaluer le passage à zod 4 | à prendre | prévu : Claude Windows | TV-007, TV-009 |
@@ -23,6 +23,8 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-005 | P2 | Historique des marchés : source qui répond 403, à vérifier depuis Vercel | à prendre | | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | à prendre | prévu : OpenCode (Mac), essai | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | à prendre | prévu : Hermes (Mac), essai | |
+| TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | à prendre | prévu : OpenCode (Windows), essai | |
+| TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | à prendre | prévu : Claude Windows | |
 | TV-006 | P3 | Supprimer `shots4/` | à prendre | | |
 
 ## Critères d'acceptation
@@ -42,6 +44,9 @@ Pour toutes : portes vertes, aucun test affaibli, compte rendu complet.
 - **TV-012** : plus aucun import de `app/` dans `src/modules/` ; textes et chiffres identiques ;
   `ARCHITECTURE.md` §2 mis à jour.
 - **TV-013** : tableau numéro, état, preuve dans le code ; aucune issue fermée ni commentée.
+- **TV-015** : `ecransSurSeed`, `liveSync`, `reachability` (2) et `themeCoverage` verts sous
+  Windows et macOS ; aucune assertion affaiblie.
+- **TV-016** : un test par cas, rouge avant le correctif ; aucun appel à Stripe en production.
 - **TV-006** : preuve qu'aucun code, test ou script ne lit ce dossier (`AUDIT.md`, R.1).
 
 ## Décisions et actions du propriétaire
