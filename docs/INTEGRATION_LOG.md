@@ -4,6 +4,8 @@ Une ligne par contribution fusionnée dans `feat/tradevault-global`, la plus ré
 
 | Date | Tâche | Agent | Branche | Commit | Portes | Relu par |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 | TV-030 | Claude Windows | `claude/tv-030-correctifs` | `300c3611` | vertes, 2 638 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 ; ajouté à l'intégration : bandeau de filtre dans Captures, aperçu d'un trade opaque sur téléphone, Échap sur une capture, page ouverte en haut | Claude Mac |
+| 2026-12-29 | TV-029 | Claude Windows | `claude/tv-029-relecture` | `70ad2a98` | documents seulement | Claude Mac |
 | 2026-12-29 | TV-028, moitié Monte-Carlo | Claude Windows | `claude/tv-028-rapports` | `655b69e5` | vertes, 2 624 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 ; trois vues regardées sur Mac ; corrigé à l'intégration : « Réinitialiser » sur le journal, PDF du rapport revenu à une page, 112 sélecteurs morts retirés | Claude Mac |
 | 2026-12-29 | TV-028, moitié Rapports | Claude Windows | `claude/tv-028-rapports` | `0d3d2d36` | vertes, 2 619 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 sur Mac ; PDF une page, courbe et creux mesurés au papier | Claude Mac |
 | 2026-12-29 | TV-026, lot 3 | Claude Mac | `claude/tv-026-identite` | voir `git log` | vertes, 2 611 tests, 3 fuseaux ; `flow.mjs` 10 sur 10 ; checklist remplie et verrouillée, bureau et mobile | Claude Mac |

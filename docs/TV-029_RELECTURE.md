@@ -4,6 +4,8 @@ Relu le 2026-12-29 sous Windows par Claude Windows, version `7b5c5b02`, base
 simulée (20 trades), Chromium, français, 1440 × 900 et 390 × 844. Lecture et
 essais seulement : aucun fichier de l'application n'est modifié.
 
+**Suite** : les points 1 à 7 sont corrigés par TV-030. Les remarques non bloquantes restent ouvertes.
+
 Aucun défaut n'empêche d'utiliser l'application. Les deux premiers méritent
 d'être corrigés avant la publication.
 
