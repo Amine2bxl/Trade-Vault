@@ -23,7 +23,6 @@ import {
   Underline,
 } from "@/shared/ui/icons";
 import { Trade, STRATEGIES, MISTAKE_OPTIONS } from "@/app/types";
-import { POINT_VALUES, calcContracts as calcContractsFor } from "@/app/trading/positionCalc";
 import { generateId } from "@/app/store";
 import {
   loadConfluences,
@@ -45,7 +44,6 @@ import { useDraftAutosave } from "@/app/hooks/useDraftAutosave";
 import Lightbox from "@/app/components/Lightbox";
 import {
   Modal,
-  Textarea,
   Button,
   Chip,
   RemovableChip,
@@ -54,9 +52,7 @@ import {
   TimeField,
   Input,
   SignedNumberInput,
-  Field,
   ChoiceGroup,
-  Disclosure,
   SelectPicker,
   FormSection,
   FormLabel,
@@ -73,7 +69,6 @@ import {
   type TradeDraft,
 } from "@/app/utils/persistence";
 import {
-  REFLECTION_REASONS,
   isIntentEmpty,
   isReflectionEmpty,
   type PlanRespected,
@@ -81,10 +76,8 @@ import {
   type TradeIntentInput,
   type TradeReflectionInput,
   type TradeJournalMeta,
-  loadTradeIntent,
-  loadTradeReflection,
 } from "@/app/store/tradeIntel";
-import { EMOTIONAL_STATES, type EmotionalState } from "@/app/trading/readiness";
+import { type EmotionalState } from "@/app/trading/readiness";
 import { currencySymbol, formatMoney } from "@/shared/currency";
 import { pnlToKeep, resolveTradeResult } from "@/domain/tradeResult";
 import { getSessionForTrade } from "@/domain/quantStats";
@@ -102,7 +95,6 @@ import {
   restoreDraftScreenshots,
 } from "./tradeDraft";
 import { normalizeAttachments, type TradeAttachment } from "@/domain/trade";
-import { TradePricesSection } from "./TradePricesSection";
 import { applyDefaults, loadTradeDefaults, rememberTradeDefaults } from "./tradeDefaults";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { loadTradingPlan } from "@/app/trading/tradingPlan";
@@ -185,27 +177,6 @@ const defaultForm = {
   reentryUrge: null as boolean | null,
 };
 
-// L'émotion reprend `EMOTIONAL_STATES` de readiness.ts — un seul vocabulaire.
-const EMOTION_LABELS: Record<EmotionalState, string> = {
-  calm: "session.stateCalm",
-  focused: "session.stateFocused",
-  tired: "session.stateTired",
-  anxious: "session.stateAnxious",
-  frustrated: "session.stateFrustrated",
-  overconfident: "session.stateOverconfident",
-};
-
-const REASON_LABELS: Record<ReflectionReason, string> = {
-  fomo: "trade.reason.fomo",
-  revenge: "trade.reason.revenge",
-  early_entry: "trade.reason.early_entry",
-  late_entry: "trade.reason.late_entry",
-  wrong_setup: "trade.reason.wrong_setup",
-  wrong_timing: "trade.reason.wrong_timing",
-  wrong_risk: "trade.reason.wrong_risk",
-  other: "trade.reason.other",
-};
-
 export default function TradeModal({ trade, usedSymbols, onClose, onSave }: TradeModalProps) {
   const { user } = useAuth();
   const userId = user?.id || "";
@@ -218,8 +189,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     readJSON<{
       __ui?: {
         newConfluence?: string;
-        stopPoints?: string;
-        pointValue?: string;
         rDraft?: string | null;
       };
     } | null>(draftKey, null)?.__ui,
@@ -334,62 +303,11 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const [showCalc, setShowCalc] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   // Barre de style fixe pour les notes (D-051) + téléversement des fichiers.
   const notesFormatRef = useRef<((cmd: "bold" | "italic" | "underline") => void) | null>(null);
   const [filesBusy, setFilesBusy] = useState(false);
   const [fileNotice, setFileNotice] = useState<string | null>(null);
   const filesBusyRef = useRef(false);
-  const [showIntent, setShowIntent] = useState(false);
-  const [showReflection, setShowReflection] = useState(false);
-  // Ouvert d'office quand le trade porte déjà un plan ou des prix : on les voit.
-  const [showPrices, setShowPrices] = useState<boolean | null>(null);
-  const [stopPoints, setStopPoints] = useState(() => restoredUiRef.current?.stopPoints ?? "");
-  const [pointValue, setPointValue] = useState(() => restoredUiRef.current?.pointValue ?? "20");
-
-  // ÉDITION : recharge l'intention et la réflexion DÉJÀ capturées pour ce trade.
-  // Sans ça, les sections « Avant/après trade » s'ouvraient vides même quand le
-  // trader avait rempli ces champs au moment du log — la donnée existait mais
-  // devenait INVISIBLE dès qu'on réouvrait le formulaire. On les rouvre aussi
-  // quand elles existent, pour que le trader les VOIE.
-  useEffect(() => {
-    if (!userId || !trade) return;
-    let active = true;
-    void Promise.all([
-      loadTradeIntent(userId, trade.id).catch(() => null),
-      loadTradeReflection(userId, trade.id).catch(() => null),
-    ]).then(([intent, reflection]) => {
-      if (!active) return;
-      if (!intent && !reflection) return;
-      // Server metadata must never overwrite a recovered draft or fields
-      // already edited while this request was in flight.
-      if (!hadDraftOnOpenRef.current && !hasInteractedRef.current) {
-        setForm((f) => ({
-          ...f,
-          intentEmotion: intent?.emotion ?? f.intentEmotion,
-          intentReasoning: intent?.reasoning ?? f.intentReasoning,
-          intentPlan: intent?.plan ?? f.intentPlan,
-          initialStop: intent?.initialStop != null ? String(intent.initialStop) : f.initialStop,
-          initialTarget:
-            intent?.initialTarget != null ? String(intent.initialTarget) : f.initialTarget,
-          planned: intent?.planned ?? f.planned,
-          reflectionPlan: reflection?.planRespected ?? f.reflectionPlan,
-          reflectionReason: reflection?.reason ?? f.reflectionReason,
-          reflectionNote: reflection?.note ?? f.reflectionNote,
-          intensity: reflection?.intensity ?? f.intensity,
-          reentryUrge: reflection?.reentryUrge ?? f.reentryUrge,
-        }));
-      }
-      if (intent) setShowIntent(true);
-      if (reflection) setShowReflection(true);
-    });
-    return () => {
-      active = false;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, trade?.id]);
-
   // NOUVEAU TRADE OUVERT DEPUIS LA CHECKLIST : le plan de séance a déposé ce
   // qu'il sait déjà (sens, risque, état, plan, réflexion du bilan). Pris dans
   // un effet et non dans l'état initial : le relais se consomme une seule
@@ -400,8 +318,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     const prefill = takeHandoff("trade");
     if (!prefill) return;
     setForm((f) => ({ ...f, ...prefill }));
-    if (prefill.intentEmotion || prefill.intentPlan || prefill.intentReasoning) setShowIntent(true);
-    if (prefill.reflectionPlan) setShowReflection(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -423,8 +339,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       reflectionReason: f.reflectionReason ?? review.reflectionReason ?? null,
       reflectionNote: f.reflectionNote || review.reflectionNote || "",
     }));
-    setShowIntent(true);
-    setShowReflection(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -521,13 +435,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     return Number.isFinite(n) ? n : null;
   };
 
-  const pricesOpen =
-    showPrices ??
-    (form.planned != null ||
-      form.initialStop !== "" ||
-      form.initialTarget !== "" ||
-      (!trade?.broker && (form.entryPrice !== "" || form.exitPrice !== "")));
-
   const calculatedPnl = useMemo(() => {
     if (pnlLocked) return brokerPnl as number;
     if (form.direction === "be") return 0;
@@ -548,12 +455,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
       : riskDollar > 0 && Number.isFinite(parseFloat(form.rMultiple))
         ? String(calculatedPnl)
         : "";
-
-  // Position-size helper — shared math with the Lot Size Calculator page.
-  const calcContracts = useMemo(
-    () => calcContractsFor(riskDollar, parseFloat(stopPoints) || 0, parseFloat(pointValue) || 0),
-    [riskDollar, stopPoints, pointValue],
-  );
 
   // Images are uploaded to private Supabase Storage. The draft keeps their
   // paths, so closing the modal MUST NOT delete them. Only an explicit remove
@@ -642,8 +543,8 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   const initialSnapshot = useRef<string | null>(null);
   const hasInteractedRef = useRef(false);
   const draftState = useMemo(
-    () => ({ ...form, __ui: { newConfluence, stopPoints, pointValue, rDraft } }),
-    [form, newConfluence, stopPoints, pointValue, rDraft],
+    () => ({ ...form, __ui: { newConfluence, rDraft } }),
+    [form, newConfluence, rDraft],
   );
   const draftBody = JSON.stringify(draftState);
   if (initialSnapshot.current === null) initialSnapshot.current = draftBody;
@@ -688,12 +589,10 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     latestFormRef.current = fresh;
     initialSnapshot.current = JSON.stringify({
       ...fresh,
-      __ui: { newConfluence: "", stopPoints: "", pointValue: "20", rDraft: null },
+      __ui: { newConfluence: "", rDraft: null },
     });
     hasInteractedRef.current = false;
     setNewConfluence("");
-    setStopPoints("");
-    setPointValue("20");
     setRDraft(null);
     setForm(fresh);
   };
@@ -1484,124 +1383,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       </span>
                     </div>
                   )}
-                  <Disclosure
-                    title={t("trade.positionCalc")}
-                    open={showCalc}
-                    onChange={setShowCalc}
-                  >
-                    <div className={CHIP_ROW}>
-                      {POINT_VALUES.map((p) => (
-                        <Chip
-                          key={p.label}
-                          selected={pointValue === String(p.value)}
-                          onClick={() => setPointValue(String(p.value))}
-                        >
-                          {p.label} <span className="tv-figure">{p.value}</span>
-                        </Chip>
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <label className="block min-w-0">
-                        <span className={FORM_LABEL}>{t("trade.stopPoints")}</span>
-                        <Input
-                          aria-label={t("trade.stopPoints")}
-                          type="number"
-                          step="0.25"
-                          min="0"
-                          value={stopPoints}
-                          onChange={(e) => setStopPoints(e.target.value)}
-                          placeholder="10"
-                          className="tv-figure"
-                        />
-                      </label>
-                      <label className="block min-w-0">
-                        <span className={FORM_LABEL}>{t("trade.pointValue")}</span>
-                        <Input
-                          aria-label={t("trade.pointValue")}
-                          type="number"
-                          step="0.5"
-                          min="0"
-                          value={pointValue}
-                          onChange={(e) => setPointValue(e.target.value)}
-                          className="tv-figure"
-                        />
-                      </label>
-                    </div>
-                    <p
-                      className={cn(
-                        "tv-trade-strip text-[12px]",
-                        calcContracts ? "text-[var(--tv-highlight)]" : "text-slate-500",
-                      )}
-                    >
-                      {calcContracts ? (
-                        <>
-                          <span className="tv-figure">
-                            {calcContracts.contracts} {t("trade.contracts")}
-                          </span>
-                          <span className="ml-auto text-slate-400">
-                            {t("trade.effectiveRisk")}:{" "}
-                            <span className="tv-figure">
-                              {formatMoney(calcContracts.effectiveRisk)}
-                            </span>
-                          </span>
-                        </>
-                      ) : (
-                        t("trade.calcHint")
-                      )}
-                    </p>
-                  </Disclosure>
-                  <Disclosure title={t("trade.prices")} open={pricesOpen} onChange={setShowPrices}>
-                    <TradePricesSection
-                      symbol={form.symbol}
-                      direction={form.direction}
-                      values={form}
-                      onChange={(key, value) => setForm((f) => ({ ...f, [key]: value }))}
-                      planned={form.planned}
-                      executionShownAbove={!!trade?.broker}
-                      riskDollar={riskDollar}
-                      rMultiple={shownR}
-                      rLocked={pnlLocked}
-                      onUseR={(r) => setForm((f) => ({ ...f, rMultiple: String(r), pnlInput: "" }))}
-                      onUseRisk={(risk) =>
-                        setForm((f) => ({ ...f, riskAmount: String(risk), riskType: "dollar" }))
-                      }
-                    />
-                  </Disclosure>
-                  {/* Les mesures avancées vivent avec le résultat : MAE et MFE
-                  mesurent le déroulement du trade, pas la note (D-051). */}
-                  <Disclosure
-                    title={t("trade.advanced")}
-                    open={showAdvanced}
-                    onChange={setShowAdvanced}
-                  >
-                    <div className="grid gap-2.5 sm:grid-cols-3">
-                      {(
-                        [
-                          ["mae", `MAE (${currencySymbol()})`],
-                          ["mfe", `MFE (${currencySymbol()})`],
-                          ["slippage", `${t("trade.slippage")} (${currencySymbol()})`],
-                        ] as const
-                      ).map(([key, label]) => (
-                        <label key={key} className="block min-w-0">
-                          <span className={FORM_LABEL}>{label}</span>
-                          <Input
-                            aria-label={label}
-                            type="number"
-                            step="0.01"
-                            value={form[key]}
-                            onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                            placeholder="—"
-                            className="tv-figure"
-                          />
-                          {key !== "slippage" && (
-                            <span className="mt-1 block text-[11px] leading-snug text-slate-500">
-                              {t(key === "mae" ? "trade.maeHint" : "trade.mfeHint")}
-                            </span>
-                          )}
-                        </label>
-                      ))}
-                    </div>
-                  </Disclosure>
                 </FormSection>
 
                 {/* 3 — HORAIRES ET SETUP */}
@@ -1741,54 +1522,19 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       </div>
                     </div>
                   </div>
-                  <Disclosure title={t("trade.intent")} open={showIntent} onChange={setShowIntent}>
-                    <Field label={t("trade.intentEmotion")}>
-                      <div className={CHIP_ROW}>
-                        {EMOTIONAL_STATES.map((value) => (
-                          <Chip
-                            key={value}
-                            selected={form.intentEmotion === value}
-                            onClick={() =>
-                              setForm((f) => ({
-                                ...f,
-                                intentEmotion: f.intentEmotion === value ? null : value,
-                              }))
-                            }
-                          >
-                            {t(EMOTION_LABELS[value] as never)}
-                          </Chip>
-                        ))}
-                      </div>
-                    </Field>
-                    <Field label={t("trade.intentReasoning")}>
-                      <Textarea
-                        aria-label={t("trade.intentReasoning")}
-                        value={form.intentReasoning}
-                        onChange={(e) =>
-                          setForm((f) => ({ ...f, intentReasoning: e.target.value }))
-                        }
-                        placeholder={t("trade.intentReasoningPh")}
-                        rows={2}
-                      />
-                    </Field>
-                    <Field label={t("trade.intentPlan")}>
-                      <Textarea
-                        aria-label={t("trade.intentPlan")}
-                        value={form.intentPlan}
-                        onChange={(e) => setForm((f) => ({ ...f, intentPlan: e.target.value }))}
-                        placeholder={t("trade.intentPlanPh")}
-                        rows={2}
-                      />
-                    </Field>
-                  </Disclosure>
                 </FormSection>
 
-                {/* 5 — CONFLUENCES ET ERREURS */}
+                {/* 5 — CONFLUENCES ET ERREURS (restructuré, D-054) */}
                 <FormSection n={5} title={t("trade.secContext")}>
-                  <div>
-                    <FormLabel>{t("trade.confluences")}</FormLabel>
+                  <div className="tv-trade-chipblock">
+                    <div className="tv-trade-chipblock-head">
+                      <FormLabel className="mb-0">{t("trade.confluences")}</FormLabel>
+                      <span className="tv-figure text-[11px] text-slate-500">
+                        {form.confluences.length}
+                      </span>
+                    </div>
                     {userConfluences.length > 0 && (
-                      <div className={cn(CHIP_ROW, "mb-2")}>
+                      <div className={CHIP_ROW}>
                         {userConfluences.map((c) => (
                           <RemovableChip
                             key={c}
@@ -1826,8 +1572,13 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       </Button>
                     </div>
                   </div>
-                  <div>
-                    <FormLabel>{t("trade.mistakes")}</FormLabel>
+                  <div className="tv-trade-chipblock">
+                    <div className="tv-trade-chipblock-head">
+                      <FormLabel className="mb-0">{t("trade.mistakes")}</FormLabel>
+                      <span className="tv-figure text-[11px] text-slate-500">
+                        {form.mistakes.length}
+                      </span>
+                    </div>
                     <div className={CHIP_ROW}>
                       {(showAllMistakes ? MISTAKE_OPTIONS : MISTAKE_OPTIONS.slice(0, 5)).map(
                         (m) => (
@@ -1857,98 +1608,6 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                       </button>
                     </div>
                   </div>
-                  <Disclosure
-                    title={t("trade.reflection")}
-                    open={showReflection}
-                    onChange={setShowReflection}
-                  >
-                    <Field label={t("trade.reflectionPlanRespected")}>
-                      <div className="grid grid-cols-3 gap-1.5">
-                        {(["yes", "partial", "no"] as const).map((p) => (
-                          <button
-                            key={p}
-                            type="button"
-                            aria-pressed={form.reflectionPlan === p}
-                            onClick={() =>
-                              setForm((f) => ({
-                                ...f,
-                                reflectionPlan: f.reflectionPlan === p ? null : p,
-                              }))
-                            }
-                            className="tv-trade-plan"
-                            data-plan={p}
-                          >
-                            {p === "yes"
-                              ? t("trade.reflectionYes")
-                              : p === "partial"
-                                ? t("trade.reflectionPartial")
-                                : t("trade.reflectionNo")}
-                          </button>
-                        ))}
-                      </div>
-                    </Field>
-                    <Field label={t("trade.reflectionReason")}>
-                      <div className={CHIP_ROW}>
-                        {REFLECTION_REASONS.map((r) => (
-                          <Chip
-                            key={r}
-                            tone="warning"
-                            selected={form.reflectionReason === r}
-                            onClick={() =>
-                              setForm((f) => ({
-                                ...f,
-                                reflectionReason: f.reflectionReason === r ? null : r,
-                              }))
-                            }
-                          >
-                            {t(REASON_LABELS[r] as never)}
-                          </Chip>
-                        ))}
-                      </div>
-                    </Field>
-                    <Field label={t("trade.reflectionNote")}>
-                      <Textarea
-                        aria-label={t("trade.reflectionNote")}
-                        value={form.reflectionNote}
-                        onChange={(e) => setForm((f) => ({ ...f, reflectionNote: e.target.value }))}
-                        placeholder={t("trade.reflectionNotePh")}
-                        rows={2}
-                      />
-                    </Field>
-                    <div className="grid gap-2.5 sm:grid-cols-2">
-                      <Field label={t("trade.intensity")}>
-                        <div className={CHIP_ROW} role="group" aria-label={t("trade.intensity")}>
-                          {[1, 2, 3, 4, 5].map((n) => (
-                            <Chip
-                              key={n}
-                              selected={form.intensity === n}
-                              onClick={() =>
-                                setForm((f) => ({ ...f, intensity: f.intensity === n ? null : n }))
-                              }
-                            >
-                              <span className="tv-figure">{n}</span>
-                            </Chip>
-                          ))}
-                        </div>
-                      </Field>
-                      <Field label={t("trade.reentryUrge")}>
-                        <ChoiceGroup<"yes" | "no">
-                          label={t("trade.reentryUrge")}
-                          value={form.reentryUrge === null ? null : form.reentryUrge ? "yes" : "no"}
-                          options={[
-                            { value: "no", label: t("chk.no") },
-                            { value: "yes", label: t("chk.yes"), tone: "negative" },
-                          ]}
-                          onChange={(v) =>
-                            setForm((f) => {
-                              const next = v === "yes";
-                              return { ...f, reentryUrge: f.reentryUrge === next ? null : next };
-                            })
-                          }
-                        />
-                      </Field>
-                    </div>
-                  </Disclosure>
                 </FormSection>
 
                 {/* 6 — NOTES */}

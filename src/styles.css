@@ -7504,6 +7504,24 @@ body.tv-app-type .offer-point-icon {
 }
 
 /* Barre de style fixe des notes */
+/* Les blocs de puces de la saisie (confluences, erreurs) : deux surfaces
+   légères, un titre et un compteur, les puces respirant dedans (D-054). */
+.tv-trade-chipblock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--tv-border);
+  background: rgb(255 255 255 / 0.018);
+}
+.tv-trade-chipblock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .tv-trade-stylebar {
   display: flex;
   align-items: center;
