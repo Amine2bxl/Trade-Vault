@@ -1,4 +1,8 @@
-import { MISTAKE_CLUSTERS, clusterOf, type MistakeClusterId } from "@/app/trading/mistakeClusters";
+import {
+  MISTAKE_CLUSTER_FAMILIES,
+  clusterOf,
+  type MistakeClusterId,
+} from "@/domain/mistakeClusters";
 import { easternEntryMinute } from "@/domain/quantStats";
 import { compareChronological, verifiedPriorClosedTrade } from "@/domain/tradeOrder";
 import {
@@ -169,7 +173,7 @@ export function clusterConcentration(trades: TradeLike[]): DetectorResult {
   // qui n'étiquette qu'une seule famille aurait une référence de 100 %, donc un
   // écart nul, donc un silence permanent — alors que « toutes mes pertes
   // étiquetées relèvent du risque » est précisément une observation.
-  const baseline = 1 / MISTAKE_CLUSTERS.length;
+  const baseline = 1 / MISTAKE_CLUSTER_FAMILIES.length;
   const value = top[1].count / losses.length;
   // Plancher d'effet : sous +15 points au-dessus de la référence, on se tait.
   // Sans lui, une famille à 26 % contre 25 % franchirait toutes les gardes de
