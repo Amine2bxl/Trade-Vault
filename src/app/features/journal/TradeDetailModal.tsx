@@ -10,6 +10,7 @@ import {
   Images,
   Eye,
   Pencil,
+  Share2,
 } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
@@ -20,7 +21,7 @@ import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
 import { useEconomicHistory } from "@/app/features/news/useTradeNews";
 import { cn } from "@/shared/ui/cn";
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import {
@@ -54,6 +55,8 @@ import {
   TradeNotes,
   TradeRisk,
 } from "./TradeDetailParts";
+
+const ShareTradeDialog = lazy(() => import("./ShareTradeDialog"));
 
 interface TradeDetailModalProps {
   trades: Trade[];
@@ -117,6 +120,7 @@ export default function TradeDetailModal({
   const { isFavorite: isTradeFavorite, toggleFavorite: toggleTradeFavorite } =
     useFavoriteIds(TRADE_FAVORITES_PREF);
   const [lightbox, setLightbox] = useState<{ paths: string[]; index: number } | null>(null);
+  const [sharing, setSharing] = useState<Trade | null>(null);
   // Plusieurs trades dans la même journée : on en montre UN à la fois, choisi
   // par les pastilles de l'en-tête — pas d'empilement qui force à défiler.
   const [activeIdx, setActiveIdx] = useState(0);
@@ -242,6 +246,12 @@ export default function TradeDetailModal({
     />
   );
 
+  const shareEl = sharing && (
+    <Suspense fallback={null}>
+      <ShareTradeDialog trade={sharing} onClose={() => setSharing(null)} />
+    </Suspense>
+  );
+
   if (narrow) {
     return (
       <TradeDetailSheet
@@ -258,6 +268,7 @@ export default function TradeDetailModal({
         positionLabel={positionLabel}
         onDelete={onDelete}
         onEdit={onEdit}
+        onShare={setSharing}
         intents={intents}
         reflections={reflections}
         assessments={assessments}
@@ -269,6 +280,7 @@ export default function TradeDetailModal({
         onToggleTradeFavorite={toggleTradeFavorite}
       >
         {lightboxEl}
+        {shareEl}
       </TradeDetailSheet>
     );
   }
@@ -384,6 +396,17 @@ export default function TradeDetailModal({
                   <ChevronRight className="h-4 w-4" />
                 </button>
               </div>
+            )}
+            {activeTrade && (
+              <button
+                type="button"
+                onClick={() => setSharing(activeTrade)}
+                aria-label={t("shareTrade.title")}
+                title={t("shareTrade.title")}
+                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+              >
+                <Share2 className="h-4.5 w-4.5" aria-hidden />
+              </button>
             )}
             {onEdit && activeTrade && (
               <button
@@ -617,6 +640,7 @@ export default function TradeDetailModal({
       </div>
 
       {lightboxEl}
+      {shareEl}
     </Modal>
   );
 }

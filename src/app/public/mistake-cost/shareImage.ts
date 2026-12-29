@@ -1,3 +1,5 @@
+import { createShareCanvas, SHARE_W as W } from "../../utils/shareImage";
+
 /** La carte à partager, dessinée dans le navigateur : rien ne quitte l'appareil
  *  tant que le visiteur n'a pas lui-même envoyé l'image. */
 export interface ShareCard {
@@ -10,30 +12,8 @@ export interface ShareCard {
   footer: string;
 }
 
-const W = 1200;
-const H = 630;
-
 export async function drawShareCard(card: ShareCard): Promise<Blob> {
-  const canvas = document.createElement("canvas");
-  canvas.width = W;
-  canvas.height = H;
-  const c = canvas.getContext("2d");
-  if (!c) throw new Error("canvas");
-  await document.fonts?.ready;
-  const family = getComputedStyle(document.body).fontFamily || "sans-serif";
-  const font = (weight: number, size: number) => (c.font = `${weight} ${size}px ${family}`);
-
-  c.fillStyle = "#000";
-  c.fillRect(0, 0, W, H);
-  const glow = c.createRadialGradient(W, 0, 0, W, 0, 760);
-  glow.addColorStop(0, "rgba(255,255,255,0.10)");
-  glow.addColorStop(1, "rgba(255,255,255,0)");
-  c.fillStyle = glow;
-  c.fillRect(0, 0, W, H);
-
-  font(600, 26);
-  c.fillStyle = "#fff";
-  c.fillText("LUNEA", 64, 84);
+  const { c, font, toPng } = await createShareCanvas();
   font(500, 26);
   c.fillStyle = "#94a3b8";
   c.fillText(card.title, 64, 164);
@@ -68,7 +48,5 @@ export async function drawShareCard(card: ShareCard): Promise<Blob> {
   c.textAlign = "right";
   c.fillText(card.footer, W - 64, 590);
 
-  return new Promise((resolve, reject) =>
-    canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/png"),
-  );
+  return toPng();
 }

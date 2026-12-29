@@ -84,6 +84,7 @@ export const FileUp = adapt(P.FileArrowUp, "FileUp");
 export const FileSpreadsheet = adapt(P.FileCsv, "FileSpreadsheet");
 export const Printer = adapt(P.Printer, "Printer");
 export const Link2 = adapt(P.LinkSimple, "Link2");
+export const Share2 = adapt(P.ShareNetwork, "Share2");
 export const Send = adapt(P.PaperPlaneTilt, "Send");
 export const Mail = adapt(P.Envelope, "Mail");
 export const MessageSquare = adapt(P.ChatText, "MessageSquare");

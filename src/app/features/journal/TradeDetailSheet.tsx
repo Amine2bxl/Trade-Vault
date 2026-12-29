@@ -1,6 +1,15 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { X, Trash2, ChevronLeft, ChevronRight, Target, Star, Pencil } from "@/shared/ui/icons";
+import {
+  X,
+  Trash2,
+  ChevronLeft,
+  ChevronRight,
+  Target,
+  Star,
+  Pencil,
+  Share2,
+} from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -65,6 +74,8 @@ export interface TradeDetailSheetProps {
   onDelete?: (id: string) => void;
   /** Ouvre le formulaire du trade pour le corriger sur place. */
   onEdit?: (trade: Trade) => void;
+  /** Ouvre la fenêtre de partage en image. */
+  onShare?: (trade: Trade) => void;
   intents: Record<string, TradeIntent>;
   reflections: Record<string, TradeReflection>;
   /** Verdict d'exécution par trade (absent tant que le plan du jour se charge). */
@@ -94,6 +105,7 @@ export default function TradeDetailSheet({
   positionLabel,
   onDelete,
   onEdit,
+  onShare,
   intents,
   reflections,
   assessments,
@@ -352,6 +364,7 @@ export default function TradeDetailSheet({
               isFavorite={isTradeFavorite?.(trade.id) ?? false}
               onToggleFavorite={() => onToggleTradeFavorite?.(trade.id)}
               onEdit={onEdit ? () => onEdit(trade) : undefined}
+              onShare={onShare ? () => onShare(trade) : undefined}
             />
           ))}
 
@@ -378,6 +391,7 @@ function SheetTrade({
   isFavorite,
   onToggleFavorite,
   onEdit,
+  onShare,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
@@ -388,6 +402,7 @@ function SheetTrade({
   isFavorite: boolean;
   onToggleFavorite: () => void;
   onEdit?: () => void;
+  onShare?: () => void;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState<Record<"flow" | "mistakes" | "details", boolean>>({
@@ -496,6 +511,13 @@ function SheetTrade({
         <TradeConfidence trade={trade} />
         <TradeConfluences trade={trade} />
       </Disclosure>
+
+      {onShare && (
+        <Button variant="ghost" className="h-11 w-full" onClick={onShare}>
+          <Share2 className="h-4 w-4" aria-hidden />
+          {t("shareTrade.title")}
+        </Button>
+      )}
     </article>
   );
 }

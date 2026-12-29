@@ -23,6 +23,7 @@ import {
   type FileTable,
   type Mapping,
 } from "./reading";
+import { canShareImage, saveImage, shareImage } from "../../utils/shareImage";
 import { drawShareCard } from "./shareImage";
 import "../landing/landing.css";
 
@@ -450,7 +451,7 @@ function Result({
       style: "percent",
       maximumFractionDigits: 0,
     }).format(x);
-  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const canShare = canShareImage();
 
   if (!cost.enough)
     return (
@@ -487,12 +488,7 @@ function Result({
   const save = async () => {
     try {
       setFailed(false);
-      const url = URL.createObjectURL(await image());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "lunea.png";
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      saveImage(await image(), "lunea.png");
     } catch {
       setFailed(true);
     }
@@ -500,15 +496,12 @@ function Result({
   const share = async () => {
     try {
       setFailed(false);
-      const file = new File([await image()], "lunea.png", { type: "image/png" });
-      const url = `https://${SITE_DOMAIN}${MISTAKE_COST_PATHS[lang]}`;
-      const data = navigator.canShare?.({ files: [file] })
-        ? { files: [file], title: c.shareTitle, url }
-        : { title: c.shareTitle, url };
-      await navigator.share(data);
-    } catch (e) {
-      // Fermer la feuille de partage n'est pas une panne.
-      if ((e as Error)?.name !== "AbortError") setFailed(true);
+      await shareImage(await image(), "lunea.png", {
+        title: c.shareTitle,
+        url: `https://${SITE_DOMAIN}${MISTAKE_COST_PATHS[lang]}`,
+      });
+    } catch {
+      setFailed(true);
     }
   };
 
