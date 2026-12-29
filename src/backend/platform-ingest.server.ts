@@ -364,6 +364,15 @@ export async function screenshotPath(
   return `${userId}/platforms/${key}-${kind}.jpg`;
 }
 
+/**
+ * Les captures du dossier du trader, parmi celles d'une ligne de journal. Le
+ * rôle de service ne passe pas par la RLS du stockage : tout chemin lu dans
+ * `trades.screenshots` passe par ici avant d'être signé ou effacé.
+ */
+function ownScreenshots(userId: string, paths: string[] | null): string[] {
+  return (paths ?? []).filter((p) => p.startsWith(`${userId}/`) && !p.split("/").includes(".."));
+}
+
 const isJpeg = (b: Uint8Array) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 
 export async function handlePlatformScreenshot(request: Request): Promise<Response> {
@@ -536,9 +545,7 @@ export async function handlePlatformTrades(request: Request): Promise<Response> 
   if (error) return fail("unavailable", 503);
   const rows = (data ?? []) as { screenshots: string[] | null }[];
   // Le calendrier n'affiche pas d'images : rien à signer pour un mois entier.
-  const paths = range
-    ? []
-    : rows.flatMap((r) => (r.screenshots ?? []).filter((p) => !p.startsWith("data:")));
+  const paths = range ? [] : rows.flatMap((r) => ownScreenshots(caller.userId, r.screenshots));
   const urls: Record<string, string> = {};
   if (paths.length > 0) {
     const { data: signed } = await sb.storage
@@ -778,9 +785,7 @@ export async function handlePlatformDelete(request: Request): Promise<Response> 
     .eq("source", "backtest")
     .maybeSingle();
   if (!row) return fail("not_found", 404);
-  const own = ((row as { screenshots: string[] | null }).screenshots ?? []).filter((p) =>
-    p.startsWith(`${caller.userId}/`),
-  );
+  const own = ownScreenshots(caller.userId, (row as { screenshots: string[] | null }).screenshots);
   const { error } = await sb.from("trades").delete().eq("id", id).eq("user_id", caller.userId);
   if (error) return fail("write_failed", 502);
   if (own.length > 0) await sb.storage.from("trade-screenshots").remove(own);
