@@ -89,13 +89,13 @@ export const ConversationSchema = z
  * « tu n'as jamais tradé le lundi » parce que les lundis ont été coupés est
  * pire qu'une erreur franche.
  */
-export function withGlobalByteCeiling<T extends z.ZodTypeAny>(schema: T): z.ZodEffects<T> {
+export function withGlobalByteCeiling<T extends z.ZodType>(schema: T): T {
   return schema.superRefine((value, ctx) => {
     const size = contextByteSize(value);
     const max = maxContextBytes();
     if (size > max) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: "custom",
         message: `${AI_CONTEXT_TOO_LARGE}: ${size} bytes exceeds the ${max}-byte ceiling`,
       });
     }
