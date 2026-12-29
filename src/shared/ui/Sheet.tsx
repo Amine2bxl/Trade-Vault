@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./cn";
+import { isTopOverlay, pushOverlay } from "./overlayStack";
 import { type } from "./tokens";
 
 /**
@@ -42,10 +43,14 @@ export function Sheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
+  // À part de l'effet du clavier, qui se relance avec `onClose` : la feuille ne
+  // doit pas repasser au-dessus d'une fenêtre ouverte depuis elle.
+  useEffect(() => (open ? pushOverlay(panelRef) : undefined), [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && isTopOverlay(panelRef)) onClose();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;

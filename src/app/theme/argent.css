@@ -436,17 +436,28 @@ html {
    sélecteurs, feuilles, modales, palette. Petites surfaces, posées au-dessus
    du contenu : le flou y donne la profondeur sans coûter un repeint au
    défilement. Repli opaque sans `backdrop-filter` ou quand le système
-   demande moins de transparence. Le mode terminal n'en est pas : il REMPLACE
-   la page, son fond opaque est dans `checklist.css`. */
+   demande moins de transparence. Le mode terminal et l'aperçu
+   d'un trade sur téléphone n'en sont pas : ils REMPLACENT la page, avec leur
+   propre fond opaque (`checklist.css`, `styles.css`). */
 @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
-  html :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(.app-main *, .tv-terminal) {
+  html
+    :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(
+      .app-main *,
+      .tv-terminal,
+      .tv-trade-sheet
+    ) {
     background: var(--lu-float-fill) !important;
     -webkit-backdrop-filter: var(--lu-float-blur);
     backdrop-filter: var(--lu-float-blur);
   }
 }
 @media (prefers-reduced-transparency: reduce) {
-  html :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(.app-main *, .tv-terminal) {
+  html
+    :is(.tv-dialog, .tv-selection-panel, .glass-strong):not(
+      .app-main *,
+      .tv-terminal,
+      .tv-trade-sheet
+    ) {
     background: #111214 !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;

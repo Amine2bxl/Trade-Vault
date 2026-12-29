@@ -34,6 +34,10 @@ function rules(source: string): { selector: string; body: string }[] {
 
 const all = [...rules(css), ...rules(selection)];
 
+/** Le sélecteur sur une ligne : Prettier le replie dès qu'il dépasse la largeur. */
+const oneLine = (selector: string) =>
+  selector.replace(/\s+/g, " ").replace(/\( /g, "(").replace(/ \)/g, ")");
+
 describe("le langage Liquid", () => {
   test("le fond SSR est celui du thème par défaut", () => {
     const lucid = BUILTIN_THEMES.find((theme) => theme.id === DEFAULT_THEME_ID);
@@ -71,12 +75,12 @@ describe("le langage Liquid", () => {
        vitrine — aucun `backdrop-filter` ne doit revenir par une surcouche. */
     const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
     const flottant =
-      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*, \.tv-terminal\)$/;
+      /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*, \.tv-terminal, \.tv-trade-sheet\)$/;
     const floues = rules(argent).filter((r) =>
       /backdrop-filter\s*:\s*var\(--lu-float-blur\)/.test(r.body),
     );
     expect(floues.length).toBeGreaterThan(0);
-    for (const r of floues) expect(r.selector, r.selector).toMatch(flottant);
+    for (const r of floues) expect(oneLine(r.selector), r.selector).toMatch(flottant);
     expect(argent).toMatch(/@supports \(\(-webkit-backdrop-filter: blur\(1px\)\)/);
     expect(argent).toMatch(/@media \(prefers-reduced-transparency: reduce\)/);
     const files = [
@@ -107,15 +111,16 @@ describe("le langage Liquid", () => {
     expect(coupables).toEqual([]);
   });
 
-  test("le mode terminal échappe au verre : la page ne se lit pas à travers", () => {
-    /* Il remplace la page au lieu de flotter dessus. Le verre ET son repli sont
-       posés en `!important` : un seul oubli suffit à reprendre son fond. */
+  test("les pleins écrans (terminal, aperçu d'un trade) échappent au verre : la page ne se lit pas à travers", () => {
+    /* Ils remplacent la page au lieu de flotter dessus. Le verre ET son repli sont
+       posés en `!important` : un seul oubli suffit à reprendre leur fond. */
     const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
     const fenetres = rules(argent).filter(
       (r) => r.selector.includes(".tv-dialog,") && /background:[^;]*!important/.test(r.body),
     );
     expect(fenetres.length).toBe(2);
-    for (const r of fenetres) expect(r.selector).toContain(":not(.app-main *, .tv-terminal)");
+    for (const r of fenetres)
+      expect(oneLine(r.selector)).toContain(":not(.app-main *, .tv-terminal, .tv-trade-sheet)");
   });
 
   test("aucun composant ne pose de classe Tailwind de flou d'arrière-plan", () => {

@@ -1,6 +1,7 @@
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X, ChevronLeft, ChevronRight } from "@/shared/ui/icons";
+import { pushOverlay } from "@/shared/ui/overlayStack";
 import { useT } from "../i18n/LanguageContext";
 import { useScreenshotUrls } from "../hooks/useScreenshotUrls";
 import { ScreenshotImage } from "./ScreenshotImage";
@@ -18,6 +19,11 @@ export default function Lightbox({ paths, index, onClose, onIndexChange }: Light
   const { t } = useT();
   const urls = useScreenshotUrls(paths);
   const hasMultiple = paths.length > 1;
+
+  // Au-dessus de la fiche ou du formulaire qui l'ouvre : Échap ferme la capture,
+  // pas la fenêtre d'en dessous.
+  const layer = useRef({});
+  useEffect(() => pushOverlay(layer.current), []);
 
   const prev = useCallback(() => {
     onIndexChange((index - 1 + paths.length) % paths.length);

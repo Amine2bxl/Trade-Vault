@@ -318,6 +318,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // La fenêtre de contenu : ses blocs apparaissent quand ils entrent à l'écran.
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef);
+  /* Une page s'ouvre en haut. `<main>` garde sinon le défilement de la page
+     quittée : « Voir les trades », cliqué au bas d'Erreurs, ouvrait le journal
+     au milieu de sa liste, le filtre et les totaux hors de vue. Avant la
+     peinture, donc avant qu'une ancre ne fasse défiler jusqu'à son bloc. */
+  useLayoutEffect(() => {
+    if (mainRef.current) mainRef.current.scrollTop = 0;
+  }, [page]);
 
   /** Fait défiler `<main>` jusqu'à l'ancre d'une page fusionnée (D-027).
    *  La cible peut arriver avec le chunk différé : on réessaie quelques

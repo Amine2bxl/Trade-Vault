@@ -7,12 +7,15 @@ import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCa
 import { compareChronological } from "@/app/trading/tradeOrder";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useTradeFilter } from "@/app/features/journal/useTradeFilter";
+import { linkedFilterParts } from "@/app/features/journal/linkedFilter";
+import { LinkedFilterBanner } from "@/app/features/journal/LinkedFilterBanner";
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { stripRichText } from "@/shared/richText";
+import { weekdayNames } from "@/shared/weekday";
 import { cn } from "@/shared/ui/cn";
 import {
   Button,
@@ -227,12 +230,17 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       setVisibleCount((c) => c + PAGE_SIZE);
   };
 
+  const linkedParts = useMemo(
+    () => linkedFilterParts(deepFilter, t, weekdayNames(intlLocale(lang))),
+    [deepFilter, t, lang],
+  );
   const periodActive = period.kind === "custom" || period.preset !== "all";
   const activeFilterCount =
     (periodActive ? 1 : 0) +
     (strategies.length > 0 ? 1 : 0) +
     (resultFilter !== "all" ? 1 : 0) +
-    (favoritesOnly ? 1 : 0);
+    (favoritesOnly ? 1 : 0) +
+    (linkedParts.length > 0 ? 1 : 0);
   const periodPresets = PERIOD_PRESETS.map((p) => ({ value: p.value, label: t(p.labelKey) }));
   const periodLabel =
     period.kind === "custom"
@@ -247,6 +255,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
     setResultFilter("all");
     setFavoritesOnly(false);
     setSearchQuery("");
+    setDeepFilter({});
   };
 
   const pickerText = {
@@ -316,6 +325,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           label={t("common.filters")}
           count={activeFilterCount}
           summary={[
+            ...linkedParts.map((part) => part.value),
             favoritesOnly ? t("favorites.only") : "",
             periodActive ? periodLabel : "",
             resultFilter !== "all" ? resultLabel : "",
@@ -391,20 +401,11 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
         )}
       </div>
 
-      {deepFilter.trades && deepFilter.trades.length > 0 && (
-        <div className="mb-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)] px-3 py-2 text-xs md:mb-3">
-          <span className="tv-num font-semibold text-[var(--tv-highlight)]">
-            {fill(t("count.trades"), { n: deepFilter.trades.length })} · {t("journal.fromJarvis")}
-          </span>
-          <button
-            type="button"
-            onClick={() => setDeepFilter({})}
-            className="ml-auto font-semibold text-slate-400 transition-colors hover:text-white"
-          >
-            {t("common.clear")}
-          </button>
-        </div>
-      )}
+      <LinkedFilterBanner
+        parts={linkedParts}
+        count={deepLinked.length}
+        onClear={() => setDeepFilter({})}
+      />
 
       <ScrollArea onScroll={onGridScroll} className="px-0.5 pb-1">
         {trades.length === 0 ? (

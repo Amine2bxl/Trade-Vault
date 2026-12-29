@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./cn";
 import { focusPlace, loopTarget, tabStops } from "./focusLoop";
+import { isTopOverlay, pushOverlay } from "./overlayStack";
 import { acquireBodyScrollLock } from "./scrollLock";
 
 /**
@@ -22,11 +23,6 @@ import { acquireBodyScrollLock } from "./scrollLock";
  * revient à l'élément d'ouverture quand elle se ferme. Une liste ouverte
  * par-dessus garde son propre clavier (voir `focusLoop`).
  */
-
-/** Les fenêtres ouvertes, de la première à la dernière. Seule celle du dessus
- *  répond au clavier : Échap sur une confirmation ne ferme pas le formulaire
- *  qui l'a demandée. */
-const openPanels: HTMLElement[] = [];
 
 export type ModalSize = "sm" | "md" | "lg";
 
@@ -91,9 +87,9 @@ export function Modal({
     const panel = panelRef.current;
     if (!open || !panel) return;
     const opener = openerRef.current;
-    openPanels.push(panel);
+    const leaveStack = pushOverlay(panel);
     const onKey = (e: KeyboardEvent) => {
-      if (openPanels[openPanels.length - 1] !== panel) return;
+      if (!isTopOverlay(panel)) return;
       if (e.key === "Escape") onCloseRef.current();
       if (e.key !== "Tab" || e.defaultPrevented) return;
       const active = document.activeElement as HTMLElement | null;
@@ -107,7 +103,7 @@ export function Modal({
     if (focusPanel) panel.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
-      openPanels.splice(openPanels.indexOf(panel), 1);
+      leaveStack();
       releaseScroll();
       // Rendre le focus, sauf s'il a déjà été placé ailleurs par l'action qui a
       // fermé la fenêtre.

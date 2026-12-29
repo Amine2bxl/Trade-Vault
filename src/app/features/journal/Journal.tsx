@@ -13,7 +13,6 @@ import {
   Download,
   Target,
   ClipboardCheck,
-  X,
 } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
@@ -32,6 +31,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { useTradeFilter } from "./useTradeFilter";
 import { linkedFilterParts } from "./linkedFilter";
+import { LinkedFilterBanner } from "./LinkedFilterBanner";
 import TradeDetailModal from "./TradeDetailModal";
 import { PnlFigure } from "@/app/trading/PnlFigure";
 import { PnlCurve } from "@/app/trading/PnlCurve";
@@ -684,34 +684,11 @@ export default function Journal({
   return (
     <PageContainer>
       <div className="flex flex-col">
-        {/* UN LIEN A RÉDUIT LE JOURNAL (page Erreurs, statistiques, Jarvis…). Il se
-            dit AVANT les totaux : ils ne portent que sur ces trades, et se
-            liraient sinon comme ceux du compte. */}
-        {linkedParts.length > 0 && (
-          <div
-            role="status"
-            className="mb-2.5 md:mb-3 flex shrink-0 items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2 text-xs"
-          >
-            <span className="min-w-0 text-slate-400">
-              {linkedParts.map((part) => (
-                <span key={`${part.label}${part.value}`}>
-                  {part.label && `${part.label} `}
-                  <span className="font-semibold text-white">{part.value}</span>
-                  {" · "}
-                </span>
-              ))}
-              <span className="tv-num">{fill(t("count.trades"), { n: deepLinked.length })}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setDeepFilter({})}
-              className="ml-auto flex shrink-0 items-center gap-1 font-semibold text-slate-400 transition-colors hover:text-white pointer-coarse:-my-2 pointer-coarse:min-h-[44px] pointer-coarse:pl-3"
-            >
-              {t("common.clear")}
-              <X className="h-3 w-3" />
-            </button>
-          </div>
-        )}
+        <LinkedFilterBanner
+          parts={linkedParts}
+          count={deepLinked.length}
+          onClear={() => setDeepFilter({})}
+        />
 
         {/* LE RÉSULTAT DE LA SÉLECTION, et le chemin qui y mène. */}
         {filtered.length > 0 && (
