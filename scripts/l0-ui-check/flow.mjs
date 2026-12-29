@@ -126,17 +126,15 @@ await page.goto(BASE + "/reports", { waitUntil: "domcontentloaded" });
 await introDone(page);
 const shownMonth = page.locator("main h2").filter({ hasText: /^[A-Z][a-z]+ \d{4}$/ });
 await shownMonth.first().waitFor({ timeout: 30000 });
-// Le rapport hérité est celui de septembre 2026 : on recule jusqu'à lui, quel
-// que soit le mois où la vérification tourne. On lit le TITRE du rapport : le
-// mois précédent est aussi cité dans la comparaison du mois suivant.
-for (let i = 0; i < 24; i++) {
-  if ((await shownMonth.first().innerText()).trim() === "September 2026") break;
-  await page
-    .getByRole("button", { name: /Previous month/i })
-    .first()
-    .click();
-  await page.waitForTimeout(400);
+// Le rapport hérité est celui de septembre 2026 : on l'ouvre dans la frise des
+// mois, en reculant d'année si la vérification tourne plus tard.
+const september2026 = page.getByRole("button", { name: /^September 2026/ });
+for (let year = new Date().getFullYear() - 1; year >= 2026; year--) {
+  if (await september2026.count()) break;
+  await page.getByRole("button", { name: String(year), exact: true }).click();
 }
+await september2026.click();
+await shownMonth.filter({ hasText: "September 2026" }).waitFor({ timeout: 10000 });
 await page
   .getByRole("button", { name: /Recalculate safely/i })
   .waitFor({ timeout: 10000 })
