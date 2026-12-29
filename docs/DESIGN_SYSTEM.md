@@ -2,7 +2,30 @@
 
 Le système visuel existant, tel qu'il est dans le code.
 
-## 0. Lunea — le système cible (D-024, 2026-12-20)
+## 0. L'instrument (D-042, 2026-12-29)
+
+Cette section passe devant tout ce qui la contredit plus bas.
+
+| Matière | Où | Règle |
+| --- | --- | --- |
+| **Obsidienne** | la page | lumière brossée fixe, aucune étoile par défaut |
+| **Graphite** | les feuilles (`.glass`, `.ins-stage`, `.ins-block`) | opaque, un filet, une arête haute d'1 px ; une feuille dans une feuille perd sa surface |
+| **Argent poli** | trait de la courbe, `btn-primary`, entrée ouverte de la barre | rare : une seule action polie par écran |
+
+- **Boutons** : `primary` blanc poli, un par écran ; `accent` pour l'action d'un
+  bloc ; `ghost` et `subtle` mats.
+- **Chiffres groupés** : `KpiGrid` rend une réglette divisée par des filets. Pas
+  de tuiles séparées, pas d'anneaux.
+- **Proportion** : `Graduation` (`value`, `mark`), le repère étant le seuil à passer.
+- **R d'un trade** : `RBar`, gain plein à droite, perte hachurée à gauche.
+- **Courbe** : `EquityChart`, trait d'argent, aire verte au-dessus de zéro et
+  rouge en dessous ; `underwater` ajoute le creux hachuré.
+- **Résultat** : le vert et le rouge ne sont jamais seuls ; un signe, un côté ou
+  une hachure les double.
+- **Fichiers** : matière dans `src/app/theme/argent.css`, compositions dans
+  `src/app/theme/instrument.css`, chargé après.
+
+## 0 bis. Lunea — le système précédent (D-024, 2026-12-20)
 
 Synthèse de deux références étudiées en direct (LiquidJournal : studio
 d'apparence à aperçu vivant, thèmes métal, fonds personnels ; Orbita : fonds
@@ -23,7 +46,7 @@ métal liquide, IA, profondeur. **Moins d'éléments, mieux exécutés.**
 
 Cinq scènes procédurales, sans image ni réseau, choisies dans Apparence
 (survol = aperçu sur toute l'app, clic = appliquer) : **Cosmos** (étoiles et
-poussière d'argent, défaut), **Obsidienne** (minéral, grain fixe, une lumière
+poussière d'argent), **Obsidienne** (défaut : minéral, grain fixe, une lumière
 haute), **Horizon** (crêtes abstraites dans la brume), **Mercure** (nappes de
 métal liquide), **Éclipse** (halo de lune, signature Lunea). La photo
 personnelle reste possible par-dessus. Le sol bouge à peine : la scène suit

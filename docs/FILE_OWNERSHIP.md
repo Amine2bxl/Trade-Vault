@@ -8,7 +8,7 @@ feature, jamais `src/` entier.
 
 | Tâche | Agent | Fichiers |
 | --- | --- | --- |
-| TV-025 | Claude Windows | `scripts/l0-ui-check/` |
+| TV-026 | Claude Mac | `src/styles.css`, `src/app/theme/`, `src/shared/ui/`, `src/app/shell/`, `src/app/trading/`, `src/app/features/` sauf `analytics/` |
 | TV-027 | Claude Windows | `src/app/features/analytics/` |
 
 Exception : chaque coordinateur modifie les lignes de ses tâches dans

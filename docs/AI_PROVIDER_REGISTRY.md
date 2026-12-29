@@ -24,8 +24,8 @@ Vérifiés le 2026-12-29, depuis le Mac.
 | Anthropic par clé d'API | OpenCode | clé présente, non testée | payé à l'usage | `opencode stats --cost` |
 | OpenAI | OpenCode | connexion présente, non testée | facturation inconnue | `opencode stats --cost` |
 | OpenCode Go | OpenCode | clé présente, non testée | facturation inconnue | `opencode stats --cost` |
-| ChatGPT / Codex | application | limite atteinte | retour annoncé le 2027-01-25 | message de limite seulement |
-| Gemini (Google) | application | installée, connexion non vérifiée | non vérifié | inconnue |
+| ChatGPT / Codex | site dans Chrome, application | Codex : limite atteinte ; ChatGPT (site) : une question répondue le 2026-12-29 | retour annoncé le 2027-01-25 | message de limite seulement |
+| Gemini (Google) | site dans Chrome, application | connecté sur le site, une question répondue le 2026-12-29 | non vérifié | inconnue |
 | Perplexity | aucun | non connecté | — | — |
 | Grok | aucun | non connecté | — | — |
 

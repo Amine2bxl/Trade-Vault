@@ -391,3 +391,17 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Non vérifié : Erreurs et Monte Carlo (aucun graphique affiché dans le banc), survol, mobile, vitesse.
 - Décision : ne pas migrer. Plus lourd, une régression visuelle silencieuse, aucun gain visible pour le trader.
 - À rouvrir si : une alerte de sécurité vise la version 2, une version de React ne la prend plus en charge, ou une fonction de la version 3 devient nécessaire.
+
+## D-042 — L'instrument : refonte visuelle rouverte
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâches TV-026 et TV-027
+- Contexte : chaque page se ressemblait. Étoiles et poussière jusque derrière les chiffres, cartes presque invisibles, textes gris, boutons tous en métal noir, quatre tuiles à anneau, longues piles de blocs.
+- Avis demandés : ChatGPT et Gemini, le même jour, sur la direction puis sur les formes de graphiques ([`AI_RESEARCH_CACHE.md`](../AI_RESEARCH_CACHE.md)). Les deux gardent la direction et demandent de la retenue sur le chrome.
+- Décision :
+  - Trois matières : obsidienne (la page), graphite mat opaque (les feuilles), argent poli (le trait de la courbe, l'action principale, l'entrée ouverte de la barre).
+  - Une seule action polie, blanche, par écran ; les autres sont mates.
+  - Des feuilles divisées par des filets au lieu de cartes séparées. `KpiGrid` devient une réglette.
+  - Une règle graduée avec son seuil (`Graduation`) au lieu des anneaux.
+  - Gain et perte toujours doublés d'un signe, d'un côté ou d'une hachure (`RBar`, creux de la courbe).
+  - Fond par défaut : Obsidienne, sans étoiles. Cosmos reste au choix dans Apparence ; un choix enregistré est gardé.
+- Remplace : le globe du tableau de bord et ses quatre anneaux, les boutons de métal noir (D-024), la ligne du temps lumineuse du journal (D-031), la courbe toujours verte.
+- Garde : Geist (D-023), la page qui coule (D-025), la largeur (D-028), la barre à cinq entrées et ses pages (D-036), le flou réservé au flottant.

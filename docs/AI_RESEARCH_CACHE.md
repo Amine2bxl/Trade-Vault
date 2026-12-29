@@ -57,6 +57,17 @@ accessibilité, performance. À mesurer avant toute adoption.
 | Grainient, Jiro | payantes | sans objet | Non : dégradés et modèles génériques, contraires au design |
 | HorizonX | inconnue | site injoignable | Non évaluée |
 
+### Direction visuelle et formes de graphiques, avis de ChatGPT et Gemini
+2026-12-29 · Claude Mac · À revoir à la prochaine refonte
+Question posée dans leurs sites, sans donnée d'utilisateur. Réponses à lire comme des avis, pas des mesures.
+- **ChatGPT** : garder la direction, avec plus de retenue sur le chrome ; la courbe en vedette,
+  mais le P&L lisible sans elle ; pas de jauges circulaires ; lignes de journal alignées.
+- **Gemini** : sur téléphone, période et P&L, puis courbe (268 px), réglette, trades ; creux sous la
+  courbe ; zéro, signe, côté et hachure pour lire sans couleur ; Statistiques en trois groupes
+  (avantage, horaires, discipline), environ 7 blocs ; flou de 8 px au plus sur 2 surfaces.
+- Retenu : D-042. Écarté : la réglette qui défile de côté sur téléphone (ChatGPT), une mesure cachée
+  n'est pas lue ; les trades propres sortis du tableau de bord (Gemini).
+
 ### Pourquoi les traders abandonnent leur journal
 2026-12-29 · Claude Mac · À revoir le 2027-03-29
 Réponse : la saisie manuelle revient partout comme première cause. Preuve faible : ce sont

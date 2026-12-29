@@ -50,5 +50,8 @@ L'ordre de cette étape dépend des mesures : il sera revu à ce moment-là.
 ## Hors programme
 
 Replay de marché, réseau social, duels : présents chez les concurrents, écartés
-ici ([`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md)). Nouvelle refonte visuelle, nouveaux agents IA dans le produit, RAG et MCP : sans
+ici ([`AI_RESEARCH_CACHE.md`](AI_RESEARCH_CACHE.md)). Nouveaux agents IA dans le produit, RAG et MCP : sans
 effet démontré sur l'activation. À rouvrir sur décision du propriétaire.
+
+La refonte visuelle est rouverte depuis le 2026-12-29 par le propriétaire :
+TV-026 et TV-027, décision D-042.
