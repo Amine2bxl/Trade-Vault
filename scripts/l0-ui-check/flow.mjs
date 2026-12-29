@@ -8,6 +8,16 @@ const check = (name, ok, detail = "") => {
   console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
 };
 const state = async () => (await fetch(`${STUB}/__state`)).json();
+/** Relit la doublure jusqu'à l'état attendu ; rend le dernier état lu, atteint ou non. */
+async function stateWhen(ready, timeout = 15000) {
+  const end = Date.now() + timeout;
+  let s = await state();
+  while (!ready(s) && Date.now() < end) {
+    await new Promise((r) => setTimeout(r, 250));
+    s = await state();
+  }
+  return s;
+}
 
 const browser = await chromium.launch();
 const ctx = await newContext(browser);
@@ -15,14 +25,16 @@ const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
 await login(page);
+async function openJournal() {
+  await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
+  await introDone(page);
+  await page.locator(".jr-row").first().waitFor({ timeout: 30000 });
+}
 
 // ── 1. Import CSV par l'interface ─────────────────────────────────────────
-await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
-await introDone(page);
-await page.waitForTimeout(5000);
+await openJournal();
 const before = (await state()).trades.length;
 await page.evaluate(() => window.dispatchEvent(new CustomEvent("tv:open-import")));
-await page.waitForTimeout(4000);
 
 const csv =
   "Date,Symbol,Side,P&L,Risk\n" +
@@ -32,18 +44,24 @@ const csv =
 await page
   .locator('input[type="file"]')
   .setInputFiles({ name: "l0.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-await page.waitForTimeout(2500);
+const importButton = page.getByRole("button", { name: /^Import \(\d+\)/ });
+await importButton.waitFor();
 await page.screenshot({ path: `${OUT}/10-import-preview.png` });
 const preview = await page.locator("body").innerText();
-check("import: 2 lignes valides annoncées", /2 valid/i.test(preview) && /1 invalid/i.test(preview));
-await page.getByRole("button", { name: /^Import \(2\)/ }).click();
+check(
+  "import: 2 lignes valides et 1 illisible annoncées",
+  /\b2 valid\b/i.test(preview) && /\b1 unreadable\b/i.test(preview),
+);
+await importButton.click();
 await page.waitForTimeout(800);
 await page.screenshot({ path: `${OUT}/11-import-confirm.png` });
 await page
   .getByRole("button", { name: /Confirm|Import/ })
   .last()
   .click();
-await page.waitForTimeout(4000);
+await stateWhen((x) => x.trades.length >= before + 2);
+// Un trade de trop arriverait juste après : on laisse le temps de le voir.
+await page.waitForTimeout(1500);
 await page.screenshot({ path: `${OUT}/12-import-result.png` });
 let s = await state();
 const added = s.trades.slice(before);
@@ -72,15 +90,17 @@ await page
   .catch(() => {});
 
 // ── 2. Relecture d'un import sans risque : le P&L observé survit ──────────
-await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
-await introDone(page);
-await page.waitForTimeout(5000);
-const row = page.locator("tr", { hasText: "21/10/26" }).first();
-await row.hover();
+await openJournal();
+// Le journal est une liste : chaque ligne porte un bouton nommé par le trade
+// (symbole, sens, date, P&L), puis ses actions.
+const row = page
+  .locator(".jr-row")
+  .filter({ has: page.getByRole("button", { name: /^NQ .*\+\$125\.50$/ }) });
 await row.getByRole("button", { name: "Edit" }).click();
-await page.waitForTimeout(2500);
-await page.screenshot({ path: `${OUT}/13-review-form.png` });
 const risk = page.getByLabel(/Risk Amount/i).first();
+await risk.waitFor();
+await page.waitForTimeout(800); // fin du fondu, pour une image lisible
+await page.screenshot({ path: `${OUT}/13-review-form.png` });
 await risk.fill("50");
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${OUT}/14-review-form-risk.png` });
@@ -88,8 +108,7 @@ await page
   .getByRole("button", { name: /^(Update Trade|Save Trade)$/i })
   .first()
   .click();
-await page.waitForTimeout(3000);
-s = await state();
+s = await stateWhen((x) => x.trades.find((t) => t.id === noRisk?.id)?.review_pending === false);
 const reviewed = s.trades.find((t) => t.id === noRisk?.id);
 check(
   "relecture: P&L importé conservé après saisie du risque",
@@ -105,18 +124,23 @@ check(
 // ── 3. Rapport hérité : masqué, puis recalcul explicite ───────────────────
 await page.goto(BASE + "/reports", { waitUntil: "domcontentloaded" });
 await introDone(page);
-await page.waitForTimeout(6000);
+const shownMonth = page.locator("main h2").filter({ hasText: /^[A-Z][a-z]+ \d{4}$/ });
+await shownMonth.first().waitFor({ timeout: 30000 });
 // Le rapport hérité est celui de septembre 2026 : on recule jusqu'à lui, quel
-// que soit le mois où la vérification tourne.
+// que soit le mois où la vérification tourne. On lit le TITRE du rapport : le
+// mois précédent est aussi cité dans la comparaison du mois suivant.
 for (let i = 0; i < 24; i++) {
-  if (/September 2026/i.test(await page.locator("main").innerText())) break;
+  if ((await shownMonth.first().innerText()).trim() === "September 2026") break;
   await page
     .getByRole("button", { name: /Previous month/i })
     .first()
     .click();
   await page.waitForTimeout(400);
 }
-await page.waitForTimeout(2500);
+await page
+  .getByRole("button", { name: /Recalculate safely/i })
+  .waitFor({ timeout: 10000 })
+  .catch(() => {});
 await page.screenshot({ path: `${OUT}/15-report-legacy.png`, fullPage: true });
 let t = await page.locator("body").innerText();
 writeFileSync(`${OUT}/15-report-legacy.txt`, t);
@@ -130,9 +154,9 @@ await page
   .first()
   .click()
   .catch(() => {});
-await page.waitForTimeout(8000);
-s = await state();
-const sep = s.monthly_reports.find((r) => r.month === "2026-09");
+const september = (x) => x.monthly_reports.find((r) => r.month === "2026-09");
+s = await stateWhen((x) => september(x)?.report.reportMethodVersion === 3);
+const sep = september(s);
 check(
   "rapport recalculé: méthode v3, PF réel, pas de synthèse IA",
   sep &&
@@ -152,3 +176,4 @@ await page.screenshot({ path: `${OUT}/16-report-recalculated.png`, fullPage: tru
 check("aucune exception de page", errors.length === 0, errors.slice(0, 3).join(" | "));
 writeFileSync(`${OUT}/results2.json`, JSON.stringify(results, null, 1));
 await browser.close();
+process.exit(results.every((r) => r.ok) ? 0 : 1);
