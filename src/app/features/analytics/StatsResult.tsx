@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import EquityChart from "@/app/trading/EquityChart";
+import { PnlFigure } from "@/app/trading/PnlFigure";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { TradeStats } from "@/app/types";
 import { MIN_BUCKET_SAMPLE, type QuantStats } from "@/domain/quantStats";
@@ -8,7 +9,6 @@ import { formatMoney } from "@/shared/currency";
 import { fill } from "@/shared/plural";
 import { Graduation, InfoTip } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
-import { TrendingDown, TrendingUp } from "@/shared/ui/icons";
 
 /**
  * LE RÉSULTAT — une seule feuille : combien, comment on y est arrivé, et les
@@ -29,7 +29,6 @@ export function StatsResult({ stats, quant }: { stats: TradeStats; quant: QuantS
     fill(t("count.losses"), { n: stats.losses }),
     ...(stats.breakEven > 0 ? [fill(t("count.flat"), { n: stats.breakEven })] : []),
   ].join(" · ");
-  const falling = quant.expectancy < 0;
 
   return (
     <section
@@ -37,37 +36,22 @@ export function StatsResult({ stats, quant }: { stats: TradeStats; quant: QuantS
       aria-label={t("analytics.ob.netPnl")}
     >
       <header className="st-result-head">
-        <p className="ins-read-meta">
-          <span>{t("analytics.ob.netPnl")}</span>
-          <span aria-hidden>·</span>
-          <span className="tv-num">
-            {fill(t("analytics.ob.nTrades"), { n: stats.totalTrades })}
-          </span>
-        </p>
-        <p className="ins-read-row">
-          <span className="tv-figure ins-figure">{formatPnl(stats.totalPnl)}</span>
-          {stats.totalTrades > 0 && (
-            /* La flèche et le signe disent le sens ; la couleur le répète. */
-            <span
-              className={cn("ins-delta", falling ? "is-loss" : "is-gain")}
-              title={t("quant.expectancy")}
-            >
-              {falling ? (
-                <TrendingDown className="h-3.5 w-3.5" aria-hidden />
-              ) : (
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden />
-              )}
-              <span className="sr-only">{t("quant.expectancy")}</span>
-              <span className="tv-figure">{formatPnl(quant.expectancy)}</span>
-              <span>{t("analytics.ob.perTrade")}</span>
-              {quant.expectancyR !== null && (
-                <span className="tv-figure">
-                  {`· ${quant.expectancyR >= 0 ? "+" : ""}${quant.expectancyR.toFixed(2)}R`}
-                </span>
-              )}
+        <PnlFigure
+          label={`${t("analytics.ob.netPnl")} · ${fill(t("analytics.ob.nTrades"), { n: stats.totalTrades })}`}
+          value={stats.totalPnl}
+          empty={stats.totalTrades === 0}
+          detail={
+            <span title={t("quant.expectancy")}>
+              <span className="sr-only">{t("quant.expectancy")} </span>
+              {[
+                `${formatPnl(quant.expectancy)} ${t("analytics.ob.perTrade")}`,
+                ...(quant.expectancyR === null
+                  ? []
+                  : [`${quant.expectancyR >= 0 ? "+" : ""}${quant.expectancyR.toFixed(2)}R`]),
+              ].join(" · ")}
             </span>
-          )}
-        </p>
+          }
+        />
       </header>
 
       <div className="st-result-chart chart-draw">
