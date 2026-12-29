@@ -529,12 +529,21 @@ button.rs-month:hover:not(:disabled) {
   .tv-print-sheet .rs-days {
     height: 48px;
   }
+  /* Deux colonnes équilibrées, pas une grille : le vide laissé sous la section
+     la plus courte poussait le pied de page sur une seconde feuille. */
   .tv-print-sheet .rs-columns {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: block;
+    columns: 2;
     column-gap: 22px;
   }
   .tv-print-sheet .rs-columns > .rp-section {
     box-shadow: none;
+  }
+  .tv-print-sheet .rs-columns > .rp-section:has(.rs-sub) {
+    break-inside: auto;
+  }
+  .tv-print-sheet .rs-sub {
+    break-inside: avoid;
   }
   .tv-print-sheet .rs-rows > li {
     grid-template-columns: minmax(0, 1fr) 26% 72px;

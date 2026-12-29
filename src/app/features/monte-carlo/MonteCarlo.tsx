@@ -360,6 +360,9 @@ function StrategyLab({
       dailyLimit: 0,
       drawdownType: "static",
     }));
+    // Sur le journal, l'état de départ est celui de l'ouverture : son risque
+    // médian et son rythme, pas les valeurs d'une stratégie vierge.
+    if (source === "journal") chooseJournal();
   };
   const importCsv = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
