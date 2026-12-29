@@ -51,6 +51,8 @@ interface Props {
   questions: GateQuestion[];
   minRR: number | null;
   onLogTrade: () => void;
+  /** Déplie le calculateur de taille et y amène la page. */
+  onSizing: () => void;
   onSwitchB: () => void;
   onEnd: (reason: EndReason) => void;
   onChangePlan: (reason: string) => void;
@@ -69,6 +71,7 @@ export default function LiveCard({
   questions,
   minRR,
   onLogTrade,
+  onSizing,
   onSwitchB,
   onEnd,
   onChangePlan,
@@ -281,11 +284,7 @@ export default function LiveCard({
             {/* La taille se calcule juste avant d'entrer, sur la même page. */}
             <button
               type="button"
-              onClick={() =>
-                document
-                  .getElementById("sizing")
-                  ?.scrollIntoView({ behavior: "smooth", block: "start" })
-              }
+              onClick={onSizing}
               className="dash-link mx-auto inline-flex items-center gap-1 text-xs"
             >
               {t("merged.sizing")}

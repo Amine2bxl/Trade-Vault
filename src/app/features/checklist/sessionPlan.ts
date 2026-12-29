@@ -334,6 +334,20 @@ export function planRR(plan: Pick<SessionPlan, "entry" | "target" | "invalidatio
 }
 
 /**
+ * Ce que le calculateur de taille reprend du plan en vigueur : le risque par
+ * trade et la distance entrée-invalidation, `null` tant qu'ils ne sont pas
+ * écrits en chiffres.
+ */
+export function planSizing(day: SessionDay): { risk: number | null; stop: number | null } {
+  const p = activePlan(day);
+  const e = levelPrice(p.entry);
+  const i = levelPrice(p.invalidation);
+  const stop = e === null || i === null || e === i ? null : Math.abs(e - i);
+  // `21450.25 - 21440.1` donne 10.150000000000…1 en virgule flottante.
+  return { risk: parseAmount(p.risk), stop: stop === null ? null : Number(stop.toFixed(6)) };
+}
+
+/**
  * Ce qui cloche dans les niveaux — signalé, jamais bloquant :
  * - `targetSide` / `invSide` : cible ou invalidation du mauvais côté de
  *   l'entrée pour le sens choisi (souvent une faute de frappe, parfois un plan

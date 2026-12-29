@@ -22,6 +22,8 @@ interface LotSizeCalculatorProps {
   setPage: (p: Page) => void;
   /** Imbriqué sous la checklist (D-027) : pas de second cadre de page. */
   embedded?: boolean;
+  /** Le risque et la distance de stop du plan de séance, s'ils sont écrits. */
+  plan?: { risk: number | null; stop: number | null };
 }
 
 type Mode = "forex" | "futures";
@@ -53,7 +55,7 @@ function readPersisted(): Partial<PersistedState> {
   }
 }
 
-export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalculatorProps) {
+export default function LotSizeCalculator({ onAddTrade, embedded, plan }: LotSizeCalculatorProps) {
   const { t } = useT();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
@@ -154,8 +156,18 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
 
   const riskDollar = useMemo(() => {
     const pct = parseFloat(riskPct) || 0;
-    return Math.max(0, (balance * pct) / 100);
+    // Au centime : 250 $ repris du plan doivent rester 250, pas 249,99999999.
+    return Math.max(0, Math.round(balance * pct) / 100);
   }, [balance, riskPct]);
+
+  const planRisk = plan?.risk && balance > 0 ? plan.risk : null;
+  /* Le stop du plan est en points de prix : il ne vaut que pour les futures,
+     un pip dépend de la paire. */
+  const usePlan = () => {
+    if (planRisk === null) return;
+    setRiskPctPersisted(String((planRisk / balance) * 100));
+    if (mode === "futures" && plan?.stop) setStopPointsPersisted(String(plan.stop));
+  };
 
   const pair = FOREX_PAIRS[pairIdx];
   const forex = useMemo(
@@ -266,6 +278,12 @@ export default function LotSizeCalculator({ onAddTrade, embedded }: LotSizeCalcu
               </span>
             </span>
           </div>
+          {planRisk !== null && (
+            <button type="button" onClick={usePlan} className={chip(riskDollar === planRisk)}>
+              {t("calc.usePlan")} · {formatMoney(planRisk)}
+              {mode === "futures" && plan?.stop ? ` · ${plan.stop} pts` : ""}
+            </button>
+          )}
           <div className="grid grid-cols-4 gap-1.5">
             {RISK_PRESETS.map((p) => {
               const active = riskPct === p;

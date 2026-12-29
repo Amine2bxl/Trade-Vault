@@ -493,7 +493,8 @@ d'exemple, mention « compte de démonstration » sous chaque groupe).
 `/dev/ui` (développement uniquement) monte les vrais composants de toutes les
 pages, avec les fournisseurs de l'app et sa typographie. `?screen=calendar`,
 `?screen=journal`, `?screen=dashboard`, etc. choisissent une page ; `&empty=1`
-retire les trades de démonstration pour vérifier les états vides. `screen=trade`,
+retire les trades de démonstration pour vérifier les états vides, `&leak=1`
+leur donne une fuite mesurable (accueil, checklist, Jarvis). `screen=trade`,
 `screen=controls` et `screen=icons` exposent les bancs dédiés au formulaire,
 aux sélecteurs et au catalogue d’icônes. `screen=missedform` couvre la saisie d’un setup manqué. Les actions de page y sont montées comme dans le shell. La route ne
 rend rien dans un build de production. Les pages qui chargent leurs propres

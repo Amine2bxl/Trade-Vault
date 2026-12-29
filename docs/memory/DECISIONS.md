@@ -360,3 +360,9 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Décision (propriétaire) : `/mistake-cost` et `/fr/cout-erreurs` calculent, dans le navigateur, ce que des comportements repérés dans un CSV ont coûté. Aucune donnée de trade n'est envoyée ni gardée.
 - Règles : des faits, jamais une émotion ; gagnants compris ; un trade compté une fois ; aucun montant sous 20 trades ou 5 cas ; un écart que le hasard explique est annoncé.
 - Exception à « le résultat, jamais le processus » : ici, chaque définition est affichée, parce que le visiteur ne nous connaît pas encore.
+
+## D-039 — Jarvis propose de nouveau des questions
+- Date : 2026-12-28 · Statut : en place
+- Décision (propriétaire) : la page vide de Jarvis montre trois questions au plus, tirées des chiffres du trader (`insights/dailyFocus`). Un appui remplit le champ ; le trader relit et envoie lui-même.
+- Règles : rien sous l'échantillon minimum, aucune question générique, aucune relance pendant la conversation.
+- Remplace : le retrait des questions suggérées du 2026-11-15, qui étaient écrites d'avance.

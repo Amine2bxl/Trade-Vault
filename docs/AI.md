@@ -171,10 +171,13 @@ active.
 
 **Fondations non branchées** (compilées, testées, appelées par aucune
 surface) : `modules/ai/infra.ts` et `router/router.ts` (ancien routeur d'intentions), `rag/types.ts`
-(contrat d'embeddings), le catalogue `backend/ai.functions.ts`, et le moteur
-d'insights `app/features/jarvis/insights/`. Les questions suggérées
-(`suggestions.ts`) ont été retirées le 2026-11-15 : le trader parle comme il
-veut, sans puces ni relances écrites d'avance.
+(contrat d'embeddings) et le catalogue `backend/ai.functions.ts`.
+
+**Moteur d'insights** (`app/features/jarvis/insights/`) : branché par
+`dailyFocus.ts` (déterministe, 90 derniers jours, sans appel au modèle). Il
+donne la fuite du moment à l'accueil et à la checklist, et trois questions au
+plus sur la page vide de Jarvis. Un appui remplit le champ, n'envoie rien ;
+aucune relance écrite d'avance dans la conversation (D-039).
 
 ## 4. Boucle de motifs et propositions
 

@@ -16,9 +16,9 @@ import {
   Clock,
 } from "@/shared/ui/icons";
 import {
+  groupRepeats,
   loadNotifications,
   markAllNotificationsRead,
-  markNotificationRead,
   markNotificationsRead,
 } from "@/modules/notifications";
 import type { AppNotification, NotificationCategory } from "@/modules/notifications/types";
@@ -127,6 +127,10 @@ const needsAttention = (n: AppNotification) =>
  */
 const NO_CATEGORIES: NotificationCategory[] = [];
 
+/** Une ligne de la boîte : l'alerte, et les fois précédentes où elle est venue. */
+type InboxItem = ReturnType<typeof groupRepeats>[number];
+const idsOf = (item: InboxItem) => [item.n.id, ...item.earlier.map((e) => e.id)];
+
 export default function Inbox() {
   const { t, lang } = useT();
   const { user } = useAuth();
@@ -188,8 +192,9 @@ export default function Inbox() {
       ),
     [notifs, unreadOnly, categories],
   );
-  const attention = useMemo(() => filtered.filter(needsAttention), [filtered]);
-  const rest = useMemo(() => filtered.filter((n) => !needsAttention(n)), [filtered]);
+  const items = useMemo(() => groupRepeats(filtered), [filtered]);
+  const attention = useMemo(() => items.filter((i) => needsAttention(i.n)), [items]);
+  const rest = useMemo(() => items.filter((i) => !needsAttention(i.n)), [items]);
   const hasUnreadFiltered = filtered.some((n) => !n.readAt);
   const categoryOptions = useMemo(() => {
     const counts = new Map<NotificationCategory, number>();
@@ -206,10 +211,10 @@ export default function Inbox() {
   };
 
   const handleMarkRead = useCallback(
-    async (id: string) => {
+    async (ids: string[]) => {
       if (!user?.id) return;
-      markLocal(new Set([id]));
-      await markNotificationRead(user.id, id).catch(() => {});
+      markLocal(new Set(ids));
+      await markNotificationsRead(user.id, ids).catch(() => {});
       window.dispatchEvent(new CustomEvent("tv:notif-updated"));
     },
     [user?.id],
@@ -230,16 +235,24 @@ export default function Inbox() {
     window.dispatchEvent(new CustomEvent("tv:notif-updated"));
   }, [user?.id, categories.length, filtered]);
 
-  const openNotification = useCallback((n: AppNotification) => {
-    window.dispatchEvent(new CustomEvent("tv:open-notification", { detail: { notification: n } }));
-  }, []);
+  const openNotification = useCallback(
+    (item: InboxItem) => {
+      // Les fois précédentes disent la même chose : lire la dernière les lit.
+      const before = item.earlier.filter((e) => !e.readAt).map((e) => e.id);
+      if (before.length > 0) void handleMarkRead(before);
+      window.dispatchEvent(
+        new CustomEvent("tv:open-notification", { detail: { notification: item.n } }),
+      );
+    },
+    [handleMarkRead],
+  );
 
   /* L'action directe, sans passer par le popup : la notification est lue, et
      on part là où elle mène (avec son filtre, ex. « ce trade »). */
   const act = useCallback(
-    (n: AppNotification) => {
-      void handleMarkRead(n.id);
-      const target = notificationTarget(n);
+    (item: InboxItem) => {
+      void handleMarkRead(idsOf(item));
+      const target = notificationTarget(item.n);
       window.dispatchEvent(new CustomEvent("tv:navigate", { detail: target }));
     },
     [handleMarkRead],
@@ -328,10 +341,10 @@ export default function Inbox() {
   usePageActions(actions);
 
   const groupes = useMemo(() => {
-    const buckets = new Map<number, AppNotification[]>();
-    for (const n of rest) {
-      const i = groupIndex(new Date(n.createdAt));
-      (buckets.get(i) ?? buckets.set(i, []).get(i)!).push(n);
+    const buckets = new Map<number, InboxItem[]>();
+    for (const item of rest) {
+      const i = groupIndex(new Date(item.n.createdAt));
+      (buckets.get(i) ?? buckets.set(i, []).get(i)!).push(item);
     }
     return [...buckets.entries()]
       .sort((a, b) => a[0] - b[0])
@@ -359,15 +372,16 @@ export default function Inbox() {
               <section>
                 <SectionTitle label={t("inbox.attention")} count={attention.length} accent />
                 <div className="tv-inbox-list">
-                  {attention.map((n, i) => (
+                  {attention.map((item, i) => (
                     <AttentionCard
-                      key={n.id}
-                      n={n}
+                      key={item.n.id}
+                      n={item.n}
+                      earlier={item.earlier}
                       index={i}
                       lang={lang}
-                      onOpen={() => openNotification(n)}
-                      onAct={() => act(n)}
-                      onRead={() => handleMarkRead(n.id)}
+                      onOpen={() => openNotification(item)}
+                      onAct={() => act(item)}
+                      onRead={() => handleMarkRead(idsOf(item))}
                     />
                   ))}
                 </div>
@@ -380,14 +394,15 @@ export default function Inbox() {
                 <SectionTitle label={label} count={items.length} />
                 <div className="tv-inbox-list">
                   <div className="divide-y divide-[var(--tv-border)]">
-                    {items.map((n, i) => (
+                    {items.map((item, i) => (
                       <Row
-                        key={n.id}
-                        n={n}
+                        key={item.n.id}
+                        n={item.n}
+                        earlier={item.earlier}
                         index={i}
                         lang={lang}
-                        onOpen={() => openNotification(n)}
-                        onRead={() => handleMarkRead(n.id)}
+                        onOpen={() => openNotification(item)}
+                        onRead={() => handleMarkRead(idsOf(item))}
                       />
                     ))}
                   </div>
@@ -431,6 +446,7 @@ function SectionTitle({
 /** Une alerte garde ses actions directes, avec la même densité que la liste. */
 function AttentionCard(props: {
   n: AppNotification;
+  earlier: AppNotification[];
   index: number;
   lang: string;
   onOpen: () => void;
@@ -440,8 +456,9 @@ function AttentionCard(props: {
   return <Row {...props} priority />;
 }
 
-function Row({
+export function Row({
   n,
+  earlier = [],
   index = 0,
   lang,
   onOpen,
@@ -450,6 +467,8 @@ function Row({
   priority = false,
 }: {
   n: AppNotification;
+  /** Les fois précédentes de la même alerte, de la plus récente à la plus ancienne. */
+  earlier?: AppNotification[];
   index?: number;
   lang: string;
   onOpen: () => void;
@@ -461,7 +480,8 @@ function Row({
   const Icon = CATEGORY_ICON[n.category] ?? Bell;
   const unread = !n.readAt;
   const tone = SEVERITY[n.severity] ?? SEVERITY.info;
-  return (
+  const [expanded, setExpanded] = useState(false);
+  const row = (
     <article
       className="tv-inbox-row pm-item"
       style={{ "--d": `${0.04 + Math.min(index, 10) * 0.035}s` } as CSSProperties}
@@ -495,8 +515,20 @@ function Row({
           </span>
         </span>
       </button>
-      {(unread || onAct) && (
+      {(unread || onAct || earlier.length > 0) && (
         <div className="tv-inbox-actions">
+          {earlier.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              className="tv-num text-xs font-semibold"
+              title={fill(t("inbox.repeats"), { n: earlier.length })}
+              aria-label={fill(t("inbox.repeats"), { n: earlier.length })}
+            >
+              ×{earlier.length + 1}
+            </button>
+          )}
           {onAct && (
             <button
               type="button"
@@ -522,6 +554,24 @@ function Row({
         </div>
       )}
     </article>
+  );
+  if (earlier.length === 0) return row;
+  return (
+    <div>
+      {row}
+      {expanded && (
+        <ul className="tv-inbox-earlier">
+          {earlier.map((e) => (
+            <li key={e.id}>
+              <time className="tv-num" dateTime={e.createdAt}>
+                {whenLabel(e.createdAt, lang, t("inbox.justNow"))}
+              </time>
+              {numericText(e.body || e.title)}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
   );
 }
 

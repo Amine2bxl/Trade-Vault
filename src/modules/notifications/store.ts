@@ -190,7 +190,7 @@ export async function loadRecentDedupKeys(userId: string, days = 45): Promise<Se
 export async function maintainNotifications(userId: string): Promise<number> {
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, kind, title, body, created_at, read_at")
+    .select("id, kind, title, body, data, created_at, read_at")
     .eq("user_id", userId)
     .is("read_at", null)
     .limit(2000);
@@ -201,6 +201,7 @@ export async function maintainNotifications(userId: string): Promise<number> {
       kind: r.kind as AppNotification["kind"],
       title: r.title,
       body: r.body,
+      data: (r.data ?? undefined) as AppNotification["data"],
       createdAt: r.created_at,
       readAt: r.read_at,
     })),

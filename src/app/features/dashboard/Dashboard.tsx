@@ -1,5 +1,6 @@
 import { withFrenchFirst } from "@/shared/calendar-date";
 import { fill } from "@/shared/plural";
+import { numericText } from "@/shared/ui/NumericText";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
 import {
@@ -45,6 +46,7 @@ import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/uti
 import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
+import { useDailyFocus } from "@/app/features/jarvis/insights/useDailyFocus";
 import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
@@ -326,6 +328,7 @@ export default function Dashboard({
     return monthlyObjective(trades, startingBalance, monthlyTarget, month);
   }, [trades, startingBalance, monthlyTarget]);
   const daysLeft = tradingDaysLeftInMonth();
+  const focus = useDailyFocus(trades);
 
   /* LE DÉBUT : les étapes qui restent, et les exemples qu'on peut retirer. */
   const examples = useMemo(() => trades.filter((tr) => tr.isExample).length, [trades]);
@@ -346,12 +349,6 @@ export default function Dashboard({
      en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
      nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
   const kpis = useMemo(() => {
-    let won = 0;
-    let lost = 0;
-    for (const tr of filtered) {
-      if (tr.pnl > 0) won += tr.pnl;
-      else if (tr.pnl < 0) lost -= tr.pnl;
-    }
     const decided = stats.wins + stats.losses;
     const clean = filtered.filter((tr) => !tr.mistakes?.length).length;
     return [
@@ -377,7 +374,7 @@ export default function Dashboard({
         value: stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2),
         sub:
           decided > 0
-            ? `${formatMoney(won, { whole: true })} / ${formatMoney(-lost, { whole: true })}`
+            ? `${formatMoney(stats.grossProfit, { whole: true })} / ${formatMoney(-stats.grossLoss, { whole: true })}`
             : "—",
         tone: "",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
@@ -664,6 +661,17 @@ export default function Dashboard({
                     }
                     onDismiss={() => writeJSON(stepsKey, true)}
                   />
+                )}
+                {/* LE POINT DU JOUR : une phrase, son échantillon, ses trades. */}
+                {focus && (
+                  <section className="dash-focus dash-arrive" aria-label={t("focus.title")}>
+                    <span className="tv-label dash-focus-label">{t("focus.title")}</span>
+                    <p className="dash-focus-text">{numericText(focus.text)}</p>
+                    <button type="button" onClick={focus.open} className="dash-focus-link">
+                      {fill(t("focus.see"), { n: focus.n })}
+                      <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  </section>
                 )}
                 <div className="dash-board">
                   <section

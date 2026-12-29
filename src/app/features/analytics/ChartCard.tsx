@@ -9,7 +9,7 @@ import { Card, InfoTip, cn } from "@/shared/ui";
  * lit comme le voisin du dessus. La légende vit dans l'en-tête (à droite sur
  * largeur suffisante), donc le graphique garde toute sa hauteur.
  */
-export type ChartLegendKind = "pnl" | "dot" | "line" | "dash";
+export type ChartLegendKind = "pnl" | "dot" | "line";
 
 export interface ChartLegendItem {
   label: string;
@@ -73,15 +73,6 @@ function LegendSwatch({ kind, color }: { kind: ChartLegendKind; color?: string }
       <span
         className="h-0.5 w-4 rounded-full"
         style={{ background: color ?? TREND_STROKE }}
-        aria-hidden
-      />
-    );
-  }
-  if (kind === "dash") {
-    return (
-      <span
-        className="w-4 border-t border-dashed"
-        style={{ borderColor: color ?? "var(--tv-text-secondary)" }}
         aria-hidden
       />
     );

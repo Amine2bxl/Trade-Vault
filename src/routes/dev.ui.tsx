@@ -40,7 +40,9 @@ import { ToastProvider } from "@/app/contexts/ToastContext";
 import { ConfirmProvider } from "@/app/contexts/ConfirmContext";
 import { PageActionsProvider } from "@/app/contexts/PageActionsContext";
 import { previewTrades } from "@/app/utils/previewTrades";
+import { useT } from "@/app/i18n/LanguageContext";
 import { handOff } from "@/app/utils/handoff";
+import { groupRepeats } from "@/modules/notifications";
 import { computeStats } from "@/domain/tradeCalcs";
 import { regionStats } from "@/app/features/news/macroRegions";
 import { computeQuantStats } from "@/domain/quantStats";
@@ -127,11 +129,26 @@ const Goals = lazy(() => import("@/app/features/goals/Goals"));
 const TradingPlan = lazy(() => import("@/app/features/trading-plan/TradingPlan"));
 const Subscription = lazy(() => import("@/app/features/billing/Subscription"));
 const Inbox = lazy(() => import("@/app/features/inbox/Inbox"));
+const InboxRow = lazy(() => import("@/app/features/inbox/Inbox").then((m) => ({ default: m.Row })));
+const ConversationWorkspace = lazy(
+  () => import("@/app/features/jarvis/workspaces/ConversationWorkspace"),
+);
 const GoalsPlan = lazy(() =>
   import("@/app/features/goals/views").then((m) => ({ default: m.PlanView })),
 );
 
 const noop = () => {};
+
+/* `&leak=1` : un journal où une erreur revient assez pour qu'il y ait quelque
+   chose à corriger. Le journal d'exemple est sain : ni point du jour, ni
+   alerte répétée ne s'y voient. */
+const leaking = () => new URLSearchParams(location.search).get("leak") === "1";
+function leakyTrades(): Trade[] {
+  let marked = 0;
+  return previewTrades().map((tr) =>
+    tr.pnl < 0 && marked < 24 && ++marked ? { ...tr, mistakes: ["FOMO"] } : tr,
+  );
+}
 
 const IDS = [
   "trade",
@@ -201,10 +218,10 @@ function DevUiPage() {
     };
   }, []);
 
-  const trades = useMemo(
-    () => (new URLSearchParams(location.search).get("empty") === "1" ? [] : previewTrades()),
-    [],
-  );
+  const trades = useMemo(() => {
+    if (new URLSearchParams(location.search).get("empty") === "1") return [];
+    return leaking() ? leakyTrades() : previewTrades();
+  }, []);
   if (!import.meta.env.DEV) return null;
 
   /* Les fournisseurs restent AU-DESSUS de l'état de l'en-tête : posé ici, cet
@@ -342,7 +359,14 @@ function DevUiBody({
             {ecran === "profile" && <Profile trades={trades} />}
             {ecran === "appearance" && <Appearance />}
             {ecran === "brokers" && <Brokers />}
-            {ecran === "jarvis" && <Jarvis />}
+            {ecran === "jarvis" &&
+              (leaking() ? (
+                <div className="flex h-[640px]">
+                  <ConversationWorkspace context={{ trades }} openWorkspace={noop} />
+                </div>
+              ) : (
+                <Jarvis />
+              ))}
             {ecran === "montecarlo" && <MonteCarlo trades={trades} />}
             {ecran === "analytics" && <Analytics trades={trades} />}
             {ecran === "seasonality" && (
@@ -367,7 +391,7 @@ function DevUiBody({
             {ecran === "tradingplan" && <TradingPlan trades={trades} />}
             {ecran === "subscription" && <Subscription trades={trades} preview={apercu} />}
             {ecran === "platforms" && <PlatformsHarness />}
-            {ecran === "inbox" && <Inbox />}
+            {ecran === "inbox" && (leaking() ? <InboxHarness /> : <Inbox />)}
             {ecran === "onboarding" && <Onboarding userId="dev-onboarding" onDone={noop} />}
             {ecran === "particles" && <ParticlesHarness />}
             {ecran === "intro" && <IntroHarness />}
@@ -466,6 +490,43 @@ function PlanHarness({ trades }: { trades: Trade[] }) {
         onManualValue={noop}
         forecast={null}
       />
+    </PageContainer>
+  );
+}
+
+/** La même alerte sur trois jours, et une autre : les vraies lignes de la boîte. */
+function InboxHarness() {
+  const { lang } = useT();
+  const list = [0, 1, 2, 3].map((d) => ({
+    id: `alert-${d}`,
+    userId: "dev",
+    kind: d === 3 ? ("daily_review" as const) : ("risk_max_loss" as const),
+    category: d === 3 ? ("jarvis" as const) : ("risk" as const),
+    title: d === 3 ? "Daily review" : "FOMO is your costliest mistake",
+    body: d === 3 ? "4 trades yesterday." : `${14 - d} trades marked this week.`,
+    severity: d === 3 ? ("info" as const) : ("warning" as const),
+    channels: [],
+    createdAt: new Date(Date.now() - d * 86_400_000).toISOString(),
+    readAt: null,
+    data: { dedupKey: d === 3 ? "daily_review:x" : `risk_leak:FOMO:2026-01-0${d + 1}` },
+  }));
+  return (
+    <PageContainer className="tv-inbox">
+      <div className="tv-inbox-list">
+        {groupRepeats(list).map((item, i) => (
+          <InboxRow
+            key={item.n.id}
+            n={item.n}
+            earlier={item.earlier}
+            index={i}
+            lang={lang}
+            priority
+            onOpen={noop}
+            onAct={noop}
+            onRead={noop}
+          />
+        ))}
+      </div>
     </PageContainer>
   );
 }

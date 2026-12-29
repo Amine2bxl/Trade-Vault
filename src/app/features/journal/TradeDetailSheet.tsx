@@ -404,6 +404,10 @@ function SheetTrade({
       ? `${trade.entryTime || "—"} → ${trade.exitTime || "—"} · ${getDuration(trade.entryTime, trade.exitTime)}`
       : "";
 
+  const context = [trade.strategy, session ? t(`session.${session}` as never) : "", times].filter(
+    Boolean,
+  );
+
   return (
     <article className="space-y-3 rounded-2xl border border-[var(--tv-border)] bg-[var(--tv-plate-1)] p-3.5">
       {/* Résumé : ce qu'on cherche en ouvrant un trade. */}
@@ -420,17 +424,12 @@ function SheetTrade({
             >
               {directionLabel(trade.direction)}
             </span>
-            {session && (
-              <span className="tv-label shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-white/70">
-                {t(`session.${session}` as never)}
-              </span>
-            )}
           </div>
-          {(trade.strategy || times) && (
-            <p className="mt-1 truncate text-xs text-slate-500">
-              {trade.strategy}
-              {trade.strategy && times ? " · " : ""}
-              {times && <span className="tv-num">{times}</span>}
+          {/* Le contexte passe à la ligne plutôt que de couper le symbole
+              (« G… » pour GBPUSD) ou la durée. */}
+          {context.length > 0 && (
+            <p className="tv-num mt-1 text-xs leading-relaxed text-slate-500">
+              {context.join(" · ")}
             </p>
           )}
         </div>

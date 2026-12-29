@@ -5,7 +5,6 @@ import { Fragment, Suspense, useEffect, useMemo, useReducer, useState } from "re
 import { openTrades } from "@/app/utils/navigate";
 import { InfoTip } from "@/shared/ui/InfoTip";
 import { Trade, isBreakEven } from "@/app/types";
-import { measuredR } from "@/domain/trade";
 import { easternClockOf } from "@/domain/easternClock";
 import { computeStats, formatPnl, formatPct, formatWinRate } from "@/domain/tradeCalcs";
 import {
@@ -43,8 +42,9 @@ import { analyticsInsights, type InsightBucket } from "@/domain/analyticsInsight
 import { ExecutionMatrixCard } from "./ExecutionMatrixCard";
 import DitherDonutChart, { type DonutSegment } from "./DitherDonutChart";
 import { ChartCard, ChartEmpty } from "./ChartCard";
-import { NEUTRAL_BAR, RR_LINE, WR_LINE } from "./analyticsChartTheme";
+import { NEUTRAL_BAR, WR_LINE } from "./analyticsChartTheme";
 import {
+  Button,
   EmptyState,
   PageContainer,
   Disclosure,
@@ -346,20 +346,12 @@ export default function Analytics({ trades }: AnalyticsProps) {
       .sort((a, b) => b.pnl - a.pnl);
   }, [cutoffTrades]);
   const monthlyData = useMemo(() => {
-    const map: Record<
-      string,
-      { pnl: number; count: number; wins: number; be: number; totalRR: number; rCount: number }
-    > = {};
+    const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
     for (const t of cutoffTrades) {
       const k = t.date.substring(0, 7);
-      if (!map[k]) map[k] = { pnl: 0, count: 0, wins: 0, be: 0, totalRR: 0, rCount: 0 };
+      if (!map[k]) map[k] = { pnl: 0, count: 0, wins: 0, be: 0 };
       map[k].pnl += t.pnl;
       map[k].count++;
-      const r = measuredR(t);
-      if (r !== null) {
-        map[k].totalRR += r;
-        map[k].rCount++;
-      }
       if (isBreakEven(t)) map[k].be++;
       else if (t.pnl > 0) map[k].wins++;
     }
@@ -368,14 +360,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
       .map(([key, data]) => {
         const [y, m] = key.split("-");
         const wr = winRateOf({ count: data.count, wins: data.wins, breakEven: data.be, pnl: 0 });
-        // Le R moyen d'un mois suit le même plancher qu'un taux : sur deux
-        // trades il ne décrit rien. Il ne porte que sur les trades au R mesuré.
         return {
           month: `${MONTH_NAMES_SHORT[parseInt(m) - 1]} '${y.slice(-2)}`,
           pnl: Math.round(data.pnl * 100) / 100,
           trades: data.count,
           winRate: wr === null ? null : Math.round(wr * 100),
-          avgRR: data.rCount >= MIN_BUCKET_SAMPLE ? +(data.totalRR / data.rCount).toFixed(2) : null,
         };
       });
   }, [cutoffTrades, MONTH_NAMES_SHORT]);
@@ -591,6 +580,14 @@ export default function Analytics({ trades }: AnalyticsProps) {
       </div>
     );
 
+  /* Un taux de réussite ne se juge pas seul : à gain moyen 2,5 fois la perte
+     moyenne, 29 % suffisent à ne rien perdre. Trades décidés seulement, comme
+     le taux affiché au-dessus. */
+  const breakEvenRate =
+    stats.payoffRatio !== null && stats.wins + stats.losses >= MIN_BUCKET_SAMPLE
+      ? 1 / (1 + stats.payoffRatio)
+      : null;
+
   const mainKpis: KpiItem[] = [
     {
       label: t("dashboard.avgRR"),
@@ -719,17 +716,16 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   </span>
                 )}
               </div>
-              <div className="mt-2 h-1.5 w-full max-w-44 overflow-hidden rounded-full bg-white/[0.05]">
-                <div
-                  className={cn(
-                    "h-full rounded-full",
-                    isProfitable ? "bg-white/55" : "bg-[var(--tv-chart-red)]/60",
-                  )}
-                  style={{
-                    width: `${stats.profitFactor === null ? 0 : Math.min((stats.profitFactor / 3) * 100, 100)}%`,
-                  }}
-                />
-              </div>
+              {/* Le ratio en mots : une barre graduée jusqu'à 3 ne disait rien
+                  de ce que 1,61 veut dire. */}
+              {stats.profitFactor !== null && (
+                <p className="tv-row-label mt-1.5">
+                  {fill(t("analytics.s.pfPlain"), {
+                    won: formatMoney(stats.profitFactor),
+                    lost: formatMoney(1, { whole: true }),
+                  })}
+                </p>
+              )}
               <div className="tv-row-label mt-1.5 flex items-baseline gap-1.5">
                 <span className="tv-figure text-[var(--tv-chart-green)]">
                   {formatPnl(stats.grossProfit)}
@@ -757,6 +753,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
                   </>
                 )}
               </div>
+              {breakEvenRate !== null && (
+                <p className="tv-row-label mt-0.5" title={t("analytics.s.breakEvenHint")}>
+                  {fill(t("analytics.s.breakEvenAt"), { pct: formatPct(breakEvenRate) })}
+                </p>
+              )}
             </div>
 
             <div className="min-w-0 border-t border-[var(--tv-border)] pt-3 md:border-l md:border-t-0 md:pl-5 md:pt-0">
@@ -781,6 +782,31 @@ export default function Analytics({ trades }: AnalyticsProps) {
             </div>
           </div>
         </Card>
+        {stats.totalTrades < MIN_READABLE_SAMPLE && (
+          <p className="tv-row-label px-1">
+            {fill(t("analytics.s.smallSample"), { n: stats.totalTrades })}
+          </p>
+        )}
+        <nav className="flex flex-wrap gap-1.5" aria-label={t("analytics.s.jump")}>
+          {(
+            [
+              ["overview", "analytics.viewOverview"],
+              ["execution", "analytics.viewExecution"],
+              ["timing", "analytics.viewTiming"],
+            ] as const
+          ).map(([id, label]) => (
+            <Button
+              key={id}
+              variant="ghost"
+              size="sm"
+              onClick={() =>
+                document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+            >
+              {t(label)}
+            </Button>
+          ))}
+        </nav>
         <div className="animate-fade-in space-y-8">
           <section
             id="overview"
@@ -833,7 +859,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
                 legend={[
                   { label: t("journal.colPnl"), kind: "pnl" },
                   { label: t("analytics.winRateLabel"), kind: "line" },
-                  { label: t("dashboard.avgRR"), kind: "dash" },
                 ]}
               >
                 {monthlyData.length > 0 ? (
@@ -853,15 +878,19 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           domain={[0, 100]}
                           width={35}
                         />
-                        {/* Le R a SON axe (masqué) : tracé sur l'axe des % (0–100),
-                            un R négatif était coupé et +1,2R collé au zéro. */}
-                        <YAxis yAxisId="r" hide domain={["auto", "auto"]} />
+                        {/* Deux séries, deux axes visibles. Le R moyen avait un axe
+                            masqué : sa courbe ne se lisait contre rien. Il reste
+                            au R moyen de la synthèse et au tableau des setups. */}
                         <Tooltip
                           {...tooltipStyle}
+                          labelFormatter={(label: any, rows: any) =>
+                            rows?.[0]
+                              ? `${label} · ${fill(t("analytics.ob.nTrades"), { n: rows[0].payload.trades })}`
+                              : label
+                          }
                           formatter={(value: any, name: any) => {
                             if (name === "winRate")
                               return [`${value}%`, t("analytics.winRateLabel")];
-                            if (name === "avgRR") return [`${value}R`, t("dashboard.avgRR")];
                             return [formatMoney(Number(value)), t("journal.colPnl")];
                           }}
                         />
@@ -881,13 +910,6 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           dataKey="winRate"
                           {...WR_LINE}
                           name="winRate"
-                          {...chartAnimation}
-                        />
-                        <Line
-                          yAxisId="r"
-                          dataKey="avgRR"
-                          {...RR_LINE}
-                          name="avgRR"
                           {...chartAnimation}
                         />
                       </ComposedChart>
@@ -1373,6 +1395,9 @@ export default function Analytics({ trades }: AnalyticsProps) {
 }
 
 /** Le titre d'une partie de la page, seul sur son filet (D-028). */
+/** Sous ce nombre, un seul trade déplace encore visiblement chaque ratio. */
+const MIN_READABLE_SAMPLE = 20;
+
 function SectionHead({ title }: { title: string }) {
   return (
     <div className="border-b border-[var(--tv-border)] pb-2">

@@ -1263,6 +1263,35 @@ body {
   line-height: 1.55;
   color: var(--tv-text-secondary);
 }
+/* Trois questions au plus, tirées du journal ; un appui les écrit dans le
+   champ, le trader les envoie ou les change. */
+.jarvis-questions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.jarvis-questions button {
+  min-height: 36px;
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background: var(--tv-plate-1);
+  padding: 7px 14px;
+  font-size: var(--tv-t-body-sm);
+  line-height: 1.4;
+  color: var(--tv-text-secondary);
+  transition: background-color var(--tv-dur-1);
+}
+.jarvis-questions button:hover {
+  background: var(--tv-plate-2);
+  color: var(--tv-text-primary);
+}
+@media (pointer: coarse) {
+  .jarvis-questions button {
+    min-height: 44px;
+  }
+}
 /* Conversation vide : l'accueil, le champ et les questions forment UN bloc
    centré dans la hauteur, comme l'écran d'accueil de Claude. Dès le premier
    message, le fil reprend toute la hauteur et le champ redescend en bas. */
@@ -6501,6 +6530,51 @@ thead .plan-cmp-col.is-pro {
  * lisent comme une seule surface, aucun ne s'étire autour d'un chiffre.
  * Hauteur FIXE en CSS (D-025) : la page défile, le tableau garde une hauteur
  * lisible et la courbe (`height: 100%`) un parent défini. */
+/* Le point du jour : une ligne entre le chiffre et le tableau. */
+.dash-focus {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+  padding: 10px 16px;
+}
+.dash-focus-label {
+  flex-shrink: 0;
+  color: var(--tv-text-muted);
+}
+.dash-focus-text {
+  min-width: 0;
+  flex: 1;
+  font-size: var(--tv-t-body-sm);
+  line-height: 1.5;
+  color: var(--tv-text-primary);
+}
+.dash-focus-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  font-size: var(--tv-t-caption);
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.dash-focus-link:hover {
+  color: var(--tv-text-primary);
+}
+@media (max-width: 767px) {
+  .dash-focus {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dash-focus-link {
+    min-height: 44px;
+    margin-block: -6px;
+  }
+}
 .dash-board {
   display: flex;
   min-height: 0;
@@ -9603,7 +9677,8 @@ body.tv-app-type .offer-point-icon {
   contain-intrinsic-size: auto 100px;
   transition: background-color var(--tv-dur-1);
 }
-.tv-inbox-row + .tv-inbox-row {
+.tv-inbox-row + .tv-inbox-row,
+.tv-inbox-list > :not(:first-child) > .tv-inbox-row {
   border-top: 1px solid var(--tv-border);
 }
 .tv-inbox-row:hover {
@@ -9672,6 +9747,20 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   font-size: var(--tv-t-micro);
   line-height: 1.8;
+  color: var(--tv-text-muted);
+}
+/* Les fois précédentes de la même alerte, dépliées sous la plus récente. */
+.tv-inbox-earlier {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid var(--tv-border);
+  padding: 10px 12px 12px 52px;
+  font-size: var(--tv-t-caption);
+  line-height: 1.5;
+  color: var(--tv-text-secondary);
+}
+.tv-inbox-earlier time {
+  margin-right: 8px;
   color: var(--tv-text-muted);
 }
 .tv-inbox-actions {

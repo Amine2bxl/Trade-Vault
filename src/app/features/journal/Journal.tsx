@@ -156,26 +156,29 @@ export default function Journal({
     isFavorite: isTradeFavorite,
     toggleFavorite: toggleTradeFavorite,
   } = useFavoriteIds(TRADE_FAVORITES_PREF);
-  const [viewingIdx, setViewingIdx] = useState<number | null>(null);
+  // Le trade ouvert est tenu par son ID : une synchronisation ou un filtre qui
+  // change la liste ne le remplace pas par son voisin.
+  const [viewingId, setViewingId] = useState<string | null>(null);
   // Un trade ouvert par lien (`?trade=`) : depuis une capture, Jarvis, l'Inbox…
   const [focusId, setFocusId] = useState<string | null>(() => readFocus("trade"));
   useEffect(() => {
     const sync = () => setFocusId(readFocus("trade"));
     // Un nouveau filtre change la liste : le détail ouvert n'y correspond plus.
-    const closeDetail = () => {
-      setViewingIdx(null);
+    const forget = () => {
+      setViewingId(null);
       setFocusId(null);
       clearFocus("trade");
     };
     window.addEventListener(FOCUS_EVENT, sync);
-    window.addEventListener("tv:filter", closeDetail);
+    window.addEventListener("tv:filter", forget);
     return () => {
       window.removeEventListener(FOCUS_EVENT, sync);
-      window.removeEventListener("tv:filter", closeDetail);
+      window.removeEventListener("tv:filter", forget);
     };
   }, []);
-  const focused = focusId ? (trades.find((tr) => tr.id === focusId) ?? null) : null;
-  const closeFocus = () => {
+  const openId = focusId ?? viewingId;
+  const closeDetail = () => {
+    setViewingId(null);
     setFocusId(null);
     clearFocus("trade");
   };
@@ -279,7 +282,9 @@ export default function Journal({
     () => filtered.slice(pageStart, pageStart + PAGE_SIZE),
     [filtered, pageStart],
   );
-  const viewing = viewingIdx !== null ? (filtered[viewingIdx] ?? null) : null;
+  const viewing = openId ? (trades.find((tr) => tr.id === openId) ?? null) : null;
+  // Un lien peut ouvrir un trade hors de la liste filtrée : pas de voisins.
+  const viewingIdx = viewing ? filtered.findIndex((tr) => tr.id === viewing.id) : -1;
   useEffect(() => {
     if (page > pageCount) setPage(pageCount);
   }, [page, pageCount]);
@@ -548,7 +553,7 @@ export default function Journal({
         <button
           type="button"
           className="jr-open py-2"
-          onClick={() => setViewingIdx(index)}
+          onClick={() => setViewingId(trade.id)}
           aria-label={`${trade.symbol} ${directionLabel(trade.direction)} · ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`}
         >
           <SymbolLogo symbol={trade.symbol} size="sm" />
@@ -944,36 +949,34 @@ export default function Journal({
         </div>
       </div>
 
-      {focused && (
-        <TradeDetailModal
-          trades={[focused]}
-          date={focused.date}
-          onClose={closeFocus}
-          onDelete={(id) => {
-            onDelete(id);
-            closeFocus();
-          }}
-        />
-      )}
-
-      {viewing && viewingIdx !== null && (
+      {viewing && (
         <TradeDetailModal
           trades={[viewing]}
           date={viewing.date}
-          onClose={() => setViewingIdx(null)}
+          onClose={closeDetail}
           onDelete={(id) => {
             onDelete(id);
-            setViewingIdx(null);
+            closeDetail();
           }}
-          onNavigate={(dir) => {
-            const next = viewingIdx + dir;
-            if (next < 0 || next >= filtered.length) return;
-            setViewingIdx(next);
-            setPage(Math.floor(next / PAGE_SIZE) + 1);
+          onEdit={(tr) => {
+            closeDetail();
+            onEdit(tr);
           }}
+          onNavigate={
+            viewingIdx < 0
+              ? undefined
+              : (dir) => {
+                  const next = viewingIdx + dir;
+                  if (next < 0 || next >= filtered.length) return;
+                  setFocusId(null);
+                  clearFocus("trade");
+                  setViewingId(filtered[next].id);
+                  setPage(Math.floor(next / PAGE_SIZE) + 1);
+                }
+          }
           hasPrev={viewingIdx > 0}
-          hasNext={viewingIdx < filtered.length - 1}
-          positionLabel={`${viewingIdx + 1}/${filtered.length}`}
+          hasNext={viewingIdx >= 0 && viewingIdx < filtered.length - 1}
+          positionLabel={viewingIdx < 0 ? undefined : `${viewingIdx + 1}/${filtered.length}`}
         />
       )}
     </PageContainer>

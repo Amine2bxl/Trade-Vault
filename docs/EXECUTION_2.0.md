@@ -55,3 +55,19 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Image à enregistrer, montants masquables | validée | PNG 1200 × 630 |
 | Partage natif du téléphone | implémentée | à essayer sur un vrai téléphone |
 | Invitation à créer un compte | implémentée | ouvre la fenêtre d'inscription existante |
+
+## Phase 5 — Refondre l'existant
+
+Écrans vus sur le banc `/dev/ui` avec des trades de démonstration, pas avec un vrai compte.
+
+| Fonctionnalité | Statut | Preuve ou reste à faire |
+|---|---|---|
+| Accueil : une fuite mesurée du moment, avec son nombre de cas | validée | 1440 et 375 px ; `insights/tests/dailyFocus` ; muette sans échantillon suffisant |
+| Jarvis : trois questions au plus, tirées des chiffres du trader | validée | un appui remplit le champ, n'envoie rien ; D-039 |
+| Journal : précédent / suivant aussi depuis un lien direct | validée | 61/140 puis 62/140, au bouton et à la flèche |
+| Journal, téléphone : symbole lisible en entier | validée | 375 px |
+| Statistiques : facteur de profit en toutes lettres, seuil de rentabilité, accès aux sections | validée | 1440 et 375 px |
+| Statistiques : mention « peu de trades » sous 20 trades, infobulle du graphique mensuel | implémentée | pas vues à l'écran |
+| Checklist : la même fuite rappelée, lien vers la taille de position | validée | 1440 px |
+| Calculateur : « Reprendre le plan » (risque et stop) | testée | `planSizing` ; bouton pas vu à l'écran, il demande un capital de compte |
+| Inbox : alertes répétées groupées, anciennes occurrences dépliables | validée | `tests/notificationPolicy` ; pas vue avec les alertes d'un vrai compte |

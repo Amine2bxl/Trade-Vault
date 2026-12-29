@@ -18,6 +18,7 @@ import {
   parseAmount,
   planHistory,
   planRR,
+  planSizing,
   planWarnings,
   reduceDay,
   sessionFromSnapshot,
@@ -563,5 +564,20 @@ describe("la porte d'entrée", () => {
     const all = Object.fromEntries(qs.map((q) => [q.id, true]));
     expect(gateVerdict(qs, all)).toBe("go");
     expect(gateVerdict(qs, { [qs[0].id]: true })).toBe("pending");
+  });
+});
+
+describe("ce que le calculateur de taille reprend du plan", () => {
+  const sizing = (patch: Partial<SessionPlan>) =>
+    planSizing(reduceDay(emptyDay(DEF), { type: "setPlan", patch: { ...SHORT_PLAN, ...patch } }));
+
+  test("le risque et la distance entrée-invalidation, sans bruit de virgule", () => {
+    expect(sizing({})).toEqual({ risk: 250, stop: 60 });
+    expect(sizing({ entry: "21450.25", invalidation: "21440.10" }).stop).toBe(10.15);
+  });
+
+  test("un niveau sans prix ne donne aucun stop", () => {
+    expect(sizing({ entry: "le FVG du matin" })).toEqual({ risk: 250, stop: null });
+    expect(sizing({ risk: "" }).risk).toBeNull();
   });
 });

@@ -36,14 +36,70 @@ export function unreadLifetimeDays(kind: NotificationKind): number {
   return UNREAD_LIFETIME_DAYS[kind] ?? DEFAULT_UNREAD_LIFETIME_DAYS;
 }
 
-type Candidate = Pick<AppNotification, "id" | "kind" | "title" | "body" | "createdAt" | "readAt">;
+type Candidate = Pick<
+  AppNotification,
+  "id" | "kind" | "title" | "body" | "createdAt" | "readAt" | "data"
+>;
+
+/** Les alertes qui reviennent tant que le fait dure. Un bilan, une annonce ou
+ *  un objectif atteint parlent chacun d'autre chose : jamais regroupés. */
+const REPEATING: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
+  "discipline_warning",
+  "discipline_limit",
+  "after_trade_insight",
+  "pattern_detected",
+  "recurring_mistake",
+  "risk_loss_streak",
+  "risk_max_loss",
+  "activity_lull",
+]);
+
+/**
+ * LE SUJET D'UNE ALERTE — le même d'un jour à l'autre, quand seuls la date ou
+ * les chiffres changent. La clé anti-doublon le porte déjà
+ * (`risk_leak:FOMO:2026-10-12`) : on en retire la période et les comptes, et
+ * ce qui reste est le fait signalé. `null` : cette notification ne se
+ * regroupe avec aucune autre.
+ */
+export function notificationTopic(
+  n: Pick<AppNotification, "kind" | "title" | "body" | "data">,
+): string | null {
+  if (!REPEATING.has(n.kind)) return null;
+  const key = n.data?.dedupKey;
+  // Sans clé, seul un texte identique prouve que c'est la même alerte.
+  if (typeof key !== "string" || key === "") return `${n.kind}\u0000${n.title}\u0000${n.body}`;
+  const stable = key.split(":").filter((p) => !/^\d+$/.test(p) && !/^\d{4}-\d{2}-\d{2}/.test(p));
+  return `${n.kind}\u0000${stable.join(":")}`;
+}
+
+/**
+ * La même alerte, une seule ligne : la plus récente, et les fois précédentes
+ * derrière elle. Elle reste « à lire » tant qu'une seule d'entre elles l'est.
+ * L'ordre de la liste reçue est gardé.
+ */
+export function groupRepeats(
+  list: readonly AppNotification[],
+): { n: AppNotification; earlier: AppNotification[] }[] {
+  const groups = new Map<string, AppNotification[]>();
+  for (const n of list) {
+    const key = notificationTopic(n) ?? `id\u0000${n.id}`;
+    const g = groups.get(key);
+    if (g) g.push(n);
+    else groups.set(key, [n]);
+  }
+  return [...groups.values()].map((g) => {
+    const [latest, ...earlier] = [...g].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    const unread = g.some((n) => !n.readAt);
+    return { n: unread ? { ...latest, readAt: null } : latest, earlier };
+  });
+}
 
 /**
  * Ce qu'il faut archiver parmi les non lues :
  *   1. les EXPIRÉES (plus vieilles que la durée de vie de leur kind) ;
- *   2. les DOUBLONS — même kind, même titre, même texte : seule la plus
- *      récente reste à lire. Ce sont les répétitions quotidiennes d'un fait
- *      qui n'avait pas bougé, héritées de l'ancienne cadence.
+ *   2. les DOUBLONS — la même alerte (`notificationTopic`), même si sa date
+ *      ou ses chiffres ont changé, ou le même texte pour les autres kinds :
+ *      seule la plus récente reste à lire.
  */
 export function planArchive(unread: Candidate[], now: Date = new Date()): string[] {
   const out = new Set<string>();
@@ -56,7 +112,7 @@ export function planArchive(unread: Candidate[], now: Date = new Date()): string
       out.add(n.id);
       continue;
     }
-    const sig = `${n.kind}\u0000${n.title}\u0000${n.body}`;
+    const sig = notificationTopic(n) ?? `${n.kind}\u0000${n.title}\u0000${n.body}`;
     const prev = newest.get(sig);
     if (!prev) newest.set(sig, n);
     else if (n.createdAt > prev.createdAt) {

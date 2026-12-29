@@ -1,6 +1,8 @@
 import { useState, type CSSProperties } from "react";
 import { Check } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
+import { numericText } from "@/shared/ui/NumericText";
+import { fill } from "@/shared/plural";
 import type { TKey } from "@/app/i18n/translations";
 import {
   Button,
@@ -58,6 +60,9 @@ interface Props {
   reminder: MissedReminder | null;
   /** `risk.minRR` du plan de trading ; `null` sans règle. */
   minRR: number | null;
+  /** Le point du jour (`useDailyFocus`), relu avant d'écrire le plan. */
+  focus: { text: string; n: number; open: () => void } | null;
+  onSizing: () => void;
 }
 
 export default function PlanCard({
@@ -70,6 +75,8 @@ export default function PlanCard({
   memory,
   reminder,
   minRR,
+  focus,
+  onSizing,
 }: Props) {
   const { t } = useT();
   const biasWord = useBiasWord();
@@ -134,6 +141,15 @@ export default function PlanCard({
       style={{ "--d": "0.08s" } as CSSProperties}
     >
       <aside className="space-y-3 empty:hidden md:space-y-4 lg:sticky lg:top-24 lg:order-2">
+        {focus && (
+          <Card variant="glass" pad="tight" className="space-y-1">
+            <h3 className="tv-label text-slate-500">{t("focus.title")}</h3>
+            <p className="text-sm text-slate-200">{numericText(focus.text)}</p>
+            <button type="button" onClick={focus.open} className="dash-link text-xs">
+              {fill(t("focus.see"), { n: focus.n })}
+            </button>
+          </Card>
+        )}
         <MemoryLines memory={memory} reminder={reminder} />
         {ladder && (
           <Card variant="glass" pad="tight" className="hidden space-y-2 lg:block">
@@ -351,6 +367,9 @@ export default function PlanCard({
                       onChange={(e) => set({ risk: e.target.value })}
                     />
                   </Field>
+                  <button type="button" onClick={onSizing} className="dash-link mt-1.5 text-xs">
+                    {t("merged.sizing")}
+                  </button>
                 </div>
                 <Field label={t("chk.maxTrades")}>
                   <ChoiceGroup<number>

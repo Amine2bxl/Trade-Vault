@@ -28,6 +28,8 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-033 : compte neuf guidé ; exemples hors quota ; P&L ou R suffit.
 - D-034 : activation mesurée sur les tables du produit, sans traceur ; rappel du premier trade éteint par défaut.
 - D-037 : trades et imports illimités en gratuit, un compte ; migration à passer avant la mise en production.
+- D-039 : questions de Jarvis tirées des chiffres, jamais envoyées seules.
+- D-038 : outil public « coût des erreurs », calculé dans le navigateur.
 - D-036 : cinq entrées nommées, saisonnalité sous Timing, curseurs et simulateur retirés.
 - D-035 : un marché se regroupe à la lecture, le symbole enregistré ne change pas.
 

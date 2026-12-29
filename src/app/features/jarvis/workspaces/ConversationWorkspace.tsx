@@ -42,6 +42,7 @@ import { ADHERENCE_WINDOW_DAYS, computeRuleAdherence } from "@/app/trading/ruleA
 import { useVerifiedBalances } from "@/app/trading/useBalanceLedger";
 import { loadTradingRules, saveTradingRules } from "@/app/trading/tradingRules";
 import { computeBehaviorSignals } from "../behaviorSignals";
+import { useContextQuestions } from "../insights/useDailyFocus";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { EDGE_WINDOW_DAYS } from "@/domain/edgeScore";
@@ -631,10 +632,11 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
   const [onboarding, setOnboarding] = useState<OnboardingData | null>(null);
 
-  /* PLUS DE SUGGESTIONS NI DE RELANCES (décision du propriétaire,
-     2026-11-15) : « chaque trader doit pouvoir parler comme il le souhaite ».
-     Des questions écrites d'avance cadraient la conversation ; le champ
-     suffit. */
+  /* TROIS QUESTIONS, SUR LA PAGE VIDE SEULEMENT (D-039, qui remplace la
+     décision du 2026-11-15). Elles viennent des mesures du journal, jamais
+     d'une liste écrite d'avance, et un appui REMPLIT le champ sans envoyer :
+     le trader garde ses mots et son quota. Pas de relance en cours de fil. */
+  const questions = useContextQuestions(context.trades);
   /* La salutation de l'accueil : l'heure LOCALE du trader, son prénom. */
   const greeting = useMemo(() => {
     const h = new Date().getHours();
@@ -1228,17 +1230,31 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
              Un seul bloc, CENTRÉ dans le panneau (c'est le `grid
              place-items-center` du conteneur quand la conversation est
-             vide). Pas de second avatar : l'invitation, puis les questions.
-             Les questions sont les vraies — `buildSuggestions` les tire des
-             motifs mesurés sur les trades du trader, pas d'une liste écrite
-             d'avance — donc elles méritent d'être l'objet principal de
-             l'écran plutôt qu'une note de bas de bloc. */
+             vide). Pas de second avatar : l'invitation, puis les questions
+             tirées des trades (`contextQuestions`). */
             <div className="jarvis-accueil animate-fade-in-up">
-              {/* À LA CLAUDE : une salutation, au nom du trader, puis une phrase.
-                Les questions descendent SOUS le compositeur — on lit, on écrit,
-                ou on choisit : dans cet ordre. */}
+              {/* Une salutation au nom du trader, une phrase, des questions. */}
               <h2 className="jarvis-accueil-greeting">{greeting}</h2>
               <p className="jarvis-accueil-invite">{t("assistant.empty")}</p>
+              {questions.length > 0 && (
+                <div className="jarvis-questions" role="group" aria-label={t("focus.questions")}>
+                  {questions.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={(e) => {
+                        setQuestion(q);
+                        e.currentTarget
+                          .closest(".jarvis-conversation")
+                          ?.querySelector<HTMLElement>(".jarvis-composer-input")
+                          ?.focus();
+                      }}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
           ) : (
             messages.map((m) =>

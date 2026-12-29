@@ -15,6 +15,7 @@ import {
   openSession,
   saveChecklistConfig,
 } from "@/app/store";
+import { useDailyFocus } from "@/app/features/jarvis/insights/useDailyFocus";
 import { loadTradingRules } from "@/app/trading/tradingRules";
 import { loadTradingPlan } from "@/app/trading/tradingPlan";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -61,6 +62,7 @@ import {
   missedReminder,
   normalizeDay,
   planHistory,
+  planSizing,
   reduceDay,
   sessionFromSnapshot,
   sessionMemory,
@@ -694,6 +696,11 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   // sert qu'au moment d'entrer, et dépliée elle doublait la longueur de la
   // préparation. Le lien « Position size » de la séance l'amène ici.
   const [sizingOpen, setSizingOpen] = useState(false);
+  const openSizing = () => {
+    setSizingOpen(true);
+    document.getElementById("sizing")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const focus = useDailyFocus(trades);
 
   const dateStr = nowDate.toLocaleDateString(intlLocale(lang), {
     weekday: "short",
@@ -788,6 +795,8 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           memory={memory}
           reminder={reminder}
           minRR={minRR}
+          focus={focus}
+          onSizing={openSizing}
         />
       )}
 
@@ -805,6 +814,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           questions={questions}
           minRR={minRR}
           onLogTrade={() => encodeTrade(false)}
+          onSizing={openSizing}
           onSwitchB={switchB}
           onEnd={end}
           onChangePlan={changePlan}
@@ -866,7 +876,12 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           mène ici, à cette ancre. */}
       <section id="sizing" className="scroll-mt-24 border-t border-[var(--tv-border)] pt-2">
         <Disclosure title={t("merged.sizing")} open={sizingOpen} onChange={setSizingOpen}>
-          <LotSizeCalculator onAddTrade={onAddTrade} setPage={setPage} embedded />
+          <LotSizeCalculator
+            onAddTrade={onAddTrade}
+            setPage={setPage}
+            embedded
+            plan={planSizing(day)}
+          />
         </Disclosure>
       </section>
 

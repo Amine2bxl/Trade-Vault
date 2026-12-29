@@ -21,15 +21,5 @@ export const WR_LINE = {
   activeDot: glowActiveDot(TREND_STROKE),
 } as const;
 
-export const RR_LINE = {
-  type: EQUITY_CURVE_TYPE,
-  ...TREND_LINE,
-  strokeWidth: 1.5,
-  strokeDasharray: "4 4",
-  stroke: "var(--tv-text-secondary)",
-  dot: false,
-  activeDot: glowActiveDot("var(--tv-text-secondary)"),
-} as const;
-
 /** Barre neutre (effectifs, repères) : blanc très doux, jamais une couleur. */
 export const NEUTRAL_BAR = "rgba(255,255,255,0.22)";
