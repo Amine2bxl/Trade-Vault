@@ -66,7 +66,7 @@ Tests remplacés parce que le comportement change exprès : questions de la chec
 
 | N° | Page ou fichier | Problème | Preuve | Correction | Statut |
 | --- | --- | --- | --- | --- | --- |
-| R.1 | `shots4/` | 14 captures de l'ancienne interface, lues par aucun code | `grep` | À supprimer avec le ménage | à faire |
+| R.1 | `shots4/` | 14 captures de l'ancienne interface, lues par aucun code | `grep` | Fait : supprimées (TV-006) | vérifié |
 | R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Fait : LUNEA partout (D-029) | vérifié |
 | R.3 | `.claude/launch.json` | Lance des projets qui ne sont pas dans ce dépôt | Lecture | Fait : `dev` et `preview` seulement | vérifié |
 | R.4 | App, pages légales, contact | « TradeVault » encore visible hors titres (environ 36 textes par langue) | `grep` | Fait ; reste voulu : « anciennement TradeVault » dans les Conditions, user-agents, clips anglais du Mode Terminal | vérifié |

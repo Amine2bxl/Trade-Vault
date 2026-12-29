@@ -25,7 +25,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | à prendre | prévu : Hermes (Mac), essai | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | en cours | OpenCode (Windows), essai, `claude/tv-015-chemins` | |
 | TV-016 | P1 | Fiabiliser les webhooks de paiement : reprise après coupure, rotation du secret Stripe, coupon recréé | en cours | Claude Windows, `claude/tv-016-webhooks` | |
-| TV-006 | P3 | Supprimer `shots4/` | à prendre | | |
+| TV-006 | P3 | Supprimer `shots4/` | terminée | session du Mac, à identifier | |
 
 ## Critères d'acceptation
 
