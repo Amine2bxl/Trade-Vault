@@ -162,21 +162,20 @@ describe("webhooks — robustesse aux rejeux", () => {
     expect(BILLING).toContain('skipped: "out-of-order event"');
   });
 
-  test("un échec de traitement RETIRE la marque d'idempotence", () => {
-    // Sinon la retransmission du fournisseur est dédoublonnée comme « déjà
-    // traitée » et l'événement — un abonnement payé — est perdu pour toujours.
+  test("la marque d'idempotence n'est écrite qu'à un endroit, APRÈS le traitement", () => {
+    // Posée avant, un serveur arrêté en plein traitement laissait un paiement
+    // « déjà traité » que personne n'avait traité. Le comportement — arrêt,
+    // échec, rejeu — est vérifié pour chaque fournisseur dans
+    // `paymentWebhooks.test.ts`.
     const CRYPTO = read("../src/backend/crypto-pay.server.ts");
-    for (const [name, source, provider] of [
-      ["stripe", BILLING, '"stripe"'],
-      ["coinbase", CRYPTO, '"coinbase"'],
-    ] as const) {
-      const catchBlock = source.slice(idx(source, "} catch (e) {"));
-      expect(catchBlock, `${name}: la marque doit être retirée`).toContain(
-        '.from("processed_webhook_events")',
-      );
-      expect(catchBlock).toContain(".delete()");
-      expect(catchBlock).toContain(provider);
-    }
+    expect(BILLING).toContain('return processWebhookOnce(sb, "stripe", event.id,');
+    expect(CRYPTO).toContain('return processWebhookOnce(sb, "coinbase", event.id,');
+    expect(CRYPTO).not.toContain('processed_webhook_events")');
+    const once = BILLING.slice(idx(BILLING, "export async function processWebhookOnce"));
+    expect(idx(once, "res = await work();")).toBeLessThan(
+      idx(once, ".insert({ provider, event_id: eventId })"),
+    );
+    expect(BILLING.match(/\.insert\(\{ provider, event_id/g) ?? []).toHaveLength(1);
   });
 
   test("crypto : une charge déjà créditée n'ajoute pas une seconde période", () => {
