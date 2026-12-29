@@ -777,24 +777,24 @@ const en = {
 
   // Analytics
   "analytics.noTrades": "Add trades to see analytics",
-  "analytics.viewOverview": "Overview",
-  "analytics.viewExecution": "Execution",
   "analytics.viewTiming": "Timing",
+  "analytics.viewEdge": "Edge",
+  "analytics.viewDiscipline": "Discipline",
+  "analytics.sources": "Where your P&L comes from",
+  "analytics.dimMarket": "Market",
+  "analytics.everyTrade": "Every trade",
+  "analytics.dotsHint":
+    "One dot per trade, placed by its result. Losses are hollow, wins are solid.",
+  "analytics.dotsPer": "1 dot = {n} trades",
+  "analytics.segHour": "Hour",
+  "analytics.profileSub": "The mark on each ruler is the level to pass",
   "analytics.profitFactor": "Profit factor",
-  "analytics.profitable": "PROFITABLE",
-  "analytics.losing": "LOSING",
-  "analytics.equityCurve": "Cumulative P&L",
-  "analytics.winLoss": "Win / Loss",
   "analytics.winRateLabel": "Win rate",
   "analytics.winRateExclBe": "Win rate ex-BE",
   "analytics.moreMeasures": "More measures",
   "analytics.monthlyPerformance": "Month by month",
-  "analytics.monthlyPerformanceSub": "Which month brings the most profit",
   "analytics.noData": "No data",
   "analytics.pnlWinRateByDay": "Days of the week",
-  "analytics.pnlByStrategy": "P&L by strategy",
-  "analytics.pnlDistribution": "P&L distribution",
-  "analytics.symbolPerformance": "Symbols",
 
   // Mistakes
   "mistakes.curveTitle": "Your cumulative P&L",
@@ -1010,7 +1010,6 @@ const en = {
   "analytics.ob.avgLoss": "Avg loss",
   "quant.infoRecovery":
     "Days it took to climb from the deepest drawdown back to a new equity high.",
-  "analytics.s.whatWorks": "What works",
   "analytics.s.winLossSizeSub": "per winning / losing trade",
   "analytics.s.bestSetup": "Best setup",
   "analytics.s.worstSetup": "Costliest setup",
@@ -1028,7 +1027,6 @@ const en = {
     "The win rate at which your average win and average loss cancel out.",
   "analytics.s.smallSample":
     "{n} [trade|trades] so far: below 20, one trade still moves these ratios a lot.",
-  "analytics.s.jump": "Sections",
   "quant.bestDay": "best day",
   "quant.recovery": "Recovery",
   "quant.inDrawdown": "in drawdown",
@@ -1044,7 +1042,6 @@ const en = {
     "How evenly your profit is spread across days. 100 = steady; a low score means one lucky day carries most of your gains.",
 
   // Analytics v2
-  "analytics.setupTable": "Setups",
   "analytics.setupCol": "Setup",
   "analytics.wrCol": "Win rate",
   "analytics.heatmap": "Sessions and days",
@@ -1058,7 +1055,7 @@ const en = {
   "analytics.newsDaysTooFew": "Fewer than {n} trades: not enough to show a figure.",
   "analytics.newsDaysNone": "No trade can be matched to the economic calendar yet.",
   "analytics.newsDaysUncovered": "{n} [trade|trades] not matched yet",
-  "analytics.byHourSub": "PnL bars and win-rate line (ET)",
+  "analytics.byHourSub": "P&L, win rate and number of trades per entry hour (New York time)",
   "analytics.timeZoneUnverified":
     "Broker and unreviewed CSV times are excluded from ET session charts until their timezone is verified.",
 
@@ -1073,7 +1070,6 @@ const en = {
   "analytics.heatPrev": "Previous period",
   "analytics.heatNext": "Next period",
   "analytics.radarTitle": "Trader profile",
-  "analytics.radarSub": "Your six key indicators, scored 0 to 100",
   "analytics.radarClean": "Clean trades",
 
   // Trading sessions
@@ -1429,6 +1425,9 @@ const en = {
   "chk.fAltCondition": "B condition",
   "chk.fAltBias": "B direction",
   "chk.fAltTarget": "B target",
+  "chk.secContext": "Context",
+  "chk.secPlanA": "Plan A",
+  "chk.secRisk": "Risk",
   "chk.secPlanB": "Plan B (optional)",
   "chk.secState": "State",
   "chk.narrative": "Why this bias?",

@@ -35,8 +35,17 @@
   .cal-board :is(.cal-dow-row, .cal-row) {
     gap: 0;
   }
+  .cal-board {
+    display: flex;
+    flex-direction: column;
+  }
+  /* Les semaines se partagent la hauteur : la grille finit avec la feuille. */
   .cal-grid {
+    flex: 1;
     margin-top: 6px;
+  }
+  .cal-grid > .cal-row {
+    flex: 1;
   }
   .cal-row {
     border-top: 1px solid var(--tv-border);

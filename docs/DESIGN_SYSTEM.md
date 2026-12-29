@@ -14,14 +14,24 @@ Cette section passe devant tout ce qui la contredit plus bas.
 
 - **Boutons** : `primary` blanc poli, un par écran ; `accent` pour l'action d'un
   bloc ; `ghost` et `subtle` mats.
+  La barre du haut cède la sienne dès que la page porte un `btn-primary` actif.
+- **Montant principal** : `PnlFigure`, montant blanc et pastille de sens.
 - **Chiffres groupés** : `KpiGrid` rend une réglette divisée par des filets. Pas
   de tuiles séparées, pas d'anneaux.
 - **Proportion** : `Graduation` (`value`, `mark`), le repère étant le seuil à passer.
 - **R d'un trade** : `RBar`, gain plein à droite, perte hachurée à gauche.
 - **Courbe** : `EquityChart`, trait d'argent, aire verte au-dessus de zéro et
-  rouge en dessous ; `underwater` ajoute le creux hachuré.
+  rouge en dessous ; `underwater` ajoute le creux hachuré, `marks` des losanges
+  sur les jours à signaler.
 - **Résultat** : le vert et le rouge ne sont jamais seuls ; un signe, un côté ou
   une hachure les double.
+- **Longue saisie** : une feuille en rangées, le nom et sa coche à gauche, les
+  champs à droite, ce qui manque à côté du bouton final (`tvchk-*`, checklist).
+- **Réglages** : titre de groupe à gauche, champs à droite dès 1100 px.
+- **État vide** : `EmptyState`, une phrase, une action, la réglette en pied.
+- **Vitrine** : `LiquidCta` moyen et grand est poli, le petit format reste
+  graphite. Ses captures viennent de `scripts/capture-product.mjs` : les refaire
+  après tout changement visible d'écran.
 - **Fichiers** : matière dans `src/app/theme/argent.css`, compositions dans
   `src/app/theme/instrument.css`, chargé après.
 
