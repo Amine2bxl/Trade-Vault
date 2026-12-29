@@ -2,18 +2,21 @@ import { useId } from "react";
 import { cn } from "./cn";
 
 /**
- * LUNEA — LE SYMBOLE DE LA MARQUE (organisme de métal liquide).
+ * LA MARQUE — l'ancien logo TradeVault revient (D-046).
  *
- * Un noyau d'argent irisé, tenu par des anneaux orbitaux chromés, et quelques
- * gouttes en suspension : « A Living Intelligence ». Dessiné en SVG, sans
- * image bitmap, pour rester net à toutes les tailles (26 px dans la barre,
- * 128 px sur un écran de chargement, favicon).
+ * Le T, le V et les trois barres montantes, dessinés en SVG : chrome blanc et
+ * argent, semé de particules comme la marque de Jarvis, avec une lueur
+ * d'hologramme. Plus de vert néon. Le fichier de référence pour les images
+ * (icônes, carte sociale, écran de chargement) est
+ * `public/branding/tradevault-mark.svg` ; ce composant en est la version
+ * vivante, aux identifiants uniques par instance (`useId`).
  *
- * Les dégradés sont en `silver` (blanc ↔ acier) et `ice` (blanc glacé)
- * avec UNIQUEMENT ces teintes : pas de vert (celui de la carte neuronale de
- * Jarvis reste à Jarvis). Les identifiants de dégradés sont uniques par
- * instance (`useId`) pour que plusieurs symboles coexistent sur un écran.
+ * Le nom exporté `LuneaSymbol` reste pour ne pas toucher les appelants.
  */
+const MARK =
+  "M13.5 18.2H35.2L38 23H27.5L36.3 35.2L45.4 18.2H51.8L36.4 46.4H35L21.6 23H13.5Z" +
+  "M14.1 43.4L17.6 41.4V46.2H14.1ZM18.8 39.8L22.7 37.6V46.2H18.8ZM23.9 35.4L28.6 32.6V46.2H23.9Z";
+
 export function LuneaSymbol({
   className,
   size = 32,
@@ -25,10 +28,9 @@ export function LuneaSymbol({
   title?: string;
 }) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const chrome = `lunea-chrome-${uid}`;
-  const core = `lunea-core-${uid}`;
-  const ice = `lunea-ice-${uid}`;
-  const halo = `lunea-halo-${uid}`;
+  const chrome = `tv-chrome-${uid}`;
+  const glow = `tv-glow-${uid}`;
+  const dots = `tv-dots-${uid}`;
 
   return (
     <svg
@@ -50,74 +52,34 @@ export function LuneaSymbol({
           <stop offset="0.78" stopColor="#e7e9ed" />
           <stop offset="1" stopColor="#9aa2a9" />
         </linearGradient>
-        <radialGradient id={core} cx="0.38" cy="0.32" r="0.75">
-          <stop stopColor="#ffffff" />
-          <stop offset="0.45" stopColor="#e7e9ed" />
-          <stop offset="0.8" stopColor="#aeb5ba" />
-          <stop offset="1" stopColor="#6f767d" />
-        </radialGradient>
-        <radialGradient id={ice} cx="0.5" cy="0.5" r="0.5">
-          <stop stopColor="#ffffff" stopOpacity="0.85" />
-          <stop offset="0.6" stopColor="#e7ecf1" stopOpacity="0.28" />
-          <stop offset="1" stopColor="#e7ecf1" stopOpacity="0" />
-        </radialGradient>
-        <radialGradient id={halo} cx="0.5" cy="0.5" r="0.5">
-          <stop stopColor="#ffffff" stopOpacity="0.35" />
+        <radialGradient id={glow} cx="0.5" cy="0.5" r="0.5">
+          <stop stopColor="#ffffff" stopOpacity="0.32" />
           <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
         </radialGradient>
+        <pattern id={dots} width="2.4" height="2.4" patternUnits="userSpaceOnUse">
+          <circle cx="0.7" cy="0.7" r="0.38" fill="#ffffff" fillOpacity="0.75" />
+          <circle cx="1.9" cy="1.7" r="0.26" fill="#ffffff" fillOpacity="0.5" />
+        </pattern>
       </defs>
 
-      {/* Lueur glacée derrière l'organisme. */}
-      <circle cx="32" cy="32" r="30" fill={`url(#${ice})`} opacity="0.55" />
-      <circle cx="32" cy="32" r="22" fill={`url(#${halo})`} />
+      {/* La lueur d'hologramme derrière la marque. */}
+      <circle cx="32" cy="32" r="29" fill={`url(#${glow})`} />
 
-      {/* Anneau orbital extérieur, incliné. */}
-      <g transform="rotate(-28 32 32)">
-        <ellipse cx="32" cy="32" rx="24" ry="10.5" stroke={`url(#${chrome})`} strokeWidth="3" />
-        <ellipse
-          cx="32"
-          cy="32"
-          rx="24"
-          ry="10.5"
-          stroke="#ffffff"
-          strokeOpacity="0.5"
-          strokeWidth="0.9"
-          transform="translate(0 -1.4)"
-        />
-      </g>
+      {/* Le T, le V, les trois barres : chrome. */}
+      <path
+        d={MARK}
+        fill={`url(#${chrome})`}
+        stroke={`url(#${chrome})`}
+        strokeWidth="0.5"
+        strokeLinejoin="round"
+      />
+      {/* Le semis de particules, comme la marque de Jarvis. */}
+      <path d={MARK} fill={`url(#${dots})`} opacity="0.45" />
 
-      {/* Anneau orbital intérieur, dans l'autre sens. */}
-      <g transform="rotate(42 32 32)">
-        <ellipse
-          cx="32"
-          cy="32"
-          rx="22"
-          ry="13"
-          stroke={`url(#${chrome})`}
-          strokeWidth="2.6"
-          strokeOpacity="0.92"
-        />
-        <ellipse
-          cx="32"
-          cy="32"
-          rx="22"
-          ry="13"
-          stroke="#e7ecf1"
-          strokeOpacity="0.35"
-          strokeWidth="0.8"
-        />
-      </g>
-
-      {/* Le noyau : sphère d'argent irisée. */}
-      <circle cx="32" cy="32" r="9.5" fill={`url(#${core})`} />
-      <circle cx="32" cy="32" r="9.5" stroke="#ffffff" strokeOpacity="0.55" strokeWidth="0.8" />
-      <ellipse cx="28.6" cy="28.2" rx="3.2" ry="2.1" fill="#ffffff" fillOpacity="0.8" />
-      <circle cx="35.6" cy="35.2" r="1.6" fill="#ffffff" fillOpacity="0.55" />
-
-      {/* Gouttes en suspension. */}
-      <circle cx="52.5" cy="17.5" r="1.9" fill="#e7e9ed" />
-      <circle cx="12" cy="45" r="1.6" fill="#aeb5ba" />
-      <circle cx="48" cy="49.5" r="1.2" fill="#ffffff" fillOpacity="0.85" />
+      {/* Quelques grains en suspension autour de la marque. */}
+      <circle cx="9" cy="13" r="0.7" fill="#ffffff" fillOpacity="0.7" />
+      <circle cx="56" cy="51" r="0.6" fill="#ffffff" fillOpacity="0.55" />
+      <circle cx="52.5" cy="10" r="0.5" fill="#ffffff" fillOpacity="0.5" />
     </svg>
   );
 }

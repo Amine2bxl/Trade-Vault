@@ -244,7 +244,7 @@ body {
 /* ── LA MARQUE LUNEA ────────────────────────────────────────────────────
  * Le mot s'écrit en capitales espacées (planche d'identité). */
 .top-nav-wordmark {
-  letter-spacing: 0.2em;
+  letter-spacing: 0.01em;
   font-weight: 700;
 }
 .top-nav-brand:hover .top-nav-wordmark {

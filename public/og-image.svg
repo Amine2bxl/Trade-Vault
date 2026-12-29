@@ -32,6 +32,10 @@
       <stop offset=".78" stop-color="#e7e9ed"/>
       <stop offset="1" stop-color="#9aa2a9"/>
     </linearGradient>
+    <pattern id="dots" width="2.4" height="2.4" patternUnits="userSpaceOnUse">
+      <circle cx=".7" cy=".7" r=".38" fill="#ffffff" fill-opacity=".75"/>
+      <circle cx="1.9" cy="1.7" r=".26" fill="#ffffff" fill-opacity=".5"/>
+    </pattern>
     <radialGradient id="core" cx=".38" cy=".32" r=".75">
       <stop stop-color="#ffffff"/>
       <stop offset=".45" stop-color="#e7e9ed"/>
@@ -62,28 +66,16 @@
         fill="none" stroke="url(#curve)" stroke-width="6" stroke-linecap="round"/>
   <circle cx="1120" cy="130" r="10" fill="#0a0b0d" stroke="#ffffff" stroke-width="5"/>
 
-  <!-- Le symbole LUNEA (public/branding/lunea-symbol.svg). -->
-  <g fill="none" transform="translate(72,60) scale(1.05)">
-  <circle cx="32" cy="32" r="30" fill="url(#ice)" opacity=".55"/>
-  <circle cx="32" cy="32" r="22" fill="url(#halo)"/>
-  <g transform="rotate(-28 32 32)">
-    <ellipse cx="32" cy="32" rx="24" ry="10.5" stroke="url(#chrome)" stroke-width="3"/>
-    <ellipse cx="32" cy="32" rx="24" ry="10.5" stroke="#ffffff" stroke-opacity=".5" stroke-width=".9" transform="translate(0 -1.4)"/>
+  <!-- L'ancien logo TradeVault, en chrome et particules (public/branding/tradevault-mark.svg). -->
+  <g transform="translate(58,42) scale(1.55)">
+    <circle cx="32" cy="32" r="29" fill="url(#halo)" opacity=".55"/>
+    <path d="M13.5 18.2H35.2L38 23H27.5L36.3 35.2L45.4 18.2H51.8L36.4 46.4H35L21.6 23H13.5ZM14.1 43.4L17.6 41.4V46.2H14.1ZM18.8 39.8L22.7 37.6V46.2H18.8ZM23.9 35.4L28.6 32.6V46.2H23.9Z"
+          fill="url(#chrome)" stroke="url(#chrome)" stroke-width=".5" stroke-linejoin="round"/>
+    <path d="M13.5 18.2H35.2L38 23H27.5L36.3 35.2L45.4 18.2H51.8L36.4 46.4H35L21.6 23H13.5ZM14.1 43.4L17.6 41.4V46.2H14.1ZM18.8 39.8L22.7 37.6V46.2H18.8ZM23.9 35.4L28.6 32.6V46.2H23.9Z"
+          fill="url(#dots)" opacity=".45"/>
   </g>
-  <g transform="rotate(42 32 32)">
-    <ellipse cx="32" cy="32" rx="22" ry="13" stroke="url(#chrome)" stroke-width="2.6" stroke-opacity=".92"/>
-    <ellipse cx="32" cy="32" rx="22" ry="13" stroke="#e7ecf1" stroke-opacity=".35" stroke-width=".8"/>
-  </g>
-  <circle cx="32" cy="32" r="9.5" fill="url(#core)"/>
-  <circle cx="32" cy="32" r="9.5" stroke="#ffffff" stroke-opacity=".55" stroke-width=".8"/>
-  <ellipse cx="28.6" cy="28.2" rx="3.2" ry="2.1" fill="#ffffff" fill-opacity=".8"/>
-  <circle cx="35.6" cy="35.2" r="1.6" fill="#ffffff" fill-opacity=".55"/>
-  <circle cx="52.5" cy="17.5" r="1.9" fill="#e7e9ed"/>
-  <circle cx="12" cy="45" r="1.6" fill="#aeb5ba"/>
-  <circle cx="48" cy="49.5" r="1.2" fill="#ffffff" fill-opacity=".85"/>
-  </g>
-  <text x="158" y="105" font-family="Geist,Inter,system-ui,sans-serif"
-        font-size="32" font-weight="600" fill="#ffffff" letter-spacing="7">LUNEA</text>
+  <text x="166" y="106" font-family="Geist,Inter,system-ui,sans-serif"
+        font-size="34" font-weight="700" fill="#ffffff" letter-spacing="-0.2">TradeVault</text>
 
   <text x="80" y="285" font-family="Inter,system-ui,-apple-system,sans-serif"
         font-size="78" font-weight="800" fill="#ffffff" letter-spacing="-3">Trading journal</text>

@@ -427,3 +427,10 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Contexte : D-042 avait posé Obsidienne, sans étoiles, comme scène par défaut ; le propriétaire redemande le fond étoilé.
 - Décision : `DEFAULT_SCENE` redevient `cosmos` (`app/utils/wallpaper.ts`). Le script de pré-peinture de `__root.tsx` pose `data-scene="cosmos"` avant le premier rendu, et `AmbientField` prend Cosmos comme repli. Un choix enregistré dans Apparence est gardé.
 - Garde : les cinq scènes et le sélecteur d'Apparence ; le thème de D-042 ne change pas.
+
+## D-046 — L'ancien logo TradeVault revient, en chrome et particules
+- Date : 2026-12-29 · Statut : acceptée (demande du propriétaire du 2026-12-29), tâche TV-034
+- Contexte : le propriétaire redemande l'ancien logo TradeVault (le T, le V, les trois barres) et le nom TradeVault, y compris sur l'écran de chargement. L'ancien logo était en vert néon ; il ne doit plus l'être.
+- Décision : le logo revit en SVG, en chrome blanc et argent, semé de particules comme la marque de Jarvis, avec une lueur d'hologramme. `LuneaSymbol` dessine cette marque (le nom du composant reste pour les appelants) ; `BrandWord` et la barre du haut disent « TradeVault ». `public/branding/tradevault-mark.svg` est la référence pour les images. L'intro de chargement montre ce logo et ce mot, sans moteur 3D (`lunea-logo-3d.ts` retiré). Favicons, icônes PWA, apple-touch, icône de la carte sociale et `og-image.png` sont régénérés en chrome ; cache du service worker en v6.
+- Garde : les icônes des instruments et les logos de services tiers (Tradovate, Google) ne changent pas. Les textes de marque LUNEA des pages gardent leur contenu hors logo.
+- Remplace : le symbole LUNEA à anneaux et l'intro 3D de D-042 / D-024 ; le code reste dans l'historique.

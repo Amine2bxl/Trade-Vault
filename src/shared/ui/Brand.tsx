@@ -1,22 +1,16 @@
 import { cn } from "./cn";
 
 /**
- * Le MOT de la marque — « LUNEA » écrit.
+ * Le MOT de la marque — « TradeVault » écrit.
  *
- * Le sigle est `LuneaSymbol` (organisme de métal liquide). Ici, seule la
- * composition du nom : capitales largement espacées, comme sur la planche
- * d'identité (« LUNEA — A LIVING INTELLIGENCE »). Un seul mot, une seule
+ * Le sigle est `LuneaSymbol` (l'ancien logo TradeVault, en chrome et
+ * particules). Ici, seule la composition du nom : un seul mot, une seule
  * graisse.
  */
 export function BrandWord({ className }: { className?: string }) {
   return (
-    <span
-      className={cn(
-        "leading-none font-bold tracking-[0.22em] whitespace-nowrap uppercase",
-        className,
-      )}
-    >
-      LUNEA
+    <span className={cn("leading-none font-bold tracking-[-0.01em] whitespace-nowrap", className)}>
+      TradeVault
     </span>
   );
 }

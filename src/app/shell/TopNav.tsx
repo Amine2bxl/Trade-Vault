@@ -90,11 +90,11 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
           <button
             type="button"
             onClick={() => pick("dashboard")}
-            aria-label="LUNEA"
+            aria-label="TradeVault"
             className="top-nav-brand"
           >
             <LuneaSymbol className="h-[26px] w-[26px]" />
-            <span className="top-nav-wordmark">LUNEA</span>
+            <span className="top-nav-wordmark">TradeVault</span>
           </button>
           <div className="top-nav-phone-account">
             <AccountSwitcher variant="pill" compact />

@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
-import { createLuneaLogoRenderer } from "@/shared/ui/lunea-logo-3d";
 import {
   getLuneaIntroServerSnapshot,
   getLuneaIntroSnapshot,
@@ -21,12 +20,12 @@ import {
  *   1. le serveur rend cet écran CACHÉ ; le script du voile le montre dès la
  *      première peinture (`#lunea-intro-on`) — une graine de lumière, le
  *      mot LUNEA et la barre qui avance déjà ;
- *   2. à l'hydratation, React reprend le MÊME nœud : le noyau 3D naît de la
- *      graine, les anneaux arrivent en tournant puis se mettent en orbite ;
+ *   2. à l'hydratation, React reprend le MÊME nœud : l'ancien logo TradeVault
+ *      (chrome et particules, D-046) et le mot TradeVault s'y trouvent déjà ;
  *   3. tant qu'une porte de chargement est montée (`holdLuneaIntro`), l'écran
- *      reste ; dès qu'elles sont toutes levées et le symbole construit, la
- *      barre file à 100 % depuis sa valeur courante, puis on « entre » dans le
- *      symbole pendant que le ciel s'ouvre sur l'application.
+ *      reste ; dès qu'elles sont toutes levées, la barre file à 100 % depuis sa
+ *      valeur courante, puis on « entre » dans la marque pendant que le ciel
+ *      s'ouvre sur l'application.
  */
 
 type Phase = "idle" | "loading" | "leaving" | "done";
@@ -51,12 +50,8 @@ export function LuneaIntro() {
     getLuneaIntroServerSnapshot,
   );
   const [phase, setPhase] = useState<Phase>("idle");
-  const [live, setLive] = useState(false);
-  const [fallback, setFallback] = useState(false);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const shownAt = useRef(0);
-  const built = useRef(false);
 
   // Hydratation : si le voile a déjà montré l'écran, on le reprend tel quel.
   // L'horloge part du début de la navigation — le temps passé avant React
@@ -64,7 +59,6 @@ export function LuneaIntro() {
   useLayoutEffect(() => {
     if (document.getElementById("lunea-intro-on")) {
       shownAt.current = 0;
-      built.current = false;
       setPhase("loading");
     }
   }, []);
@@ -73,43 +67,11 @@ export function LuneaIntro() {
   useLayoutEffect(() => {
     if (holds > 0 && (phase === "idle" || phase === "done")) {
       shownAt.current = performance.now();
-      built.current = false;
       setPhase("loading");
     }
   }, [holds, phase]);
 
-  // Le moteur 3D vit pendant toute la présence de l'écran (chargement + sortie).
   const active = phase === "loading" || phase === "leaving";
-  useEffect(() => {
-    if (!active) return;
-    const canvas = canvasRef.current;
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    const renderer =
-      canvas && !reduce
-        ? createLuneaLogoRenderer(canvas, {
-            onFirstFrame: () => setLive(true),
-            onBuilt: () => {
-              built.current = true;
-            },
-            onLost: () => {
-              built.current = true;
-              setLive(false);
-              setFallback(true);
-            },
-          })
-        : null;
-    if (!renderer) {
-      // Pas de WebGL ou mouvement réduit : le symbole vectoriel, fixe.
-      built.current = true;
-      setFallback(true);
-      return;
-    }
-    renderer.start();
-    return () => {
-      renderer.destroy();
-      setLive(false);
-    };
-  }, [active]);
 
   // Le guet de sortie : chaque image, on vérifie que plus rien ne retient
   // l'écran. Les conditions sont lues en direct (store, DOM) plutôt que via
@@ -148,7 +110,7 @@ export function LuneaIntro() {
       const ready = introCanLeave({
         free,
         elapsedMs: performance.now() - shownAt.current,
-        built: built.current,
+        built: true,
         seen,
       });
       if (ready) finish();
@@ -200,14 +162,8 @@ export function LuneaIntro() {
         ))}
       </svg>
       <div className="lunea-intro__stage" aria-hidden>
-        <div
-          className="lunea-intro__logo"
-          data-live={live || undefined}
-          data-fallback={fallback || undefined}
-        >
-          <span className="lunea-intro__seed" />
-          <img className="lunea-intro__poster" src="/branding/lunea-symbol.svg" alt="" />
-          <canvas ref={canvasRef} className="lunea-intro__canvas" />
+        <div className="lunea-intro__logo">
+          <img className="lunea-intro__poster" src="/branding/tradevault-mark.svg" alt="" />
         </div>
         <BrandWord className="lunea-intro__word" />
       </div>

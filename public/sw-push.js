@@ -3,7 +3,7 @@
 // at once without one evicting the other's registration.
 
 // Changer le nom purge l'ancien cache à l'activation.
-const CACHE_NAME = "lunea-shell-v5";
+const CACHE_NAME = "lunea-shell-v6";
 // Chaque déploiement apporte de nouveaux fichiers à empreinte. Sans plafond,
 // l'appareil gardait ceux de toutes les versions depuis l'installation.
 const MAX_ENTRIES = 160;

@@ -87,78 +87,39 @@ html:has(#lunea-intro-on) .lunea-intro,
   }
 }
 
-/* Le symbole : grand, carré, sans plaque. */
+/* La marque : l'ancien logo TradeVault (chrome et particules), sans plaque. */
 .lunea-intro__logo {
   position: relative;
   width: clamp(260px, 60vmin, 540px);
   aspect-ratio: 1;
+  animation: lunea-mark-breathe 4.8s ease-in-out infinite;
 }
-.lunea-intro__canvas,
 .lunea-intro__poster {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  padding: 4%;
+  filter: drop-shadow(0 0 42px rgb(255 255 255 / 0.22));
 }
-.lunea-intro__canvas {
-  opacity: 0;
-  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lunea-intro__logo[data-live="true"] .lunea-intro__canvas {
-  opacity: 1;
-}
-/* Repli (pas de WebGL, mouvement réduit) : le symbole vectoriel, fixe. */
-.lunea-intro__poster {
-  padding: 16%;
-  opacity: 0;
-  transition: opacity 420ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lunea-intro__logo[data-fallback="true"] .lunea-intro__poster {
-  opacity: 1;
-}
-
-/* La graine : la lueur blanche d'où naît le noyau. Elle respire tant que le
-   JavaScript n'est pas là, puis s'efface pendant que le noyau 3D se forme —
-   rien n'apparaît puis ne disparaît, tout se transforme. */
-.lunea-intro__seed {
-  position: absolute;
-  inset: 34%;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgb(255 255 255 / 0.9) 0%,
-    rgb(255 255 255 / 0.35) 32%,
-    transparent 70%
-  );
-  animation: lunea-seed 2.4s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  transition: opacity 700ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-.lunea-intro__logo[data-live="true"] .lunea-intro__seed,
-.lunea-intro__logo[data-fallback="true"] .lunea-intro__seed {
-  opacity: 0;
-}
-@keyframes lunea-seed {
+@keyframes lunea-mark-breathe {
   0%,
   100% {
-    transform: scale(0.82);
-    opacity: 0.55;
+    transform: scale(0.985);
   }
   50% {
-    transform: scale(1);
-    opacity: 0.95;
+    transform: scale(1.01);
   }
 }
 
-/* Le mot : chromé, espacé, et un reflet qui le traverse lentement. */
+/* Le mot : chromé, et un reflet qui le traverse lentement. */
 .lunea-intro__word {
-  margin-top: clamp(-28px, -3vmin, -12px);
+  margin-top: clamp(-20px, -2vmin, -8px);
   font:
-    600 clamp(24px, 3.9vmin, 38px) / 1 Inter,
+    700 clamp(28px, 4.4vmin, 44px) / 1 Inter,
     system-ui,
     sans-serif;
-  letter-spacing: 0.46em;
-  padding-left: 0.46em; /* recentre : l'espacement s'ajoute aussi après la dernière lettre */
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
   color: #e9ecef;
   background: linear-gradient(
     100deg,
