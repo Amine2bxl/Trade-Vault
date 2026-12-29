@@ -80,7 +80,8 @@ describe("les noms de jours viennent d'une seule fonction", () => {
   test("aucun écran ne refabrique sa semaine de référence", async () => {
     const glob = new Bun.Glob("src/**/*.{ts,tsx}");
     const fautifs: string[] = [];
-    for await (const f of glob.scan(".")) {
+    for await (const raw of glob.scan(".")) {
+      const f = raw.replaceAll("\\", "/");
       if (f === "src/shared/weekday.ts" || /tests?[/.]/.test(f)) continue;
       const source = await Bun.file(f).text();
       // Une date littérale décalée d'un indice : `new Date(2023, 0, 1 + i)`.

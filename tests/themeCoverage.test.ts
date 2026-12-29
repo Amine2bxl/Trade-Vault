@@ -34,8 +34,9 @@ function filesUnder(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
+    const normalized = full.replaceAll("\\", "/");
     if (statSync(full).isDirectory()) out.push(...filesUnder(full));
-    else if (/\.tsx?$/.test(full) && !full.includes("/tests/")) out.push(full);
+    else if (/\.tsx?$/.test(normalized) && !normalized.includes("/tests/")) out.push(normalized);
   }
   return out;
 }
@@ -92,7 +93,7 @@ describe("l'inventaire de ce qui reste en dur", () => {
 
     const found: string[] = [];
     for (const file of [...filesUnder(APP), ...filesUnder(DOMAIN)]) {
-      const rel = relative(APP, file);
+      const rel = relative(APP, file).replaceAll("\\", "/");
       if (rel.startsWith("public/landing/")) continue;
       if (stripComments(read(file)).match(BRAND_HEX)) found.push(rel);
     }
