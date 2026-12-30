@@ -46,7 +46,6 @@ import {
   TradingPlan,
   Appearance,
   Subscription,
-  Inbox,
   MonteCarlo,
   Brokers,
   preloadPage,
@@ -1550,7 +1549,6 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                     {page === "subscription" && <Subscription trades={shownTrades} />}
                     {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}
                     {page === "brokers" && <Brokers />}
-                    {page === "inbox" && <Inbox />}
                     {page === "profile" && <Profile trades={trades} />}
                   </PageGate>
                 </PageTransition>

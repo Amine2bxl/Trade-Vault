@@ -70,3 +70,4 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - Voix du Mode Terminal : les clips anglais disent « TradeVault » (à refaire, payant) ; clips français ?
 - Bougies OHLC réelles, MAE-MFE : fournisseur payant ?
 - D-063 : setups manqués à plat (fiche deux colonnes égales, ligne dépliée, éditeur), formulaire de trade ouvert sans panneaux ni filets (médias, confluences, import, notes) et visualisation des captures sans cadre.
+- D-064 : dock morphant en haut à droite (recherche, notifications, comptes, apparence, musique locale, réglages rapides) ; la page Boîte de réception est supprimée au profit du panneau de notifications.

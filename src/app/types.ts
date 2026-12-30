@@ -9,7 +9,6 @@
  */
 export const PAGES = [
   "dashboard",
-  "inbox",
   "journal",
   "checklist",
   "calendar",
@@ -46,8 +45,7 @@ export type Page = (typeof PAGES)[number];
  * `default` séparé, qui ferait deux sources pour un même fait (`docs/PRODUCT.md`
  * §2).
  *
- * `inbox` n'appartient à aucune section : c'est une surface de notification
- * (cloche dans l'en-tête), pas une destination de navigation.
+ * Les notifications vivent dans le panneau du dock (D-064), plus dans une page.
  */
 /* CINQ ESPACES, PAS VINGT PAGES (D-036). Le dock du haut n'affiche que cinq
    portes, chacune avec son nom ; dans chaque espace, ses pages sont une rangée
@@ -80,13 +78,7 @@ export type SectionId = (typeof SECTIONS)[number]["id"];
 // synchronisation n'est pas encore confirmée de bout en bout, la page sera
 // refaite. Elle quitte la navigation et ⌘K, mais garde sa route : le retour
 // OAuth de Tradovate (`/brokers`) doit continuer d'aboutir.
-export const UNSECTIONED_PAGES: readonly Page[] = [
-  "inbox",
-  "brokers",
-  "calculator",
-  "goals",
-  "seasonality",
-];
+export const UNSECTIONED_PAGES: readonly Page[] = ["brokers", "calculator", "goals", "seasonality"];
 
 /** Pages routables mais absentes de toute navigation (rail, barre, ⌘K). */
 export const HIDDEN_PAGES: readonly Page[] = ["brokers", "calculator", "goals", "seasonality"];

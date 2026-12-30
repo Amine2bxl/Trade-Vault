@@ -116,3 +116,4 @@ Aucun agent ne les fait sans son accord.
 | OWN-6 | Neural Brain (PR 254, fermée) : reprendre ou abandonner | `memory/STATE.md` |
 | OWN-7 | Fixer un plafond pour les modèles payés à l'usage, ou garder l'interdiction | `AI_USAGE_BUDGET.md` |
 | TV-050 | P1 | Setups manqués, formulaire de trade et captures : fiche ouverte à deux colonnes, champs dépliés à plat, formulaire sans cadres imbriqués ni filets, visualisation sans bordure (demande du propriétaire, D-063) | à relire | session du Mac, `claude/tv-026-identite` | |
+| TV-051 | P1 | Dock morphant en haut à droite de la navbar : recherche, notifications (page supprimée), comptes, apparence, lecteur de musique local, réglages rapides ; animation et morphing du composant React Bits Pro reproduits (demande du propriétaire, D-064) | à relire | session du Mac, `claude/tv-026-identite` | |

@@ -111,7 +111,6 @@ const ENTER_BY_PAGE: Record<string, PageEnter> = {
   profile: "fade",
   appearance: "fade",
   subscription: "fade",
-  inbox: "fade",
   accounts: "fade",
   brokers: "fade",
   platforms: "fade",
