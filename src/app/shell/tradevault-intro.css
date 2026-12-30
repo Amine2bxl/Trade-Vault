@@ -154,10 +154,10 @@ html:has(#tradevault-intro-on) .tradevault-intro,
   animation: tradevault-chrome-float 5.2s ease-in-out infinite;
 }
 
-/* Le mot : chromé, en Geist. Fixe une fois posé : seul son dégradé change. */
+/* Le mot : chromé, en Inter. Fixe une fois posé : seul son dégradé change. */
 .tradevault-intro__word {
   margin-top: clamp(-20px, -2vmin, -8px);
-  font-family: var(--font-display, Geist), system-ui, sans-serif;
+  font-family: var(--font-display, Inter), system-ui, sans-serif;
   font-weight: 640;
   font-size: clamp(30px, 4.9vmin, 48px);
   line-height: 1;
@@ -227,7 +227,7 @@ html:has(#tradevault-intro-on) .tradevault-intro,
   animation: tradevault-shine 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 .tradevault-intro__pct {
-  font-family: var(--font-display, Geist), system-ui, sans-serif;
+  font-family: var(--font-display, Inter), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
   line-height: 1;

@@ -45,11 +45,12 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
     <title>${code} · TradeVault</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="${FOND}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
     <style>
-      @font-face { font-family:"Geist"; font-weight:100 900; font-display:swap;
-        src:url("/fonts/geist-v5-latin.woff2") format("woff2"); }
       :root { --bg:${FOND}; --accent:${ACCENT};
-        --font-body:'Geist','Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+        --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }
       html,body { margin:0; height:100%; }
       body {

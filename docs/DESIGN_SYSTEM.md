@@ -288,23 +288,15 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 ## 3. Typographie
 
-**Une seule police : Geist** (D-023, 2026-12-20, modèle Orbita) - texte,
-interface et chiffres, sur l'app comme sur la vitrine ; Inter n'est plus que
-le repli immédiat de chaque jeton. **Tous les chiffres sont tabulaires**
-(2026-12-21) : `font-variant-numeric: tabular-nums` + `tnum` sont posés sur
-`body` (et `.landing-root`), donc un chiffre mêlé au texte - date, compteur,
-mention - a le même dessin que le chiffre héros du Dashboard, sans changer sa
-graisse ni sa taille. Historique ci-dessous.
-
-**Texte et interface : Inter** (historique, remplacé par Geist), sur l'app connectée comme sur la vitrine
+**Texte et interface : Inter** (polices du main), sur l'app connectée comme sur la vitrine
 (décision du propriétaire, 2026-12-12 - la référence est le terminal de
 backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
 Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales
 comprises, avec le dessin standard d'Inter (`font-feature-settings: normal`,
 approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
-Les polices ne viennent plus de Google : Geist est servie par le site (`public/fonts/`, D-032).
+Inter est chargé depuis Google Fonts (400-800) en non bloquant (`__root.tsx`).
 
-**Chiffres** (historique, remplacé par Geist tabulaire) : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
+**Chiffres** : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
 Google Fonts (400-800) - décision du 2026-12-16 : un dessin légèrement plus
 épais et naturel, dans l'esprit des tableaux de bord de prop firms
 (MyFundedFutures). Trois graisses pour trois rôles - le chiffre héros à 700

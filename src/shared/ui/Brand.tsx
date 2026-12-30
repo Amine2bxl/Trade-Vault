@@ -11,7 +11,7 @@ export function BrandWord({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "leading-none font-semibold tracking-[-0.025em] whitespace-nowrap [font-family:var(--font-display,Geist),system-ui,sans-serif]",
+        "leading-none font-semibold tracking-[-0.025em] whitespace-nowrap [font-family:var(--font-display,Inter),system-ui,sans-serif]",
         className,
       )}
     >

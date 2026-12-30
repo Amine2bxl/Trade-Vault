@@ -1,7 +1,6 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-@import "./shared/fonts.css";
 @import "./shared/ui/selection.css";
 @import "./shared/ui/liquid-cta.css";
 
@@ -69,18 +68,12 @@
  * ============================================================ */
 @theme {
   /* ----------------------------------------------------------------
-   * Typographie - UNE police, Geist (D-023, modèle Orbita), pour le texte,
-   * l'interface ET les chiffres (tabulaires). Inter reste le repli immédiat.
-   * Historique : Inter porte le texte et l'interface, Lexend porte les
-   * chiffres (`--font-figure`). La grotesque neutre Inter garde la lecture des
-   * phrases et des titres ; Lexend, inspirée des écrans de prop firms comme
-   * MyFundedFutures, donne aux montants, R et KPI un dessin un peu plus épais
-   * et très raffiné, sans jamais quitter la lisibilité d'un chiffre tabulaire.
-   * Roboto Mono sert aux rares données techniques (codes, heures).
+   * Typographie - la même que la production (main) : Inter porte le texte et
+   * l'interface, Lexend porte les chiffres (`--font-figure`), Roboto Mono les
+   * rares données techniques (codes, heures).
    * ---------------------------------------------------------------- */
   --font-sans:
-    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --font-mono:
     "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
     monospace;
@@ -359,20 +352,19 @@
      classe du même nom. H1-H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
-    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
-    sans-serif;
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   /* LA PILE DE L'APP - Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
      P&L n'avait pas le même dessin sur deux écrans. Le nom du jeton reste pour
      ne pas toucher ses ~40 points d'appel. */
   --font-lucid:
-    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
-  /* Les chiffres sont en Geist tabulaire (D-023), à la graisse de leur rôle.
+    "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    sans-serif;
+  /* Les chiffres sont en Lexend tabulaire, à la graisse de leur rôle.
      Inter reste le repli immédiat. */
   --font-figure:
-    "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
+    "Lexend", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
   /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
      monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
@@ -1572,10 +1564,10 @@ body {
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
   /* TOUS LES CHIFFRES, MÊME DESSIN QUE LE CHIFFRE HÉROS DU DASHBOARD (2026-12-21).
-     Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Geist
+     Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Lexend
      tabulaire (`tnum`). Les chiffres mêlés au texte - dates, compteurs,
      mentions, libellés - n'avaient pas ces réglages et prenaient les chiffres
-     proportionnels de Geist : deux dessins de chiffres sur le même écran.
+     proportionnels d'Inter : deux dessins de chiffres sur le même écran.
      `tabular-nums` est héréditaire : posé ici, tout chiffre de l'écosystème
      (app, vitrine, pages publiques) suit le même dessin, sans changer la
      graisse ni la taille de son rôle. */

@@ -183,9 +183,9 @@ body {
 
 /* ── LA MARQUE TradeVault ────────────────────────────────────────────────────
  * Le mot s'écrit en capitales espacées (planche d'identité). */
-/* Le mot de la barre : Geist, serré, en chrome discret - propre et posé. */
+/* Le mot de la barre : Inter, serré, en chrome discret - propre et posé. */
 .top-nav-wordmark {
-  font-family: var(--font-display, Geist), system-ui, sans-serif;
+  font-family: var(--font-display, Inter), system-ui, sans-serif;
   font-size: 19px;
   font-weight: 650;
   letter-spacing: -0.055em;

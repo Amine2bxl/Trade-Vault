@@ -74,7 +74,7 @@
     <path d="M13.5 18.2H35.2L38 23H27.5L36.3 35.2L45.4 18.2H51.8L36.4 46.4H35L21.6 23H13.5ZM14.1 43.4L17.6 41.4V46.2H14.1ZM18.8 39.8L22.7 37.6V46.2H18.8ZM23.9 35.4L28.6 32.6V46.2H23.9Z"
           fill="url(#dots)" opacity=".45"/>
   </g>
-  <text x="166" y="106" font-family="Geist,Inter,system-ui,sans-serif"
+  <text x="166" y="106" font-family="Inter,Inter,system-ui,sans-serif"
         font-size="34" font-weight="700" fill="#ffffff" letter-spacing="-0.2">TradeVault</text>
 
   <text x="80" y="285" font-family="Inter,system-ui,-apple-system,sans-serif"

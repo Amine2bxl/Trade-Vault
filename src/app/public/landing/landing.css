@@ -9,7 +9,6 @@
 
 .landing-root {
   font-family:
-    "Geist",
     "Inter",
     ui-sans-serif,
     system-ui,
@@ -18,7 +17,7 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: var(--tv-bg);
   color: #f7f8f8;
-  /* Même dessin des chiffres que le Dashboard de l'app (Geist tabulaire). */
+  /* Même dessin des chiffres que le Dashboard de l'app (Lexend tabulaire). */
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
 }
