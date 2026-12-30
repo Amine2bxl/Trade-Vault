@@ -44,6 +44,8 @@ export interface MorphingDockProps {
   swapIcon?: boolean;
   tooltips?: boolean;
   closeOnOutsideClick?: boolean;
+  /** Sous cette largeur, le dock ouvert descend sous la barre du haut. */
+  avoidNavbarBelowWidth?: number;
   ariaLabel?: string;
   className?: string;
   style?: CSSProperties;
@@ -74,6 +76,7 @@ export function MorphingDock({
   swapIcon = true,
   tooltips = true,
   closeOnOutsideClick = true,
+  avoidNavbarBelowWidth = 1280,
   ariaLabel = "Dock",
   className,
   style,
@@ -88,6 +91,7 @@ export function MorphingDock({
   const [viewportW, setViewportW] = useState(1440);
   const [viewportH, setViewportH] = useState(900);
   const [contentH, setContentH] = useState(0);
+  const [navOffset, setNavOffset] = useState(0);
   const [focused, setFocused] = useState<string | null>(null);
   const reduced = useReducedMotion() ?? false;
 
@@ -102,10 +106,23 @@ export function MorphingDock({
     const measure = () => {
       setViewportW(window.innerWidth);
       setViewportH(window.innerHeight);
+      // Distance à appliquer pour poser le dock OUVERT juste sous la barre du
+      // haut (mobile et largeurs intermédiaires) : la navbar reste visible.
+      const root = rootRef.current;
+      const nav = root?.closest(".top-nav");
+      if (root && nav) {
+        const r = root.getBoundingClientRect();
+        const n = nav.getBoundingClientRect();
+        setNavOffset(Math.max(0, Math.round(n.bottom - r.top + 4)));
+      } else setNavOffset(0);
     };
     measure();
     window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
+    window.addEventListener("orientationchange", measure);
+    return () => {
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+    };
   }, []);
 
   // La boîte d'icônes tient dans la largeur visible (mobile compris).
@@ -126,7 +143,9 @@ export function MorphingDock({
     ? { duration: 0 }
     : { type: "spring" as const, stiffness, damping, mass: 0.9 };
   const roving = items.find((it) => it.id === focused) ?? active ?? items[0];
-  const maxH = Math.min(maxPanelHeight, Math.max(160, viewportH - 62));
+  const compact = viewportW < avoidNavbarBelowWidth;
+  const dropY = active && compact ? navOffset : 0;
+  const maxH = Math.min(maxPanelHeight, Math.max(150, viewportH - (compact ? 104 : 66)));
 
   const setActive = useCallback(
     (next: string | null) => {
@@ -190,6 +209,7 @@ export function MorphingDock({
           width: frameW,
           height: toolbarH + measuredH + (active ? PANEL_INSET : 0),
           borderRadius: active ? radiusClamped : Math.min(toolbarH / 2, radiusClamped),
+          y: dropY,
         }}
         transition={spring}
         onKeyDown={(event) => {

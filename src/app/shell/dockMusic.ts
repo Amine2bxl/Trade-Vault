@@ -14,6 +14,10 @@
 
 export interface DockTrack {
   id: string;
+  /** Source de lecture : extrait iTunes (audio) ou lecteur Spotify intégré. */
+  provider?: "itunes" | "spotify";
+  /** URI Spotify (`spotify:track:…`) quand `provider === "spotify"`. */
+  spotifyUri?: string;
   title: string;
   artist: string;
   album: string;
@@ -124,6 +128,7 @@ function mapResult(r: ItunesResult): DockTrack | null {
   const artwork = r.artworkUrl100 ? upgradeArtwork(r.artworkUrl100) : "";
   return {
     id: String(r.trackId ?? `${r.artistName}-${r.trackName}`),
+    provider: "itunes",
     title: r.trackName,
     artist: r.artistName,
     album: r.collectionName ?? "",

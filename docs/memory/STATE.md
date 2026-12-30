@@ -74,3 +74,5 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-065 : page Setups manqués sans colonne vide ni liste qui défile — synthèse en bandeau ouvert (total, mois, fuite, repères), filtres à plat, cartes par mois séparées par l'espace, ligne repliée allégée.
 - D-066 : % / $ et œil sans remontage ni perte d'état — `useMoneyDisplay()` réécrit les montants sur place, bascules œil lisent l'état courant, un seul minuteur `tv-swap`.
 - D-067 : dock morphant refait à la matière des CTA (coque 140 × 30 graphite), 5 entrées (Recherche, Inbox, Apparence, Compte, Musique), réglages rapides dans Musique, musique réelle via l'API publique iTunes (extraits 30 s, couvertures, historique local, recherche), îlot dynamique (lecture en cours visible coque fermée, Media Session).
+- D-068 : panneau Musique ouvert posé sous la navbar en dessous de 1280 px (navbar cliquable), réglages rapides remontés au-dessus de la recherche (visibles sans défiler), Spotify branché par OAuth PKCE + lecteur officiel intégré ; la connexion réelle attend seulement `VITE_SPOTIFY_CLIENT_ID` et l'URL de redirection déclarée dans l'application Spotify.
+

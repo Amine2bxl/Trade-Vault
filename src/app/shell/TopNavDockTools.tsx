@@ -66,6 +66,19 @@ import {
   type DockTrack,
   type MusicMood,
 } from "./dockMusic";
+import {
+  beginSpotifyConnect,
+  completeSpotifyAuth,
+  disconnectSpotify,
+  fetchSpotifyForYou,
+  fetchSpotifyProfile,
+  loadSpotifyEmbedApi,
+  searchSpotifyTracks,
+  spotifyConfigured,
+  useSpotifyAuth,
+  type SpotifyEmbedController,
+  type SpotifyProfile,
+} from "./spotify";
 import "./TopNavDock.css";
 
 export interface DockSearchItem {
@@ -134,6 +147,15 @@ const SEVERITY_DOT: Record<AppNotification["severity"], string> = {
   error: "var(--tv-chart-red)",
 };
 
+/** Le signe Spotify (trois arcs), dessiné localement pour rester dans la DA. */
+function SpotifyMark({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.7.7 0 0 1-1 .2c-2.6-1.6-5.9-2-9.8-1.1a.7.7 0 1 1-.3-1.4c4.2-.9 7.9-.5 10.9 1.3.3.2.4.7.2 1Zm1.2-2.8a.85.85 0 0 1-1.2.3c-3-1.8-7.5-2.4-11-1.3a.85.85 0 1 1-.5-1.6c4-1.2 9-.6 12.4 1.5.4.2.5.8.3 1.1Zm.1-2.9C14.3 8.6 8.7 8.4 5.3 9.4a1 1 0 1 1-.6-1.9c3.9-1.2 10.1-1 14.1 1.4a1 1 0 0 1-1 1.7Z" />
+    </svg>
+  );
+}
+
 export default function TopNavDockTools({
   page,
   onNavigate,
@@ -183,8 +205,17 @@ export default function TopNavDockTools({
     });
   };
 
-  /* ── Le lecteur de musique : vrais titres (catalogue public iTunes) ── */
+  /* ── Le lecteur de musique : catalogue iTunes + compte Spotify ── */
+  const spotifyAuth = useSpotifyAuth();
+  const spotifyConnected = !!spotifyAuth;
+  const [spotifyProfile, setSpotifyProfile] = useState<SpotifyProfile | null>(null);
+  const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
+  const [spotifyBusy, setSpotifyBusy] = useState(false);
+
   const audioRef = useRef<HTMLAudioElement>(null);
+  const spotifyEmbedHostRef = useRef<HTMLDivElement>(null);
+  const spotifyCtrlRef = useRef<SpotifyEmbedController | null>(null);
+  const spotifyWasPlayingRef = useRef(false);
   const shouldPlayRef = useRef(false);
   const [track, setTrack] = useState<DockTrack | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -192,6 +223,7 @@ export default function TopNavDockTools({
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
   const [audioError, setAudioError] = useState(false);
+  const isSpotifyTrack = track?.provider === "spotify";
 
   const [feedMood, setFeedMood] = useState<string>(MUSIC_MOODS[0].id);
   const [tracks, setTracks] = useState<DockTrack[]>([]);
@@ -207,6 +239,49 @@ export default function TopNavDockTools({
 
   const [musicTab, setMusicTab] = useState<"discover" | "history">("discover");
   const [history, setHistory] = useState<DockHistoryEntry[]>([]);
+
+  // Retour de Spotify (OAuth PKCE) : échange le code une seule fois.
+  useEffect(() => {
+    let alive = true;
+    setSpotifyBusy(false);
+    completeSpotifyAuth()
+      .then((err) => {
+        if (alive && err) setSpotifyNotice(t("dock.spotifyAuthError"));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Profil Spotify du compte relié (nom affiché dans le panneau).
+  useEffect(() => {
+    if (!spotifyAuth) {
+      setSpotifyProfile(null);
+      return;
+    }
+    let alive = true;
+    fetchSpotifyProfile()
+      .then((p) => {
+        if (alive) setSpotifyProfile(p);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [spotifyAuth]);
+
+  // Spotify déconnecté pendant l'onglet Spotify : retour aux ambiances iTunes.
+  useEffect(() => {
+    if (!spotifyConnected && feedMood === "spotify") {
+      feedSeq.current++;
+      setFeedMood(MUSIC_MOODS[0].id);
+      setTracks([]);
+      setFeedError(false);
+      setFeedLoading(false);
+    }
+  }, [spotifyConnected, feedMood]);
 
   // Préférences, dernière piste et historique : relus au montage.
   useEffect(() => {
@@ -260,6 +335,27 @@ export default function TopNavDockTools({
       });
   }, []);
 
+  const loadSpotifyFeed = useCallback(() => {
+    const seq = ++feedSeq.current;
+    setFeedMood("spotify");
+    setFeedLoading(true);
+    setFeedError(false);
+    fetchSpotifyForYou(12)
+      .then((list) => {
+        if (seq !== feedSeq.current) return;
+        setTracks(list);
+        if (!list.length) setFeedError(true);
+      })
+      .catch(() => {
+        if (seq !== feedSeq.current) return;
+        setTracks([]);
+        setFeedError(true);
+      })
+      .finally(() => {
+        if (seq === feedSeq.current) setFeedLoading(false);
+      });
+  }, []);
+
   // La liste « Pour vous » est chargée en direct à la première ouverture.
   useEffect(() => {
     if (open !== "music") return;
@@ -270,7 +366,7 @@ export default function TopNavDockTools({
     if (!track && tracks.length) setTrack(tracks[0]);
   }, [track, tracks]);
 
-  // Recherche live, avec un petit délai de frappe et un garde-fou de séquence.
+  // Recherche live : iTunes toujours, Spotify en plus quand le compte est relié.
   useEffect(() => {
     const q = musicQuery.trim();
     if (!q) {
@@ -284,22 +380,34 @@ export default function TopNavDockTools({
     setSearchError(false);
     const seq = ++searchSeq.current;
     const id = window.setTimeout(() => {
-      searchDockTracks(q, 12)
-        .then((list) => {
-          if (seq !== searchSeq.current) return;
-          setSearchResults(list);
-        })
-        .catch(() => {
-          if (seq !== searchSeq.current) return;
-          setSearchResults([]);
+      void Promise.allSettled([
+        searchDockTracks(q, 12),
+        spotifyConnected ? searchSpotifyTracks(q, 8) : Promise.resolve<DockTrack[]>([]),
+      ]).then(([itRes, spRes]) => {
+        if (seq !== searchSeq.current) return;
+        const it = itRes.status === "fulfilled" ? itRes.value : [];
+        const sp = spRes.status === "fulfilled" ? spRes.value : [];
+        const seen = new Set<string>();
+        const merged: DockTrack[] = [];
+        for (const t of [...sp, ...it]) {
+          const primaryArtist = t.artist
+            .toLowerCase()
+            .split(/[,&]|feat\.?/)[0]
+            .trim();
+          const key = `${t.title.toLowerCase()}|${primaryArtist}`;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          merged.push(t);
+        }
+        setSearchResults(merged.slice(0, 14));
+        if (!merged.length && (itRes.status === "rejected" || spRes.status === "rejected")) {
           setSearchError(true);
-        })
-        .finally(() => {
-          if (seq === searchSeq.current) setSearchLoading(false);
-        });
+        }
+        setSearchLoading(false);
+      });
     }, 350);
     return () => window.clearTimeout(id);
-  }, [musicQuery]);
+  }, [musicQuery, spotifyConnected]);
 
   // La file de lecture suit ce qui est affiché : résultats de recherche,
   // historique ou sélection de l'ambiance.
@@ -313,14 +421,26 @@ export default function TopNavDockTools({
     shouldPlayRef.current = true;
     setAudioError(false);
     setTime(0);
-    setDuration(0);
+    setDuration(next.duration || 0);
+    if (next.provider === "spotify") audioRef.current?.pause();
     setTrack(next);
     saveCurrentTrack(next);
   }, []);
 
   const togglePlay = useCallback(() => {
+    if (!track) return;
+    if (track.provider === "spotify") {
+      const ctrl = spotifyCtrlRef.current;
+      if (!ctrl) {
+        shouldPlayRef.current = true;
+        return;
+      }
+      if (playing) ctrl.pause();
+      else ctrl.play();
+      return;
+    }
     const audio = audioRef.current;
-    if (!audio || !track) return;
+    if (!audio) return;
     if (audio.paused) {
       void audio.play().catch(() => {
         setPlaying(false);
@@ -329,12 +449,12 @@ export default function TopNavDockTools({
     } else {
       audio.pause();
     }
-  }, [track]);
+  }, [track, playing]);
 
-  // Changement de piste : charge la source puis démarre si demandé.
+  // Changement de piste iTunes : charge la source puis démarre si demandé.
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track) return;
+    if (!audio || !track || track.provider === "spotify") return;
     audio.volume = volume;
     audio.loop = repeat;
     if (shouldPlayRef.current) {
@@ -350,6 +470,81 @@ export default function TopNavDockTools({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track?.id]);
 
+  // Piste Spotify : le lecteur officiel intégré devient le moteur de lecture.
+  useEffect(() => {
+    if (track?.provider !== "spotify" || !track.spotifyUri) return;
+    const host = spotifyEmbedHostRef.current;
+    if (!host) return;
+    let disposed = false;
+    let ctrl: SpotifyEmbedController | null = null;
+    spotifyWasPlayingRef.current = false;
+    host.innerHTML = "";
+    loadSpotifyEmbedApi()
+      .then((api) => {
+        if (disposed) return;
+        api.createController(host, { uri: track.spotifyUri, width: "100%", height: 80 }, (c) => {
+          if (disposed) {
+            c.destroy?.();
+            return;
+          }
+          ctrl = c;
+          spotifyCtrlRef.current = c;
+          const tryStart = () => {
+            if (!shouldPlayRef.current) return;
+            try {
+              shouldPlayRef.current = false;
+              c.play();
+            } catch {
+              shouldPlayRef.current = true;
+            }
+          };
+          c.addListener("ready", tryStart);
+          // Lancement immédiat demandé par le clic : certains navigateurs
+          // émettent « ready » avant même le rappel de création.
+          tryStart();
+          c.addListener("playback_update", (e) => {
+            const d = e.data ?? {};
+            const pos = (d.position ?? 0) / 1000;
+            const dur = (d.duration ?? track.duration * 1000) / 1000;
+            const paused = !!d.isPaused;
+            setTime(Number.isFinite(pos) ? pos : 0);
+            if (Number.isFinite(dur) && dur > 0) setDuration(dur);
+            setPlaying(!paused);
+            if (!paused) {
+              if (!spotifyWasPlayingRef.current) {
+                spotifyWasPlayingRef.current = true;
+                setAudioError(false);
+                setHistory((prev) => pushMusicHistory(track, prev));
+                saveCurrentTrack(track);
+              }
+            } else {
+              spotifyWasPlayingRef.current = false;
+            }
+          });
+          c.addListener("playback_error", () => {
+            setPlaying(false);
+            setAudioError(true);
+          });
+        });
+      })
+      .catch(() => {
+        if (disposed) return;
+        setPlaying(false);
+        setAudioError(true);
+      });
+    return () => {
+      disposed = true;
+      try {
+        ctrl?.destroy?.();
+      } catch {
+        /* déjà retiré */
+      }
+      spotifyCtrlRef.current = null;
+      host.innerHTML = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track?.id, track?.provider]);
+
   // Métadonnées système (Dynamic Island / centre de contrôle du téléphone).
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !track) return;
@@ -358,7 +553,7 @@ export default function TopNavDockTools({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
-          album: track.album || "Apple Music",
+          album: track.album || (track.provider === "spotify" ? "Spotify" : "Apple Music"),
           artwork: track.artwork
             ? [{ src: track.artwork, sizes: "600x600", type: "image/jpeg" }]
             : [],
@@ -368,6 +563,31 @@ export default function TopNavDockTools({
       /* API absente : sans effet */
     }
   }, [track]);
+
+  const handleSpotifyConnect = async () => {
+    setSpotifyNotice(null);
+    if (!spotifyConfigured()) {
+      setSpotifyNotice(t("dock.spotifyNotConfigured"));
+      return;
+    }
+    setSpotifyBusy(true);
+    try {
+      const started = await beginSpotifyConnect();
+      if (!started) {
+        setSpotifyBusy(false);
+        setSpotifyNotice(t("dock.spotifyNotConfigured"));
+      }
+    } catch {
+      setSpotifyBusy(false);
+      setSpotifyNotice(t("dock.spotifyAuthError"));
+    }
+  };
+
+  const handleSpotifyDisconnect = () => {
+    disconnectSpotify();
+    setSpotifyProfile(null);
+    setSpotifyNotice(null);
+  };
 
   const selectTrack = (next: DockTrack) => {
     if (next.id === track?.id) {
@@ -385,6 +605,14 @@ export default function TopNavDockTools({
     const next = list[(idx + dir + list.length) % list.length];
     if (!next) return;
     if (next.id === track?.id) {
+      if (track?.provider === "spotify") {
+        const ctrl = spotifyCtrlRef.current;
+        if (ctrl) {
+          ctrl.seek(0);
+          ctrl.play();
+        }
+        return;
+      }
       const audio = audioRef.current;
       if (audio) {
         audio.currentTime = 0;
@@ -396,6 +624,14 @@ export default function TopNavDockTools({
   };
 
   const seekBy = (delta: number) => {
+    if (track?.provider === "spotify") {
+      const ctrl = spotifyCtrlRef.current;
+      if (!ctrl) return;
+      const next = Math.max(0, Math.min(duration || 0, time + delta));
+      ctrl.seek(next);
+      setTime(next);
+      return;
+    }
     const audio = audioRef.current;
     if (!audio) return;
     audio.currentTime = Math.min(
@@ -930,100 +1166,179 @@ export default function TopNavDockTools({
               </span>
               <div className="tv-dk-now-title">{track?.title ?? t("dock.pickTrack")}</div>
               <div className="tv-dk-now-artist">{track ? track.artist : t("dock.musicSource")}</div>
-              {audioError && <span className="tv-dk-warn">{t("dock.playError")}</span>}
+              {audioError && (
+                <span className="tv-dk-warn">
+                  {isSpotifyTrack ? t("dock.spotifyPlayError") : t("dock.playError")}
+                </span>
+              )}
+              {isSpotifyTrack && track?.sourceUrl && (
+                <a
+                  className="tv-dk-spotify-link"
+                  href={track.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {t("dock.spotifyOpen")}
+                </a>
+              )}
             </div>
           </div>
 
-          <div className="tv-dk-progress">
-            <span className="tv-num">{fmtTime(time)}</span>
-            <input
-              type="range"
-              min={0}
-              max={duration || 0.01}
-              step={0.1}
-              value={Math.min(time, duration || 0)}
-              aria-label={t("dock.progress")}
-              disabled={!track}
-              onChange={(e) => {
-                const audio = audioRef.current;
-                const next = Number(e.target.value);
-                if (audio) audio.currentTime = next;
-                setTime(next);
-              }}
-            />
-            <span className="tv-num">{fmtTime(duration)}</span>
+          {isSpotifyTrack && <div className="tv-dk-spotify-embed" ref={spotifyEmbedHostRef} />}
+
+          {!isSpotifyTrack && (
+            <>
+              <div className="tv-dk-progress">
+                <span className="tv-num">{fmtTime(time)}</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={duration || 0.01}
+                  step={0.1}
+                  value={Math.min(time, duration || 0)}
+                  aria-label={t("dock.progress")}
+                  disabled={!track}
+                  onChange={(e) => {
+                    const audio = audioRef.current;
+                    const next = Number(e.target.value);
+                    if (audio) audio.currentTime = next;
+                    setTime(next);
+                  }}
+                />
+                <span className="tv-num">{fmtTime(duration)}</span>
+              </div>
+
+              <div className="tv-dk-controls">
+                <button
+                  type="button"
+                  className="tv-dk-ctrl"
+                  aria-label={t("dock.back10")}
+                  title={t("dock.back10")}
+                  onClick={() => seekBy(-10)}
+                >
+                  <RotateCcw size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="tv-dk-ctrl"
+                  aria-label={t("dock.prev")}
+                  title={t("dock.prev")}
+                  onClick={() => stepTrack(-1)}
+                >
+                  <span className="tv-dk-ctrl-text">‹</span>
+                </button>
+                <button
+                  type="button"
+                  className="tv-dk-play"
+                  aria-label={playing ? t("dock.pause") : t("dock.play")}
+                  title={playing ? t("dock.pause") : t("dock.play")}
+                  onClick={togglePlay}
+                  disabled={!track}
+                >
+                  {playing ? <Pause size={18} /> : <Play size={18} />}
+                </button>
+                <button
+                  type="button"
+                  className="tv-dk-ctrl"
+                  aria-label={t("dock.next")}
+                  title={t("dock.next")}
+                  onClick={() => stepTrack(1)}
+                >
+                  <span className="tv-dk-ctrl-text">›</span>
+                </button>
+                <button
+                  type="button"
+                  className={cn("tv-dk-ctrl", repeat && "is-active")}
+                  aria-label={t("dock.repeatTrack")}
+                  title={t("dock.repeatTrack")}
+                  aria-pressed={repeat}
+                  onClick={toggleRepeat}
+                >
+                  <Repeat2 size={15} />
+                </button>
+              </div>
+
+              <div className="tv-dk-volume">
+                <button
+                  type="button"
+                  className="tv-dk-iconbtn"
+                  aria-label={volume === 0 ? t("dock.unmute") : t("dock.mute")}
+                  onClick={() => setVolume(volume === 0 ? 0.8 : 0)}
+                >
+                  {volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                </button>
+                <input
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={volume}
+                  aria-label={t("dock.volume")}
+                  onChange={(e) => setVolume(Number(e.target.value))}
+                />
+                <span className="tv-dk-vol-pct tv-num">{Math.round(volume * 100)}%</span>
+              </div>
+            </>
+          )}
+
+          <div className="tv-dk-quickrow" role="group" aria-label={t("dock.quickSettings")}>
+            <span className="tv-dk-sronly">{t("dock.quickSettings")}</span>
+            <div className="tv-dk-qtiles">
+              <button
+                type="button"
+                role="switch"
+                aria-checked={dnd}
+                className={cn("tv-dk-qtile", dnd && "is-on")}
+                onClick={toggleDnd}
+              >
+                <BellOff size={14} />
+                <span className="tv-dk-qtile-label">{t("dock.doNotDisturb")}</span>
+                <span className={cn("tv-dk-switch tv-dk-switch-sm", dnd && "is-on")} aria-hidden>
+                  <span className="tv-dk-knob" />
+                </span>
+              </button>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={sfx}
+                className={cn("tv-dk-qtile", sfx && "is-on")}
+                onClick={toggleSfx}
+              >
+                <Volume2 size={14} />
+                <span className="tv-dk-qtile-label">{t("dock.sound")}</span>
+                <span className={cn("tv-dk-switch tv-dk-switch-sm", sfx && "is-on")} aria-hidden>
+                  <span className="tv-dk-knob" />
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div className="tv-dk-controls">
-            <button
-              type="button"
-              className="tv-dk-ctrl"
-              aria-label={t("dock.back10")}
-              title={t("dock.back10")}
-              onClick={() => seekBy(-10)}
-            >
-              <RotateCcw size={15} />
-            </button>
-            <button
-              type="button"
-              className="tv-dk-ctrl"
-              aria-label={t("dock.prev")}
-              title={t("dock.prev")}
-              onClick={() => stepTrack(-1)}
-            >
-              <span className="tv-dk-ctrl-text">‹</span>
-            </button>
-            <button
-              type="button"
-              className="tv-dk-play"
-              aria-label={playing ? t("dock.pause") : t("dock.play")}
-              title={playing ? t("dock.pause") : t("dock.play")}
-              onClick={togglePlay}
-              disabled={!track}
-            >
-              {playing ? <Pause size={18} /> : <Play size={18} />}
-            </button>
-            <button
-              type="button"
-              className="tv-dk-ctrl"
-              aria-label={t("dock.next")}
-              title={t("dock.next")}
-              onClick={() => stepTrack(1)}
-            >
-              <span className="tv-dk-ctrl-text">›</span>
-            </button>
-            <button
-              type="button"
-              className={cn("tv-dk-ctrl", repeat && "is-active")}
-              aria-label={t("dock.repeatTrack")}
-              title={t("dock.repeatTrack")}
-              aria-pressed={repeat}
-              onClick={toggleRepeat}
-            >
-              <Repeat2 size={15} />
-            </button>
+          <div className={cn("tv-dk-spotify", spotifyConnected && "is-connected")}>
+            <span className="tv-dk-spotify-brand">
+              <SpotifyMark size={14} />
+              Spotify
+            </span>
+            {spotifyConnected ? (
+              <>
+                <span className="tv-dk-spotify-name">
+                  {spotifyProfile?.name ?? t("dock.spotifyConnected")}
+                </span>
+                <button type="button" className="tv-dk-more" onClick={handleSpotifyDisconnect}>
+                  {t("dock.spotifyDisconnect")}
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                className="tv-dk-pillbtn tv-dk-spotify-btn"
+                onClick={() => void handleSpotifyConnect()}
+                disabled={spotifyBusy}
+              >
+                {t("dock.spotifyConnect")}
+              </button>
+            )}
           </div>
-
-          <div className="tv-dk-volume">
-            <button
-              type="button"
-              className="tv-dk-iconbtn"
-              aria-label={volume === 0 ? t("dock.unmute") : t("dock.mute")}
-              onClick={() => setVolume(volume === 0 ? 0.8 : 0)}
-            >
-              {volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-            </button>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              aria-label={t("dock.volume")}
-              onChange={(e) => setVolume(Number(e.target.value))}
-            />
-            <span className="tv-dk-vol-pct tv-num">{Math.round(volume * 100)}%</span>
-          </div>
+          {spotifyNotice && <p className="tv-dk-warn tv-dk-spotify-note">{spotifyNotice}</p>}
 
           <div className="tv-dk-search-field tv-dk-music-search">
             <Search size={15} />
@@ -1068,6 +1383,24 @@ export default function TopNavDockTools({
                     {t(m.labelKey)}
                   </button>
                 ))}
+                {spotifyConnected && (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={feedMood === "spotify" && musicTab === "discover"}
+                    className={cn(
+                      "tv-dk-mood tv-dk-mood-spotify",
+                      feedMood === "spotify" && musicTab === "discover" && "is-active",
+                    )}
+                    onClick={() => {
+                      setMusicTab("discover");
+                      if (feedMood !== "spotify" || feedError || !tracks.length) loadSpotifyFeed();
+                    }}
+                  >
+                    <SpotifyMark size={11} />
+                    {t("dock.spotifyMood")}
+                  </button>
+                )}
               </div>
               <div className="tv-dk-seg">
                 <button
@@ -1106,7 +1439,8 @@ export default function TopNavDockTools({
                     // Relance la même recherche en repassant par l'effet.
                     setMusicQuery((q) => q + " ");
                     window.setTimeout(() => setMusicQuery((q) => q.trim()), 0);
-                  } else loadMood(mood);
+                  } else if (feedMood === "spotify") loadSpotifyFeed();
+                  else loadMood(mood);
                 }}
               >
                 <RefreshCw size={13} />
@@ -1175,37 +1509,9 @@ export default function TopNavDockTools({
             </div>
           )}
 
-          <div className="tv-dk-group">{t("dock.quickSettings")}</div>
-          <div className="tv-dk-qtiles">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={dnd}
-              className={cn("tv-dk-qtile", dnd && "is-on")}
-              onClick={toggleDnd}
-            >
-              <BellOff size={14} />
-              <span className="tv-dk-qtile-label">{t("dock.doNotDisturb")}</span>
-              <span className={cn("tv-dk-switch tv-dk-switch-sm", dnd && "is-on")} aria-hidden>
-                <span className="tv-dk-knob" />
-              </span>
-            </button>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={sfx}
-              className={cn("tv-dk-qtile", sfx && "is-on")}
-              onClick={toggleSfx}
-            >
-              <Volume2 size={14} />
-              <span className="tv-dk-qtile-label">{t("dock.sound")}</span>
-              <span className={cn("tv-dk-switch tv-dk-switch-sm", sfx && "is-on")} aria-hidden>
-                <span className="tv-dk-knob" />
-              </span>
-            </button>
+          <div className="tv-dk-source">
+            {spotifyConnected ? t("dock.musicSourceSpotify") : t("dock.musicSource")}
           </div>
-
-          <div className="tv-dk-source">{t("dock.musicSource")}</div>
         </div>
       ),
     },
@@ -1215,7 +1521,7 @@ export default function TopNavDockTools({
     <>
       <audio
         ref={audioRef}
-        src={track?.previewUrl}
+        src={track?.provider === "spotify" ? undefined : track?.previewUrl}
         preload="metadata"
         onPlay={() => {
           setPlaying(true);
@@ -1236,7 +1542,7 @@ export default function TopNavDockTools({
         }}
         onError={() => {
           setPlaying(false);
-          if (track) setAudioError(true);
+          if (track && track.provider !== "spotify") setAudioError(true);
         }}
       />
       <MorphingDock
