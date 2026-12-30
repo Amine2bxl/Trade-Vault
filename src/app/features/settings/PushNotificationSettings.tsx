@@ -53,6 +53,25 @@ export function PushNotificationSettings() {
   const sendPush = useServerFn(sendPushToSelf);
   const [isSending, setIsSending] = useState(false);
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
+  const [dnd, setDnd] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tv:dnd") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const toggleDnd = () => {
+    setDnd((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("tv:dnd", String(next));
+      } catch {
+        /* stockage indisponible */
+      }
+      window.dispatchEvent(new CustomEvent("tv:dnd-change", { detail: next }));
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!user?.id) return;
@@ -123,6 +142,12 @@ export function PushNotificationSettings() {
 
   return (
     <div className="space-y-5">
+      <SettingsGroup title={t("push.doNotDisturbTitle")}>
+        <SettingsRow label={t("push.doNotDisturb")} hint={t("push.doNotDisturbHint")}>
+          <Toggle on={dnd} onChange={toggleDnd} label={t("push.doNotDisturb")} />
+        </SettingsRow>
+      </SettingsGroup>
+
       <SettingsGroup title={t("push.categories")}>
         {NOTIF_PREF_KEYS.map((key) => {
           const row = ROWS.find((r) => r.key === key)!;
