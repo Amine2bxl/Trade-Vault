@@ -6,7 +6,7 @@ import type { DockTrack } from "./dockMusic";
  *
  * Prérequis : une application Spotify Developer avec le Client ID dans
  * `VITE_SPOTIFY_CLIENT_ID` et l'URL de redirection exacte
- * `${window.location.origin}/` (ou `VITE_SPOTIFY_REDIRECT_URI`) déclarée dans
+ * `${window.location.origin}/settings` (ou `VITE_SPOTIFY_REDIRECT_URI`) déclarée dans
  * le tableau de bord Spotify. Le Client ID est public par nature ; aucun
  * client secret n'est utilisé.
  *
@@ -63,7 +63,7 @@ export function spotifyRedirectUri(): string {
   const env = String(import.meta.env.VITE_SPOTIFY_REDIRECT_URI ?? "").trim();
   if (env) return env;
   if (typeof window === "undefined") return "";
-  return `${window.location.origin}/`;
+  return `${window.location.origin}/settings`;
 }
 
 export interface SpotifyAuth {
