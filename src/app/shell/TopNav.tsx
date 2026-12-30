@@ -251,6 +251,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
               hoverEffect="fill"
               indicator="dot"
               collapse="never"
+              foldLabels
               ariaLabel={t("nav.groupNavigate")}
               style={PILL_NAV_STYLE}
             />

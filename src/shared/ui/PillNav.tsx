@@ -69,6 +69,7 @@ export interface PillNavProps {
   stretch?: number;
   intro?: boolean;
   collapse?: CollapseName;
+  foldLabels?: boolean;
   onMenuToggle?: (open: boolean) => void;
   ariaLabel?: string;
   className?: string;
@@ -252,6 +253,7 @@ export function PillNav({
   stretch = 0.5,
   intro = true,
   collapse = "auto",
+  foldLabels = false,
   onMenuToggle,
   ariaLabel = "Main",
   className = "",
@@ -277,6 +279,7 @@ export function PillNav({
   const pendingRef = useRef<boolean | null>(null);
   const [selected, setSelected] = useState(defaultActiveIndex);
   const [collapsed, setCollapsed] = useState(collapse === "always");
+  const [expandedIndex, setExpandedIndex] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   const [panelShown, setPanelShown] = useState(false);
 
@@ -801,6 +804,7 @@ export function PillNav({
   };
 
   const choose = (item: PillNavItem, index: number, event: ClickEvt) => {
+    if (foldLabels) setExpandedIndex((cur) => (cur === index ? null : index));
     onItemClick?.(item, index, event);
     if (!controlled) setSelected(index);
   };
@@ -827,10 +831,10 @@ export function PillNav({
     );
   };
 
-  const face = (item: PillNavItem) => (
+  const face = (item: PillNavItem, index: number) => (
     <>
       {item.icon}
-      {item.label}
+      {(!foldLabels || expandedIndex === index) && item.label}
     </>
   );
 
@@ -889,10 +893,10 @@ export function PillNav({
                     },
                     <>
                       {fill && <span className={FILL} aria-hidden="true" />}
-                      <span className={FACE}>{face(item)}</span>
+                      <span className={FACE}>{face(item, index)}</span>
                       {fill && (
                         <span className={FACE_ALT} aria-hidden="true">
-                          {face(item)}
+                          {face(item, index)}
                         </span>
                       )}
                     </>,
@@ -905,7 +909,7 @@ export function PillNav({
               <div ref={inkRef} className={INK} aria-hidden="true">
                 {items.map((item, index) => (
                   <span key={`${item.label}-${index}`} className={INK_ITEM}>
-                    {face(item)}
+                    {face(item, index)}
                   </span>
                 ))}
               </div>
@@ -951,7 +955,7 @@ export function PillNav({
                       onMenuToggle?.(false);
                     },
                   },
-                  face(item),
+                  face(item, index),
                 )}
               </li>
             ))}
@@ -964,7 +968,7 @@ export function PillNav({
         <div ref={measureListRef} className={LIST}>
           {items.map((item, index) => (
             <span key={`${item.label}-${index}`} className={INK_ITEM}>
-              {face(item)}
+              {face(item, index)}
             </span>
           ))}
         </div>

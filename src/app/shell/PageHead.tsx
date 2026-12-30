@@ -1,10 +1,9 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { Page } from "../types";
 import { cn } from "@/shared/ui/cn";
 import { PAGE_WIDTH } from "@/shared/ui/tokens";
 import { AmbientField } from "@/shared/ui/AmbientField";
-import { PAGE_META, SECTION_META, pagesOfSection, sectionForPage } from "./navigation";
-import { preloadPage } from "./pageModules";
+import { PAGE_META } from "./navigation";
 import { useT } from "../i18n/LanguageContext";
 
 /**
@@ -47,48 +46,9 @@ export default function PageHead({
           </div>
           {actions && <div className="app-page-actions">{actions}</div>}
         </div>
-        <SectionPages page={page} setPage={setPage} />
         {lead && <div className="app-page-lead">{lead}</div>}
       </div>
     </>
   );
 }
 
-/** Les pages de l'espace ouvert. Des liens de navigation, pas des onglets. */
-function SectionPages({ page, setPage }: { page: Page; setPage: (p: Page) => void }) {
-  const { t } = useT();
-  const section = sectionForPage(page);
-  const pages = section ? pagesOfSection(section) : [];
-  const rowRef = useRef<HTMLElement>(null);
-
-  // Sur téléphone la rangée défile : la page ouverte reste visible.
-  useEffect(() => {
-    const row = rowRef.current;
-    const on = row?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!row || !on) return;
-    row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
-  }, [page]);
-
-  if (!section || pages.length < 2) return null;
-  return (
-    <nav
-      ref={rowRef}
-      className="tv-subnav app-section-pages"
-      aria-label={t(SECTION_META[section].labelKey)}
-    >
-      {pages.map((id) => (
-        <button
-          key={id}
-          type="button"
-          aria-current={id === page ? "page" : undefined}
-          className={cn("tv-subnav-item", id === page && "tv-subnav-item-active")}
-          onPointerEnter={() => preloadPage(id)}
-          onFocus={() => preloadPage(id)}
-          onClick={() => setPage(id)}
-        >
-          {t(PAGE_META[id].labelKey)}
-        </button>
-      ))}
-    </nav>
-  );
-}
