@@ -561,7 +561,7 @@ const fr: Dict = {
   "missed.reason.other": "Non précisée",
   "jarvis.conversation": "Conversation",
   "assistant.title": "Jarvis",
-  "jarvis.newConversation": "Nouvelle conversation",
+  "jarvis.newConversation": "Nouvelle discussion",
   "jarvis.listen": "Écouter",
   "jarvis.stopListening": "Stop",
   "jarvis.composerPlaceholder": "Parle à Jarvis…",

@@ -576,7 +576,7 @@ const en = {
 
   // Jarvis (floating panel)
   "assistant.title": "Jarvis",
-  "jarvis.newConversation": "New conversation",
+  "jarvis.newConversation": "New chat",
   "jarvis.listen": "Listen",
   "jarvis.stopListening": "Stop",
   "jarvis.composerPlaceholder": "Talk to Jarvis…",
