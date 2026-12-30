@@ -6331,6 +6331,14 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   box-shadow: none;
 }
 /* Le carrousel des captures défile au doigt, sans barre de défilement. */
+/* Captures : rendu net au redimensionnement (miniatures, aperçu, zoom). */
+.tv-shot-img {
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: high-quality;
+  -webkit-user-drag: none;
+  user-select: none;
+}
+
 .tv-shot-track {
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;

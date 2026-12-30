@@ -4,12 +4,12 @@
 // 3840 px sur le grand côté : une capture 4K UHD reste en 4K dans la
 // bibliothèque des trades (un graphique doit rester lisible en plein écran).
 const MAX_EDGE = 3840;
-const QUALITY = 0.92; // keeps candlestick text crisp while staying reasonable in size
+const QUALITY = 0.95; // très haute qualité : le texte des bougies reste net même zoomé
 // Le bucket `trade-screenshots` accepte 5 Mo par fichier tant que la migration
 // des pièces jointes n'est pas appliquée : au-delà, on réessaie plus léger
 // plutôt que de perdre la capture.
 const MAX_BYTES = 4.5 * 1024 * 1024;
-const FALLBACK_QUALITIES = [0.82, 0.72, 0.62];
+const FALLBACK_QUALITIES = [0.88, 0.8, 0.7, 0.6];
 
 function drawToCanvas(file: File, maxEdge = MAX_EDGE): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
