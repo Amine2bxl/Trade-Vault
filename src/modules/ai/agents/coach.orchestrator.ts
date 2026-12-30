@@ -49,6 +49,7 @@ import {
 import {
   SLOT_POLICY,
   TIER_SLOT,
+  chosenModelChain,
   modelRoutingEnabled,
   slotChain,
   type ModelSlot,
@@ -117,6 +118,8 @@ export interface OrchestrateOptions {
   prefetch: boolean;
   /** Fournisseurs injectés (tests) : remplacent toutes les chaînes de niveau. */
   providers?: AIProvider[];
+  /** Modèle gratuit choisi dans le PromptBar (`fournisseur:modèle`), absent = auto. */
+  modelKey?: string;
   /** Validation + réparation des chiffres (défaut : actives). */
   validate?: boolean;
   /** Budget de temps de la question, en ms (défaut : `QUESTION_BUDGET_MS`). */
@@ -416,7 +419,12 @@ export async function orchestrateCoach(
     // les outils utiles.
     slot = jarvisNqSlot(route, channel);
     const policy = SLOT_POLICY[slot];
-    const providers = opts.providers ?? slotChain(slot);
+    // Un modèle choisi dans le PromptBar part en tête de la chaîne ; les
+    // fournisseurs de secours restent derrière. Sans choix (ou clé inconnue /
+    // fournisseur non configuré), la chaîne habituelle du niveau s'applique.
+    const providers = opts.modelKey
+      ? (chosenModelChain(opts.modelKey, slot, opts.providers) ?? opts.providers ?? slotChain(slot))
+      : (opts.providers ?? slotChain(slot));
     const offered = new Set(opts.modelTools);
     // AUTONOME : au-delà des outils du plan, le modèle a toute la boîte de
     // lecture et décide lui-même s'il a besoin du journal.

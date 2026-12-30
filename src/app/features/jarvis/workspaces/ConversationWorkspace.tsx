@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, Eraser, RotateCcw, Square, Volume2, Zap } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
-import PromptBar from "../PromptBar";
+import PromptBar, { type PromptBarModel } from "../PromptBar";
 import Composer from "../Composer";
 import { ChartLineData01Icon, File02Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 import { VoiceBar } from "../components/VoiceBar";
@@ -23,7 +23,7 @@ import { numericText } from "@/shared/ui/NumericText";
 import TypedAnswer from "../TypedAnswer";
 import { setJarvisActivity } from "../activity";
 import { useJarvisVoice } from "../jarvisVoice";
-import { askCoach } from "@/backend/coach.functions";
+import { askCoach, getJarvisModels } from "@/backend/coach.functions";
 import { extractMemory } from "@/backend/memory.functions";
 import { buildCoachV1Payload, recentTrades, seedProfileMemory } from "../aiContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -99,7 +99,8 @@ const JARVIS_COMMANDS = [
   { key: "plan", name: "/plan", description: "Un plan de 3 étapes pour la semaine" },
 ];
 
-const JARVIS_MODELS = [{ key: "jarvis", name: "Jarvis", tag: "Coach" }];
+const FALLBACK_MODELS: PromptBarModel[] = [{ key: "auto", name: "Jarvis Auto", tag: "Auto" }];
+const MODEL_STORAGE_KEY = "tv:jarvis:model";
 const JARVIS_EFFORTS = ["Rapide", "Standard", "Approfondi"];
 
 function genId(): string {
@@ -328,6 +329,49 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     [context.trades, rules, goalCtx.startingBalance, goalCtx.stats.totalPnl, verifiedBalances],
   );
   const conversationId = context.conversationId ?? null;
+
+  /* SÉLECTEUR DE MODÈLE : le serveur dit quels modèles gratuits sont réellement
+     joignables (clés configurées côté serveur) ; le choix est gardé par
+     navigateur. « auto » laisse Jarvis choisir selon la difficulté. */
+  const [jarvisModels, setJarvisModels] = useState<PromptBarModel[]>(FALLBACK_MODELS);
+  const [modelChoice, setModelChoice] = useState("auto");
+  const modelChoiceRef = useRef("auto");
+  useEffect(() => {
+    let alive = true;
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(MODEL_STORAGE_KEY);
+    } catch {
+      /* stockage privé */
+    }
+    Promise.resolve(getJarvisModels())
+      .then((res) => {
+        if (!alive) return;
+        const list =
+          Array.isArray(res?.models) && res.models.length > 0 ? res.models : FALLBACK_MODELS;
+        const validStored = stored && list.some((m) => m.key === stored) ? stored : null;
+        const preferred = res?.defaultKey && list.some((m) => m.key === res.defaultKey);
+        const next = validStored ?? (preferred ? res.defaultKey : list[0].key);
+        setJarvisModels(list);
+        setModelChoice(next);
+        modelChoiceRef.current = next;
+      })
+      .catch(() => {
+        /* serveur injoignable : « auto » suffit, la question dira l'erreur */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const pickModel = useCallback((key: string) => {
+    setModelChoice(key);
+    modelChoiceRef.current = key;
+    try {
+      localStorage.setItem(MODEL_STORAGE_KEY, key);
+    } catch {
+      /* stockage privé */
+    }
+  }, []);
   // Intention / réflexion / session - chargées UNE FOIS par jeu de trades
   // (bulk, 2 requêtes) et lues à chaque question. La session et les capteurs
   /// du coach (6I) ne doivent jamais ralentir l'envoi : des refs, pas du state.
@@ -801,7 +845,11 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   /** Pose une question. Rend `false` quand rien n'est parti (quota, fil pas
    *  prêt) - le mode vocal doit le savoir pour ne pas attendre une réponse. */
   const ask = useCallback(
-    async (q: string, channel: "text" | "voice" = "text"): Promise<boolean> => {
+    async (
+      q: string,
+      channel: "text" | "voice" = "text",
+      selectedModel?: string,
+    ): Promise<boolean> => {
       const query = q.trim();
       // Le fil est créé à l'ouverture (AiAssistant) : on n'envoie pas avant,
       // sinon la question ne serait enregistrée nulle part.
@@ -897,6 +945,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
          pendant l'analyse ne la perd plus. La réponse est remise à la
          conversation affichée si elle écoute, sinon écrite dans la
          conversation stockée. */
+      const chosenModel = selectedModel ?? modelChoiceRef.current;
       const run = async (): Promise<JarvisResult> => {
         const call = () =>
           askCoach({
@@ -906,6 +955,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
               // était coupée à 500 caractères, et sa fin - souvent la vraie
               // question - n'arrivait jamais à Jarvis.
               question: query.slice(0, AI_LIMITS.question),
+              ...(chosenModel && chosenModel !== "auto" ? { model: chosenModel } : {}),
               channel,
               accountId,
               currency: getCurrency(),
@@ -1467,13 +1517,16 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
               onValueChange={setQuestion}
               sources={JARVIS_SOURCES}
               commands={JARVIS_COMMANDS}
-              models={JARVIS_MODELS}
+              models={jarvisModels}
+              defaultModel={modelChoice}
+              onModelChange={pickModel}
               efforts={JARVIS_EFFORTS}
               busy={loading}
-              onSend={(text) => {
+              onSend={(text, meta) => {
                 followRef.current = true;
                 setShowLatest(false);
-                void ask(resolveCommand(text));
+                const chosen = meta?.model?.key ?? modelChoiceRef.current;
+                void ask(resolveCommand(text), "text", chosen);
               }}
               onDictate={
                 SpeechRecognitionCtor

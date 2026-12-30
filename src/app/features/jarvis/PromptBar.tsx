@@ -56,6 +56,8 @@ interface PromptBarProps {
   commands?: PromptBarCommand[];
   models?: PromptBarModel[];
   defaultModel?: string;
+  /** Appelé quand l'utilisateur choisit un modèle dans le sélecteur. */
+  onModelChange?: (key: string) => void;
   efforts?: string[];
   defaultEffort?: string;
   onEffortChange?: (effort: string) => void;
@@ -251,6 +253,7 @@ export default function PromptBar({
   commands = DEFAULT_COMMANDS,
   models = DEFAULT_MODELS,
   defaultModel = "",
+  onModelChange,
   efforts = DEFAULT_EFFORTS,
   defaultEffort = "",
   onEffortChange,
@@ -294,9 +297,15 @@ export default function PromptBar({
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<string[]>([]);
   const [modelKey, setModelKey] = useState(defaultModel);
+  // Les modèles disponibles arrivent du serveur après le premier rendu :
+  // on recale le choix par défaut dès qu'il fait partie de la liste.
+  useEffect(() => {
+    if (defaultModel && models.some((m) => m.key === defaultModel)) setModelKey(defaultModel);
+  }, [defaultModel, models]);
   const [plusOpen, setPlusOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
   const [effortOpen, setEffortOpen] = useState(false);
+  const [menuDown, setMenuDown] = useState(false);
   const [selection, setEffortIndex] = useState(() => {
     const i = efforts.indexOf(defaultEffort);
     return i >= 0 ? i : Math.max(0, Math.floor((efforts.length - 1) / 2));
@@ -320,6 +329,15 @@ export default function PromptBar({
     if (open === "model") return models;
     return [];
   }, [open, query, sources, commands, models]);
+  // Le panneau s'ouvre vers le haut par défaut ; quand le PromptBar est près
+  // du haut de l'écran (page Jarvis vide), il s'ouvre vers le bas pour que la
+  // longue liste de modèles reste entièrement visible et défilable.
+  useEffect(() => {
+    if (!open || !rootRef.current) return;
+    const r = rootRef.current.getBoundingClientRect();
+    const wanted = Math.min(340, window.innerHeight * 0.5);
+    setMenuDown(r.top < wanted + 16 && window.innerHeight - r.bottom > r.top);
+  }, [open]);
   const cursor = Math.min(active, Math.max(0, list.length - 1));
   const canSend = draft.trim().length > 0 || attachments.length > 0;
   const armed = busy || canSend;
@@ -540,6 +558,7 @@ export default function PromptBar({
   const pick = (row: PromptBarSource | PromptBarCommand | PromptBarModel) => {
     if (open === "model") {
       setModelKey(row.key);
+      onModelChange?.(row.key);
       setModelOpen(false);
       focusInput();
       return;
@@ -672,6 +691,7 @@ export default function PromptBar({
                   : "Effort"
           }
           data-kind={open}
+          data-placement={menuDown ? "down" : "up"}
         >
           {open === "effort" ? (
             <>

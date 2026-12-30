@@ -5,6 +5,7 @@ import {
   type ReasoningLevel,
 } from "@/modules/ai-provider";
 import type { RouteTier } from "../router/route";
+import { AUTO_MODEL_KEY, parseFreeModelKey } from "../free-models";
 
 /**
  * LES NIVEAUX DE MODÈLE - la meilleure intelligence au coût le plus juste.
@@ -213,6 +214,31 @@ export function pinToSlot(candidate: SlotCandidate, slot: ModelSlot): AIProvider
 /** La chaîne prête à l'emploi pour `routeCompletion` / `runWithTools`. */
 export function slotChain(slot: ModelSlot, providers?: AIProvider[]): AIProvider[] {
   return resolveSlotCandidates(slot, providers).map((c) => pinToSlot(c, slot));
+}
+
+/**
+ * La chaîne d'un MODÈLE CHOISI par l'utilisateur dans le sélecteur de Jarvis.
+ *
+ * Le modèle sélectionné part en tête, épinglé sur l'emplacement de la question
+ * (même politique de tokens / délai / outils). Les autres fournisseurs de la
+ * chaîne restent derrière en secours : si le fournisseur choisi tombe (quota
+ * gratuit épuisé, modèle retiré), Jarvis répond quand même au lieu de rendre
+ * une panne. `null` = choix « auto » ou clé inconnue → chaîne habituelle.
+ */
+export function chosenModelChain(
+  key: string | undefined,
+  slot: ModelSlot,
+  providers?: AIProvider[],
+): AIProvider[] | null {
+  if (!key || key === AUTO_MODEL_KEY) return null;
+  const option = parseFreeModelKey(key);
+  if (!option) return null;
+  const configured = providers ?? resolveProviders();
+  const base = configured.find((p) => p.id === option.provider);
+  if (!base) return null;
+  const pinned = pinToSlot({ provider: base, model: option.model }, slot);
+  const fallback = slotChain(slot, configured).filter((p) => p.id !== base.id);
+  return [pinned, ...fallback];
 }
 
 /** Le modèle qu'un emplacement utiliserait en premier - pour le diagnostic. */

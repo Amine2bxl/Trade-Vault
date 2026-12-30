@@ -44,6 +44,7 @@ interface ListedModel {
   id: string;
   context_length?: number;
   supported_parameters?: string[];
+  pricing?: { prompt?: string | number; completion?: string | number };
 }
 
 /**
@@ -499,27 +500,40 @@ export const OpenRouterProvider = createOpenAICompatibleProvider({
   apiKeyEnv: "OPENROUTER_API_KEY",
   baseUrlEnv: "OPENROUTER_BASE_URL",
   modelEnv: "OPENROUTER_MODEL",
-  defaultModel: "deepseek/deepseek-chat-v3-0324:free",
+  defaultModel: "openrouter/free",
   defaultBaseUrl: "https://openrouter.ai/api/v1",
   // Des modèles GRATUITS (la clé n'a pas de crédits), capables d'outils si la
-  // requête en porte. Les grandes familles généralistes passent devant : le
-  // plus grand contexte seul avait élu un modèle réservé à d'autres clients.
+  // requête en porte. Un modèle est gratuit si son slug finit par `:free`,
+  // s'il est le routeur `openrouter/free`, ou si l'API annonce un prix nul.
+  // Les grandes familles généralistes passent devant : le plus grand contexte
+  // seul avait élu un modèle réservé à d'autres clients.
   pickModels: (models, needsTools) => {
     const family = (id: string) => {
       const order = [
-        /deepseek/,
-        /llama-3\.3|llama-4/,
-        /qwen/,
-        /gemini|gemma/,
-        /mistral/,
-        /gpt-oss/,
+        /nemotron|nvidia/,
         /glm|kimi/,
+        /qwen/,
+        /deepseek/,
+        /gemini|gemma/,
+        /gpt-oss|openai/,
+        /llama|mistral/,
+        /intellect|particle|flint/,
       ];
       const i = order.findIndex((re) => re.test(id));
       return i === -1 ? order.length : i;
     };
+    const zero = (v: string | number | undefined) => {
+      if (v === undefined) return false;
+      const n = Number(v);
+      return Number.isFinite(n) && n === 0;
+    };
+    const isFree = (m: ListedModel) =>
+      m.id === "openrouter/free" ||
+      m.id.endsWith(":free") ||
+      (zero(m.pricing?.prompt) && zero(m.pricing?.completion));
     return models
-      .filter((m) => m.id.endsWith(":free"))
+      .filter(isFree)
+      .filter((m) => m.id !== "openrouter/free")
       .filter((m) => !needsTools || (m.supported_parameters ?? []).includes("tools"))
       .sort(
         (a, b) => family(a.id) - family(b.id) || (b.context_length ?? 0) - (a.context_length ?? 0),

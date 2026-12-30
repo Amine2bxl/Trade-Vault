@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireJarvisAccess } from "@/backend/require-pro";
+import { requireJarvisAccess, requireJarvisSideAccess } from "@/backend/require-pro";
 import { orchestrateCoach, traceOfError } from "@/modules/ai/agents/coach.orchestrator";
+import { defaultJarvisModelKey, listJarvisModels } from "@/modules/ai/free-models";
+import { resolveProviders } from "@/modules/ai-provider";
 import { ensureJarvisTools } from "@/backend/ai-tools";
 import { ensureJarvisSources } from "@/backend/ai-tools/sources";
 import { recordAgentRun } from "./telemetry.server";
@@ -26,6 +28,12 @@ import { AI_LIMITS } from "@/domain/ai-limits";
 // de ce module pour le raisonnement de coût derrière chaque borne.
 const CoachAskShape = z.object({
   question: z.string().min(1).max(AI_LIMITS.question),
+  /** Modèle gratuit choisi dans le PromptBar (`fournisseur:modèle`) ; absent = auto. */
+  model: z
+    .string()
+    .max(100)
+    .regex(/^[A-Za-z0-9_.:/-]+$/)
+    .optional(),
   /** `voice` : question posée en conversation vocale - réponse courte, dite. */
   channel: z.enum(["text", "voice"]).optional(),
   language: z.string().min(2).max(8).optional(),
@@ -220,6 +228,10 @@ function parseCoachAsk(input: unknown) {
         ? raw.today
         : undefined,
     accountId: str(raw.accountId, 64),
+    model:
+      typeof raw.model === "string" && /^[A-Za-z0-9_.:/-]{1,100}$/.test(raw.model)
+        ? raw.model
+        : undefined,
     channel: raw.channel === "voice" ? "voice" : undefined,
     conversation,
   });
@@ -253,6 +265,21 @@ function indisponible(language?: string) {
     ? "Je n'arrive pas à réfléchir à cette question pour l'instant - le service d'analyse ne répond pas. Réessaie dans un moment : tes données n'ont rien à voir là-dedans, et je n'ai pas envie de te servir une réponse toute faite en attendant."
     : "I can't think this one through right now - the analysis service isn't responding. Try again in a moment. This has nothing to do with your journal, and I'd rather say so than hand you a canned answer.";
 }
+
+/**
+ * Les modèles gratuits réellement disponibles pour cette instance : le
+ * PromptBar n'affiche que ceux dont le fournisseur a une clé côté serveur.
+ * Aucun secret n'est renvoyé - seulement des noms et des clés de catalogue.
+ */
+export const getJarvisModels = createServerFn({ method: "GET" })
+  .middleware([requireJarvisSideAccess])
+  .handler(() => {
+    const configured = resolveProviders().map((p) => p.id);
+    return {
+      models: listJarvisModels(configured),
+      defaultKey: defaultJarvisModelKey(configured),
+    };
+  });
 
 export const askCoach = createServerFn({ method: "POST" })
   .middleware([requireJarvisAccess])
@@ -335,6 +362,7 @@ export const askCoach = createServerFn({ method: "POST" })
         accountId: data.accountId ?? null,
         modelTools,
         prefetch: registered.length > 0,
+        modelKey: data.model,
       });
       const text = answer.trim();
       if (text) {

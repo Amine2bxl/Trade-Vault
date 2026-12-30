@@ -133,7 +133,7 @@ describe("OpenRouter", () => {
     };
     mockFetch((url, body) => {
       if (url.endsWith("/models")) return { status: 200, body: JSON.stringify(models) };
-      if (body?.model === "deepseek/deepseek-chat-v3-0324:free")
+      if (body?.model === "openrouter/free")
         return { status: 404, body: '{"error":{"message":"No endpoints found"}}' };
       if (body?.model === "meta-llama/llama-3.3-70b-instruct:free")
         return { status: 403, body: '{"error":{"message":"only available on agentic harnesses"}}' };

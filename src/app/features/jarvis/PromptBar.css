@@ -44,8 +44,25 @@
 
 .prompt-bar__menu[data-kind="model"] {
   right: auto;
-  width: min(232px, 100%);
+  width: min(300px, 100%);
   transform-origin: bottom left;
+}
+
+.prompt-bar__menu[data-kind="model"] .prompt-bar__row-name {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.prompt-bar__menu[data-placement="down"] {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform-origin: top center;
+}
+
+.prompt-bar__menu[data-placement="down"][data-kind="model"] {
+  transform-origin: top left;
 }
 
 @keyframes prompt-bar-pop {
