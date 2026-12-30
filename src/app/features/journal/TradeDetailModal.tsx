@@ -1,5 +1,4 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
-import { openTrades } from "@/app/utils/navigate";
 import {
   X,
   Trash2,
@@ -8,7 +7,6 @@ import {
   ChevronRight,
   Star,
   Images,
-  Eye,
   Pencil,
   Share2,
   FileText,
@@ -34,7 +32,7 @@ import {
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import Lightbox from "@/app/components/Lightbox";
-import { Modal, RichTextarea } from "@/shared/ui";
+import { Modal } from "@/shared/ui";
 import { DownloadButton } from "@/shared/ui/DownloadButton";
 import { downloadUrlWithProgress } from "@/app/utils/download";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -43,7 +41,6 @@ import { useIsNarrowNow } from "@/app/hooks/useIsNarrow";
 import TradeDetailSheet from "./TradeDetailSheet";
 import { TradeExecution } from "./TradeExecution";
 import { loadTodaySession } from "@/app/store/sessions";
-import { upsertTrade } from "@/app/store/trades";
 import { sessionFromSnapshot } from "@/app/features/checklist/sessionPlan";
 import {
   assessTrade,
@@ -57,6 +54,7 @@ import {
   TradeIntentFlow,
   TradeMetrics,
   TradeMistakes,
+  TradeNotesEditor,
   TradeRisk,
 } from "./TradeDetailParts";
 
@@ -125,12 +123,6 @@ export default function TradeDetailModal({
     useFavoriteIds(TRADE_FAVORITES_PREF);
   const [lightbox, setLightbox] = useState<{ paths: string[]; index: number } | null>(null);
   const [sharing, setSharing] = useState<Trade | null>(null);
-  // Notes modifiables dans l'aperçu : saisie locale puis enregistrement au
-  // départ du champ. L'aperçu garde la dernière valeur écrite sans attendre
-  // que la liste parente se recharge.
-  const [notesOverride, setNotesOverride] = useState<Record<string, string>>({});
-  const [noteDraft, setNoteDraft] = useState("");
-  const [noteState, setNoteState] = useState<"idle" | "saving" | "saved">("idle");
   // Plusieurs trades dans la même journée : on en montre UN à la fois, choisi
   // par les pastilles de l'en-tête — pas d'empilement qui force à défiler.
   const [activeIdx, setActiveIdx] = useState(0);
@@ -211,16 +203,6 @@ export default function TradeDetailModal({
   const attachmentUrls = useScreenshotUrls(
     trades.flatMap((tr) => normalizeAttachments(tr.attachments).map((a) => a.path)),
   );
-  const richTextLabels = useMemo(
-    () => ({
-      toolbar: t("richText.toolbar"),
-      bold: t("richText.bold"),
-      italic: t("richText.italic"),
-      underline: t("richText.underline"),
-      highlight: t("richText.highlight"),
-    }),
-    [t],
-  );
   const dayPnl = trades.reduce((s, t) => s + t.pnl, 0);
   const d = new Date(date + "T12:00:00");
   const dateStr = d.toLocaleDateString(locale, {
@@ -275,36 +257,17 @@ export default function TradeDetailModal({
     </Suspense>
   );
 
-  // Les notes écrites dans l'aperçu priment sur le snapshot de la liste tant
-  // que le parent ne l'a pas rechargé.
-  const tradesView = trades.map((tr) =>
-    notesOverride[tr.id] !== undefined ? { ...tr, notes: notesOverride[tr.id] } : tr,
-  );
-  const activeTrade = tradesView[Math.min(activeIdx, Math.max(0, tradesView.length - 1))];
-  const activeNotes = activeTrade?.notes ?? "";
-
-  // Le brouillon suit le trade affiché, pas chaque mise à jour de la liste :
-  // une note qu'on vient d'enregistrer ne doit pas relancer l'état « idle ».
-  useEffect(() => {
-    setNoteDraft(activeNotes);
-    setNoteState("idle");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeTrade?.id]);
-
-  const saveNotes = async () => {
-    if (!activeTrade || !userId) return;
-    if (noteDraft === activeNotes) return;
-    setNoteState("saving");
-    try {
-      await upsertTrade(userId, { ...activeTrade, notes: noteDraft });
-      const id = activeTrade.id;
-      const next = noteDraft;
-      setNotesOverride((o) => ({ ...o, [id]: next }));
-      setNoteState("saved");
-    } catch {
-      setNoteState("idle");
-    }
-  };
+  const activeTrade = trades[Math.min(activeIdx, Math.max(0, trades.length - 1))];
+  const activeBe = activeTrade ? isBreakEven(activeTrade) : false;
+  const activeR = activeTrade ? measuredR(activeTrade) : null;
+  const activeTone = activeBe
+    ? "text-slate-300"
+    : (activeTrade?.pnl ?? 0) >= 0
+      ? "text-emerald-400"
+      : "text-red-400";
+  const activeRTone =
+    activeR === null ? "text-slate-500" : activeR >= 0 ? "text-emerald-400" : "text-red-400";
+  const activeSession = activeTrade ? getSessionForTrade(activeTrade) : null;
 
   if (narrow) {
     return (
@@ -343,7 +306,7 @@ export default function TradeDetailModal({
     <Modal
       open
       onClose={onClose}
-      className="max-h-[96vh] overflow-hidden md:h-[min(94dvh,900px)] md:max-w-[1240px] md:max-h-[94vh]"
+      className="tv-tdetail-dialog max-h-[96vh] overflow-hidden md:h-[min(90dvh,860px)] md:max-w-[1200px] md:max-h-[92vh]"
       backdropClassName="bg-black/80"
     >
       <div
@@ -351,171 +314,169 @@ export default function TradeDetailModal({
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
-        {/* ── EN-TÊTE : la journée, sa navigation, ses actions ── */}
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-white/[0.06] px-4 pb-3 pt-3 md:px-6 md:pb-4 md:pt-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <h2 className="tv-num tv-title truncate">{dateStr}</h2>
-              {onToggleFavorite && (
-                <button
-                  type="button"
-                  onClick={onToggleFavorite}
-                  aria-pressed={favorite}
-                  aria-label={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
-                  title={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
-                  className={cn(
-                    "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors",
-                    favorite
-                      ? "text-amber-300 hover:bg-amber-400/10"
-                      : "text-slate-500 hover:bg-white/5 hover:text-amber-200",
-                  )}
-                >
-                  <Star className={cn("h-4 w-4", favorite && "fill-current")} />
-                </button>
-              )}
-            </div>
-            <div className="mt-1 flex flex-wrap items-center gap-1.5">
-              <p className="tv-num mr-1 text-[13px] text-slate-400">
-                {trades.length}{" "}
-                {trades.length !== 1
-                  ? t("tradeDetail.tradesCountSuffix")
-                  : t("tradeDetail.tradeCountSuffix")}
-              </p>
-              {macro.map((ev) => (
-                <span
-                  key={ev}
-                  className="rounded-lg border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-bold text-amber-300"
-                  title={t("tradeDetail.macroHint")}
-                >
-                  {ev}
-                </span>
-              ))}
-              {missed.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => onOpenMissed?.(m)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-[11px] font-bold text-amber-300 transition hover:bg-amber-500/20"
-                >
-                  <Target className="h-3 w-3" />
-                  {t("tradeDetail.missedSetup")}
-                  {m.symbol ? `: ${m.symbol}` : ""}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="flex shrink-0 items-center gap-1.5 md:gap-2.5">
-            {onNavigate && (
-              <div className="flex items-center gap-0.5 rounded-xl border border-[var(--tv-border)] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => onNavigate(-1)}
-                  disabled={!hasPrev}
-                  aria-label={t("common.previous")}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
-                    hasPrev
-                      ? "text-slate-400 hover:bg-white/5 hover:text-white"
-                      : "cursor-not-allowed text-slate-700",
-                  )}
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                {positionLabel && (
-                  <span className="tv-figure tv-figure-secondary min-w-[36px] text-center text-[10px] text-slate-500">
-                    {positionLabel}
+        {/* ── LE HAUT : la journée, ses actions, puis le trade affiché ── */}
+        <header className="shrink-0 border-b border-white/[0.055] px-4 pb-4 pt-4 md:px-7 md:pb-5 md:pt-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <h2 className="tv-num tv-title truncate">{dateStr}</h2>
+                {onToggleFavorite && (
+                  <button
+                    type="button"
+                    onClick={onToggleFavorite}
+                    aria-pressed={favorite}
+                    aria-label={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
+                    title={favorite ? t("calendar.favoriteRemove") : t("calendar.favoriteAdd")}
+                    className={cn(
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition-colors",
+                      favorite
+                        ? "text-amber-300 hover:bg-amber-400/10"
+                        : "text-slate-500 hover:bg-white/5 hover:text-amber-200",
+                    )}
+                  >
+                    <Star className={cn("h-4 w-4", favorite && "fill-current")} />
+                  </button>
+                )}
+              </div>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+                <p className="tv-num text-xs text-slate-500">
+                  {trades.length}{" "}
+                  {trades.length !== 1
+                    ? t("tradeDetail.tradesCountSuffix")
+                    : t("tradeDetail.tradeCountSuffix")}
+                </p>
+                {trades.length > 1 && (
+                  <span
+                    className={cn(
+                      "tv-figure text-xs",
+                      dayPnl >= 0 ? "text-emerald-400" : "text-red-400",
+                    )}
+                  >
+                    {formatPnl(dayPnl)}
                   </span>
                 )}
+                {macro.map((ev) => (
+                  <span
+                    key={ev}
+                    className="rounded-full border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 text-[11px] font-semibold text-amber-300"
+                    title={t("tradeDetail.macroHint")}
+                  >
+                    {ev}
+                  </span>
+                ))}
+                {missed.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => onOpenMissed?.(m)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 transition hover:bg-amber-500/20"
+                  >
+                    <Target className="h-3 w-3" />
+                    {t("tradeDetail.missedSetup")}
+                    {m.symbol ? `: ${m.symbol}` : ""}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5 md:gap-2">
+              {onNavigate && (
+                <div className="flex items-center gap-0.5 rounded-full border border-[var(--tv-border)] p-0.5">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(-1)}
+                    disabled={!hasPrev}
+                    aria-label={t("common.previous")}
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                      hasPrev
+                        ? "text-slate-400 hover:bg-white/5 hover:text-white"
+                        : "cursor-not-allowed text-slate-700",
+                    )}
+                  >
+                    <ChevronLeft className="h-4 w-4" />
+                  </button>
+                  {positionLabel && (
+                    <span className="tv-figure tv-figure-secondary min-w-[36px] text-center text-[10px] text-slate-500">
+                      {positionLabel}
+                    </span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onNavigate(1)}
+                    disabled={!hasNext}
+                    aria-label={t("common.next")}
+                    className={cn(
+                      "flex h-8 w-8 items-center justify-center rounded-full transition-colors",
+                      hasNext
+                        ? "text-slate-400 hover:bg-white/5 hover:text-white"
+                        : "cursor-not-allowed text-slate-700",
+                    )}
+                  >
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              {activeTrade && (
                 <button
                   type="button"
-                  onClick={() => onNavigate(1)}
-                  disabled={!hasNext}
-                  aria-label={t("common.next")}
-                  className={cn(
-                    "flex h-8 w-8 items-center justify-center rounded-lg transition-colors",
-                    hasNext
-                      ? "text-slate-400 hover:bg-white/5 hover:text-white"
-                      : "cursor-not-allowed text-slate-700",
-                  )}
+                  onClick={() => setSharing(activeTrade)}
+                  aria-label={t("shareTrade.title")}
+                  title={t("shareTrade.title")}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
                 >
-                  <ChevronRight className="h-4 w-4" />
+                  <Share2 className="h-4.5 w-4.5" aria-hidden />
                 </button>
-              </div>
-            )}
-            {activeTrade && (
+              )}
+              {onEdit && activeTrade && (
+                <button
+                  type="button"
+                  onClick={() => onEdit(activeTrade)}
+                  aria-label={t("common.edit")}
+                  title={t("common.edit")}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--tv-border)] px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[var(--tv-border-strong)] hover:bg-white/5 hover:text-white"
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden />
+                  <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                    {t("common.edit")}
+                  </span>
+                </button>
+              )}
+              {onDelete && trades.length === 1 && (
+                <button
+                  type="button"
+                  onClick={() => onDelete(trades[0].id)}
+                  aria-label={t("common.delete")}
+                  title={t("common.delete")}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
+                >
+                  <Trash2 className="h-4.5 w-4.5" />
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => setSharing(activeTrade)}
-                aria-label={t("shareTrade.title")}
-                title={t("shareTrade.title")}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+                onClick={onClose}
+                aria-label={t("common.close")}
+                className="flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
               >
-                <Share2 className="h-4.5 w-4.5" aria-hidden />
+                <X className="h-5 w-5" />
               </button>
-            )}
-            {onEdit && activeTrade && (
-              <button
-                type="button"
-                onClick={() => onEdit(activeTrade)}
-                aria-label={t("common.edit")}
-                title={t("common.edit")}
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[var(--tv-border)] px-3 text-xs font-semibold text-slate-200 transition-colors hover:border-[var(--tv-border-strong)] hover:bg-white/5 hover:text-white"
-              >
-                <Pencil className="h-3.5 w-3.5" aria-hidden />
-                <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                  {t("common.edit")}
-                </span>
-              </button>
-            )}
-            {/* Le P&L de la journée n'a de sens QUE s'il y a plusieurs trades :
-                sur un trade seul, le montrer ici ET dans la fiche le répétait. */}
-            {trades.length > 1 && (
-              <div
-                className={cn(
-                  "tv-figure text-2xl leading-none",
-                  dayPnl >= 0 ? "text-emerald-400" : "text-red-400",
-                )}
-              >
-                {formatPnl(dayPnl)}
-              </div>
-            )}
-            {onDelete && trades.length === 1 && (
-              <button
-                type="button"
-                onClick={() => onDelete(trades[0].id)}
-                aria-label={t("common.delete")}
-                title={t("common.delete")}
-                className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-red-500/10 hover:text-red-400"
-              >
-                <Trash2 className="h-4.5 w-4.5" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t("common.close")}
-              className="flex h-9 w-9 items-center justify-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
+            </div>
           </div>
-        </header>
 
-        {/* ── LE CORPS : une seule fiche à la fois, sans défilement ── */}
-        <div className="flex min-h-0 flex-1 flex-col">
-          {tradesView.length > 1 && (
-            <div className="flex shrink-0 gap-1.5 overflow-x-auto px-4 pb-0.5 pt-3 md:px-6">
-              {tradesView.map((tr, i) => (
+          {/* Plusieurs trades le même jour : une seule rangée de pastilles. */}
+          {trades.length > 1 && (
+            <div className="mt-3 flex gap-1.5 overflow-x-auto pb-0.5">
+              {trades.map((tr, i) => (
                 <button
                   key={tr.id}
                   type="button"
                   onClick={() => setActiveIdx(i)}
                   aria-pressed={i === activeIdx}
                   className={cn(
-                    "inline-flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1 text-xs font-semibold transition-colors",
+                    "inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold transition-colors",
                     i === activeIdx
-                      ? "border-[var(--tv-border-accent)] bg-white/[0.07] text-white"
-                      : "border-white/[0.07] text-slate-400 hover:bg-white/[0.04] hover:text-slate-200",
+                      ? "border-[var(--tv-border-accent)] bg-white/[0.06] text-white"
+                      : "border-white/[0.06] text-slate-400 hover:bg-white/[0.035] hover:text-slate-200",
                   )}
                 >
                   <span className="tv-figure">{tr.symbol}</span>
@@ -535,10 +496,62 @@ export default function TradeDetailModal({
               ))}
             </div>
           )}
+
+          {/* Le trade affiché : identité à gauche, résultat à droite. */}
+          {activeTrade && (
+            <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
+              <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                <SymbolLogo symbol={activeTrade.symbol} size="sm" />
+                <span className="text-[17px] leading-none font-bold tracking-tight text-white">
+                  {activeTrade.symbol}
+                </span>
+                <span
+                  className={cn(
+                    "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
+                    directionBadgeClass(activeTrade.direction),
+                  )}
+                >
+                  {directionLabel(activeTrade.direction)}
+                </span>
+                {activeSession && (
+                  <span className="text-xs text-slate-400">
+                    {t(`session.${activeSession}` as never)}
+                  </span>
+                )}
+                {activeTrade.strategy && (
+                  <span className="max-w-[220px] truncate text-xs text-slate-500">
+                    {activeTrade.strategy}
+                  </span>
+                )}
+              </div>
+              <div className="flex shrink-0 items-center gap-3">
+                <FavoriteButton
+                  active={isTradeFavorite(activeTrade.id)}
+                  onToggle={() => toggleTradeFavorite(activeTrade.id)}
+                  size="md"
+                />
+                <div className="text-right">
+                  <div className={cn("tv-figure text-2xl leading-none md:text-[27px]", activeTone)}>
+                    {formatPnl(activeTrade.pnl)}
+                  </div>
+                  {activeR !== null && (
+                    <div
+                      className={cn("tv-figure tv-figure-secondary mt-1.5 text-xs", activeRTone)}
+                    >
+                      {activeR.toFixed(2)}R
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </header>
+
+        {/* ── LE CORPS : deux colonnes égales, à plat, sans cadres imbriqués ── */}
+        <div className="min-h-0 flex-1 overflow-y-auto md:overflow-hidden">
           {activeTrade &&
             (() => {
               const trade = activeTrade;
-              const be = isBreakEven(trade);
               const intent = intents[trade.id] ?? null;
               const reflection = reflections[trade.id] ?? null;
               const hasShots = trade.screenshots.length > 0;
@@ -547,198 +560,140 @@ export default function TradeDetailModal({
               const hasMistakes = trade.mistakes.length > 0;
               const hasExec = !!assessments[trade.id];
               const hasFlow = !!intent || !!reflection;
-              const r = measuredR(trade);
-              const session = getSessionForTrade(trade);
-              const tone = be
-                ? "text-slate-300"
-                : trade.pnl >= 0
-                  ? "text-emerald-400"
-                  : "text-red-400";
-              const rTone =
-                r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400";
-              const panelPair = (first: boolean, second: boolean) =>
-                first && second ? "grid-cols-2" : "grid-cols-1";
+              const hasRisk =
+                trade.source === "backtest" ||
+                trade.initialStopLoss != null ||
+                trade.currentStopLoss != null ||
+                trade.initialTakeProfit != null ||
+                trade.currentTakeProfit != null ||
+                trade.riskAmount > 0 ||
+                trade.mae != null ||
+                trade.mfe != null ||
+                trade.slippage != null;
+              const hasConfidence = !trade.reviewPending && trade.confidence != null;
+              const hasNotesBlock = hasRisk || hasConfidence;
+              const pairCols = (a: boolean, b: boolean) =>
+                a && b ? "sm:grid-cols-2" : "grid-cols-1";
               return (
-                <div key={trade.id} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-                  {/* Identité du trade : une seule ligne, résultat à droite. */}
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/[0.06] px-4 py-3 md:px-6">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-                      <SymbolLogo symbol={trade.symbol} size="sm" />
-                      <span className="text-base font-bold text-white">{trade.symbol}</span>
-                      <span
-                        className={cn(
-                          "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
-                          directionBadgeClass(trade.direction),
-                        )}
-                      >
-                        {directionLabel(trade.direction)}
-                      </span>
-                      {session && (
-                        <span className="tv-label rounded-md bg-white/10 px-1.5 py-0.5 text-white/70">
-                          {t(`session.${session}` as never)}
-                        </span>
-                      )}
-                      {trade.strategy && (
-                        <button
-                          type="button"
-                          onClick={() => openTrades({ strategy: trade.strategy })}
-                          title={t("links.tradesWith").replace("{v}", trade.strategy)}
-                          className="max-w-[180px] truncate text-xs text-slate-500 underline-offset-2 hover:text-white hover:underline"
-                        >
-                          {trade.strategy}
-                        </button>
-                      )}
-                    </div>
-                    <div className="flex shrink-0 items-center gap-3">
-                      <FavoriteButton
-                        active={isTradeFavorite(trade.id)}
-                        onToggle={() => toggleTradeFavorite(trade.id)}
-                        size="md"
+                <div
+                  key={trade.id}
+                  className="grid min-h-0 md:h-full md:grid-cols-2 md:overflow-hidden"
+                >
+                  {/* COLONNE GAUCHE — la preuve visuelle d'abord, puis les repères. */}
+                  <div className="tv-tdetail-left flex min-h-0 min-w-0 flex-col px-4 py-5 md:overflow-y-auto md:px-7 md:py-6">
+                    {hasShots ? (
+                      <TradeGallery
+                        trade={trade}
+                        screenshotUrls={screenshotUrls}
+                        onOpen={(paths, index) => setLightbox({ paths, index })}
                       />
-                      <div className="text-right">
-                        <div className={cn("tv-figure text-2xl leading-none md:text-[26px]", tone)}>
-                          {formatPnl(trade.pnl)}
-                        </div>
-                        <div className={cn("tv-figure tv-figure-secondary mt-1 text-xs", rTone)}>
-                          {r === null ? "—" : `${r.toFixed(2)}R`}
-                        </div>
+                    ) : files.length === 0 ? (
+                      <div className="tv-tdetail-empty flex min-h-[180px] flex-1 flex-col items-center justify-center gap-2 text-center">
+                        <Images className="h-5 w-5" aria-hidden />
+                        <span className="text-xs">{t("tradeDetail.noChart")}</span>
                       </div>
-                    </div>
+                    ) : null}
+
+                    {files.length > 0 && (
+                      <section className={cn("min-w-0", hasShots && "mt-5")}>
+                        <span className="tv-label mb-1.5 flex items-center gap-1.5 text-slate-500">
+                          <FileText className="h-3.5 w-3.5" aria-hidden />
+                          {t("trade.files")}
+                          <span className="tv-figure tv-figure-secondary text-[11px]">
+                            {files.length}
+                          </span>
+                        </span>
+                        <ul className="tv-tdetail-filelist">
+                          {files.map((file) => (
+                            <li key={file.path} className="tv-tdetail-file">
+                              <FileText className="h-4 w-4 shrink-0 text-slate-500" aria-hidden />
+                              <a
+                                href={attachmentUrls[file.path] ?? undefined}
+                                target="_blank"
+                                rel="noreferrer"
+                                title={file.name}
+                                className="tv-tdetail-filename"
+                              >
+                                {file.name}
+                              </a>
+                              <DownloadButton
+                                className="tv-tdetail-dl"
+                                labels={{
+                                  download: t("common.download"),
+                                  downloading: t("common.downloading"),
+                                  downloaded: t("common.downloaded"),
+                                  progress: t("common.downloadProgress"),
+                                }}
+                                onDownload={async (report) => {
+                                  const url = attachmentUrls[file.path];
+                                  if (!url) throw new Error("missing attachment url");
+                                  await downloadUrlWithProgress(url, file.name, report);
+                                }}
+                              />
+                            </li>
+                          ))}
+                        </ul>
+                      </section>
+                    )}
+
+                    {/* Les repères, discrets, sous la capture. */}
+                    <section className={cn("min-w-0", (hasShots || files.length > 0) && "mt-6")}>
+                      <TradeMetrics trade={trade} includeRR={false} quiet />
+                    </section>
                   </div>
 
-                  {/* Bande de repères : entrée, sortie, durée, R:R, qualité.
-                      Une seule rangée lisible avant d'entrer dans le détail. */}
-                  <section className="tv-tdetail-kpis">
-                    <TradeMetrics trade={trade} includeRR={false} />
-                  </section>
+                  {/* COLONNE DROITE — les notes comme surface d'écriture, puis l'analyse à plat. */}
+                  <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.055] px-4 py-5 md:overflow-y-auto md:border-l md:border-t-0 md:px-7 md:py-6">
+                    <TradeNotesEditor trade={trade} />
 
-                  {/* Deux colonnes à plat, séparées par un filet : à gauche la
-                      preuve visuelle et les fichiers, à droite les notes
-                      modifiables puis l'analyse. Aucun panneau encadré. */}
-                  <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] md:overflow-hidden">
-                    <div className="tv-tdetail-left flex min-h-0 min-w-0 flex-col px-4 py-4 md:overflow-y-auto md:px-6">
-                      {hasShots ? (
-                        <TradeGallery
-                          trade={trade}
-                          screenshotUrls={screenshotUrls}
-                          onOpen={(paths, index) => setLightbox({ paths, index })}
-                        />
-                      ) : files.length === 0 ? (
-                        <div className="tv-tdetail-empty flex min-h-[140px] flex-1 flex-col items-center justify-center gap-2 py-4 text-center">
-                          <Images className="h-5 w-5" aria-hidden />
-                          <span className="text-xs">{t("tradeDetail.noChart")}</span>
-                        </div>
-                      ) : null}
-                      {files.length > 0 && (
-                        <section className="tv-tdetail-section flex min-w-0 flex-col">
-                          <span className="tv-label mb-2 flex items-center gap-1.5 text-slate-500">
-                            <FileText className="h-3.5 w-3.5" aria-hidden />
-                            {t("trade.files")}
-                            <span className="tv-figure tv-figure-secondary text-[11px]">
-                              {files.length}
+                    {hasNotesBlock && (
+                      <section className="tv-tdetail-block grid gap-x-8 gap-y-6 sm:grid-cols-2">
+                        {hasRisk && (
+                          <div className="min-w-0">
+                            <span className="tv-label mb-2 block text-slate-500">
+                              {t("tradeDetail.risk")}
                             </span>
-                          </span>
-                          <ul className="tv-tdetail-filelist">
-                            {files.map((file) => (
-                              <li key={file.path} className="tv-tdetail-file">
-                                <span className="tv-tdetail-fileicon" aria-hidden>
-                                  <FileText className="h-4 w-4" />
-                                </span>
-                                <a
-                                  href={attachmentUrls[file.path] ?? undefined}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  title={file.name}
-                                  className="tv-tdetail-filename"
-                                >
-                                  {file.name}
-                                </a>
-                                <DownloadButton
-                                  className="tv-tdetail-dl"
-                                  labels={{
-                                    download: t("common.download"),
-                                    downloading: t("common.downloading"),
-                                    downloaded: t("common.downloaded"),
-                                    progress: t("common.downloadProgress"),
-                                  }}
-                                  onDownload={async (report) => {
-                                    const url = attachmentUrls[file.path];
-                                    if (!url) throw new Error("missing attachment url");
-                                    await downloadUrlWithProgress(url, file.name, report);
-                                  }}
-                                />
-                              </li>
-                            ))}
-                          </ul>
-                        </section>
-                      )}
-                    </div>
-                    {/* Colonne droite : notes modifiables, puis l'analyse en
-                        sections plates séparées par des filets. */}
-                    <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.06] px-4 py-4 md:overflow-y-auto md:border-l md:border-t-0 md:px-6">
-                      <section className="tv-tdetail-section tv-tdetail-section-first flex flex-col gap-2">
-                        <div className="flex items-center justify-between gap-2">
-                          <label htmlFor="tv-tdetail-notes" className="tv-label text-slate-500">
-                            {t("tradeDetail.notes")}
-                          </label>
-                          <span className="tv-tdetail-notestate" aria-live="polite">
-                            {noteState === "saved" ? t("common.saved") : ""}
-                          </span>
-                        </div>
-                        <div
-                          onBlur={(e) => {
-                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-                              void saveNotes();
-                            }
-                          }}
-                        >
-                          <RichTextarea
-                            id="tv-tdetail-notes"
-                            value={noteDraft}
-                            onChange={(v) => {
-                              setNoteDraft(v);
-                              setNoteState("idle");
-                            }}
-                            labels={richTextLabels}
-                            aria-label={t("tradeDetail.notes")}
-                            placeholder={t("trade.notesPlaceholder")}
-                            className="tv-tdetail-noteedit"
-                          />
-                        </div>
-                      </section>
-                      <section className="tv-tdetail-section">
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <TradeRisk trade={trade} />
-                          <TradeConfidence trade={trade} />
-                        </div>
-                      </section>
-                      {(hasConfluences || hasMistakes) && (
-                        <section className="tv-tdetail-section">
-                          <div className={cn("grid gap-4", panelPair(hasConfluences, hasMistakes))}>
-                            {hasConfluences && <TradeConfluences trade={trade} />}
-                            {hasMistakes && <TradeMistakes trade={trade} />}
+                            <TradeRisk trade={trade} />
                           </div>
-                        </section>
-                      )}
-                      {(hasExec || hasFlow) && (
-                        <section className="tv-tdetail-section flex flex-col gap-4">
-                          {hasExec && (
-                            <TradeExecution
-                              tradeId={trade.id}
-                              assessment={assessments[trade.id] ?? null}
-                            />
-                          )}
-                          {hasFlow && (
-                            <TradeIntentFlow
-                              trade={trade}
-                              intent={intent}
-                              reflection={reflection}
-                              showResult={false}
-                            />
-                          )}
-                        </section>
-                      )}
-                    </div>
+                        )}
+                        {hasConfidence && (
+                          <div className="min-w-0">
+                            <TradeConfidence trade={trade} />
+                          </div>
+                        )}
+                      </section>
+                    )}
+
+                    {(hasConfluences || hasMistakes) && (
+                      <section
+                        className={cn(
+                          "tv-tdetail-block grid gap-x-8 gap-y-5",
+                          pairCols(hasConfluences, hasMistakes),
+                        )}
+                      >
+                        {hasConfluences && <TradeConfluences trade={trade} label={false} />}
+                        {hasMistakes && <TradeMistakes trade={trade} label={false} />}
+                      </section>
+                    )}
+
+                    {(hasExec || hasFlow) && (
+                      <section className="tv-tdetail-block space-y-7">
+                        {hasExec && (
+                          <TradeExecution
+                            tradeId={trade.id}
+                            assessment={assessments[trade.id] ?? null}
+                          />
+                        )}
+                        {hasFlow && (
+                          <TradeIntentFlow
+                            trade={trade}
+                            intent={intent}
+                            reflection={reflection}
+                            showResult={false}
+                          />
+                        )}
+                      </section>
+                    )}
                   </div>
                 </div>
               );
@@ -752,7 +707,8 @@ export default function TradeDetailModal({
   );
 }
 
-/** La capture principale d'un trade, en grand, avec vignettes et défilement. */
+/** La capture principale d'un trade, en grand, sans cadre autour ; vignettes
+ *  discrètes et défilement quand il y a plusieurs captures. */
 function TradeGallery({
   trade,
   screenshotUrls,
@@ -773,24 +729,13 @@ function TradeGallery({
   const current = paths[safeIndex];
   const go = (dir: 1 | -1) => setIndex((i) => (Math.min(i, count - 1) + dir + count) % count);
   return (
-    <section aria-label={t("tradeDetail.chartScreenshots")} className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <span className="tv-label flex items-center gap-1.5 text-slate-500">
-          <Images className="h-3.5 w-3.5" aria-hidden />
-          {t("tradeDetail.chartScreenshots")}
-        </span>
-        {count > 1 && (
-          <span className="tv-figure tv-figure-secondary text-[11px] text-slate-500">
-            {safeIndex + 1}/{count}
-          </span>
-        )}
-      </div>
-      <div className="group relative overflow-hidden rounded-2xl border border-[var(--tv-border)] bg-black/50">
+    <section aria-label={t("tradeDetail.chartScreenshots")} className="min-w-0">
+      <div className="group relative overflow-hidden rounded-2xl bg-black/45">
         <button
           type="button"
           onClick={() => onOpen(paths, safeIndex)}
           aria-label={`${t("tradeDetail.chartScreenshots")} ${safeIndex + 1}/${count}`}
-          className="block aspect-[16/10] w-full outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
+          className="block aspect-[16/10] w-full cursor-zoom-in outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
         >
           <ScreenshotImage
             path={current}
@@ -800,17 +745,13 @@ function TradeGallery({
             className="h-full w-full object-contain"
           />
         </button>
-        <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-black/65 px-2 py-1 text-[11px] font-semibold text-white/90">
-          <Eye className="h-3.5 w-3.5" aria-hidden />
-          {t("common.view")}
-        </span>
         {count > 1 && (
           <>
             <button
               type="button"
               onClick={() => go(-1)}
               aria-label={t("common.previous")}
-              className="absolute left-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-black/60 text-white/90 transition hover:bg-black/80"
+              className="absolute left-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white/85 opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -818,15 +759,18 @@ function TradeGallery({
               type="button"
               onClick={() => go(1)}
               aria-label={t("common.next")}
-              className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full border border-white/10 bg-black/60 text-white/90 transition hover:bg-black/80"
+              className="absolute right-2.5 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full bg-black/55 text-white/85 opacity-0 transition hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
+            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white/80 tv-num">
+              {safeIndex + 1}/{count}
+            </span>
           </>
         )}
       </div>
       {count > 1 && (
-        <div className="flex gap-2 overflow-x-auto pb-1">
+        <div className="mt-3 flex gap-2 overflow-x-auto pb-1">
           {paths.map((shot, i) => (
             <button
               key={shot || i}
@@ -835,10 +779,8 @@ function TradeGallery({
               aria-label={`${t("tradeDetail.chartScreenshots")} ${i + 1}`}
               aria-current={i === safeIndex ? "true" : undefined}
               className={cn(
-                "relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border bg-black/40 transition",
-                i === safeIndex
-                  ? "border-amber-300/70 ring-1 ring-amber-300/40"
-                  : "border-white/[0.08] opacity-65 hover:opacity-100",
+                "relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-black/40 outline-none transition focus-visible:ring-2 focus-visible:ring-[var(--tv-border-accent)]",
+                i === safeIndex ? "ring-1 ring-white/55" : "opacity-55 hover:opacity-90",
               )}
             >
               <ScreenshotImage

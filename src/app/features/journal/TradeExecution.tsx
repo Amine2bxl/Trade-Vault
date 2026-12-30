@@ -12,7 +12,7 @@ import type {
   RuleCheck,
 } from "@/modules/discipline";
 import { cn } from "@/shared/ui/cn";
-import { VERDICT_KEYS, verdictTone } from "./executionLabels";
+import { VERDICT_KEYS } from "./executionLabels";
 import { formatMoney } from "@/shared/currency";
 
 /**
@@ -22,6 +22,9 @@ import { formatMoney } from "@/shared/currency";
  * dit d'où il vient (observé, déclaré, à confirmer). Le trader peut corriger
  * le verdict : la correction est enregistrée comme telle, le calcul reste
  * visible dans les écarts.
+ *
+ * Présentation à plat (D-062) : un verdict en texte et point de couleur, pas
+ * de pastille encadrée ; une seule phrase d'explication au lieu de deux.
  */
 
 const DEVIATION_KEYS: Record<Deviation["kind"], TKey> = {
@@ -35,6 +38,19 @@ const DEVIATION_KEYS: Record<Deviation["kind"], TKey> = {
   plan_not_respected: "exec.dev.planNotRespected",
   reflection_reason: "exec.dev.reflectionReason",
   early_exit: "exec.dev.earlyExit",
+};
+
+const VERDICT_TEXT: Record<ExecutionVerdict, string> = {
+  good_execution: "text-[var(--tv-highlight)]",
+  bad_execution: "text-red-300",
+  unknown: "text-slate-400",
+};
+
+const COMPLIANCE_TEXT: Record<ComplianceVerdict, string> = {
+  respected: "text-[var(--tv-highlight)]",
+  partial: "text-amber-300",
+  violated: "text-red-300",
+  undetermined: "text-slate-400",
 };
 
 export function TradeExecution({
@@ -78,39 +94,37 @@ export function TradeExecution({
   };
 
   return (
-    <div className="space-y-2">
-      {label && <span className="tv-label block text-slate-500">{t("exec.title")}</span>}
-      <div className="flex flex-wrap items-center gap-2">
-        <span
-          className={cn(
-            "rounded-lg border px-2.5 py-1 text-[11px] font-semibold",
-            verdictTone(verdict),
-          )}
-        >
-          {t(VERDICT_KEYS[verdict])}
-        </span>
-        {manual && <span className="text-[11px] text-slate-500">{t("exec.manual")}</span>}
-        <span className="ml-auto flex gap-1">
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+        {label && <span className="tv-label text-slate-500">{t("exec.title")}</span>}
+        <span className="ml-auto flex items-center gap-1">
           {(["good_execution", "bad_execution"] as const).map((v) => (
             <button
               key={v}
               type="button"
               aria-pressed={manual && verdict === v}
               onClick={() => void correct(manual && verdict === v ? null : v)}
-              className="rounded-md border border-[var(--tv-border)] px-2 py-0.5 text-[10px] text-slate-400 transition-colors hover:text-white aria-pressed:border-[var(--tv-border-strong)] aria-pressed:text-white"
+              className="tv-tdetail-action"
             >
               {t(v === "good_execution" ? "exec.markGood" : "exec.markBad")}
             </button>
           ))}
         </span>
       </div>
+      <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <span className={cn("tv-tdetail-verdict", VERDICT_TEXT[verdict])}>
+          <span className="tv-tdetail-dot" aria-hidden />
+          {t(VERDICT_KEYS[verdict])}
+        </span>
+        {manual && <span className="text-[11px] text-slate-500">{t("exec.manual")}</span>}
+      </div>
       {assessment.deviations.length > 0 ? (
-        <ul className="space-y-1">
+        <ul className="space-y-1.5 pl-3">
           {assessment.deviations.map((d, i) => (
             <li
               key={i}
               className={cn(
-                "text-xs",
+                "text-xs leading-relaxed",
                 d.certainty === "to_confirm" ? "text-amber-300" : "text-slate-300",
               )}
             >
@@ -127,17 +141,11 @@ export function TradeExecution({
   );
 }
 
-const COMPLIANCE_TONE: Record<ComplianceVerdict, string> = {
-  respected: "border-white/12 bg-white/[0.06] text-white",
-  partial: "border-amber-500/25 bg-amber-500/10 text-amber-300",
-  violated: "border-red-500/25 bg-red-500/10 text-red-300",
-  undetermined: "border-[var(--tv-border)] text-slate-400",
-};
-
 /**
  * Le plan, règle par règle : seules les règles que le plan pose sont listées.
  * Une règle enfreinte propose sa catégorie d'erreur ; une règle sans donnée
- * est « non vérifiable », jamais devinée.
+ * est « non vérifiable », jamais devinée. La phrase « pas assez de données »
+ * n'est dite qu'une fois, au-dessus.
  */
 function TradeCompliance({ compliance }: { compliance: ComplianceAssessment }) {
   const { t } = useT();
@@ -145,51 +153,45 @@ function TradeCompliance({ compliance }: { compliance: ComplianceAssessment }) {
   const stateLabel = (c: RuleCheck) =>
     t(`compliance.state.${c.certainty === "to_confirm" ? "to_confirm" : c.state}` as TKey);
   return (
-    <div className="space-y-1.5 border-t border-[var(--tv-border)] pt-2">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="space-y-2 pt-1">
+      <div className="flex items-center justify-between gap-3">
         <span className="tv-label text-slate-500">{t("compliance.title")}</span>
-        <span
-          className={cn(
-            "rounded-lg border px-2.5 py-1 text-[11px] font-semibold",
-            COMPLIANCE_TONE[compliance.verdict],
-          )}
-        >
+        <span className={cn("tv-tdetail-verdict text-xs", COMPLIANCE_TEXT[compliance.verdict])}>
+          <span className="tv-tdetail-dot" aria-hidden />
           {t(`compliance.verdict.${compliance.verdict}` as TKey)}
         </span>
-        {compliance.source === "manual" && (
-          <span className="text-[11px] text-slate-500">{t("exec.manual")}</span>
-        )}
       </div>
       {checks.length > 0 ? (
-        <ul className="grid gap-x-4 gap-y-0.5 sm:grid-cols-2">
+        <ul className="space-y-1.5">
           {checks.map((c, i) => (
-            <li key={`${c.rule}-${i}`} className="flex min-w-0 items-baseline gap-2 text-xs">
-              <span className="min-w-0 truncate text-slate-300">
+            <li
+              key={`${c.rule}-${i}`}
+              className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs"
+            >
+              <span className="min-w-0 flex-1 text-slate-300">
                 {t(`compliance.rule.${c.rule}` as TKey)}
                 {c.rule === "confluence" && c.detail ? ` · ${c.detail}` : ""}
               </span>
+              {c.state === "violated" && c.mistake && (
+                <span className="w-full text-right text-[11px] text-slate-500">
+                  {t("compliance.suggest").replace("{v}", c.mistake)}
+                </span>
+              )}
               <span
                 className={cn(
-                  "ml-auto shrink-0",
-                  c.state === "respected" && "text-emerald-400",
-                  c.state === "violated" && "text-red-400",
+                  "shrink-0 text-[11.5px]",
+                  c.state === "respected" && "text-emerald-400/90",
+                  c.state === "violated" && "text-red-400/90",
                   c.state === "unverifiable" && "text-slate-500",
                   c.certainty === "to_confirm" && "text-amber-300",
                 )}
               >
                 {stateLabel(c)}
               </span>
-              {c.state === "violated" && c.mistake && (
-                <span className="shrink-0 text-[11px] text-slate-500">
-                  {t("compliance.suggest").replace("{v}", c.mistake)}
-                </span>
-              )}
             </li>
           ))}
         </ul>
-      ) : (
-        <p className="text-xs text-slate-500">{t("compliance.undeterminedHint")}</p>
-      )}
+      ) : null}
       {compliance.needsExplanation && (
         <p className="text-xs text-amber-300">{t("compliance.explain")}</p>
       )}

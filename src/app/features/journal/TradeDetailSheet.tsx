@@ -28,7 +28,7 @@ import {
   TradeIntentFlow,
   TradeMetrics,
   TradeMistakes,
-  TradeNotes,
+  TradeNotesEditor,
   TradeRisk,
 } from "./TradeDetailParts";
 
@@ -487,13 +487,19 @@ function SheetTrade({
         />
       )}
 
-      <TradeNotes trade={trade} />
+      <TradeNotesEditor trade={trade} />
 
       <TradeExecution tradeId={trade.id} assessment={assessment} />
 
       {(intent || reflection) && (
         <Disclosure title={t("tradeDetail.intentFlow")} open={open.flow} onChange={toggle("flow")}>
-          <TradeIntentFlow trade={trade} intent={intent} reflection={reflection} label={false} />
+          <TradeIntentFlow
+            trade={trade}
+            intent={intent}
+            reflection={reflection}
+            label={false}
+            showResult={false}
+          />
         </Disclosure>
       )}
       {trade.mistakes.length > 0 && (
@@ -506,7 +512,7 @@ function SheetTrade({
         </Disclosure>
       )}
       <Disclosure title={t("tradeDetail.details")} open={open.details} onChange={toggle("details")}>
-        <TradeMetrics trade={trade} />
+        <TradeMetrics trade={trade} includeRR={false} />
         <TradeRisk trade={trade} />
         <TradeConfidence trade={trade} />
         <TradeConfluences trade={trade} />

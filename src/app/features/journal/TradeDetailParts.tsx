@@ -1,13 +1,14 @@
-import type { ReactNode } from "react";
-import { Star } from "@/shared/ui/icons";
-import { openTrades } from "@/app/utils/navigate";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Bold, Highlighter, Italic, Star, Underline } from "@/shared/ui/icons";
 import { Trade, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration } from "@/domain/tradeCalcs";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
+import { useAuth } from "@/app/contexts/AuthContext";
+import { upsertTrade } from "@/app/store/trades";
 import type { TradeIntent, TradeReflection } from "@/app/store/tradeIntel";
-import { RichTextView } from "@/shared/ui";
+import { RichTextarea } from "@/shared/ui";
 import { formatMoney } from "@/shared/currency";
 import { platformLabel } from "@/modules/platforms/types";
 
@@ -15,10 +16,9 @@ import { platformLabel } from "@/modules/platforms/types";
  * LES BLOCS DE L'APERÇU D'UN TRADE — une seule écriture pour deux formes.
  *
  * L'aperçu existe en modale (bureau) et en feuille plein écran (téléphone).
- * Les deux montrent les mêmes informations, rangées différemment : sur
- * téléphone, ces blocs vivent dans des sections repliables sous le résumé et
- * les captures. Ils sont écrits une fois ici pour que les deux formes ne
- * divergent jamais.
+ * Les deux montrent les mêmes informations, rangées différemment. Tout est à
+ * plat, sans panneau encadré : des groupes séparés par l'espace, des libellés
+ * discrets et des valeurs alignées.
  */
 
 type TradeProps = { trade: Trade };
@@ -26,18 +26,16 @@ type TradeProps = { trade: Trade };
  *  contient le bloc (feuille mobile) — on ne le répète pas. */
 type LabeledProps = TradeProps & { label?: boolean };
 
-/** `dense` : la colonne étroite à côté de la capture (bureau) — deux colonnes
- *  de mesures au lieu de cinq, pour ne pas écraser les libellés. */
+/** Les repères du trade : entrée, sortie, durée et qualité. `quiet` : une
+ *  rangée discrète sous la capture (bureau). */
 export function TradeMetrics({
   trade,
   dense = false,
   includeRR = true,
-}: TradeProps & { dense?: boolean; includeRR?: boolean }) {
+  quiet = false,
+}: TradeProps & { dense?: boolean; includeRR?: boolean; quiet?: boolean }) {
   const { t } = useT();
   const r = measuredR(trade);
-  // Cinq cases de même rang : libellé puis valeur, alignés à gauche. Plus
-  // d'icône centrée au-dessus de chaque libellé — gabarit d'interface
-  // générée, qui n'apprenait rien (deux horloges pour l'entrée et la sortie).
   const cases: { key: string; label: string; value: ReactNode; tone?: string }[] = [
     { key: "entry", label: t("tradeDetail.entry"), value: trade.entryTime || "—" },
     { key: "exit", label: t("tradeDetail.exit"), value: trade.exitTime || "—" },
@@ -72,7 +70,7 @@ export function TradeMetrics({
             <Star
               key={i}
               className={cn(
-                "h-3.5 w-3.5",
+                quiet ? "h-3 w-3" : "h-3.5 w-3.5",
                 i < trade.setupQuality ? "fill-current text-slate-200" : "text-slate-600",
               )}
             />
@@ -82,7 +80,13 @@ export function TradeMetrics({
     },
   ];
   return (
-    <div className={cn("tv-tdetail-metrics", dense && "tv-tdetail-metrics-dense")}>
+    <div
+      className={cn(
+        "tv-tdetail-metrics",
+        dense && "tv-tdetail-metrics-dense",
+        quiet && "tv-tdetail-metrics-quiet",
+      )}
+    >
       {cases.map((c) => (
         <div key={c.key} className="tv-tdetail-metric">
           <div className="tv-label text-slate-500">{c.label}</div>
@@ -105,157 +109,134 @@ function levelText(
   return f((initial ?? current) as number);
 }
 
+/** Le risque du trade : une liste de couples libellé / valeur, sans cadre. */
 export function TradeRisk({ trade }: TradeProps) {
   const { t } = useT();
   const stop = levelText(trade.initialStopLoss, trade.currentStopLoss);
   const target = levelText(trade.initialTakeProfit, trade.currentTakeProfit);
+  const rows: { key: string; label: string; value?: string; tone?: string }[] = [
+    ...(trade.source === "backtest"
+      ? [
+          {
+            key: "backtest",
+            label: t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform)),
+          },
+        ]
+      : []),
+    ...(stop ? [{ key: "stop", label: t("tradeDetail.stopLoss"), value: stop }] : []),
+    ...(target ? [{ key: "target", label: t("tradeDetail.takeProfit"), value: target }] : []),
+    ...(trade.riskAmount > 0
+      ? [{ key: "risk", label: t("tradeDetail.risk"), value: formatMoney(trade.riskAmount) }]
+      : []),
+    ...(trade.mae != null
+      ? [
+          {
+            key: "mae",
+            label: "MAE",
+            value: formatMoney(-Math.abs(trade.mae)),
+            tone: "text-red-400",
+          },
+        ]
+      : []),
+    ...(trade.mfe != null
+      ? [
+          {
+            key: "mfe",
+            label: "MFE",
+            value: formatMoney(Math.abs(trade.mfe), { signed: true }),
+            tone: "text-emerald-400",
+          },
+        ]
+      : []),
+    ...(trade.slippage != null
+      ? [
+          {
+            key: "slippage",
+            label: t("trade.slippage"),
+            value: formatMoney(trade.slippage),
+            tone: "text-slate-300",
+          },
+        ]
+      : []),
+  ];
+  if (rows.length === 0) return null;
   return (
-    <dl className="tv-tdetail-pairs">
-      {trade.source === "backtest" && (
-        <div className="tv-tdetail-pair">
-          <dt className="text-[var(--tv-highlight)]">
-            {t("trade.backtestFrom").replace("{platform}", platformLabel(trade.platform))}
-          </dt>
+    <dl className="tv-tdetail-list">
+      {rows.map((row) => (
+        <div key={row.key} className="tv-tdetail-row">
+          <dt>{row.label}</dt>
+          {row.value !== undefined && <dd className={row.tone ?? "text-white"}>{row.value}</dd>}
         </div>
-      )}
-      {stop && (
-        <div className="tv-tdetail-pair">
-          <dt>{t("tradeDetail.stopLoss")}</dt>
-          <dd className="text-white">{stop}</dd>
-        </div>
-      )}
-      {target && (
-        <div className="tv-tdetail-pair">
-          <dt>{t("tradeDetail.takeProfit")}</dt>
-          <dd className="text-white">{target}</dd>
-        </div>
-      )}
-      <div className="tv-tdetail-pair">
-        <dt>{t("tradeDetail.risk")}</dt>
-        <dd className="text-white">{trade.riskAmount > 0 ? formatMoney(trade.riskAmount) : "—"}</dd>
-      </div>
-      {trade.mae != null && (
-        <div className="tv-tdetail-pair">
-          <dt>MAE</dt>
-          <dd className="text-red-400">{formatMoney(-Math.abs(trade.mae))}</dd>
-        </div>
-      )}
-      {trade.mfe != null && (
-        <div className="tv-tdetail-pair">
-          <dt>MFE</dt>
-          <dd className="text-emerald-400">{formatMoney(Math.abs(trade.mfe), { signed: true })}</dd>
-        </div>
-      )}
-      {trade.slippage != null && (
-        <div className="tv-tdetail-pair">
-          <dt>{t("trade.slippage")}</dt>
-          <dd className="text-slate-300">{formatMoney(trade.slippage)}</dd>
-        </div>
-      )}
+      ))}
     </dl>
   );
 }
 
+/** Le niveau de confiance : un pourcentage et un filet qui se remplit. */
 export function TradeConfidence({ trade }: TradeProps) {
   const { t } = useT();
-  if (trade.reviewPending) {
-    return (
-      <div className="flex items-center justify-between">
-        <span className="text-xs text-slate-500">{t("tradeDetail.confidenceLevel")}</span>
-        <span className="tv-num text-xs font-bold text-slate-500">—</span>
-      </div>
-    );
-  }
+  if (trade.reviewPending || trade.confidence == null) return null;
+  const level = Math.min(100, Math.max(0, trade.confidence));
+  const tone = level >= 75 ? "text-emerald-400" : level >= 50 ? "text-slate-200" : "text-red-400";
+  const fill =
+    level >= 75 ? "bg-emerald-400/85" : level >= 50 ? "bg-amber-400/85" : "bg-red-400/85";
   return (
-    <div>
-      <div className="flex items-center justify-between mb-2">
+    <div className="tv-tdetail-conf">
+      <div className="flex items-baseline justify-between gap-3">
         <span className="text-xs text-slate-500">{t("tradeDetail.confidenceLevel")}</span>
-        <span
-          className={cn(
-            "tv-num",
-            "text-xs font-bold",
-            trade.confidence >= 75
-              ? "text-emerald-400"
-              : trade.confidence >= 50
-                ? "text-slate-300"
-                : "text-red-400",
-          )}
-        >
-          {trade.confidence}%
-        </span>
+        <span className={cn("tv-figure text-sm font-semibold", tone)}>{level}%</span>
       </div>
-      <div className="w-full bg-white/[0.05] rounded-full h-2 overflow-hidden">
+      <div className="tv-tdetail-conftrack" aria-hidden>
         <div
-          className={cn(
-            "h-full rounded-full transition duration-250",
-            /* Un aplat, pas un dégradé sur deux nuances de la
-               même couleur : à deux pixels de haut, la rampe ne se
-               voit pas — elle ne fait qu'ajouter une exception au
-               reste des jauges du produit. */
-            trade.confidence >= 75
-              ? "bg-emerald-400/80"
-              : trade.confidence >= 50
-                ? "bg-amber-400/80"
-                : "bg-red-400/80",
-          )}
-          style={{ width: `${trade.confidence}%` }}
+          className={cn("tv-tdetail-conffill", fill)}
+          style={{ transform: `scaleX(${level / 100})` }}
         />
       </div>
     </div>
   );
 }
 
+/** Les confluences : des étiquettes lisibles, sans lien de redirection. */
 export function TradeConfluences({ trade, label = true }: LabeledProps) {
   const { t } = useT();
   if (trade.confluences.length === 0) return null;
   return (
     <div>
       {label && (
-        <span className="tv-label text-slate-500 block mb-2">{t("tradeDetail.confluences")}</span>
+        <span className="tv-label mb-2 block text-slate-500">{t("tradeDetail.confluences")}</span>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {trade.confluences.map((c) => (
-          <button
-            type="button"
-            key={c}
-            onClick={() => openTrades({ confluence: c })}
-            title={t("links.tradesWith").replace("{v}", c)}
-            className="rounded-md border border-white/15 bg-white/10 px-2.5 py-1 text-[11px] font-medium text-white/70 transition-colors hover:border-white/20"
-          >
+          <span key={c} className="tv-tdetail-chip">
             {c}
-          </button>
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
+/** Les erreurs : mêmes étiquettes, teinte rouge très douce, sans lien. */
 export function TradeMistakes({ trade, label = true }: LabeledProps) {
   const { t } = useT();
   if (trade.mistakes.length === 0) return null;
   return (
     <div>
       {label && (
-        <span className="tv-label text-slate-500 block mb-2">{t("tradeDetail.mistakes")}</span>
+        <span className="tv-label mb-2 block text-slate-500">{t("tradeDetail.mistakes")}</span>
       )}
       <div className="flex flex-wrap gap-1.5">
         {trade.mistakes.map((m) => (
-          <button
-            type="button"
-            key={m}
-            onClick={() => openTrades({ mistake: m })}
-            title={t("links.tradesWith").replace("{v}", m)}
-            className="rounded-md border border-transparent bg-red-500/10 px-2 py-0.5 text-[10px] font-medium text-red-400 transition-colors hover:border-red-400/40"
-          >
+          <span key={m} className="tv-tdetail-chip tv-tdetail-chip-mistake">
             {m}
-          </button>
+          </span>
         ))}
       </div>
     </div>
   );
 }
 
-/** AVANT → APRÈS → RÉSULTAT (Phase 0b Step 6I). Absent si rien n'a été capturé. */
+/** AVANT → APRÈS (Phase 0b Step 6I). Absent si rien n'a été capturé. */
 export function TradeIntentFlow({
   trade,
   intent,
@@ -269,12 +250,11 @@ export function TradeIntentFlow({
   reflection: TradeReflection | null;
   label?: boolean;
   stacked?: boolean;
-  /** Le résultat est déjà dans l'en-tête de la fiche bureau : pas de doublon. */
+  /** Le résultat est déjà dans l'en-tête du trade : pas de doublon. */
   showResult?: boolean;
 }) {
   const { t } = useT();
   const be = isBreakEven(trade);
-  // Étiquettes localisées des capteurs intent/reflection (6I).
   const emotionKey = (e: string) => `session.state${e.charAt(0).toUpperCase() + e.slice(1)}`;
   const planRespectedLabel = (p: TradeReflection["planRespected"]) =>
     p === "yes"
@@ -285,89 +265,112 @@ export function TradeIntentFlow({
           ? t("tradeDetail.planNo")
           : "—";
   if (!intent && !reflection) return null;
+  const rows = (items: { key: string; label: string; value: ReactNode; italic?: boolean }[]) => (
+    <dl className="tv-tdetail-list">
+      {items.map((item) => (
+        <div key={item.key} className="tv-tdetail-row">
+          <dt>{item.label}</dt>
+          <dd className={cn(item.italic && "font-sans font-normal italic")}>{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {label && (
-        <span className="tv-label text-slate-500 block">{t("tradeDetail.intentFlow")}</span>
+        <span className="tv-label block text-slate-500">{t("tradeDetail.intentFlow")}</span>
       )}
-      <div className={cn("grid grid-cols-1 gap-4", !stacked && "sm:grid-cols-2")}>
+      <div className={cn("grid grid-cols-1 gap-x-8 gap-y-5", !stacked && "sm:grid-cols-2")}>
         {intent ? (
-          <div className="tv-flow-col">
-            <div className="tv-label mb-1.5 text-white">{t("tradeDetail.intent")}</div>
-            <dl className="text-xs text-slate-300 space-y-1">
-              {intent.setup && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentSetup")}</dt>
-                  <dd className="text-right text-white">{intent.setup}</dd>
-                </div>
-              )}
-              {intent.reasoning && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentReasoning")}</dt>
-                  <dd className="text-right text-white">{intent.reasoning}</dd>
-                </div>
-              )}
-              {intent.confidence != null && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentConfidence")}</dt>
-                  <dd className="tv-num text-right text-white">{intent.confidence}%</dd>
-                </div>
-              )}
-              {intent.plannedRisk != null && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentRisk")}</dt>
-                  <dd className="tv-num text-right text-white">
-                    {formatMoney(intent.plannedRisk)}
-                  </dd>
-                </div>
-              )}
-              {intent.plan && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentPlan")}</dt>
-                  <dd className="text-right text-white italic">{intent.plan}</dd>
-                </div>
-              )}
-              {intent.emotion && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.intentEmotion")}</dt>
-                  <dd className="text-right text-white">
-                    {t(emotionKey(intent.emotion) as never)}
-                  </dd>
-                </div>
-              )}
-            </dl>
+          <div>
+            <div className="tv-label mb-2 text-white/70">{t("tradeDetail.intent")}</div>
+            {rows([
+              ...(intent.setup
+                ? [{ key: "setup", label: t("tradeDetail.intentSetup"), value: intent.setup }]
+                : []),
+              ...(intent.reasoning
+                ? [
+                    {
+                      key: "reasoning",
+                      label: t("tradeDetail.intentReasoning"),
+                      value: intent.reasoning,
+                    },
+                  ]
+                : []),
+              ...(intent.confidence != null
+                ? [
+                    {
+                      key: "confidence",
+                      label: t("tradeDetail.intentConfidence"),
+                      value: `${intent.confidence}%`,
+                    },
+                  ]
+                : []),
+              ...(intent.plannedRisk != null
+                ? [
+                    {
+                      key: "risk",
+                      label: t("tradeDetail.intentRisk"),
+                      value: formatMoney(intent.plannedRisk),
+                    },
+                  ]
+                : []),
+              ...(intent.plan
+                ? [
+                    {
+                      key: "plan",
+                      label: t("tradeDetail.intentPlan"),
+                      value: intent.plan,
+                      italic: true,
+                    },
+                  ]
+                : []),
+              ...(intent.emotion
+                ? [
+                    {
+                      key: "emotion",
+                      label: t("tradeDetail.intentEmotion"),
+                      value: t(emotionKey(intent.emotion) as never),
+                    },
+                  ]
+                : []),
+            ])}
           </div>
         ) : null}
         {reflection ? (
-          <div className="tv-flow-col">
-            <div className="tv-label mb-1.5 text-amber-300">{t("tradeDetail.reflection")}</div>
-            <dl className="text-xs text-slate-300 space-y-1">
-              <div className="flex justify-between gap-2">
-                <dt className="text-slate-500">{t("tradeDetail.reflectionPlan")}</dt>
-                <dd className="text-right text-white">
-                  {planRespectedLabel(reflection.planRespected)}
-                </dd>
-              </div>
-              {reflection.reason && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.reflectionReason")}</dt>
-                  <dd className="text-right text-white">
-                    {t(`trade.reason.${reflection.reason}` as never)}
-                  </dd>
-                </div>
-              )}
-              {reflection.note && (
-                <div className="flex justify-between gap-2">
-                  <dt className="text-slate-500">{t("tradeDetail.reflectionNote")}</dt>
-                  <dd className="text-right text-white italic">{reflection.note}</dd>
-                </div>
-              )}
-            </dl>
+          <div>
+            <div className="tv-label mb-2 text-amber-300/90">{t("tradeDetail.reflection")}</div>
+            {rows([
+              {
+                key: "plan",
+                label: t("tradeDetail.reflectionPlan"),
+                value: planRespectedLabel(reflection.planRespected),
+              },
+              ...(reflection.reason
+                ? [
+                    {
+                      key: "reason",
+                      label: t("tradeDetail.reflectionReason"),
+                      value: t(`trade.reason.${reflection.reason}` as never),
+                    },
+                  ]
+                : []),
+              ...(reflection.note
+                ? [
+                    {
+                      key: "note",
+                      label: t("tradeDetail.reflectionNote"),
+                      value: reflection.note,
+                      italic: true,
+                    },
+                  ]
+                : []),
+            ])}
           </div>
         ) : null}
       </div>
       {showResult && (
-        <div className="text-xs text-slate-300 border-t border-white/[0.06] pt-2 mt-1 flex items-center gap-2">
+        <div className="flex items-center gap-2 text-xs text-slate-300">
           <span className="tv-label text-slate-500">{t("tradeDetail.result")}</span>
           <span
             className={cn(
@@ -390,30 +393,126 @@ export function TradeIntentFlow({
   );
 }
 
-export function TradeNotes({
+/** Les styles de la note : la même barre fixe que la mini-barre de sélection. */
+const NOTE_TOOLS = [
+  { cmd: "bold", icon: Bold },
+  { cmd: "italic", icon: Italic },
+  { cmd: "underline", icon: Underline },
+  { cmd: "highlight", icon: Highlighter },
+] as const;
+type NoteCommand = (typeof NOTE_TOOLS)[number]["cmd"];
+
+/**
+ * LES NOTES, MODIFIABLES SUR PLACE — dans la modale comme dans la feuille.
+ *
+ * Pas de cadre : le texte vit directement sur la fiche, la barre de mise en
+ * forme est toujours là (gras, italique, souligné, surligner) et la note
+ * s'enregistre quand le champ perd le focus. Le surlignage reste aussi
+ * accessible par la mini-barre qui suit la sélection et par ⌘/Ctrl + Maj + H.
+ */
+export function TradeNotesEditor({
   trade,
   label = true,
-  embedded = false,
-}: TradeProps & { label?: boolean; embedded?: boolean }) {
+  className,
+}: TradeProps & { label?: boolean; className?: string }) {
   const { t } = useT();
-  if (!trade.notes) return null;
+  const { user } = useAuth();
+  const userId = user?.id;
+  const id = useId();
+  const [draft, setDraft] = useState(trade.notes ?? "");
+  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
+  const formatRef = useRef<((cmd: NoteCommand) => void) | null>(null);
+  const baseline = useRef(trade.notes ?? "");
+
+  // Le brouillon suit le trade affiché, pas chaque réaffichage de la liste.
+  useEffect(() => {
+    baseline.current = trade.notes ?? "";
+    setDraft(baseline.current);
+    setState("idle");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trade.id]);
+
+  const save = async () => {
+    if (!userId || draft === baseline.current) return;
+    setState("saving");
+    try {
+      await upsertTrade(userId, { ...trade, notes: draft });
+      baseline.current = draft;
+      setState("saved");
+    } catch {
+      setState("idle");
+    }
+  };
+
+  // Fermer la fiche juste après avoir tapé (sans quitter le champ) enregistre
+  // quand même la note : le dernier brouillon part au démontage.
+  const latest = useRef({ draft, trade });
+  latest.current = { draft, trade };
+  useEffect(() => {
+    return () => {
+      const { draft: d, trade: tr } = latest.current;
+      if (userId && d !== baseline.current) void upsertTrade(userId, { ...tr, notes: d });
+    };
+  }, [userId]);
+
+  const labels = {
+    toolbar: t("richText.toolbar"),
+    bold: t("richText.bold"),
+    italic: t("richText.italic"),
+    underline: t("richText.underline"),
+    highlight: t("richText.highlight"),
+  };
+
   return (
-    <div className="flex min-h-0 flex-col">
+    <div className={cn("flex min-h-0 flex-col", className)}>
       {label && (
-        <span className="tv-label text-slate-500 block mb-2">{t("tradeDetail.notes")}</span>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <span className="tv-label text-slate-500">{t("tradeDetail.notes")}</span>
+          <div className="flex items-center gap-2">
+            <span className="tv-tdetail-notestate" aria-live="polite">
+              {state === "saved" ? t("common.saved") : ""}
+            </span>
+            <div role="toolbar" aria-label={labels.toolbar} className="tv-tdetail-notetools">
+              {NOTE_TOOLS.map(({ cmd, icon: Icon }) => (
+                <button
+                  key={cmd}
+                  type="button"
+                  aria-label={labels[cmd]}
+                  title={labels[cmd]}
+                  // Garde la sélection et le focus dans l'éditeur.
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => formatRef.current?.(cmd)}
+                  className="tv-tdetail-notetool"
+                >
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2.25} aria-hidden />
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
       )}
-      {/* `whitespace-pre-wrap` : les retours à la ligne écrits
-          dans la note étaient écrasés à l'affichage — un texte
-          structuré redevenait un pavé illisible. */}
-      <RichTextView
-        value={trade.notes}
-        className={cn(
-          "text-[13px] text-slate-300 leading-relaxed whitespace-pre-wrap break-words",
-          embedded
-            ? "min-h-0"
-            : "bg-white/[0.03] rounded-xl p-4 text-sm border border-white/[0.04]",
-        )}
-      />
+      <div
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            void save();
+          }
+        }}
+      >
+        <RichTextarea
+          id={id}
+          value={draft}
+          onChange={(v) => {
+            setDraft(v);
+            setState("idle");
+          }}
+          labels={labels}
+          aria-label={t("tradeDetail.notes")}
+          placeholder={t("trade.notesPlaceholder")}
+          className="tv-tdetail-noteedit"
+          maxGrowPx={0}
+          formatRef={formatRef}
+        />
+      </div>
     </div>
   );
 }
