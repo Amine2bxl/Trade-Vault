@@ -8,14 +8,14 @@ import {
 } from "thinking-orbs/engine";
 
 /**
- * L'ORBE DE RÉFLEXION — le moteur de `thinking-orbs` sur notre propre canvas.
+ * L'ORBE DE RÉFLEXION - le moteur de `thinking-orbs` sur notre propre canvas.
  *
  * Pourquoi le moteur et pas le composant `ThinkingOrb` : sous React 19, la
  * prop `ref` arrive dans `...rest` du composant et écrase sa `ref` interne
  * (`...rest` est étalé après `ref`) ; le canvas garde alors sa taille par
  * défaut (300 × 150) et ne peint jamais. Ici, la `ref` est posée directement
  * sur le canvas, et les images viennent des neuf cadres réglés du paquet
- * (`MODE_FRAMES`, `resolvePreset`, `paintFrame`) — même rendu, même vitesse.
+ * (`MODE_FRAMES`, `resolvePreset`, `paintFrame`) - même rendu, même vitesse.
  */
 export function ThinkingOrbCanvas({
   state,

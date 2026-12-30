@@ -35,12 +35,12 @@ Cette section passe devant tout ce qui la contredit plus bas.
 - **Fichiers** : matière dans `src/app/theme/argent.css`, compositions dans
   `src/app/theme/instrument.css`, chargé après.
 
-## 0 bis. Lunea — le système précédent (D-024, 2026-12-20)
+## 0 bis. TradeVault - le système précédent (D-024, 2026-12-20)
 
 Synthèse de deux références étudiées en direct (LiquidJournal : studio
 d'apparence à aperçu vivant, thèmes métal, fonds personnels ; Orbita : fonds
 monochromes immersifs, profondeur fond / contenu / flottant, apparitions au
-défilement, traînée de curseur), traduite dans l'univers Lunea : particules,
+défilement, traînée de curseur), traduite dans l'univers TradeVault : particules,
 métal liquide, IA, profondeur. **Moins d'éléments, mieux exécutés.**
 
 ### Trois plans, trois matières
@@ -58,7 +58,7 @@ Cinq scènes procédurales, sans image ni réseau, choisies dans Apparence
 (survol = aperçu sur toute l'app, clic = appliquer) : **Cosmos** (étoiles et
 poussière d'argent), **Obsidienne** (défaut : minéral, grain fixe, une lumière
 haute), **Horizon** (crêtes abstraites dans la brume), **Mercure** (nappes de
-métal liquide), **Éclipse** (halo de lune, signature Lunea). La photo
+métal liquide), **Éclipse** (halo de lune, signature TradeVault). La photo
 personnelle reste possible par-dessus. Le sol bouge à peine : la scène suit
 le pointeur de quelques pixels (`transform`, aucun repeint) et, depuis D-025,
 **suit la page** : la tuile d'étoiles glisse à mi-vitesse du défilement de
@@ -119,7 +119,7 @@ reste un sélecteur, à droite du titre.
 Téléphone : Accueil · Journal · [+] · Statistiques · **Menu**, qui ouvre la
 liste de toutes les pages.
 
-### 3D et particules — un seul langage
+### 3D et particules - un seul langage
 
 Même runtime (`shared/ui/particle/runtime.ts`), mêmes points argentés
 additifs, mêmes uniformes. Budget par appareil (`deviceBudget()`,
@@ -129,7 +129,7 @@ courbe et des barres) et DPR plafonné ; boucle
 seulement à l'écran ; image fixe sous `prefers-reduced-motion`. Placements :
 Jarvis (corps sur sa page, un seul buste : la scène de la conversation ne
 le duplique plus), globe (horizon du chiffre héros, News), courbe d'equity
-(Mistakes) — trois scènes, pas une de plus. La dictée de Jarvis parle la
+(Mistakes) - trois scènes, pas une de plus. La dictée de Jarvis parle la
 même langue en 2D : un monticule de points argentés d'où chaque mot entendu
 s'envole vers sa place (`particle/VoiceMound.tsx`, vraie reconnaissance
 vocale, aucune phrase simulée).
@@ -141,7 +141,7 @@ l'écran, la dérive animée des lumières d'ambiance et les nappes en double
 (`body`, `body::before`, `.tv-ambient::before`) : un environnement unique les
 remplace.
 
-## 1. Le langage Liquid — verre iOS 27 + matière Revolut
+## 1. Le langage Liquid - verre iOS 27 + matière Revolut
 
 Depuis le 31 octobre 2026 (spec :
 [`superpowers/specs/2026-10-31-liquid-design-language-design.md`](superpowers/specs/2026-10-31-liquid-design-language-design.md)),
@@ -151,12 +151,12 @@ le produit parle **Liquid** :
   barre mobile, barre compacte d'en-tête, menus, panneaux de sélection,
   feuilles, palette, toasts) est en verre : translucide, flouté, arête
   spéculaire d'1 px, ombre noire. Les cartes de contenu restent des plaques
-  opaques — un chiffre ne se lit jamais à travers un flou.
+  opaques - un chiffre ne se lit jamais à travers un flou.
 - **Papier peint d'ambiance** : trois nappes très floues dans la teinte du
   thème, fixes (`body::before`), sous tout le produit. Aucune animation.
 - **Matière Revolut** : cartes à grand rayon (22), un chiffre héros par écran,
   actions rondes (`ActionButton`), listes à pastilles.
-- **Rayons concentriques** : contrôles 12–14, cartes 22, feuilles 28, coque 32.
+- **Rayons concentriques** : contrôles 12-14, cartes 22, feuilles 28, coque 32.
   Les boutons d'action sont des **rectangles adoucis pleins, texte blanc** ;
   les pilules restent aux sélecteurs (compte, puces, entrées du rail).
 - **Grand titre** (Large Title) sur chaque page, dérivé de la navigation, et
@@ -165,13 +165,13 @@ le produit parle **Liquid** :
 Ce qui suit (grammaire Lucid, deux verts, plaques) reste vrai pour le
 **contenu** ; la coque et les surfaces flottantes suivent Liquid.
 
-### Héritage : le langage Lucid — le calendrier comme référence
+### Héritage : le langage Lucid - le calendrier comme référence
 
 Référence esthétique assumée : captures de Lucid Trading
-([`assets/lucid/`](assets/lucid)). **On copie la grammaire** — noir profond,
+([`assets/lucid/`](assets/lucid)). **On copie la grammaire** - noir profond,
 un seul vert menthe, cartes plates à grand rayon, libellés en petites capitales
 espacées, chiffres énormes et tabulaires, segmented controls, calendrier
-teinté, barre mobile flottante — **jamais** le logo, la marque, les textes ni
+teinté, barre mobile flottante - **jamais** le logo, la marque, les textes ni
 le produit de Lucid.
 
 La page Calendrier (`features/calendar/CalendarPage.tsx`) est la référence de
@@ -182,13 +182,13 @@ L'élévation est réservée aux modales et menus ; une carte de graphique ou de
 statistique ne change plus de fond au survol.
 
 `PageContainer` porte la marge verticale commune et le cadre unique `PAGE_WIDTH` (classe
-`.tv-frame` : un palier de largeur et de marge par famille d'écran, `styles.css`), partagé par la barre du haut, l'en-tête et l'attente de page (`PageLoader`) — plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
-directement). Les pages de réglages (Réglages, Profil, Apparence, Abonnement — Brokers est
+`.tv-frame` : un palier de largeur et de marge par famille d'écran, `styles.css`), partagé par la barre du haut, l'en-tête et l'attente de page (`PageLoader`) - plus d'écart entre deux pages d'une même section, y compris pour les pages à hauteur mesurée (ref transmise
+directement). Les pages de réglages (Réglages, Profil, Apparence, Abonnement - Brokers est
 masquée, `HIDDEN_PAGES`) passent `measure="settings"` : même cadre que l'en-tête,
 et dedans `SETTINGS_WIDTH` (pleine largeur, elle aussi) ; la page Abonnement
-centre sa carte d'achat (1040 px) — le bord
+centre sa carte d'achat (1040 px) - le bord
 gauche ne bouge pas d'un onglet à l'autre. **Pages condensées (D-028)** : sur grand écran, une page se
-répartit en colonnes au lieu de s'allonger — grilles à `xl` (1280 px) et `2xl` (1536 px), rangée de huit
+répartit en colonnes au lieu de s'allonger - grilles à `xl` (1280 px) et `2xl` (1536 px), rangée de huit
 KPI sur une ligne (`.tv-kpi-grid-4` à huit enfants), panneau secondaire à droite (Objectifs du Plan) ;
 sous 1280 px la page reste empilée. Pas de sous-titre qui explique : le titre de section suffit (D-020). La disposition reste propre à l'usage : courbe dominante au Dashboard,
 tableau sur ordinateur et cartes à deux rangées sur mobile dans le Journal
@@ -198,7 +198,7 @@ plein cadre dans Jarvis. Les navigations segmentées et barres d'outils partagen
 les angles adoucis du calendrier. La checklist utilise le même fond calme,
 sans champ de particules ni flash plein écran.
 
-**Noir et blanc, le vert réservé à la donnée (LUNEA, 2026-12-20) :**
+**Noir et blanc, le vert réservé à la donnée (TradeVault, 2026-12-20) :**
 1. L'**accent** (`--tv-accent` `#dfe3e7`, argent) = une action : pastille
    active blanche à texte noir, focus blanc. Les CTA sont en **métal noir en
    relief** (modèle : « Réglages » de Préparation) : face graphite bombée,
@@ -208,7 +208,7 @@ sans champ de particules ni flash plein écran.
    `btn-ghost`, `btn-subtle` (`theme/argent.css`). Aucun vert ni cyan hors de
    la donnée.
 2. Les **blocs** n'ont plus de plaque dans `.app-main` : `glass`,
-   `dash-panel`, `tv-kpi`, `stat-card*`… perdent fond, liseré et ombre — les
+   `dash-panel`, `tv-kpi`, `stat-card*`… perdent fond, liseré et ombre - les
    sections se séparent par l'espace et leurs titres. Les surfaces qui
    flottent (modales, feuilles, menus, sélecteurs) restent opaques : elles
    sont rendues hors de `<main>`.
@@ -217,7 +217,7 @@ sans champ de particules ni flash plein écran.
    montants de P&L (chiffre héros, P&L du mois, meilleur trade, R total).
 4. Le **décor 3D** est vivant et honnête (`shared/ui/particle/`) : Jarvis a
    un corps en particules sur sa page (`ParticleAgent`, le geste suit son
-   activité — écoute, réfléchit, parle ; la tête suit le curseur, anneau au
+   activité - écoute, réfléchit, parle ; la tête suit le curseur, anneau au
    clic) ; globe en particules (`ParticleGlobe`) sous le chiffre héros, teinté
    par le P&L de la période, et sur News, LIBRE (sans carte ni liseré, bords
    fondus, collée à gauche du fil, elle se tourne à la main avec élan puis
@@ -228,11 +228,11 @@ sans champ de particules ni flash plein écran.
    40 px, dock en gorge de 32 px (entrées de 26 px, l'active porte son nom sur
    une pastille qui glisse ; cinq entrées nommées, D-036) ;
    chaque page ouvre sur son titre visible (26 px, 600, -0,03 em), le même mot
-   que dans la barre et sans phrase dessous (D-030), actions à droite — le tableau de
+   que dans la barre et sans phrase dessous (D-030), actions à droite - le tableau de
    bord garde son chiffre héros pour titre ; sections titrées en 15 px avec une
    phrase de 13 px (`tv-section-*`) ; libellés en casse de phrase ; CTA et
    boutons fantômes en pilule qui se soulèvent d'un pixel au survol. La
-   matière reste LUNEA (noir, argent, métal).
+   matière reste TradeVault (noir, argent, métal).
 6. La **donnée** (`--tv-chart-green` `#61f8ab` / `--tv-chart-red`) = un résultat : texte
    coloré ou surface à ~10 % d'opacité, jamais un aplat. Le P&L **ne suit aucun
    thème**.
@@ -241,12 +241,12 @@ sans champ de particules ni flash plein écran.
 **Ce qui ne change jamais** : rien ne rayonne (ni ombre colorée, ni halo, ni
 `animate-ping`, ni dégradé sur un texte, un bouton ou une carte ; les seules
 lumières permises sont le papier peint fixe, l'arête spéculaire blanche d'1 px
-du verre et — décision du propriétaire du 2026-11-15 — une lueur d'ambiance
+du verre et - décision du propriétaire du 2026-11-15 - une lueur d'ambiance
 très légère DERRIÈRE les blocs : deux nappes radiales en arrière-plan de
 chaque page (`.tv-page::before`) et de quelques blocs de la vitrine
 (`.tv-glow`), intensité `--tv-glow-alpha` plafonnée à 0.08, et une lumière
 douce sous les cartes de contenu par le seul jeton `--tv-card-glow` (alpha ≤
-0.3, flou large, jamais un anneau)) — la profondeur vient de la valeur des surfaces, d'un liseré quasi
+0.3, flou large, jamais un anneau)) - la profondeur vient de la valeur des surfaces, d'un liseré quasi
 invisible et, pour ce qui flotte, d'une ombre noire ; le verre n'est jamais
 posé sur une carte de contenu (`tests/liquidGlass.test.ts`) ; chiffres tabulaires partout ;
 plancher de lisibilité 10 px (12 px pour du texte à lire) ;
@@ -264,7 +264,7 @@ plancher de lisibilité 10 px (12 px pour du texte à lire) ;
   identique au thème par défaut. Changer le défaut = changer les deux.
 - Stockage par appareil : `tv-themes-v2` (thèmes) et `tv-theme-vars-v2`
   (variables résolues), purgés à la déconnexion.
-- Palette `lucid` (LUNEA) : fond `#010102` · carte `--tv-plate-1` `#08080a` ·
+- Palette `lucid` (TradeVault) : fond `#010102` · carte `--tv-plate-1` `#08080a` ·
   tuile `--tv-plate-2` `#0e0e10` · creux `--tv-plate-0` `#050506` · accent
   argent `#dfe3e7` (clair `#ffffff`) · CTA noir `#0a0a0b` · P&L
   `--tv-chart-green` `#61f8ab` / `--tv-chart-red` `#f87171`. La vitrine suit
@@ -288,16 +288,16 @@ son repli opaque : `@supports not (backdrop-filter…)` et
 
 ## 3. Typographie
 
-**Une seule police : Geist** (D-023, 2026-12-20, modèle Orbita) — texte,
+**Une seule police : Geist** (D-023, 2026-12-20, modèle Orbita) - texte,
 interface et chiffres, sur l'app comme sur la vitrine ; Inter n'est plus que
 le repli immédiat de chaque jeton. **Tous les chiffres sont tabulaires**
 (2026-12-21) : `font-variant-numeric: tabular-nums` + `tnum` sont posés sur
-`body` (et `.landing-root`), donc un chiffre mêlé au texte — date, compteur,
-mention — a le même dessin que le chiffre héros du Dashboard, sans changer sa
+`body` (et `.landing-root`), donc un chiffre mêlé au texte - date, compteur,
+mention - a le même dessin que le chiffre héros du Dashboard, sans changer sa
 graisse ni sa taille. Historique ci-dessous.
 
 **Texte et interface : Inter** (historique, remplacé par Geist), sur l'app connectée comme sur la vitrine
-(décision du propriétaire, 2026-12-12 — la référence est le terminal de
+(décision du propriétaire, 2026-12-12 - la référence est le terminal de
 backtest Alltra, qui écrit en Inter). `--font-lucid` (nom historique) porte
 Inter ; `body.tv-app-type` (posé par `shell/App.tsx`) l'applique, modales
 comprises, avec le dessin standard d'Inter (`font-feature-settings: normal`,
@@ -305,9 +305,9 @@ approche 0). La vitrine garde ses alternates `cv02`/`cv03`/`cv04`/`cv11`.
 Les polices ne viennent plus de Google : Geist est servie par le site (`public/fonts/`, D-032).
 
 **Chiffres** (historique, remplacé par Geist tabulaire) : Lexend tabulaire (`--font-figure`, repli Inter), chargée depuis
-Google Fonts (400–800) — décision du 2026-12-16 : un dessin légèrement plus
+Google Fonts (400-800) - décision du 2026-12-16 : un dessin légèrement plus
 épais et naturel, dans l'esprit des tableaux de bord de prop firms
-(MyFundedFutures). Trois graisses pour trois rôles — le chiffre héros à 700
+(MyFundedFutures). Trois graisses pour trois rôles - le chiffre héros à 700
 dans sa classe (`.dash-hero-figure`, `.rp-hero-figure`…), la valeur balisée
 `.tv-figure` à 600 (`--tv-numeric-weight`), le chiffre secondaire (`tv-num`,
 `tabular-nums`, champs, calendrier) à la graisse du texte qui l'entoure ; axes
@@ -325,8 +325,8 @@ titre `.tv-large-title`), `h2` (20), `h3` (15), `body`, `body-sm`, `caption`,
 skill `typography`.
 
 **Densité de l'app** (`html.tv-app`, fin de `styles.css`) : l'app connectée
-a une base FLUIDE — `clamp(13.5px, 10px + 0.3vw, 15px)` au bureau,
-`clamp(13px, 3.6vw, 14px)` sur téléphone — pour qu'un écran plus grand montre
+a une base FLUIDE - `clamp(13.5px, 10px + 0.3vw, 15px)` au bureau,
+`clamp(13px, 3.6vw, 14px)` sur téléphone - pour qu'un écran plus grand montre
 la même composition, pas des blocs plus gros ; toute mesure Tailwind en rem
 suit. Échelle resserrée : `display` 36 (32 mobile), `h1` 24 (22), `h2` 17
 (16), `h3` 14, `body` 13,5 (13) ; rayons d'un cran plus petits ; héros,
@@ -342,20 +342,20 @@ viewport par `shell/App.tsx` pour l'app seule.
 ## 4. Motion
 
 **Ressort Liquid** : `--tv-spring` (courbe `linear()` à peine amortie, repli
-sur `--tv-ease`) et `--tv-dur-spring` (340 ms) portent les états qui glissent —
+sur `--tv-ease`) et `--tv-dur-spring` (340 ms) portent les états qui glissent -
 pilule active du rail, montée d'une feuille sur téléphone. Pression :
 `--tv-press` (`scale(.97)`). Plafond : 300 ms, 360 ms pour un ressort ou une
 feuille.
 
-La loi (skill `motion`) autorise huit keyframes — `styles.css` en contient
-encore davantage (dette à résorber, sans en ajouter) —, **300 ms maximum dans l'app**, uniquement
+La loi (skill `motion`) autorise huit keyframes - `styles.css` en contient
+encore davantage (dette à résorber, sans en ajouter) -, **300 ms maximum dans l'app**, uniquement
 `transform` et `opacity`, jamais `transition-property: all`. Pas de Framer
 Motion. Reveal au scroll réservé à la landing (GSAP, contenu visible par
 défaut). Recharts reste hors du chunk initial (chargé paresseusement).
 Les graphiques utilisent `useChartAnimation` : 260 ms, arrêt immédiat des
 animations en préférence réduite (y compris lors d’un changement du réglage système).
 Effet compteur de Lucid : `RollingFigure` (`shared/ui`) fait rouler un chiffre
-qui change — tuiles `Metric`/`Kpi`, P&L du tableau de bord — avec les
+qui change - tuiles `Metric`/`Kpi`, P&L du tableau de bord - avec les
 keyframes du prix animé (`prix-entre`/`prix-sort`), aucune nouvelle keyframe.
 Le rail se plie en 220 ms : seule sa largeur s'anime, les icônes ne bougent
 pas, les libellés disparaissent. Détail : skill `motion`.
@@ -363,7 +363,7 @@ pas, les libellés disparaissent. Détail : skill `motion`.
 **Exception : le cœur neuronal de Jarvis** (`shared/ui/JarvisNeural.tsx`,
 moteur `shared/ui/neural/`). Comme `JarvisOrb`, il est décoratif par
 décision produit : on doit VOIR l'agent respirer, écouter, comprendre,
-analyser, réfléchir, réviser, rédiger, parler — huit formes de particules et
+analyser, réfléchir, réviser, rédiger, parler - huit formes de particules et
 des morphings de ~850 ms entre elles. Il ne vit que sur les surfaces de
 Jarvis (accueil de la conversation, présence compacte de 40 px posée sur le
 champ de saisie, scène vocale « live »), un seul à la fois. Le petit cœur de
@@ -393,7 +393,7 @@ effet de mise en page, `offsetTop` insensible aux `transform`,
 (`usePageActions`/`usePageLead`) : la première image est la bonne.
 
 **Exception : l'onboarding** (`features/onboarding/`). C'est la seule surface
-connectée autorisée à être cinématique — on y passe une fois, et c'est là que
+connectée autorisée à être cinématique - on y passe une fois, et c'est là que
 le trader décide si TradeVault est fait pour lui. Elle peut dépasser 300 ms
 (entrées jusqu'à ~600 ms, allumage ~1,2 s) et porte ses propres keyframes
 `onb-*`, mais garde le reste de la loi : `transform`/`opacity` (plus le tracé
@@ -409,7 +409,7 @@ Sa sortie est une **métamorphose**, pas une coupure : la carte finale se vide
 2026-11-22). La checklist d'origine (juillet 2026 : HUD « Pre-Trade OS », voix,
 sons) rendue en vue plein écran du MÊME moteur de séance. Ce qu'elle a de plus
 que l'app : une surface plein écran OPAQUE (aucun verre, aucune ombre) au papier
-peint fixe — la grille du terminal à 3,5 % de l'accent sur `--tv-sky` ; des
+peint fixe - la grille du terminal à 3,5 % de l'accent sur `--tv-sky` ; des
 étiquettes en capitales dans la pile mono du système (aucune police
 téléchargée) ; le cœur `JarvisNeural` qui suit l'état de séance (Jarvis y
 parle) ; le son Web Audio de l'onboarding, avec deux sons de la checklist
@@ -419,7 +419,7 @@ lisible sans son (sous-titres), au clavier, et sous mouvement réduit.
 
 Son cadre est **épuré** depuis le 2026-11-15 (« trop slop AI ») : une colonne
 centrée, la question en grand, une progression continue, et en bas le
-**portrait** du trader qui se compose en pastilles — plus de codes de module,
+**portrait** du trader qui se compose en pastilles - plus de codes de module,
 de rail « calibration » ni de fiche « TRADER FILE ». Deux de ses effets
 reviennent dans tout le produit, en **clin d'œil** : le liseré qui se trace
 autour d'un choix (`TraceRing`, 280 ms dans l'app) et son ciel de points
@@ -435,7 +435,7 @@ Import unique : `import { … } from "@/shared/ui"`. `shared/ui` n'importe jamai
 | Typographie | `Display`, `Heading`, `Text`, `Label` |
 | Actions | `Button`, `ActionButton` (disque 52 px + libellé, rangée d'actions façon Revolut), `Chip`, `RemovableChip` |
 | Saisie | `Input`, `Textarea`, `RichTextarea` / `RichTextView`, `Select`, `Field`, `DateField`, `TimeField`, `SelectPicker`, `MultiPicker`, `RangePicker`, `ColorPicker`, `ChoiceGroup`, `Disclosure`, `FormSection` / `FormLabel` (sections numérotées qui se cochent, pastille obligatoire ou de catégorie) |
-| Pages de paramètres | Listes groupées d'iOS : `SettingsHero` (carte héros commune — disque, surtitre, titre 20 px, phrase, chiffres `SettingsFact` ou action à droite), `SettingsGroup` (titre micro aligné sur le texte, plaque rayon 22, rangées de 60 px, filet rentré), `SettingsRow` (nom + aide à gauche, commande à droite), `SettingsAction` (rangée cliquable, icône en tuile de 32 px), `.tv-set-item` (rangée d'information), `Toggle` (46 × 28, ressort) — jamais de carte dans une carte |
+| Pages de paramètres | Listes groupées d'iOS : `SettingsHero` (carte héros commune - disque, surtitre, titre 20 px, phrase, chiffres `SettingsFact` ou action à droite), `SettingsGroup` (titre micro aligné sur le texte, plaque rayon 22, rangées de 60 px, filet rentré), `SettingsRow` (nom + aide à gauche, commande à droite), `SettingsAction` (rangée cliquable, icône en tuile de 32 px), `.tv-set-item` (rangée d'information), `Toggle` (46 × 28, ressort) - jamais de carte dans une carte |
 | Surfaces | `Card` (+ `CardHeader/Title/Body`), `Modal`, `Sheet`, `PageContainer` |
 | Structure de page | `PageHeader`, `SectionHeader`, `SubNav`, `PageToolbar` |
 | Données | `Kpi`, `KpiGrid`, `Metric`, `Badge`, `EmptyState` |
@@ -452,7 +452,7 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
   l'ordre d'une séance : Dashboard · Préparation · Journal · Analyse · Coach ·
   Stratégie (+ Réglages). Le rail est un panneau de verre pleine hauteur,
   pliable (232 px / 72 px), structuré comme un index : sections numérotées
-  (01–06), pages de la section active déployées en arborescence sous son
+  (01-06), pages de la section active déployées en arborescence sous son
   entrée, Inbox et Réglages en pied d'index, compte et profil en pied de rail.
   L'état actif est unique : fond teinté discret, icône et libellé éclaircis,
   trait d'accent de 2 px à gauche ; aucun rebond ni reflet. Chaque page porte
@@ -463,9 +463,9 @@ Réutiliser avant de restyler. Graphes : `app/trading/chartTheme.ts` +
   plein. Sur téléphone, une modale monte du bas (feuille).
 - **Pages à hauteur mesurée** : Jarvis et le mur Premium seulement
   (`hooks/useAvailableHeight`) ; toutes les autres pages coulent (D-025).
-- **États** : chargement **en un temps**, sans squelette (2026-11-15) — place réservée, données lues tout de suite quand elles sont locales (conversations Jarvis) ou préchargées (boîte de réception), et au-delà de 320 ms un seul anneau (`PageLoader`) ; état vide qui
+- **États** : chargement **en un temps**, sans squelette (2026-11-15) - place réservée, données lues tout de suite quand elles sont locales (conversations Jarvis) ou préchargées (boîte de réception), et au-delà de 320 ms un seul anneau (`PageLoader`) ; état vide qui
   guide vers l'action ; erreur honnête (un `PageErrorBoundary` par page et par zone du
-  cadre — barre du haut, barre mobile, chaque modale : seule la zone en panne s'efface,
+  cadre - barre du haut, barre mobile, chaque modale : seule la zone en panne s'efface,
   une modale en panne se ferme).
 - **Formulaires** : écriture optimiste, brouillons autosauvegardés
   (`useDraftAutosave`), aucune perte silencieuse.
@@ -516,7 +516,7 @@ d'exemple, mention « compte de démonstration » sous chaque groupe).
   témoignage, de logo ou de compteur inventé. Détail : skill `landing-copy` et
   [`PRODUCT.md`](PRODUCT.md).
 - **Logos de services tiers** (broker, plateforme) : uniquement le fichier
-  officiel, dans `src/assets/brands/`, affiché tel quel — ni redessiné, ni
+  officiel, dans `src/assets/brands/`, affiché tel quel - ni redessiné, ni
   retinté, ni posé sur un aplat d'accent. C'est sa couleur qui le fait
   reconnaître (Tradovate : onboarding et page Brokers). Sans fichier officiel,
   le nom en texte.
@@ -638,21 +638,21 @@ Aucune notification de démonstration n’est ajoutée dans le produit.
 
 **Saisie d’un trade :** panneau de 576 px maximum, hauteur ajustée au contenu (plafond 680 px / 86dvh). La première vue présente instrument, date, direction et risque/R ; le résultat calculé porte l’accent visuel dans le pied, avec une seule action d’enregistrement. Entrée soumet le formulaire valide. Les horaires restent résumés sur une ligne dépliable. Stratégie, notes et analyse restent facultatives, à la demande, sans onglets. Le détail broker et les métriques avancées restent accessibles sans concurrencer la saisie essentielle. Les nombres importants gagnent un cran typographique, Long/Short/BE gardent leurs signes et états sémantiques. Le bouton de saisie utilise `Button variant="entry"` (cadre court, angles `lg`, hauteur 36 px / 44 px tactile). Les setups manqués gardent le même langage de champs et une palette neutre.
 
-**Dashboard (maquette Liquid v1, référence de la DA) :** en-tête titre + date du jour à gauche, Rechercher (⌘K, événement `tv:open-palette`), cloche et « + Trade » à droite ; héros centré — pilule du compte (`AccountSwitcher variant="pill"`), P&L de la période en chiffre héros, « P&L net · période · n trades », périodes CALENDAIRES Jour · Semaine · Mois · Année · Tout, puis quatre `ActionButton` (Trade, Importer, Checklist, Jarvis). Dessous : courbe d'equity (deux tiers) et quatre widgets `Metric` à jauge `track` qui affichent leur échantillon (taux de réussite, profit factor, R moyen, discipline) ; derniers trades en liste à pastilles et objectif du mois (progression, drawdown du mois, jours ouvrés restants — jamais de « drawdown restant » sans règle de compte). La page coule (D-025) : le tableau (courbe + chiffres, mois + derniers trades) a une hauteur fixe en CSS (`clamp(480px, 64vh, 640px)` sur ordinateur) et les derniers trades montrent autant de lignes entières que la place en contient. Le copilote Jarvis et la série de checklist ont quitté le Dashboard (Jarvis à un appui, série sur la page Checklist). Pages à vue unique : titre + sous-titre à gauche, actions à droite, même ligne. Les réglages Comptes présentent une liste unique, principal en premier ; nom, type et capital restent visibles. La sélection se fait par la ligne, les actions ponctuelles vivent dans son menu, l’ajout et le transfert existent une seule fois. Les modales, droits et calculs existants sont réutilisés.
+**Dashboard (maquette Liquid v1, référence de la DA) :** en-tête titre + date du jour à gauche, Rechercher (⌘K, événement `tv:open-palette`), cloche et « + Trade » à droite ; héros centré - pilule du compte (`AccountSwitcher variant="pill"`), P&L de la période en chiffre héros, « P&L net · période · n trades », périodes CALENDAIRES Jour · Semaine · Mois · Année · Tout, puis quatre `ActionButton` (Trade, Importer, Checklist, Jarvis). Dessous : courbe d'equity (deux tiers) et quatre widgets `Metric` à jauge `track` qui affichent leur échantillon (taux de réussite, profit factor, R moyen, discipline) ; derniers trades en liste à pastilles et objectif du mois (progression, drawdown du mois, jours ouvrés restants - jamais de « drawdown restant » sans règle de compte). La page coule (D-025) : le tableau (courbe + chiffres, mois + derniers trades) a une hauteur fixe en CSS (`clamp(480px, 64vh, 640px)` sur ordinateur) et les derniers trades montrent autant de lignes entières que la place en contient. Le copilote Jarvis et la série de checklist ont quitté le Dashboard (Jarvis à un appui, série sur la page Checklist). Pages à vue unique : titre + sous-titre à gauche, actions à droite, même ligne. Les réglages Comptes présentent une liste unique, principal en premier ; nom, type et capital restent visibles. La sélection se fait par la ligne, les actions ponctuelles vivent dans son menu, l’ajout et le transfert existent une seule fois. Les modales, droits et calculs existants sont réutilisés.
 
-**Calendrier économique (façon Forex Factory) :** un TABLEAU, une ligne par publication — heure (écrite une fois pour les publications simultanées), devise, impact en barres (3 rouge, 2 orange, 1 jaune), événement, réel, prévu, précédent — groupé par jour, trié par heure. La provenance est dans l'en-tête (« Vérifié · Forex Factory » + fraîcheur, ou « Horaires indicatifs » en repli). Les filtres (impact, devises, période) vivent dans les préférences du compte (`news.filters.v1`, `userPrefs`) : ils survivent à la fermeture du site et suivent le trader d'un appareil à l'autre.
+**Calendrier économique (façon Forex Factory) :** un TABLEAU, une ligne par publication - heure (écrite une fois pour les publications simultanées), devise, impact en barres (3 rouge, 2 orange, 1 jaune), événement, réel, prévu, précédent - groupé par jour, trié par heure. La provenance est dans l'en-tête (« Vérifié · Forex Factory » + fraîcheur, ou « Horaires indicatifs » en repli). Les filtres (impact, devises, période) vivent dans les préférences du compte (`news.filters.v1`, `userPrefs`) : ils survivent à la fermeture du site et suivent le trader d'un appareil à l'autre.
 
 **Pages contenues :** cadre unique `PAGE_WIDTH` (pleine largeur), graphiques moins hauts ;
 Analytics organise tous ses blocs en Synthèse, Exécution et Timing, un groupe
 à la fois. Le calendrier partage le même cadre que les autres pages.
 
-**Setups manqués :** une colonne de synthèse — chiffre héros « R laissé sur la table », barres des six derniers mois calendaires (mois courant à l'accent, `n` au survol), puis deux `Kpi` (setups notés, R moyen) — et un flux groupé par mois façon relevé Revolut : disque d'instrument, symbole, date et raison en clair, R à droite dans une colonne fixe, captures dans la suivante. Les actions apparaissent au survol sur ordinateur, dans la fiche dépliée sur téléphone.
+**Setups manqués :** une colonne de synthèse - chiffre héros « R laissé sur la table », barres des six derniers mois calendaires (mois courant à l'accent, `n` au survol), puis deux `Kpi` (setups notés, R moyen) - et un flux groupé par mois façon relevé Revolut : disque d'instrument, symbole, date et raison en clair, R à droite dans une colonne fixe, captures dans la suivante. Les actions apparaissent au survol sur ordinateur, dans la fiche dépliée sur téléphone.
 
-**Jarvis (à la Claude) :** conversation vide = un bloc centré dans la hauteur — sphère réduite, salutation au prénom selon l'heure locale, une phrase d'invitation, le champ (plaque rayon 24, s'éclaircit au focus, aucun anneau coloré), la ligne de confiance « Jarvis ne fait que lire ton journal » (bouclier à l'accent) et les questions mesurées en puces sous le champ. Dès le premier message, le fil prend la hauteur et le champ redescend. Réponses à plat sous la marque ronde, actions sans filet, relances dans la même puce que l'accueil.
+**Jarvis (à la Claude) :** conversation vide = un bloc centré dans la hauteur - sphère réduite, salutation au prénom selon l'heure locale, une phrase d'invitation, le champ (plaque rayon 24, s'éclaircit au focus, aucun anneau coloré), la ligne de confiance « Jarvis ne fait que lire ton journal » (bouclier à l'accent) et les questions mesurées en puces sous le champ. Dès le premier message, le fil prend la hauteur et le champ redescend. Réponses à plat sous la marque ronde, actions sans filet, relances dans la même puce que l'accueil.
 
-**Rapport mensuel :** pleine largeur ; les mois clos à rapporter sont une bande de puces (un appui = un rapport). La feuille ouvre sur le verdict — P&L en chiffre héros, écart SIGNÉ au mois précédent — puis « L'essentiel » (constats tirés des chiffres), les quatre cases, la courbe et les semaines en cellules à barre (plus de graphe en barres doublé d'une table), les paires de sections côte à côte à l'écran, le débrief de Jarvis replié (toujours déplié sur le papier). La note « chiffres provisoires » n'existe que sur le PDF ; à l'écran la pastille « en cours » la porte.
+**Rapport mensuel :** pleine largeur ; les mois clos à rapporter sont une bande de puces (un appui = un rapport). La feuille ouvre sur le verdict - P&L en chiffre héros, écart SIGNÉ au mois précédent - puis « L'essentiel » (constats tirés des chiffres), les quatre cases, la courbe et les semaines en cellules à barre (plus de graphe en barres doublé d'une table), les paires de sections côte à côte à l'écran, le débrief de Jarvis replié (toujours déplié sur le papier). La note « chiffres provisoires » n'existe que sur le PDF ; à l'écran la pastille « en cours » la porte.
 
-**Monte-Carlo :** une seule barre d'outils — provenance, échantillon et filtre de stratégie à gauche, source et tirage à droite ; la lecture du graphe est une infobulle au bout de la légende ; l'avantage et les tests de résistance partagent une ligne. Le graphe et ses actions tiennent dans l'écran.
+**Monte-Carlo :** une seule barre d'outils - provenance, échantillon et filtre de stratégie à gauche, source et tirage à droite ; la lecture du graphe est une infobulle au bout de la légende ; l'avantage et les tests de résistance partagent une ligne. Le graphe et ses actions tiennent dans l'écran.
 
 **La page coule (D-025, remplace « une app, pas des pages qui défilent ») :** plus de cadre logé dans la fenêtre ni de `PageContainer fit` ; `<main>` défile et le fond suit. Les blocs d'une page se suivent, sans sous-vues (D-030). `SubNav` ne sert plus qu'aux commandes d'un graphique et à la fenêtre de Jarvis. Jarvis et le mur Premium gardent une hauteur mesurée. Vérifié par `tests/fullScreenPages.test.ts`.
 

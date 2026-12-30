@@ -12,7 +12,7 @@
 -- ── POURQUOI UNE PHOTO, PAS UNE RÉFÉRENCE ──────────────────────────────────
 -- `checklist_snapshot` et `active_rules` copient ce qui était vrai CE MATIN.
 -- Le trader modifiera son modèle de checklist et ses règles plus tard ; une
--- référence ferait alors mentir l'historique — la séance de mars afficherait
+-- référence ferait alors mentir l'historique - la séance de mars afficherait
 -- les règles de juin. Une photo coûte quelques octets et garde l'histoire
 -- vraie.
 --
@@ -20,8 +20,8 @@
 -- Demander « note ta préparation sur 100 » produit une variable inutilisable :
 -- l'auto-évaluation s'ancre (le même 70 tous les jours) et corrèle avec
 -- l'humeur du moment, pas avec la préparation. Le score est donc DÉRIVÉ de
--- faits observables — la part de checklist réellement cochée, l'état
--- émotionnel déclaré, l'existence de règles de risque — et les entrées sont
+-- faits observables - la part de checklist réellement cochée, l'état
+-- émotionnel déclaré, l'existence de règles de risque - et les entrées sont
 -- stockées à côté du résultat pour que le chiffre reste auditable et
 -- recalculable si la formule change.
 --
@@ -61,7 +61,7 @@ create table if not exists public.trading_sessions (
   updated_at         timestamptz not null default now()
 );
 
--- Une séance par compte et par jour — la contrainte qui rend le rattachement
+-- Une séance par compte et par jour - la contrainte qui rend le rattachement
 -- des trades déterministe.
 --
 -- Index d'EXPRESSION plutôt que `unique (user_id, account_id, session_date)` :
@@ -114,7 +114,7 @@ create index if not exists trading_sessions_user_date_idx
 comment on table public.trading_sessions is
   'Une journee de trading : preparation (checklist, etat emotionnel, regles actives), objectif, puis revue. Les trades du jour s''y rattachent par session_id.';
 comment on column public.trading_sessions.readiness_score is
-  'DERIVE des inputs (checklist, etat emotionnel, regles de risque) — ne jamais le faire saisir par l''utilisateur.';
+  'DERIVE des inputs (checklist, etat emotionnel, regles de risque) - ne jamais le faire saisir par l''utilisateur.';
 
 -- ── REPRISE DE L'HISTORIQUE ────────────────────────────────────────────────
 --
@@ -124,7 +124,7 @@ comment on column public.trading_sessions.readiness_score is
 --
 -- `readiness_score` reste NULL sur ces lignes, et c'est le point important :
 -- personne n'a coché de checklist ce matin-là. Inventer un score reviendrait à
--- fabriquer la variable même que le produit prétend observer — exactement la
+-- fabriquer la variable même que le produit prétend observer - exactement la
 -- classe de défaut « chiffre juste, interprétation fausse » que `GO-LIVE.md`
 -- documente. Un trou honnête vaut mieux qu'une valeur plausible.
 --

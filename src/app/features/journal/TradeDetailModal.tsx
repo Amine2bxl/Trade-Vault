@@ -124,12 +124,12 @@ export default function TradeDetailModal({
   const [lightbox, setLightbox] = useState<{ paths: string[]; index: number } | null>(null);
   const [sharing, setSharing] = useState<Trade | null>(null);
   // Plusieurs trades dans la même journée : on en montre UN à la fois, choisi
-  // par les pastilles de l'en-tête — pas d'empilement qui force à défiler.
+  // par les pastilles de l'en-tête - pas d'empilement qui force à défiler.
   const [activeIdx, setActiveIdx] = useState(0);
   useEffect(() => {
     setActiveIdx(0);
   }, [trades]);
-  // Intentions + réflexions des trades affichés (6I) — chargées en BULK quand le
+  // Intentions + réflexions des trades affichés (6I) - chargées en BULK quand le
   // modal s'ouvre. Absentes si aucune capture : on n'invente jamais un « avant ».
   const [intents, setIntents] = useState<Record<string, TradeIntent>>({});
   const [reflections, setReflections] = useState<Record<string, TradeReflection>>({});
@@ -153,7 +153,7 @@ export default function TradeDetailModal({
     };
   }, [userId, trades, liveRev]);
   // Le plan verrouillé ce jour-là : la référence du verdict d'exécution.
-  // `undefined` pendant le chargement — aucun verdict ne s'affiche avant.
+  // `undefined` pendant le chargement - aucun verdict ne s'affiche avant.
   const [session, setSession] = useState<SessionContext | null | undefined>(undefined);
   useEffect(() => {
     if (!userId) return;
@@ -197,7 +197,7 @@ export default function TradeDetailModal({
     }
     return out;
   }, [trades, session, intents, reflections, setupRules]);
-  // Screenshots are stored as storage paths (or legacy data: URLs) — resolve
+  // Screenshots are stored as storage paths (or legacy data: URLs) - resolve
   // them all in one batched signed-URL request.
   const screenshotUrls = useScreenshotUrls(trades.flatMap((tr) => tr.screenshots));
   const attachmentUrls = useScreenshotUrls(
@@ -579,7 +579,7 @@ export default function TradeDetailModal({
                   key={trade.id}
                   className="grid min-h-0 md:h-full md:grid-cols-2 md:overflow-hidden"
                 >
-                  {/* COLONNE GAUCHE — la preuve visuelle d'abord, puis les repères. */}
+                  {/* COLONNE GAUCHE - la preuve visuelle d'abord, puis les repères. */}
                   <div className="tv-tdetail-left flex min-h-0 min-w-0 flex-col px-4 py-5 md:overflow-y-auto md:px-7 md:py-6">
                     {hasShots ? (
                       <TradeGallery
@@ -642,7 +642,7 @@ export default function TradeDetailModal({
                     </section>
                   </div>
 
-                  {/* COLONNE DROITE — les notes comme surface d'écriture, puis l'analyse à plat. */}
+                  {/* COLONNE DROITE - les notes comme surface d'écriture, puis l'analyse à plat. */}
                   <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.055] px-4 py-5 md:overflow-y-auto md:border-l md:border-t-0 md:px-7 md:py-6">
                     <TradeNotesEditor trade={trade} />
 

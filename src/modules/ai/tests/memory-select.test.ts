@@ -10,7 +10,7 @@ import {
 } from "../memory-select";
 
 /**
- * Mémoire de Jarvis — non-régression.
+ * Mémoire de Jarvis - non-régression.
  *
  * Ce module décide de ce que Jarvis « sait » à chaque réponse. Une erreur ici
  * ne provoque pas un crash : elle produit un coach qui parle à côté. C'est
@@ -65,7 +65,7 @@ function ids(list: MemoryLike[]): string[] {
   return list.map((m) => m.id as string);
 }
 
-describe("detectMemoryIntent — les scénarios demandés", () => {
+describe("detectMemoryIntent - les scénarios demandés", () => {
   const cases: Array<[string, string]> = [
     ["Je panique après une perte, j'ai peur de reprendre", "psychology"],
     ["Est-ce que je respecte bien ma taille max ?", "discipline"],
@@ -87,14 +87,14 @@ describe("detectMemoryIntent — les scénarios demandés", () => {
   });
 });
 
-describe("selectMemories — ce que Jarvis retient selon la question", () => {
+describe("selectMemories - ce que Jarvis retient selon la question", () => {
   it("DISCIPLINE : les engagements passés (lesson) remontent en tête", () => {
     const r = selectMemories(CORPUS, "Est-ce que je respecte ma taille max ?", { now: NOW });
     expect(r.intent).toBe("discipline");
     expect(ids(r.scored.slice(0, 2).map((s) => s.memory))).toContain("l2");
   });
 
-  it("OBJECTIFS : le profil domine — savoir qui est le trader prime", () => {
+  it("OBJECTIFS : le profil domine - savoir qui est le trader prime", () => {
     const r = selectMemories(CORPUS, "Vais-je atteindre mon objectif ?", { now: NOW });
     expect(r.intent).toBe("goals");
     expect(r.scored[0].memory.kind).toBe("profile");
@@ -107,7 +107,7 @@ describe("selectMemories — ce que Jarvis retient selon la question", () => {
     expect(r.scored[0].reason.overlap).toBeGreaterThan(0);
   });
 
-  it("la CONVERSATION reste en dernier — contexte de repli, pas un fait durable", () => {
+  it("la CONVERSATION reste en dernier - contexte de repli, pas un fait durable", () => {
     const r = selectMemories(CORPUS, "Est-ce que je respecte ma discipline ?", { now: NOW });
     expect(r.scored[r.scored.length - 1].memory.kind).toBe("conversation");
   });
@@ -122,12 +122,12 @@ describe("selectMemories — ce que Jarvis retient selon la question", () => {
   });
 });
 
-describe("budget de tokens — contrainte DURE", () => {
+describe("budget de tokens - contrainte DURE", () => {
   it("ne dépasse jamais le budget, même avec un corpus énorme", () => {
     const huge: MemoryLike[] = Array.from({ length: 200 }, (_, i) => ({
       id: `m${i}`,
       kind: "fact" as const,
-      content: `Souvenir numéro ${i} — ${"détail ".repeat(30)}`,
+      content: `Souvenir numéro ${i} - ${"détail ".repeat(30)}`,
       createdAt: recent,
     }));
     const r = selectMemories(huge, "discipline et respect du plan", { now: NOW });
@@ -195,7 +195,7 @@ describe("budget de tokens — contrainte DURE", () => {
   });
 });
 
-describe("importance & confiance — la pondération V2", () => {
+describe("importance & confiance - la pondération V2", () => {
   it("un ENGAGEMENT domine une observation sur une question de discipline", () => {
     // `decision` = le trader s'est engagé. C'est le signal le plus fort du
     // produit : il doit primer sur une simple observation.

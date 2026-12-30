@@ -1,33 +1,33 @@
-# LUNEA
+# TradeVault
 
 > A trading journal with a built-in AI coach. Log your trades, get your real
 > patterns named, follow a plan and hold your discipline.
 
-LUNEA is a web application for retail and prop-firm traders. It records
+TradeVault is a web application for retail and prop-firm traders. It records
 each trade, computes performance analytics from that record, and runs an AI
-coach ("Jarvis") over the trader's own history — never over generic advice.
+coach ("Jarvis") over the trader's own history - never over generic advice.
 
 Site language: English by default (`/`), French at `/fr`. The application
 interface supports twelve languages once signed in.
 
 ## What it does
 
-- **Trading journal** — log a trade (symbol, direction, risk, R-multiple, setup,
+- **Trading journal** - log a trade (symbol, direction, risk, R-multiple, setup,
   mistakes, screenshot) in well under a minute. CSV import from a broker is
   supported and structured automatically.
-- **AI coach (Jarvis)** — reads the trader's own history, names recurring
+- **AI coach (Jarvis)** - reads the trader's own history, names recurring
   patterns (losing streaks, over-trading, the costliest leak) and proposes a
   concrete next step. It analyses the user's data; it does not give generic
   trading advice.
-- **Quantitative analytics** — edge per setup, average R-multiple, day-of-week
+- **Quantitative analytics** - edge per setup, average R-multiple, day-of-week
   breakdown, drawdown, monthly target, equity curve.
-- **Economic calendar** — macro releases with impact level and
+- **Economic calendar** - macro releases with impact level and
   previous/forecast values.
-- **Pre-market checklist** — a daily ritual to avoid impulse entries.
-- **Goals and trading plan** — a progressive plan with tracked milestones.
-- **Discipline notifications** — alerts when the trader breaks one of their own
+- **Pre-market checklist** - a daily ritual to avoid impulse entries.
+- **Goals and trading plan** - a progressive plan with tracked milestones.
+- **Discipline notifications** - alerts when the trader breaks one of their own
   rules.
-- **Multi-account** — prop, demo and live accounts side by side.
+- **Multi-account** - prop, demo and live accounts side by side.
 
 ## What it is not
 
@@ -44,14 +44,14 @@ interface supports twelve languages once signed in.
 Three plans, billed in euros. The two paid plans unlock exactly the same
 product; only the way of paying differs:
 
-- **Free** — €0, no time limit and no credit card. Journal, dashboard,
+- **Free** - €0, no time limit and no credit card. Journal, dashboard,
   calendar, analytics, pre-market checklist, trading plan and position
   calculator.
   10 trades a month, 1 trading account.
-- **Monthly** — €9 / month, no commitment, cancel in one click. Unlimited
+- **Monthly** - €9 / month, no commitment, cancel in one click. Unlimited
   trades and accounts, mistakes priced, seasonality, the Jarvis AI coach, Monte Carlo,
   automatic monthly reports.
-- **Lifetime license** — €49, paid once, never renews. The same access as
+- **Lifetime license** - €49, paid once, never renews. The same access as
   the monthly plan, for good.
 
 Plans and prices come from the product catalogue and may change; the pricing
@@ -60,7 +60,7 @@ section of the home page is authoritative.
 ## Data and privacy
 
 Data is encrypted in transit and at rest. Payments are handled by Stripe;
-LUNEA never sees card details. A user can delete their account and all
+TradeVault never sees card details. A user can delete their account and all
 associated data at any time. Full detail on the privacy page below.
 
 ## Pages
@@ -81,4 +81,4 @@ coach and private reports. Please do not present those URLs as public pages.
 
 ## Contact
 
-tradevault@outlook.fr — support, billing, GDPR requests and security reports.
+tradevault@outlook.fr - support, billing, GDPR requests and security reports.

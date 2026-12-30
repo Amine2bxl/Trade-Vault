@@ -33,10 +33,10 @@ const PUBLIC_ROUTES = [
 ] as const;
 
 /**
- * `lastmod` — L'HORODATAGE DU BUILD, PAS CELUI DE LA REQUÊTE.
+ * `lastmod` - L'HORODATAGE DU BUILD, PAS CELUI DE LA REQUÊTE.
  *
  * Il valait `new Date()`, évalué à chaque appel : le sitemap déclarait donc
- * CHAQUE URL modifiée aujourd'hui, TOUS LES JOURS — y compris des CGU
+ * CHAQUE URL modifiée aujourd'hui, TOUS LES JOURS - y compris des CGU
  * inchangées depuis des mois. Google mesure cet écart, en conclut que le
  * `lastmod` du site n'est pas fiable, et cesse alors de le lire pour toutes
  * les URL, y compris celles qui changent vraiment.
@@ -49,7 +49,7 @@ const PUBLIC_ROUTES = [
  * UTC est ICI le bon choix, contrairement au reste du produit : le `lastmod`
  * d'un sitemap n'appartient à personne en particulier, et le serveur n'a aucun
  * fuseau « local » qui voudrait dire quelque chose. (`tests/calendarDate.test.ts`
- * s'accroche à cette phrase — elle marque une exception délibérée à la règle
+ * s'accroche à cette phrase - elle marque une exception délibérée à la règle
  * « aucune date métier ne repasse par UTC », pour qu'on ne la « corrige » pas
  * par symétrie.)
  */
@@ -73,7 +73,7 @@ const BUILD_DATE =
  * `public/robots.txt` et `public/sitemap.xml` existaient AUSSI en fichiers
  * statiques. Sur Vercel, le CDN sert `public/` avant d'atteindre la fonction :
  * ces deux gestionnaires n'étaient donc jamais appelés, et la protection des
- * préversions ne s'est jamais appliquée — chaque déploiement de préversion
+ * préversions ne s'est jamais appliquée - chaque déploiement de préversion
  * était indexable avec `Allow: /`. Le sitemap statique, tenu à la main, avait
  * en plus divergé de `PUBLIC_ROUTES` (il ignorait `/contact`).
  *
@@ -91,7 +91,7 @@ function isCanonicalHost(request: Request): boolean {
 function robotsTxt(request: Request): Response {
   // `Disallow: /api/` : ces chemins ne rendent jamais de HTML (webhooks, crons,
   // facturation). Les faire explorer ne peut rien indexer et gaspille le budget
-  // de crawl — quand ça ne déclenche pas un 405 ou une limitation de débit.
+  // de crawl - quand ça ne déclenche pas un 405 ou une limitation de débit.
   //
   // Le reste du site reste EXPLORABLE, y compris les écrans authentifiés. C'est
   // délibéré et c'est le point que la plupart des configurations ratent : un
@@ -155,7 +155,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
+// {"unhandled":true,"message":"HTTPError"} - try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -178,7 +178,7 @@ export default {
     try {
       const { pathname } = new URL(request.url);
 
-      // Health check — no auth, no rate limit.
+      // Health check - no auth, no rate limit.
       if (pathname === "/api/health") {
         return new Response(JSON.stringify({ status: "ok" }), {
           headers: { "content-type": "application/json" },
@@ -270,7 +270,7 @@ export default {
         const { handleCryptoCheckout } = await import("./backend/crypto-pay.server");
         return await handleCryptoCheckout(request);
       }
-      // Accès offert — réservé aux adresses listées dans `ADMIN_EMAILS`.
+      // Accès offert - réservé aux adresses listées dans `ADMIN_EMAILS`.
       if (pathname === "/api/admin/me" && request.method === "GET") {
         const { handleAdminMe } = await import("./backend/admin.server");
         return await handleAdminMe(request);
@@ -291,7 +291,7 @@ export default {
         const { handleRevokeGrant } = await import("./backend/admin.server");
         return await handleRevokeGrant(request);
       }
-      // Codes promo gérés par l'app — réservés aux adresses `ADMIN_EMAILS`.
+      // Codes promo gérés par l'app - réservés aux adresses `ADMIN_EMAILS`.
       if (pathname === "/api/admin/promos" && request.method === "GET") {
         const { handleListPromos } = await import("./backend/promo.server");
         return await handleListPromos(request);
@@ -316,7 +316,7 @@ export default {
         const { handleRevokePromoRedemption } = await import("./backend/promo.server");
         return await handleRevokePromoRedemption(request);
       }
-      // Extension de synchro des backtests — jeton d'extension, voir
+      // Extension de synchro des backtests - jeton d'extension, voir
       // `backend/platform-ingest.server.ts` et `docs/BACKTEST_SYNC.md`.
       if (pathname === "/api/platforms/pair" && request.method === "POST") {
         const { handlePlatformPair } = await import("./backend/platform-ingest.server");

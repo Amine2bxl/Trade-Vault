@@ -40,7 +40,7 @@ const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"
 type FamilyKey = MistakeClusterId | "other";
 
 /**
- * Chaque famille allume un motif de particules — PUREMENT ILLUSTRATIF.
+ * Chaque famille allume un motif de particules - PUREMENT ILLUSTRATIF.
  * Aucun motif ne localise une erreur dans le corps.
  */
 const FAMILY_STATE: Record<FamilyKey, ParticleState> = {
@@ -115,7 +115,7 @@ export interface MistakeMapProps {
 }
 
 /**
- * MISTAKE MAP — la carte interactive des erreurs.
+ * MISTAKE MAP - la carte interactive des erreurs.
  *
  * Gauche : les erreurs réellement présentes dans le journal, les plus
  * fréquentes d'abord. Centre : le mannequin en particules (illustratif).
@@ -409,7 +409,7 @@ function MistakeDetail({
         </p>
       )}
 
-      {/* FAITS CALCULÉS — les seuls chiffres publiés, et seulement au-dessus du seuil. */}
+      {/* FAITS CALCULÉS - les seuls chiffres publiés, et seulement au-dessus du seuil. */}
       <section aria-label={mt("facts")} className="min-w-0">
         <h4 className="tv-label text-slate-500">{mt("facts")}</h4>
         {item.enoughSample && (
@@ -514,7 +514,7 @@ function MistakeDetail({
         )}
       </section>
 
-      {/* DÉCLARATIONS DU TRADER — séparées des faits. */}
+      {/* DÉCLARATIONS DU TRADER - séparées des faits. */}
       <section
         aria-label={mt("declarations")}
         className="min-w-0 border-t border-white/[0.05] pt-3"
@@ -564,7 +564,7 @@ function MistakeDetail({
         )}
       </section>
 
-      {/* CONSEIL — la consigne existante de la page, pas une hypothèse IA. */}
+      {/* CONSEIL - la consigne existante de la page, pas une hypothèse IA. */}
       <section className="min-w-0 border-t border-white/[0.05] pt-3">
         <h4 className="tv-label flex items-center gap-1.5 text-slate-500">
           <Lightbulb aria-hidden className="h-3.5 w-3.5" />
@@ -573,7 +573,7 @@ function MistakeDetail({
         <p className="tv-prose mt-1 text-slate-300">{tip}</p>
       </section>
 
-      {/* HYPOTHÈSES IA — Jarvis les formule à la demande, clairement à part. */}
+      {/* HYPOTHÈSES IA - Jarvis les formule à la demande, clairement à part. */}
       <section className="min-w-0 border-t border-white/[0.05] pt-3">
         <h4 className="tv-label flex items-center gap-1.5 text-slate-500">
           <Sparkles aria-hidden className="h-3.5 w-3.5" />
@@ -586,7 +586,7 @@ function MistakeDetail({
         </Button>
       </section>
 
-      {/* TRADES CONCERNÉS — accès au journal filtré et au détail d'un trade. */}
+      {/* TRADES CONCERNÉS - accès au journal filtré et au détail d'un trade. */}
       <section className="min-w-0 border-t border-white/[0.05] pt-3">
         <h4 className="tv-label text-slate-500">{mt("recentTrades")}</h4>
         <ul className="mt-1.5 space-y-1">

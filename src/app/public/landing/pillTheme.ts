@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 /**
  * Teinte graphite des pilules de navigation (PillNav), alignée sur
- * l'obsidienne de LUNEA : les valeurs par défaut du thème sombre de React Bits
+ * l'obsidienne de TradeVault : les valeurs par défaut du thème sombre de React Bits
  * tirent vers le violet, celles-ci restent neutres comme le reste de la page.
  */
 export const PILL_NAV_STYLE = {

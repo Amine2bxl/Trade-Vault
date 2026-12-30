@@ -1,5 +1,5 @@
 /**
- * LIRE UN EXPORT POUR LE JOURNAL — module PUR.
+ * LIRE UN EXPORT POUR LE JOURNAL - module PUR.
  *
  * `csvImport` lit des cellules, `csvDates` connaît l'ordre jour / mois. Ici on
  * les réunit pour l'import, et on y ajoute la question que lui seul se pose :

@@ -3,7 +3,7 @@
  *
  * Elle ne peut dépendre d'AUCUN bundle applicatif : c'est du HTML complet,
  * avec son style en ligne. C'est aussi, par construction, la page que l'on
- * voit au pire moment — celui où quelque chose vient déjà de casser.
+ * voit au pire moment - celui où quelque chose vient déjà de casser.
  *
  * ── CE QU'ELLE ÉTAIT ──────────────────────────────────────────────────────
  *
@@ -17,7 +17,7 @@
  * ── CE QU'ELLE EST ────────────────────────────────────────────────────────
  *
  * Le fond du produit (`#0a0b0d`, la même valeur que `theme-color`), l'accent
- * émeraude `#dfe3e7` — celui du bouton principal de la vitrine — et rien
+ * émeraude `#dfe3e7` - celui du bouton principal de la vitrine - et rien
  * d'autre. Les deux orbes dérivantes partent : deux masses qui bougent en
  * boucle derrière un message d'échec ajoutent de l'agitation à un moment où
  * l'on veut de la clarté. Reste UNE nappe fixe, très diffuse, qui pose le
@@ -31,18 +31,18 @@
  * les deux. Changer l'accent du produit demande de repasser ici.
  */
 const FOND = "#0a0b0d";
-/** `--tv-accent` — l'émeraude du bouton principal de la vitrine. */
+/** `--tv-accent` - l'émeraude du bouton principal de la vitrine. */
 const ACCENT = "#dfe3e7";
 
 export function renderErrorPage(status = 500, title?: string, message?: string): string {
   const code = String(status);
   const heading = title ?? "Something broke on our end";
-  const sub = message ?? "Your data is safe. Refresh, or go back to LUNEA.";
+  const sub = message ?? "Your data is safe. Refresh, or go back to TradeVault.";
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>${code} · LUNEA</title>
+    <title>${code} · TradeVault</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="${FOND}" />
     <style>
@@ -118,7 +118,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
   <body>
     <div class="grille"></div><div class="nappe"></div><div class="nappe2"></div>
     <div class="card">
-      <div class="brand"><img src="/branding/lunea-symbol.svg" width="26" height="26" alt="" /><span>LUNEA</span></div>
+      <div class="brand"><img src="/branding/tradevault-mark.png" width="30" height="30" alt="" /><span>TradeVault</span></div>
       <div class="code">Error ${code}</div>
       <svg class="spark" viewBox="0 0 200 44" fill="none" aria-hidden="true">
         <path d="M2 34 L28 30 L46 36 L70 14 L96 22 L120 8 L150 26 L176 12 L198 20"
@@ -131,7 +131,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
       <p>${sub}</p>
       <div class="actions">
         <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Back to LUNEA</a>
+        <a class="secondary" href="/">Back to TradeVault</a>
       </div>
     </div>
   </body>

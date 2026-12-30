@@ -1,7 +1,7 @@
 import type { RiskSource, Trade, TradeSource } from "./trade";
 
 /**
- * LA PROVENANCE D'UN TRADE EN BASE — module pur, partagé par le client
+ * LA PROVENANCE D'UN TRADE EN BASE - module pur, partagé par le client
  * (`app/store/trades`) et le serveur (synchro broker, Jarvis, rapports,
  * motifs), pour qu'une seule règle dise ce qui s'écrit et ce qui se lit.
  *
@@ -9,7 +9,7 @@ import type { RiskSource, Trade, TradeSource } from "./trade";
  * L'application peut tourner AVANT elle (aperçu branché sur la base réelle,
  * déploiement en avance) : une requête qui nomme une colonne inexistante est
  * refusée en entier. Chaque lecture et chaque écriture sait donc retomber sur
- * les colonnes historiques — la provenance est alors INCONNUE, jamais devinée.
+ * les colonnes historiques - la provenance est alors INCONNUE, jamais devinée.
  */
 
 export const PROVENANCE_COLUMNS = [
@@ -47,7 +47,7 @@ const RISK_SOURCES: readonly RiskSource[] = [
   "platform_stop",
 ];
 
-/** Une valeur connue de la liste, sinon `null` (inconnue) — jamais devinée. */
+/** Une valeur connue de la liste, sinon `null` (inconnue) - jamais devinée. */
 function oneOf<T extends string>(v: string | null | undefined, allowed: readonly T[]): T | null {
   return allowed.includes(v as T) ? (v as T) : null;
 }
@@ -112,12 +112,12 @@ export async function selectWithProvenance<R extends { error: unknown }>(
  * La provenance d'un trade APRÈS une saisie dans le formulaire.
  *
  *   • nouveau trade : `manual`, et un risque saisi est un risque `user` ;
- *   • risque modifié : il devient `user` — le trader l'a déclaré, même sur un
+ *   • risque modifié : il devient `user` - le trader l'a déclaré, même sur un
  *     import broker qui n'avait qu'un forfait. Inchangé, il garde sa source :
  *     enregistrer sans toucher n'est pas déclarer ;
  *   • date ou heures modifiées : les instants UTC ne prouvent plus les heures
- *     affichées. Ils passent à `null` — effacés en base, pas seulement oubliés
- *     (voir `provenanceColumns`) — plutôt que de contredire la saisie ;
+ *     affichées. Ils passent à `null` - effacés en base, pas seulement oubliés
+ *     (voir `provenanceColumns`) - plutôt que de contredire la saisie ;
  *   • le reste (source, fuseau, clé d'import) voyage avec le trade.
  */
 export function provenanceAfterEdit(

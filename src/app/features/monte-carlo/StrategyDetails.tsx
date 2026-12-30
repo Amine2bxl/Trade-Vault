@@ -39,7 +39,7 @@ export function StrategyDetails({ result }: { result: StrategyProjection }) {
           label={t("lab.breakEvenWR")}
           value={
             result.breakEvenWinRate === null
-              ? "—"
+              ? "-"
               : `${(result.breakEvenWinRate * 100).toFixed(1)}%`
           }
           adornment={<InfoTip text={t("lab.breakevenHelp")} />}
@@ -50,14 +50,14 @@ export function StrategyDetails({ result }: { result: StrategyProjection }) {
             result.netProfitFactor === null
               ? result.netExpectancyR > 0
                 ? "∞"
-                : "—"
+                : "-"
               : result.netProfitFactor.toFixed(2)
           }
           adornment={<InfoTip text={t("lab.pfHelp")} />}
         />
         <Kpi
           label={t("lab.mcPrecision")}
-          value={`${(result.mcInterval95.low * 100).toFixed(2)}–${(result.mcInterval95.high * 100).toFixed(2)}%`}
+          value={`${(result.mcInterval95.low * 100).toFixed(2)}-${(result.mcInterval95.high * 100).toFixed(2)}%`}
           adornment={<InfoTip text={t("lab.precisionHelp")} />}
         />
       </div>
@@ -185,7 +185,7 @@ export function StrategyDetails({ result }: { result: StrategyProjection }) {
               .replace("{w}", (m.metrics.winRate * 100).toFixed(1))
               .replace(
                 "{b}",
-                result.breakEvenWinRate === null ? "—" : (result.breakEvenWinRate * 100).toFixed(1),
+                result.breakEvenWinRate === null ? "-" : (result.breakEvenWinRate * 100).toFixed(1),
               ),
           )}
         </p>

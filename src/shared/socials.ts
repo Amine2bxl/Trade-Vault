@@ -1,5 +1,5 @@
 /**
- * LES RÉSEAUX SOCIAUX — une seule table, deux surfaces.
+ * LES RÉSEAUX SOCIAUX - une seule table, deux surfaces.
  *
  * Le pied de page dessine ces entrées, `seo.ts` en tire son `sameAs`. C'est
  * la MÊME vérité déclarée à deux endroits : un compte ajouté ici apparaît
@@ -11,7 +11,7 @@
  * Cinq réseaux sont prévus, deux existent. Les trois autres restent ici avec
  * `url: null` : la table dit l'intention sans que la page affirme une
  * présence qui n'existe pas. Le commit `f4249be` a justement retiré cinq
- * icônes qui pointaient toutes vers `#` — « un logo de réseau est une
+ * icônes qui pointaient toutes vers `#` - « un logo de réseau est une
  * affirmation, et celle-ci était fausse ». Ouvrir un compte, c'est remplir
  * `url` et `chemin`, et rien d'autre : le pied de page et `sameAs` suivent.
  *
@@ -29,7 +29,7 @@ export interface Reseau {
   nom: string;
   /** L'identifiant, écrit comme sur la plateforme. `null` si le compte n'existe pas. */
   handle: string | null;
-  /** Le profil. `null` tant qu'il n'y a pas de compte — rien n'est alors rendu. */
+  /** Le profil. `null` tant qu'il n'y a pas de compte - rien n'est alors rendu. */
   url: string | null;
   /** Le tracé de l'icône sur une grille 24×24. `null` tant qu'il ne sert pas. */
   chemin: string | null;
@@ -59,11 +59,11 @@ export const RESEAUX: readonly Reseau[] = [
   { nom: "Pinterest", handle: null, url: null, chemin: null },
 ];
 
-/** Les comptes réellement ouverts — ce que le pied de page dessine. */
+/** Les comptes réellement ouverts - ce que le pied de page dessine. */
 export const RESEAUX_ACTIFS = RESEAUX.filter(
   (r): r is Reseau & { url: string; handle: string; chemin: string } =>
     Boolean(r.url && r.handle && r.chemin),
 );
 
-/** Les mêmes, en URL seules — ce que `sameAs` déclare. */
+/** Les mêmes, en URL seules - ce que `sameAs` déclare. */
 export const URLS_RESEAUX = RESEAUX_ACTIFS.map((r) => r.url);

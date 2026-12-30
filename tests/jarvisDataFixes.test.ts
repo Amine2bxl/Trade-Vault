@@ -18,12 +18,12 @@ import { withFakePostgrest, type Row } from "./helpers/fakePostgrest";
 import { readSource, requireIndex, stripComments } from "./helpers/source";
 
 /**
- * LOT 2 — LES CORRECTIFS DE DONNÉES DE JARVIS (audit B1→B8, B12, B13, B15).
+ * LOT 2 - LES CORRECTIFS DE DONNÉES DE JARVIS (audit B1→B8, B12, B13, B15).
  *
  * Aucune intelligence ne tient sur des données fausses : chaque test ci-dessous
  * reproduit un bug constaté à l'audit et vérifie qu'il ne revient pas. Les
  * outils serveur sont exercés contre un PostgREST en mémoire qui contient AUSSI
- * les lignes d'un autre trader et d'un autre compte — c'est ce qui prouve le
+ * les lignes d'un autre trader et d'un autre compte - c'est ce qui prouve le
  * cloisonnement, pas la lecture du code.
  */
 
@@ -77,9 +77,9 @@ async function run(tool: string, args: Record<string, unknown>, accountId: strin
   return (await getTool(tool)!.execute(args, { userId: U1, accountId })) as Record<string, unknown>;
 }
 
-// ── B7 — l'historique entier, pas les 1 000 premières lignes ─────────────────
+// ── B7 - l'historique entier, pas les 1 000 premières lignes ─────────────────
 
-describe("B7 — pagination de l'historique", () => {
+describe("B7 - pagination de l'historique", () => {
   test("au-delà de 1 000 trades, tout l'historique est lu, page par page", async () => {
     const rows = sorted([
       ...Array.from({ length: 2_500 }, (_, i) => tradeRow(i)),
@@ -100,7 +100,7 @@ describe("B7 — pagination de l'historique", () => {
     });
   });
 
-  test("get_stats compte les 2 500 trades — le même total que le tableau de bord", async () => {
+  test("get_stats compte les 2 500 trades - le même total que le tableau de bord", async () => {
     const rows = sorted(Array.from({ length: 2_500 }, (_, i) => tradeRow(i)));
     await withFakePostgrest({ trades: rows }, async () => {
       const out = await run("get_stats", { days: 1825 }, null);
@@ -123,7 +123,7 @@ describe("B7 — pagination de l'historique", () => {
 
 // ── Cloisonnement : utilisateur ET compte actif, pour chaque outil ───────────
 
-describe("compte actif — chaque lecture est cloisonnée", () => {
+describe("compte actif - chaque lecture est cloisonnée", () => {
   const db = () => ({
     trades: sorted([
       ...Array.from({ length: 12 }, (_, i) => tradeRow(i + 1, { account_id: "acc1" })),
@@ -188,9 +188,9 @@ describe("compte actif — chaque lecture est cloisonnée", () => {
   });
 });
 
-// ── B2 — les notes promises sont rendues ─────────────────────────────────────
+// ── B2 - les notes promises sont rendues ─────────────────────────────────────
 
-describe("B2 — notes des trades", () => {
+describe("B2 - notes des trades", () => {
   test("get_trades rend les notes des lignes renvoyées, lues sous user_id", async () => {
     const rows = sorted([
       tradeRow(1, { notes: "Entrée trop tôt, j'ai anticipé la cassure." }),
@@ -212,9 +212,9 @@ describe("B2 — notes des trades", () => {
   });
 });
 
-// ── B3 — profil : règles et plan jsonb, objectifs du compte actif ────────────
+// ── B3 - profil : règles et plan jsonb, objectifs du compte actif ────────────
 
-describe("B3 — get_profile", () => {
+describe("B3 - get_profile", () => {
   const tables = {
     profiles: [
       {
@@ -312,9 +312,9 @@ describe("B3 — get_profile", () => {
   });
 });
 
-// ── B6 — get_day : plus de table fantôme, des échecs nommés ──────────────────
+// ── B6 - get_day : plus de table fantôme, des échecs nommés ──────────────────
 
-describe("B6 — get_day", () => {
+describe("B6 - get_day", () => {
   const jour = daysAgo(3);
   const tables = {
     trades: sorted([
@@ -333,7 +333,7 @@ describe("B6 — get_day", () => {
   test("la checklist est déclarée locale à l'appareil, aucune table inexistante n'est lue", async () => {
     await withFakePostgrest(tables, async (pg) => {
       const out = await run("get_day", { date: jour }, "acc1");
-      expect(out.checklist).toBe("device-local — not readable server-side");
+      expect(out.checklist).toBe("device-local - not readable server-side");
       expect(pg.callsTo("discipline_days").length).toBe(0);
       expect(out.unavailable).toBeUndefined();
       expect(out.tradeCount).toBe(1);
@@ -358,9 +358,9 @@ describe("B6 — get_day", () => {
   });
 });
 
-// ── B1 — les trades RÉCENTS ──────────────────────────────────────────────────
+// ── B1 - les trades RÉCENTS ──────────────────────────────────────────────────
 
-describe("B1 — trades récents envoyés au coach", () => {
+describe("B1 - trades récents envoyés au coach", () => {
   function t(id: string, date: string, entryTime = "10:00"): Trade {
     return { ...rowToTrade(tradeRow(1) as never), id, date, entryTime };
   }
@@ -388,9 +388,9 @@ describe("B1 — trades récents envoyés au coach", () => {
   });
 });
 
-// ── B4 — objectifs du compte actif côté client ───────────────────────────────
+// ── B4 - objectifs du compte actif côté client ───────────────────────────────
 
-test("B4 — useGoalProgress reçoit le compte actif", () => {
+test("B4 - useGoalProgress reçoit le compte actif", () => {
   const src = stripComments(
     readSource(import.meta.dir, "../src/app/features/jarvis/workspaces/ConversationWorkspace.tsx"),
   );
@@ -399,9 +399,9 @@ test("B4 — useGoalProgress reçoit le compte actif", () => {
   );
 });
 
-// ── B5 — échelle et simulation arrivent dans le prompt ───────────────────────
+// ── B5 - échelle et simulation arrivent dans le prompt ───────────────────────
 
-describe("B5 — calibration et simulation", () => {
+describe("B5 - calibration et simulation", () => {
   test("le schéma de la requête les accepte", () => {
     const src = stripComments(readSource(import.meta.dir, "../src/backend/coach.functions.ts"));
     const shape = src.slice(
@@ -443,9 +443,9 @@ describe("B5 — calibration et simulation", () => {
   });
 });
 
-// ── B8 — le message de résultats n'invite plus à boucler ─────────────────────
+// ── B8 - le message de résultats n'invite plus à boucler ─────────────────────
 
-test("B8 — les résultats d'outils demandent de répondre, pas de rappeler l'outil", () => {
+test("B8 - les résultats d'outils demandent de répondre, pas de rappeler l'outil", () => {
   const msg = resultsToMessage([{ id: "c1", name: "get_stats", output: { totalTrades: 3 } }]);
   expect(msg.content).toContain("TOOL RESULTS");
   expect(msg.content).toContain("use it to answer");
@@ -453,9 +453,9 @@ test("B8 — les résultats d'outils demandent de répondre, pas de rappeler l'o
   expect(msg.toolResults?.[0]).toMatchObject({ id: "c1", name: "get_stats" });
 });
 
-// ── B12 — « Demander à Jarvis » ouvre la fenêtre ─────────────────────────────
+// ── B12 - « Demander à Jarvis » ouvre la fenêtre ─────────────────────────────
 
-test("B12 — askJarvis ouvre le panneau en plus de poser la question", () => {
+test("B12 - askJarvis ouvre le panneau en plus de poser la question", () => {
   const src = stripComments(
     readSource(import.meta.dir, "../src/app/features/jarvis/AiAssistant.tsx"),
   );
@@ -465,9 +465,9 @@ test("B12 — askJarvis ouvre le panneau en plus de poser la question", () => {
   expect(body).toContain("setOpen(true)");
 });
 
-// ── B13 — l'extraction mémoire ne coûte pas de quota pour rien ───────────────
+// ── B13 - l'extraction mémoire ne coûte pas de quota pour rien ───────────────
 
-describe("B13 — quotas de l'extraction mémoire", () => {
+describe("B13 - quotas de l'extraction mémoire", () => {
   test("le garde latéral ne compte aucun quota ; le quota horaire est appliqué APRÈS les filtres", () => {
     const guard = stripComments(readSource(import.meta.dir, "../src/backend/require-pro.ts"));
     const side = guard.slice(requireIndex(guard, "export const requireJarvisSideAccess"));
@@ -493,9 +493,9 @@ describe("B13 — quotas de l'extraction mémoire", () => {
   });
 });
 
-// ── B15 — le profil n'est envoyé qu'une fois ─────────────────────────────────
+// ── B15 - le profil n'est envoyé qu'une fois ─────────────────────────────────
 
-describe("B15 — profil en double", () => {
+describe("B15 - profil en double", () => {
   test("client : le souvenir `profile` est retiré quand le profil part dans son champ", () => {
     const memory = [
       { kind: "profile", content: "Scalpeur NQ" },

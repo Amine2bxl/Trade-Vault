@@ -1,5 +1,5 @@
 // ============================================================
-//  Terres émergées — contours Natural Earth 1:110m (domaine public),
+//  Terres émergées - contours Natural Earth 1:110m (domaine public),
 //  arrondis à 0,1° et intégrés ici pour que `shared/ui` reste autonome
 //  (aucune dépendance, aucun import depuis `app/`).
 //  Tous les continents et les principales îles sont présents

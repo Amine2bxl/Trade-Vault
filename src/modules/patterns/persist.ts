@@ -3,7 +3,7 @@ import { provenanceFromRow, type ProvenanceRow } from "@/domain/tradeProvenance"
 import type { DetectedPattern, SessionLike, TradeLike } from "./detectors";
 
 /**
- * Entre la base et les détecteurs — TRADUCTION, rien d'autre.
+ * Entre la base et les détecteurs - TRADUCTION, rien d'autre.
  *
  * Ces fonctions sont pures pour une raison précise : ce sont elles qui
  * décident ce qu'un détecteur voit. Une colonne mal lue (`r_multiple` absent
@@ -11,7 +11,7 @@ import type { DetectedPattern, SessionLike, TradeLike } from "./detectors";
  * motif faux avec un `n` rassurant. Isolées ici, elles se testent sans base.
  *
  * RÈGLE : ce qui n'est pas mesuré ne devient pas zéro. Un trade sans
- * `r_multiple` est écarté du calcul en R plutôt que compté comme neutre — un
+ * `r_multiple` est écarté du calcul en R plutôt que compté comme neutre - un
  * zéro inventé tire les moyennes vers le centre et fabrique de la modération là
  * où il n'y a que de l'absence.
  */
@@ -26,9 +26,9 @@ import type { DetectedPattern, SessionLike, TradeLike } from "./detectors";
 export const WINDOW_DAYS = 90;
 
 /**
- * Début de fenêtre au format `YYYY-MM-DD`. Pur — l'horloge est injectée.
+ * Début de fenêtre au format `YYYY-MM-DD`. Pur - l'horloge est injectée.
  *
- * EN UTC, DÉLIBÉRÉMENT — et c'est l'exception au reste du produit, qui date
+ * EN UTC, DÉLIBÉRÉMENT - et c'est l'exception au reste du produit, qui date
  * tout dans le fuseau du trader. Cette fonction n'a qu'un appelant :
  * `handlePatternScanCron`, qui tourne sur le serveur. Il n'y a là aucun
  * « fuseau local » qui voudrait dire quelque chose (celui de Vercel est UTC),
@@ -85,9 +85,9 @@ export function toTradeLikes(rows: TradeRow[]): TradeLike[] {
     if (!row.trade_date || pnl === null) continue;
     const risk = num(row.risk_amount);
     // Le R vient de la définition UNIQUE du produit (`measuredR`) : P&L net /
-    // risque initial exploitable, `null` sinon. Le trade reste dans la liste —
+    // risque initial exploitable, `null` sinon. Le trade reste dans la liste -
     // sa perte ou son gain en P&L est une observation valable (part des pertes
-    // d'une famille) — mais il n'entre dans aucune moyenne en R.
+    // d'une famille) - mais il n'entre dans aucune moyenne en R.
     const provenance = provenanceFromRow(row);
     const r =
       risk === null
@@ -152,7 +152,7 @@ export interface PatternWrite {
  * Ce qu'il faut écrire pour un passage donné.
  *
  * POURQUOI PAS UN `upsert`. L'unicité en base porte sur
- * `(user_id, kind, coalesce(cluster_id, ''))` — un index d'EXPRESSION, que
+ * `(user_id, kind, coalesce(cluster_id, ''))` - un index d'EXPRESSION, que
  * PostgREST ne sait pas viser avec `on_conflict`. Le rapprochement se fait donc
  * ici, sur les lignes déjà lues pour la règle d'oubli : aucune requête de plus,
  * et le comportement est visible plutôt que délégué à une clause qui échouerait

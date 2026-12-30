@@ -28,7 +28,7 @@ describe("la carte du plan", () => {
     expect(l.rr).toBeCloseTo(70 / 60);
   });
 
-  test("une cible du mauvais côté a un R négatif — la carte le montre", () => {
+  test("une cible du mauvais côté a un R négatif - la carte le montre", () => {
     const l = planLadder({ ...SHORT, target: "21 700" })!;
     expect(l.levels.find((x) => x.kind === "target")!.r).toBeLessThan(0);
   });

@@ -1,5 +1,5 @@
 /**
- * LA DATE CIVILE DU TRADER — `YYYY-MM-DD`, dans SON fuseau.
+ * LA DATE CIVILE DU TRADER - `YYYY-MM-DD`, dans SON fuseau.
  *
  * ── LE PROBLÈME QUE CE MODULE RÈGLE ─────────────────────────────────────────
  *
@@ -17,7 +17,7 @@
  *   • un objectif créé le soir démarre le lendemain.
  *
  * Pour un trader à Tokyo (UTC+9), le décalage joue dans l'autre sens : entre
- * minuit et 9 h locales, l'expression rend HIER — soit toute la préparation de
+ * minuit et 9 h locales, l'expression rend HIER - soit toute la préparation de
  * séance asiatique.
  *
  * Trois définitions d'« aujourd'hui » coexistaient d'ailleurs dans le code :

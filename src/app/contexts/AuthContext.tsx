@@ -49,8 +49,8 @@ export function useAuth() {
  * au-dessus. Sur `/`, l'application en monte un et tout va bien. Mais deux
  * surfaces publiques rendent cette même modale HORS de l'arbre applicatif :
  * `/fr` (la vitrine française, rendue au SSR sans `ClientOnly`) et
- * `/pricing`. Sur ces deux adresses, n'importe quel appel à l'action —
- * « Commencer », « Se connecter », le choix d'une offre — faisait remonter
+ * `/pricing`. Sur ces deux adresses, n'importe quel appel à l'action -
+ * « Commencer », « Se connecter », le choix d'une offre - faisait remonter
  * l'exception jusqu'à la frontière d'erreur : écran 500, sur le clic le plus
  * important du site.
  *
@@ -85,7 +85,7 @@ export function EnsureAuthProvider({ children }: { children: ReactNode }) {
  *
  * Sur `/fr` et `/pricing`, une connexion réussie ne menait NULLE PART : la
  * session était bien ouverte, mais aucune application n'était montée pour la
- * recevoir. Le bouton restait sur « Un instant… », indéfiniment — sur la page
+ * recevoir. Le bouton restait sur « Un instant… », indéfiniment - sur la page
  * où arrive tout le marché francophone. La modale lit ce drapeau et, une fois
  * le trader connecté, l'emmène dans l'application.
  */
@@ -111,7 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    *
    * `getSession()` n'avait pas de `.catch` : un stockage refusé (Safari en
    * navigation privée stricte, cookies bloqués) fait lever le client dès sa
-   * création, dans un effet — l'exception remontait jusqu'à la frontière
+   * création, dans un effet - l'exception remontait jusqu'à la frontière
    * d'erreur, écran 500 au premier lancement. Et une promesse qui ne se
    * résout jamais (verrou de rafraîchissement bloqué, réseau mort) laissait
    * « Vérification du compte… » à l'écran pour toujours.
@@ -125,8 +125,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* LE MÊME TRADER GARDE LE MÊME OBJET. Supabase réémet `SIGNED_IN` à
          chaque retour sur l'onglet (et au rafraîchissement du jeton, toutes
          les heures) : un nouvel objet `user` changeait la valeur du contexte,
-         puis celle des comptes, et TOUTE l'application se re-rendait — avec
-         ses effets indexés sur `user` — pour un trader identique. */
+         puis celle des comptes, et TOUTE l'application se re-rendait - avec
+         ses effets indexés sur `user` - pour un trader identique. */
       const next = u ? mapUser(u) : null;
       setUser((prev) =>
         prev && next && prev.id === next.id && prev.email === next.email && prev.name === next.name
@@ -164,7 +164,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   /* LES FONCTIONS D'AUTH RENDENT UN CODE (`AuthErrorCode`), PAS UNE PHRASE.
-   * Chaque surface le traduit dans sa langue — voir `utils/authErrors.ts`. Un
+   * Chaque surface le traduit dans sa langue - voir `utils/authErrors.ts`. Un
    * appel réseau qui LÈVE (hors ligne) est rattrapé ici : il rend « network »
    * au lieu de laisser le bouton bloqué sur « Un instant… ». */
   const login = useCallback(async (email: string, password: string): Promise<string | null> => {
@@ -184,7 +184,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    *
    * La modale enchaînait `signUp` puis `signInWithPassword`. Quand la
    * confirmation d'e-mail est active, `signUp` ne rend AUCUNE session, et la
-   * reconnexion échouait avec « Email not confirmed » — affiché en rouge à
+   * reconnexion échouait avec « Email not confirmed » - affiché en rouge à
    * quelqu'un qui venait de réussir son inscription. Quand elle ne l'est pas,
    * `signUp` rend déjà la session : la seconde requête ne servait à rien.
    *
@@ -221,8 +221,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // Redirects back to the origin where the flow started (see authRedirectTo in
   // shared/site.ts): the PKCE verifier is per-origin, so ending on the same
-  // origin is what lets the flow complete — on production AND on previews.
-  // Scopes are left at the Supabase default (email + profile) on purpose —
+  // origin is what lets the flow complete - on production AND on previews.
+  // Scopes are left at the Supabase default (email + profile) on purpose -
   // both are non-sensitive, so Google requires no security review for them.
   const loginWithGoogle = useCallback(async (): Promise<string | null> => {
     try {
@@ -304,7 +304,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return null;
   }, []);
 
-  // La déconnexion efface AUSSI les données locales de la session — historique
+  // La déconnexion efface AUSSI les données locales de la session - historique
   // Jarvis, réponses de checklist, brouillons, calculatrice de position. Voir
   // `utils/session-purge.ts` pour la liste de ce qui survit et pourquoi.
   //

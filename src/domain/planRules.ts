@@ -1,7 +1,7 @@
 import type { RuleKind, TradingRule } from "./ruleCheck";
 
 /**
- * LES LIMITES COMMUNES AU PLAN ET AUX RÈGLES — une seule valeur par limite.
+ * LES LIMITES COMMUNES AU PLAN ET AUX RÈGLES - une seule valeur par limite.
  *
  * Trois limites s'écrivent à deux endroits du profil : les champs chiffrés du
  * plan (`trading_plan`) et les règles vérifiées à chaque trade

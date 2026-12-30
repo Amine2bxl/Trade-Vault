@@ -4,7 +4,7 @@ import { ChevronRight } from "./icons";
 import { cn } from "./cn";
 
 /**
- * LES PAGES DE PARAMÈTRES — une seule anatomie.
+ * LES PAGES DE PARAMÈTRES - une seule anatomie.
  *
  * Chaque page de réglages empilait ses propres cartes (« glass » dans une
  * carte, icône dans une pastille dans une rangée dans une carte). Ici, un
@@ -150,7 +150,7 @@ export function Toggle({
 /**
  * LA CARTE HÉROS d'une page de réglages. Profil, Abonnement, Brokers et
  * Apparence ouvrent sur la même anatomie : un disque (ou un visuel) à gauche,
- * un surtitre, le titre, une phrase — et à droite les chiffres ou l'action.
+ * un surtitre, le titre, une phrase - et à droite les chiffres ou l'action.
  * Le titre est un `h2` : le `h1` de la page est le grand titre de l'en-tête.
  */
 export function SettingsHero({

@@ -1,5 +1,5 @@
 /* ══ RECHERCHE SPOTLIGHT ═════════════════════════════════════════════════
- * Adaptée d'Apple Spotlight (21st.dev) à l'identité LUNEA : verre sombre,
+ * Adaptée d'Apple Spotlight (21st.dev) à l'identité TradeVault : verre sombre,
  * argent, texte blanc. Le verre reste sur la couche de navigation ; le
  * contenu (résultats) vit sur une plaque opaque. */
 
@@ -165,7 +165,7 @@
   stroke-width: 1.6;
 }
 
-/* Résultats — plaque opaque, liseré, aucun flou sur le contenu. */
+/* Résultats - plaque opaque, liseré, aucun flou sur le contenu. */
 .asp-results {
   overflow: hidden;
   border: 1px solid var(--tv-border);

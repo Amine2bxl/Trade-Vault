@@ -1,5 +1,5 @@
 /**
- * MODULES EN PARTICULES — la DA de `ParticleAgent` portée sur d'autres formes.
+ * MODULES EN PARTICULES - la DA de `ParticleAgent` portée sur d'autres formes.
  *
  *   • `ParticleGlobe`        la Terre en poudre, arcs néon entre villes ;
  *   • `ParticleEquityCurve`  une courbe d'equity en grains, drawdown en rouge ;

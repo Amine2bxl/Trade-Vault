@@ -13,7 +13,7 @@ export function storagePathsOf(screenshots: string[] | null | undefined): string
  * Les fichiers à supprimer APRÈS l'enregistrement réussi d'un trade modifié :
  * ceux qu'il référençait avant et plus maintenant. Les supprimer avant (comme
  * le faisait le formulaire) laissait, si l'enregistrement échouait, un trade
- * restauré qui pointait vers des fichiers effacés — une capture à jamais
+ * restauré qui pointait vers des fichiers effacés - une capture à jamais
  * cassée.
  */
 export function orphanedScreenshots(before: string[] | undefined, after: string[]): string[] {
@@ -70,17 +70,17 @@ export async function uploadMissedScreenshot(userId: string, file: File): Promis
 }
 
 export async function getScreenshotUrl(path: string): Promise<string> {
-  // Legacy trades stored inline base64 data URLs — display them as-is.
+  // Legacy trades stored inline base64 data URLs - display them as-is.
   if (path.startsWith("data:")) return path;
   const { data, error } = await supabase.storage
     .from(SCREENSHOTS_BUCKET)
-    .createSignedUrl(path, 60 * 60 * 24 * 7); // 7 days — prevents screenshots from disappearing mid-session
+    .createSignedUrl(path, 60 * 60 * 24 * 7); // 7 days - prevents screenshots from disappearing mid-session
   if (error) throw error;
   return data.signedUrl;
 }
 
 /** Batch variant: one network call for N paths instead of N calls.
- *  `ttlSeconds` : validité des liens — le cache de `screenshotUrls.ts` s'y
+ *  `ttlSeconds` : validité des liens - le cache de `screenshotUrls.ts` s'y
  *  aligne (il les re-signe avant l'expiration). */
 export async function getScreenshotUrls(
   paths: string[],

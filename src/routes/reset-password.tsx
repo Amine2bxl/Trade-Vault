@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, FormEvent } from "react";
 import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { LandingLangProvider, useLandingT, type LandingKey } from "@/app/public/landing/i18n";
 import { classifyAuthError, oauthErrorFromUrl } from "@/app/utils/authErrors";
 
@@ -39,7 +39,7 @@ function ResetPasswordPage() {
   /* TROIS ISSUES, ET PLUS UNE ATTENTE SANS FIN.
    *
    * Supabase échange le jeton de l'adresse tout seul (`detectSessionInUrl`).
-   * L'ancienne page passait en « prêt » sur `INITIAL_SESSION` — qui arrive
+   * L'ancienne page passait en « prêt » sur `INITIAL_SESSION` - qui arrive
    * AUSSI quand il n'y a aucune session : un lien expiré affichait donc le
    * formulaire, et la validation échouait sur « Auth session missing! ». Et
    * un lien déjà utilisé (`#error_code=otp_expired`) laissait « Verifying
@@ -121,7 +121,7 @@ function ResetPasswordPage() {
         <div className="glass-strong rounded-3xl p-8">
           <div className="text-center mb-8">
             <div className="relative w-14 h-14 mx-auto mb-4">
-              <LuneaSymbol size={56} title="LUNEA" className="relative" />
+              <TradeVaultSymbol size={56} title="TradeVault" className="relative" />
             </div>
             <h1 className="text-2xl font-bold text-white">{t("reset.title")}</h1>
             <p className="text-sm text-slate-400 mt-1">{t("reset.sub")}</p>

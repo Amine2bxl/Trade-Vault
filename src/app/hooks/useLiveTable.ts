@@ -2,10 +2,10 @@ import { useEffect, useRef } from "react";
 import { onResync, onTable, type LiveTable } from "../store/liveSync";
 
 /**
- * Recharger un écran quand une table du compte change — ici ou ailleurs.
+ * Recharger un écran quand une table du compte change - ici ou ailleurs.
  *
  * Branché sur le moyeu (`store/liveSync.ts`) : aucun canal n'est ouvert ici.
- * Les rafales sont regroupées (150 ms par défaut) — une sauvegarde qui écrit
+ * Les rafales sont regroupées (150 ms par défaut) - une sauvegarde qui écrit
  * plusieurs lignes ne déclenche qu'un rechargement. `onChange` est aussi
  * appelé quand le moyeu demande un rattrapage (reconnexion, retour d'onglet) :
  * c'est ce qui récupère les changements manqués pendant une coupure.

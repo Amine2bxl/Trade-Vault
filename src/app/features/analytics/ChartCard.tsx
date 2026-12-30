@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { Card, InfoTip, cn } from "@/shared/ui";
 
 /**
- * LA CARTE DE GRAPHIQUE — une seule coque pour tous les graphes d'Analyse.
+ * LA CARTE DE GRAPHIQUE - une seule coque pour tous les graphes d'Analyse.
  *
  * Même titre, même mention, même légende, même rythme vertical : un graphe se
  * lit comme le voisin du dessus. La légende vit dans l'en-tête (à droite sur

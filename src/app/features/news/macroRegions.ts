@@ -1,7 +1,7 @@
 import type { CalendarEvent } from "@/modules/economic-calendar";
 
 // ============================================================
-//  Poste macro — données dérivées du calendrier.
+//  Poste macro - données dérivées du calendrier.
 // ------------------------------------------------------------
 //  Tout est calculé à partir des événements déjà chargés : aucune
 //  source supplémentaire, aucun appel réseau. Le globe et le terminal

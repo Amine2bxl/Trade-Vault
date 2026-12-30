@@ -1,9 +1,9 @@
-# TradeVault 2.0 — avancement
+# TradeVault 2.0 - avancement
 
 Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **testée** (tests automatiques verts),
 **validée** (vue à l'écran ou confirmée en base). Une ligne ne passe à « validée » que sur une vérification réelle.
 
-## Phase 1 — Stabiliser la PR 269
+## Phase 1 - Stabiliser la PR 269
 
 | Fonctionnalité | Statut | Preuve ou reste à faire |
 |---|---|---|
@@ -15,7 +15,7 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | `CRON_SECRET`, `RESEND_API_KEY`, `EMAIL_FROM` | non commencée | absents de Vercel, à poser par le propriétaire |
 | Fusion de la PR 269 | non commencée | décision du propriétaire |
 
-## Phase 2 — Simplifier
+## Phase 2 - Simplifier
 
 | Fonctionnalité | Statut | Preuve ou reste à faire |
 |---|---|---|
@@ -29,7 +29,7 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Anneau et légende cohérents, week-end compris | validée | taux « hors BE », break-even affichés |
 | Français et anglais complets, seuls proposés | testée | `tests/i18nKeys` ; une langue déjà choisie reste active |
 
-## Phase 3 — Offre gratuite
+## Phase 3 - Offre gratuite
 
 | Fonctionnalité | Statut | Preuve ou reste à faire |
 |---|---|---|
@@ -40,7 +40,7 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Textes de vente alignés (tarifs, FAQ, abonnement, e-mails) | validée | `/pricing`, `/dev/ui?screen=subscription&sub=free` |
 | Paiements et abonnements existants | sans changement | aucun prix, plan ou ligne d'abonnement touché |
 
-## Phase 4 — Outil public « Combien tes erreurs de trading t'ont-elles coûté ? »
+## Phase 4 - Outil public « Combien tes erreurs de trading t'ont-elles coûté ? »
 
 `/mistake-cost` et `/fr/cout-erreurs`, hors de l'application.
 
@@ -56,7 +56,7 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Partage natif du téléphone | implémentée | à essayer sur un vrai téléphone |
 | Invitation à créer un compte | implémentée | ouvre la fenêtre d'inscription existante |
 
-## Phase 5 — Refondre l'existant
+## Phase 5 - Refondre l'existant
 
 Écrans vus sur le banc `/dev/ui` avec des trades de démonstration, pas avec un vrai compte.
 
@@ -73,7 +73,7 @@ Statuts : **non commencée**, **en cours**, **implémentée** (code écrit), **t
 | Calculateur : « Reprendre le plan » (risque et stop) | testée | `planSizing` ; bouton pas vu à l'écran, il demande un capital de compte |
 | Inbox : alertes répétées groupées, anciennes occurrences dépliables | validée | `tests/notificationPolicy` ; pas vue avec les alertes d'un vrai compte |
 
-## Phase 6 — Livraison et contrôle qualité
+## Phase 6 - Livraison et contrôle qualité
 
 | Contrôle | Statut | Preuve ou reste à faire |
 |---|---|---|

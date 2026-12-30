@@ -3,7 +3,7 @@ import { evaluateTradeRule, type TradingRule } from "@/domain/ruleCheck";
 import { localDateOf } from "@/shared/calendar-date";
 
 /**
- * ADHÉRENCE AUX RÈGLES — le maillon qui ferme la boucle du produit.
+ * ADHÉRENCE AUX RÈGLES - le maillon qui ferme la boucle du produit.
  *
  * Pourquoi ce module existe
  * -------------------------
@@ -22,7 +22,7 @@ import { localDateOf } from "@/shared/calendar-date";
  *
  * AUCUNE LOGIQUE DE DÉTECTION N'EST RÉÉCRITE : ce module orchestre le
  * vérificateur existant sur l'historique. Une seule définition de « violer une
- * règle » dans tout le produit — le temps réel et le bilan ne peuvent pas
+ * règle » dans tout le produit - le temps réel et le bilan ne peuvent pas
  * diverger.
  */
 
@@ -42,7 +42,7 @@ export interface RuleAdherence {
   observations: number;
   unknown: number;
   coveragePct: number;
-  /** 0–100, arrondi. */
+  /** 0-100, arrondi. */
   ratePct: number;
 }
 
@@ -59,21 +59,21 @@ function isoDaysBefore(ref: string, n: number): string {
  *
  * 1. **Les règles `custom` sont EXCLUES.** Un engagement en texte libre n'est
  *    pas vérifiable par machine. Afficher « tenue 100 % » pour une règle que
- *    personne ne peut contrôler serait un mensonge flatteur — exactement ce que
+ *    personne ne peut contrôler serait un mensonge flatteur - exactement ce que
  *    ce produit refuse.
  *
  * 2. **La fenêtre s'adosse à la dernière date TRADÉE**, pas à aujourd'hui. Un
  *    trader en pause afficherait sinon une adhérence parfaite pour n'avoir
  *    rien fait, et le produit le féliciterait d'avoir arrêté.
  *
- * 3. **Sans aucun trade dans la fenêtre, la règle est OMISE** — jamais
+ * 3. **Sans aucun trade dans la fenêtre, la règle est OMISE** - jamais
  *    rapportée à 100 %. Rien n'a été éprouvé, il n'y a donc rien à créditer.
  *
- *    Limite assumée : l'« applicabilité » reste GROSSIÈRE — tout trade de la
+ *    Limite assumée : l'« applicabilité » reste GROSSIÈRE - tout trade de la
  *    fenêtre compte pour toute règle vérifiable. Une règle « pas de trade
  *    après 16h » est donc créditée par une matinée respectée. C'est le choix
  *    prudent (il sous-estime plutôt qu'il ne flatte), mais une applicabilité
- *    par type de règle serait plus juste — à faire quand les kinds se
+ *    par type de règle serait plus juste - à faire quand les kinds se
  *    diversifieront.
  */
 /** Inclusive evidence report: UNKNOWN-only rules are visible to the interface. */

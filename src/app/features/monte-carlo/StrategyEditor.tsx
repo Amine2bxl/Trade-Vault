@@ -212,7 +212,7 @@ export function StrategyEditor({
               {t("lab.winRate")}
               <b className="tv-figure">
                 {model && model.values.filter((r) => r !== 0).length < 5
-                  ? "—"
+                  ? "-"
                   : `${(metrics.winRate * 100).toFixed(1)}%`}
               </b>
             </span>

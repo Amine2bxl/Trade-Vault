@@ -99,7 +99,7 @@ export function PlanView({
   const [openMonth, setOpenMonth] = useState<number>(cur);
 
   // La tâche mensuelle partagée attaque l'erreur récurrente la plus coûteuse
-  // du trader, lue dans ses vrais trades — aucun texte générique.
+  // du trader, lue dans ses vrais trades - aucun texte générique.
   const personal = useMemo<PlanPersonalization>(() => {
     const worst = Object.entries(ctx.stats.mistakeStats)
       .map(([name, v]) => ({ name, totalPnl: v.totalPnl, count: v.count }))
@@ -189,7 +189,7 @@ export function PlanView({
                       {goalName(g, t)}
                     </span>
                     <span className="tv-figure tv-figure-secondary shrink-0 text-[11px] text-slate-400">
-                      {available ? fmtVal(g, current) : "—"}
+                      {available ? fmtVal(g, current) : "-"}
                       <span className="text-slate-600"> / {fmtVal(g, g.targetValue)}</span>
                       {reached && (
                         <Check
@@ -210,7 +210,7 @@ export function PlanView({
                       />
                     </div>
                     <span className="tv-figure tv-figure-secondary w-8 shrink-0 text-right text-[10px] text-slate-500">
-                      {available ? `${pct}%` : "—"}
+                      {available ? `${pct}%` : "-"}
                     </span>
                     {g.kind === "custom" && (
                       <ManualValueInput goal={g} onCommit={(v) => onManualValue(g.id, v)} />
@@ -223,8 +223,8 @@ export function PlanView({
         </div>
 
         {/* La barre dit OÙ il en est ; elle ne dit pas si ça va se faire. Seul
-            un objectif de capital est projetable — le moteur rééchantillonne
-            des P&L — et il n'affiche rien quand la réponse ne serait pas honnête. */}
+            un objectif de capital est projetable - le moteur rééchantillonne
+            des P&L - et il n'affiche rien quand la réponse ne serait pas honnête. */}
         {forecast && (
           <p className="tv-figure tv-figure-secondary border-t border-[var(--tv-border)] pt-2 text-[11px] text-slate-400">
             {t("goals.aChanceAtYour").replace(
@@ -346,7 +346,7 @@ export function PlanView({
               })}
             </div>
 
-            {/* Avancement par objectif — seulement pour le mois en cours, lui seul est live. */}
+            {/* Avancement par objectif - seulement pour le mois en cours, lui seul est live. */}
             {monthIdx === cur && (
               <div className="grid gap-1.5 border-t border-[var(--tv-border)] pt-2">
                 {plan.goals.map((g) => {
@@ -379,7 +379,7 @@ export function PlanView({
                           reached ? "text-emerald-300" : "text-slate-400",
                         )}
                       >
-                        {prog === null ? "—" : `${Math.round(prog * 100)}%`}
+                        {prog === null ? "-" : `${Math.round(prog * 100)}%`}
                       </span>
                     </div>
                   );

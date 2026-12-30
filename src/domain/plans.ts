@@ -1,5 +1,5 @@
 /**
- * Le catalogue des offres — source unique, partagée par l'app ET le serveur.
+ * Le catalogue des offres - source unique, partagée par l'app ET le serveur.
  *
  * Un prix, un nom d'offre ou une fonctionnalité incluse n'existe qu'ICI. La
  * landing, la page d'abonnement, les cadenas sur les pages premium, Stripe et
@@ -16,16 +16,16 @@ export type Interval = "monthly" | "yearly";
 export type PaidPlan = "pro_monthly" | "pro_yearly" | "elite_monthly" | "elite_yearly" | "lifetime";
 
 /**
- * DEUX FAÇONS DE PAYER LE MÊME PRODUIT — novembre 2026.
+ * DEUX FAÇONS DE PAYER LE MÊME PRODUIT - novembre 2026.
  *
  * La licence seule (20 €) laissait deux traders sans réponse : celui qui veut
  * essayer un mois avant de s'engager, et celui qui préfère une petite somme
  * récurrente. On vend donc DEUX plans, qui ouvrent exactement la même chose
  * (le palier `elite`, tout TradeVault) :
  *
- *   • `elite_monthly` — `MONTHLY_EUR` par mois, sans engagement, résiliable
+ *   • `elite_monthly` - `MONTHLY_EUR` par mois, sans engagement, résiliable
  *     en un clic depuis le portail Stripe ;
- *   • `lifetime`      — `LIFETIME_EUR` payés une fois, à vie.
+ *   • `lifetime`      - `LIFETIME_EUR` payés une fois, à vie.
  *
  * Le rapport entre les deux est voulu : la licence coûte moins de six
  * mensualités (`lifetimeBreakEvenMonths`). Un trader qui reste plus d'un
@@ -40,7 +40,7 @@ export type PaidPlan = "pro_monthly" | "pro_yearly" | "elite_monthly" | "elite_y
 export const LIFETIME_PLAN = "lifetime" as const;
 export const LIFETIME_EUR = 49;
 
-/** L'abonnement mensuel — le même accès complet, sans engagement. */
+/** L'abonnement mensuel - le même accès complet, sans engagement. */
 export const MONTHLY_PLAN = "elite_monthly" as const;
 export const MONTHLY_EUR = 9;
 
@@ -65,13 +65,13 @@ export function salePlanFor(plan: PaidPlan): SalePlan {
   return intervalOf(plan) === "monthly" ? MONTHLY_PLAN : LIFETIME_PLAN;
 }
 
-/** Le nombre de mensualités au-delà duquel la licence revient moins cher —
+/** Le nombre de mensualités au-delà duquel la licence revient moins cher -
  *  l'argument honnête de la licence, calculé, jamais écrit à la main. */
 export function lifetimeBreakEvenMonths(): number {
   return Math.ceil(LIFETIME_EUR / MONTHLY_EUR);
 }
 
-/** Les mots de la licence, dans les deux langues — partagés par la vitrine,
+/** Les mots de la licence, dans les deux langues - partagés par la vitrine,
  *  la page Abonnement et la fenêtre d'achat. Aucune promesse de gain : on
  *  décrit ce qu'on achète et comment on le paie. */
 export const LIFETIME_COPY = {
@@ -83,7 +83,7 @@ export const LIFETIME_COPY = {
     fr: "Aucun abonnement · Paiement sécurisé par Stripe · Accès immédiat",
     en: "No subscription · Secure payment by Stripe · Instant access",
   },
-  owned: { fr: "LUNEA t'appartient, à vie.", en: "LUNEA is yours, for life." },
+  owned: { fr: "TradeVault t'appartient, à vie.", en: "TradeVault is yours, for life." },
   free: { fr: "Commencer gratuitement", en: "Start for free" },
   current: { fr: "Ton offre", en: "Your plan" },
 } as const;
@@ -113,7 +113,7 @@ export const MONTHLY_COPY = {
  * La grille listait dix fonctionnalités par leur nom (« Monte-Carlo »,
  * « Saisonnalité »…) : un nom ne dit pas ce qu'on y gagne. Ces six lignes
  * disent le RÉSULTAT, chacune adossée à une page PAYANTE qui existe (Erreurs,
- * Saisonnalité, Jarvis, Monte-Carlo, Rapports) — Analyses est gratuit. Partagées par la page Abonnement,
+ * Saisonnalité, Jarvis, Monte-Carlo, Rapports) - Analyses est gratuit. Partagées par la page Abonnement,
  * `/pricing` et la modale d'achat. Aucune promesse de gain.
  */
 export const FULL_ACCESS_POINTS: readonly Bi[] = [
@@ -128,14 +128,14 @@ export const FULL_ACCESS_POINTS: readonly Bi[] = [
   { fr: "Ton rapport mensuel, écrit pour toi", en: "Your monthly report, written for you" },
 ];
 
-/** La phrase qui relie les deux prix — dérivée des montants. */
+/** La phrase qui relie les deux prix - dérivée des montants. */
 export function breakEvenCopy(lang: "fr" | "en"): string {
   const n = lifetimeBreakEvenMonths();
   return lang === "fr"
     ? `La licence coûte moins de ${n} mois d'abonnement.`
     : `The license costs less than ${n} months of the monthly plan.`;
 }
-/** La même idée, en quelques mots — pour une ligne d'option du sélecteur. */
+/** La même idée, en quelques mots - pour une ligne d'option du sélecteur. */
 export function breakEvenShort(lang: "fr" | "en"): string {
   const n = lifetimeBreakEvenMonths();
   return lang === "fr" ? `Moins de ${n} mois de mensuel` : `Less than ${n} months of monthly`;
@@ -148,7 +148,7 @@ export const TIER_RANK: Record<Tier, number> = { free: 0, pro: 1, elite: 2 };
 export const PAID_TIERS = ["pro", "elite"] as const;
 export type PaidTier = (typeof PAID_TIERS)[number];
 
-/** Texte bilingue — la landing et l'app n'ont pas le même dictionnaire i18n,
+/** Texte bilingue - la landing et l'app n'ont pas le même dictionnaire i18n,
  *  et une offre doit se lire pareil des deux côtés. */
 export interface Bi {
   fr: string;
@@ -163,7 +163,7 @@ export interface Bi {
  * affiche ces trois chiffres dans un bandeau comparatif au bas de chaque
  * colonne : les répéter en puce au-dessus ferait lire deux fois la même
  * information, dans deux formes différentes. Les autres surfaces (matrice
- * complète, modale d'upgrade) continuent de tout afficher — c'est justement
+ * complète, modale d'upgrade) continuent de tout afficher - c'est justement
  * leur rôle.
  */
 export interface Feature extends Bi {
@@ -179,7 +179,7 @@ export interface TierDef {
   monthly: number;
   /** Prix annuel en euros. Deux mois offerts par rapport au mensuel. */
   yearly: number;
-  /** Ce que le palier ajoute — l'offre du dessus hérite de tout. */
+  /** Ce que le palier ajoute - l'offre du dessus hérite de tout. */
   features: Feature[];
   /** Mise en avant sur la grille de prix. */
   featured?: boolean;
@@ -201,7 +201,7 @@ export const TIERS: TierDef[] = [
     yearly: 0,
     features: [
       // Le chiffre part au bandeau ; la puce garde ce que le bandeau ne dit
-      // pas — qu'une capture d'écran accompagne chaque trade, gratuitement.
+      // pas - qu'une capture d'écran accompagne chaque trade, gratuitement.
       {
         fr: "Une capture d'écran sur chaque trade",
         en: "A screenshot on every trade",
@@ -220,8 +220,8 @@ export const TIERS: TierDef[] = [
     id: "elite",
     name: { fr: "Accès complet", en: "Full access" },
     tagline: {
-      fr: "Tout LUNEA — au mois, ou une fois pour toutes.",
-      en: "All of LUNEA — monthly, or once and for all.",
+      fr: "Tout TradeVault - au mois, ou une fois pour toutes.",
+      en: "All of TradeVault - monthly, or once and for all.",
     },
     monthly: MONTHLY_EUR,
     // Plan annuel HÉRITÉ (`elite_yearly`), plus vendu : dix mensualités, la
@@ -318,7 +318,7 @@ export function planPrice(plan: PaidPlan): number {
   return intervalOf(plan) === "yearly" ? tier.yearly : tier.monthly;
 }
 
-/** Prix plein annuel (12 mensualités) — l'ancre honnête à côté du prix annuel. */
+/** Prix plein annuel (12 mensualités) - l'ancre honnête à côté du prix annuel. */
 export function yearlyFullPrice(tier: Tier): number {
   return TIER_BY_ID[tier].monthly * 12;
 }
@@ -391,7 +391,7 @@ export const CAPABILITY_TIER: Record<Capability, Tier> = {
  *
  * Le journal est complet en gratuit : ni la saisie ni l'import n'ont de plafond
  * (D-037). Ce qui se compte, c'est le nombre de comptes et de questions à Jarvis. `Infinity` veut dire « aucune
- * limite », et se teste comme tel — pas un 999 magique qu'on finirait par
+ * limite », et se teste comme tel - pas un 999 magique qu'on finirait par
  * atteindre.
  */
 export interface TierLimits {

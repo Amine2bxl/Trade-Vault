@@ -1,5 +1,5 @@
 /**
- * LES TROIS FORMATS, RAMENÉS À UNE SEULE FORME — fonctions PURES, testées.
+ * LES TROIS FORMATS, RAMENÉS À UNE SEULE FORME - fonctions PURES, testées.
  *
  * Chaque parseur rend des clôtures de FIN DE MOIS, triées, sans doublon, et
  * sans le mois en cours (encore ouvert : sa « clôture » n'en est pas une).

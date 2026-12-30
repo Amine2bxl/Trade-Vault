@@ -10,12 +10,12 @@ import {
 import { weekdayNames } from "@/shared/weekday";
 
 /**
- * Behaviour signals — the deterministic "why" behind the numbers.
+ * Behaviour signals - the deterministic "why" behind the numbers.
  *
  * `computeStats` answers *what* happened (P&L, win rate, profit factor).
  * A coach has to answer *why*: which weekday leaks money, whether size drifts
  * up after a loss, what an over-traded day costs, whether low-conviction
- * entries are worth taking. Those are exactly the claims a mentor makes — and
+ * entries are worth taking. Those are exactly the claims a mentor makes - and
  * exactly the ones a language model gets wrong when asked to derive them from
  * a raw trade array.
  *
@@ -23,7 +23,7 @@ import { weekdayNames } from "@/shared/weekday";
  * to interpret. Same contract as the rest of the platform: the engines produce
  * the numbers, the AI reads them and never recalculates them.
  *
- * Pure and synchronous — no IO, no AI, unit-testable.
+ * Pure and synchronous - no IO, no AI, unit-testable.
  */
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -36,12 +36,12 @@ export interface SignalBucket {
   winRatePct: number | null;
   pnl: number;
   avgPnl: number;
-  /** Les ids des trades de ce groupe — pour le deep-link « voir les N trades ». */
+  /** Les ids des trades de ce groupe - pour le deep-link « voir les N trades ». */
   tradeIds: string[];
 }
 
 export interface BehaviorSignals {
-  /** Performance per weekday — the "why do I lose on Fridays" question. */
+  /** Performance per weekday - the "why do I lose on Fridays" question. */
   byWeekday?: SignalBucket[];
   /** Performance per session (Asia / London / New York), when times are logged. */
   bySession?: SignalBucket[];
@@ -50,7 +50,7 @@ export interface BehaviorSignals {
   /** Setups ranked by what they actually return. */
   byStrategy?: SignalBucket[];
   /**
-   * Position-size drift after a loss — the single most expensive behavioural
+   * Position-size drift after a loss - the single most expensive behavioural
    * leak in retail trading, and invisible in aggregate stats.
    */
   riskAfterLoss?: {
@@ -59,7 +59,7 @@ export interface BehaviorSignals {
     driftPct: number;
     tradesAfterLoss: number;
     pnlAfterLoss: number;
-    /** Les trades pris immédiatement après une perte — pour le deep-link. */
+    /** Les trades pris immédiatement après une perte - pour le deep-link. */
     afterLossTradeIds: string[];
   };
   /** What a busy day costs versus a selective one. */
@@ -77,7 +77,7 @@ export interface BehaviorSignals {
   conviction?: { high: SignalBucket; low: SignalBucket };
   /** Share of trades where the trader logged at least one mistake. */
   disciplinePct?: number;
-  /** Last 20 trades vs the 20 before — is the trader improving right now? */
+  /** Last 20 trades vs the 20 before - is the trader improving right now? */
   recentForm?: { last: SignalBucket; previous: SignalBucket };
 }
 
@@ -130,7 +130,7 @@ function median(values: number[]): number {
 
 /**
  * Build the signal set. Every section is emitted only when it rests on enough
- * trades to mean something — a coach that reads a trend from 3 trades is worse
+ * trades to mean something - a coach that reads a trend from 3 trades is worse
  * than a coach that says nothing, so thin slices are dropped rather than sent.
  */
 export function computeBehaviorSignals(trades: Trade[]): BehaviorSignals {
@@ -155,7 +155,7 @@ export function computeBehaviorSignals(trades: Trade[]): BehaviorSignals {
     if (bySession.length >= 2) signals.bySession = bySession.sort((a, b) => a.pnl - b.pnl);
   }
 
-  // ── Symbol / strategy — only the extremes are worth prompt space ──────────
+  // ── Symbol / strategy - only the extremes are worth prompt space ──────────
   const symbols = groupBy(trades, (t) => t.symbol || null).filter((b) => b.trades >= 3);
   if (symbols.length >= 2) {
     const sorted = symbols.sort((a, b) => a.pnl - b.pnl);

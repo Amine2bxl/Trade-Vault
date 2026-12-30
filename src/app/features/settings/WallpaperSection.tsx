@@ -12,7 +12,7 @@ import {
 } from "@/app/utils/wallpaper";
 
 /**
- * LE FOND D'ÉCRAN PERSONNEL — une photo choisie par le trader, assombrie et
+ * LE FOND D'ÉCRAN PERSONNEL - une photo choisie par le trader, assombrie et
  * mélangée aux étoiles de l'application. Le réglage s'applique en direct
  * derrière la page ; rien n'est envoyé, la photo reste sur cet appareil.
  */

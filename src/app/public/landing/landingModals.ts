@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from "react";
 
 /**
- * LES FENÊTRES DE LA VITRINE — un état qui survit au remplacement de la page.
+ * LES FENÊTRES DE LA VITRINE - un état qui survit au remplacement de la page.
  *
  * Sur `/`, la vitrine est montée TROIS fois pendant le chargement : le rendu
  * serveur, l'attente du code de l'application, puis l'application elle-même

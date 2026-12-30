@@ -7,18 +7,18 @@ import {
 import type { RouteTier } from "../router/route";
 
 /**
- * LES NIVEAUX DE MODÈLE — la meilleure intelligence au coût le plus juste.
+ * LES NIVEAUX DE MODÈLE - la meilleure intelligence au coût le plus juste.
  *
  * Jarvis appelait le même modèle, avec le même budget de réflexion, pour
  * « salut » et pour « compare mes deux derniers mois ». Le routeur
  * (`router/route.ts`) classe maintenant chaque question de 1 (simple) à 4
  * (analyse profonde) ; ce module traduit ce niveau en un EMPLACEMENT de modèle :
  *
- *   router   — le petit modèle qui tranche une question ambiguë (rare)
- *   fast     — niveau 1 : salutation, définition, fait ou chiffre simple
- *   balanced — niveau 2 : analyse d'un seul domaine
- *   strong   — niveau 3 : diagnostic croisé, comparaison, tenue du plan
- *   deep     — niveau 4 : revue complète demandée explicitement
+ *   router   - le petit modèle qui tranche une question ambiguë (rare)
+ *   fast     - niveau 1 : salutation, définition, fait ou chiffre simple
+ *   balanced - niveau 2 : analyse d'un seul domaine
+ *   strong   - niveau 3 : diagnostic croisé, comparaison, tenue du plan
+ *   deep     - niveau 4 : revue complète demandée explicitement
  *
  * ── RIEN N'EST ÉCRIT EN DUR CÔTÉ PRODUIT ──────────────────────────────────
  * Chaque emplacement est une CHAÎNE ordonnée `fournisseur:modèle`, réglable
@@ -74,10 +74,10 @@ export const SLOT_POLICY: Record<ModelSlot, SlotPolicy> = {
  * fournisseurs dont les gammes sont connues en ont : pour les autres, un
  * identifiant deviné serait un identifiant mort.
  *
- * Gemini — Flash-Lite pour router, Flash pour le simple et l'analyse d'un
+ * Gemini - Flash-Lite pour router, Flash pour le simple et l'analyse d'un
  * domaine, Pro pour le diagnostic (l'adaptateur redescend sur Flash si la clé
  * n'a pas accès à Pro).
- * Anthropic — Haiku 4.5 pour router, Haiku 5.5 pour le bavardage, Sonnet 5.5 pour l'analyse,
+ * Anthropic - Haiku 4.5 pour router, Haiku 5.5 pour le bavardage, Sonnet 5.5 pour l'analyse,
  * Opus 5.5 réservé à la revue profonde : jamais Opus partout.
  */
 export const DEFAULT_SLOT_MODELS: Record<string, Partial<Record<ModelSlot, string>>> = {
@@ -90,7 +90,7 @@ export const DEFAULT_SLOT_MODELS: Record<string, Partial<Record<ModelSlot, strin
   },
   anthropic: {
     // Le routeur garde Haiku 4.5 : sa réflexion est coupée, alors que Haiku
-    // 5.5 réfléchit toujours un peu — dans un plafond de 256 tokens, le JSON
+    // 5.5 réfléchit toujours un peu - dans un plafond de 256 tokens, le JSON
     // de classement pourrait être tronqué.
     router: "claude-haiku-4-5",
     fast: "claude-haiku-5-5",
@@ -135,7 +135,7 @@ export interface SlotCandidate {
   model?: string;
 }
 
-/** Lit `fournisseur:modèle, fournisseur, …` — les entrées illisibles sont ignorées. */
+/** Lit `fournisseur:modèle, fournisseur, …` - les entrées illisibles sont ignorées. */
 export function parseSlotSpec(spec: string): { provider: string; model?: string }[] {
   return spec
     .split(",")
@@ -178,14 +178,14 @@ export function resolveSlotCandidates(
     if (explicit.length) return explicit;
     // Réglage qui ne nomme aucun fournisseur configuré : on le DIT et on
     // retombe sur l'ordre par défaut plutôt que de rendre Jarvis muet.
-    console.warn(`[ai] ${SLOT_ENV[slot]} ne nomme aucun fournisseur configuré — ordre par défaut.`);
+    console.warn(`[ai] ${SLOT_ENV[slot]} ne nomme aucun fournisseur configuré - ordre par défaut.`);
   }
   return providers.map((p) => ({ provider: p, model: DEFAULT_SLOT_MODELS[p.id]?.[slot] }));
 }
 
 /**
  * Un fournisseur ÉPINGLÉ sur un emplacement : chaque appel reçoit le modèle,
- * la réflexion, le plafond et le délai de l'emplacement — sauf ce que la
+ * la réflexion, le plafond et le délai de l'emplacement - sauf ce que la
  * requête fixe déjà (une boucle d'outils épingle le modèle qui a servi).
  *
  * Même `id` que le fournisseur d'origine : le disjoncteur, les métriques et la
@@ -215,7 +215,7 @@ export function slotChain(slot: ModelSlot, providers?: AIProvider[]): AIProvider
   return resolveSlotCandidates(slot, providers).map((c) => pinToSlot(c, slot));
 }
 
-/** Le modèle qu'un emplacement utiliserait en premier — pour le diagnostic. */
+/** Le modèle qu'un emplacement utiliserait en premier - pour le diagnostic. */
 export function describeSlot(slot: ModelSlot, providers?: AIProvider[]): string[] {
   return resolveSlotCandidates(slot, providers).map(
     (c) => `${c.provider.id}:${c.model ?? "(default)"}`,

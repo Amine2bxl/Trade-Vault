@@ -1,11 +1,11 @@
 /**
- * LA GRILLE D'UN MOIS — toujours pleine.
+ * LA GRILLE D'UN MOIS - toujours pleine.
  *
  * Septembre 2026 commence un mardi : la grille laissait six colonnes vides
  * avant le 1er, rendues comme des cases noires sans date. Une case vide ne dit
  * rien ; une case datée du 31 août situe le mois dans la semaine réelle. La
  * grille commence donc au LUNDI de la semaine du 1er et finit au DIMANCHE de la
- * semaine du dernier jour — ni plus (pas de sixième semaine artificielle), ni
+ * semaine du dernier jour - ni plus (pas de sixième semaine artificielle), ni
  * moins.
  *
  * Les dates sont calculées en temps LOCAL (constructeur `Date(y, m, d)`), jamais
@@ -46,7 +46,7 @@ export function monthGrid(year: number, month: number): GridDay[][] {
 }
 
 export interface WeekTotals {
-  /** Résultat des jours DU MOIS affiché — le seul qui compte pour ce mois. */
+  /** Résultat des jours DU MOIS affiché - le seul qui compte pour ce mois. */
   pnl: number;
   trades: number;
   days: number;

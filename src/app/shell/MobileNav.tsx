@@ -16,13 +16,13 @@ interface MobileNavProps {
 }
 
 /**
- * LA BARRE DU BAS — Accueil · Journal · [+] · Statistiques · Menu.
+ * LA BARRE DU BAS - Accueil · Journal · [+] · Statistiques · Menu.
  *
  * « Menu » ouvre toutes les pages, groupées par moment de la séance : aucune
  * page n'est cachée derrière un onglet. Il s'allume quand la page ouverte n'a
  * pas son raccourci dans la barre.
  *
- * LIQUID — une barre SOLIDE (verre presque opaque) : l'onglet actif est une
+ * LIQUID - une barre SOLIDE (verre presque opaque) : l'onglet actif est une
  * tuile sombre, icône à l'accent ; l'ajout est un carré adouci plein, au
  * centre exact, icône blanche. Styles : `.bottom-nav*` dans styles.css.
  */
@@ -49,7 +49,7 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
         className={cn("bottom-nav-item", active && "bottom-nav-item-on")}
       >
         <Icon className="h-[22px] w-[22px]" strokeWidth={active ? 2.1 : 1.8} aria-hidden />
-        {/* Le tableau de bord lit « Accueil » ici — plus court. */}
+        {/* Le tableau de bord lit « Accueil » ici - plus court. */}
         <span className="text-[11px] font-semibold leading-none">
           {id === "dashboard" ? t("nav.home") : t(labelKey)}
         </span>
@@ -64,7 +64,7 @@ export default function MobileNav({ page, setPage, onAddTrade }: MobileNavProps)
         {/* 2 + bouton d'ajout + 2 = cinq colonnes. */}
         <div className="grid grid-cols-5 items-center gap-1 px-1.5 py-1.5">
           {MOBILE_PAGES.slice(0, 2).map(tab)}
-          {/* L'AJOUT — le seul aplat d'accent de la barre, à la même hauteur
+          {/* L'AJOUT - le seul aplat d'accent de la barre, à la même hauteur
               que les onglets (pas surélevé, pas d'anneau ni de lueur). Sans
               libellé visible : le « + » plein se suffit, et `aria-label` le
               nomme pour les lecteurs d'écran. */}

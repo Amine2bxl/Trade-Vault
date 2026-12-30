@@ -6,7 +6,7 @@ const H = 160;
 const PAD = 10;
 
 /**
- * LA COURBE LUMINEUSE — le P&L cumulé d'une liste, en un trait d'argent.
+ * LA COURBE LUMINEUSE - le P&L cumulé d'une liste, en un trait d'argent.
  *
  * `steps` est la suite des résultats, du plus ancien au plus récent ; la courbe
  * part de zéro et les additionne. Le trait est blanc : le vert et le rouge

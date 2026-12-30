@@ -6,7 +6,7 @@ import { readSource, stripComments } from "./helpers/source";
  * CE QUI RESTE SUR LE DISQUE APRÈS UNE DÉCONNEXION.
  *
  * `logout()` appelait `signOut()` et rien d'autre. L'historique complet des
- * conversations Jarvis — pertes, capital, positions ouvertes — restait en clair
+ * conversations Jarvis - pertes, capital, positions ouvertes - restait en clair
  * dans `localStorage`, avec les réponses de checklist, les brouillons et la
  * calculatrice de position. Le dépôt se contredisait d'ailleurs lui-même :
  * `useTrades.ts` refuse explicitement `localStorage` pour le P&L au motif qu'il
@@ -46,7 +46,7 @@ describe("classification des clés", () => {
    * donnée que le suivant sur la même machine ne doit pas trouver.
    */
   const USER_DATA = [
-    "tv:jarvis:conv:u1:index", // l'historique Jarvis — le plus sensible
+    "tv:jarvis:conv:u1:index", // l'historique Jarvis - le plus sensible
     "tv:jarvis:conv:u1:c-123",
     "tv:jarvis:profile:u1",
     "tv:jarvis:usage:u1",
@@ -59,7 +59,7 @@ describe("classification des clés", () => {
     "tv.u1.trade.draft", // l'espace de noms de utils/persistence.ts
     "tv:trades:u1:acc-1", // le miroir de session des trades
     "tv:unread-count",
-    // Non nommées par utilisateur — donc HÉRITÉES par le compte suivant :
+    // Non nommées par utilisateur - donc HÉRITÉES par le compte suivant :
     "tv.journal.filters",
     "tv.dashboard.period",
     "tv-lot-calc",
@@ -73,7 +73,7 @@ describe("classification des clés", () => {
     expect(shouldPurge(key)).toBe(true);
   });
 
-  test.each([...KEPT_ON_LOGOUT])("%s survit — réglage d'appareil, pas donnée du trader", (key) => {
+  test.each([...KEPT_ON_LOGOUT])("%s survit - réglage d'appareil, pas donnée du trader", (key) => {
     expect(shouldPurge(key)).toBe(false);
   });
 
@@ -114,7 +114,7 @@ describe("purgeLocalSessionData", () => {
   test("n'en saute aucune, quel que soit leur nombre", () => {
     // `Storage.key(i)` est INDEXÉ : supprimer pendant l'itération décale les
     // suivantes et en ferait sauter une sur deux. La liste est donc constituée
-    // avant toute suppression — ce test échoue si quelqu'un « simplifie ».
+    // avant toute suppression - ce test échoue si quelqu'un « simplifie ».
     const { local } = installStorage();
     for (let i = 0; i < 50; i += 1) local.data.set(`tv.u1.draft-${i}`, "x");
     local.data.set("tv.lang", "fr");
@@ -170,7 +170,7 @@ describe("le branchement dans le parcours d'authentification", () => {
 describe("la liste de ce qui survit ne rouille pas", () => {
   test("chaque clé gardée est réellement écrite quelque part dans le produit", () => {
     // Une entrée qui ne correspond plus à aucune clé est au mieux du bruit, au
-    // pire le souvenir d'une clé renommée — dont le nouveau nom, lui, n'est
+    // pire le souvenir d'une clé renommée - dont le nouveau nom, lui, n'est
     // plus protégé.
     const sources = [
       "../src/app/public/landing/CookieConsent.tsx",

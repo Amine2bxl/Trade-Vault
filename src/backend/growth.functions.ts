@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireAdminAccess } from "./require-admin";
 
 /**
- * QUE DEVIENNENT LES INSCRITS — pour la page `/dev/growth`, réservée aux
+ * QUE DEVIENNENT LES INSCRITS - pour la page `/dev/growth`, réservée aux
  * adresses de `ADMIN_EMAILS` (la garde est ici, pas dans la page).
  *
  * Des nombres par semaine d'inscription, calculés en base sur les tables du

@@ -17,7 +17,7 @@ import {
 import { flush, type FlushReport } from "../synchronization/sync";
 
 /**
- * SERVICE WORKER (Manifest V3) — piloté par les événements, sans minuterie
+ * SERVICE WORKER (Manifest V3) - piloté par les événements, sans minuterie
  * permanente. Il se réveille sur : un message (adaptateur, pont TradeVault,
  * fenêtre), le démarrage du navigateur, l'alarme d'un nouvel essai. Tout son
  * état vit dans IndexedDB et `chrome.storage.local` : il peut être arrêté à
@@ -268,8 +268,8 @@ const SITES_KEY = "sites";
 const DETECTOR_ID = "tv-detector";
 
 /**
- * Le site ACTIVÉ au nom duquel parle un content script : son origine, sinon —
- * iframe about:blank / blob / srcdoc du site — celle de la page de l'onglet.
+ * Le site ACTIVÉ au nom duquel parle un content script : son origine, sinon -
+ * iframe about:blank / blob / srcdoc du site - celle de la page de l'onglet.
  */
 async function siteFor(
   origin: string | undefined,
@@ -293,7 +293,7 @@ async function sites(): Promise<Record<string, SiteConfig>> {
 }
 
 /**
- * Le content script générique n'est enregistré QUE pour les sites activés —
+ * Le content script générique n'est enregistré QUE pour les sites activés -
  * et chaque site a demandé sa permission d'hôte au trader, une fois.
  */
 async function syncDetectorRegistration(all: Record<string, SiteConfig>) {
@@ -370,7 +370,7 @@ async function onPickClock(origin: string, tabId: number) {
  * Un événement d'ordre lu sur un site activé : journal de la fenêtre, puis
  * suivi des positions (état DURABLE par site : il survit au rechargement de
  * la page et à l'arrêt du service worker), puis le même chemin qu'une
- * observation — révision, captures, file, envoi.
+ * observation - révision, captures, file, envoi.
  */
 // Les événements se suivent : deux notifications arrivées dans la même image
 // lisaient le même état et la seconde effaçait la première.
@@ -692,7 +692,7 @@ async function callApi(path: string, init: RequestInit = {}) {
 chrome.runtime.onMessage.addListener((raw, sender, sendResponse) => {
   const msg = raw as ExtensionMessage;
   const origin = sender.origin ?? (sender.url ? new URL(sender.url).origin : undefined);
-  // Une page de l'extension (fenêtre, même ouverte en onglet) — pas un content
+  // Une page de l'extension (fenêtre, même ouverte en onglet) - pas un content
   // script, qui porte le même `sender.id` mais l'origine de la page web.
   const fromExtension =
     sender.id === chrome.runtime.id && origin === new URL(chrome.runtime.getURL("")).origin;

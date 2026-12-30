@@ -85,7 +85,7 @@ export default function TradingRulesSection({
     if (!user) return;
     try {
       await saveTradingRules(user.id, next);
-      // The app-level rule checker caches rules in a ref — tell it to refresh.
+      // The app-level rule checker caches rules in a ref - tell it to refresh.
       window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: next }));
     } catch (e) {
       console.error("Failed to save rules", e);
@@ -119,7 +119,7 @@ export default function TradingRulesSection({
 
   /* Des lignes de texte, rien d'autre : une case carrée pour activer, le
      texte de la règle, sa nature en petit, une croix pour l'effacer. Le
-     formulaire d'ajout est à plat lui aussi — un choix, une valeur, un
+     formulaire d'ajout est à plat lui aussi - un choix, une valeur, un
      texte, pas de cartes ni de pastilles. */
   return (
     <div className="tvplan-rules">

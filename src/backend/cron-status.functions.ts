@@ -11,7 +11,7 @@ import {
 } from "./cron-tasks";
 
 /**
- * L'ÉTAT DES TÂCHES PLANIFIÉES — pour la page `/dev/crons`, réservée aux
+ * L'ÉTAT DES TÂCHES PLANIFIÉES - pour la page `/dev/crons`, réservée aux
  * adresses de `ADMIN_EMAILS` (la garde est ici, pas dans la page).
  *
  * Ne rend que des compteurs et des oui/non : ni valeur de variable, ni compte.

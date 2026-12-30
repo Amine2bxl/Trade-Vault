@@ -1,6 +1,6 @@
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
@@ -8,8 +8,8 @@ import { PILL_NAV_STYLE } from "./pillTheme";
 
 /**
  * L'en-tête des pages publiques secondaires (`/pricing`, pages légales) :
- * la MÊME barre que la vitrine — logo à gauche, pilules de liens au centre
- * (sans fond derrière elles), actions à droite — pour que changer de page ne
+ * la MÊME barre que la vitrine - logo à gauche, pilules de liens au centre
+ * (sans fond derrière elles), actions à droite - pour que changer de page ne
  * change pas de site.
  */
 export function PublicHeader({
@@ -39,7 +39,7 @@ export function PublicHeader({
             href="/"
             className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0 lg:justify-self-start"
           >
-            <LuneaSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="LUNEA" />
+            <TradeVaultSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="TradeVault" />
             <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
 

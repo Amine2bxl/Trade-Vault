@@ -1,19 +1,19 @@
 import type { Trade } from "./trade";
 
 /**
- * IMPORTER DEUX FOIS NE DOUBLE RIEN, ET NE PERD RIEN — module pur (lot 1).
+ * IMPORTER DEUX FOIS NE DOUBLE RIEN, ET NE PERD RIEN - module pur (lot 1).
  *
  * L'ancienne détection de doublons comparait une signature
  * `date|symbole|P&L|heure` : deux trades RÉELS identiques d'un même fichier
  * (deux scalps NQ à +50 $ sans colonne d'heure) n'en faisaient qu'un, le
- * second étant compté « doublon » — une perte silencieuse de données. Et un
+ * second étant compté « doublon » - une perte silencieuse de données. Et un
  * export corrigé (même trade, P&L rectifié) s'ajoutait à côté de l'ancien.
  *
  * Chaque ligne reçoit désormais une CLÉ D'OCCURRENCE stable :
  *   • avec une colonne d'identifiant (n° d'ordre, de ticket…) :
- *     `csv-id:<id>` — une ligne corrigée garde sa clé, change d'empreinte,
+ *     `csv-id:<id>` - une ligne corrigée garde sa clé, change d'empreinte,
  *     et la base la met en conflit au lieu de l'ajouter (`raw_ingest_events`) ;
- *   • sans identifiant : `csv:<empreinte du contenu>#<rang>` — la k-ième
+ *   • sans identifiant : `csv:<empreinte du contenu>#<rang>` - la k-ième
  *     ligne identique d'un fichier garde le rang k à chaque réimport. Deux
  *     lignes identiques restent deux trades ; réimporter le même export (ou un
  *     export plus long qui les contient) ne les recrée pas.
@@ -136,7 +136,7 @@ export interface CsvImportPlan<T, E = unknown> {
   duplicates: number;
   /**
    * Un trade SANS clé (saisi à la main ou importé avant le lot 1) porte la
-   * même signature : probablement le même trade, écarté — et compté à part,
+   * même signature : probablement le même trade, écarté - et compté à part,
    * pour que le trader sache que ce n'est pas un doublon certain.
    */
   probableDuplicates: number;

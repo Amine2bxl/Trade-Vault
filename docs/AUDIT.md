@@ -1,4 +1,4 @@
-# Audit LUNEA : mémoire du chantier
+# Audit TradeVault : mémoire du chantier
 
 Une ligne par point. Statut : `à faire`, `vérifié` (vu fonctionner), `bloqué`.
 Le dépôt est public : aucune faille non corrigée, aucun secret, aucune donnée
@@ -46,7 +46,7 @@ Une seule passe, serveur local sans compression : à comparer dans les mêmes co
 | 2.3 | Offres, tarifs, assistant public | Prix contradictoires | `grep` des montants | Seule source : `src/domain/plans.ts` | vérifié |
 | 2.4 | Toutes les courbes | Tracé au-delà des vrais points | Test en échec | Courbe `monotone` partout | vérifié |
 | 2.5 | Courbe d'équité | Titre « équité » sur un cumul de P&L | Capture | « P&L cumulé » / « Cumulative P&L » | vérifié |
-| 2.6 | Rapports | Mois sans trade affiché 0 % | Test en échec | « — » | vérifié |
+| 2.6 | Rapports | Mois sans trade affiché 0 % | Test en échec | « - » | vérifié |
 | 2.7 | Tâches planifiées | Aucune ne passe en production ; un premier passage aurait tout envoyé | Lecture des 8 tâches | `CRON_TASKS` (à blanc par défaut) et `CRON_ALLOW` (aucun envoi par défaut) | vérifié en local, à blanc |
 | 2.8 | E-mails | Une seule langue, données personnelles dans les journaux | Lecture | Modèles français et anglais, langue du compte ; journaux nettoyés | textes vérifiés, envoi réel bloqué (clé absente) |
 | 2.9 | `/dev/crons` | Aucune trace des passages | Table absente | Table `cron_runs`, page réservée aux administrateurs | page vérifiée, trace testée en SQL, migration à appliquer |
@@ -54,20 +54,20 @@ Une seule passe, serveur local sans compression : à comparer dans les mêmes co
 | 2.11 | En-tête mobile | Deux barres, deux cloches | Capture | Une barre : compte, Jarvis, recherche, thème, cloche, avatar ; tient à 320 px | vérifié |
 | 2.12 | Tableau de bord | Libellés illisibles sur le globe | Capture | Pastille sombre | vérifié |
 | 2.13 | Vitrine et app | `nav.menu` et `nav.groupNavigate` bruts ; 5 textes en anglais dans l'app française | `tests/i18nKeys.test.ts` | Clés ajoutées ; le test relit chaque clé et ses variables | vérifié |
-| 2.14 | Checklist | Questions trouées « —? » | Capture, plan vide | Phrase complète sans la valeur | vérifié |
-| 2.15 | Titre de l'onglet | Le même partout | Lecture | « Journal · LUNEA » ; suit la navigation et le retour | vérifié |
+| 2.14 | Checklist | Questions trouées « -? » | Capture, plan vide | Phrase complète sans la valeur | vérifié |
+| 2.15 | Titre de l'onglet | Le même partout | Lecture | « Journal · TradeVault » ; suit la navigation et le retour | vérifié |
 | 2.16 | Abonnement | Accès offert affiché « 90 € / an » | Jeu de données | « Offert » et date de fin, ni tarif ni échéance | vérifié |
 | 2.17 | Toute l'app | « 1 occurrences », « trade(s) » | `tests/plurals.test.ts` | Accord par `src/shared/plural.ts`, en français et en anglais | vérifié |
 
 Tests remplacés parce que le comportement change exprès : questions de la checklist
-(« Stop — »), pagination et nombre de lots d'e-mails (`tests/checkoutInvariants.test.ts`).
+(« Stop - »), pagination et nombre de lots d'e-mails (`tests/checkoutInvariants.test.ts`).
 
 ## Repéré en passant
 
 | N° | Page ou fichier | Problème | Preuve | Correction | Statut |
 | --- | --- | --- | --- | --- | --- |
 | R.1 | `shots4/` | 14 captures de l'ancienne interface, lues par aucun code | `grep` | Fait : supprimées (TV-006) | vérifié |
-| R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Fait : LUNEA partout (D-029) | vérifié |
+| R.2 | Vitrine | Le texte dit encore « TradeVault » | Capture de l'accueil | Fait : TradeVault partout (D-029) | vérifié |
 | R.3 | `.claude/launch.json` | Lance des projets qui ne sont pas dans ce dépôt | Lecture | Fait : `dev` et `preview` seulement | vérifié |
 | R.4 | App, pages légales, contact | « TradeVault » encore visible hors titres (environ 36 textes par langue) | `grep` | Fait ; reste voulu : « anciennement TradeVault » dans les Conditions, user-agents, clips anglais du Mode Terminal | vérifié |
 | R.5 | 10 langues partielles | Pluriels non accordés, repli en anglais | Lecture | Compléter ou retirer ces langues | à faire |
@@ -99,7 +99,7 @@ Tests remplacés parce que le comportement change exprès : questions de la chec
 | Lighthouse, accueil | Performance | Accessibilité | Bonnes pratiques | SEO | LCP | TBT | CLS |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Mobile | 95 | 100 | 100 | 69 | 1,5 s | 230 ms | 0 |
-| Ordinateur | 100 | 100 | 100 | 69 | 0,4 s | – | 0 |
+| Ordinateur | 100 | 100 | 100 | 69 | 0,4 s | - | 0 |
 
 Version de production servie en local AVEC compression : l'écart avec l'état « avant » en
 tient compte pour une part. Le SEO reste à 69 parce que seul le domaine officiel est indexable.

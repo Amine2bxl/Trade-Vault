@@ -30,7 +30,7 @@ import {
 import { SessionStateChip } from "./checklistParts";
 
 /**
- * SÉANCE — l'écran qu'on garde ouvert à côté du graphique.
+ * SÉANCE - l'écran qu'on garde ouvert à côté du graphique.
  *
  * Tout ce qui sert à décider se lit d'un coup d'œil (sens, pourquoi, niveaux,
  * R:R, trades restants, ce qui bloque). Trois gestes y sont rapides : la porte
@@ -99,7 +99,7 @@ export default function LiveCard({
       : null;
 
   // Les niveaux : la carte quand les prix se lisent, sinon les niveaux tels
-  // qu'écrits — on n'invente pas une carte. Rendus dans la carte sur
+  // qu'écrits - on n'invente pas une carte. Rendus dans la carte sur
   // téléphone, dans la colonne de droite sur grand écran.
   const levels = (
     <>
@@ -173,7 +173,7 @@ export default function LiveCard({
               )}
             </div>
             <p className="tv-row-label">
-              {t("chk.lockedAt").replace("{time}", day.lockedAt ?? "—")}
+              {t("chk.lockedAt").replace("{time}", day.lockedAt ?? "-")}
               {/* Le plan a-t-il été écrit AVANT l'open ? C'est la question du
                 jour, elle se lit ici sans avoir à la poser. */}
               {day.lockLead !== null && (
@@ -215,7 +215,7 @@ export default function LiveCard({
 
         {!observation && <div className="space-y-2 lg:hidden">{levels}</div>}
 
-        {/* ══ Ce qui bloque — ou rien ══ */}
+        {/* ══ Ce qui bloque - ou rien ══ */}
         <p
           className={cn(
             "text-sm font-semibold",
@@ -266,7 +266,7 @@ export default function LiveCard({
         {!observation && (
           <div className="space-y-2">
             <EntryGate questions={questions} blocked={blockedText} onGo={onLogTrade} />
-            {/* Une limite bloquante se franchit — jamais en silence. */}
+            {/* Une limite bloquante se franchit - jamais en silence. */}
             {first && first !== "observation" && (
               <ReasonPanel
                 trigger={t("chk.override")}

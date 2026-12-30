@@ -42,7 +42,7 @@ type TFn = (k: TKey) => string;
 type Lg = "fr" | "en";
 
 /**
- * ABONNEMENT — trois blocs, des chiffres, une décision.
+ * ABONNEMENT - trois blocs, des chiffres, une décision.
  *
  * ══ LE RETOUR DU PROPRIÉTAIRE (2026-11-15) ══
  *
@@ -55,11 +55,11 @@ type Lg = "fr" | "en";
  * ══ CE QUI RESTE ══
  *
  *   1. L'ÉTAT, avec SES chiffres. Pour un compte gratuit : son compteur du
- *      mois et — quand il en a — le P&L net de ses trades marqués d'une
+ *      mois et - quand il en a - le P&L net de ses trades marqués d'une
  *      erreur. Des TOTAUX tirés de ses trades, vrais à toute taille
  *      d'échantillon, affichés avec leur `n`, sans aucune formulation causale
  *      (`computeBehavioral().totalCost` n'est PAS un coût imputable).
- *   2. LES DEUX OFFRES et six résultats concrets (`PricingPlans`) — ou la
+ *   2. LES DEUX OFFRES et six résultats concrets (`PricingPlans`) - ou la
  *      seule licence pour qui paie déjà au mois.
  *   3. TROIS questions de facturation, repliées.
  *
@@ -106,7 +106,7 @@ export default function Subscription({
   const fin = sub?.currentPeriodEnd ? dateFmt(sub.currentPeriodEnd) : null;
 
   /* Portail Stripe quand il existe (reprendre, changer de carte, résilier,
-     factures) ; un ancien accès crypto se reprend par une nouvelle charge —
+     factures) ; un ancien accès crypto se reprend par une nouvelle charge -
      jamais pour une licence, qui possède déjà tout. */
   const agir = useCallback(async () => {
     if (!sub || busy || preview !== undefined) return;
@@ -130,7 +130,7 @@ export default function Subscription({
           <Crown className="h-3.5 w-3.5" />
         </span>
         <span className="font-display shrink-0 text-sm font-bold tracking-tight text-white">
-          {loading ? "LUNEA" : `LUNEA · ${nomOffre}`}
+          {loading ? "TradeVault" : `TradeVault · ${nomOffre}`}
         </span>
         {!loading && aUnAbonnement && <Pastille etat={etat} t={t} />}
       </div>
@@ -157,7 +157,7 @@ export default function Subscription({
           ? t("billing.perYear")
           : t("billing.perMonth");
 
-  /* Les faits d'un abonnement, sur UNE ligne de texte — plus trois cases. */
+  /* Les faits d'un abonnement, sur UNE ligne de texte - plus trois cases. */
   const faits =
     sub && paid && !lifetime && !offert
       ? [
@@ -205,7 +205,7 @@ export default function Subscription({
                     <span className="inline-block h-7 w-48" aria-hidden />
                   ) : (
                     <>
-                      {paid && "LUNEA "}
+                      {paid && "TradeVault "}
                       <span className={paid ? "sub-hero-tier" : undefined}>{nomOffre}</span>
                     </>
                   )}
@@ -255,7 +255,7 @@ export default function Subscription({
           </section>
         )}
 
-        {/* ══ 2 · LA CARTE D'ACHAT — ou, pour une licence, ce qu'elle contient ══ */}
+        {/* ══ 2 · LA CARTE D'ACHAT - ou, pour une licence, ce qu'elle contient ══ */}
         {!loading && mode !== "none" && (
           <div className="tv-glow dash-arrive" style={{ "--d": "0.12s" } as CSSProperties}>
             {/* La FAQ loge sous le bouton : toute la page tient dans l'écran. */}
@@ -309,7 +309,7 @@ export default function Subscription({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LE BANDEAU DU GRATUIT — ce que l'offre contient, sur une ligne
+   LE BANDEAU DU GRATUIT - ce que l'offre contient, sur une ligne
    ──────────────────────────────────────────────────────────────────────────*/
 
 /** Les chiffres viennent de `LIMITS`, ceux que le serveur applique. */
@@ -360,14 +360,14 @@ function Faq({ t }: { t: TFn }) {
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LES SEPT ÉTATS — l'apparence de chacun
+   LES SEPT ÉTATS - l'apparence de chacun
    ──────────────────────────────────────────────────────────────────────────*/
 
 interface EtatMeta {
   icon: typeof Crown;
   titleClass: string;
   body: (t: TFn, fin: string | null) => string;
-  /** Libellé de l'action principale — `null` quand l'état n'en propose pas. */
+  /** Libellé de l'action principale - `null` quand l'état n'en propose pas. */
   action: ((t: TFn) => string) | null;
   actionIcon: typeof Crown;
   /** L'action est-elle l'action PRINCIPALE de la page (plein) ? */
@@ -402,7 +402,7 @@ const ETATS: Record<EtatId, EtatMeta> = {
     actionIcon: CreditCard,
     actionStrong: false,
   },
-  /* Ambre, pas rouge : rien n'est cassé, l'accès court toujours — mais il a
+  /* Ambre, pas rouge : rien n'est cassé, l'accès court toujours - mais il a
      une fin, et cette fin est la première chose écrite. */
   cancelling: {
     icon: PauseCircle,
@@ -443,7 +443,7 @@ const ETATS: Record<EtatId, EtatMeta> = {
   },
 };
 
-/** La pastille de la barre de tête — le même état, en un mot. */
+/** La pastille de la barre de tête - le même état, en un mot. */
 function Pastille({ etat, t }: { etat: EtatId; t: TFn }) {
   const style: Record<EtatId, string> = {
     free: "bg-white/[0.05] border-white/[0.08] text-slate-400",

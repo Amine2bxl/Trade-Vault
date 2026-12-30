@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { BalanceSnapshot, CashMovement, EvidenceSource } from "@/domain/balanceAtEntry";
 
 /**
- * TRÉSORERIE ET SOLDES OBSERVÉS — accès client (lot 1).
+ * TRÉSORERIE ET SOLDES OBSERVÉS - accès client (lot 1).
  *
  * Deux tables (`cash_ledger`, `account_snapshots`) : les mouvements hors
  * trades (dépôts, retraits, frais, payouts, ajustements) et les soldes relevés
@@ -11,7 +11,7 @@ import type { BalanceSnapshot, CashMovement, EvidenceSource } from "@/domain/bal
  * pouvoir la modifier (RLS).
  *
  * Tables absentes (application déployée avant sa migration) : la lecture rend
- * un registre vide marqué indisponible — les soldes historiques restent alors
+ * un registre vide marqué indisponible - les soldes historiques restent alors
  * UNKNOWN, ce qui est exact.
  */
 
@@ -62,7 +62,7 @@ function isMissingTable(error: unknown): boolean {
 }
 
 /**
- * Le signe suit la nature du mouvement — la base le vérifie aussi
+ * Le signe suit la nature du mouvement - la base le vérifie aussi
  * (`cash_ledger_sign`) ; le formulaire saisit un montant positif.
  */
 export function signedAmount(kind: CashKind, amount: number): number {

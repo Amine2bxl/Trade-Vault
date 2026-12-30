@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
 /**
- * LES WEBHOOKS DE PAIEMENT FACE AUX INCIDENTS — sans réseau.
+ * LES WEBHOOKS DE PAIEMENT FACE AUX INCIDENTS - sans réseau.
  *
  * Les vrais gestionnaires tournent avec le vrai client Supabase ; seul `fetch`
  * est simulé. Ce qui est vérifié : un paiement ne se perd pas quand le serveur

@@ -11,8 +11,8 @@ import {
 
 // E-mails de cycle de vie.
 //
-//   POST /api/emails/welcome        — envoyé par l'app à la fin de l'accueil.
-//   GET  /api/cron/lifecycle-emails — passage quotidien : échéances d'accès,
+//   POST /api/emails/welcome        - envoyé par l'app à la fin de l'accueil.
+//   GET  /api/cron/lifecycle-emails - passage quotidien : échéances d'accès,
 //                                     bienvenues manquées, premier trade,
 //                                     fin d'essai, relance.
 //
@@ -36,7 +36,7 @@ function siteUrl(request: Request): string {
  */
 async function sendEmail(kind: string, to: string, { subject, html }: Email): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM ?? "LUNEA <onboarding@resend.dev>";
+  const from = process.env.EMAIL_FROM ?? "TradeVault <onboarding@resend.dev>";
   if (!key) {
     console.error(`[email] ${kind} non envoyé : RESEND_API_KEY absente`);
     return false;
@@ -75,7 +75,7 @@ const PROFILE_COLS =
 /** Insert-first dedupe: returns true when this call won the right to send. */
 async function claimEmail(sb: any, userId: string, key: string): Promise<boolean> {
   const { error } = await sb.from("email_log").insert({ user_id: userId, email_key: key });
-  return !error; // conflict (already sent) or failure — don't send
+  return !error; // conflict (already sent) or failure - don't send
 }
 
 /**

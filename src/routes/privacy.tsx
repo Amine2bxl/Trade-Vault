@@ -6,9 +6,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/privacy")({
   head: () =>
     pageSeo({
-      title: "Privacy Policy · LUNEA",
+      title: "TradeVault",
       description:
-        "What data LUNEA collects, why, where it is stored, what is sent to the AI, and how to delete your account and all your data at any time.",
+        "What data TradeVault collects, why, where it is stored, what is sent to the AI, and how to delete your account and all your data at any time.",
       path: "/privacy",
       type: "article",
     }),

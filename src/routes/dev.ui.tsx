@@ -1,6 +1,6 @@
 import { TradeExecution } from "@/app/features/journal/TradeExecution";
-import { LuneaIntro } from "@/app/shell/LuneaIntro";
-import { holdLuneaIntro } from "@/app/shell/luneaIntroStore";
+import { TradeVaultIntro } from "@/app/shell/TradeVaultIntro";
+import { holdTradeVaultIntro } from "@/app/shell/tradevaultIntroStore";
 import { assessCompliance, assessExecution } from "@/modules/discipline";
 import {
   PageContainer,
@@ -62,14 +62,14 @@ import MobileNav from "@/app/shell/MobileNav";
 const AppleSpotlight = lazy(() => import("@/app/shell/AppleSpotlight"));
 
 /**
- * BANC D'ESSAI VISUEL — `/dev/ui`, EN DÉVELOPPEMENT UNIQUEMENT.
+ * BANC D'ESSAI VISUEL - `/dev/ui`, EN DÉVELOPPEMENT UNIQUEMENT.
  *
  * Les écrans du produit vivent derrière l'authentification : les vérifier
  * demandait de se connecter avec un vrai compte, ce qui n'est ni reproductible
  * ni possible en revue. Cette page monte la MÊME pile de fournisseurs que
  * `App` (thème, langue, comptes, toasts, confirmation, en-tête de page) et
  * rend un écran choisi, nourri par les trades de démonstration déjà utilisés
- * par le mur d'aperçu — donc sans jeu de données de plus à maintenir.
+ * par le mur d'aperçu - donc sans jeu de données de plus à maintenir.
  *
  * Elle ne rend RIEN hors développement (`import.meta.env.DEV`), et tous les
  * écrans sont importés en différé : le bundle de production ne gagne que cette
@@ -257,7 +257,7 @@ function DevUiBody({
   const [actions, setActions] = useState<ReactNode>(null);
   const [lead, setLead] = useState<ReactNode>(null);
   /* Mémorisé : un abonnement fictif recréé à chaque rendu relançait la
-     barre de tête de la page, qui relançait ce rendu — une boucle. */
+     barre de tête de la page, qui relançait ce rendu - une boucle. */
   const apercu = useMemo(() => apercuAbonnement(), []);
   const setHeader = useCallback((slot: "actions" | "lead", node: ReactNode) => {
     if (slot === "lead") setLead(node);
@@ -435,7 +435,7 @@ function DevUiBody({
  * la plus lourde de l'écran soit vérifiable elle aussi.
  */
 /**
- * `&sub=` — la page Abonnement dans un état donné, sans session Stripe :
+ * `&sub=` - la page Abonnement dans un état donné, sans session Stripe :
  * `free`, `monthly`, `cancelling`, `pastdue`, `expired`, `lifetime`. Sans le
  * paramètre, la page lit le vrai abonnement (aucun en local : gratuit).
  */
@@ -974,9 +974,9 @@ function ParticlesHarness() {
   );
 }
 
-/* L'intro LUNEA, retenue à l'écran tant que ce banc est ouvert : on règle le
+/* L'intro TradeVault, retenue à l'écran tant que ce banc est ouvert : on règle le
    symbole 3D et la barre sans recharger l'application. */
 function IntroHarness() {
-  useLayoutEffect(() => holdLuneaIntro("intro"), []);
-  return <LuneaIntro />;
+  useLayoutEffect(() => holdTradeVaultIntro("intro"), []);
+  return <TradeVaultIntro />;
 }

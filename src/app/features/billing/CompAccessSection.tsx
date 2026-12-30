@@ -8,7 +8,7 @@ import { Button, Input, SelectPicker } from "@/shared/ui";
 import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/domain/plans";
 
 /**
- * Accès offert — le panneau du propriétaire.
+ * Accès offert - le panneau du propriétaire.
  *
  * Donner le premium à un influenceur, un collègue ou à soi-même sans passer
  * par un paiement. La liste est tenue par adresse e-mail, ce qui permet

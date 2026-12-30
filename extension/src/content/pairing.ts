@@ -1,5 +1,5 @@
 /**
- * PONT TRADEVAULT ↔ EXTENSION — content script injecté sur tradevault.be.
+ * PONT TRADEVAULT ↔ EXTENSION - content script injecté sur tradevault.be.
  *
  * L'application ne connaît pas l'identifiant de l'extension : elle lui parle
  * par `window.postMessage`, et ce script relaie vers le service worker.

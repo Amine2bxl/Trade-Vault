@@ -1,4 +1,4 @@
-# React Bits — PillNav license notice
+# React Bits - PillNav license notice
 
 Source component: [PillNav](https://www.reactbits.dev/components/pill-nav)
 Source file: [PillNav.jsx](https://github.com/DavidHDev/react-bits/blob/main/src/content/Components/PillNav/PillNav.jsx)
@@ -18,14 +18,14 @@ copies or substantial portions of the Software.
 ## Commons Clause Restriction
 
 You may use this Software, including for any commercial purpose, so long as you
-do not sell, sublicense, or redistribute the components themselves—whether
+do not sell, sublicense, or redistribute the components themselves-whether
 alone, in a bundle, or as a ported version.
 
 The same restriction covers the React Bits tools (Background Studio, Texture
 Lab, Shape Magic, Center Stage, Sound Lab and any tools added later) and the
 sounds in the sound library. You may not sell, sublicense, or redistribute the
 tools or the sounds themselves, or offer the tools or a substantially similar
-copy of them as a hosted service—whether alone, in a bundle, or as a ported
+copy of them as a hosted service-whether alone, in a bundle, or as a ported
 version.
 
 What you make with the tools is yours to use. You can use exported code,

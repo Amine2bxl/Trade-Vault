@@ -1,5 +1,5 @@
 /**
- * Context Builder — a typed, capped builder that assembles the grounded
+ * Context Builder - a typed, capped builder that assembles the grounded
  * `AIUserContext` handed to the model. It centralizes the size caps (so no
  * single call can blow the token budget) and reuses `contextBlocks` for the
  * grounded serialization. Pure and business-agnostic: it shapes whatever data
@@ -58,7 +58,7 @@ export class ContextBuilder {
     return this;
   }
 
-  /** Tenue des règles — bornée à 5 : au-delà le coach dilue son message. */
+  /** Tenue des règles - bornée à 5 : au-delà le coach dilue son message. */
   withAdherence(rows: { text: string; kept: number; applicable: number; ratePct: number }[]): this {
     this.ctx.adherence = rows.slice(0, 5).map((r) => ({
       text: r.text.slice(0, 300),
@@ -69,25 +69,25 @@ export class ContextBuilder {
     return this;
   }
 
-  /** Intentions des trades récents — bornées à 25. */
+  /** Intentions des trades récents - bornées à 25. */
   withIntent(intent: NonNullable<AIUserContext["intent"]>): this {
     this.ctx.intent = intent.slice(0, 25);
     return this;
   }
 
-  /** Réflexions des trades récents — bornées à 25. */
+  /** Réflexions des trades récents - bornées à 25. */
   withReflection(reflection: NonNullable<AIUserContext["reflection"]>): this {
     this.ctx.reflection = reflection.slice(0, 25);
     return this;
   }
 
-  /** Edge Score déjà calculé — un seul objet, jamais recalculé. */
+  /** Edge Score déjà calculé - un seul objet, jamais recalculé. */
   withEdge(edge: NonNullable<AIUserContext["edge"]>): this {
     this.ctx.edge = edge;
     return this;
   }
 
-  /** Session de trading courante — un objet compact, rien de plus. */
+  /** Session de trading courante - un objet compact, rien de plus. */
   withSession(session: NonNullable<AIUserContext["session"]>): this {
     this.ctx.session = session;
     return this;
@@ -109,13 +109,13 @@ export class ContextBuilder {
     return this;
   }
 
-  /** Échelle du compte recalibré — un seul objet, jamais converti ici. */
+  /** Échelle du compte recalibré - un seul objet, jamais converti ici. */
   withCalibration(calibration: NonNullable<AIUserContext["calibration"]>): this {
     this.ctx.calibration = calibration;
     return this;
   }
 
-  /** Simulation DÉJÀ produite par le moteur Monte-Carlo — lue, jamais refaite. */
+  /** Simulation DÉJÀ produite par le moteur Monte-Carlo - lue, jamais refaite. */
   withSimulation(simulation: NonNullable<AIUserContext["simulation"]>): this {
     this.ctx.simulation = simulation;
     return this;

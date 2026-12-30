@@ -669,7 +669,7 @@ function StrategyLab({
                               label={t("lab.timeToTarget")}
                               value={
                                 result.medianTargetTrades === null
-                                  ? "—"
+                                  ? "-"
                                   : String(result.medianTargetTrades)
                               }
                               hint={t("lab.winnersOnly")}

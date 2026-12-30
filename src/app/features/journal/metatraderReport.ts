@@ -1,5 +1,5 @@
 /**
- * LIRE UN RAPPORT METATRADER — module PUR.
+ * LIRE UN RAPPORT METATRADER - module PUR.
  *
  * MetaTrader n'exporte pas de CSV : l'historique s'enregistre en page HTML. Ce
  * module en tire un tableau que l'import du journal lit comme n'importe quel

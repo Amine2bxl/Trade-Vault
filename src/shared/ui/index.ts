@@ -1,5 +1,5 @@
 /**
- * `shared/ui` — the centralized TradeVault design system.
+ * `shared/ui` - the centralized TradeVault design system.
  *
  * One home for the visual primitives: Typography, Button, form controls, Card,
  * Table, Modal and Badge. Every primitive wraps the styles/tokens the product
@@ -7,11 +7,11 @@
  *
  * PAS de graphiques ici. `Chart.tsx` réexportait recharts depuis ce baril :
  * comme presque tous les écrans importent `@/shared/ui`, recharts (370 Ko)
- * entrait par un import STATIQUE dans le chunk principal — y compris pour un
+ * entrait par un import STATIQUE dans le chunk principal - y compris pour un
  * utilisateur qui n'ouvre jamais une page de graphiques. Les pages qui en ont
  * besoin importent recharts directement, dans leur propre chunk différé.
  *
- * Rule: `shared/ui` never imports from `app/` — these are leaf primitives, so
+ * Rule: `shared/ui` never imports from `app/` - these are leaf primitives, so
  * the dependency direction (app → shared) is preserved. Import them as:
  *
  *   import { Button, Card, Modal } from "@/shared/ui";
@@ -21,7 +21,7 @@ export { cn } from "./cn";
 export { TraceRing } from "./TraceRing";
 export { Graduation } from "./Graduation";
 
-// Design tokens — the centralized landing theme (typography, color, surface,
+// Design tokens - the centralized landing theme (typography, color, surface,
 // motion). The single reference every primitive and future screen builds on.
 export {
   tokens,
@@ -33,7 +33,7 @@ export {
   motion,
   density,
   type,
-  // Semantic layer — the seven levels of depth, plus the text/border/elevation,
+  // Semantic layer - the seven levels of depth, plus the text/border/elevation,
   // duration, z-index and interaction contracts derived from them.
   level,
   text,

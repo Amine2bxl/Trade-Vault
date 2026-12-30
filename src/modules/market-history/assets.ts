@@ -1,5 +1,5 @@
 /**
- * LES ACTIFS SUIVIS PAR LA SAISONNALITÉ DE MARCHÉ — une seule table.
+ * LES ACTIFS SUIVIS PAR LA SAISONNALITÉ DE MARCHÉ - une seule table.
  *
  * Chaque actif porte son code chez chacun des trois fournisseurs, dans
  * l'ordre où ils sont essayés : Yahoo Finance (historique mensuel le plus

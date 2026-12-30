@@ -19,7 +19,7 @@ import { todayLocalDate } from "@/shared/calendar-date";
 import { Badge, Button, Card, SelectPicker } from "@/shared/ui";
 
 /**
- * EXPÉRIENCE DE PROGRESSION (lot 4) — « je teste une pause après N pertes ».
+ * EXPÉRIENCE DE PROGRESSION (lot 4) - « je teste une pause après N pertes ».
  *
  * Le protocole se fige au démarrage (base : `progress_experiment_frozen`) ;
  * l'écran mesure le RESPECT vérifiable séance par séance et décrit le P&L face

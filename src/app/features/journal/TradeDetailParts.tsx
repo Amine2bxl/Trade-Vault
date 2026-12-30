@@ -13,7 +13,7 @@ import { formatMoney } from "@/shared/currency";
 import { platformLabel } from "@/modules/platforms/types";
 
 /**
- * LES BLOCS DE L'APERÇU D'UN TRADE — une seule écriture pour deux formes.
+ * LES BLOCS DE L'APERÇU D'UN TRADE - une seule écriture pour deux formes.
  *
  * L'aperçu existe en modale (bureau) et en feuille plein écran (téléphone).
  * Les deux montrent les mêmes informations, rangées différemment. Tout est à
@@ -23,7 +23,7 @@ import { platformLabel } from "@/modules/platforms/types";
 
 type TradeProps = { trade: Trade };
 /** `label={false}` : le titre est déjà porté par la section repliable qui
- *  contient le bloc (feuille mobile) — on ne le répète pas. */
+ *  contient le bloc (feuille mobile) - on ne le répète pas. */
 type LabeledProps = TradeProps & { label?: boolean };
 
 /** Les repères du trade : entrée, sortie, durée et qualité. `quiet` : une
@@ -37,8 +37,8 @@ export function TradeMetrics({
   const { t } = useT();
   const r = measuredR(trade);
   const cases: { key: string; label: string; value: ReactNode; tone?: string }[] = [
-    { key: "entry", label: t("tradeDetail.entry"), value: trade.entryTime || "—" },
-    { key: "exit", label: t("tradeDetail.exit"), value: trade.exitTime || "—" },
+    { key: "entry", label: t("tradeDetail.entry"), value: trade.entryTime || "-" },
+    { key: "exit", label: t("tradeDetail.exit"), value: trade.exitTime || "-" },
     {
       key: "duration",
       label: t("tradeDetail.duration"),
@@ -49,7 +49,7 @@ export function TradeMetrics({
           {
             key: "rr",
             label: t("tradeDetail.rr"),
-            value: r === null ? "—" : `${r.toFixed(2)}R`,
+            value: r === null ? "-" : `${r.toFixed(2)}R`,
             tone:
               r === null ? "text-slate-500" : trade.pnl >= 0 ? "text-emerald-400" : "text-red-400",
           },
@@ -59,7 +59,7 @@ export function TradeMetrics({
       key: "quality",
       label: t("tradeDetail.quality"),
       value: trade.reviewPending ? (
-        "—"
+        "-"
       ) : (
         <span
           className="flex items-center gap-0.5 pt-0.5"
@@ -263,7 +263,7 @@ export function TradeIntentFlow({
         ? t("tradeDetail.planPartial")
         : p === "no"
           ? t("tradeDetail.planNo")
-          : "—";
+          : "-";
   if (!intent && !reflection) return null;
   const rows = (items: { key: string; label: string; value: ReactNode; italic?: boolean }[]) => (
     <dl className="tv-tdetail-list">
@@ -384,7 +384,7 @@ export function TradeIntentFlow({
           <span className="tv-figure text-white">
             {(() => {
               const r = measuredR(trade);
-              return r === null ? "—" : `${r.toFixed(2)}R`;
+              return r === null ? "-" : `${r.toFixed(2)}R`;
             })()}
           </span>
         </div>
@@ -403,7 +403,7 @@ const NOTE_TOOLS = [
 type NoteCommand = (typeof NOTE_TOOLS)[number]["cmd"];
 
 /**
- * LES NOTES, MODIFIABLES SUR PLACE — dans la modale comme dans la feuille.
+ * LES NOTES, MODIFIABLES SUR PLACE - dans la modale comme dans la feuille.
  *
  * Pas de cadre : le texte vit directement sur la fiche, la barre de mise en
  * forme est toujours là (gras, italique, souligné, surligner) et la note

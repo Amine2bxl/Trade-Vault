@@ -1,12 +1,12 @@
 /**
- * L'ORDRE JOUR / MOIS D'UN FICHIER — module PUR.
+ * L'ORDRE JOUR / MOIS D'UN FICHIER - module PUR.
  *
  * `parseDateTime` lit « 03/04/2026 » à l'américaine. Un export européen de la
  * même forme y perdrait la moitié de ses lignes et lirait l'autre moitié au
  * mauvais mois, sans rien dire. Ici on regarde la COLONNE entière : un premier
  * nombre au-dessus de 12 prouve « jour d'abord », un second au-dessus de 12
  * prouve « mois d'abord ». Sans preuve, on rend « ambiguous » et c'est au trader
- * de trancher — jamais à nous de deviner.
+ * de trancher - jamais à nous de deviner.
  */
 import type { Field } from "./csvImport";
 

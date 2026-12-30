@@ -3,7 +3,7 @@
 // at once without one evicting the other's registration.
 
 // Changer le nom purge l'ancien cache à l'activation.
-const CACHE_NAME = "lunea-shell-v6";
+const CACHE_NAME = "tradevault-shell-v6";
 // Chaque déploiement apporte de nouveaux fichiers à empreinte. Sans plafond,
 // l'appareil gardait ceux de toutes les versions depuis l'installation.
 const MAX_ENTRIES = 160;
@@ -101,7 +101,7 @@ self.addEventListener("fetch", (event) => {
 
 self.addEventListener("push", (event) => {
   let data = {
-    title: "LUNEA",
+    title: "TradeVault",
     body: "You have a new notification",
     icon: "/icon-512.png",
     badge: "/icon-512.png",
@@ -125,7 +125,7 @@ self.addEventListener("push", (event) => {
       badge: data.badge,
       // Une notification remplace la précédente du MÊME sujet, pas les autres :
       // un rapport mensuel effaçait un rappel d'objectif encore non lu.
-      tag: `lunea:${data.url}`,
+      tag: `tradevault:${data.url}`,
       renotify: true,
       requireInteraction: false,
       data: { url: data.url },

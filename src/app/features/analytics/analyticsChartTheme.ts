@@ -6,7 +6,7 @@ import {
 } from "@/app/trading/chartTheme";
 
 /**
- * LE STYLE DES GRAPHES D'ANALYSE — une seule main pour toute la page.
+ * LE STYLE DES GRAPHES D'ANALYSE - une seule main pour toute la page.
  *
  * Le P&L garde ses couleurs fixes (vert gain, rouge perte) ; le taux de
  * réussite prend l'encre du texte, et tout le reste (R moyen, axes, repères)

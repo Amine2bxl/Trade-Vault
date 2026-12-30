@@ -6,7 +6,7 @@ import { buildCoachMessages, runCoach, TOOL_PROTOCOL } from "../src/modules/ai/a
 import type { AIProvider, AIRequest, AIResponse } from "../src/modules/ai/infra";
 
 /**
- * LES OUTILS DE JARVIS — les garanties qui ne doivent jamais se perdre.
+ * LES OUTILS DE JARVIS - les garanties qui ne doivent jamais se perdre.
  *
  * Ce fichier ne teste pas « est-ce que ça marche » : un appel d'outil réel a
  * besoin d'une base. Il teste les quatre invariants qu'une évolution innocente
@@ -86,7 +86,7 @@ test("sans identifiants serveur, un outil échoue en le DISANT", async () => {
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
   try {
     // Le message compte : il remonte au modèle comme `ToolResult.error`. Un
-    // échec muet lui ferait conclure que le trader n'a aucune donnée — et il
+    // échec muet lui ferait conclure que le trader n'a aucune donnée - et il
     // le lui dirait, ce qui est une fausse affirmation sur son propre journal.
     const outil = getTool("get_stats")!;
     await expect(outil.execute({}, { userId: "u1" })).rejects.toThrow(/Database unavailable/);
@@ -163,7 +163,7 @@ test("runCoach exécute l'outil demandé et REND sa sortie au modèle", async ()
   }
 });
 
-test("sans contexte d'outil, le coach garde l'ancien chemin — un seul appel", async () => {
+test("sans contexte d'outil, le coach garde l'ancien chemin - un seul appel", async () => {
   const appels: AIRequest[] = [];
   const res = await runCoach(
     { question: "help", stats: { winRate: 0.5 } },
@@ -181,7 +181,7 @@ test("si la boucle d'outils échoue, le coach répond quand même", async () => 
   ensureJarvisTools();
   const appels: AIRequest[] = [];
   /* Échoue UNIQUEMENT quand des outils sont présents : c'est la panne réelle
-     qu'on veut couvrir — une provider capable d'outils indisponible, alors
+     qu'on veut couvrir - une provider capable d'outils indisponible, alors
      qu'une autre clé peut encore répondre sans. */
   const capricieuse: AIProvider = {
     id: "fake-flaky",

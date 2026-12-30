@@ -1,4 +1,4 @@
--- Trades d'exemple et quota — `20261223150000_example_trades_quota.sql`.
+-- Trades d'exemple et quota - `20261223150000_example_trades_quota.sql`.
 begin;
 
 insert into auth.users (id, email) values

@@ -1,5 +1,5 @@
 /**
- * Règles de compte et verdict pass/fail — module PUR.
+ * Règles de compte et verdict pass/fail - module PUR.
  *
  * C'est la partie la plus exigeante du moteur : une règle mal implémentée
  * produit une probabilité de réussite fausse, et un trader peut acheter un
@@ -8,7 +8,7 @@
  *
  * ── AUCUNE RÈGLE DE PROP FIRM N'EST CODÉE EN DUR ───────────────────────────
  * L'audit du dépôt est formel : TradeVault ne contient AUCUNE donnée de prop
- * firm — ni table, ni configuration, ni constante. Écrire « Apex 50k = 2 500 $
+ * firm - ni table, ni configuration, ni constante. Écrire « Apex 50k = 2 500 $
  * de drawdown » serait inventer une règle que personne n'a vérifiée, et qui
  * change plusieurs fois par an selon les firmes.
  *
@@ -21,11 +21,11 @@
  * Les confondre est l'erreur la plus courante des simulateurs, et elle rend
  * le résultat inutilisable :
  *
- *   `static`   — le plancher est fixé une fois pour toutes au départ.
+ *   `static`   - le plancher est fixé une fois pour toutes au départ.
  *                Plancher = solde initial − drawdown max. Gagner ne le
  *                remonte jamais.
  *
- *   `trailing` — le plancher suit le PLUS HAUT solde atteint APRÈS CHAQUE
+ *   `trailing` - le plancher suit le PLUS HAUT solde atteint APRÈS CHAQUE
  *                TRADE CLÔTURÉ. Plancher = plus haut − drawdown max. Un gain
  *                intra-journalier resserre immédiatement la marge, même si le
  *                trader le rend avant la clôture. C'est une APPROXIMATION de
@@ -34,12 +34,12 @@
  *                et ce moteur, qui ne connaît que des résultats de trades, la
  *                sous-estime toujours.
  *
- *   `trailingLatent` — ce plus haut latent. Il exige la trajectoire de prix
+ *   `trailingLatent` - ce plus haut latent. Il exige la trajectoire de prix
  *                de chaque trade (MFE, ticks), que le simulateur n'a pas :
  *                il est REFUSÉ (`LATENT_PATH_REQUIRED`) plutôt qu'approché
  *                en silence.
  *
- *   `trailingEod` — le plancher suit le plus haut solde de CLÔTURE de
+ *   `trailingEod` - le plancher suit le plus haut solde de CLÔTURE de
  *                journée. Un pic atteint puis rendu dans la même séance ne
  *                compte pas. Sensiblement plus permissif que `trailing`.
  *
@@ -80,7 +80,7 @@ export interface AccountRules {
   maxTradingDays?: number | null;
   /**
    * Règle de consistance : part maximale du profit total qu'un seul jour peut
-   * représenter (ex. 0.4 pour 40 %). Vérifiée à l'atteinte de l'objectif —
+   * représenter (ex. 0.4 pour 40 %). Vérifiée à l'atteinte de l'objectif -
    * c'est à ce moment que les firmes la contrôlent.
    */
   maxBestDayShare?: number | null;
@@ -102,7 +102,7 @@ export interface AccountState {
   floor: number;
   /** P&L du jour en cours. */
   dayPnl: number;
-  /** P&L cumulé par jour — sert à la règle de consistance. */
+  /** P&L cumulé par jour - sert à la règle de consistance. */
   dayPnls: number[];
   currentDay: number;
   tradingDays: number;
@@ -158,11 +158,11 @@ export function initState(rules: AccountRules): AccountState {
 /**
  * Joue un trade et met l'état à jour.
  *
- * ORDRE DES VÉRIFICATIONS — il détermine le verdict et n'est pas arbitraire :
+ * ORDRE DES VÉRIFICATIONS - il détermine le verdict et n'est pas arbitraire :
  *   1. le drawdown, puis la perte journalière : une règle enfreinte l'est
  *      immédiatement, y compris par le trade qui atteindrait l'objectif.
  *      Un trader qui touche son plancher au trade qui l'amène à la cible a
- *      perdu, pas gagné — c'est ainsi que les firmes tranchent.
+ *      perdu, pas gagné - c'est ainsi que les firmes tranchent.
  *   2. l'objectif ensuite, avec le nombre de jours minimum et la consistance.
  *
  * L'état est MUTÉ en place. C'est délibéré : une simulation à 25 000

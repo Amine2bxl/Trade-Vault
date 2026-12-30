@@ -6,7 +6,7 @@ import { buildBust } from "./shapes";
 import { StaticBust } from "./StaticBust";
 
 /**
- * MANNEQUIN EN PARTICULES — adapté du composant Particle Agent fourni.
+ * MANNEQUIN EN PARTICULES - adapté du composant Particle Agent fourni.
  *
  * WebGL brut, aucune bibliothèque 3D, aucune dépendance hors React. Le buste
  * est un nuage de points ; les motifs de lumière disent seulement la famille
@@ -20,7 +20,7 @@ import { StaticBust } from "./StaticBust";
 export type ParticleState = "idle" | "thinking" | "review" | "analyse" | "error" | "streaming";
 
 /**
- * LES 12 MODES DU PERSONNAGE — les 8 modes de Jarvis (voir
+ * LES 12 MODES DU PERSONNAGE - les 8 modes de Jarvis (voir
  * `shared/ui/neural/modes.ts`) et les 4 visages de la carte des erreurs.
  * Tous se pilotent automatiquement : `auto` les enchaîne, ou l'activité de
  * Jarvis choisit le bon.

@@ -14,7 +14,7 @@ import { circuit } from "../src/modules/ai/runtime/circuit";
 import { normalizeError } from "../src/modules/ai/runtime/errors";
 
 /*
- * « The AI analysis service didn't respond » — les causes relevées dans les
+ * « The AI analysis service didn't respond » - les causes relevées dans les
  * journaux de la preview (29/09) :
  *   1. Gemini 2.5 Pro PUIS Flash répondaient 503 « high demand » ;
  *   2. Groq refusait en 413 : la limite par minute compte `max_tokens`, et le
@@ -94,7 +94,7 @@ describe("refus de modèle ou de requête", () => {
 });
 
 describe("Groq", () => {
-  test("413 de débit : même modèle, sortie réduite — aucune découverte", async () => {
+  test("413 de débit : même modèle, sortie réduite - aucune découverte", async () => {
     mockFetch((_url, body) =>
       body && (body.max_tokens as number) > 5000
         ? {

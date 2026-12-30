@@ -7,7 +7,7 @@
 -- « FOMO entry » et « Chased entry » décrivent le même défaut vu sous deux
 -- angles. Comptées séparément, chacune reste sous le seuil où l'on peut dire
 -- quoi que ce soit, et le trader ne voit jamais que sa première cause de pertes
--- est l'impatience. Regroupées, la fuite devient visible — et surtout, elle
+-- est l'impatience. Regroupées, la fuite devient visible - et surtout, elle
 -- atteint une taille d'échantillon qui autorise à en parler.
 --
 -- ── CE QUI N'EST PAS FAIT, ET C'EST VOULU ──────────────────────────────────
@@ -45,7 +45,7 @@ create table if not exists public.mistake_taxonomy (
 
 -- Tables de RÉFÉRENCE, pas de données utilisateur : lisibles par tout compte
 -- authentifié, écrites uniquement par le service role. Pas de RLS par
--- propriétaire ici — il n'y a pas de propriétaire.
+-- propriétaire ici - il n'y a pas de propriétaire.
 alter table public.mistake_clusters  enable row level security;
 alter table public.mistake_taxonomy  enable row level security;
 

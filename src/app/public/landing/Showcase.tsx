@@ -8,7 +8,7 @@ import { useLandingT, type LandingKey } from "./i18n";
  * Le contenu est VÉRIFIABLE : pas de faux avis, pas d'allégation inventée.
  * La bande « comment tes trades entrent » ne prétend AUCUNE synchronisation
  * avec un broker (il n'y en a pas d'API) : elle nomme les vraies portes
- * d'entrée — import CSV universel, copier-coller, saisie rapide, démo.
+ * d'entrée - import CSV universel, copier-coller, saisie rapide, démo.
  */
 
 /* `PlatformsStrip` a ete RETIRE. Les quatre portes d'entree vivent

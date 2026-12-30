@@ -1,11 +1,11 @@
 /**
  * Point d'entrée UNIQUE du report d'erreur applicative.
  *
- * Toute erreur remontée par le produit passe ici — error boundaries React,
+ * Toute erreur remontée par le produit passe ici - error boundaries React,
  * échecs de préchargement de chunk, erreurs non capturées du navigateur. Un
  * seul entonnoir, donc **un seul endroit à modifier le jour où un fournisseur
  * (Sentry ou équivalent) est branché** : une variable d'environnement et cette
- * fonction, rien d'autre. Même principe que le routeur IA — l'application ne
+ * fonction, rien d'autre. Même principe que le routeur IA - l'application ne
  * sait jamais qui reçoit.
  *
  * ÉTAT ACTUEL : la destination est la console. C'est volontairement documenté
@@ -30,7 +30,7 @@ let installed = false;
  * POURQUOI. Les error boundaries React ne voient qu'une partie des pannes :
  * elles interceptent les erreurs de rendu, pas celles qui surviennent dans un
  * gestionnaire d'événement, un `setTimeout` ou une promesse non attendue. Or
- * l'application en contient beaucoup — chargements best-effort, écritures
+ * l'application en contient beaucoup - chargements best-effort, écritures
  * optimistes, télémétrie. Ces erreurs-là disparaissaient entièrement : ni
  * boundary, ni report, rien.
  *

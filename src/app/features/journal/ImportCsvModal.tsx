@@ -290,8 +290,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   }, [readableRows, mapping, repairedRows]);
 
   /* Les trades lus du fichier gardent leur identifiant et leur ligne source
-     (clés d'occurrence, provenance) ; ceux venus de l'assistant — ordres
-     TradingView reconstitués, lignes réparées, saisies manuelles — n'ont pas
+     (clés d'occurrence, provenance) ; ceux venus de l'assistant - ordres
+     TradingView reconstitués, lignes réparées, saisies manuelles - n'ont pas
      de ligne source : leur clé se calcule sur leur contenu. */
   const mappedTrades = useMemo(() => {
     const base =
@@ -391,7 +391,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     };
   }, [mappedTrades, parsed, mapping, order]);
 
-  /** Ce que l'import fera exactement — calculé AVANT toute écriture, pour que
+  /** Ce que l'import fera exactement - calculé AVANT toute écriture, pour que
    *  la confirmation porte sur des chiffres et pas sur une promesse. */
   const { plan, misread, canAddMisread } = useMemo(() => {
     const rows = keyed?.rows ?? [];
@@ -644,7 +644,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {reading ? t("import.analyzing") : t("import.dropHint")}
               </div>
               <div className="text-[11px] text-slate-500">
-                MetaTrader 4 / 5 · NinjaTrader · TradingView · TopStep · LUNEA · CSV
+                MetaTrader 4 / 5 · NinjaTrader · TradingView · TopStep · TradeVault · CSV
               </div>
               <div className="text-[11px] text-slate-500 mt-1">{t("import.metatraderHint")}</div>
               <input
@@ -671,8 +671,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               className="w-full text-sm rounded-xl border border-white/10 p-3 text-slate-300 hover:bg-white/[0.05]"
             >
               {tr(
-                "Je n'ai pas de CSV exploitable — encoder mes trades avec de l'aide",
-                "I don't have a usable CSV — guide me through entering my trades",
+                "Je n'ai pas de CSV exploitable - encoder mes trades avec de l'aide",
+                "I don't have a usable CSV - guide me through entering my trades",
               )}
             </button>
           </>
@@ -698,13 +698,13 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-300 space-y-1">
               <p className="font-semibold text-white">
                 {sourceMode === "orders"
-                  ? tr("Étape 1 — Reconstruction des exécutions", "Step 1 — Reconstruct fills")
+                  ? tr("Étape 1 - Reconstruction des exécutions", "Step 1 - Reconstruct fills")
                   : sourceMode === "manual"
                     ? tr(
-                        "Saisie accompagnée — un trade à la fois",
-                        "Guided entry — one trade at a time",
+                        "Saisie accompagnée - un trade à la fois",
+                        "Guided entry - one trade at a time",
                       )
-                    : tr("Étape 1 — Vérification des colonnes", "Step 1 — Verify columns")}
+                    : tr("Étape 1 - Vérification des colonnes", "Step 1 - Verify columns")}
               </p>
               {recovery?.warnings.map((warning, i) => (
                 <p key={i} className="text-amber-300">
@@ -722,8 +722,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               {sourceMode === "journal" && (
                 <p>
                   {tr(
-                    "LUNEA importe ce qui est certain et t'aide à corriger le reste avant confirmation.",
-                    "LUNEA imports reliable rows and helps you repair the rest before confirmation.",
+                    "TradeVault importe ce qui est certain et t'aide à corriger le reste avant confirmation.",
+                    "TradeVault imports reliable rows and helps you repair the rest before confirmation.",
                   )}
                 </p>
               )}
@@ -737,8 +737,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 </p>
                 <p className="text-[11px] text-slate-400">
                   {tr(
-                    "Le contenu brut n'a pas été supprimé. S'il contient un trade, utilise la saisie guidée ; LUNEA ne complète jamais les valeurs illisibles à ta place.",
-                    "The raw content was kept. If it contains a trade, use guided entry; LUNEA never invents unreadable values.",
+                    "Le contenu brut n'a pas été supprimé. S'il contient un trade, utilise la saisie guidée ; TradeVault ne complète jamais les valeurs illisibles à ta place.",
+                    "The raw content was kept. If it contains a trade, use guided entry; TradeVault never invents unreadable values.",
                   )}
                 </p>
                 <pre className="text-[11px] text-slate-200 whitespace-pre-wrap break-all p-2 rounded-lg bg-white/[0.04] max-h-24 overflow-y-auto">
@@ -781,7 +781,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             )}
 
-            {/* Column mapping — uniquement pour les exports de TRADES, pas les ordres. */}
+            {/* Column mapping - uniquement pour les exports de TRADES, pas les ordres. */}
             {sourceMode === "journal" && (
               <div>
                 <div className="tv-label text-slate-400 mb-2">{t("import.mapColumns")}</div>
@@ -805,7 +805,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={selectClass}
                         searchLabel={t("picker.search")}
                         options={[
-                          { value: "", label: "—" },
+                          { value: "", label: "-" },
                           ...parsed.headers.map((h, i) => ({
                             value: String(i),
                             label: h || `(col ${i + 1})`,
@@ -869,8 +869,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 <div className="rounded-xl border border-white/[0.08] p-3 space-y-3">
                   <p className="text-xs font-semibold text-white">
                     {tr(
-                      "Étape 2 — Vérifier la valeur monétaire du point",
-                      "Step 2 — Verify each instrument's point value",
+                      "Étape 2 - Vérifier la valeur monétaire du point",
+                      "Step 2 - Verify each instrument's point value",
                     )}
                   </p>
                   <p className="text-[11px] text-slate-400">
@@ -1000,7 +1000,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {sourceMode === "journal" && problems.length > 0 && (
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-amber-300">
-                      {tr("Étape 2 — ", "Step 2 — ")}
+                      {tr("Étape 2 - ", "Step 2 - ")}
                       {fill(
                         tr(
                           "{n} [ligne~lignes] à compléter, rien n'est perdu.",
@@ -1127,7 +1127,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             )}
 
-            {/* Preview — rien à montrer tant que l'ordre des dates est inconnu. */}
+            {/* Preview - rien à montrer tant que l'ordre des dates est inconnu. */}
             <div className={cn(orderPending && "hidden")}>
               <div className="tv-num tv-label text-slate-400 mb-2">
                 {[

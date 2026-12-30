@@ -1,4 +1,4 @@
-/* Helpers purs de la checklist — extrait de Checklist.tsx (Phase D). */
+/* Helpers purs de la checklist - extrait de Checklist.tsx (Phase D). */
 import {
   type ChkConfig,
   defaultConfigFor,
@@ -100,7 +100,7 @@ export function hydrateConfig(raw: string | null, lang: string): ChkConfig {
         ...p,
         // Une liste enregistrée sans version date d'avant les questions
         // d'entrée : la version des défauts ne doit pas la masquer. Sans liste
-        // enregistrée, ce sont les défauts — déjà à jour.
+        // enregistrée, ce sont les défauts - déjà à jour.
         gateV: Array.isArray(p.items) ? p.gateV : def.gateV,
         fomo: Array.isArray(p.fomo) && p.fomo.length === 4 ? p.fomo : def.fomo,
       },

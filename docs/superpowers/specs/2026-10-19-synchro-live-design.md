@@ -1,4 +1,4 @@
-# Synchronisation live multi-appareils — design
+# Synchronisation live multi-appareils - design
 
 Date : 2026-10-19 · Statut : design validé, spec en relecture.
 
@@ -6,7 +6,7 @@ Date : 2026-10-19 · Statut : design validé, spec en relecture.
 
 Un même compte ouvert sur plusieurs appareils et navigateurs (PC, téléphone,
 navigation privée) ne forme qu'**un seul état**. Ce qu'un appareil écrit, les
-autres le voient en moins d'une seconde, sans rafraîchir — jusqu'à la frappe :
+autres le voient en moins d'une seconde, sans rafraîchir - jusqu'à la frappe :
 une note tapée sur le PC apparaît lettre par lettre sur le téléphone si le même
 formulaire y est ouvert. Aucune donnée du trader ne vit seulement dans un
 navigateur : une fenêtre privée montre exactement les mêmes données.
@@ -20,7 +20,7 @@ rechargement.
 1. Une modification enregistrée (trade, règle, réglage, notification lue,
    message Jarvis…) apparaît sur un autre appareil connecté en **< 1 s**.
 2. Une frappe dans un formulaire ouvert sur deux appareils apparaît sur l'autre
-   en **100–300 ms**, sans faire sauter le curseur du receveur.
+   en **100-300 ms**, sans faire sauter le curseur du receveur.
 3. Une fenêtre privée fraîchement connectée affiche les mêmes conversations
    Jarvis, réponses de checklist, thèmes personnalisés, brouillons et
    préférences que l'appareil principal.
@@ -48,7 +48,7 @@ au navigateur), garde-fous techniques (`tv-chunk-reload-at`,
 
 ## 3. État actuel (vérifié le 2026-10-19)
 
-- Publication `supabase_realtime` de la base réelle : **3 tables** —
+- Publication `supabase_realtime` de la base réelle : **3 tables** -
   `trades`, `missed_opportunities`, `profiles`.
 - Abonnés client : `useRealtimeTrades` (cache React Query des trades),
   `useRealtimeTable` (Setups manqués), `useRealtimeProfile` (**seule la
@@ -64,19 +64,19 @@ au navigateur), garde-fous techniques (`tv-chunk-reload-at`,
 
 | Donnée | Clé / fichier |
 | --- | --- |
-| Conversations Jarvis | `tv:jarvis:conv:{uid}:*` — `features/jarvis/conversations.ts` |
+| Conversations Jarvis | `tv:jarvis:conv:{uid}:*` - `features/jarvis/conversations.ts` |
 | Brouillon du compositeur Jarvis | `ConversationWorkspace.tsx` (`readDraft`/`writeDraft`) |
-| Réponses du jour de la checklist | `tv-chk-{uid}-{date}` — `Checklist.tsx`, lu aussi par `trading/useEdgeScore.ts` |
+| Réponses du jour de la checklist | `tv-chk-{uid}-{date}` - `Checklist.tsx`, lu aussi par `trading/useEdgeScore.ts` |
 | Config checklist (copie) | `tv-chk-config-{uid}` (la vérité existe déjà : `profiles.checklist_config`) |
 | Assistant checklist vu | `tv-chk-wizard-{uid}` |
-| Brouillons trade / setup manqué | `tv.{uid}.draft.*` — `hooks/useDraftAutosave.ts` |
-| Thèmes personnalisés | `tv-themes-v2.custom` — `utils/themes.ts` |
-| Compteur Jarvis du jour | `tv:jarvis:usage:{uid}` — `features/jarvis/aiUsage.ts` |
-| Onboarding terminé (cache) | `tv.onboarded.{uid}` — `shell/App.tsx` |
+| Brouillons trade / setup manqué | `tv.{uid}.draft.*` - `hooks/useDraftAutosave.ts` |
+| Thèmes personnalisés | `tv-themes-v2.custom` - `utils/themes.ts` |
+| Compteur Jarvis du jour | `tv:jarvis:usage:{uid}` - `features/jarvis/aiUsage.ts` |
+| Onboarding terminé (cache) | `tv.onboarded.{uid}` - `shell/App.tsx` |
 | Bienvenue vue | `shell/FirstSessionWelcome.tsx` |
-| Alerte broker déjà vue | `tv.{uid}.brokers.alerted` — `brokers/useBrokerSync.ts` |
-| Entretien quotidien de la boîte | `tv.notif.maint.{uid}` — `shell/App.tsx` |
-| Profil Jarvis (cache) | `tv:jarvis:profile:{uid}` — `store/profile.ts` |
+| Alerte broker déjà vue | `tv.{uid}.brokers.alerted` - `brokers/useBrokerSync.ts` |
+| Entretien quotidien de la boîte | `tv.notif.maint.{uid}` - `shell/App.tsx` |
+| Profil Jarvis (cache) | `tv:jarvis:profile:{uid}` - `store/profile.ts` |
 
 - Les tables `discipline_days` et `replay_sessions` existent en base sans
   migration ni code dans le dépôt : **hors périmètre**, non utilisées.
@@ -100,7 +100,7 @@ DEVICE_ID: string                          // id de l'onglet, en mémoire
 ```
 
 > **Réalisé au palier 1** (voir le plan) : le canal des changements de base
-> est `db:{uid}`, non privé — Realtime y applique la RLS des tables. Le canal
+> est `db:{uid}`, non privé - Realtime y applique la RLS des tables. Le canal
 > privé `user:{uid}` et ses policies `realtime.messages` arrivent avec le
 > premier `broadcast` (palier 2). `trading_sessions` et `simulation_scenarios`
 > ne sont pas diffusées (aucun écran monté ne les affiche). Fermeture d'un
@@ -153,7 +153,7 @@ create policy "live: le proprietaire diffuse sur son canal"
 - Aucun secret côté client ; aucune fonction `SECURITY DEFINER` appelable en
   écriture ; toute nouvelle table ajoutée à `supabase/functions/delete-account`.
 
-## 5. Palier 1 — ce qui est déjà en base devient live
+## 5. Palier 1 - ce qui est déjà en base devient live
 
 ### 5.1 Migration `…_live_sync_all_tables.sql`
 
@@ -164,7 +164,7 @@ Même motif idempotent que `20260826120000_enable_realtime_sync.sql` :
 `broker_accounts`, `monthly_reports`, `trade_intent`, `trade_reflection`,
 `subscriptions`. Plus les policies `realtime.messages` (§4.3).
 
-Notifications — anti-doublon atomique :
+Notifications - anti-doublon atomique :
 
 ```sql
 alter table public.notifications add column if not exists dedup_key text;
@@ -187,7 +187,7 @@ la garantie.
 `loadTradingPlan`…) en dérivent au lieu de faire chacun leur `select`. Le
 moyeu remplace la ligne en cache par le `payload.new` complet (replica identity
 full) puis émet `profiles`. Les consommateurs s'abonnent avec
-`useLiveTable("profiles", reload)` — `reload` relit le cache, donc **aucune
+`useLiveTable("profiles", reload)` - `reload` relit le cache, donc **aucune
 requête réseau** sur un changement distant. Le bus `tv-rules-updated` existant
 est aussi émis quand `trading_rules` change.
 
@@ -225,11 +225,11 @@ nouveaux chemins à l'arrivée.
 ### 5.4 Indicateur de connexion
 
 Petit libellé dans le cadre (`shell/`), visible seulement hors de l'état
-nominal : « Hors ligne — tes modifications partiront au retour du réseau » /
+nominal : « Hors ligne - tes modifications partiront au retour du réseau » /
 « Reconnexion… ». Primitives `shared/ui`, tokens `--tv-*`, aucun halo, aucune
 animation au-delà des keyframes autorisées. Clés i18n `en` + `fr`.
 
-## 6. Palier 2 — ce qui vit dans le navigateur passe en base
+## 6. Palier 2 - ce qui vit dans le navigateur passe en base
 
 ### 6.1 Migration `…_live_sync_device_data.sql`
 
@@ -267,7 +267,7 @@ ajout à la publication, ajout à `delete-account`.
 Aucune nouvelle fonction SQL : le compteur Jarvis passe par
 `user_preferences` (§6.2). Lire `ai_rate_limits` aurait demandé une fonction
 `SECURITY DEFINER` de plus, et ce compteur ne compte que lorsque la
-monétisation est active (`AI_REQUIRE_PRO`) — l'affichage actuel, lui, compte
+monétisation est active (`AI_REQUIRE_PRO`) - l'affichage actuel, lui, compte
 toujours.
 
 ### 6.2 Jarvis
@@ -309,7 +309,7 @@ Nouvelles clés : `customThemes` (le thème actif reste local), `jarvis.usage`, 
 `notifications.maintainedOn`. Reprise des valeurs locales au premier montage
 (union pour les listes, `true` l'emporte pour les drapeaux).
 
-## 7. Palier 3 — frappe live, brouillons partagés, file hors ligne
+## 7. Palier 3 - frappe live, brouillons partagés, file hors ligne
 
 ### 7.1 Migration `…_live_drafts.sql`
 
@@ -385,13 +385,13 @@ en base, la purge ne fait plus perdre de travail. `KEPT_ON_LOGOUT` inchangée.
 - Frappe : ≤ 10 messages/s par appareil qui tape, aucun quand rien ne change.
 - Plan gratuit Supabase : connexions simultanées et messages Realtime
   plafonnés (ordre de grandeur : quelques centaines d'appareils connectés en
-  même temps, quelques millions de messages par mois — **à revérifier sur la
+  même temps, quelques millions de messages par mois - **à revérifier sur la
   grille Supabase en vigueur au moment du palier 3**). Suffisant aujourd'hui ;
   le passage Pro est à documenter dans `BACKEND.md` comme seuil de croissance.
 
 ## 10. Tests
 
-- Unitaires (`bun test`) : moyeu (abonnements, rattrapage, statut — client
+- Unitaires (`bun test`) : moyeu (abonnements, rattrapage, statut - client
   Supabase simulé), diff/fusion des brouillons et curseur, file hors ligne
   (rejeu, abandon si plus récent), reprise de l'historique local Jarvis et
   checklist (idempotence), clés `dedup_key`.
@@ -399,7 +399,7 @@ en base, la purge ne fait plus perdre de travail. `KEPT_ON_LOGOUT` inchangée.
   `dedup_key`, policies `realtime.messages` (un compte ne peut ni écouter ni
   diffuser sur le canal d'un autre).
 - Bout en bout : deux contextes Playwright (dont un « privé » sans stockage)
-  sur un compte `tv*@test.dev` jetable, supprimé après usage — trade, note
+  sur un compte `tv*@test.dev` jetable, supprimé après usage - trade, note
   tapée, notification lue, message Jarvis, réglage. Exécuté à la main par
   palier (base réelle), pas en CI.
 - Portes à chaque palier : typecheck → lint → build → test, sous les TZ de la

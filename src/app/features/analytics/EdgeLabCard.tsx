@@ -24,7 +24,7 @@ import { Button, Card, SelectPicker, cn } from "@/shared/ui";
 import { weekdayNames } from "@/shared/weekday";
 
 /**
- * CONDITIONS DE PERFORMANCE — EdgeLab (lot 2), dans Analytics.
+ * CONDITIONS DE PERFORMANCE - EdgeLab (lot 2), dans Analytics.
  *
  * Pour une dimension choisie, chaque valeur affiche son `n`, ses séances, son
  * espérance nette, l'intervalle bootstrap par séances, le q corrigé pour les
@@ -187,7 +187,7 @@ export function EdgeLabCard({
                   <span className="tv-figure text-slate-300">
                     <span className="tv-label mr-1.5 text-slate-500">R</span>
                     {c.expectancyR === null
-                      ? `— (${t("edge.nR").replace("{n}", String(c.nR))})`
+                      ? `- (${t("edge.nR").replace("{n}", String(c.nR))})`
                       : `${c.expectancyR.toFixed(2)}R (${t("edge.nR").replace("{n}", String(c.nR))})`}
                   </span>
                 </div>

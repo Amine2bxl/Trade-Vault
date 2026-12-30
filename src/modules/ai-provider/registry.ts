@@ -4,7 +4,7 @@ import { AnthropicProvider } from "./anthropic";
 import { OpenAIProvider, GroqProvider, OpenRouterProvider } from "./openai";
 
 /**
- * Provider registry — resolution order:
+ * Provider registry - resolution order:
  *   1. AI_PROVIDER env var when set AND configured
  *   2. first configured provider in PROVIDERS order
  * Adding a provider = one factory call + one line here.
@@ -23,7 +23,7 @@ export function resolveProvider(): AIProvider {
   if (wanted) {
     const match = PROVIDERS.find((p) => p.id === wanted);
     if (match?.isConfigured()) return match;
-    if (match) console.warn(`[ai] AI_PROVIDER=${wanted} set but not configured — falling back.`);
+    if (match) console.warn(`[ai] AI_PROVIDER=${wanted} set but not configured - falling back.`);
   }
   const first = PROVIDERS.find((p) => p.isConfigured());
   if (!first) {
@@ -97,7 +97,7 @@ export function providerIds(): string[] {
   return PROVIDERS.map((p) => p.id);
 }
 
-/** Présence d'une clé pour un provider — diagnostic uniquement, jamais la valeur. */
+/** Présence d'une clé pour un provider - diagnostic uniquement, jamais la valeur. */
 export function isProviderConfigured(id: string): boolean {
   const provider = PROVIDERS.find((p) => p.id === id);
   return provider ? provider.isConfigured() : false;

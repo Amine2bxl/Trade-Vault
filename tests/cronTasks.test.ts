@@ -307,7 +307,7 @@ describe("les e-mails", () => {
       // Une langue sans traduction reçoit l'anglais.
       expect(build({ ...base, language: "de" }, "https://x.test")).toEqual(en);
       for (const { html } of [fr, en]) {
-        expect(html).toContain("LUNEA");
+        expect(html).toContain("TradeVault");
         expect(html).not.toContain("TradeVault");
         expect(html).not.toContain("undefined");
       }

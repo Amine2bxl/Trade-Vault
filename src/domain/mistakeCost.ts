@@ -1,5 +1,5 @@
 /**
- * COMBIEN CES TRADES ONT COÛTÉ — module PUR, exécuté dans le navigateur.
+ * COMBIEN CES TRADES ONT COÛTÉ - module PUR, exécuté dans le navigateur.
  *
  * Un export de broker ne dit ni l'intention ni l'émotion : on ne nomme donc
  * AUCUNE erreur psychologique. On repère des FAITS vérifiables dans le fichier
@@ -57,7 +57,7 @@ export interface MistakeCost {
   /** Somme sans double compte ; négative = ces trades ont coûté. */
   total: number;
   flagged: number;
-  /** Cumul réel, et cumul une fois ces trades retirés — même ordre. */
+  /** Cumul réel, et cumul une fois ces trades retirés - même ordre. */
   curve: { actual: number; without: number }[];
 }
 

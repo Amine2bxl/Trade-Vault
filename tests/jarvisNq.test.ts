@@ -26,7 +26,7 @@ import type { AIProvider, AIRequest, AIResponse } from "../src/modules/ai-provid
 import { fullCoachInput } from "./helpers/coachInput";
 
 /**
- * JARVIS_NQ v2 — un vrai interlocuteur : polyvalent, autonome, constructif,
+ * JARVIS_NQ v2 - un vrai interlocuteur : polyvalent, autonome, constructif,
  * les chiffres en preuve et pas en conversation ; lecture mot à mot,
  * connaissance du NQ, voix.
  */
@@ -57,7 +57,7 @@ function scripted(answer: string, seen: AIRequest[]): AIProvider {
   };
 }
 
-describe("le prompt jarvis_nq — un interlocuteur, pas un relevé de stats", () => {
+describe("le prompt jarvis_nq - un interlocuteur, pas un relevé de stats", () => {
   const system = buildCoachMessages({ question: "Je doute de moi en ce moment", language: "fr" })[0]
     .content;
 
@@ -89,7 +89,7 @@ describe("le prompt jarvis_nq — un interlocuteur, pas un relevé de stats", ()
   });
 });
 
-describe("la forme de réponse — des repères, pas un gabarit", () => {
+describe("la forme de réponse - des repères, pas un gabarit", () => {
   test("aucune forme n'impose un verdict chiffré en première ligne", () => {
     for (const tier of [1, 2, 3, 4]) {
       expect(answerShape(tier)).toContain("REPLY SHAPE");
@@ -114,7 +114,7 @@ describe("la forme de réponse — des repères, pas un gabarit", () => {
   });
 });
 
-describe("le modèle — le cerveau puissant dès qu'il y a matière à penser", () => {
+describe("le modèle - le cerveau puissant dès qu'il y a matière à penser", () => {
   test("le bavardage reste sur le modèle rapide", () => {
     expect(jarvisNqSlot({ tier: 1, domains: ["smalltalk"] })).toBe("fast");
   });
@@ -147,7 +147,7 @@ describe("le modèle — le cerveau puissant dès qu'il y a matière à penser",
   });
 });
 
-describe("autonomie — il décide lui-même de lire le journal", () => {
+describe("autonomie - il décide lui-même de lire le journal", () => {
   test("hors bavardage, toute la boîte de lecture est offerte", () => {
     const tools = jarvisNqTools(["get_stats"], { domains: ["psychology"] });
     for (const t of AUTONOMOUS_TOOLS) expect(tools).toContain(t);
@@ -202,7 +202,7 @@ describe("autonomie — il décide lui-même de lire le journal", () => {
   });
 });
 
-describe("get_contract_math — l'arithmétique d'un contrat, jamais de tête", () => {
+describe("get_contract_math - l'arithmétique d'un contrat, jamais de tête", () => {
   test("15 points sur 2 NQ = 60 ticks, 600 $", () => {
     const out = contractMath({ symbol: "NQ", points: 15, contracts: 2 });
     expect(out).toMatchObject({
@@ -253,7 +253,7 @@ describe("get_contract_math — l'arithmétique d'un contrat, jamais de tête", 
   });
 });
 
-describe("get_economic_calendar — le calendrier branché", () => {
+describe("get_economic_calendar - le calendrier branché", () => {
   const rows = [
     // 12:30 UTC en octobre = 08:30 à New York (heure d'été).
     {
@@ -343,7 +343,7 @@ describe("chaque lettre compte", () => {
 });
 
 describe("la conversation vocale", () => {
-  test("« stop », « merci Jarvis », « c'est tout » ferment le mode — seuls", () => {
+  test("« stop », « merci Jarvis », « c'est tout » ferment le mode - seuls", () => {
     for (const s of ["stop", "Stop.", "Merci Jarvis !", "c'est tout", "That's all", "au revoir"])
       expect(isEndCommand(s)).toBe(true);
     for (const s of ["stop loss à 10 points sur MNQ ?", "c'est tout ce que j'ai perdu ?", ""])

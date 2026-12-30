@@ -38,7 +38,7 @@ describe("toTradeLikes", () => {
     ]);
   });
 
-  it("un risque inconnu donne un R nul (null), jamais 0R — le trade reste pour son P&L", () => {
+  it("un risque inconnu donne un R nul (null), jamais 0R - le trade reste pour son P&L", () => {
     // `r_multiple` vaut 0 par défaut en base : c'est le cas réel d'un trade
     // saisi sans risque. Il ne doit pas devenir une observation à 0R.
     const out = toTradeLikes([

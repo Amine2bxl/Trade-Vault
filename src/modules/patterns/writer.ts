@@ -3,11 +3,11 @@ import { NO_CAUSAL_LANGUAGE_INSTRUCTION } from "./language";
 import { validateProposal, type ValidationResult } from "./proposalSchemas";
 
 /**
- * La MISE EN PHRASE — la seule chose que le modèle a le droit de faire.
+ * La MISE EN PHRASE - la seule chose que le modèle a le droit de faire.
  *
  * Tout ce qui précède est déterministe : le moteur a trouvé le motif, `derive`
  * a choisi l'action, la base porte le budget. Il reste deux chaînes de
- * caractères à écrire — le libellé de l'objet et sa justification — et c'est
+ * caractères à écrire - le libellé de l'objet et sa justification - et c'est
  * exactement ce qu'un modèle sait faire mieux qu'un gabarit.
  *
  * ── CE QU'IL NE PEUT PAS FAIRE ─────────────────────────────────────────────
@@ -17,7 +17,7 @@ import { validateProposal, type ValidationResult } from "./proposalSchemas";
  *
  * ── LES CHIFFRES SONT FOURNIS, PAS DEMANDÉS ────────────────────────────────
  * Le prompt donne les faits déjà mis en forme. Le modèle n'a aucun calcul à
- * faire, donc aucune occasion de se tromper de dénominateur — et une
+ * faire, donc aucune occasion de se tromper de dénominateur - et une
  * justification qui contient un nombre absent des faits est refusée.
  */
 
@@ -75,7 +75,7 @@ function factLines(action: CandidateAction, language: WriterLanguage): string[] 
 }
 
 /**
- * Le prompt système. La contrainte de causalité vient de `language.ts` — une
+ * Le prompt système. La contrainte de causalité vient de `language.ts` - une
  * seule source, pour que le texte de la règle et le contrôle qui l'applique ne
  * puissent pas diverger.
  */
@@ -145,7 +145,7 @@ function allowedNumbers(action: CandidateAction): Set<string> {
   };
   /**
    * Les parts sont fournies en pourcentage dans le prompt : `0.35` y apparaît
-   * comme « 35 % ». Seules `value` et `baseline` sont des parts — élargir cette
+   * comme « 35 % ». Seules `value` et `baseline` sont des parts - élargir cette
    * tolérance aux compteurs autoriserait « 200 » dès que `comparisons` vaut 2.
    */
   const addShare = (v: number | null) => {

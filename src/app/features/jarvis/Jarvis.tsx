@@ -37,22 +37,22 @@ import ConversationWorkspace from "./workspaces/ConversationWorkspace";
 const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"));
 
 /**
- * JARVIS — LA PAGE EST LA CONVERSATION.
+ * JARVIS - LA PAGE EST LA CONVERSATION.
  *
  * ══ CE QUI LA RENDAIT BIZARRE ══
  *
- *   • ELLE NE REMPLISSAIT PAS L'ÉCRAN. Sa hauteur était écrite à la main —
- *     `calc(100dvh - 9rem)` — c'est-à-dire une hypothèse sur la hauteur de la
+ *   • ELLE NE REMPLISSAIT PAS L'ÉCRAN. Sa hauteur était écrite à la main -
+ *     `calc(100dvh - 9rem)` - c'est-à-dire une hypothèse sur la hauteur de la
  *     barre de tête. L'hypothèse est fausse dès que la barre change (et elle a
  *     changé : elle se replie dans la marge quand la section n'a qu'une vue) :
  *     cent cinquante pixels de vide sous le panneau, mesurés. La hauteur est
- *     maintenant LUE, pas devinée — le panneau part de là où il est réellement
+ *     maintenant LUE, pas devinée - le panneau part de là où il est réellement
  *     posé et descend jusqu'au bas de la fenêtre.
  *
  *   • DEUX IDENTITÉS L'UNE SUR L'AUTRE. Un en-tête « Jarvis » dans le panneau,
  *     et juste dessous l'état vide de la conversation qui affiche… l'avatar,
  *     le nom et la même promesse. Pendant ce temps la barre de tête de
- *     l'application, au-dessus, était VIDE — la section Jarvis n'a qu'une vue,
+ *     l'application, au-dessus, était VIDE - la section Jarvis n'a qu'une vue,
  *     donc pas d'onglets. L'identité et « nouvelle conversation » y montent :
  *     le panneau ne porte plus que la conversation.
  *
@@ -143,8 +143,8 @@ export default function Jarvis() {
   /* ── LA HAUTEUR EST MESURÉE, PAS DEVINÉE ──────────────────────────────
      Une conversation doit descendre jusqu'au bas de la fenêtre : c'est ce qui
      fait la différence entre « une page qui contient un chat » et « un chat ».
-     Elle ne peut pas être déduite en CSS ici — le panneau vit dans une fenêtre
-     de défilement dont la hauteur ne lui est pas transmise —, alors on lit sa
+     Elle ne peut pas être déduite en CSS ici - le panneau vit dans une fenêtre
+     de défilement dont la hauteur ne lui est pas transmise -, alors on lit sa
      position réelle et on prend tout ce qu'il reste dessous. Sur téléphone, on
      réserve la barre de navigation basse, qui flotte par-dessus. */
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +159,7 @@ export default function Jarvis() {
       const h = Math.max(420, Math.round(stableViewportHeight() - haut - basse));
       setHauteur((prev) => (prev === h ? prev : h));
     };
-    /* UNE MESURE, PUIS L'OBSERVATION — plus de rattrapage à 200 ms.
+    /* UNE MESURE, PUIS L'OBSERVATION - plus de rattrapage à 200 ms.
        La barre de tête se remplit maintenant avant la peinture
        (`usePageLead`/`usePageActions` en effet de mise en page) ; un
        changement ultérieur de sa taille, ou de la fenêtre, est capté par
@@ -201,7 +201,7 @@ export default function Jarvis() {
   );
   usePageActions(actions);
 
-  /* Mémoïsé : `ConversationWorkspace` a des effets dépendant du contexte —
+  /* Mémoïsé : `ConversationWorkspace` a des effets dépendant du contexte -
      un objet neuf à chaque rendu les relancerait en boucle. */
   const context: JarvisContext = useMemo(
     () => ({
@@ -216,7 +216,7 @@ export default function Jarvis() {
   );
 
   /* Le temps de créer une première conversation (une lecture locale) : rien,
-     et surtout pas de « Jarvis se réveille… » — c'est une image au plus. */
+     et surtout pas de « Jarvis se réveille… » - c'est une image au plus. */
   const spinner = <div className="flex-1" aria-busy="true" />;
 
   return (
@@ -224,10 +224,10 @@ export default function Jarvis() {
       {/* FACE À FACE, SANS CADRE. La page posait une carte (`glass`) dans le
           cadre de l'application, puis chaque réponse dans une autre carte :
           un écran dans un écran dans un écran. La conversation occupe
-          maintenant la page elle-même — Jarvis parle, le trader répond. */}
+          maintenant la page elle-même - Jarvis parle, le trader répond. */}
       <div className="jarvis-stage-layout">
         {/* La scène : le buste occupe la moitié de la page. Décor vivant,
-            aucune information — l'état se lit dans le geste. */}
+            aucune information - l'état se lit dans le geste. */}
         <div className="jarvis-stage" aria-hidden>
           <div className="jarvis-stage-bust">
             <Suspense fallback={<StaticBust className="h-full w-full" />}>
@@ -247,7 +247,7 @@ export default function Jarvis() {
         <div className="jarvis-page dash-arrive flex h-full min-w-0 flex-col">
           {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────
             Ils existaient déjà, adossés à des motifs mesurés sur les trades du
-            trader (une proposition sans preuve chiffrée ne s'affiche PAS) —
+            trader (une proposition sans preuve chiffrée ne s'affiche PAS) -
             mais ils vivaient dans l'espace « accueil » du panneau flottant,
             que rien n'ouvre depuis la page Jarvis. Le trader n'a jamais vu le
             seul endroit du produit où son coach lui propose quelque chose.
@@ -262,7 +262,7 @@ export default function Jarvis() {
             </div>
           )}
 
-          {/* La conversation, plein cadre — l'en-tête vit dans la barre de tête.
+          {/* La conversation, plein cadre - l'en-tête vit dans la barre de tête.
 
             ── `flex flex-col`, ET C'EST TOUT LE SUJET ──
             Ce conteneur était un bloc ordinaire. `ConversationWorkspace` se
@@ -286,7 +286,7 @@ export default function Jarvis() {
             </Suspense>
           </div>
 
-          {/* Crédits IA (quota du jour) — la MÊME bande que dans la fenêtre
+          {/* Crédits IA (quota du jour) - la MÊME bande que dans la fenêtre
             flottante : un seul Jarvis, donc un seul pied de page. */}
           <div className="jarvis-page-credits">
             <CreditsBar />

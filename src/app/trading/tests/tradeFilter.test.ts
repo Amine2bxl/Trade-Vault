@@ -9,7 +9,7 @@ import {
 import type { Trade } from "@/app/types";
 
 /**
- * Filtre unifié — non-régression.
+ * Filtre unifié - non-régression.
  *
  * Le filtre est le fondement des deep-links et du claim→evidence : s'il ment,
  * Jarvis ment. On couvre les dimensions, le contexte séquentiel et la
@@ -41,7 +41,7 @@ function trade(partial: Partial<Trade>): Trade {
 
 // 2026-08-05 est un mercredi (getDay() = 3).
 
-describe("applyFilter — dimensions simples", () => {
+describe("applyFilter - dimensions simples", () => {
   it("filtre par instrument", () => {
     const trades = [trade({ symbol: "NQ" }), trade({ symbol: "ES" })];
     expect(applyFilter(trades, { symbol: "NQ" }).map((t) => t.symbol)).toEqual(["NQ"]);
@@ -92,7 +92,7 @@ describe("applyFilter — dimensions simples", () => {
   });
 });
 
-describe("applyFilter — période", () => {
+describe("applyFilter - période", () => {
   it("coupe selon la période relative", () => {
     const fmt = (d: Date) => d.toISOString().slice(0, 10);
     // Toujours dans la fenêtre 30j, quel que soit le jour d'exécution du test.
@@ -103,7 +103,7 @@ describe("applyFilter — période", () => {
   });
 });
 
-describe("applyFilter — contexte séquentiel", () => {
+describe("applyFilter - contexte séquentiel", () => {
   it("marque le trade qui suit immédiatement une perte", () => {
     const a = trade({ id: "a", date: "2026-08-04", pnl: -100 });
     const b = trade({ id: "b", date: "2026-08-05", pnl: 50 });

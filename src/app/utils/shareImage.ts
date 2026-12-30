@@ -1,5 +1,5 @@
 /**
- * LES IMAGES À PARTAGER — le socle commun (outil du coût des erreurs, trade).
+ * LES IMAGES À PARTAGER - le socle commun (outil du coût des erreurs, trade).
  *
  * L'image est dessinée dans le navigateur : rien ne quitte l'appareil tant que
  * la personne ne l'a pas elle-même enregistrée ou envoyée.
@@ -34,9 +34,18 @@ export async function createShareCanvas(): Promise<ShareCanvas> {
   c.fillStyle = glow;
   c.fillRect(0, 0, SHARE_W, SHARE_H);
 
+  // Le sigle chrome, puis le nom : la marque de toutes les images partagees.
+  try {
+    const mark = new Image();
+    mark.src = "/branding/tradevault-mark.png";
+    await mark.decode();
+    if (mark.naturalWidth > 0) c.drawImage(mark, 52, 34, 72, 72);
+  } catch {
+    // logo indisponible : le nom seul suffit
+  }
   font(600, 26);
   c.fillStyle = "#fff";
-  c.fillText("LUNEA", 64, 84);
+  c.fillText("TradeVault", 136, 80);
 
   const toPng = () =>
     new Promise<Blob>((resolve, reject) =>

@@ -103,7 +103,7 @@ export function YearRail({
             m.trades > 0 && pnl < 0 && "is-loss",
           )}
         >
-          {m.trades === 0 ? "—" : formatMoney(pnl, { signed: true, compact: true })}
+          {m.trades === 0 ? "-" : formatMoney(pnl, { signed: true, compact: true })}
         </span>
       </button>
     );

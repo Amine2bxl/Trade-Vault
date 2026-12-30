@@ -1,4 +1,4 @@
--- Mesure d'activation — `20261223180000_activation_cohorts.sql`.
+-- Mesure d'activation - `20261223180000_activation_cohorts.sql`.
 begin;
 
 delete from public.trades;

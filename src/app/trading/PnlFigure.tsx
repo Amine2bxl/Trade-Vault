@@ -4,7 +4,7 @@ import { formatMoney } from "@/shared/currency";
 import { TrendingDown, TrendingUp } from "@/shared/ui/icons";
 
 /**
- * PnlFigure — le résultat d'une page (D-042).
+ * PnlFigure - le résultat d'une page (D-042).
  *
  * Le montant reste blanc : c'est la mesure. La pastille porte le sens, par la
  * flèche ET par la couleur, pour rester lisible sans distinguer vert et rouge.

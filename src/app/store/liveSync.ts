@@ -2,7 +2,7 @@ import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * LE MOYEU LIVE — un compte, un canal, tous les appareils au même état.
+ * LE MOYEU LIVE - un compte, un canal, tous les appareils au même état.
  *
  * Le trader ouvre TradeVault sur son téléphone et sur son ordinateur : ce qui
  * change sur l'un doit apparaître sur l'autre sans rafraîchir. Avant ce
@@ -22,7 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
  * de l'onglet. C'est plus simple, et toujours juste.
  *
  * Sécurité : le canal `db:{uid}` ne transporte que des `postgres_changes`,
- * auxquels Realtime applique la RLS des tables — chacun ne reçoit que ses
+ * auxquels Realtime applique la RLS des tables - chacun ne reçoit que ses
  * lignes. Le canal privé des frappes en direct arrivera séparément.
  */
 

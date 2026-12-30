@@ -1,11 +1,11 @@
-# État du projet — mémoire durable
+# État du projet - mémoire durable
 
 ## Objectif
-LUNEA (ex-TradeVault) : journal de trading et espace de performance, Jarvis coach IA.
+TradeVault (ex-TradeVault) : journal de trading et espace de performance, Jarvis coach IA.
 Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, presque aucun retour après 7 jours.
 
 ## État actuel (2026-12-29)
-- Une seule PR vers `main`, branche `claude/gallant-heisenberg-asce8o` : elle réunit #269 (LUNEA et audit),
+- Une seule PR vers `main`, branche `claude/gallant-heisenberg-asce8o` : elle réunit #269 (TradeVault et audit),
   #271 (TradeVault 2.0) et #272 (dates de l'import CSV). Les trois sont fermées, leurs branches gardées.
 - Production (lu le 2026-12-29) : `cron_runs` appliquée. Restent quatre migrations, dans l'ordre :
   `access_hardening`, `example_trades_quota`, `activation_cohorts`, `unlimited_free_trades`.
@@ -22,7 +22,7 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-020 : le résultat, jamais le processus (règle universelle, `docs/PRODUCT.md`).
 - D-023 : une seule police, Geist. D-024 : trois plans, cinq environnements. D-025 : la page coule.
 - D-026 : News = Terre libre + fil. D-027 : chiffres masqués, bascule $/%, pages fusionnées.
-- D-028 : pleine largeur jusqu'à 1920 px, pages condensées. D-029 : LUNEA partout.
+- D-028 : pleine largeur jusqu'à 1920 px, pages condensées. D-029 : TradeVault partout.
 - D-030 : une seule barre, titres sans phrase. D-031 : journal en ligne du temps, calendrier en relief.
 - D-032 : polices servies par le site ; l'app ne se charge pas pour un visiteur.
 - D-033 : compte neuf guidé ; exemples hors quota ; P&L ou R suffit.
@@ -71,6 +71,6 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - Bougies OHLC réelles, MAE-MFE : fournisseur payant ?
 - D-063 : setups manqués à plat (fiche deux colonnes égales, ligne dépliée, éditeur), formulaire de trade ouvert sans panneaux ni filets (médias, confluences, import, notes) et visualisation des captures sans cadre.
 - D-064 : dock morphant en haut à droite (recherche, notifications, comptes, apparence, musique locale, réglages rapides) ; la page Boîte de réception est supprimée au profit du panneau de notifications.
-- D-065 : page Setups manqués sans colonne vide ni liste qui défile — synthèse en bandeau ouvert (total, mois, fuite, repères), filtres à plat, cartes par mois séparées par l'espace, ligne repliée allégée.
-- D-066 : % / $ et œil sans remontage ni perte d'état — `useMoneyDisplay()` réécrit les montants sur place, bascules œil lisent l'état courant, un seul minuteur `tv-swap`.
+- D-065 : page Setups manqués sans colonne vide ni liste qui défile - synthèse en bandeau ouvert (total, mois, fuite, repères), filtres à plat, cartes par mois séparées par l'espace, ligne repliée allégée.
+- D-066 : % / $ et œil sans remontage ni perte d'état - `useMoneyDisplay()` réécrit les montants sur place, bascules œil lisent l'état courant, un seul minuteur `tv-swap`.
 - D-067 : dock morphant refait à la matière des CTA (coque 140 × 30 graphite), 5 entrées (Recherche, Inbox, Apparence, Compte, Musique), réglages rapides dans Musique, musique réelle via l'API publique iTunes (extraits 30 s, couvertures, historique local, recherche), îlot dynamique (lecture en cours visible coque fermée, Media Session).

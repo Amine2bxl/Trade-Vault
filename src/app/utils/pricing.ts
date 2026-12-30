@@ -1,5 +1,5 @@
 /**
- * Pricing — la vue « app » du catalogue d'offres.
+ * Pricing - la vue « app » du catalogue d'offres.
  *
  * Prix, plans et paliers se lisent dans `@/domain/plans`, et NULLE PART
  * ailleurs : ce module redéfinissait `MONTHLY_EUR` sur l'ancien palier Pro, et
@@ -60,13 +60,13 @@ export function eur(n: number, lang?: string): string {
  *
  * Les pages absentes sont ouvertes à tout le monde : le journal, le tableau de
  * bord, le calendrier, les analyses, la checklist, le plan et le calculateur
- * restent gratuits pour toujours — c'est ce qui rend l'offre gratuite réellement
+ * restent gratuits pour toujours - c'est ce qui rend l'offre gratuite réellement
  * utilisable, et donc l'offre payante honnête.
  */
 export const PAGE_TIER: Partial<Record<Page, Tier>> = {
   // Analytics est GRATUIT depuis le 2026-11-15 (décision du propriétaire) :
   // voir ce qu'on fait (setups, heures, jours) installe l'habitude ; le
-  // payant garde le POURQUOI — erreurs chiffrées, Jarvis, projections.
+  // payant garde le POURQUOI - erreurs chiffrées, Jarvis, projections.
   mistakes: "pro",
   missed: "pro",
   goals: "pro",

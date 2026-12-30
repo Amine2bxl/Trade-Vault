@@ -5,7 +5,7 @@ import { AGENT_RUNS_RETENTION_DAYS, purgeOldAgentRuns } from "./telemetry.server
 import { json } from "../shared/response";
 
 /**
- * L'ENTRETIEN DE LA BASE — mesures IA de plus de 90 jours, propositions
+ * L'ENTRETIEN DE LA BASE - mesures IA de plus de 90 jours, propositions
  * échues, traces de tâches de plus de 90 jours.
  *
  * Greffé sur le passage quotidien de `lifecycle-emails` (`server.ts`) : le

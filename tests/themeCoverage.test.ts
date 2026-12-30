@@ -8,7 +8,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * `computeThemeVars` pose `--tv-accent`, `--tv-accent-2` et `--tv-highlight`
  * sur la racine du document. Tout ce qui les référence suit donc le thème
- * choisi — et tout ce qui écrit le cyan par défaut en dur ne le suit PAS.
+ * choisi - et tout ce qui écrit le cyan par défaut en dur ne le suit PAS.
  *
  * Le produit faisait les deux : `Analytics`, `Dashboard` et `TradingPlan`
  * passaient déjà par les variables, pendant que l'anneau de compte à rebours
@@ -27,7 +27,7 @@ const APP = resolve(import.meta.dir, "..", "src", "app");
 /** Le noyau `domain/` (ex-`app/utils/`) produit aussi des classes de style : même inventaire. */
 const DOMAIN = resolve(import.meta.dir, "..", "src", "domain");
 
-/** Les trois couleurs par défaut du thème — celles que le studio remplace. */
+/** Les trois couleurs par défaut du thème - celles que le studio remplace. */
 const BRAND_HEX = /#(?:22d3ee|06b6d4|14b8a6|2dd4bf)/gi;
 
 function filesUnder(dir: string): string[] {
@@ -48,7 +48,7 @@ describe("les surfaces réparées suivent le thème", () => {
     /* `--tv-accent-2` était attendu ici pour une raison précise : la jauge de
        crédits était un DISQUE radial, et son dégradé allait de `--tv-highlight`
        à `--tv-accent-2`. Le pied de la fenêtre de Jarvis est repassé en une
-       ligne — la jauge est une barre pleine, qui n'a donc plus qu'une couleur.
+       ligne - la jauge est une barre pleine, qui n'a donc plus qu'une couleur.
        Ce que ce test protège reste entier : le fichier n'écrit aucun cyan en
        dur, et les couleurs qu'il porte sont celles que le studio repeint. */
     "features/jarvis/components/CreditsBar.tsx": ["var(--tv-highlight)", "var(--tv-accent)"],
@@ -68,7 +68,7 @@ describe("les surfaces réparées suivent le thème", () => {
 describe("le lien entre la variable et le studio est réel", () => {
   test("les variables référencées sont bien celles que le studio écrit", () => {
     // Une variable que personne ne pose ne repeint rien : le composant
-    // afficherait alors du transparent, pas du cyan — un « thème appliqué »
+    // afficherait alors du transparent, pas du cyan - un « thème appliqué »
     // pire que le défaut.
     const themes = readSource(import.meta.dir, "../src/app/utils/themes.ts");
     for (const v of ["--tv-accent", "--tv-accent-2", "--tv-highlight"]) {
@@ -103,11 +103,11 @@ describe("l'inventaire de ce qui reste en dur", () => {
 });
 
 /**
- * LE CYAN DE TAILWIND — L'ANGLE MORT DU TEST CI-DESSUS.
+ * LE CYAN DE TAILWIND - L'ANGLE MORT DU TEST CI-DESSUS.
  *
  * `BRAND_HEX` ne cherche que des HEX. Or `bg-cyan-500/15`, `text-cyan-300` et
  * `border-cyan-400/50` peignent exactement la même couleur sans jamais écrire
- * `#22d3ee` — et les classes Tailwind sont, de loin, la façon la plus courante
+ * `#22d3ee` - et les classes Tailwind sont, de loin, la façon la plus courante
  * de poser une couleur dans ce dépôt.
  *
  * Le résultat était visible là où il coûte le plus cher : l'ONBOARDING et la
@@ -152,14 +152,14 @@ describe("les écrans d'accueil portent le thème du trader", () => {
 });
 
 /**
- * LES DEUX VERTS DU TABLEAU DE BORD — le lot pilote du langage Lucid.
+ * LES DEUX VERTS DU TABLEAU DE BORD - le lot pilote du langage Lucid.
  *
  * Tout le langage repose sur le fait qu'il n'y a QUE DEUX verts et qu'ils se
  * distinguent : `--tv-accent` (#22e08a) dit « ceci agit », `--tv-chart-green`
  * (#34d399) dit « ceci est un gain ». Si un troisième vert s'invite, la
  * distinction ne tient plus, et le vert cesse de vouloir dire quoi que ce soit.
  *
- * Or le tableau de bord — la PREMIÈRE page que le trader voit — en peignait un
+ * Or le tableau de bord - la PREMIÈRE page que le trader voit - en peignait un
  * troisième : `#10b981` (emerald-500) sur l'anneau du taux de réussite, sur les
  * jauges de profit factor et de R moyen, et sur le cadran de l'Edge Score. Un
  * anneau d'un vert, le chiffre qu'il entoure d'un autre. Idem côté perte, avec
@@ -168,7 +168,7 @@ describe("les écrans d'accueil portent le thème du trader", () => {
  * Ce test tient la surface du lot pilote, et elle seule. `Analytics`,
  * `Mistakes` et `TradeModal` portent le même défaut et ne sont PAS ici : ils
  * appartiennent aux lots suivants, et un test qui échouerait sur du travail non
- * commencé ne protège rien — il apprend à désactiver les tests.
+ * commencé ne protège rien - il apprend à désactiver les tests.
  */
 describe("le tableau de bord ne connaît que les deux verts du langage", () => {
   /** Emerald-500 et red-500 : voisins des couleurs de donnée, donc invisibles

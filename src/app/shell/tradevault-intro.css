@@ -1,5 +1,5 @@
 /*
- * L'INTRO TRADEVAULT — un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
+ * L'INTRO TRADEVAULT - un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
  *
  * Feuille liée dans le <head> (`__root.tsx`, comme `styles.css`) et non importée
  * par un module : le voile pré-hydratation rend cet écran visible AVANT que le
@@ -7,16 +7,16 @@
  * peinture.
  *
  * Fluidité (D-061) : le logo, le mot et la barre ne bougent plus en continu.
- * Seuls des calques composés (transform / opacity) s'animent — aucun filtre ni
+ * Seuls des calques composés (transform / opacity) s'animent - aucun filtre ni
  * ombre portée sur un élément en mouvement, aucun décalage de sous-pixel.
  *
  * Visibilité :
- *   • `<style id="lunea-intro-on">` — posé dans <head> par le script du voile :
+ *   • `<style id="tradevault-intro-on">` - posé dans <head> par le script du voile :
  *     l'écran est servi caché dans le HTML et se montre sans attendre React ;
- *   • `[data-phase="loading" | "leaving"]` — piloté par `LuneaIntro` ensuite.
+ *   • `[data-phase="loading" | "leaving"]` - piloté par `TradeVaultIntro` ensuite.
  */
 
-.lunea-intro {
+.tradevault-intro {
   position: fixed;
   inset: 0;
   z-index: 2147483600;
@@ -27,9 +27,9 @@
   color: #fff;
   background: #000;
 }
-html:has(#lunea-intro-on) .lunea-intro,
-.lunea-intro[data-phase="loading"],
-.lunea-intro[data-phase="leaving"] {
+html:has(#tradevault-intro-on) .tradevault-intro,
+.tradevault-intro[data-phase="loading"],
+.tradevault-intro[data-phase="leaving"] {
   display: grid;
   pointer-events: auto;
 }
@@ -37,7 +37,7 @@ html:has(#lunea-intro-on) .lunea-intro,
 /* Le fond : noir plein et une lueur blanche très douce derrière le symbole.
    Aucun filtre plein écran : les dégradés sont déjà doux, et le calque reste
    peint une fois pour toutes (la sortie ne joue que transform / opacity). */
-.lunea-intro__sky {
+.tradevault-intro__sky {
   position: absolute;
   inset: 0;
   background:
@@ -45,7 +45,7 @@ html:has(#lunea-intro-on) .lunea-intro,
     radial-gradient(22vmin 22vmin at 50% 44%, rgb(255 255 255 / 0.05), transparent 72%), #000;
 }
 
-.lunea-intro__stage {
+.tradevault-intro__stage {
   position: relative;
   display: flex;
   flex-direction: column;
@@ -54,9 +54,9 @@ html:has(#lunea-intro-on) .lunea-intro,
   will-change: transform, opacity;
 }
 
-/* L'ENTRÉE — le logo reste NET et fixe : un fondu et une légère mise à
+/* L'ENTRÉE - le logo reste NET et fixe : un fondu et une légère mise à
    l'échelle une seule fois, puis plus aucun mouvement. */
-@keyframes lunea-logo-in {
+@keyframes tradevault-logo-in {
   0% {
     opacity: 0;
     transform: scale(0.94);
@@ -67,8 +67,8 @@ html:has(#lunea-intro-on) .lunea-intro,
   }
 }
 
-/* Le mot naît flou, plus grand, puis se pose — une seule fois. */
-@keyframes lunea-word-liquid {
+/* Le mot naît flou, plus grand, puis se pose - une seule fois. */
+@keyframes tradevault-word-liquid {
   0% {
     opacity: 0;
     filter: blur(18px);
@@ -88,7 +88,7 @@ html:has(#lunea-intro-on) .lunea-intro,
     transform: none;
   }
 }
-@keyframes lunea-rise {
+@keyframes tradevault-rise {
   from {
     opacity: 0;
     transform: translateY(8px);
@@ -101,16 +101,16 @@ html:has(#lunea-intro-on) .lunea-intro,
 
 /* Astra : quelques étoiles qui scintillent par l'opacité seulement (calque
    composé, aucun flou ni changement d'échelle plein écran). */
-.lunea-intro__astra {
+.tradevault-intro__astra {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0.7;
-  animation: lunea-astra-twinkle 6s ease-in-out infinite alternate;
+  animation: tradevault-astra-twinkle 6s ease-in-out infinite alternate;
   will-change: opacity;
 }
-@keyframes lunea-astra-twinkle {
+@keyframes tradevault-astra-twinkle {
   0%,
   100% {
     opacity: 0.5;
@@ -123,16 +123,16 @@ html:has(#lunea-intro-on) .lunea-intro,
 /* La marque : l'ancien logo TradeVault (chrome et particules), sans plaque.
    La lueur est un dégradé derrière le symbole, pas un `drop-shadow` : le
    logo n'est jamais rééchantillonné pendant l'entrée. */
-.lunea-intro__logo {
+.tradevault-intro__logo {
   position: relative;
   width: clamp(260px, 60vmin, 540px);
   aspect-ratio: 1;
   display: grid;
   place-items: center;
-  animation: lunea-logo-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tradevault-logo-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
-.lunea-intro__logo::before {
+.tradevault-intro__logo::before {
   content: "";
   position: absolute;
   inset: -14%;
@@ -140,7 +140,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), transparent 72%);
   pointer-events: none;
 }
-.lunea-intro__poster {
+.tradevault-intro__poster {
   position: relative;
   width: 100%;
   height: 100%;
@@ -153,7 +153,7 @@ html:has(#lunea-intro-on) .lunea-intro,
 }
 
 /* Le mot : chromé, en Geist. Fixe une fois posé : seul son dégradé change. */
-.lunea-intro__word {
+.tradevault-intro__word {
   margin-top: clamp(-20px, -2vmin, -8px);
   font-family: var(--font-display, Geist), system-ui, sans-serif;
   font-weight: 640;
@@ -174,16 +174,16 @@ html:has(#lunea-intro-on) .lunea-intro,
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation: lunea-word-liquid 1000ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tradevault-word-liquid 1000ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, filter, opacity;
 }
 
-/* LA BARRE DE CHARGEMENT — sous le mot, nette et lisible.
+/* LA BARRE DE CHARGEMENT - sous le mot, nette et lisible.
    Piste fine (3 px) avec liseré, remplissage blanc pur qui avance vite au
    début puis ralentit sans jamais s'arrêter (courbe asymptotique), reflet qui
    la parcourt et pourcentage tabulaire à côté. Sa fin (valeur courante → 100 %)
-   est jouée par `LuneaIntro` : aucune remise à zéro, aucun saut. */
-.lunea-intro__foot {
+   est jouée par `TradeVaultIntro` : aucune remise à zéro, aucun saut. */
+.tradevault-intro__foot {
   position: absolute;
   left: 50%;
   bottom: clamp(44px, 10vh, 104px);
@@ -192,9 +192,9 @@ html:has(#lunea-intro-on) .lunea-intro,
   flex-direction: column;
   align-items: center;
   gap: 12px;
-  animation: lunea-rise 700ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: tradevault-rise 700ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
-.lunea-intro__track {
+.tradevault-intro__track {
   position: relative;
   width: clamp(220px, 30vmin, 300px);
   height: 3px;
@@ -203,7 +203,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
   overflow: hidden;
 }
-.lunea-intro__bar {
+.tradevault-intro__bar {
   position: absolute;
   inset: 0;
   border-radius: inherit;
@@ -211,10 +211,10 @@ html:has(#lunea-intro-on) .lunea-intro,
   transform-origin: 0 50%;
   overflow: hidden; /* le reflet ne parcourt que la partie remplie */
   transform: scaleX(0.02);
-  animation: lunea-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards;
+  animation: tradevault-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards;
   will-change: transform;
 }
-.lunea-intro__shine {
+.tradevault-intro__shine {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -222,9 +222,9 @@ html:has(#lunea-intro-on) .lunea-intro,
   width: 40%;
   background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
   transform: translateX(-100%);
-  animation: lunea-shine 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: tradevault-shine 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
-.lunea-intro__pct {
+.tradevault-intro__pct {
   font-family: var(--font-display, Geist), system-ui, sans-serif;
   font-size: 12px;
   font-weight: 600;
@@ -235,7 +235,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   min-width: 44px;
   text-align: center;
 }
-@keyframes lunea-load {
+@keyframes tradevault-load {
   from {
     transform: scaleX(0.02);
   }
@@ -243,7 +243,7 @@ html:has(#lunea-intro-on) .lunea-intro,
     transform: scaleX(0.94);
   }
 }
-@keyframes lunea-shine {
+@keyframes tradevault-shine {
   from {
     transform: translateX(-100%);
   }
@@ -252,27 +252,27 @@ html:has(#lunea-intro-on) .lunea-intro,
   }
 }
 
-/* LA SORTIE — on « entre » dans le symbole : il grandit en accélérant et se
+/* LA SORTIE - on « entre » dans le symbole : il grandit en accélérant et se
    dissout pendant que le fond s'ouvre sur l'application. Transform et opacité
    seulement : aucune image floue, aucun à-coup. */
-.lunea-intro[data-phase="leaving"] {
+.tradevault-intro[data-phase="leaving"] {
   pointer-events: none;
 }
-.lunea-intro[data-phase="leaving"] .lunea-intro__stage {
-  animation: lunea-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__stage {
+  animation: tradevault-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
   will-change: transform, opacity;
 }
-.lunea-intro[data-phase="leaving"] .lunea-intro__sky {
-  animation: lunea-sky-open 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__sky {
+  animation: tradevault-sky-open 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
   will-change: transform, opacity;
 }
-.lunea-intro[data-phase="leaving"] .lunea-intro__astra {
-  animation: lunea-fade-out 500ms ease forwards;
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__astra {
+  animation: tradevault-fade-out 500ms ease forwards;
 }
-.lunea-intro[data-phase="leaving"] .lunea-intro__foot {
-  animation: lunea-fade-out 240ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__foot {
+  animation: tradevault-fade-out 240ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
-@keyframes lunea-enter {
+@keyframes tradevault-enter {
   0% {
     transform: scale(1);
     opacity: 1;
@@ -286,7 +286,7 @@ html:has(#lunea-intro-on) .lunea-intro,
   }
 }
 /* Le fond s'ouvre en s'agrandissant doucement, puis s'efface. */
-@keyframes lunea-sky-open {
+@keyframes tradevault-sky-open {
   0% {
     transform: scale(1);
     opacity: 1;
@@ -296,26 +296,47 @@ html:has(#lunea-intro-on) .lunea-intro,
     opacity: 0;
   }
 }
-@keyframes lunea-fade-out {
+@keyframes tradevault-fade-out {
   to {
     opacity: 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lunea-intro__shine,
-  .lunea-intro__word,
-  .lunea-intro__foot,
-  .lunea-intro__logo,
-  .lunea-intro__astra {
+  .tradevault-intro__shine,
+  .tradevault-intro__word,
+  .tradevault-intro__foot,
+  .tradevault-intro__logo,
+  .tradevault-intro__astra {
     animation: none;
   }
-  .lunea-intro__bar {
+  .tradevault-intro__bar {
     animation: none;
     transform: scaleX(0.6);
   }
-  .lunea-intro[data-phase="leaving"] .lunea-intro__stage,
-  .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
-    animation: lunea-fade-out 240ms ease forwards;
+  .tradevault-intro[data-phase="leaving"] .tradevault-intro__stage,
+  .tradevault-intro[data-phase="leaving"] .tradevault-intro__sky {
+    animation: tradevault-fade-out 240ms ease forwards;
+  }
+}
+
+/* - LIQUID CHROME - flottement 3D du sigle pendant le chargement ------- */
+@keyframes tradevault-chrome-float {
+  0%,
+  100% {
+    transform: perspective(1200px) rotateY(-9deg) rotateX(3deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(9deg) rotateX(-2deg) translateY(-12px);
+  }
+}
+.tradevault-intro__poster {
+  animation: tradevault-chrome-float 4.6s ease-in-out infinite;
+  filter: drop-shadow(0 14px 34px rgb(255 255 255 / 0.12));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tradevault-intro__poster {
+    animation: none;
+    transform: none;
   }
 }

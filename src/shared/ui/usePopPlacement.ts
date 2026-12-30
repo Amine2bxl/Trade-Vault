@@ -1,18 +1,18 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 
 /**
- * OÙ POSER UN PANNEAU FLOTTANT — à gauche ou à droite, dessous ou dessus.
+ * OÙ POSER UN PANNEAU FLOTTANT - à gauche ou à droite, dessous ou dessus.
  *
  * Un panneau ancré bêtement à gauche déborde dès que son champ est du côté
  * droit de son conteneur ; ancré à droite, il déborde du côté gauche. Aucun
  * choix STATIQUE n'est bon, et le débordement ne se voit pas : le panneau est
- * ROGNÉ par le premier ancêtre qui masque son débordement — dans une modale,
+ * ROGNÉ par le premier ancêtre qui masque son débordement - dans une modale,
  * la colonne de défilement. Le calendrier perd alors sa dernière colonne, et
  * rien ne l'annonce.
  *
  * Ce hook mesure APRÈS la première peinture (le panneau doit exister pour
- * qu'on lise sa taille), compare au CADRE RÉEL — le premier ancêtre qui rogne,
- * la fenêtre à défaut — et rend l'alignement qui tient. Une seule mesure par
+ * qu'on lise sa taille), compare au CADRE RÉEL - le premier ancêtre qui rogne,
+ * la fenêtre à défaut - et rend l'alignement qui tient. Une seule mesure par
  * ouverture : le panneau ne bouge pas ensuite, donc rien ne clignote.
  */
 export interface PopPlacement {
@@ -24,7 +24,7 @@ export interface PopPlacement {
 
 const MARGE = 8;
 
-/** Le premier ancêtre qui rogne — celui qui décide vraiment de la place. */
+/** Le premier ancêtre qui rogne - celui qui décide vraiment de la place. */
 function cadreDe(el: HTMLElement): DOMRect {
   let p = el.parentElement;
   while (p && p !== document.body) {

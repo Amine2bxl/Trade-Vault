@@ -4,7 +4,7 @@ import { readFileSync, existsSync } from "node:fs";
 /**
  * Dock « îlot dynamique » (D-067) : cinq entrées dans l'ordre demandé
  * (recherche, boîte de réception, apparence, compte, musique), réglages
- * rapides dans l'onglet Musique, et vrais titres via le catalogue public —
+ * rapides dans l'onglet Musique, et vrais titres via le catalogue public -
  * plus aucune boucle audio locale.
  */
 describe("dock morphant : ordre, îlot dynamique et musique réelle", () => {

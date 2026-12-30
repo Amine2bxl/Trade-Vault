@@ -1,10 +1,10 @@
 /**
- * RECHERCHE FAÇON SPOTLIGHT — adapté d'Apple Spotlight (21st.dev).
+ * RECHERCHE FAÇON SPOTLIGHT - adapté d'Apple Spotlight (21st.dev).
  *
  * Le champ flotte au centre, les raccourcis ronds des actions du haut à
  * droite (montants masqués, boîte de réception, calendrier, apparence)
  * sortent au survol, et les résultats (trades, actions, pages) glissent
- * dessous. Recoloré en noir / blanc / argent (identité LUNEA) ; le verre
+ * dessous. Recoloré en noir / blanc / argent (identité TradeVault) ; le verre
  * reste sur la couche de navigation (primitive `Modal`).
  */
 import {

@@ -2,7 +2,7 @@
 --
 -- Chaque inscription ouvrait 14 jours de Pro sans carte. Tant que ce
 -- déclencheur existe, un nouveau compte ne voit jamais le mur d'aperçu : il
--- découvre le produit payant, s'y habitue, puis perd l'accès — et la
+-- découvre le produit payant, s'y habitue, puis perd l'accès - et la
 -- monétisation ne démarre qu'au quinzième jour.
 --
 -- Désormais une inscription démarre sur l'offre GRATUITE, qui est utilisable

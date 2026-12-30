@@ -12,12 +12,12 @@ import {
 } from "../storage/ledger";
 
 /**
- * LA SYNCHRONISATION — vide la file vers TradeVault, puis envoie les captures.
+ * LA SYNCHRONISATION - vide la file vers TradeVault, puis envoie les captures.
  *
  * Déclenchée par un événement (observation, démarrage, alarme de nouvel
  * essai, « Réessayer ») : aucune boucle ne tourne en permanence. Chaque échec
  * recule l'essai suivant (`backoffMs`, plafonné à 30 min) : aucune boucle
- * serrée, et aucun abandon — un trade, une capture ou une revue reste dans
+ * serrée, et aucun abandon - un trade, une capture ou une revue reste dans
  * la file jusqu'à l'accusé de TradeVault. Seul un REFUS définitif (relevé
  * invalide, image refusée) attend un geste du trader (« Retry »). Un 401
  * arrête tout : le jeton est expiré ou révoqué, il faut réappairer.
@@ -90,7 +90,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
   const pairing = await deps.pairing();
   if (!pairing) return report;
 
-  // Un échec d'envoi recule l'entrée COURANTE — jamais une copie périmée.
+  // Un échec d'envoi recule l'entrée COURANTE - jamais une copie périmée.
   const failAll = (e: LedgerEntry, wait?: number) =>
     deps.positions.update(e.key, (cur) =>
       cur && cur.sync === "pending" ? applyTransportFailure(cur, deps.now(), wait) : cur,
@@ -153,7 +153,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
     }
   }
 
-  // 2. Les captures — seulement pour une position que le serveur connaît.
+  // 2. Les captures - seulement pour une position que le serveur connaît.
   const entries = await deps.positions.all();
   const known = new Map(entries.map((e) => [e.key, e]));
   let wake: number | null = null;
@@ -198,7 +198,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
       });
       continue;
     }
-    // 413 / 415 : l'image elle-même est refusée — gardée, en attente d'un geste.
+    // 413 / 415 : l'image elle-même est refusée - gardée, en attente d'un geste.
     const permanent = res !== null && (res.status === 413 || res.status === 415);
     const attempts = shot.attempts + 1;
     const at = permanent ? null : deps.now() + backoffMs(attempts);
@@ -219,7 +219,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
     } else if (at !== null) later(at);
   }
 
-  // 3. Les revues du trader — une fois le trade connu du serveur.
+  // 3. Les revues du trader - une fois le trade connu du serveur.
   for (const review of (await deps.reviews?.all()) ?? []) {
     if (review.sync !== "pending" || review.nextAttemptAt === null) continue;
     if (review.nextAttemptAt > deps.now()) {
@@ -273,7 +273,7 @@ export async function flush(deps: SyncDeps): Promise<FlushReport> {
       continue;
     }
     // 409 « trade pas encore écrit », réseau, 5xx, 429 : on réessaie, sans fin.
-    // 400 / 404 : refus net — gardé, en attente d'un geste.
+    // 400 / 404 : refus net - gardé, en attente d'un geste.
     const permanent = res !== null && (res.status === 400 || res.status === 404);
     const attempts = review.attempts + 1;
     const at = permanent ? null : deps.now() + backoffMs(attempts);

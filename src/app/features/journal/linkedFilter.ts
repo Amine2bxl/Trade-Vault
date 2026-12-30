@@ -5,8 +5,8 @@ import type { UnifiedFilter } from "@/app/trading/tradeFilter";
  * CE QU'UN LIEN A FILTRÉ, en toutes lettres.
  *
  * Un lien (`?f=…`) réduit le journal avant tout filtre de la page. Le lien ne
- * dit pas quel écran l'a envoyé — la même erreur s'ouvre depuis le classement,
- * la carte ou une fiche de trade — donc on nomme le CRITÈRE, qui est toujours
+ * dit pas quel écran l'a envoyé - la même erreur s'ouvre depuis le classement,
+ * la carte ou une fiche de trade - donc on nomme le CRITÈRE, qui est toujours
  * vrai, et pas une origine devinée. Seule une liste d'identifiants n'a pas de
  * critère à nommer : elle vient de Jarvis.
  */

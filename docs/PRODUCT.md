@@ -2,7 +2,7 @@
 
 ## Promesse
 
-> **TradeVault te montre précisément pourquoi tu perds — et te refait la
+> **TradeVault te montre précisément pourquoi tu perds - et te refait la
 > discipline, semaine après semaine.**
 
 Philosophie : **la discipline avant le profit.** Le produit ne promet pas de
@@ -18,7 +18,7 @@ trading : Journal → Analyze → Understand → Improve.
 
 - **Cœur** : traders de prop firms futures (FTMO, The5ers, Apex… ; NQ/ES), en
   challenge ou funded. Contrainte de temps, KPI clair (ne pas casser le
-  drawdown), habitués à payer (200–600 $ par challenge), et un problème précis :
+  drawdown), habitués à payer (200-600 $ par challenge), et un problème précis :
   **ils se sabotent après une perte** (revenge sizing, overtrading, hors plan).
 - **Plus large** : day traders, intraday, ICT, particuliers qui veulent
   comprendre leur process.
@@ -43,9 +43,9 @@ Source unique : `src/domain/plans.ts` (partagée par l'app et le serveur).
 
 | Offre | Prix | Esprit |
 | --- | --- | --- |
-| Gratuit | 0 € | « Log your trades. Forever. » — trades et imports illimités, 1 compte |
+| Gratuit | 0 € | « Log your trades. Forever. » - trades et imports illimités, 1 compte |
 | **Mensuel** | **9 € / mois** | Tout TradeVault, sans engagement, résiliable en un clic (portail Stripe) |
-| **Licence à vie** | **49 €, une fois** | Le même accès, payé une fois — moins de 6 mois de mensuel |
+| **Licence à vie** | **49 €, une fois** | Le même accès, payé une fois - moins de 6 mois de mensuel |
 
 Deux façons de payer **le même produit** (novembre 2026) : plan `elite_monthly`
 (Stripe Checkout en mode `subscription`) et plan `lifetime` (mode `payment`),
@@ -60,7 +60,7 @@ remboursement de son paiement la retire (`revoke_lifetime_license`). Acheter
 la licence pendant un mensuel coupe le renouvellement du mensuel. Les anciens
 abonnés Pro/Elite (d'avant la licence) restent convertis en licence à vie ;
 un mensuel vendu depuis la relance porte `metadata.offer` et n'est jamais
-converti. Coût de Jarvis : modèle non tranché — aucune promesse « illimité »
+converti. Coût de Jarvis : modèle non tranché - aucune promesse « illimité »
 n'est écrite ; la licence à vie inclut Jarvis, ce coût récurrent est à
 surveiller.
 
@@ -69,19 +69,19 @@ Pas d'essai gratuit. Le nombre de comptes est limité **en base**
 rapports, saisonnalité des marchés et outils de compte exigent l'accès complet
 côté serveur (`requireProPlan`). Erreurs, setups manqués et Monte-Carlo se
 calculent dans le navigateur sur les données du trader : leur mur est un écran,
-rien de confidentiel n'est derrière. Ancrage de prix : pas les journaux à 20–30 $/mois,
+rien de confidentiel n'est derrière. Ancrage de prix : pas les journaux à 20-30 $/mois,
 mais **le coût d'un challenge raté**.
 
 ## Stratégie commerciale (revue du 2026-11-15)
 
 **Positionnement prix.** On ne se compare pas aux journaux, on se compare au
-coût d'un reset de challenge (200–600 $). 9 € par mois, c'est moins qu'un
+coût d'un reset de challenge (200-600 $). 9 € par mois, c'est moins qu'un
 seul contrat mal dimensionné ; 49 € une fois, c'est moins de six mois de
 mensuel. Deux formules, **le même produit** : on ne vend pas des paliers, on
 vend une façon de payer.
 
 **Pas de plan annuel** (décision du propriétaire, 2026-11-15) : à 9 €/mois,
-un annuel « 3 mois offerts » vaudrait 81 € — plus cher que la licence à
+un annuel « 3 mois offerts » vaudrait 81 € - plus cher que la licence à
 49 €, donc invendable. Si un annuel revient un jour, la licence doit d'abord
 coûter plus de deux ans de mensuel.
 
@@ -107,11 +107,11 @@ Recommandations, par ordre de valeur :
    que le gratuit vive le « aha » avant de payer.
 2. **Le calendrier économique en gratuit** (`news`, aujourd'hui payant) :
    c'est l'écran qu'on ouvre CHAQUE matin, il ne coûte qu'un cron, et il fait
-   revenir les gratuits — donc il fait convertir. À trancher.
+   revenir les gratuits - donc il fait convertir. À trancher.
 3. **Le mur au bon moment** : à l'ouverture d'une analyse payante, avec les
    trades du trader déjà dedans. Jamais sur la saisie ni sur l'import (D-037).
 
-### Réductions — la politique
+### Réductions - la politique
 
 - **Jamais de remise permanente sur la grille.** Le prix affiché est le
   prix. Les réductions sont datées ou nominatives.
@@ -120,7 +120,7 @@ Recommandations, par ordre de valeur :
   (`promo.server.ts`) : sur le mensuel, ça fait une remise À VIE. Pour le
   mensuel, préférer « 3 premiers mois » (`duration=repeating`).
 - **Parrainage** (à construire) : un mois offert aux deux (crédit sur le
-  solde client Stripe) — le canal le moins cher pour une cible qui vit en
+  solde client Stripe) - le canal le moins cher pour une cible qui vit en
   communautés Discord.
 - **Rétention** : coupon de rétention au moment de la résiliation (option
   du portail client Stripe) ou bascule proposée vers la licence.
@@ -186,10 +186,10 @@ Décidée le 2026-11-25 par le propriétaire, valable sur tout le site.
 - **Une seule IA, partout** : page, widget, voix. Jamais « AI Coach »,
   « Assistant » ou « Insights » en parallèle.
 - Persona : intelligent, calme, professionnel, discrètement charismatique,
-  **brutalement honnête et exigeant** — un mentor haute performance, jamais un
+  **brutalement honnête et exigeant** - un mentor haute performance, jamais un
   support client ni une pom-pom girl. Ouvre sur le diagnostic, un chiffre par
   affirmation, un plan de 1 à 3 actions mesurables, rattaché aux règles et
-  objectifs **nommés** du trader ; court (80–160 mots) sauf demande de rapport.
+  objectifs **nommés** du trader ; court (80-160 mots) sauf demande de rapport.
 - Il interprète les chiffres des moteurs ; il ne les calcule, ne les invente et
   ne prédit jamais le marché. Il ne modifie rien sans confirmation du trader.
 - **Voix** : une seule, masculine, grave, posée, britannique, **toujours en

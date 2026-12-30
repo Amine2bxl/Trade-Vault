@@ -5,7 +5,7 @@ import { MISTAKE_COST_PATHS, pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/mistake-cost")({
   head: () =>
     pageSeo({
-      title: "What Did Your Trading Mistakes Cost You? Free CSV Tool · LUNEA",
+      title: "TradeVault",
       description:
         "Drop your broker's CSV and see what quick re-entries, extra trades and oversized losses cost. Free, no account, your file never leaves your browser.",
       path: MISTAKE_COST_PATHS.en,

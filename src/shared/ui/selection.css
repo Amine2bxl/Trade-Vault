@@ -370,7 +370,7 @@
   min-width: 0;
   height: 44px;
   border: 1px solid var(--tv-border);
-  /* LIQUID — champ plein, rayon de contrôle (14) : concentrique avec la
+  /* LIQUID - champ plein, rayon de contrôle (14) : concentrique avec la
      carte (22) qui le contient. */
   border-radius: var(--radius-lg);
   background: var(--tv-plate-2);

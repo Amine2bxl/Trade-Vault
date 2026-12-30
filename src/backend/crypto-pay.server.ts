@@ -18,7 +18,7 @@ import {
   type PaidPlan,
 } from "../domain/plans";
 
-// Crypto payments via Coinbase Commerce (self-custody / onchain checkout —
+// Crypto payments via Coinbase Commerce (self-custody / onchain checkout -
 // funds settle to the merchant wallet, no intermediary). Accepts USDC, USDT,
 // BTC, ETH across the networks Commerce enables, including low-fee ones
 // (Polygon, Base). Crypto has no recurring billing, so a confirmed charge
@@ -28,7 +28,7 @@ import {
 const COMMERCE_API = "https://api.commerce.coinbase.com";
 
 /**
- * Le tarif crypto d'un plan — dérivé du catalogue, jamais recopié.
+ * Le tarif crypto d'un plan - dérivé du catalogue, jamais recopié.
  *
  * Les montants étaient écrits en dur ici : la moindre évolution de l'offre
  * laissait le paiement crypto encaisser l'ancien prix, en silence. Ils sont
@@ -40,7 +40,7 @@ function cryptoPricing(plan: PaidPlan): { amount: string; label: string; days: n
   if (plan === LIFETIME_PLAN) {
     return {
       amount: planPrice(plan).toFixed(2),
-      label: "LUNEA — Licence à vie",
+      label: "TradeVault - Licence à vie",
       days: 0,
     };
   }
@@ -48,7 +48,7 @@ function cryptoPricing(plan: PaidPlan): { amount: string; label: string; days: n
   const tier = TIER_BY_ID[tierOf(plan)];
   return {
     amount: planPrice(plan).toFixed(2),
-    label: `LUNEA ${tier.name.en} — ${yearly ? "1 an" : "1 mois"}`,
+    label: `TradeVault ${tier.name.en} - ${yearly ? "1 an" : "1 mois"}`,
     days: yearly ? 366 : 31,
   };
 }
@@ -87,7 +87,7 @@ export async function handleCryptoCheckout(request: Request): Promise<Response> 
     },
     body: JSON.stringify({
       name: pricing.label,
-      description: "Journal de trading LUNEA — accès Pro complet.",
+      description: "Journal de trading TradeVault - accès Pro complet.",
       pricing_type: "fixed_price",
       local_price: { amount: pricing.amount, currency: "EUR" },
       metadata: { user_id: user.id, plan },
@@ -124,7 +124,7 @@ async function verifyCommerceSignature(payload: string, header: string | null): 
  *
  * Même raison que côté Stripe : ces champs étaient traversés depuis un
  * `Record<string, unknown>`, donc chaque accès était une erreur de type que
- * personne ne voyait — sur le chemin qui décide d'ouvrir un accès payant.
+ * personne ne voyait - sur le chemin qui décide d'ouvrir un accès payant.
  */
 interface CommerceCharge {
   id?: string;
@@ -171,7 +171,7 @@ async function creditCharge(
   //
   // CETTE PROLONGATION N'EST PAS IDEMPOTENTE par nature : la rejouer ajoute un
   // mois de plus. La table `processed_webhook_events` couvre le cas normal,
-  // mais elle laisse passer si le serveur s'arrête avant la marque — et deux
+  // mais elle laisse passer si le serveur s'arrête avant la marque - et deux
   // prolongations pour une seule charge, c'est un abonnement offert.
   // `crypto_charge_id` est la clé d'idempotence naturelle : une charge déjà
   // portée par la ligne a déjà été créditée, quoi qu'en dise le dédoublonnage.

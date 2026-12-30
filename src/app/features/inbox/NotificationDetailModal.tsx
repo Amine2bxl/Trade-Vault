@@ -10,7 +10,7 @@ import type { TKey } from "@/app/i18n/translations";
 import { formatMoney } from "@/shared/currency";
 
 /**
- * NotificationDetailModal — le popup centré (fond flouté) qui s'ouvre quand on
+ * NotificationDetailModal - le popup centré (fond flouté) qui s'ouvre quand on
  * clique une notification. Tout est au nom de Jarvis : résumé de la
  * notification, l'essentiel chiffré, un CTA contextuel qui navigue vers la
  * bonne page, et un plan d'action très court (quoi faire ensuite).
@@ -22,7 +22,7 @@ interface Props {
   onMarkRead?: (id: string) => void;
 }
 
-/** L'essentiel, chiffré — dérivé du payload structuré de la notification. */
+/** L'essentiel, chiffré - dérivé du payload structuré de la notification. */
 function essentials(
   n: AppNotification,
   t: (k: TKey) => string,
@@ -60,7 +60,7 @@ function essentials(
 export default function NotificationDetailModal({ notification: n, onClose, onMarkRead }: Props) {
   const { t, lang } = useT();
 
-  // Marquer lue dès l'ouverture — le badge se désincrémente en direct.
+  // Marquer lue dès l'ouverture - le badge se désincrémente en direct.
   useEffect(() => {
     onMarkRead?.(n.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -83,7 +83,7 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
       wrapperClassName="z-[var(--tv-z-modal-nested)]"
       className="md:max-w-md"
     >
-      {/* En-tête Jarvis — la notification est signée, comme chaque message. */}
+      {/* En-tête Jarvis - la notification est signée, comme chaque message. */}
       <div className="flex items-center gap-3 px-5 py-4 border-b border-white/[0.06]">
         <div className="tv-accent-fill grid h-10 w-10 shrink-0 place-items-center rounded-xl">
           <Bot className="w-5 h-5" />
@@ -145,7 +145,7 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
           </div>
         )}
 
-        {/* Plan d'action — quoi faire ensuite, en une phrase. */}
+        {/* Plan d'action - quoi faire ensuite, en une phrase. */}
         <div className="flex items-start gap-2.5 rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
           <Lightbulb className="w-4 h-4 text-white shrink-0 mt-0.5" />
           <div>
@@ -155,7 +155,7 @@ export default function NotificationDetailModal({ notification: n, onClose, onMa
         </div>
       </div>
 
-      {/* CTA contextuel — navigue vers la bonne page */}
+      {/* CTA contextuel - navigue vers la bonne page */}
       <div className="flex items-center gap-2 px-5 py-4 border-t border-white/[0.06]">
         <button
           onClick={go}

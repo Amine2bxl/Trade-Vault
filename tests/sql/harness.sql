@@ -1,8 +1,8 @@
 -- Socle minimal pour exécuter les migrations de TradeVault sur un Postgres nu.
 --
--- POURQUOI CE FICHIER. Les garanties les plus chères du produit — `max_uses`
+-- POURQUOI CE FICHIER. Les garanties les plus chères du produit - `max_uses`
 -- réellement appliqué, deux checkouts simultanés qui ne se doublent pas, un
--- webhook rejoué qui n'ajoute pas un mois d'abonnement — ne vivent pas dans du
+-- webhook rejoué qui n'ajoute pas un mois d'abonnement - ne vivent pas dans du
 -- TypeScript : elles vivent dans du SQL. Les vérifier par lecture de code, ou
 -- par un faux client Supabase, ne prouve rien du tout : c'est le comportement
 -- de Postgres sous concurrence qu'il faut observer.
@@ -11,7 +11,7 @@
 -- les mêmes colonnes et les mêmes contraintes que la vraie base :
 --   • le schéma `auth` et sa table `users` (référencée par les clés étrangères)
 --   • `auth.uid()`, que Supabase fournit et qu'on simule par un réglage de
---     session — c'est ce qui rend testable le compteur de quota IA
+--     session - c'est ce qui rend testable le compteur de quota IA
 --   • les tables applicatives citées par les migrations sous test
 --
 -- Ce n'est PAS une réplique de la base de production, et ça ne prétend pas
@@ -21,7 +21,7 @@
 
 -- Les rôles que Supabase provisionne. Les migrations leur accordent ou leur
 -- retirent des droits (`grant execute … to authenticated`, `revoke … from
--- anon`) : sans eux, la migration échoue à l'application — ce qui est déjà, en
+-- anon`) : sans eux, la migration échoue à l'application - ce qui est déjà, en
 -- soi, une vérification utile.
 do $$
 begin

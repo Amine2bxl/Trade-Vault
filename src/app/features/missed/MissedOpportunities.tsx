@@ -107,7 +107,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   const [editing, setEditing] = useState<MissedOpportunity | null>(null);
   const [viewing, setViewing] = useState<MissedOpportunity | null>(null);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
-  // Recherche, raison et mois : la page se parcourt comme un carnet — on
+  // Recherche, raison et mois : la page se parcourt comme un carnet - on
   // filtre sans quitter l'écran, et le compteur dit toujours ce qui reste.
   const [query, setQuery] = useState("");
   const [reasonFilter, setReasonFilter] = useState<"all" | (typeof MISSED_REASONS)[number]>("all");
@@ -262,7 +262,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   );
 
   // The whole point of the page in three numbers: how much edge was skipped.
-  // Derived from the loaded rows — no extra query, no extra state.
+  // Derived from the loaded rows - no extra query, no extra state.
   // Seuls comptent les setups valides (ou manqués par hésitation) à issue
   // connue : tout mouvement raté n'est pas de l'argent perdu (`missedR`).
   const summary = useMemo(() => {
@@ -291,7 +291,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
         {/* `accent` et non le vert plein : cette page a sa propre action, elle
             n'a pas à emprunter le bloc vert du tableau de bord. Même forme et
             même poids que « exporter » juste à côté, la teinte de l'accent en
-            plus — elle se fond dans la famille sans se perdre. */}
+            plus - elle se fond dans la famille sans se perdre. */}
         <Button variant="accent" size="sm" onClick={() => setEditing(emptyMissed())}>
           <Plus className="w-4 h-4" />
           <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("missed.log")}</span>
@@ -339,7 +339,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
     setFavoritesOnly(false);
   };
 
-  /* LE FLUX, GROUPÉ PAR MOIS — comme les opérations d'un relevé Revolut. Les
+  /* LE FLUX, GROUPÉ PAR MOIS - comme les opérations d'un relevé Revolut. Les
      lignes arrivent triées de la base, mais une date modifiée à l'édition
      casserait l'ordre : on retrie une copie, sans toucher à l'état. La liste
      est PAGINÉE : 20 setups par page, pas de défilement sans fin. */
@@ -373,7 +373,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
         const [y, mo] = key.split("-").map(Number);
         g = {
           key,
-          label: y && mo ? fmt.format(new Date(y, mo - 1, 1)) : "—",
+          label: y && mo ? fmt.format(new Date(y, mo - 1, 1)) : "-",
           totalR: 0,
           items: [],
         };
@@ -385,7 +385,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
     return out;
   }, [pageItems, lang]);
 
-  /* Tous les mois présents dans le carnet, du plus récent au plus ancien —
+  /* Tous les mois présents dans le carnet, du plus récent au plus ancien -
      le sélecteur de mois doit aussi atteindre les setups au-delà des six
      derniers mois affichés dans l'histogramme. */
   const monthOptions = useMemo(() => {
@@ -400,7 +400,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   }, [items, lang]);
 
   /* La fuite principale : la raison qui a laissé le plus de R sur la table.
-     C'est la seule phrase que la page doit retenir — elle transforme un
+     C'est la seule phrase que la page doit retenir - elle transforme un
      constat (« j'ai manqué +13 R ») en levier (« surtout par hésitation »). */
   const topLeak = useMemo(() => {
     const map = new Map<string, { key: string; label: string; r: number; n: number }>();
@@ -424,7 +424,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   }, [items, t]);
 
   /* Les six derniers mois calendaires, mois courant compris : le R laissé sur
-     la table, mois par mois. Calculé ici, depuis les lignes chargées — aucune
+     la table, mois par mois. Calculé ici, depuis les lignes chargées - aucune
      requête. La date métier vient de `todayLocalDate()`, jamais de l'UTC. */
   const months = useMemo(() => {
     const [ty, tm] = todayLocalDate().split("-").map(Number);
@@ -691,11 +691,11 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                             <div className="flex items-center gap-2 min-w-0 flex-1">
                               {/* Le couple symbole + date (+ la raison, en clair)
                                 est la zone ÉLASTIQUE : c'est elle qui absorbe
-                                la variation de longueur et tronque — jamais les
+                                la variation de longueur et tronque - jamais les
                                 colonnes de droite. */}
                               <div className="flex min-w-0 flex-1 flex-col">
                                 <span className="tv-figure tv-missed-sym truncate">
-                                  {m.symbol || "—"}
+                                  {m.symbol || "-"}
                                 </span>
                                 <span className="tv-missed-sub truncate">
                                   {formatShortDate(m.date, lang)}
@@ -837,7 +837,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
             {visibleItems.length > 0 && (
               <nav className="tv-pager" aria-label={t("common.pagination")}>
                 <span className="tv-pager-info tv-num">
-                  {pageStart + 1}–{Math.min(pageStart + MISSED_PAGE_SIZE, sortedVisible.length)} /{" "}
+                  {pageStart + 1}-{Math.min(pageStart + MISSED_PAGE_SIZE, sortedVisible.length)} /{" "}
                   {sortedVisible.length}
                 </span>
                 <div className="tv-pager-actions">
@@ -895,11 +895,11 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
   );
 }
 
-/** Three flat tiles above the list — same visual weight as the Journal summary
+/** Three flat tiles above the list - same visual weight as the Journal summary
  *  so both "list" pages of the product read the same way.
  *
  *  Elles redessinaient la case à la main : même plaque, même liseré, même
- *  rembourrage que `.tv-kpi`, écrits une deuxième fois. C'est `Kpi` — donc les
+ *  rembourrage que `.tv-kpi`, écrits une deuxième fois. C'est `Kpi` - donc les
  *  deux pages de liste ne se ressemblent plus par coïncidence, elles portent
  *  la même primitive. */
 function MissedTile({ label, value }: { label: string; value: string }) {
@@ -930,7 +930,7 @@ function Field({
         {label}
       </div>
       <div className="whitespace-pre-wrap text-[13px] leading-relaxed text-slate-200">
-        {value || <span className="text-slate-600">—</span>}
+        {value || <span className="text-slate-600">-</span>}
       </div>
     </div>
   );

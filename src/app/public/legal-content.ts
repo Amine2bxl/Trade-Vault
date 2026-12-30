@@ -4,7 +4,7 @@ import { SITE_DOMAIN } from "@/shared/site";
 import { LIFETIME_EUR, MONTHLY_EUR } from "@/domain/plans";
 
 /**
- * LES DOCUMENTS LÉGAUX — écrits contre le produit, pas contre son souvenir.
+ * LES DOCUMENTS LÉGAUX - écrits contre le produit, pas contre son souvenir.
  *
  * ── CE QUI ÉTAIT FAUX, ET QUI L'EST RESTÉ LONGTEMPS ───────────────────────
  *
@@ -16,11 +16,11 @@ import { LIFETIME_EUR, MONTHLY_EUR } from "@/domain/plans";
  * contredisaient sur le point le plus matériel qui soit.
  *
  * La politique de confidentialité, de son côté, parlait d'« IA Insights » et
- * du « coach IA » — deux noms abandonnés — et ne citait que Gemini, alors que
+ * du « coach IA » - deux noms abandonnés - et ne citait que Gemini, alors que
  * le fournisseur se choisit par variable d'environnement et peut être
  * Anthropic ou un service compatible OpenAI. Elle ne disait rien du push, ni
  * des e-mails de cycle de vie, ni de l'export, ni de la suppression de compte
- * — toutes livrées.
+ * - toutes livrées.
  *
  * ── LA RÈGLE D'ÉCRITURE ───────────────────────────────────────────────────
  *
@@ -29,7 +29,7 @@ import { LIFETIME_EUR, MONTHLY_EUR } from "@/domain/plans";
  * d'entreprise, pas de délégué à la protection des données, pas de droit
  * applicable ni de tribunal compétent, pas de durée de conservation chiffrée.
  * Ces mentions existent dans la plupart des CGU parce qu'elles y sont
- * obligatoires — mais une mention légale inventée est pire que son absence :
+ * obligatoires - mais une mention légale inventée est pire que son absence :
  * elle est opposable et fausse. Elles arriveront quand l'entité juridique
  * sera constituée ; d'ici là le document dit ce qu'il sait.
  *
@@ -68,14 +68,14 @@ export interface LegalChrome {
 
 const chromeByLang: Partial<Record<Lang, LegalChrome>> = {
   en: {
-    back: "Back to LUNEA",
+    back: "Back to TradeVault",
     toc: "On this page",
     contactCta: "Contact us",
     related: "Other documents",
     docs: "Legal",
   },
   fr: {
-    back: "Retour à LUNEA",
+    back: "Retour à TradeVault",
     toc: "Sur cette page",
     contactCta: "Nous contacter",
     related: "Les autres documents",
@@ -88,14 +88,14 @@ export function legalChrome(lang: Lang): LegalChrome {
 }
 
 /**
- * LA TABLE DES DOCUMENTS — une seule liste, lue par la navigation de chaque
+ * LA TABLE DES DOCUMENTS - une seule liste, lue par la navigation de chaque
  * page légale et par le pied de la vitrine.
  *
  * ── POURQUOI CHAQUE ENTRÉE PORTE UNE PHRASE ──
  *
  * « Conditions d'utilisation » et « CGU » sont deux documents différents, et
  * leurs NOMS ne disent pas en quoi. Devant quatre intitulés juridiques, on
- * ne sait pas lequel ouvrir pour trouver la règle de résiliation — alors on
+ * ne sait pas lequel ouvrir pour trouver la règle de résiliation - alors on
  * les ouvre tous, ou aucun. Une ligne par document dit ce qu'on y trouve, et
  * la question disparaît.
  */
@@ -157,11 +157,11 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
     title: "Terms of Service",
     updated: UPDATED_EN,
     intro:
-      "These terms govern your use of LUNEA. They are deliberately short, and they describe the product as it exists today, not as it might exist later.",
+      "These terms govern your use of TradeVault. They are deliberately short, and they describe the product as it exists today, not as it might exist later.",
     blocks: [
       {
-        h: "What LUNEA is",
-        p: "LUNEA, previously called TradeVault, is a trading journal and performance workspace. You record your own trades, it computes statistics from them, and an assistant called Jarvis comments on what it finds. It is provided as is, with no guarantee of availability or of result.",
+        h: "What TradeVault is",
+        p: "TradeVault, previously called TradeVault, is a trading journal and performance workspace. You record your own trades, it computes statistics from them, and an assistant called Jarvis comments on what it finds. It is provided as is, with no guarantee of availability or of result.",
         list: [
           "What it knows is what you put in: by hand, by CSV import, or by generating demo trades.",
           "It never places, routes or modifies an order.",
@@ -169,7 +169,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Not financial advice",
-        p: "Nothing in LUNEA is financial, investment or trading advice. Jarvis describes your past; it is explicitly forbidden from predicting a market or issuing a signal. Every trading decision remains yours alone, and so does its outcome.",
+        p: "Nothing in TradeVault is financial, investment or trading advice. Jarvis describes your past; it is explicitly forbidden from predicting a market or issuing a signal. Every trading decision remains yours alone, and so does its outcome.",
       },
       {
         h: "Your account",
@@ -177,7 +177,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Plans and billing",
-        p: `A free plan exists with no time limit. Full access is sold in two ways that unlock the same product: a monthly subscription at ${MONTHLY_EUR} EUR per month, with no commitment, or a lifetime license at ${LIFETIME_EUR} EUR, paid once. Payments are handled by Stripe. LUNEA never sees or stores your card number.`,
+        p: `A free plan exists with no time limit. Full access is sold in two ways that unlock the same product: a monthly subscription at ${MONTHLY_EUR} EUR per month, with no commitment, or a lifetime license at ${LIFETIME_EUR} EUR, paid once. Payments are handled by Stripe. TradeVault never sees or stores your card number.`,
         list: [
           "The monthly subscription renews each month until you cancel it; cancelling takes one click from your account and keeps access until the end of the month already paid.",
           "The lifetime license is paid once; it does not renew and there is nothing to cancel. Buying it during a monthly subscription turns that subscription's renewal off.",
@@ -201,7 +201,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Interruptions and limits",
-        p: "LUNEA runs on third-party infrastructure and can be interrupted by an incident outside our control. To the fullest extent permitted by law, we are not liable for trading losses, lost data, or indirect damages arising from use of the service. Keep your own copy of anything you cannot afford to lose: the CSV export exists for that.",
+        p: "TradeVault runs on third-party infrastructure and can be interrupted by an incident outside our control. To the fullest extent permitted by law, we are not liable for trading losses, lost data, or indirect damages arising from use of the service. Keep your own copy of anything you cannot afford to lose: the CSV export exists for that.",
       },
       {
         h: "Ending the relationship",
@@ -209,7 +209,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Changes to these terms",
-        p: "We may update these terms. A material change will be announced before it takes effect. Continuing to use LUNEA afterwards means you accept the updated version.",
+        p: "We may update these terms. A material change will be announced before it takes effect. Continuing to use TradeVault afterwards means you accept the updated version.",
       },
       {
         h: "Contact",
@@ -221,11 +221,11 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
     title: "Conditions d'utilisation",
     updated: UPDATED_FR,
     intro:
-      "Ces conditions encadrent votre utilisation de LUNEA. Elles sont volontairement courtes, et elles décrivent le produit tel qu'il existe aujourd'hui, pas tel qu'il pourrait exister plus tard.",
+      "Ces conditions encadrent votre utilisation de TradeVault. Elles sont volontairement courtes, et elles décrivent le produit tel qu'il existe aujourd'hui, pas tel qu'il pourrait exister plus tard.",
     blocks: [
       {
-        h: "Ce qu'est LUNEA",
-        p: "LUNEA, anciennement TradeVault, est un journal de trading et un espace d'analyse de performance. Vous y enregistrez vos propres trades, le service en calcule des statistiques, et un assistant nommé Jarvis commente ce qu'il y trouve. Il est fourni en l'état, sans garantie de disponibilité ni de résultat.",
+        h: "Ce qu'est TradeVault",
+        p: "TradeVault, anciennement TradeVault, est un journal de trading et un espace d'analyse de performance. Vous y enregistrez vos propres trades, le service en calcule des statistiques, et un assistant nommé Jarvis commente ce qu'il y trouve. Il est fourni en l'état, sans garantie de disponibilité ni de résultat.",
         list: [
           "Il ne connaît que ce que vous lui donnez : à la main, par import CSV, ou en générant des trades de démonstration.",
           "Il ne passe, ne transmet et ne modifie jamais un ordre.",
@@ -233,7 +233,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Aucun conseil financier",
-        p: "Rien dans LUNEA ne constitue un conseil financier, en investissement ou en trading. Jarvis décrit votre passé ; il lui est explicitement interdit de prédire un marché ou d'émettre un signal. Chaque décision de trading reste la vôtre, et son résultat aussi.",
+        p: "Rien dans TradeVault ne constitue un conseil financier, en investissement ou en trading. Jarvis décrit votre passé ; il lui est explicitement interdit de prédire un marché ou d'émettre un signal. Chaque décision de trading reste la vôtre, et son résultat aussi.",
       },
       {
         h: "Votre compte",
@@ -241,7 +241,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Offres et facturation",
-        p: `Une offre gratuite existe, sans limite de durée. L'accès complet se vend de deux façons qui ouvrent le même produit : un abonnement mensuel de ${MONTHLY_EUR} € par mois, sans engagement, ou une licence à vie de ${LIFETIME_EUR} €, payée une fois. Les paiements passent par Stripe. LUNEA ne voit ni ne conserve jamais votre numéro de carte.`,
+        p: `Une offre gratuite existe, sans limite de durée. L'accès complet se vend de deux façons qui ouvrent le même produit : un abonnement mensuel de ${MONTHLY_EUR} € par mois, sans engagement, ou une licence à vie de ${LIFETIME_EUR} €, payée une fois. Les paiements passent par Stripe. TradeVault ne voit ni ne conserve jamais votre numéro de carte.`,
         list: [
           "L'abonnement mensuel se renouvelle chaque mois jusqu'à sa résiliation ; résilier se fait en un clic depuis votre compte et garde l'accès jusqu'à la fin du mois déjà payé.",
           "La licence à vie se paie une fois ; elle ne se renouvelle pas et il n'y a rien à résilier. L'acheter pendant un abonnement mensuel coupe le renouvellement de celui-ci.",
@@ -265,7 +265,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Interruptions et limites",
-        p: "LUNEA s'appuie sur des infrastructures tierces et peut être interrompu par un incident hors de notre contrôle. Dans toute la mesure permise par la loi, nous ne sommes pas responsables des pertes financières, des pertes de données ni des dommages indirects résultant de l'utilisation du service. Gardez votre propre copie de ce que vous ne pouvez pas perdre : l'export CSV est là pour ça.",
+        p: "TradeVault s'appuie sur des infrastructures tierces et peut être interrompu par un incident hors de notre contrôle. Dans toute la mesure permise par la loi, nous ne sommes pas responsables des pertes financières, des pertes de données ni des dommages indirects résultant de l'utilisation du service. Gardez votre propre copie de ce que vous ne pouvez pas perdre : l'export CSV est là pour ça.",
       },
       {
         h: "Mettre fin à la relation",
@@ -273,7 +273,7 @@ const termsByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Modifications",
-        p: "Nous pouvons mettre à jour ces conditions. Toute modification importante sera annoncée avant son entrée en vigueur. Continuer à utiliser LUNEA ensuite vaut acceptation de la version mise à jour.",
+        p: "Nous pouvons mettre à jour ces conditions. Toute modification importante sera annoncée avant son entrée en vigueur. Continuer à utiliser TradeVault ensuite vaut acceptation de la version mise à jour.",
       },
       {
         h: "Contact",
@@ -440,7 +440,7 @@ const privacyByLang: Partial<Record<Lang, LegalDoc>> = {
 /**
  * LA PAGE COOKIES N'EXISTAIT PAS.
  *
- * Le pied de page portait pourtant un lien « Cookies » — qui menait à la
+ * Le pied de page portait pourtant un lien « Cookies » - qui menait à la
  * politique de confidentialité, laquelle ne mentionnait pas un seul cookie.
  * Un lien qui promet un document et en sert un autre est un lien mort qui
  * n'en a pas l'air.
@@ -455,11 +455,11 @@ const cookiesByLang: Partial<Record<Lang, LegalDoc>> = {
     title: "Cookies and local storage",
     updated: UPDATED_EN,
     intro:
-      "LUNEA runs no advertising and no third-party analytics, so there is very little to declare. Here is all of it.",
+      "TradeVault runs no advertising and no third-party analytics, so there is very little to declare. Here is all of it.",
     blocks: [
       {
         h: "The short version",
-        p: "Everything LUNEA stores in your browser is there to make the app work or to remember a choice you made. Nothing is used to track you across other sites, and nothing is shared with an advertiser.",
+        p: "Everything TradeVault stores in your browser is there to make the app work or to remember a choice you made. Nothing is used to track you across other sites, and nothing is shared with an advertiser.",
       },
       {
         h: "Strictly necessary",
@@ -483,11 +483,11 @@ const cookiesByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Third parties",
-        p: "Stripe sets its own cookies on its own payment pages, when you go there to pay. Google may set cookies on its sign-in page when you use Google Sign-In. Neither happens on LUNEA itself. We install no analytics tag, no advertising pixel and no social widget.",
+        p: "Stripe sets its own cookies on its own payment pages, when you go there to pay. Google may set cookies on its sign-in page when you use Google Sign-In. Neither happens on TradeVault itself. We install no analytics tag, no advertising pixel and no social widget.",
       },
       {
         h: "Refusing and removing",
-        p: "Clearing your browsing data for this site removes all of it. The preferences come back as defaults and you are signed out; nothing you stored in your account is affected. Signing out of LUNEA also purges your theme keys from the device.",
+        p: "Clearing your browsing data for this site removes all of it. The preferences come back as defaults and you are signed out; nothing you stored in your account is affected. Signing out of TradeVault also purges your theme keys from the device.",
       },
       {
         h: "Contact",
@@ -499,11 +499,11 @@ const cookiesByLang: Partial<Record<Lang, LegalDoc>> = {
     title: "Cookies et stockage local",
     updated: UPDATED_FR,
     intro:
-      "LUNEA n'affiche aucune publicité et n'utilise aucune mesure d'audience tierce : il y a donc très peu à déclarer. Voici la totalité.",
+      "TradeVault n'affiche aucune publicité et n'utilise aucune mesure d'audience tierce : il y a donc très peu à déclarer. Voici la totalité.",
     blocks: [
       {
         h: "La version courte",
-        p: "Tout ce que LUNEA stocke dans votre navigateur sert soit à faire fonctionner l'application, soit à retenir un choix que vous avez fait. Rien ne sert à vous suivre sur d'autres sites, et rien n'est transmis à un annonceur.",
+        p: "Tout ce que TradeVault stocke dans votre navigateur sert soit à faire fonctionner l'application, soit à retenir un choix que vous avez fait. Rien ne sert à vous suivre sur d'autres sites, et rien n'est transmis à un annonceur.",
       },
       {
         h: "Strictement nécessaires",
@@ -527,11 +527,11 @@ const cookiesByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "Tiers",
-        p: "Stripe dépose ses propres cookies sur ses propres pages de paiement, lorsque vous vous y rendez pour payer. Google peut en déposer sur sa page de connexion si vous utilisez la connexion Google. Ni l'un ni l'autre n'intervient sur LUNEA même. Nous n'installons aucune balise de mesure d'audience, aucun pixel publicitaire et aucun widget social.",
+        p: "Stripe dépose ses propres cookies sur ses propres pages de paiement, lorsque vous vous y rendez pour payer. Google peut en déposer sur sa page de connexion si vous utilisez la connexion Google. Ni l'un ni l'autre n'intervient sur TradeVault même. Nous n'installons aucune balise de mesure d'audience, aucun pixel publicitaire et aucun widget social.",
       },
       {
         h: "Refuser et effacer",
-        p: "Effacer les données de navigation de ce site supprime l'ensemble. Les préférences reviennent à leurs valeurs par défaut et vous êtes déconnecté ; rien de ce qui est enregistré dans votre compte n'est touché. Se déconnecter de LUNEA purge par ailleurs les clés de thème de l'appareil.",
+        p: "Effacer les données de navigation de ce site supprime l'ensemble. Les préférences reviennent à leurs valeurs par défaut et vous êtes déconnecté ; rien de ce qui est enregistré dans votre compte n'est touché. Se déconnecter de TradeVault purge par ailleurs les clés de thème de l'appareil.",
       },
       {
         h: "Contact",
@@ -549,8 +549,8 @@ const cookiesByLang: Partial<Record<Lang, LegalDoc>> = {
  * seulement, et ils se contredisaient sur la facturation. Un visiteur qui
  * ouvrait les deux ne pouvait pas savoir lequel l'engageait.
  *
- * Elles gardent leur raison d'être — l'usage attend ce nom et cette adresse
- * dans l'espace francophone — mais elles renvoient désormais explicitement
+ * Elles gardent leur raison d'être - l'usage attend ce nom et cette adresse
+ * dans l'espace francophone - mais elles renvoient désormais explicitement
  * aux Conditions pour le fond, et ne détaillent que ce qui leur est propre :
  * l'accès, les règles d'usage, et les mentions qui manquent encore.
  *
@@ -592,7 +592,7 @@ const cguByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "6. No financial advice",
-        p: "LUNEA issues no investment advice, no buy or sell recommendation, and no market prediction. What Jarvis produces are observations on your own data.",
+        p: "TradeVault issues no investment advice, no buy or sell recommendation, and no market prediction. What Jarvis produces are observations on your own data.",
       },
       {
         h: "7. Personal data",
@@ -641,7 +641,7 @@ const cguByLang: Partial<Record<Lang, LegalDoc>> = {
       },
       {
         h: "6. Aucun conseil financier",
-        p: "LUNEA n'émet aucun conseil en investissement, aucune recommandation d'achat ou de vente, et aucune prédiction de marché. Ce que produit Jarvis sont des observations sur vos propres données.",
+        p: "TradeVault n'émet aucun conseil en investissement, aucune recommandation d'achat ou de vente, et aucune prédiction de marché. Ce que produit Jarvis sont des observations sur vos propres données.",
       },
       {
         h: "7. Données personnelles",

@@ -31,7 +31,7 @@ const LOCALE_MAP: Record<string, string> = {
 };
 
 /**
- * LA FICHE D'UN SETUP MANQUÉ — même grammaire que la fiche d'un trade (D-062).
+ * LA FICHE D'UN SETUP MANQUÉ - même grammaire que la fiche d'un trade (D-062).
  *
  * Deux colonnes égales, à plat, sans panneau encadré ni filet entre sections :
  * à gauche la preuve visuelle puis les niveaux et la raison ; à droite
@@ -60,7 +60,7 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
     );
 
   const num = (n: number | null | undefined) =>
-    n == null ? "—" : n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+    n == null ? "-" : n.toLocaleString("en-US", { maximumFractionDigits: 6 });
   const levels: { label: string; value: number | null | undefined }[] = [
     { label: t("missed.field.entry"), value: missed.entryPrice },
     { label: t("missed.field.stop"), value: missed.stopPrice },
@@ -140,7 +140,7 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
 
         {/* ── CORPS : deux colonnes égales, à plat ── */}
         <div className="grid min-h-0 flex-1 overflow-y-auto md:grid-cols-2 md:overflow-hidden">
-          {/* COLONNE GAUCHE — la preuve visuelle puis les niveaux. */}
+          {/* COLONNE GAUCHE - la preuve visuelle puis les niveaux. */}
           <div className="tv-tdetail-left flex min-h-0 min-w-0 flex-col px-4 py-5 md:overflow-y-auto md:px-7 md:py-6">
             {shots.length > 0 && (
               <section aria-label={t("tradeDetail.chartScreenshots")} className="min-w-0">
@@ -188,7 +188,7 @@ export default function MissedSetupDetailModal({ missed, onClose }: MissedSetupD
             </section>
           </div>
 
-          {/* COLONNE DROITE — l'histoire en trois temps, à plat. */}
+          {/* COLONNE DROITE - l'histoire en trois temps, à plat. */}
           <div className="tv-tdetail-right flex min-h-0 min-w-0 flex-col border-t border-white/[0.055] px-4 py-5 md:overflow-y-auto md:border-l md:border-t-0 md:px-7 md:py-6">
             <section className="min-w-0">
               <span className="tv-label mb-2 block text-slate-500">{t("missed.card.what")}</span>

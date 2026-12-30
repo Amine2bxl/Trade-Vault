@@ -1,4 +1,4 @@
-// LES AFFICHES — réseaux sociaux et kit partenaire (influenceurs).
+// LES AFFICHES - réseaux sociaux et kit partenaire (influenceurs).
 //
 //   cd video && bun install && cd ..      (une fois : Inter vient de @fontsource)
 //   node scripts/affiches.mjs             → content/affiches/{fr,en}/…
@@ -36,7 +36,7 @@ const url = (p) => pathToFileURL(join(ROOT, p)).href;
 const shot = (id) => url(`src/assets/product/${id}-m.webp`);
 const LOGO = url("src/assets/tradevault-logo.webp");
 
-/* ── LES FORMATS — largeur de mise en page 1080, sortie au format natif. ── */
+/* ── LES FORMATS - largeur de mise en page 1080, sortie au format natif. ── */
 const FORMATS = {
   feed: { w: 1080, h: 1350, out: [1080, 1350], note: "Instagram / Facebook / TikTok photo (4:5)" },
   story: { w: 1080, h: 1920, out: [1080, 1920], note: "Story, Reel, TikTok (9:16)" },
@@ -59,7 +59,7 @@ const UI = {
   },
 };
 
-/* ── LES CONCEPTS — une douleur, une preuve, une action. `*mot*` = accent. ── */
+/* ── LES CONCEPTS - une douleur, une preuve, une action. `*mot*` = accent. ── */
 const CONCEPTS = [
   {
     id: "01-strategie",
@@ -111,7 +111,7 @@ const CONCEPTS = [
       h1: ["Un challenge raté coûte plus", "*que TradeVault à vie.*"],
       sub: "Un seul trade indiscipliné évité rembourse la licence.",
       left: "Un challenge raté",
-      leftFig: "200–600 $",
+      leftFig: "200-600 $",
       leftNote: "à chaque tentative",
       right: "TradeVault à vie",
       rightFig: "49 €",
@@ -122,7 +122,7 @@ const CONCEPTS = [
       h1: ["A failed challenge costs more", "*than TradeVault for life.*"],
       sub: "One undisciplined trade avoided pays for the license.",
       left: "A failed challenge",
-      leftFig: "$200–600",
+      leftFig: "$200-600",
       leftNote: "every single attempt",
       right: "TradeVault for life",
       rightFig: "€49",
@@ -191,7 +191,7 @@ const CONCEPTS = [
   },
 ];
 
-/* ── LE KIT PARTENAIRE — trois planches 4:5, assemblées en PDF. ── */
+/* ── LE KIT PARTENAIRE - trois planches 4:5, assemblées en PDF. ── */
 const KIT = {
   fr: {
     tag: "Kit partenaire",
@@ -288,7 +288,7 @@ body { font-family: Inter, system-ui, sans-serif; color: var(--text); -webkit-fo
 .num { font-family: "TV Num", Inter, sans-serif; font-variant-numeric: tabular-nums; font-weight: 800; }
 
 .poster { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 68px 72px 64px; background: var(--bg); }
-/* Le fond : une lueur menthe à 0,07, la trame qui s'efface — rien d'autre ne rayonne. */
+/* Le fond : une lueur menthe à 0,07, la trame qui s'efface - rien d'autre ne rayonne. */
 .poster::before { content: ""; position: absolute; inset: 0; pointer-events: none;
   background:
     radial-gradient(760px 560px at 86% -6%, rgb(var(--accent-rgb) / 0.07), rgb(var(--accent-rgb) / 0.025) 45%, transparent 70%),
@@ -322,7 +322,7 @@ h1 span { display: block; }
   background: #0c0d0f; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.14), 0 40px 100px rgb(0 0 0 / 0.7); }
 .phone .screen { border-radius: 52px; overflow: hidden; background-repeat: no-repeat; background-size: 100% auto; }
 .fade { position: absolute; left: 0; right: 0; bottom: -1px; height: 220px; background: linear-gradient(to bottom, rgb(5 6 7 / 0), var(--bg) 85%); z-index: 2; }
-/* La loupe : la MÊME capture, recadrée et agrandie — une carte qui flotte. */
+/* La loupe : la MÊME capture, recadrée et agrandie - une carte qui flotte. */
 .loupe { position: absolute; z-index: 3; border-radius: 30px; background-repeat: no-repeat; background-color: var(--plate);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1), 0 30px 70px rgb(0 0 0 / 0.75), 0 6px 18px rgb(0 0 0 / 0.6); }
 .loupe::after { content: ""; position: absolute; inset: 0; border-radius: 30px; box-shadow: inset 0 0 0 3px var(--ring); }

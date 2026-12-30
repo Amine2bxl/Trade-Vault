@@ -7,7 +7,7 @@ import {
 } from "@/domain/ai-limits";
 
 /**
- * La validation des charges utiles IA — les briques partagées.
+ * La validation des charges utiles IA - les briques partagées.
  *
  * `ai.functions.ts` et `coach.functions.ts` décrivaient chacun leur propre
  * `TradeSummary`, avec les mêmes champs et les mêmes plafonds recopiés. Deux
@@ -26,7 +26,7 @@ export function maxContextBytes(): number {
  *
  * `notes` est le champ qui portait tout le risque de coût : dix mille
  * caractères × cinq cents trades, c'était cinq mégaoctets de texte pour une
- * seule question. La note complète reste intacte en base et dans le journal —
+ * seule question. La note complète reste intacte en base et dans le journal -
  * c'est la COPIE envoyée au modèle qui est bornée.
  */
 export const TradeSummarySchema = z.object({
@@ -79,13 +79,13 @@ export const ConversationSchema = z
  *
  * POURQUOI EN PLUS des plafonds par champ. Les plafonds par champ sont une
  * multiplication : cinq cents trades fois la taille d'un trade. Chaque borne
- * peut sembler raisonnable isolément et leur produit ne l'est pas — et le jour
+ * peut sembler raisonnable isolément et leur produit ne l'est pas - et le jour
  * où quelqu'un ajoute un tableau au contexte, il n'aura aucune raison de
  * repenser au total. Cette borne-ci ne dépend d'aucun champ : elle survit à
  * l'évolution du schéma.
  *
  * REFUSE plutôt que de tronquer. Tronquer en silence ferait raisonner le coach
- * sur des données amputées sans que personne ne le sache — un coach qui affirme
+ * sur des données amputées sans que personne ne le sache - un coach qui affirme
  * « tu n'as jamais tradé le lundi » parce que les lundis ont été coupés est
  * pire qu'une erreur franche.
  */

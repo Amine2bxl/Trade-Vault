@@ -1,5 +1,5 @@
 /**
- * Local voice — Jarvis without a network call, a vendor or an API key.
+ * Local voice - Jarvis without a network call, a vendor or an API key.
  *
  * Two things separate this from a naive `speechSynthesis.speak(text)`:
  *
@@ -20,14 +20,14 @@
  * timbre metadata, only `name`, `lang` and `localService`.
  */
 const PREFERRED = [
-  // Microsoft Edge / Windows 11 neural voices — the closest local match.
+  // Microsoft Edge / Windows 11 neural voices - the closest local match.
   { re: /ryan.*(neural|online|natural)/i, score: 60 },
   { re: /(guy|christopher|eric|brandon).*(neural|online|natural)/i, score: 55 },
   { re: /thomas.*(neural|online|natural)/i, score: 50 },
   // Chrome's bundled Google voices.
   { re: /google uk english male/i, score: 48 },
   { re: /google us english/i, score: 34 },
-  // Apple — Daniel is the classic deep en-GB voice; Oliver/Arthur on newer OS.
+  // Apple - Daniel is the classic deep en-GB voice; Oliver/Arthur on newer OS.
   { re: /\b(daniel|arthur|oliver)\b/i, score: 46 },
   { re: /\balex\b/i, score: 38 },
   // Generic neural/enhanced male voices on any platform.
@@ -38,7 +38,7 @@ const PREFERRED = [
  * Les voix masculines françaises qui existent vraiment sur les appareils. En
  * conversation vocale, Jarvis répond dans la langue du trader : une réponse
  * française lue par une voix anglaise (« Daniel » qui écorche « pertes »)
- * ne se lit plus comme Jarvis — elle se lit comme un bug.
+ * ne se lit plus comme Jarvis - elle se lit comme un bug.
  */
 const PREFERRED_FR = [
   { re: /(henri|remy|rémy).*(neural|online|natural|multilingual)/i, score: 60 },
@@ -48,13 +48,13 @@ const PREFERRED_FR = [
   { re: /\b(male|homme)\b/i, score: 30 },
 ] as const;
 
-/** Voices that are audibly female or notably thin — never the coach. */
+/** Voices that are audibly female or notably thin - never the coach. */
 const AVOID =
   /\b(zira|hazel|susan|linda|samantha|karen|moira|tessa|fiona|victoria|amelie|female|aria|jenny|michelle|sonia|libby|caroline|eloise|serena|catherine|denise|julie|audrey|marie|virginie|aurelie|hortense|brigitte|celeste|coralie|vivienne|josephine|yvette)\b/i;
 
 /**
  * Pick the closest deep male voice from the browser's list, in the language
- * of the line (English by default — the checklist and every fixed line).
+ * of the line (English by default - the checklist and every fixed line).
  * Deterministic for a given list, so the voice never changes between sessions
  * on the same device.
  */

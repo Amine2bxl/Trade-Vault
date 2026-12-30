@@ -11,7 +11,7 @@ documents d'origine restent consultables dans l'historique git
 
 ## Avant le lancement
 
-Ce qui ne se prouve pas dans le code — validation humaine requise.
+Ce qui ne se prouve pas dans le code - validation humaine requise.
 
 | # | Point | Détail |
 | --- | --- | --- |
@@ -22,17 +22,17 @@ Ce qui ne se prouve pas dans le code — validation humaine requise.
 | L6 | Auth | Politique de mots de passe, protection des mots de passe divulgués (dashboard Supabase), vérification d'e-mail |
 | L7 | RGPD | Suppression de compte en place (`delete-account`) ; export des données à vérifier ; délivrabilité des e-mails Resend |
 | L8 | Mesure | Aucun outil d'analytics produit branché ; coût IA par utilisateur à estimer depuis `ai_agent_runs` ; aucun test de charge ni audit d'accessibilité |
-| L9 | **Synchro broker** | Poser `BROKER_CREDENTIALS_KEY` (≥ 32 caractères aléatoires) dans Vercel ; demander l'accès partenaire OAuth à Tradovate/NinjaTrader en permissions « Read Only » puis `TRADOVATE_CLIENT_ID` / `TRADOVATE_CLIENT_SECRET` (URL de retour `/brokers`) — sans eux, aucune connexion n'est possible ; tester avec un compte Tradovate démo : redirection, retour animé, import d'un aller-retour, formulaire ouvert, pas de doublon au second passage, reconnexion après expiration ; appliquer la migration `20261008120000_broker_sync.sql` |
+| L9 | **Synchro broker** | Poser `BROKER_CREDENTIALS_KEY` (≥ 32 caractères aléatoires) dans Vercel ; demander l'accès partenaire OAuth à Tradovate/NinjaTrader en permissions « Read Only » puis `TRADOVATE_CLIENT_ID` / `TRADOVATE_CLIENT_SECRET` (URL de retour `/brokers`) - sans eux, aucune connexion n'est possible ; tester avec un compte Tradovate démo : redirection, retour animé, import d'un aller-retour, formulaire ouvert, pas de doublon au second passage, reconnexion après expiration ; appliquer la migration `20261008120000_broker_sync.sql` |
 
-## Produit — ouvert
+## Produit - ouvert
 
 | Sujet | État constaté |
 | --- | --- |
-| Mémoire de Jarvis | Lecture branchée (`memory-select`) ; **extraction coupée** (`AI_MEMORY_EXTRACTION`) — l'activer en préproduction et mesurer le taux de rejet |
-| Conversations | Persistées en `localStorage`, **par appareil** — pas de synchronisation serveur |
+| Mémoire de Jarvis | Lecture branchée (`memory-select`) ; **extraction coupée** (`AI_MEMORY_EXTRACTION`) - l'activer en préproduction et mesurer le taux de rejet |
+| Conversations | Persistées en `localStorage`, **par appareil** - pas de synchronisation serveur |
 | Réponses en streaming | Absent (le transport RPC ne fait pas de SSE) |
 | Notifications jamais émises | `goal_completed`, `goal_milestone`, `trade_analyzed`, `daily_brief` : déclarées, sans émetteur (Daily Brief automatique non livré) |
-| Fondations IA | Routeur d'intentions (`modules/ai/router`), RAG (`ai_embeddings`), `ai_jobs`, catalogue `backend/ai.functions.ts` : sans consommateur — brancher ou retirer |
+| Fondations IA | Routeur d'intentions (`modules/ai/router`), RAG (`ai_embeddings`), `ai_jobs`, catalogue `backend/ai.functions.ts` : sans consommateur - brancher ou retirer |
 | Scale | Statistiques calculées côté client ; agrégats SQL/RPC + pagination à prévoir avant que le volume ne pèse |
 | Traductions | `fr` et `en` complets, seuls proposés (`offeredLanguages`) ; les dix autres langues restent lisibles pour qui les a déjà choisies |
 
@@ -43,7 +43,7 @@ mémoire → comportemental avancé (« what
 changed », contrefactuel). Rétention : bloc « Aujourd'hui », série de
 discipline, rappels pré-market, « Share my week ».
 
-## Croissance — intégrations et idées (2026-11-15)
+## Croissance - intégrations et idées (2026-11-15)
 
 Existant : calendrier économique façon Forex Factory, synchro Tradovate en
 lecture seule (en attente de l'accès partenaire, L9), saisonnalité de marché
@@ -63,14 +63,14 @@ Par ordre impact / effort :
 | G7 | **Discord** : webhook de la revue hebdomadaire, puis bot de communauté (classement de DISCIPLINE, opt-in) | La cible vit en Discord ; canal de parrainage | Moyen |
 | G8 | **Alertes Telegram** : rappel pré-market, « stop » après N pertes | Prolonge le push existant là où le trader regarde | Faible |
 | G9 | **Flux ICS** : annonces économiques et plan de séance dans l'agenda | Rétention quotidienne, coût quasi nul | Faible |
-| G10 | **Contexte de marché par trade** : régime de volatilité (VIX, ATR) et rapport COT de la CFTC | « Tu perds les jours de forte volatilité » — un diagnostic de plus, mêmes sources gratuites | Moyen |
+| G10 | **Contexte de marché par trade** : régime de volatilité (VIX, ATR) et rapport COT de la CFTC | « Tu perds les jours de forte volatilité » - un diagnostic de plus, mêmes sources gratuites | Moyen |
 | G11 | **Offre communautés et formateurs** : licences en lot pour un Discord ou une école de trading, vue mentor en lecture seule | Nouveau revenu B2B, acquisition par groupes entiers | Élevé |
 | G12 | **Affiliation** (Rewardful ou Tolt sur Stripe) + invitations Trustpilot à 30 jours d'usage | Industrialise les codes partenaires et la preuve sociale réelle | Faible |
 
 ## Acquisition et SEO
 
 1. **Accroche `<h1>`** : ne contient aucun mot-clé (« You know how to trade. /
-   You break your own rules… ») — décision de copy à prendre.
+   You break your own rules… ») - décision de copy à prendre.
 2. Search Console : soumettre `/fr`, vérifier la grappe `hreflang`, valider les
    données structurées, purger les caches d'aperçu social.
 3. Pages de contenu, par vagues : `/trading-journal`, `/fr/journal-de-trading`,
@@ -89,4 +89,4 @@ Par ordre impact / effort :
 | Design | 422 tailles `text-[Npx]` arbitraires, 61 couleurs hex dans le JSX, 33 keyframes pour 8 autorisées |
 | Types | 31 `as any` / `@ts-ignore` ; `no-unused-vars` et `no-explicit-any` en `warn` |
 | Build | Preset `@lovable.dev/vite-tanstack-config` opaque ; verrou lié à un registre npm privé |
-| Accessibilité | ~~Zoom verrouillé~~ — rendu au trader au lot 5 (viewport sans `user-scalable=no`, `lock-zoom.ts` retiré) ; le zoom automatique d'iOS sur un champ reste évité par les champs à 16 px sur téléphone |
+| Accessibilité | ~~Zoom verrouillé~~ - rendu au trader au lot 5 (viewport sans `user-scalable=no`, `lock-zoom.ts` retiré) ; le zoom automatique d'iOS sur un champ reste évité par les champs à 16 px sur téléphone |

@@ -3,14 +3,14 @@ import type { JarvisMode } from "@/shared/ui/JarvisNeural";
 import type { TKey } from "@/app/i18n/translations";
 
 /**
- * CE QUE FAIT JARVIS, EN UN MODE — la source du cœur neuronal.
+ * CE QUE FAIT JARVIS, EN UN MODE - la source du cœur neuronal.
  *
  * La conversation connaît déjà les faits : le micro est ouvert, la question
  * est partie, la réponse s'écrit, la voix parle. Ce module les traduit en
  * mode de fonctionnement (voir `shared/ui/neural/modes.ts`).
  *
  * Le serveur répond d'un bloc : il ne dit pas en direct s'il comprend, lit ou
- * vérifie. Les phases de réflexion suivent donc le temps écoulé — les bulles
+ * vérifie. Les phases de réflexion suivent donc le temps écoulé - les bulles
  * de `JarvisPresence` les présentent explicitement comme indicatives, sans
  * cocher des étapes ni annoncer une progression réelle du serveur.
  */
@@ -39,7 +39,7 @@ export interface JarvisActivityFacts {
   listening: boolean;
 }
 
-/** Le mode affiché — la voix d'abord, puis l'écriture, la réflexion, l'écoute. */
+/** Le mode affiché - la voix d'abord, puis l'écriture, la réflexion, l'écoute. */
 export function jarvisMode(f: JarvisActivityFacts): JarvisMode {
   if (f.speaking) return "speaking";
   if (f.writing) return "writing";
@@ -62,7 +62,7 @@ export const MODE_LABEL: Record<JarvisMode, TKey> = {
 
 /**
  * Le temps écoulé depuis que `active` est vrai, rafraîchi deux fois par
- * seconde — et seulement pendant ce temps-là : aucun minuteur au repos.
+ * seconde - et seulement pendant ce temps-là : aucun minuteur au repos.
  */
 export function useElapsed(active: boolean): number {
   const [elapsed, setElapsed] = useState(0);

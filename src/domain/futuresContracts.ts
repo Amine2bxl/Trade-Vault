@@ -1,11 +1,11 @@
 /**
- * LES CONTRATS FUTURES — une seule fiche technique, partagée par le
+ * LES CONTRATS FUTURES - une seule fiche technique, partagée par le
  * calculateur de taille, la fenêtre d'ajout de trade et Jarvis.
  *
  * ── POURQUOI ICI ───────────────────────────────────────────────────────────
  * « Combien je risque avec 3 MNQ et un stop de 12 points ? » est la question
  * la plus concrète qu'un trader NQ pose à Jarvis. Sans fiche partagée, le
- * modèle faisait la multiplication de tête — exactement ce que le produit
+ * modèle faisait la multiplication de tête - exactement ce que le produit
  * interdit (un chiffre inventé a l'aplomb d'un vrai), et la validation des
  * chiffres le signalait ensuite comme « non vérifié ». Le calcul vit donc dans
  * un module PUR, testé, et Jarvis le lit par l'outil `get_contract_math`.

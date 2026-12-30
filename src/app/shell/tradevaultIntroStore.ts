@@ -1,7 +1,7 @@
 /**
- * Qui retient l'intro LUNEA à l'écran.
+ * Qui retient l'intro TradeVault à l'écran.
  *
- * L'intro est UN écran unique, monté une fois à la racine (`LuneaIntro`). Les
+ * L'intro est UN écran unique, monté une fois à la racine (`TradeVaultIntro`). Les
  * portes de chargement de l'application (`LoadingScreen`) ne dessinent plus
  * rien d'elles-mêmes : elles « tiennent » l'intro tant qu'elles sont montées.
  * C'est ce qui supprime les à-coups : le voile pré-hydratation, la vérification
@@ -12,15 +12,15 @@
  * le moteur WebGL.
  */
 
-export interface LuneaIntroSnapshot {
+export interface TradeVaultIntroSnapshot {
   /** Nombre de portes de chargement actuellement montées. */
   holds: number;
   /** Message de la dernière porte, annoncé aux lecteurs d'écran. */
   message: string;
 }
 
-const SERVER: LuneaIntroSnapshot = { holds: 0, message: "" };
-let snapshot: LuneaIntroSnapshot = SERVER;
+const SERVER: TradeVaultIntroSnapshot = { holds: 0, message: "" };
+let snapshot: TradeVaultIntroSnapshot = SERVER;
 const listeners = new Set<() => void>();
 
 const emit = () => {
@@ -28,7 +28,7 @@ const emit = () => {
 };
 
 /** Retient l'intro ; la fonction retournée la relâche (idempotente). */
-export function holdLuneaIntro(message: string): () => void {
+export function holdTradeVaultIntro(message: string): () => void {
   snapshot = { holds: snapshot.holds + 1, message };
   emit();
   let released = false;
@@ -40,21 +40,21 @@ export function holdLuneaIntro(message: string): () => void {
   };
 }
 
-export function subscribeLuneaIntro(listener: () => void): () => void {
+export function subscribeTradeVaultIntro(listener: () => void): () => void {
   listeners.add(listener);
   return () => {
     listeners.delete(listener);
   };
 }
 
-export const getLuneaIntroSnapshot = (): LuneaIntroSnapshot => snapshot;
-export const getLuneaIntroServerSnapshot = (): LuneaIntroSnapshot => SERVER;
+export const getTradeVaultIntroSnapshot = (): TradeVaultIntroSnapshot => snapshot;
+export const getTradeVaultIntroServerSnapshot = (): TradeVaultIntroSnapshot => SERVER;
 
 /* ── QUAND L'INTRO PEUT PARTIR ───────────────────────────────────────────
    La première entrée de l'onglet garde la mise en scène entière : présence
    minimale, puis le symbole construit (ou l'attente plafonnée). Une fois vue
    dans cet onglet, l'intro ne retient plus rien : elle part dès que
-   l'application est prête — même image, aucune seconde imposée (D-028). */
+   l'application est prête - même image, aucune seconde imposée (D-028). */
 
 /** Présence minimale, depuis l'apparition : le symbole a le temps de se construire. */
 export const INTRO_MIN_VISIBLE_MS = 1700;

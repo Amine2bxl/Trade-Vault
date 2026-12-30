@@ -3,14 +3,14 @@ import { currenciesForSymbol } from "@/domain/instrumentCurrency";
 import { newYorkDay } from "./market";
 
 /**
- * LES SOURCES DE CONTEXTE BRANCHÉES — le point d'extension prévu par le
+ * LES SOURCES DE CONTEXTE BRANCHÉES - le point d'extension prévu par le
  * Context Engine (`registerContextSource`), enfin utilisé.
  *
  * Le domaine « marché » produisait un avertissement « non branché » : Jarvis
  * répondait à « quelles news aujourd'hui ? » qu'il ne voyait pas le calendrier,
  * alors que la page Actualités éco le lisait dans la même base. Brancher la
  * source lève l'avertissement et prépare la lecture AVANT le premier appel
- * modèle — sans toucher au moteur.
+ * modèle - sans toucher au moteur.
  *
  * Appelé par `askCoach` seulement : un enregistrement au chargement du module
  * remplirait le registre global dans chaque test qui importe les outils.
@@ -32,7 +32,7 @@ function brancherCalendrier(): () => void {
     tools: ["get_economic_calendar"],
     prefetch: (route) => {
       const p = route.entities.period;
-      // Sans période nommée : aujourd'hui et demain à New York — « les
+      // Sans période nommée : aujourd'hui et demain à New York - « les
       // prochaines heures » franchissent souvent minuit.
       const since = p?.since ?? newYorkDay(0);
       const until = p?.until ?? newYorkDay(1);

@@ -3,7 +3,7 @@
 Journal des changements **structurels** (pas des features ni des correctifs,
 qui vivent dans l'historique git et les PR).
 
-## 2026-11-29 — Synchro des backtests (fondations), extension Chrome
+## 2026-11-29 - Synchro des backtests (fondations), extension Chrome
 
 - **Un trade par ordre d'entrée** (`modules/platforms/executions.ts`, D-010) :
   l'extension ne fusionne plus les entrées d'un instrument ; relevés
@@ -23,7 +23,7 @@ qui vivent dans l'historique git et les PR).
 - **Extension MV3** `extension/` + ingestion `/api/platforms/*` + Réglages →
   Plateformes connectées. **Détecteur générique** : tout site de backtest
   activé par le trader (texte des notifications et lignes d'ordres, horloge du
-  rejeu) ; plateforme = nom d'hôte (`backtest_any_site`) —
+  rejeu) ; plateforme = nom d'hôte (`backtest_any_site`) -
   [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).
 - **Fenêtre de validation** ouverte seule à chaque trade clos, panneau
   latéral (Review / Journal / Settings), lien `/journal?trade=` vers le
@@ -32,10 +32,10 @@ qui vivent dans l'historique git et les PR).
   TradeVault : compte au choix (D-007), journal, calendrier, confirmation
   visuelle ; `/api/platforms/accounts`, `/api/platforms/account`, `?month=`.
 
-## 2026-11-25 — Moteur de capture, respect du plan, liens entre pages
+## 2026-11-25 - Moteur de capture, respect du plan, liens entre pages
 
 - **Moteur de capture** : un seul chemin pour screenshots, notes et dictée.
-  Fournisseurs IA : images jointes (`AIMessage.images`, `supportsVision` —
+  Fournisseurs IA : images jointes (`AIMessage.images`, `supportsVision` -
   Gemini, Anthropic, OpenAI). `backend/capture.functions.analyzeCapture` (relit
   les captures avec le client du trader, empreinte sha256 = cache, plafond
   horaire, coupe-circuit `AI_CAPTURE=off`) ; `domain/capture` (provenance par
@@ -50,7 +50,7 @@ qui vivent dans l'historique git et les PR).
 - **Production** : migrations du 2026-11-22 et `lifetime_license` appliquées ;
   types Supabase régénérés.
 
-## 2026-11-22 — Plan contre exécution, Mode Terminal, setups manqués honnêtes
+## 2026-11-22 - Plan contre exécution, Mode Terminal, setups manqués honnêtes
 
 - **Prévu figé** : `trade_intent` porte les niveaux du plan de séance
   (`planned_*`) et le stop/cible posés (`initial_*`) ; le prévu ne s'écrit
@@ -65,7 +65,7 @@ qui vivent dans l'historique git et les PR).
   journalisée, pause proposée. Le verrou ne bloque jamais l'enregistrement
   d'un trade réel.
 - **Mode Terminal** : la checklist d'origine (juillet 2026) rendue en vue
-  plein écran du même moteur — voix FR/EN réglable (`clipFirst` pour les
+  plein écran du même moteur - voix FR/EN réglable (`clipFirst` pour les
   clips pré-rendus), sons d'origine, sous-titres. Exception de design
   documentée (§4).
 - **Setups manqués** : raisons fermées, classes, R hypothétique ; seuls les
@@ -73,7 +73,7 @@ qui vivent dans l'historique git et les PR).
   `20261122130000_missed_setup_model`.
 - **Défauts par compte** du formulaire de trade (`user_preferences`).
 
-## 2026-11-15 — Chaque bouton d'offre mène à son paiement
+## 2026-11-15 - Chaque bouton d'offre mène à son paiement
 
 - Page de paiement Stripe aux couleurs de TradeVault, réglée par session
   (`checkoutBranding`, `backend/billing.server.ts`) : fond `#050607`, bouton
@@ -87,7 +87,7 @@ qui vivent dans l'historique git et les PR).
   offre (avant l'onboarding, qui reprend au retour). Dans l'app, tous les
   verrous passaient déjà par la même fenêtre d'achat.
 
-## 2026-11-15 — Pages en un temps, pleine largeur, onboarding épuré
+## 2026-11-15 - Pages en un temps, pleine largeur, onboarding épuré
 
 - **Chargement en un temps** : plus de squelettes de page (`PageLoader` :
   rien pendant 320 ms, puis un anneau) ; conversations Jarvis lues de façon
@@ -104,10 +104,10 @@ qui vivent dans l'historique git et les PR).
 - **Paiement** : crypto retirée de l'interface (le serveur garde la route
   pour les anciens accès) ; carte d'achat en deux colonnes, sans défilement.
 - **Onboarding** : cadre épuré (plus de codes ni de fiche « TRADER FILE »),
-  portrait en pastilles ; ses effets reviennent partout — `TraceRing`
+  portrait en pastilles ; ses effets reviennent partout - `TraceRing`
   (liseré tracé) et `--tv-sky` (ciel de points fixes).
 
-## 2026-11-15 — Analytics gratuit, carte d'achat, lumière sous les blocs
+## 2026-11-15 - Analytics gratuit, carte d'achat, lumière sous les blocs
 
 - **Analytics ouvert au gratuit** (décision du propriétaire) : retiré de
   `PAGE_TIER` et des capacités ; le gratuit voit CE QU'IL FAIT, le payant
@@ -122,7 +122,7 @@ qui vivent dans l'historique git et les PR).
   tombait derrière la barre d'onglets et la première carte) et lumière douce
   sous les cartes de contenu (`--tv-card-glow`, alpha ≤ 0.3, testé).
 
-## 2026-11-15 — Page de paiement épurée, lueur d'ambiance
+## 2026-11-15 - Page de paiement épurée, lueur d'ambiance
 
 - Page Abonnement réduite à trois blocs : l'état avec SES chiffres (compteur
   du mois, P&L net de ses trades marqués d'une erreur avec leur nombre, sans
@@ -136,7 +136,7 @@ qui vivent dans l'historique git et les PR).
   plafonné à 0.08 par `tests/liquidGlass.test.ts`. AGENTS.md,
   DESIGN_SYSTEM.md et la skill `theme` mis à jour.
 
-## 2026-11-15 — Page Abonnement refaite, parcours de paiement vérifiés
+## 2026-11-15 - Page Abonnement refaite, parcours de paiement vérifiés
 
 - Page Abonnement : carte d'adhésion par état, compteur du mois (gratuit,
   `tradesThisMonth`), offres ou passage mensuel → licence, ce que chaque
@@ -151,9 +151,9 @@ qui vivent dans l'historique git et les PR).
   et Stripe simulés au niveau HTTP (pas de `mock.module`, qui fuit entre
   fichiers sous Bun).
 - Stratégie commerciale (`PRODUCT.md`) et pistes de croissance
-  (`ROADMAP.md`, G1–G12).
+  (`ROADMAP.md`, G1-G12).
 
-## 2026-11-15 — Vitrine Liquid et deux offres (9 €/mois, 49 € à vie)
+## 2026-11-15 - Vitrine Liquid et deux offres (9 €/mois, 49 € à vie)
 
 - Offre : le mensuel revient (`elite_monthly`, 9 €/mois, sans engagement) à
   côté de la licence à vie (49 €, une fois) ; les deux ouvrent `elite`.
@@ -169,12 +169,12 @@ qui vivent dans l'historique git et les PR).
   `LifetimeOffer`), modale d'achat à deux offres, mur d'aperçu au tarif
   vendu, page Abonnement juste pour une licence ; les « 20 € » écrits en dur
   dans les traductions sont retirés.
-- Vitrine : refaite au langage Liquid (lot L9) — héros centré, bento,
+- Vitrine : refaite au langage Liquid (lot L9) - héros centré, bento,
   boucle en quatre gestes, tarifs à deux offres. Captures refaites au banc
   `/dev/ui` ; `montecarlo`, `missed`, `news` retirées (plus montées).
   ~22 Ko de CSS mort et 283 clés de dictionnaire orphelines supprimés.
 
-## 2026-11-14 — Analyses complètes rétablies et enrichies
+## 2026-11-14 - Analyses complètes rétablies et enrichies
 
 - À la demande du propriétaire, la page d'Analyses d'origine revient en
   entier (trois vues, barre Profit factor, sept indicateurs, courbe,
@@ -187,7 +187,7 @@ qui vivent dans l'historique git et les PR).
   (`NextTradesPanel`).
 - Migration `market_history` appliquée en production.
 
-## 2026-11-14 — Analyses simplifiées : une page, des réponses
+## 2026-11-14 - Analyses simplifiées : une page, des réponses
 
 - Une seule vue (fin des onglets Vue d'ensemble / Exécution / Timing) :
   Résultats, Ce qui marche, La suite. Plus de Sharpe, Sortino, Kelly,
@@ -201,7 +201,7 @@ qui vivent dans l'historique git et les PR).
   `ResearchNotes`, `useResearchNotes`, `store/research` ; les données de la
   table des notes de recherche restent en base.
 
-## 2026-11-14 — Analyses : l'ancienne et la nouvelle vue réunies
+## 2026-11-14 - Analyses : l'ancienne et la nouvelle vue réunies
 
 - Vue d'ensemble en trois sections ordonnées, une seule matière
   (`.dash-panel`) : bande de 8 chiffres ; Performance (courbe + drawdown,
@@ -214,7 +214,7 @@ qui vivent dans l'historique git et les PR).
 - La barre « Profit factor » au-dessus des vues est retirée (le chiffre est
   dans la bande, avec gagné/perdu).
 
-## 2026-11-14 — Réglages et boîte de réception allégés
+## 2026-11-14 - Réglages et boîte de réception allégés
 
 - `SettingsRow` : l'aide passe derrière un ⓘ à côté du libellé (`InfoTip`) ;
   la zone de danger garde ses avertissements écrits (contexte de ton du
@@ -222,7 +222,7 @@ qui vivent dans l'historique git et les PR).
 - Boîte de réception : le texte d'une notification tient sur une ligne, le
   détail complet s'ouvre au clic.
 
-## 2026-11-14 — Saisonnalité de marché mesurée
+## 2026-11-14 - Saisonnalité de marché mesurée
 
 - Nouvelle source : `modules/market-history` (chaîne Yahoo → Stooq → FRED,
   validation, contrôle croisé), cron quotidien `market-history`, tables
@@ -234,7 +234,7 @@ qui vivent dans l'historique git et les PR).
   affichée) et « Mon journal ». Le jeu de chiffres saisonniers écrit à la
   main (`ASSET_SEASONALITY`) est supprimé.
 
-## 2026-11-14 — Recherche ⌘K et filtres à deux gestes
+## 2026-11-14 - Recherche ⌘K et filtres à deux gestes
 
 - Palette ⌘K : une surface centrée (champ, lignes de 40 px avec logos et
   P&L, touches en pied) ; elle se calait en haut à gauche dans un cadre vide.
@@ -245,7 +245,7 @@ qui vivent dans l'historique git et les PR).
   réception (catégories, non lus) rejoignent Journal, Calendrier éco et
   Saisonnalité.
 
-## 2026-11-14 — Barre d'app sans titres, tableau de bord en trois panneaux
+## 2026-11-14 - Barre d'app sans titres, tableau de bord en trois panneaux
 
 - `PageHead` : plus de grand titre (il répétait l'onglet et le sélecteur) ni
   de barre compacte ; nom de page en `sr-only`. Mobile : barre d'app (compte
@@ -259,11 +259,11 @@ qui vivent dans l'historique git et les PR).
   d'abord un chargement sans la ref restait blanche (Objectifs).
 - Objectifs : échec de chargement affiché avec « réessayer », renvoi vers le
   compte qui porte le plan.
-- Calendrier : plancher des cellules en rem (3,5 rem) — un mois de six
+- Calendrier : plancher des cellules en rem (3,5 rem) - un mois de six
   semaines tient sans défiler. Calendrier éco : tableau à la hauteur de son
   contenu, provenance au survol du badge.
 
-## 2026-11-14 — Densité de l'app, bureau compris
+## 2026-11-14 - Densité de l'app, bureau compris
 
 - La couche `html.tv-app` couvre aussi le bureau : base fluide
   (`clamp(13.5px, 10px + 0.3vw, 15px)`), échelle et rayons resserrés, champs
@@ -271,12 +271,12 @@ qui vivent dans l'historique git et les PR).
 - `density` resserré (`p-3 md:p-4`, `p-2.5 md:p-3`, `p-4 md:p-5`, écarts
   `gap-2 md:gap-3`) ; 52 rembourrages de carte codés en dur alignés.
 - Tableau de bord du bureau : rangée de la courbe plafonnée à 300 px, quatre
-  chiffres en bandes fines, seconde rangée limitée à six trades — un grand
+  chiffres en bandes fines, seconde rangée limitée à six trades - un grand
   écran montre la même composition.
 
-## 2026-11-14 — Densité mobile
+## 2026-11-14 - Densité mobile
 
-- Couche unique `html.tv-app` (fin de `styles.css`) : base 13–14 px sur
+- Couche unique `html.tv-app` (fin de `styles.css`) : base 13-14 px sur
   téléphone, échelle `--tv-t-*` et rayons resserrés, barre du bas de 56 px,
   héros et disques d'action plus petits. Bureau et vitrine inchangés.
 - Les bulles flottantes du compte et de Jarvis quittent le bas d'écran pour
@@ -284,7 +284,7 @@ qui vivent dans l'historique git et les PR).
 - Viewport `maximum-scale=1` posé par l'app seule : champs à 13,5 px sans
   zoom de saisie iOS.
 
-## 2026-11-14 — Logos d'instruments, symbole au choix, téléphone allégé
+## 2026-11-14 - Logos d'instruments, symbole au choix, téléphone allégé
 
 - Chaque instrument porte son logo (`trading/SymbolLogo` ; table unique
   `trading/symbolCatalog.ts`, images et licences dans `src/assets/symbols/`).
@@ -296,7 +296,7 @@ qui vivent dans l'historique git et les PR).
   détail), phrase d'intention des pages, sous-titres de cartes et détail de
   la page Brokers réservés au bureau ; aide d'un réglage sur une ligne.
 
-## 2026-11-02 — Retour au langage Liquid d'avant le mouvement
+## 2026-11-02 - Retour au langage Liquid d'avant le mouvement
 
 - À la demande du propriétaire, l'interface revient exactement à son état du
   commit `e36f7d8` : sont annulés le mouvement Revolut / iOS (`673e626` :
@@ -307,7 +307,7 @@ qui vivent dans l'historique git et les PR).
 - Le reste est conservé : pages qui tiennent à l'écran, licence à vie à
   20 €, application Windows / macOS.
 
-## 2026-10-31 — Langage « Liquid » (verre iOS 27 + matière Revolut)
+## 2026-10-31 - Langage « Liquid » (verre iOS 27 + matière Revolut)
 
 - Nouveau langage par défaut : verre (jetons `--tv-glass-*`, flou porté par
   `::before`, replis opaques) réservé à la couche de navigation ; papier peint
@@ -322,7 +322,7 @@ qui vivent dans l'historique git et les PR).
   verre (jamais sur une carte, toujours un repli) et l'absence de halo. Spec :
   `docs/superpowers/specs/2026-10-31-liquid-design-language-design.md`.
 
-## 2026-10-31 — La checklist devient le plan de séance
+## 2026-10-31 - La checklist devient le plan de séance
 
 - `features/checklist/` refondu en trois écrans : **Plan** (valeurs écrites :
   biais, cible, zone, invalidation, risque, trades max, état), **Séance** (plan
@@ -360,7 +360,7 @@ qui vivent dans l'historique git et les PR).
   pré-remplit `TradeModal` (sens, risque, état, plan, réflexion, erreurs) et
   le formulaire des setups manqués (R estimé par les niveaux, leçon).
 
-## 2026-10-20 — Laboratoire Monte Carlo et projection de stratégie
+## 2026-10-20 - Laboratoire Monte Carlo et projection de stratégie
 
 - Extension pure `modules/probability/strategy.ts` (`strategy_projection_v1`) :
   bootstrap de R nets ou métriques exactes, 10 000 trajectoires reproductibles,
@@ -371,7 +371,7 @@ qui vivent dans l'historique git et les PR).
   import CSV via le parseur partagé. Plans locaux isolés par sous-compte et
   utilisateur, conservation de la distribution empirique pour les variantes.
 
-## 2026-10-19 — Synchro live multi-appareils, palier 1
+## 2026-10-19 - Synchro live multi-appareils, palier 1
 
 - Moyeu unique `store/liveSync.ts` : un canal Realtime par compte pour toutes
   les tables du compte, rattrapage après coupure ou retour d'onglet ; les trois
@@ -386,9 +386,9 @@ qui vivent dans l'historique git et les PR).
 - Migration `20261019120000_live_sync_all_tables`. Spec et plan :
   `docs/superpowers/`.
 
-## 2026-10-18 — Pop-up unique, annonces par trade, primitives de saisie et de réglages
+## 2026-10-18 - Pop-up unique, annonces par trade, primitives de saisie et de réglages
 
-- Notifications : un seul pop-up (`policy.shouldInterrupt` — annonce à fort
+- Notifications : un seul pop-up (`policy.shouldInterrupt` - annonce à fort
   impact, une heure avant, devises du trader via `domain/instrumentCurrency`),
   plus de toast automatique ; catégories du compte appliquées par l'adaptateur
   `allow` du moteur (`modules/notifications/preferences.ts`).
@@ -400,7 +400,7 @@ qui vivent dans l'historique git et les PR).
   Setups) et `SettingsGroup` / `SettingsRow` / `SettingsAction` / `Toggle`
   (toutes les pages de paramètres).
 
-## 2026-10-17 — Application montée une fois, onboarding qui configure
+## 2026-10-17 - Application montée une fois, onboarding qui configure
 
 - `App` est hébergée une seule fois par la racine (`AppHost`, `routes/__root.tsx`) ;
   `/` et `/$page` ne rendent plus que leur contenu serveur. Avant, chaque
@@ -412,11 +412,11 @@ qui vivent dans l'historique git et les PR).
   traduites par chaque surface. Alias `/login`, `/signup`, `/register`… vers
   `/?auth=…` (`utils/pageUrl.ts`).
 - Onboarding refondu : séquence cinématique avec son, et chaque réponse écrit
-  un réglage réel — compte principal (nom, type, capital, devise), règles de
+  un réglage réel - compte principal (nom, type, capital, devise), règles de
   trading, profil (une seule faiblesse, vocabulaire de la checklist), thème,
   langue (`features/onboarding/onboardingPlan.ts`).
 
-## 2026-10-16 — Chiffres de référence et entrée d'onboarding
+## 2026-10-16 - Chiffres de référence et entrée d'onboarding
 
 - Toutes les valeurs chiffrées et leurs libellés utilisent désormais Inter
   ExtraBold/tabulaire via `--font-figure`, y compris les champs numériques.
@@ -430,7 +430,7 @@ qui vivent dans l'historique git et les PR).
   fond de données statique, pulse de marché, verrouillage tracé des choix et
   mini-dashboard dans la séquence finale.
 
-## 2026-10-08 — Synchro broker, sous-comptes, langage Lucid
+## 2026-10-08 - Synchro broker, sous-comptes, langage Lucid
 
 - Nouveau moteur `src/modules/brokers/` (pur) et frontière serveur
   `backend/brokers.functions.ts`, `broker-sync.server.ts`,
@@ -464,7 +464,7 @@ qui vivent dans l'historique git et les PR).
   cron `broker-sync` déplacé avant la clôture CME (deux créneaux) ; événement
   `tv:open-import` (ouvrir l'import CSV depuis une page).
 
-## 2026-10-02 — Jarvis : chaîne d'intelligence (LOT 2)
+## 2026-10-02 - Jarvis : chaîne d'intelligence (LOT 2)
 
 - Une seule chaîne pour une question posée à Jarvis :
   `modules/ai/agents/coach.orchestrator.ts` (route → plan de contexte →
@@ -481,7 +481,7 @@ qui vivent dans l'historique git et les PR).
   télémétrie ; l'écriture retombe sur les colonnes historiques tant qu'elle
   n'est pas appliquée).
 
-## 2026-09-30 — Restructuration complète du dépôt
+## 2026-09-30 - Restructuration complète du dépôt
 
 Zéro changement fonctionnel : déplacements, imports, chemins lus par les tests,
 suppressions prouvées. Base : `79ae1ff`.

@@ -4,15 +4,15 @@ import { serviceClient } from "@/backend/billing.server";
 import type { AnyClient } from "./trades";
 
 /**
- * LES OUTILS « MARCHÉ » DE JARVIS — ce qui lui manquait pour parler NQ.
+ * LES OUTILS « MARCHÉ » DE JARVIS - ce qui lui manquait pour parler NQ.
  *
  * Deux lectures, toutes deux sans écriture et sans donnée inventée :
  *
- *   • `get_contract_math` — l'arithmétique d'un contrat (points ↔ ticks ↔
+ *   • `get_contract_math` - l'arithmétique d'un contrat (points ↔ ticks ↔
  *     dollars, taille de position). Calcul PUR (`domain/futuresContracts`) :
  *     le modèle ne multiplie plus de tête, et chaque chiffre de sa réponse se
  *     retrouve dans une sortie d'outil, donc passe la validation.
- *   • `get_economic_calendar` — le calendrier économique DÉJÀ synchronisé dans
+ *   • `get_economic_calendar` - le calendrier économique DÉJÀ synchronisé dans
  *     `economic_events` (la page Actualités éco lit la même table). Jarvis
  *     répondait « je ne vois pas le calendrier » à « quelles news aujourd'hui
  *     ? » : la donnée était en base, simplement pas branchée.
@@ -25,13 +25,13 @@ import type { AnyClient } from "./trades";
 export const getContractMath: ToolDefinition = {
   name: "get_contract_math",
   description:
-    "Deterministic CME futures arithmetic — use it for EVERY tick/point/dollar/contract " +
+    "Deterministic CME futures arithmetic - use it for EVERY tick/point/dollar/contract " +
     `figure instead of computing it yourself. Contracts: ${Object.keys(FUTURES_SPECS).join(", ")} ` +
     "(continuous or dated symbols like NQ1!, NQZ5 work). Give `symbol` plus a distance as " +
     "`points`, `ticks` or `dollars` (with optional `contracts`, default 1) to convert it; " +
     "give `riskDollars` + `stopPoints` to size a position (max contracts, and the same risk " +
     "in the micro/mini twin). `symbol` alone returns the contract specs (tick size, tick " +
-    "value, point value). CFDs such as NAS100 are not covered — say so.",
+    "value, point value). CFDs such as NAS100 are not covered - say so.",
   inputSchema: {
     type: "object",
     properties: {
@@ -69,12 +69,12 @@ const timeFmt = new Intl.DateTimeFormat("en-GB", {
   hour12: false,
 });
 
-/** La journée new-yorkaise d'aujourd'hui (+ N jours) — celle du calendrier. */
+/** La journée new-yorkaise d'aujourd'hui (+ N jours) - celle du calendrier. */
 export function newYorkDay(offset = 0, now: Date = new Date()): string {
   return shiftDay(dateFmt.format(now), offset);
 }
 
-/** Une date `YYYY-MM-DD` décalée de N jours, calculée en UTC pur — sans
+/** Une date `YYYY-MM-DD` décalée de N jours, calculée en UTC pur - sans
  *  `toISOString().slice()` sur une date LOCALE, qui glisse d'un fuseau à l'autre. */
 function shiftDay(day: string, n: number): string {
   const [y, m, d] = day.split("-").map(Number);
@@ -154,7 +154,7 @@ const day = (v: unknown) =>
 export const getEconomicCalendar: ToolDefinition = {
   name: "get_economic_calendar",
   description:
-    "Read the economic calendar (same data as LUNEA's Economic News page): scheduled " +
+    "Read the economic calendar (same data as TradeVault's Economic News page): scheduled " +
     "releases with New York time (America/New_York), currency, impact, forecast, previous and " +
     "actual once published. Args: `date` (YYYY-MM-DD) or `since`+`until` (max 14 days), " +
     "`impact` ('high' default = high only, 'medium' = high+medium, 'all'), `currencies` " +

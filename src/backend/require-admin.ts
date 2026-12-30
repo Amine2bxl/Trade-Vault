@@ -7,7 +7,7 @@ import { isAdminEmail } from "./admin-access";
  *
  * POURQUOI ELLE EXISTE. La page de diagnostic `/dev/ai` n'était protégée que
  * par l'absence de lien vers elle et une balise `noindex`. Ses deux server
- * functions — `aiRuntimeStatus` et `aiRuntimeProbe` — n'avaient AUCUN
+ * functions - `aiRuntimeStatus` et `aiRuntimeProbe` - n'avaient AUCUN
  * middleware : n'importe qui, sans même être authentifié, pouvait les appeler
  * directement. `aiRuntimeStatus` révélait quels fournisseurs d'IA sont
  * configurés et l'état de leurs disjoncteurs ; `aiRuntimeProbe` déclenchait un
@@ -15,7 +15,7 @@ import { isAdminEmail } from "./admin-access";
  * voulait.
  *
  * Une server function est un point d'entrée HTTP comme un autre. Cacher la
- * page qui l'appelle ne la protège pas — seule cette garde le fait.
+ * page qui l'appelle ne la protège pas - seule cette garde le fait.
  *
  * Chaîne après `requireSupabaseAuth` : la requête est donc déjà authentifiée
  * (jeton vérifié auprès de Supabase, pas seulement décodé) quand on compare

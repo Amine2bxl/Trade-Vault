@@ -54,7 +54,7 @@ import {
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * RÉGLAGES — TOUT SUR UNE PAGE (D-030).
+ * RÉGLAGES - TOUT SUR UNE PAGE (D-030).
  *
  * Quatre groupes l'un sous l'autre, dans l'ordre où on les cherche :
  *   1. Préférences    langue, devise, capital de départ, objectif mensuel ;
@@ -377,7 +377,7 @@ export default function Settings({
                   onBlur={handleTargetBlur}
                   min={0}
                   step={0.5}
-                  placeholder="—"
+                  placeholder="-"
                   className={cn(FIELD_BASE, "tv-figure h-10 pr-8")}
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">

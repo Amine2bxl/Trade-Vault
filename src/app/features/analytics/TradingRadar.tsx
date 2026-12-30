@@ -16,12 +16,12 @@ import { formatPct } from "@/domain/tradeCalcs";
 import { useChartAnimation } from "@/app/trading/chartTheme";
 
 /**
- * LE PROFIL DE TRADING — un radar hexagonal, six axes.
+ * LE PROFIL DE TRADING - un radar hexagonal, six axes.
  *
  * Chaque axe est une note de 0 à 100 calculée à partir d'un indicateur déjà
  * connu de la page : taux de réussite, profit factor, ratio gain/perte, R
  * moyen, régularité, part de trades sans erreur. La valeur réelle est écrite
- * sous chaque axe — le dessin ne remplace pas le chiffre, il le rend lisible
+ * sous chaque axe - le dessin ne remplace pas le chiffre, il le rend lisible
  * d'un coup d'œil. Aucun nouvel indicateur n'est inventé ici.
  */
 
@@ -60,31 +60,31 @@ export function TradingRadar({
       {
         key: "winRate",
         label: t("analytics.winRateLabel"),
-        value: wr === null ? "—" : formatPct(wr),
+        value: wr === null ? "-" : formatPct(wr),
         score: wr === null ? 0 : clamp(wr * 100),
       },
       {
         key: "profitFactor",
         label: t("analytics.profitFactor"),
-        value: pf === null ? "—" : pf.toFixed(2),
+        value: pf === null ? "-" : pf.toFixed(2),
         score: pf === null ? 0 : clamp((pf / 3) * 100),
       },
       {
         key: "payoff",
         label: t("quant.payoff"),
-        value: payoffRatio === null ? "—" : payoffRatio.toFixed(2),
+        value: payoffRatio === null ? "-" : payoffRatio.toFixed(2),
         score: payoffRatio === null ? 0 : clamp((payoffRatio / 3) * 100),
       },
       {
         key: "avgR",
         label: t("dashboard.avgRR"),
-        value: avgR === null ? "—" : `${avgR >= 0 ? "+" : ""}${avgR.toFixed(2)}R`,
+        value: avgR === null ? "-" : `${avgR >= 0 ? "+" : ""}${avgR.toFixed(2)}R`,
         score: avgR === null ? 0 : clamp(((avgR + 1) / 2.5) * 100),
       },
       {
         key: "consistency",
         label: t("quant.consistency"),
-        value: consistency === null ? "—" : `${consistency.toFixed(0)}/100`,
+        value: consistency === null ? "-" : `${consistency.toFixed(0)}/100`,
         score: consistency === null ? 0 : clamp(consistency),
       },
       {

@@ -1,4 +1,4 @@
--- Accès offert (« comp ») — donner le premium sans paiement.
+-- Accès offert (« comp ») - donner le premium sans paiement.
 --
 -- Le propriétaire doit pouvoir ouvrir l'accès complet à un influenceur, à un
 -- collègue ou à lui-même, sans passer par Stripe et sans bricoler une ligne à

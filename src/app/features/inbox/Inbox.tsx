@@ -89,7 +89,7 @@ function groupIndex(date: Date): number {
   return GROUPS.findIndex((g) => d <= g.max);
 }
 
-/** « il y a 12 min », « hier, 14:05 », « 3 sept. » — lisible d'un coup d'œil. */
+/** « il y a 12 min », « hier, 14:05 », « 3 sept. » - lisible d'un coup d'œil. */
 function whenLabel(iso: string, lang: string, justNow: string): string {
   const d = new Date(iso);
   const diff = Date.now() - d.getTime();
@@ -116,11 +116,11 @@ const needsAttention = (n: AppNotification) =>
  * `modules/notifications` (cadence par événement, déduplication en base,
  * expiration, popups en contexte seulement) ; la page, elle :
  *
- *   1. MET EN TÊTE CE QUI DEMANDE UNE ACTION — les alertes non lues
+ *   1. MET EN TÊTE CE QUI DEMANDE UNE ACTION - les alertes non lues
  *      d'avertissement ou plus, en cartes pleines avec leur plan d'action et
  *      le bouton qui mène au bon endroit ;
  *   2. DIT POURQUOI chaque notification existe (« Pourquoi : 3 pertes
- *      d'affilée ») — on ne se demande plus d'où elle sort ;
+ *      d'affilée ») - on ne se demande plus d'où elle sort ;
  *   3. RANGE LE RESTE PAR JOUR, lu en gris, non lu marqué d'un point ;
  *   4. COMPTE JUSTE : toutes les non lues sont chargées, le chiffre de la
  *      page est celui du badge, et « tout marquer comme lu » vide les deux.
@@ -136,7 +136,7 @@ export default function Inbox() {
   const { user } = useAuth();
   // EN UN TEMPS : la page s'ouvre sur la liste préchargée (`inboxCache`),
   // puis se met à jour en silence. Sans cache, rien ne s'affiche le temps du
-  // chargement — pas de squelette — et la liste entre d'un seul geste.
+  // chargement - pas de squelette - et la liste entre d'un seul geste.
   const [notifs, setNotifs] = useState<AppNotification[]>(() => cachedInbox(user?.id) ?? []);
   const [loading, setLoading] = useState(() => !cachedInbox(user?.id));
   // Filtres mémorisés, comme partout : la boîte rouvre sur le même tri.
@@ -221,7 +221,7 @@ export default function Inbox() {
   );
 
   /* UNE REQUÊTE, PAS N. En vue « toutes » ou « non lues », on marque TOUTES
-     les non lues du compte en base — pas seulement celles affichées. */
+     les non lues du compte en base - pas seulement celles affichées. */
   const markAllRead = useCallback(async () => {
     if (!user?.id) return;
     if (categories.length === 0) {
@@ -575,7 +575,7 @@ export function Row({
   );
 }
 
-/** Rien à lire — et ce qui fera apparaître quelque chose ici. */
+/** Rien à lire - et ce qui fera apparaître quelque chose ici. */
 function EmptyState({ filtered }: { filtered: boolean }) {
   const { t } = useT();
   return (

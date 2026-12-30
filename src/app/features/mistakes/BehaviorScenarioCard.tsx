@@ -7,7 +7,7 @@ import { stopAfterLossesScenario } from "@/modules/research";
 import { Badge, Card, SelectPicker } from "@/shared/ui";
 
 /**
- * BEHAVIORLAB (lot 2) — « et si je m'étais arrêté après N pertes ? »
+ * BEHAVIORLAB (lot 2) - « et si je m'étais arrêté après N pertes ? »
  *
  * Un SCÉNARIO rejoué sur l'historique, étiqueté comme tel : il dit ce que les
  * trades qui ont suivi N pertes ont rapporté ou coûté, pas ce qui se serait

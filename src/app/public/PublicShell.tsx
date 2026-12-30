@@ -1,5 +1,5 @@
 import { BrandWord } from "@/shared/ui/Brand";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 
 /**
  * Le repli SSR des écrans AUTHENTIFIÉS (`/journal`, `/settings`, …).
@@ -14,8 +14,8 @@ import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 export default function PublicShell() {
   return (
     <div className="public-shell min-h-dvh flex flex-col items-center justify-center gap-4 bg-[var(--tv-bg)] px-6 text-center">
-      <a href="/" className="flex flex-col items-center gap-4" aria-label="LUNEA">
-        <LuneaSymbol className="h-14 w-14" />
+      <a href="/" className="flex flex-col items-center gap-4" aria-label="TradeVault">
+        <TradeVaultSymbol className="h-14 w-14" />
         <BrandWord className="text-xl text-white" />
       </a>
     </div>

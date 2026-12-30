@@ -64,7 +64,7 @@ export default function ShareTradeDialog({
     if (!image) return;
     try {
       setFailed(false);
-      await shareImage(image.blob, "lunea-trade.png", { title: card.title, url: SITE_URL });
+      await shareImage(image.blob, "tradevault-trade.png", { title: card.title, url: SITE_URL });
     } catch {
       setFailed(true);
     }
@@ -118,7 +118,7 @@ export default function ShareTradeDialog({
             variant={canShareImage() ? "ghost" : "primary"}
             className="h-11 flex-1"
             disabled={!image}
-            onClick={() => image && saveImage(image.blob, "lunea-trade.png")}
+            onClick={() => image && saveImage(image.blob, "tradevault-trade.png")}
           >
             <Download className="h-4 w-4" aria-hidden />
             {t("shareTrade.save")}

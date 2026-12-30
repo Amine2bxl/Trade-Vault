@@ -1,5 +1,5 @@
 /**
- * CAPTURE DE TOUTES LES PAGES CONNECTÉES — 1440 px et 390 px.
+ * CAPTURE DE TOUTES LES PAGES CONNECTÉES - 1440 px et 390 px.
  *
  *   node scripts/l0-ui-check/pages.mjs <dossier hors du dépôt> [fr|en] [page,page…]
  *

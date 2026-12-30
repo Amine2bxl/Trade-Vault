@@ -1,4 +1,4 @@
--- Plateformes de backtest — `20261129120000_backtest_platforms.sql`.
+-- Plateformes de backtest - `20261129120000_backtest_platforms.sql`.
 --
 -- Vérifié contre un vrai Postgres :
 --   • RLS A/B sur `platform_connections` et `platform_positions` ; l'interface
@@ -342,4 +342,4 @@ begin
     raise exception 'ASSERT: platform tables are not published for realtime';
   end if;
 end $$;
-\echo 'PLATFORMS OK — isolation, révisions, clôture unique, jugement intact, captures'
+\echo 'PLATFORMS OK - isolation, révisions, clôture unique, jugement intact, captures'

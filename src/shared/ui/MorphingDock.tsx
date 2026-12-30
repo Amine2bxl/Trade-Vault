@@ -5,7 +5,7 @@ import { ChevronUp, X } from "@/shared/ui/icons";
 import { cn } from "./cn";
 
 /**
- * LE DOCK QUI SE MORPHE — adaptation TradeVault du « Morphing Dock » React Bits
+ * LE DOCK QUI SE MORPHE - adaptation TradeVault du « Morphing Dock » React Bits
  * Pro (D-064, refait D-067 à partir de la démo de base : shella graphite en
  * pilule, panneau encastré dans la coque, icône qui voyage dans l'en-tête,
  * chevron à sa place, ressort stiffness 380 / damping 34).

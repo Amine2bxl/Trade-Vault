@@ -1,5 +1,5 @@
 /**
- * L'ÉTAT DE LA SÉANCE — PRÉPARATION, PRÊT, ACTIVE, PAUSE, TERMINÉE, VERROUILLÉE.
+ * L'ÉTAT DE LA SÉANCE - PRÉPARATION, PRÊT, ACTIVE, PAUSE, TERMINÉE, VERROUILLÉE.
  *
  * Dérivé, jamais saisi : la phase du plan, la fenêtre, les limites atteintes,
  * une pause choisie. Module PUR (l'heure est passée par l'appelant).
@@ -40,7 +40,7 @@ export type ConfigurableLimit = (typeof CONFIGURABLE_LIMITS)[number];
 
 /**
  * Par défaut, ce que la checklist bloquait déjà reste bloquant ; le
- * dépassement de risque — constaté APRÈS coup sur un trade déjà pris —
+ * dépassement de risque - constaté APRÈS coup sur un trade déjà pris -
  * avertit d'abord.
  */
 export const DEFAULT_ENFORCEMENT: Record<ConfigurableLimit, Enforcement> = {

@@ -26,7 +26,7 @@ import { HIDDEN_PAGES, PAGES, SECTIONS, type Page, type SectionId } from "../typ
 import type { TKey } from "../i18n/translations";
 
 /**
- * Navigation — la seule source de vérité de toutes les surfaces de navigation.
+ * Navigation - la seule source de vérité de toutes les surfaces de navigation.
  *
  * Barre latérale (desktop), barre du bas + en-tête (mobile), barre d'onglets de
  * section et palette de commandes dérivent TOUTES d'ici, donc elles ne peuvent
@@ -34,14 +34,14 @@ import type { TKey } from "../i18n/translations";
  *
  * Deux niveaux, deux tables :
  *
- * - `PAGE_META` — un libellé et une icône par page. Le clé/valeur couvre
+ * - `PAGE_META` - un libellé et une icône par page. Le clé/valeur couvre
  *   `PAGES` en entier (`Record<Page, …>` : oublier une page ne compile pas).
- * - `SECTION_META` — idem pour les six sections déclarées dans `types.ts`.
+ * - `SECTION_META` - idem pour les six sections déclarées dans `types.ts`.
  *
  * Les LIBELLÉS DE SECTION réutilisent les clés i18n des anciens groupes
  * (`nav.groupPreparation`, `nav.groupJournal`, `nav.groupAnalysis`) : ce sont
  * exactement les mêmes mots, et dix locales sur douze sont à 26 % de
- * couverture (`docs/ROADMAP.md` (traductions)) — inventer des clés neuves aurait ajouté du
+ * couverture (`docs/ROADMAP.md` (traductions)) - inventer des clés neuves aurait ajouté du
  * texte non traduit là où du texte traduit existait déjà.
  */
 
@@ -115,7 +115,7 @@ export function navItem(id: Page): NavItem {
   return { id, ...PAGE_META[id] };
 }
 
-/** La section qui contient cette page — `null` pour une page hors section. */
+/** La section qui contient cette page - `null` pour une page hors section. */
 export function sectionForPage(page: Page): SectionId | null {
   const found = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(page));
   return found ? found.id : null;
@@ -126,7 +126,7 @@ export function pagesOfSection(id: SectionId): readonly Page[] {
   return SECTIONS.find((s) => s.id === id)!.pages;
 }
 
-/** La page d'accueil d'une section — `pages[0]`, jamais un second champ. */
+/** La page d'accueil d'une section - `pages[0]`, jamais un second champ. */
 export function defaultPageOfSection(id: SectionId): Page {
   return pagesOfSection(id)[0];
 }
@@ -139,7 +139,7 @@ export const DOCK_SECTIONS: readonly SectionId[] = SECTIONS.map((s) => s.id).fil
   (id) => id !== "settings",
 );
 
-/** Les pages derrière ces entrées — chacune est une pilule sous le titre. */
+/** Les pages derrière ces entrées - chacune est une pilule sous le titre. */
 export const DOCK_PAGES: readonly Page[] = SECTIONS.filter((s) => s.id !== "settings")
   .flatMap((s) => s.pages as readonly Page[])
   .filter((p) => !HIDDEN_PAGES.includes(p));
@@ -150,5 +150,5 @@ export const DOCK_PAGES: readonly Page[] = SECTIONS.filter((s) => s.id !== "sett
  */
 export const MOBILE_PAGES: readonly Page[] = ["dashboard", "journal", "analytics"];
 
-/** Liste plate (ordre produit) — utilisée par la palette de commandes. */
+/** Liste plate (ordre produit) - utilisée par la palette de commandes. */
 export const NAV_ITEMS: NavItem[] = PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map(navItem);

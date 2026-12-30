@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import { cn } from "./cn";
 
 /**
- * Graduation — LA JAUGE EN RÈGLE GRADUÉE (D-042).
+ * Graduation - LA JAUGE EN RÈGLE GRADUÉE (D-042).
  *
  * Remplace les anneaux : une proportion se compare sur une même ligne de base,
  * pas d'un cercle à l'autre. Chaque trait vaut une part égale de l'échelle ;

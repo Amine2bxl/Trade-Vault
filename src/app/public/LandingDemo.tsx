@@ -1,20 +1,20 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { Bot, X, ArrowRight, ArrowLeft, Play, CheckCircle2 } from "lucide-react";
 import { cn } from "@/shared/ui/cn";
 // `demoBar` / `demoProgress` vivent dans la feuille de la landing, pas dans le
 // CSS global : la démo est aussi montée par /demo et /demo-site, qui
-// n'importent pas Landing.tsx — d'où cet import ici plutôt que là-bas.
+// n'importent pas Landing.tsx - d'où cet import ici plutôt que là-bas.
 import "./landing/landing.css";
 
 /**
- * LandingDemo — la démo « voir l'app en action ».
+ * LandingDemo - la démo « voir l'app en action ».
  *
  * Deux modes, un seul composant, ZÉRO personnalisation (aucune donnée user) :
  *   - mode "video"  : lecture automatique qui boucle comme un GIF, chaque
  *                     écran un mockup animé d'une feature.
- *   - mode "guide"  : tour guidé — l'utilisateur avance écran par écran avec
+ *   - mode "guide"  : tour guidé - l'utilisateur avance écran par écran avec
  *                     « Suivant », dans l'ordre des features, et ne peut rien
  *                     modifier.
  * Entièrement local : mockups statiques animés, aucune dépendance externe.
@@ -42,7 +42,7 @@ const SLIDES: Slide[] = [
   {
     id: "journal",
     title: "Journalise chaque trade",
-    desc: "Setup, R-multiple, erreurs — chaque trade est enregistré en 45 secondes.",
+    desc: "Setup, R-multiple, erreurs - chaque trade est enregistré en 45 secondes.",
     tagline: "Chaque trade compte",
     body: <JournalMock />,
   },
@@ -110,7 +110,7 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
           <div className="flex items-center gap-2.5">
             <span className="relative">
               <span className="absolute -inset-1 rounded-xl bg-white/20 blur-md" />
-              <LuneaSymbol size={28} className="relative w-7 h-7" title="LUNEA" />
+              <TradeVaultSymbol size={28} className="relative w-7 h-7" title="TradeVault" />
             </span>
             <div className="leading-none">
               <BrandWord className="block text-[13px] text-white" />
@@ -198,7 +198,7 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
               onClick={onClose}
               className="h-10 px-5 rounded-xl text-sm font-bold tv-accent-fill transition-all"
             >
-              Essayer LUNEA
+              Essayer TradeVault
             </button>
           )}
         </div>
@@ -343,7 +343,7 @@ function JarvisMock() {
         </div>
         <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white/[0.04] border border-white/[0.08] px-3.5 py-2.5 text-[12px] text-slate-200 leading-relaxed">
           <b className="text-white">Série de pertes</b> : 3 pertes consécutives après une victoire.
-          Ton risque après perte augmente de 42 % — c'est le pattern qui te coûte le plus.
+          Ton risque après perte augmente de 42 % - c'est le pattern qui te coûte le plus.
         </div>
       </div>
       <div className="flex items-end gap-2 justify-end">

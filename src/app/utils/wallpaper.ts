@@ -1,5 +1,5 @@
 /**
- * LE FOND D'ÉCRAN PERSONNEL — une photo choisie par le trader, posée derrière
+ * LE FOND D'ÉCRAN PERSONNEL - une photo choisie par le trader, posée derrière
  * toute l'application, assombrie par un voile réglable et mélangée aux étoiles
  * de TradeVault.
  *
@@ -12,7 +12,7 @@
 import { compressImageToDataUrl } from "./image";
 
 /**
- * LES ENVIRONNEMENTS — le sol de l'application (D-024). Cinq scènes
+ * LES ENVIRONNEMENTS - le sol de l'application (D-024). Cinq scènes
  * procédurales (dégradés et SVG en ligne : aucune image, aucun réseau),
  * peintes par `argent.css` à partir de `html[data-scene]`. Cosmos (ciel
  * étoilé) est la scène par défaut depuis D-045 ; la photo personnelle, si elle
@@ -108,7 +108,7 @@ export function applyWallpaper(w: WallpaperSettings) {
   root.style.setProperty("--tv-wallpaper-dim", String(clampDim(w.dim)));
 }
 
-/** Pose la scène sur `<html>` — sert aussi à l'APERÇU au survol (Apparence),
+/** Pose la scène sur `<html>` - sert aussi à l'APERÇU au survol (Apparence),
  *  qui la change sans rien enregistrer puis rend la scène retenue. */
 export function applyScene(scene: Scene) {
   if (typeof document === "undefined") return;

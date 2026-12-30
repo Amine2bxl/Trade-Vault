@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * PARTICLE ANALYTICS — des colonnes de poussière qui se lisent comme des
+ * PARTICLE ANALYTICS - des colonnes de poussière qui se lisent comme des
  * solides noirs et brillants.
  *
  * C'est l'état « analyse » du buste étendu à un vrai graphique : chaque barre
@@ -270,7 +270,7 @@ function buildAnalyticsGeometry(
     }
   }
 
-  // LA BALISE — toujours construite (pour garder un nombre de grains stable),
+  // LA BALISE - toujours construite (pour garder un nombre de grains stable),
   // allumée seulement quand `highlight` désigne une barre.
   const beaconBar = Number.isInteger(highlight) && highlight >= 0 && highlight < n ? highlight : 0;
   const beaconX = centres[beaconBar];
@@ -293,7 +293,7 @@ function buildAnalyticsGeometry(
     kind.push(KIND.beacon);
   }
 
-  // LA LIGNE DE BASE — deux rangées de points discrets, en arrière et au fond.
+  // LA LIGNE DE BASE - deux rangées de points discrets, en arrière et au fond.
   const dots = small ? 60 : 110;
   for (let i = 0; i < dots; i++) {
     const x = -CHART_HALF - 0.08 + ((CHART_HALF * 2 + 0.16) * i) / (dots - 1);

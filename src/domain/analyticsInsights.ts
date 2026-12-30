@@ -1,9 +1,9 @@
 /**
- * CE QUI MARCHE, CE QUI COÛTE — module PUR (client et serveur).
+ * CE QUI MARCHE, CE QUI COÛTE - module PUR (client et serveur).
  *
  * La page Analyses ne calcule rien : elle affiche ce que ce module rend.
  * Pour chaque dimension (setup, symbole, jour, heure de New York), le seau le
- * plus rentable et le plus coûteux — seulement parmi les seaux d'au moins
+ * plus rentable et le plus coûteux - seulement parmi les seaux d'au moins
  * `MIN_BUCKET_SAMPLE` trades (en dessous, rien : trois trades ne font pas une
  * tendance). Chaque résultat porte son `n`. Aucune causalité : « ton meilleur
  * jour », pas « le jour qui te fait gagner ».
@@ -17,7 +17,7 @@ export interface InsightBucket {
   key: string;
   pnl: number;
   count: number;
-  /** Part des trades décisifs gagnés, 0–1 ; null sans trade décisif. */
+  /** Part des trades décisifs gagnés, 0-1 ; null sans trade décisif. */
   winRate: number | null;
 }
 

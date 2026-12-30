@@ -10,7 +10,7 @@
 -- Un résultat de simulation n'est interprétable que si l'on sait COMMENT il a
 -- été produit. `engine_version` identifie la méthode (`bootstrap_v1`), `seed`
 -- la séquence tirée. Ensemble, ils permettent de rejouer exactement la même
--- simulation des mois plus tard — et, si la méthode change entre-temps, de
+-- simulation des mois plus tard - et, si la méthode change entre-temps, de
 -- savoir qu'on ne compare pas deux chiffres produits par deux algorithmes
 -- différents. C'est ce qui distingue un historique de simulations d'un tas de
 -- pourcentages périmés.
@@ -34,7 +34,7 @@ create table if not exists public.simulation_scenarios (
   user_id         uuid not null references auth.users(id) on delete cascade,
   -- Un scénario appartient à un compte : les règles d'un compte financé n'ont
   -- aucun sens appliquées au compte personnel. `on delete cascade` parce qu'un
-  -- scénario orphelin n'est pas récupérable — il décrivait un compte supprimé.
+  -- scénario orphelin n'est pas récupérable - il décrivait un compte supprimé.
   account_id      uuid references public.accounts(id) on delete cascade,
   name            text not null default '',
   -- Règles du compte telles que saisies par le trader (AccountRules).

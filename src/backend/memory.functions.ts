@@ -6,17 +6,17 @@ import { shouldAttemptExtraction, type MemoryCandidate } from "@/modules/ai/memo
 import { recordAgentRun } from "./telemetry.server";
 
 /**
- * Extraction de mémoire — fonction serveur.
+ * Extraction de mémoire - fonction serveur.
  *
  * Rend des CANDIDATS ; elle n'écrit rien en base. L'écriture reste au client,
- * via le `remember()` déjà en place — une seule voie d'écriture vers
+ * via le `remember()` déjà en place - une seule voie d'écriture vers
  * `ai_memory`, donc un seul endroit où l'invariant de dé-doublonnage est tenu.
  * Ajouter ici un second chemin d'écriture aurait créé exactement la deuxième
  * source de vérité que le produit interdit.
  *
  * COUPE-CIRCUIT : `AI_MEMORY_EXTRACTION` doit valoir "1" pour que la
  * fonctionnalité s'active. Par défaut elle est ÉTEINTE. C'est le composant le
- * plus risqué du produit — la première protection est de pouvoir l'arrêter
+ * plus risqué du produit - la première protection est de pouvoir l'arrêter
  * sans redéploiement si les souvenirs produits se révèlent mauvais.
  */
 
@@ -27,7 +27,7 @@ const ExtractInput = z.object({
 
 export interface ExtractionResponse {
   candidates: MemoryCandidate[];
-  /** Pourquoi rien n'est proposé — rend le silence diagnosticable. */
+  /** Pourquoi rien n'est proposé - rend le silence diagnosticable. */
   skipped?: "disabled" | "no_marker" | "provider_error" | "all_rejected";
 }
 

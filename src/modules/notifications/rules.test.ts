@@ -3,7 +3,7 @@ import { evaluateNotificationRules, type RuleContext } from "./rules";
 import { categoryOf } from "./engine";
 import { localDateOf } from "@/shared/calendar-date";
 
-// Un trader fictif — données stables, règles prévisibles.
+// Un trader fictif - données stables, règles prévisibles.
 function baseContext(overrides: Partial<RuleContext> = {}): RuleContext {
   const today = new Date().toISOString().slice(0, 10);
   return {
@@ -93,11 +93,11 @@ describe("coded notification rules", () => {
 });
 
 /**
- * Règles PROACTIVES — non-régression.
+ * Règles PROACTIVES - non-régression.
  *
  * Ces deux règles décident quand Jarvis interrompt le trader. C'est le
  * paramètre le plus dangereux du produit : un canal bruyant se fait
- * désactiver, et on perd alors TOUT le canal — y compris les alertes de
+ * désactiver, et on perd alors TOUT le canal - y compris les alertes de
  * risque qui comptent. Les seuils sont donc verrouillés par test.
  */
 describe("règles proactives", () => {
@@ -115,7 +115,7 @@ describe("règles proactives", () => {
     expect(r?.input.body).toContain("2");
   });
 
-  it("SE TAIT sur un recul faible — sinon le canal devient du bruit", () => {
+  it("SE TAIT sur un recul faible - sinon le canal devient du bruit", () => {
     const rules = evaluateNotificationRules(
       baseContext({
         mistakeTrends: [{ mistake: "Overtrading", deltaPct: -10, recent: 9, previous: 10 }],
@@ -173,7 +173,7 @@ describe("règles proactives", () => {
   });
 });
 
-describe("categoryOf — un progrès n'est pas un risque", () => {
+describe("categoryOf - un progrès n'est pas un risque", () => {
   it("range une AMÉLIORATION avec les observations de Jarvis, pas dans les risques", () => {
     // `pattern_detected` couvre deux réalités opposées : un motif nuisible qui
     // apparaît, et un motif nuisible qui RECULE. Le classer systématiquement en
@@ -201,8 +201,8 @@ describe("categoryOf — un progrès n'est pas un risque", () => {
  *
  * C'est le défaut que ces tests verrouillent : les deux règles `error`
  * portaient la date du jour dans leur clé, et le journal de déduplication se
- * vide à minuit. Une condition qui DURE — trois pertes d'affilée, une erreur
- * répétée dans les quinze derniers trades — repartait donc à chaque nouvelle
+ * vide à minuit. Une condition qui DURE - trois pertes d'affilée, une erreur
+ * répétée dans les quinze derniers trades - repartait donc à chaque nouvelle
  * journée, et le trader recevait le même popup à chaque connexion pendant des
  * semaines, pour un fait qui n'avait pas bougé.
  *
@@ -224,7 +224,7 @@ describe("ce qui a le droit d'ouvrir un popup", () => {
     }
   });
 
-  it("ne date pas la clé du jour — sinon elle repart demain", () => {
+  it("ne date pas la clé du jour - sinon elle repart demain", () => {
     for (const r of interrompantes(baseContext())) {
       expect(r.key).not.toContain(new Date().toISOString().slice(0, 10) + ":");
     }
@@ -279,7 +279,7 @@ describe("ce qui a le droit d'ouvrir un popup", () => {
   });
 });
 
-describe("lot 0 — série de pertes et formulations non causales", () => {
+describe("lot 0 - série de pertes et formulations non causales", () => {
   const today = localDateOf(new Date());
   const streakKey = (c: RuleContext) =>
     evaluateNotificationRules(c).find((r) => r.key.startsWith("risk_loss_streak"))?.key;

@@ -1,7 +1,7 @@
 import type { AppNotification, NotificationKind } from "./types";
 
 /**
- * LA POLITIQUE DE LA BOÎTE DE RÉCEPTION — ce qui reste, ce qui s'éteint.
+ * LA POLITIQUE DE LA BOÎTE DE RÉCEPTION - ce qui reste, ce qui s'éteint.
  *
  * Le compteur affichait « 99+ » parce que rien ne sortait jamais de la boîte :
  * chaque règle ré-émettait chaque jour, chaque appareil dédupliquait pour lui
@@ -9,7 +9,7 @@ import type { AppNotification, NotificationKind } from "./types";
  * notification a pourtant une durée de vie : un rappel d'annonce économique
  * ne vaut plus rien le lendemain, un bilan de la veille plus rien la semaine
  * suivante. Passé ce délai, elle est ARCHIVÉE (marquée lue, gardée dans
- * l'historique) — elle ne gonfle plus le compteur et ne réclame plus rien.
+ * l'historique) - elle ne gonfle plus le compteur et ne réclame plus rien.
  */
 
 const DAY = 86_400_000;
@@ -29,7 +29,7 @@ export const UNREAD_LIFETIME_DAYS: Partial<Record<NotificationKind, number>> = {
 /** Tout le reste : deux semaines. Au-delà, une alerte n'est plus actionnable. */
 export const DEFAULT_UNREAD_LIFETIME_DAYS = 14;
 
-/** L'historique lu est purgé après ce délai — le stockage reste borné. */
+/** L'historique lu est purgé après ce délai - le stockage reste borné. */
 export const PRUNE_READ_AFTER_DAYS = 90;
 
 export function unreadLifetimeDays(kind: NotificationKind): number {
@@ -55,7 +55,7 @@ const REPEATING: ReadonlySet<NotificationKind> = new Set<NotificationKind>([
 ]);
 
 /**
- * LE SUJET D'UNE ALERTE — le même d'un jour à l'autre, quand seuls la date ou
+ * LE SUJET D'UNE ALERTE - le même d'un jour à l'autre, quand seuls la date ou
  * les chiffres changent. La clé anti-doublon le porte déjà
  * (`risk_leak:FOMO:2026-10-12`) : on en retire la période et les comptes, et
  * ce qui reste est le fait signalé. `null` : cette notification ne se
@@ -97,7 +97,7 @@ export function groupRepeats(
 /**
  * Ce qu'il faut archiver parmi les non lues :
  *   1. les EXPIRÉES (plus vieilles que la durée de vie de leur kind) ;
- *   2. les DOUBLONS — la même alerte (`notificationTopic`), même si sa date
+ *   2. les DOUBLONS - la même alerte (`notificationTopic`), même si sa date
  *      ou ses chiffres ont changé, ou le même texte pour les autres kinds :
  *      seule la plus récente reste à lire.
  */
@@ -130,7 +130,7 @@ export function planArchive(unread: Candidate[], now: Date = new Date()): string
  * enregistré, et chaque règle de discipline partait aussi en toast. Le trader
  * était interrompu pour des faits qu'il pouvait lire plus tard. Désormais rien
  * de cela ne s'ouvre : tout attend dans la boîte de réception, sauf l'alerte
- * économique marquée `popup` — une annonce à fort impact, sur une devise qu'il
+ * économique marquée `popup` - une annonce à fort impact, sur une devise qu'il
  * trade vraiment, dans une heure (`economic.ts`). C'est la seule information
  * du produit qui porte une heure limite.
  */
@@ -147,7 +147,7 @@ export function shouldInterrupt(n: Pick<AppNotification, "kind" | "data">): bool
  *    période (`weekly_review:2026-10-12`, `risk_leak:…:semaine`), et le runner
  *    la tient déjà pour unique d'un appareil à l'autre (`loadRecentDedupKeys`).
  *  • Alerte de l'engine : une par JOUR (`seenToday`), d'où la date en tête.
- *  • Sans clé : aucune contrainte (`null` — les NULL sont distincts en base).
+ *  • Sans clé : aucune contrainte (`null` - les NULL sont distincts en base).
  */
 export function notificationDedupKey(
   n: Pick<AppNotification, "data">,
@@ -159,7 +159,7 @@ export function notificationDedupKey(
 }
 
 /**
- * L'adaptateur `persist` de l'engine : écrire, puis ouvrir le popup — mais
+ * L'adaptateur `persist` de l'engine : écrire, puis ouvrir le popup - mais
  * SEULEMENT si la ligne a été créée ici. Un doublon refusé par la base veut
  * dire qu'un autre appareil l'a déjà créée ; ce poste-ci recevra la ligne par
  * Realtime et ouvrira le MÊME popup (même id), que fermer d'un côté ferme
@@ -179,7 +179,7 @@ export function createPersistAdapter(deps: {
 /**
  * Le popup ouvert ici doit-il se fermer, au vu d'une ligne arrivée d'ailleurs ?
  * Seulement si un appareil l'a FERMÉ (`data.dismissedAt`). Être « lue » ne
- * suffit pas : l'ouverture du popup marque déjà la notification lue — fermer
+ * suffit pas : l'ouverture du popup marque déjà la notification lue - fermer
  * sur `read_at` refermerait chaque popup à l'instant où il s'ouvre.
  */
 export function shouldClosePopup(openId: string | null, row: Record<string, unknown>): boolean {
@@ -188,7 +188,7 @@ export function shouldClosePopup(openId: string | null, row: Record<string, unkn
   return typeof data?.dismissedAt === "string";
 }
 
-/** Le badge : le vrai nombre. Au-delà de 999, la place manque — et seulement là. */
+/** Le badge : le vrai nombre. Au-delà de 999, la place manque - et seulement là. */
 export function badgeLabel(count: number): string {
   return count > 999 ? "999+" : String(count);
 }
