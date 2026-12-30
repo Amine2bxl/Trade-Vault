@@ -193,11 +193,7 @@ export function TradeVaultChromeScene({ onReady }: { onReady?: () => void }) {
 
     const buf = ctx.createBuffer();
     ctx.bindBuffer(ctx.ARRAY_BUFFER, buf);
-    ctx.bufferData(
-      ctx.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 3, -1, -1, 3]),
-      ctx.STATIC_DRAW,
-    );
+    ctx.bufferData(ctx.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), ctx.STATIC_DRAW);
     const loc = ctx.getAttribLocation(prog, "aPos");
     ctx.enableVertexAttribArray(loc);
     ctx.vertexAttribPointer(loc, 2, ctx.FLOAT, false, 0, 0);

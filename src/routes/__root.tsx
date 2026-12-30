@@ -31,7 +31,7 @@ import PageErrorBoundary from "../app/shell/PageErrorBoundary";
  *  the landing page is written in. Public routes override both. */
 const ROOT_TITLE = "TradeVault";
 const ROOT_DESCRIPTION =
-  "TradeVault reads every trade you log, prices the mistakes that cost you most and helps you keep to your own rules. Journal, performance analytics and pre-market checklist.";
+  "TradeVault reads every trade you log, prices the mistakes that cost you most and helps you keep to your rules. Journal, performance analytics and pre-market checklist.";
 
 /** La police de tout le produit (D-023), préchargée : c'est le seul fichier
  *  dont le premier écran a besoin (`shared/fonts.css` décrit les autres). */
