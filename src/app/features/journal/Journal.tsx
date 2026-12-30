@@ -47,6 +47,7 @@ import {
   Kpi,
   KpiGrid,
   SelectPicker,
+  JellyRadio,
   MultiPicker,
   RangePicker,
   rangeBounds,
@@ -794,17 +795,33 @@ export default function Journal({
               label={t("journal.filterResult")}
               summary={resultFilter === "all" ? t("common.all") : t(`common.${resultFilter}`)}
             >
-              <SelectPicker
-                inline
-                label={t("journal.filterResult")}
-                value={resultFilter}
-                onChange={setResultFilter}
-                options={(["all", "win", "loss", "be"] as const).map((v) => ({
-                  value: v,
-                  label: t(`common.${v}`),
-                  count: counts[v],
-                }))}
-              />
+              <div className="max-w-full overflow-x-auto">
+                <JellyRadio
+                  ariaLabel={t("journal.filterResult")}
+                  value={resultFilter}
+                  onChange={(v) => setResultFilter(v as ResultFilter)}
+                  items={(["all", "win", "loss", "be"] as const).map((v) => ({
+                    value: v,
+                    label: (
+                      <span className="flex items-center gap-1.5">
+                        {t(`common.${v}`)}
+                        <span className="tabular-nums text-[10px] font-bold opacity-60">
+                          {counts[v]}
+                        </span>
+                      </span>
+                    ),
+                  }))}
+                  chipColor="rgba(255,255,255,0.04)"
+                  activeColor="#e6fbff"
+                  textColor="#94a3b8"
+                  activeTextColor="#07131f"
+                  size="sm"
+                  gap={6}
+                  radius={12}
+                  swell={0.18}
+                  barge={4}
+                />
+              </div>
             </FilterSection>
             {strategyOptions.length > 0 && (
               <FilterSection

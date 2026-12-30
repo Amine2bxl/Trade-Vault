@@ -39,7 +39,15 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { usePersistedValue, nsKey, writeJSON } from "@/app/utils/persistence";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { cn } from "@/shared/ui/cn";
-import { FilterControls, FilterSection, Card, Kpi, KpiGrid, SelectPicker } from "@/shared/ui";
+import {
+  FilterControls,
+  FilterSection,
+  Card,
+  Kpi,
+  KpiGrid,
+  SelectPicker,
+  JellyRadio,
+} from "@/shared/ui";
 import { usePageView } from "@/app/hooks/usePageView";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
 import { formatMoney } from "@/shared/currency";
@@ -198,31 +206,56 @@ function AssetSeasonality({
           liveLabel={t("filters.live")}
         >
           <FilterSection label={t("seasonality.category")} summary={CATEGORY_LABELS[category]}>
-            <SelectPicker
-              inline
-              label={t("seasonality.category")}
-              value={category}
-              onChange={(v) => {
-                writeJSON(catKey, v);
-                writeJSON(symKey, "");
-              }}
-              options={categories.map((c) => ({
-                value: c,
-                label: CATEGORY_LABELS[c],
-              }))}
-            />
+            <div className="max-w-full overflow-x-auto">
+              <JellyRadio
+                ariaLabel={t("seasonality.category")}
+                value={category}
+                onChange={(v) => {
+                  writeJSON(catKey, v);
+                  writeJSON(symKey, "");
+                }}
+                items={categories.map((c) => ({
+                  value: c,
+                  label: CATEGORY_LABELS[c],
+                }))}
+                chipColor="rgba(255,255,255,0.04)"
+                activeColor="var(--tv-accent)"
+                textColor="#94a3b8"
+                activeTextColor="#04141c"
+                size="sm"
+                gap={6}
+                radius={12}
+                swell={0.18}
+                barge={4}
+              />
+            </div>
           </FilterSection>
           <FilterSection label={t("seasonality.asset")} summary={asset.symbol} defaultOpen>
-            <SelectPicker
-              inline
-              label={t("seasonality.asset")}
-              value={asset.symbol}
-              onChange={(v) => writeJSON(symKey, v)}
-              searchLabel={t("picker.search")}
-              moreLabel={t("filters.more")}
-              lessLabel={t("filters.less")}
-              options={inCategory.map((a) => ({ value: a.symbol, label: a.symbol, hint: a.name }))}
-            />
+            <div className="max-w-full overflow-x-auto">
+              <JellyRadio
+                ariaLabel={t("seasonality.asset")}
+                value={asset.symbol}
+                onChange={(v) => writeJSON(symKey, v)}
+                items={inCategory.map((a) => ({
+                  value: a.symbol,
+                  label: (
+                    <span>
+                      {a.symbol}{" "}
+                      <span className="hidden font-medium opacity-60 sm:inline">· {a.name}</span>
+                    </span>
+                  ),
+                }))}
+                chipColor="rgba(255,255,255,0.03)"
+                activeColor="#e6fbff"
+                textColor="#94a3b8"
+                activeTextColor="#07131f"
+                size="sm"
+                gap={6}
+                radius={12}
+                swell={0.18}
+                barge={4}
+              />
+            </div>
           </FilterSection>
         </FilterControls>
       </BlockHead>

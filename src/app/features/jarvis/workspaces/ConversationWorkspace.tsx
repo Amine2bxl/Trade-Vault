@@ -3,7 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowDown, Eraser, RotateCcw, Square, Volume2, Zap } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
-import Composer from "../Composer";
+import PromptBar from "../PromptBar";
+import { ChartLineData01Icon, File02Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
 import { JarvisPresence } from "../components/JarvisPresence";
@@ -79,6 +80,27 @@ import { todayLocalDate } from "@/shared/calendar-date";
  * via le ConversationStore. Aucun contenu IA n'est rendu directement — tout
  * passe par `BlockList`.
  */
+
+const JARVIS_SOURCES = [
+  {
+    key: "trades",
+    name: "Mes trades",
+    description: "Le contexte de ton journal",
+    icon: ChartLineData01Icon,
+  },
+  { key: "web", name: "Web", description: "Recherche en direct", icon: Globe02Icon },
+  { key: "notes", name: "Notes", description: "Notes de la conversation", icon: File02Icon },
+];
+
+const JARVIS_COMMANDS = [
+  { key: "briefing", name: "/briefing", description: "Le point du jour : priorité et action" },
+  { key: "risk", name: "/risk", description: "Audit du risque : taille, overtrading" },
+  { key: "discipline", name: "/discipline", description: "La règle que tu enfreins le plus" },
+  { key: "plan", name: "/plan", description: "Un plan de 3 étapes pour la semaine" },
+];
+
+const JARVIS_MODELS = [{ key: "jarvis", name: "Jarvis", tag: "Coach" }];
+const JARVIS_EFFORTS = ["Rapide", "Standard", "Approfondi"];
 
 function genId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -757,6 +779,25 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     });
   };
 
+  /** Les commandes / de la barre de prompt deviennent de vraies questions. */
+  const resolveCommand = useCallback((raw: string) => {
+    const [head, ...rest] = raw.trim().split(/\s+/);
+    const extra = rest.join(" ").trim();
+    const map: Record<string, string> = {
+      "/briefing":
+        "Give me today's briefing: my priority, one strength to keep, and the single action for tomorrow.",
+      "/risk":
+        "Review my risk management from my data: size drift after losses, overtrading, and one rule to fix it.",
+      "/discipline":
+        "Grade my discipline from my rules and mistakes. What is the one rule I break the most, and how do I stop?",
+      "/plan":
+        "Turn my weaknesses into a concrete 3-step trading plan for this week, measurable on Friday.",
+    };
+    const prompt = map[head?.toLowerCase() ?? ""];
+    if (!prompt) return raw.trim();
+    return extra ? `${prompt} Extra context: ${extra}` : raw.trim();
+  }, []);
+
   /** Pose une question. Rend `false` quand rien n'est parti (quota, fil pas
    *  prêt) — le mode vocal doit le savoir pour ne pas attendre une réponse. */
   const ask = useCallback(
@@ -1246,7 +1287,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
                         setQuestion(q);
                         e.currentTarget
                           .closest(".jarvis-conversation")
-                          ?.querySelector<HTMLElement>(".jarvis-composer-input")
+                          ?.querySelector<HTMLElement>(".prompt-bar__input")
                           ?.focus();
                       }}
                     >
@@ -1412,21 +1453,36 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
               onEnd={endVoice}
             />
           ) : (
-            <Composer
+            <PromptBar
+              placeholder={t("jarvis.composerPlaceholder")}
               value={question}
-              onChange={setQuestion}
-              onSubmit={() => {
+              onValueChange={setQuestion}
+              sources={JARVIS_SOURCES}
+              commands={JARVIS_COMMANDS}
+              models={JARVIS_MODELS}
+              efforts={JARVIS_EFFORTS}
+              busy={loading}
+              onSend={(text) => {
                 followRef.current = true;
                 setShowLatest(false);
-                void ask(question);
+                void ask(resolveCommand(text));
               }}
-              disabled={loading}
-              listening={listening}
-              heard={heard}
-              closing={dictationClosing}
-              onMic={toggleMic}
-              micAvailable={!!SpeechRecognitionCtor}
-              onVoice={talk.supported ? startVoice : undefined}
+              onDictate={
+                SpeechRecognitionCtor
+                  ? () => {
+                      toggleMic();
+                      return "";
+                    }
+                  : undefined
+              }
+              background="#0b0f16"
+              color="#eef6ff"
+              menuBackground="#0a1018"
+              sparkColor="#d7dde5"
+              sparkBoost={1}
+              width={860}
+              radius={22}
+              maxRows={5}
             />
           )}
         </div>

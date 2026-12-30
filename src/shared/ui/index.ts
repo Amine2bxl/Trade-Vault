@@ -68,6 +68,9 @@ export type { ModalSize } from "./Modal";
 export { Badge } from "./Badge";
 export type { BadgeVariant } from "./Badge";
 
+export { default as JellyRadio } from "./JellyRadio";
+export type { JellyRadioItem } from "./JellyRadio";
+
 export { Chip, RemovableChip, CHIP_BASE, CHIP_ROW } from "./Chip";
 export type { ChipTone } from "./Chip";
 
