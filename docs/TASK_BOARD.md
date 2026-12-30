@@ -115,3 +115,4 @@ Aucun agent ne les fait sans son accord.
 | OWN-5 | Supprimer le compte de test `tv-capture-e2e` et ses fichiers | `memory/STATE.md` |
 | OWN-6 | Neural Brain (PR 254, fermée) : reprendre ou abandonner | `memory/STATE.md` |
 | OWN-7 | Fixer un plafond pour les modèles payés à l'usage, ou garder l'interdiction | `AI_USAGE_BUDGET.md` |
+| TV-050 | P1 | Setups manqués, formulaire de trade et captures : fiche ouverte à deux colonnes, champs dépliés à plat, formulaire sans cadres imbriqués ni filets, visualisation sans bordure (demande du propriétaire, D-063) | à relire | session du Mac, `claude/tv-026-identite` | |

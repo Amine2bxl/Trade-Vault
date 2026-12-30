@@ -7364,16 +7364,11 @@ body.tv-app-type .offer-point-icon {
 @keyframes tv-trade-modal-in {
   0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.955);
-    filter: blur(8px);
-  }
-  55% {
-    opacity: 1;
+    transform: translateY(16px) scale(0.97);
   }
   100% {
     opacity: 1;
     transform: none;
-    filter: blur(0);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -7407,12 +7402,11 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-media-panel {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 12px;
-  border-radius: 16px;
-  border: 1px solid var(--tv-border);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0) 60%), var(--tv-plate-0);
+  gap: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .tv-trade-shots {
   display: grid;
@@ -7424,31 +7418,31 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  border-radius: 12px;
-  border: 1px dashed var(--tv-border-strong);
-  background: rgb(255 255 255 / 0.02);
+  border-radius: 14px;
+  border: 1px dashed rgb(255 255 255 / 0.13);
+  background: transparent;
   color: var(--tv-text-secondary);
   cursor: pointer;
   transition:
-    border-color 200ms var(--tv-ease),
-    background-color 200ms var(--tv-ease),
-    color 200ms var(--tv-ease);
+    border-color 180ms var(--tv-ease),
+    background-color 180ms var(--tv-ease),
+    color 180ms var(--tv-ease);
 }
 .tv-trade-drop:hover {
-  border-color: var(--tv-highlight);
-  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.28);
+  background: rgb(255 255 255 / 0.03);
   color: #ffffff;
 }
 
-/* Fichiers joints */
+/* Fichiers joints : de simples lignes, sans encadré. */
 .tv-trade-files {
-  padding-top: 14px;
-  border-top: 1px solid var(--tv-border);
+  padding-top: 0;
+  border-top: 0;
 }
 .tv-trade-filelist {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
   margin-bottom: 8px;
 }
 .tv-trade-file {
@@ -7456,20 +7450,25 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 6px 6px 6px 8px;
+  margin-inline: -6px;
+  padding: 6px;
   border-radius: 10px;
-  border: 1px solid var(--tv-border);
-  background: var(--tv-plate-1);
+  border: 0;
+  background: transparent;
+  transition: background-color 140ms var(--tv-ease);
+}
+.tv-trade-file:hover {
+  background: rgb(255 255 255 / 0.035);
 }
 .tv-trade-fileicon {
   display: grid;
   place-items: center;
-  width: 28px;
+  width: 20px;
   height: 28px;
   flex: none;
-  border-radius: 8px;
-  background: rgb(255 255 255 / 0.05);
-  color: var(--tv-highlight);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tv-text-muted);
 }
 .tv-trade-filebtn {
   display: grid;
@@ -7492,21 +7491,21 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 38px;
   padding: 0 12px;
   border-radius: 12px;
-  border: 1px dashed var(--tv-border-strong);
-  background: rgb(255 255 255 / 0.02);
+  border: 1px dashed rgb(255 255 255 / 0.12);
+  background: transparent;
   color: var(--tv-text-secondary);
   cursor: pointer;
   transition:
-    border-color 200ms var(--tv-ease),
-    background-color 200ms var(--tv-ease),
-    color 200ms var(--tv-ease);
+    border-color 180ms var(--tv-ease),
+    background-color 180ms var(--tv-ease),
+    color 180ms var(--tv-ease);
 }
 .tv-trade-filedrop:hover {
-  border-color: var(--tv-highlight);
-  background: rgb(255 255 255 / 0.05);
+  border-color: rgb(255 255 255 / 0.26);
+  background: rgb(255 255 255 / 0.03);
   color: #ffffff;
 }
 
@@ -7517,10 +7516,13 @@ body.tv-app-type .offer-point-icon {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
-  border-radius: 14px;
-  border: 1px solid var(--tv-border);
-  background: rgb(255 255 255 / 0.018);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.tv-trade-chipblock + .tv-trade-chipblock {
+  margin-top: 20px;
 }
 .tv-trade-chipblock-head {
   display: flex;
@@ -7711,13 +7713,9 @@ body.tv-app-type .offer-point-icon {
 .tv-trade-section {
   display: grid;
   gap: 10px;
-  padding-top: 12px;
-  border-top: 1px solid var(--tv-border);
-  animation: tv-trade-section-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-}
-.tv-trade-section:first-child {
   padding-top: 0;
   border-top: 0;
+  animation: tv-trade-section-in 0.26s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 .tv-trade-section-head {
   display: flex;
@@ -7730,9 +7728,9 @@ body.tv-app-type .offer-point-icon {
   height: 18px;
   flex-shrink: 0;
   place-items: center;
-  border: 1px solid var(--tv-border-accent);
+  border: 1px solid rgb(255 255 255 / 0.16);
   border-radius: 999px;
-  color: var(--tv-highlight);
+  color: var(--tv-text-secondary);
   font-size: 10px;
   line-height: 1;
   transition:
@@ -7834,10 +7832,10 @@ body.tv-app-type .offer-point-icon {
   background: var(--tv-plate-0);
 }
 .tv-trade-imported {
-  padding: 10px 12px;
-  border: 1px solid var(--tv-border-accent);
-  border-radius: var(--radius-xl);
-  background: rgb(var(--tv-accent-rgb) / 0.05);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .tv-trade-preset {
   height: 28px;
@@ -8222,14 +8220,17 @@ body.tv-app-type .offer-point-icon {
 /* La fiche dépliée : quatre panneaux symétriques, la leçon mise en avant. */
 .tv-missed-field {
   min-width: 0;
-  padding: 11px 13px;
-  border: 1px solid var(--tv-border);
-  border-radius: var(--radius-xl);
-  background: rgb(255 255 255 / 0.022);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 .tv-missed-field[data-tone="blue"] {
-  border-color: color-mix(in srgb, var(--tv-accent) 24%, var(--tv-border));
-  background: rgb(var(--tv-accent-rgb) / 0.05);
+  background: transparent;
+}
+.tv-missed-field[data-tone="blue"] label,
+.tv-missed-field[data-tone="blue"] > div:first-child {
+  color: color-mix(in srgb, var(--tv-highlight) 75%, var(--tv-text-secondary));
 }
 .tv-missed-month {
   display: flex;
@@ -10953,4 +10954,24 @@ html.tv-app .tv-set-label {
   .tv-pager-btn:active:not(:disabled) {
     transform: none;
   }
+}
+
+/* Notes de la saisie d'un trade : même surface ouverte que l'aperçu. */
+.tv-trade-noteedit.tv-rich-editor {
+  width: 100%;
+  min-height: 120px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--tv-text-primary);
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+.tv-trade-noteedit.tv-rich-editor:focus,
+.tv-trade-noteedit.tv-rich-editor:focus-visible {
+  outline: none;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
 }

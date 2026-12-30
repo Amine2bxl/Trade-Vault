@@ -69,3 +69,4 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - Bonne adresse du compte X ? Le lien menait à une page absente.
 - Voix du Mode Terminal : les clips anglais disent « TradeVault » (à refaire, payant) ; clips français ?
 - Bougies OHLC réelles, MAE-MFE : fournisseur payant ?
+- D-063 : setups manqués à plat (fiche deux colonnes égales, ligne dépliée, éditeur), formulaire de trade ouvert sans panneaux ni filets (médias, confluences, import, notes) et visualisation des captures sans cadre.

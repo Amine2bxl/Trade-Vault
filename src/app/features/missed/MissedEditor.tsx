@@ -81,7 +81,7 @@ export function ScreenshotsView({
       <div
         className={cn(
           "grid gap-2",
-          size === "lg" ? "grid-cols-2 sm:grid-cols-3 gap-3" : "grid-cols-3",
+          size === "lg" ? "grid-cols-2 sm:grid-cols-3 gap-3" : "grid-cols-2 gap-2 sm:grid-cols-3",
         )}
       >
         {paths.map((p, i) => (
@@ -104,9 +104,10 @@ export function ScreenshotsView({
               dragIndex.current = null;
             }}
             className={cn(
-              "relative group aspect-video overflow-hidden bg-white/[0.04] border border-white/[0.08] hover:border-white/15 transition",
+              "relative group aspect-video overflow-hidden bg-black/45 transition",
               onReorder && "cursor-grab active:cursor-grabbing",
-              size === "lg" ? "rounded-2xl shadow-lg shadow-black/20" : "rounded-xl",
+              size === "lg" ? "rounded-2xl" : "rounded-xl",
+              size === "lg" && paths.length === 1 && "col-span-2 sm:col-span-3",
             )}
           >
             <button
@@ -121,11 +122,11 @@ export function ScreenshotsView({
                 boxClassName="w-full h-full"
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
+              <div className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors group-hover:bg-black/25">
                 <span
                   className={cn(
-                    "opacity-0 group-hover:opacity-100 transition-opacity text-white font-semibold bg-black/60 rounded-md",
-                    size === "lg" ? "text-xs px-2.5 py-1" : "text-[10px] px-1.5 py-0.5",
+                    "rounded-full bg-black/60 font-medium text-white opacity-0 transition-opacity group-hover:opacity-100",
+                    size === "lg" ? "px-2.5 py-1 text-xs" : "px-1.5 py-0.5 text-[10px]",
                   )}
                 >
                   {t("common.view")}
@@ -333,11 +334,10 @@ export function MissedEditor({
       onClose={onClose}
       // Une saisie en cours ne se referme pas sur un clic à côté.
       closeOnBackdrop={!dirty}
-      className="tv-trade-modal tv-compact-form relative flex max-h-[min(92dvh,760px)] flex-col overflow-hidden md:max-w-2xl"
+      className="tv-trade-modal tv-compact-form tv-tdetail-dialog relative flex max-h-[min(92dvh,760px)] flex-col overflow-hidden md:max-w-2xl"
       labelledBy="missed-editor-title"
     >
-      <div className="tv-trade-stripe" data-tone={tone} aria-hidden />
-      <header className="flex shrink-0 items-center gap-2.5 border-b border-[var(--tv-border)] px-4 py-2.5 sm:px-5">
+      <header className="flex shrink-0 items-center gap-2.5 border-b border-white/[0.055] px-4 py-3 sm:px-6">
         <span className="tv-trade-pill tv-missed-pill">
           <Target className="h-4 w-4" />
         </span>
@@ -354,12 +354,12 @@ export function MissedEditor({
           type="button"
           onClick={onClose}
           aria-label={t("common.close")}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
         >
           <X className="h-4 w-4" />
         </button>
       </header>
-      <div className="tv-trade-form min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-3 sm:px-5">
+      <div className="tv-trade-form min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
         {/* 1 — LE SETUP */}
         <FormSection n={1} title={t("missed.secSetup")} done={setupDone}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -570,7 +570,7 @@ export function MissedEditor({
           )}
         </FormSection>
       </div>
-      <footer className="flex shrink-0 items-center gap-2 border-t border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-4 py-2.5 sm:px-5">
+      <footer className="flex shrink-0 items-center gap-2 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-[12px] text-slate-500">
           {m.symbol ? (
             <>

@@ -910,12 +910,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
         onClose={onClose}
         closeOnBackdrop={!dirty}
         labelledBy="trade-form-title"
-        className="tv-trade-modal tv-trade-modal-v2 tv-compact-form relative flex max-h-[min(94dvh,880px)] flex-col overflow-hidden md:max-w-[1060px]"
+        className="tv-trade-modal tv-trade-modal-v2 tv-compact-form tv-tdetail-dialog relative flex max-h-[min(94dvh,880px)] flex-col overflow-hidden md:max-w-[1060px]"
       >
-        {/* Le liseré du haut dit le SIGNE de la saisie : vert gagnant, rouge
-            perdant, neutre sinon. Un trait plein de deux pixels, sans effet. */}
-        <div className="tv-trade-stripe" data-tone={tone} aria-hidden />
-        <header className="flex shrink-0 items-center gap-2.5 border-b border-[var(--tv-border)] px-4 py-2.5 sm:px-5">
+        <header className="flex shrink-0 items-center gap-2.5 border-b border-white/[0.055] px-4 py-3 sm:px-6">
           <span className="tv-trade-pill" data-tone={tone}>
             <CandlestickChart className="h-4 w-4" />
           </span>
@@ -947,7 +944,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             type="button"
             onClick={onClose}
             aria-label={t("common.close")}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
           >
             <X className="h-4 w-4" />
           </button>
@@ -958,7 +955,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             e.preventDefault();
             if (isValid && !uploading) void handleSave();
           }}
-          className="tv-trade-form min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6"
+          className="tv-trade-form min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
         >
           <div className="tv-trade-cols">
             {/* COLONNE GAUCHE — LES IMAGES ET LES FICHIERS (D-051) */}
@@ -1197,7 +1194,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                 </div>
               )}
 
-              <div className="space-y-3">
+              <div className="space-y-6">
                 {/* 1 — LE TRADE */}
                 <FormSection n={1} title={t("trade.secTrade")} done={tradeDone}>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -1621,7 +1618,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                     role="toolbar"
                     aria-label={t("trade.textStyle")}
                   >
-                    <span className="tv-label mr-0.5">{t("trade.textStyle")}</span>
+                    <span className="tv-label mr-0.5 text-slate-500">{t("trade.textStyle")}</span>
                     {(
                       [
                         ["bold", Bold, t("richText.bold")],
@@ -1651,6 +1648,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                     placeholder={t("trade.notesPlaceholder")}
                     maxLength={MAX_NOTE_LENGTH}
                     formatRef={notesFormatRef}
+                    className="tv-trade-noteedit"
                   />
                   {form.notes.length > MAX_NOTE_LENGTH * 0.8 && (
                     <p
@@ -1665,7 +1663,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
             </div>
           </div>
         </form>
-        <footer className="shrink-0 border-t border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-4 py-2.5 sm:px-5">
+        <footer className="shrink-0 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2">
             {/* Le récapitulatif de ce qui sera enregistré. */}
             <div className="flex min-w-0 flex-1 items-center gap-2 overflow-hidden text-[12px] text-slate-500">
