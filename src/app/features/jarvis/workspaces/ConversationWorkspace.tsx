@@ -4,10 +4,10 @@ import { ArrowDown, Eraser, RotateCcw, Square, Volume2, Zap } from "@/shared/ui/
 import { loadOnboarding, type OnboardingData } from "@/app/store";
 import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
 import PromptBar from "../PromptBar";
+import Composer from "../Composer";
 import { ChartLineData01Icon, File02Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
-import { JarvisPresence } from "../components/JarvisPresence";
 import { jarvisMode, useElapsed } from "../neuralMode";
 import {
   getSpeechRecognition,
@@ -1402,21 +1402,11 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
             à dire que Jarvis est là, ce qu'il fait, et où il en est — et le
             bouton « afficher la réponse » y prend la place de l'ancienne
             barre de rédaction : un seul endroit pour l'état de Jarvis. */}
-          {neuralInThread && loaded && messages.length > 0 ? (
-            <JarvisPresence
-              compact
-              mode={neuralMode}
-              loading={loading}
-              elapsedMs={loadingMs}
-              action={typingId ? showFullButton : undefined}
-            />
-          ) : (
-            typingId && (
-              <div className="jarvis-generation-controls">
-                <span role="status">{t("jarvis.generating")}</span>
-                {showFullButton}
-              </div>
-            )
+          {typingId && (
+            <div className="jarvis-generation-controls">
+              <span role="status">{t("jarvis.generating")}</span>
+              {showFullButton}
+            </div>
           )}
 
           {(quotaBanner || exceedsDailyLimit(userId, dailyLimit)) && (
@@ -1451,6 +1441,24 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
               interim={talkInterim}
               onOrb={onVoiceOrb}
               onEnd={endVoice}
+            />
+          ) : listening ? (
+            /* La dictée garde son design : le monticule de voix et les lettres
+               blanches qui apparaissent une par une pendant qu'on parle. */
+            <Composer
+              value={question}
+              onChange={setQuestion}
+              onSubmit={() => {
+                followRef.current = true;
+                setShowLatest(false);
+                void ask(resolveCommand(question));
+              }}
+              disabled={loading}
+              listening={listening}
+              heard={heard}
+              closing={dictationClosing}
+              onMic={toggleMic}
+              micAvailable={!!SpeechRecognitionCtor}
             />
           ) : (
             <PromptBar
