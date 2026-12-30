@@ -119,7 +119,7 @@ test("déduplique les événements répétés entre deux semaines", () => {
 
 // ── Nouvel essai : seulement pour un incident passager ──────────────────────
 // Un seul échec réseau suffisait à marquer la synchro en échec (et à allumer le
-// bandeau « en retard »). Un second essai rattrape le hoquet - mais jamais sur
+// bandeau « en retard »). Un second essai rattrape le hoquet — mais jamais sur
 // un 4xx : insister sur un 429 ferait bloquer TradeVault par la source.
 
 async function withFetch(

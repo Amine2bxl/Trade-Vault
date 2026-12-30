@@ -1,5 +1,5 @@
 /**
- * LA DATE CIVILE DU TRADER - `YYYY-MM-DD`, dans SON fuseau.
+ * LA DATE CIVILE DU TRADER — `YYYY-MM-DD`, dans SON fuseau.
  *
  * ── LE PROBLÈME QUE CE MODULE RÈGLE ─────────────────────────────────────────
  *
@@ -17,7 +17,7 @@
  *   • un objectif créé le soir démarre le lendemain.
  *
  * Pour un trader à Tokyo (UTC+9), le décalage joue dans l'autre sens : entre
- * minuit et 9 h locales, l'expression rend HIER - soit toute la préparation de
+ * minuit et 9 h locales, l'expression rend HIER — soit toute la préparation de
  * séance asiatique.
  *
  * Trois définitions d'« aujourd'hui » coexistaient d'ailleurs dans le code :
@@ -37,14 +37,6 @@
  * (`features/jarvis/aiUsage.ts`, `utils/sessionDate.ts`). La checklist, elle, garde son
  * fuseau explicite : c'est un réglage de séance, une autre question.
  */
-
-/**
- * « 1er septembre », pas « 1 septembre » : `Intl` écrit le premier du mois en
- * chiffre simple en français. À appliquer sur une date DÉJÀ formatée.
- */
-export function withFrenchFirst(formatted: string, lang: string): string {
-  return lang.startsWith("fr") ? formatted.replace(/(^|\s)1(?=\s\p{L})/u, "$11er") : formatted;
-}
 
 /** La date civile d'un instant, dans le fuseau local. */
 export function localDateOf(date: Date): string {

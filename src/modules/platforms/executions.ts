@@ -1,7 +1,7 @@
 import type { ExecutionLeg, PositionDirection } from "./types";
 
 /**
- * DES EXÉCUTIONS AUX TRADES - UN TRADE PAR ORDRE D'ENTRÉE.
+ * DES EXÉCUTIONS AUX TRADES — UN TRADE PAR ORDRE D'ENTRÉE.
  *
  * Règle du produit : chaque ordre d'entrée est un trade indépendant, avec sa
  * quantité, ses prix moyens, ses sorties, son P&L, son risque, ses captures.
@@ -240,7 +240,7 @@ export function allocate(
     }
 
     // 2. Instrument à plat, ou même sens que les trades ouverts : nouvel ordre
-    //    d'entrée - sauf un fill que la plateforme dit « de clôture ».
+    //    d'entrée — sauf un fill que la plateforme dit « de clôture ».
     const direction = live[0]?.direction;
     if (!direction || entrySide(direction) === e.side) {
       if (!direction && e.intent === "close") unmatched.push(e);
@@ -336,7 +336,7 @@ function applyLevels(trades: LogicalTrade[], levels: readonly LevelEvent[]) {
 /**
  * Un P&L annoncé ne s'applique qu'à UN trade : celui que l'ordre de sortie
  * désigne, ou le SEUL trade clos dans la fenêtre. Sinon (une sortie qui ferme
- * deux trades), il reste non appliqué - le P&L de chaque trade sera calculé.
+ * deux trades), il reste non appliqué — le P&L de chaque trade sera calculé.
  */
 function applyPnls(trades: LogicalTrade[], pnls: readonly PnlEvent[]): number {
   let ambiguous = 0;

@@ -3,7 +3,7 @@ import { liveStatusMessage, LIVE_STATUS_GRACE_MS } from "../src/app/shell/liveSt
 
 /**
  * L'INDICATEUR DE CONNEXION ne parle que quand c'est utile : en ligne, rien ;
- * un simple battement de reconnexion (moins de deux secondes), rien non plus -
+ * un simple battement de reconnexion (moins de deux secondes), rien non plus —
  * sinon il clignoterait à chaque retour d'onglet. Et il ne dit « reconnexion »
  * que si le direct a déjà fonctionné : la connexion initiale se fait en silence.
  */

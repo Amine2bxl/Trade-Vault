@@ -1,4 +1,4 @@
-# Langage « Liquid » - verre iOS 27 + matière Revolut
+# Langage « Liquid » — verre iOS 27 + matière Revolut
 
 Date : 2026-10-31 · Statut : validé (maquettes v1/v2 + retours du propriétaire, §1.1).
 
@@ -44,7 +44,7 @@ stockées, tests) ; seul son rendu change.
    plaque opaque. Aucune carte de contenu ne porte `backdrop-filter`.
 2. **Concentricité.** Un rayon intérieur = rayon extérieur − marge. Les
    boutons, onglets et badges sont des pilules ; les cartes 22 px ; les
-   feuilles 28-32 px.
+   feuilles 28–32 px.
 3. **Un chiffre héros par écran.** Façon Revolut : une valeur énorme, son
    libellé dessous, le reste à l'échelle normale.
 4. **Le mouvement répond au doigt.** Pression = `scale(.97)` ; les états actifs
@@ -53,7 +53,7 @@ stockées, tests) ; seul son rendu change.
    un texte / bouton / carte, verre sur une carte de contenu, fond animé,
    deuxième accent chromatique.
 
-## 3. Fondations (tokens - `src/styles.css`, `:root` = thème par défaut)
+## 3. Fondations (tokens — `src/styles.css`, `:root` = thème par défaut)
 
 ### 3.1 Fond et papier peint
 
@@ -86,9 +86,9 @@ Masqué à l'impression.
 
 Classes :
 
-- `.tv-glass` - verre de navigation (sidebar, barre mobile, en-tête collant,
+- `.tv-glass` — verre de navigation (sidebar, barre mobile, en-tête collant,
   capsules d'actions, segmented, toasts).
-- `.glass-strong` (existante, réaffectée) - verre fort pour modales, menus,
+- `.glass-strong` (existante, réaffectée) — verre fort pour modales, menus,
   `SelectionPanel`, ⌘K.
 - `.glass`, `.panel`, `.stat-card*` restent **la plaque de contenu opaque**
   (le nom historique ne change pas : ~200 appels).
@@ -154,7 +154,7 @@ nouvelle keyframe : les gestes passent par des transitions.
 
 ## 4. Coque (`src/app/shell/`)
 
-### 4.1 Sidebar desktop - `Sidebar.tsx` + `.rail*`
+### 4.1 Sidebar desktop — `Sidebar.tsx` + `.rail*`
 
 - Panneau `.tv-glass` flottant (marges 12 px), rayon `--tv-shell-radius`,
   largeur 232 px dépliée / 72 px pliée (pli : largeur seule, 260 ms).
@@ -165,12 +165,12 @@ nouvelle keyframe : les gestes passent par des transitions.
   arête spéculaire), icône accent, texte blanc. C'est la languette existante
   (mesurée en JS) qui glisse désormais sur `--tv-spring`.
 
-### 4.2 Fenêtre de contenu - `.app-frame`
+### 4.2 Fenêtre de contenu — `.app-frame`
 
 Plus de plaque ni d'ombre : transparente, le contenu se pose sur le papier
 peint. `<main>` reste l'unique zone qui défile (structure inchangée).
 
-### 4.3 En-tête de page - `PageHead.tsx`
+### 4.3 En-tête de page — `PageHead.tsx`
 
 - **Grand titre** à gauche (`--tv-t-h1`), dérivé de la navigation : libellé
   de la section (ou de la page si elle est hors section). Source unique :
@@ -185,7 +185,7 @@ peint. `<main>` reste l'unique zone qui défile (structure inchangée).
   le grand titre s'efface (opacity + translateY). Hauteur réservée : rien ne
   saute.
 
-### 4.4 Barre mobile - `MobileNav.tsx` + `.bottom-nav*`
+### 4.4 Barre mobile — `MobileNav.tsx` + `.bottom-nav*`
 
 - Capsule `.tv-glass` flottante (4 onglets), onglet actif = pilule claire qui
   glisse.
@@ -234,7 +234,7 @@ nouvelle (ni Framer Motion, ni Radix).
   · Checklist · Jarvis, actions déjà existantes) → courbe d'equity (lecture
   au doigt existante) → grille de widgets `Metric` → carte « Trades récents »
   en liste. Aucun calcul nouveau.
-- **Journal mobile** : liste façon transactions - pastille ronde de
+- **Journal mobile** : liste façon transactions — pastille ronde de
   l'instrument (initiales), instrument + date/heure, P&L à droite, regroupée
   par jour avec total du jour. Desktop : tableau existant restylé.
 - **Toutes les autres pages** : grand titre + segmented + cartes 22 px, en

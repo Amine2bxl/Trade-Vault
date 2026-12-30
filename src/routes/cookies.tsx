@@ -4,7 +4,7 @@ import { getCookiesDoc } from "../app/public/legal-content";
 import { pageSeo } from "../shared/seo";
 
 /**
- * `/cookies` - la page que le pied de page promettait depuis toujours.
+ * `/cookies` — la page que le pied de page promettait depuis toujours.
  *
  * Le lien « Cookies » existait et menait à `/privacy`, qui ne mentionnait pas
  * un seul cookie. Un lien qui annonce un document et en sert un autre est un
@@ -13,9 +13,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/cookies")({
   head: () =>
     pageSeo({
-      title: "TradeVault",
+      title: "Cookies et stockage local — TradeVault",
       description:
-        "The full list of what TradeVault stores in your browser: your session, your preferences, your work in progress. No ads, no third-party audience tracking.",
+        "L'inventaire complet de ce que TradeVault stocke dans ton navigateur : ta session, tes préférences, ton travail en cours. Aucune publicité, aucune mesure d'audience tierce.",
       path: "/cookies",
       type: "article",
     }),

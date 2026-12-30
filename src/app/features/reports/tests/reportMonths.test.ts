@@ -10,7 +10,7 @@ describe("currentMonth", () => {
 });
 
 describe("closedTradeMonths", () => {
-  it("EXCLUT le mois en cours - un bilan partiel n'est pas un bilan", () => {
+  it("EXCLUT le mois en cours — un bilan partiel n'est pas un bilan", () => {
     // Figer août le 7 août ferait croire, un mois plus tard, que c'est le
     // rapport complet du mois.
     const months = closedTradeMonths(["2026-08-03", "2026-07-15"], NOW);

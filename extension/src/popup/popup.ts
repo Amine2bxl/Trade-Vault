@@ -8,7 +8,7 @@ import type { PairingStatus, SiteConfig } from "../shared/messages";
 import type { LogEvent } from "../storage/db";
 
 /**
- * LE PANNEAU - un mini TradeVault, compact :
+ * LE PANNEAU — un mini TradeVault, compact :
  *   Overview  le compte, l'état de la synchro, les plateformes suivies (santé
  *             de leur adaptateur, vérifié ou non) ;
  *   Journal   les trades du compte : ouverts (locaux), clos pas encore
@@ -137,7 +137,7 @@ const shiftMonth = (m: string, by: number) => {
 };
 const longDay = (date: string) =>
   new Date(`${date}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const hhmm = (s: string | null | undefined) => (s ? s.slice(0, 5) : "-");
+const hhmm = (s: string | null | undefined) => (s ? s.slice(0, 5) : "—");
 const STAR =
   '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z"/></svg>';
 
@@ -235,7 +235,7 @@ function buildItems() {
       direction: c.direction,
       pnl: open ? null : c.netPnl,
       entry: c.entryTime.slice(11),
-      exit: c.exitTime?.slice(11) ?? "-",
+      exit: c.exitTime?.slice(11) ?? "—",
       open,
       synced: false,
       backtest: true,
@@ -276,13 +276,13 @@ function itemFromTrade(t: JournalTrade, reviews: Map<string, LocalReview>): Item
   };
 }
 
-/** Où en est la revue de ce trade - dit sans détour. */
+/** Où en est la revue de ce trade — dit sans détour. */
 function reviewState(i: Item): { text: string; tone: string } {
   if (i.open) return { text: "Open", tone: "open" };
   if (i.review?.sync === "conflict")
-    return { text: "Edited in TradeVault - kept there", tone: "warn" };
+    return { text: "Edited in TradeVault — kept there", tone: "warn" };
   if (i.review?.sync === "error")
-    return { text: "Validation not accepted - Retry in Settings", tone: "warn" };
+    return { text: "Validation not accepted — Retry in Settings", tone: "warn" };
   if (i.review?.sync === "pending") return { text: "Validated · syncing", tone: "ok" };
   if (i.review?.sync === "synced") return { text: "Validated", tone: "ok" };
   if (!i.backtest) return { text: "", tone: "" };
@@ -350,7 +350,7 @@ function openTrade(i: Item) {
   const risk = c ? c.risk : t && Number(t.risk_amount) > 0 ? Number(t.risk_amount) : null;
   $("r-r").textContent =
     risk && i.pnl !== null ? `${(i.pnl / risk).toFixed(2)}R` : risk ? "" : "R unknown";
-  $("r-risk").textContent = risk ? `$${risk.toFixed(2)}` : "-";
+  $("r-risk").textContent = risk ? `$${risk.toFixed(2)}` : "—";
   $("r-entry").textContent = i.entry;
   $("r-exit").textContent = i.exit;
   const st = reviewState(i);
@@ -471,7 +471,7 @@ function renderJournal() {
       left.append(el("b", `${i.symbol} ${i.direction}`), el("span", ` · ${i.date}`, "tv-meta"));
       const right = el(
         "span",
-        i.pnl === null ? (i.open ? "Open" : "-") : money(i.pnl),
+        i.pnl === null ? (i.open ? "Open" : "—") : money(i.pnl),
         `tv-num ${i.pnl === null ? "tv-meta" : i.pnl >= 0 ? "tv-pos" : "tv-neg"}`,
       );
       const st = reviewState(i);
@@ -730,7 +730,7 @@ function platformRow(label: string, host: string, p: Platform | null, on: boolea
       ? "Replay clock unreadable: pick it again in Settings."
       : "",
     p && p.unmatched > 0
-      ? `${p.unmatched} exit fill(s) without an open trade - kept, not logged.`
+      ? `${p.unmatched} exit fill(s) without an open trade — kept, not logged.`
       : "",
   ].filter(Boolean);
   for (const line of lines) li.append(el("span", line, "tv-meta"));
@@ -909,7 +909,7 @@ function render(s: PopupState) {
       li.append(
         el(
           "span",
-          `${e.symbol ? `${e.symbol} ` : ""}${EVENT_LABEL[e.kind] ?? e.kind}${e.detail ? ` - ${e.detail}` : ""}`,
+          `${e.symbol ? `${e.symbol} ` : ""}${EVENT_LABEL[e.kind] ?? e.kind}${e.detail ? ` — ${e.detail}` : ""}`,
         ),
         el("time", time(e.at)),
       );

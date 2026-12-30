@@ -44,7 +44,7 @@ import {
  * jamais un accès broker en otage.
  *
  * Toutes agissent avec le client Supabase de l'APPELANT : la RLS reste la
- * dernière ligne de défense - un utilisateur ne lit ni ne synchronise jamais
+ * dernière ligne de défense — un utilisateur ne lit ni ne synchronise jamais
  * la connexion d'un autre. Le jeton est chiffré avant écriture et ne revient
  * jamais au navigateur.
  *
@@ -144,7 +144,7 @@ export type ConnectError =
 export interface ConnectResult {
   ok: boolean;
   connectionId: string | null;
-  /** Code stable traduit par l'interface - jamais une trace technique. */
+  /** Code stable traduit par l'interface — jamais une trace technique. */
   error: ConnectError;
   /** Environnement retenu : celui qui porte réellement les comptes. */
   environment: TvEnvironment | null;
@@ -198,7 +198,7 @@ export const startTradovateOAuth = createServerFn({ method: "POST" })
       const redirectUri = currentRedirectUri();
       // Les tentatives abandonnées (onglet fermé chez Tradovate) ne restent
       // pas : on efface celles qui ont dépassé le délai. Une tentative récente
-      // reste valable - un double clic ou un second onglet ne casse pas la
+      // reste valable — un double clic ou un second onglet ne casse pas la
       // première.
       await sb
         .from("broker_connections")

@@ -14,11 +14,11 @@ import { buildCoachMessages } from "../src/modules/ai/agents/coach.agent";
 import { fullCoachInput } from "./helpers/coachInput";
 
 /**
- * LOT 2 - LE CONTEXT ENGINE : n'envoyer que ce que la question demande.
+ * LOT 2 — LE CONTEXT ENGINE : n'envoyer que ce que la question demande.
  *
  * Avant, chaque question partait avec TOUT le contexte client (statistiques,
  * 25 trades, erreurs, signaux, objectifs, règles, souvenirs, 20 tours de
- * conversation) - « salut » compris. Le plan choisit désormais les blocs, les
+ * conversation) — « salut » compris. Le plan choisit désormais les blocs, les
  * lectures à préparer et les outils à offrir. Ces tests figent ces choix et
  * mesurent ce qu'ils retirent.
  */
@@ -231,7 +231,7 @@ describe("préchargement", () => {
       expect(res[2].error).toBe("side-effecting tool refused");
       expect(res[3].error).toBe("unknown tool test_pf_missing");
       const text = prefetchBlocks(res);
-      expect(text).toContain("UNAVAILABLE - test_pf_fail");
+      expect(text).toContain("UNAVAILABLE — test_pf_fail");
       expect(text).toContain('Do NOT treat it as "no data"');
     } finally {
       offs.forEach((off) => off());
@@ -247,7 +247,7 @@ describe("préchargement", () => {
         durationMs: 4,
       },
     ]);
-    expect(text).toContain("MEASURED - stats 2026-09-01..2026-09-30");
+    expect(text).toContain("MEASURED — stats 2026-09-01..2026-09-30");
     expect(text).toContain("active account");
     expect(text).toContain('{"totalPnl":120}');
   });

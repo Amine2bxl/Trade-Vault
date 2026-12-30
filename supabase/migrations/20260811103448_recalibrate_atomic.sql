@@ -3,8 +3,8 @@
 -- LE DÉFAUT CORRIGÉ ICI, ET COMMENT IL S'EST MANIFESTÉ.
 --
 -- Le recalibrage se faisait en DEUX appels successifs depuis le client :
---   1. `recalibrate_account_trades(...)` - convertit les trades ;
---   2. un `update` sur `accounts` - écrit le nouveau solde et l'échelle.
+--   1. `recalibrate_account_trades(...)` — convertit les trades ;
+--   2. un `update` sur `accounts` — écrit le nouveau solde et l'échelle.
 --
 -- Rien ne liait ces deux écritures. Un compte a donc pu être marqué
 -- « recalibré ×2 » alors qu'AUCUN de ses trades n'avait été converti : les
@@ -12,7 +12,7 @@
 -- des risques de 174 $ sur un compte de 500 000 $.
 --
 -- Pire, l'état devenait DÉFINITIF. Au second essai, le facteur se calcule
--- depuis le solde courant du compte - déjà passé à 50 000 - donc
+-- depuis le solde courant du compte — déjà passé à 50 000 — donc
 -- 50 000 / 50 000 = 1, et la fonction sortait immédiatement sans rien faire.
 -- Le compte restait bloqué dans un état où la métadonnée ment sur les données.
 --

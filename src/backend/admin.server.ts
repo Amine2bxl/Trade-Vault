@@ -1,10 +1,9 @@
-import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import { serviceClient, userFromRequest } from "./billing.server";
 import { isPaidPlan, type PaidPlan } from "../domain/plans";
 
 /**
- * Accès offert - les points d'entrée d'administration.
+ * Accès offert — les points d'entrée d'administration.
  *
  * Qui est administrateur est décidé par `ADMIN_EMAILS` (liste séparée par des
  * virgules, définie dans Vercel), jamais par une colonne que l'application
@@ -23,7 +22,7 @@ import { isPaidPlan, type PaidPlan } from "../domain/plans";
 export { isAdminEmail } from "./admin-access";
 import { isAdminEmail } from "./admin-access";
 
-/** L'appelant, s'il est administrateur. `null` sinon - jamais d'exception. */
+/** L'appelant, s'il est administrateur. `null` sinon — jamais d'exception. */
 async function adminFromRequest(request: Request) {
   const user = await userFromRequest(request);
   if (!user || !isAdminEmail(user.email)) return null;
@@ -72,7 +71,7 @@ export async function handleConvertLifetime(request: Request): Promise<Response>
     const converted = await convertAllSubscribersToLifetime(sb);
     return json({ converted });
   } catch (e) {
-    console.error("convert lifetime failed", safeError(e));
+    console.error("convert lifetime failed", e);
     return json({ error: "conversion failed" }, 500);
   }
 }
@@ -96,7 +95,7 @@ export async function handleGrant(request: Request): Promise<Response> {
 
   // La date de fin partait telle quelle dans une colonne `timestamptz` : une
   // chaîne invalide faisait échouer l'écriture, et l'échec était renvoyé comme
-  // `applied: false` - indistinguable d'« aucun compte à cette adresse ».
+  // `applied: false` — indistinguable d'« aucun compte à cette adresse ».
   let expiresAt: string | null = null;
   if (payload.expiresAt) {
     const parsed = new Date(String(payload.expiresAt));
@@ -121,7 +120,7 @@ export async function handleGrant(request: Request): Promise<Response> {
 }
 
 // ── POST /api/admin/grants/revoke  { email } ────────────────────────────────
-// Retire l'accès offert. La ligne d'abonnement repasse en gratuit - sauf si la
+// Retire l'accès offert. La ligne d'abonnement repasse en gratuit — sauf si la
 // personne a AUSSI un abonnement payant : on ne touche jamais à une ligne dont
 // la source est Stripe ou crypto, sinon révoquer un cadeau couperait un
 // abonnement réellement payé.
@@ -161,12 +160,12 @@ export async function handleRevokeGrant(request: Request): Promise<Response> {
  * Recherche INDEXÉE via `find_user_id_by_email`. La version précédente
  * parcourait `auth.admin.listUsers()` par pages de deux cents, plafonnée à
  * vingt pages : passé 4 000 comptes elle renvoyait `null` en silence, et
- * accorder ou révoquer un accès cessait simplement de marcher - sans erreur,
+ * accorder ou révoquer un accès cessait simplement de marcher — sans erreur,
  * sans journal, sans que personne le voie.
  *
  * Le balayage reste en REPLI pour le seul cas où la migration n'est pas encore
  * appliquée (déploiement du code avant le SQL). Il porte la même limite qu'avant
- * - mais elle est désormais journalisée au lieu d'être muette.
+ * — mais elle est désormais journalisée au lieu d'être muette.
  */
 export async function findUserId(sb: any, email: string): Promise<string | null> {
   const target = email.trim().toLowerCase();
@@ -175,7 +174,7 @@ export async function findUserId(sb: any, email: string): Promise<string | null>
   const { data, error } = await sb.rpc("find_user_id_by_email", { p_email: target });
   if (!error) return (data as string | null) ?? null;
 
-  console.warn("[admin] find_user_id_by_email unavailable, falling back to scan", safeError(error));
+  console.warn("[admin] find_user_id_by_email unavailable, falling back to scan", error);
   for (let page = 1; page <= 20; page++) {
     const { data: list, error: listError } = await sb.auth.admin.listUsers({ page, perPage: 200 });
     if (listError || !list?.users?.length) return null;
@@ -183,12 +182,12 @@ export async function findUserId(sb: any, email: string): Promise<string | null>
     if (hit) return hit.id as string;
     if (list.users.length < 200) return null;
   }
-  console.error("[admin] user lookup exhausted the 4000-account scan limit");
+  console.error("[admin] user lookup exhausted the 4000-account scan limit for", target);
   return null;
 }
 
 /** Applique l'accès offert à un compte existant. Renvoie `false` si personne
- *  ne porte encore cette adresse - le déclencheur d'inscription s'en chargera. */
+ *  ne porte encore cette adresse — le déclencheur d'inscription s'en chargera. */
 async function applyToExistingUser(
   sb: any,
   email: string,

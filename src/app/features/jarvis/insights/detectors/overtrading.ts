@@ -3,7 +3,7 @@ import type { Detector } from "./types";
 import { currencySymbol } from "@/shared/currency";
 
 /**
- * overtrading - les journées chargées coûtent de l'argent.
+ * overtrading — les journées chargées coûtent de l'argent.
  *
  * Un trader qui force des trades les mauvais jours obtient un PnL par trade
  * nettement inférieur (voire négatif) sur les journées denses par rapport aux

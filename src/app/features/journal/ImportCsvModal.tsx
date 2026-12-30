@@ -1,13 +1,10 @@
-import { fill } from "@/shared/plural";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X, Upload, FileSpreadsheet, Check, Loader2, AlertCircle } from "@/shared/ui/icons";
 import { Trade } from "@/app/types";
 import { formatPnl } from "@/domain/tradeCalcs";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
-import { Button, ChoiceGroup, Modal, SelectPicker } from "@/shared/ui";
-import { withFrenchFirst } from "@/shared/calendar-date";
-import { intlLocale } from "@/app/i18n/locale";
+import { Button, Modal, SelectPicker } from "@/shared/ui";
 import {
   analyzeTradingViewOrders,
   decodeImportBuffer,
@@ -19,32 +16,13 @@ import {
   FIELDS,
   JOURNAL_REQUIRED,
   detectFormat,
+  guessMapping,
   mapRowsToTrades,
-  parseDateTime,
   rejectFile,
   type Field,
   type FileRejection,
 } from "./csvImport";
-import { withReadableDates, type DateOrder } from "./csvDates";
-import {
-  METATRADER_MAPPING,
-  isHtml,
-  readMetaTraderReport,
-  withReportPrices,
-} from "./metatraderReport";
-import {
-  decideDateOrder,
-  earlierReadings,
-  guessJournalMapping,
-  readJournalRows,
-} from "./csvReading";
-import {
-  assignImportKeys,
-  planCsvImport,
-  sha256Hex,
-  type EarlierReading,
-  type KeyedRow,
-} from "@/domain/importKey";
+import { assignImportKeys, planCsvImport, sha256Hex, type KeyedRow } from "@/domain/importKey";
 import type { ImportMeta, RawRowRecord } from "@/app/store/imports";
 
 interface ImportCsvModalProps {
@@ -56,12 +34,7 @@ interface ImportCsvModalProps {
     trades: Trade[],
     onProgress?: (done: number, total: number) => void,
     provenance?: { meta: ImportMeta; records: RawRowRecord[] },
-  ) => Promise<{
-    saved: number;
-    failed: number;
-    conflicts?: number;
-    /** Refus de l'offre gratuite, pas une panne : réessayer n'y changera rien. */
-  }>;
+  ) => Promise<{ saved: number; failed: number; conflicts?: number }>;
 }
 
 /** Chaque refus a son message : « il ne s'est rien passé » n'est pas une
@@ -72,27 +45,18 @@ const ERROR_KEY = {
   empty: "import.errEmpty",
   noHeaders: "import.errNoHeaders",
   unreadable: "import.errUnreadable",
-  notReport: "import.errNotReport",
 } as const;
-
-/** Trades mal datés cités en exemple : assez pour reconnaître, sans noyer. */
-const MISREAD_SHOWN = 3;
 
 export default function ImportCsvModal({ existing, onClose, onImport }: ImportCsvModalProps) {
   const { t, lang } = useT();
   const tr = (fr: string, en: string) => (lang === "fr" ? fr : en);
+  const fileRef = useRef<HTMLInputElement>(null);
   const [parsed, setParsed] = useState<{
     headers: string[];
     rows: string[][];
     format: string | null;
-    /** Rapport MetaTrader : volume et prix sont lus en plus. */
-    report?: boolean;
   } | null>(null);
   const [mapping, setMapping] = useState<Partial<Record<Field, number>>>({});
-  /** Réponse du trader quand le fichier ne prouve pas l'ordre jour / mois. */
-  const [chosenOrder, setChosenOrder] = useState<DateOrder | null>(null);
-  /** « Ce sont d'autres trades » : passe outre l'alerte de mauvaise lecture. */
-  const [addMisread, setAddMisread] = useState(false);
   const [sourceMode, setSourceMode] = useState<"journal" | "orders" | "manual">("journal");
   const [recovery, setRecovery] = useState<{
     warnings: string[];
@@ -115,7 +79,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   const [manualError, setManualError] = useState("");
   const [showManual, setShowManual] = useState(false);
   const [reading, setReading] = useState(false);
-  const [error, setError] = useState<FileRejection | "unreadable" | "notReport" | null>(null);
+  const [error, setError] = useState<FileRejection | "unreadable" | null>(null);
   /** Étape de confirmation : ce qui SERA écrit, avant d'écrire quoi que ce soit. */
   const [confirming, setConfirming] = useState(false);
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
@@ -123,7 +87,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     imported: number;
     duplicates: number;
     probableDuplicates: number;
-    misread: number;
     conflicts: number;
     invalid: number;
     failed: number;
@@ -138,25 +101,18 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     setError(null);
     // Contrôle AVANT lecture : sans lui, choisir un PDF ou un fichier vide ne
     // produisait rien du tout à l'écran et l'application semblait figée.
-    const rejection = rejectFile(file, { reports: true });
+    const rejection = rejectFile(file);
     if (rejection) {
       setError(rejection);
       return;
     }
     setReading(true);
     try {
-      const decoded = decodeImportBuffer(await file.arrayBuffer(), lang);
-      const report = readMetaTraderReport(decoded.text);
-      if (!report && isHtml(decoded.text)) {
-        setError("notReport");
-        return;
-      }
+      const decoded = decodeImportBuffer(await file.arrayBuffer());
       // L'empreinte du fichier porte sur le texte décodé : c'est lui que
       // l'import idempotent compare d'un envoi à l'autre.
       setFileMeta({ name: file.name, sha256: await sha256Hex(decoded.text) });
-      const recovered = report
-        ? { ...report, warnings: [], discarded: 0, fragments: [] }
-        : parseCsvWithRescue(decoded.text, lang);
+      const recovered = parseCsvWithRescue(decoded.text);
       const { headers, rows } = recovered;
       const warnings = [...(decoded.warning ? [decoded.warning] : []), ...recovered.warnings];
       setRecovery({ warnings, discarded: recovered.discarded, fragments: recovered.fragments });
@@ -167,8 +123,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       setShowManual(false);
       setAnchorDecision({});
       setConfirmedData(false);
-      setChosenOrder(null);
-      setAddMisread(false);
       if (headers.length === 0 || rows.length === 0) {
         // Même si le fichier est irrécupérable, le parcours de saisie reste ouvert.
         setParsed({ headers: ["Date", "Symbol", "P&L", "Direction"], rows: [], format: "Manual" });
@@ -190,11 +144,9 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         setParsed({
           headers,
           rows,
-          format:
-            report?.platform ?? (orders ? "TradingView Paper Trading" : detectFormat(headers)),
-          report: report !== null,
+          format: orders ? "TradingView Paper Trading" : detectFormat(headers),
         });
-        setMapping(report ? METATRADER_MAPPING : guessJournalMapping(headers));
+        setMapping(guessMapping(headers));
         setSourceMode(orders ? "orders" : "journal");
         if (orders) {
           const symIndex = headers.findIndex((h) => h.trim().toLowerCase() === "symbol");
@@ -234,8 +186,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   const reset = () => {
     setParsed(null);
     setMapping({});
-    setChosenOrder(null);
-    setAddMisread(false);
     setError(null);
     setConfirming(false);
     setSourceMode("journal");
@@ -261,42 +211,27 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       parsed.headers,
       parsed.rows,
       values,
-      lang,
       Object.entries(anchorDecision)
         .filter(([, decision]) => decision === "exclude")
         .map(([symbol]) => symbol),
     );
-  }, [parsed, sourceMode, pointValues, anchorDecision, lang]);
-
-  const dates = useMemo(
-    () =>
-      parsed && sourceMode === "journal"
-        ? decideDateOrder(parsed.rows, mapping, chosenOrder)
-        : null,
-    [parsed, sourceMode, mapping, chosenOrder],
-  );
-  /** `null` : aucune ligne n'est lue tant que l'ordre des dates n'est pas sûr. */
-  const order = dates?.kind === "known" ? dates.order : null;
-  const orderPending = dates !== null && order === null;
-  const readableRows = useMemo(
-    () => (parsed && order ? withReadableDates(parsed.rows, mapping, order) : []),
-    [parsed, mapping, order],
-  );
+  }, [parsed, sourceMode, pointValues, anchorDecision]);
 
   const problems = useMemo(() => {
-    return readableRows
+    if (!parsed || sourceMode !== "journal") return [] as number[];
+    return parsed.rows
       .map((row, index) => (mapRowsToTrades([row], mapping).valid.length ? -1 : index))
       .filter((index) => index >= 0 && repairedRows[index] === undefined);
-  }, [readableRows, mapping, repairedRows]);
+  }, [parsed, sourceMode, mapping, repairedRows]);
 
   /* Les trades lus du fichier gardent leur identifiant et leur ligne source
-     (clés d'occurrence, provenance) ; ceux venus de l'assistant - ordres
-     TradingView reconstitués, lignes réparées, saisies manuelles - n'ont pas
+     (clés d'occurrence, provenance) ; ceux venus de l'assistant — ordres
+     TradingView reconstitués, lignes réparées, saisies manuelles — n'ont pas
      de ligne source : leur clé se calcule sur leur contenu. */
   const mappedTrades = useMemo(() => {
     const base =
-      parsed && order
-        ? readJournalRows(parsed.rows, mapping, order)
+      parsed && sourceMode === "journal"
+        ? mapRowsToTrades(parsed.rows, mapping, { required: JOURNAL_REQUIRED })
         : {
             valid: [] as Trade[],
             invalid: 0,
@@ -310,26 +245,23 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
       ...manualTrades,
     ];
     return {
-      valid: [
-        ...(parsed?.report ? withReportPrices(base.valid, base.sourceRows) : base.valid),
-        ...extra,
-      ],
+      valid: [...base.valid, ...extra],
       invalid:
         sourceMode === "journal" ? Math.max(0, base.invalid - Object.keys(repairedRows).length) : 0,
       sourceIds: [...base.sourceIds, ...extra.map(() => null)],
       sourceRows: [...base.sourceRows, ...extra.map(() => [] as string[])],
       rejected: base.rejected,
     };
-  }, [parsed, sourceMode, mapping, order, orderAnalysis, repairedRows, manualTrades]);
+  }, [parsed, sourceMode, mapping, orderAnalysis, repairedRows, manualTrades]);
 
   const startManual = (rowIndex: number | null) => {
     setShowManual(true);
     setManualError("");
     setRepairIndex(rowIndex);
-    const row = rowIndex === null ? null : readableRows[rowIndex];
+    const row = rowIndex === null ? null : parsed?.rows[rowIndex];
     const get = (f: Field) => row?.[mapping[f] ?? -1] ?? "";
     setManualForm({
-      date: parseDateTime(get("date"))?.date ?? "",
+      date: get("date").slice(0, 10),
       symbol: get("symbol"),
       pnl: get("pnl"),
       direction: /short|sell/i.test(get("direction")) ? "short" : "long",
@@ -356,11 +288,10 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     fixed.reviewPending = true;
     fixed.notes =
       repairIndex === null
-        ? tr("Trade saisi à la main pendant l'import.", "Trade entered by hand during the import.")
-        : tr(
-            `Ligne ${repairIndex + 2} corrigée à la main pendant l'import, à vérifier dans la source.`,
-            `Row ${repairIndex + 2} fixed by hand during the import, check the source.`,
-          );
+        ? "Trade saisi manuellement pendant l'import."
+        : "Ligne " +
+          (repairIndex + 2) +
+          " corrigée manuellement pendant l'import ; vérifier la source.";
     if (repairIndex === null) setManualTrades((prev) => [...prev, fixed]);
     else setRepairedRows((prev) => ({ ...prev, [repairIndex]: fixed }));
     setManualError("");
@@ -371,38 +302,27 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
 
   /** Clés d'occurrence (empreinte asynchrone) : tant qu'elles ne sont pas
    *  calculées, rien ne peut être confirmé. */
-  const [keyed, setKeyed] = useState<{
-    rows: KeyedRow<Trade>[];
-    /** Lectures passées possibles de chaque ligne, alignées sur `rows`. */
-    earlier: EarlierReading[][];
-  } | null>(null);
+  const [keyed, setKeyed] = useState<KeyedRow<Trade>[] | null>(null);
   useEffect(() => {
     let live = true;
     setKeyed(null);
-    void Promise.all([
-      assignImportKeys(mappedTrades.valid, mappedTrades.sourceIds),
-      parsed && order ? earlierReadings(parsed.rows, mapping, order) : null,
-    ]).then(([rows, earlier]) => {
-      if (!live) return;
-      setKeyed({ rows, earlier: mappedTrades.sourceRows.map((r) => earlier?.get(r) ?? []) });
+    void assignImportKeys(mappedTrades.valid, mappedTrades.sourceIds).then((rows) => {
+      if (live) setKeyed(rows);
     });
     return () => {
       live = false;
     };
-  }, [mappedTrades, parsed, mapping, order]);
+  }, [mappedTrades]);
 
-  /** Ce que l'import fera exactement - calculé AVANT toute écriture, pour que
+  /** Ce que l'import fera exactement — calculé AVANT toute écriture, pour que
    *  la confirmation porte sur des chiffres et pas sur une promesse. */
-  const { plan, misread, canAddMisread } = useMemo(() => {
-    const rows = keyed?.rows ?? [];
-    const checked = planCsvImport(rows, existing, keyed?.earlier);
-    const unchecked = planCsvImport(rows, existing);
-    return {
-      plan: addMisread ? unchecked : checked,
-      misread: checked.misread,
-      canAddMisread: checked.misread.some((m) => !m.sameId),
-    };
-  }, [keyed, existing, addMisread]);
+  const plan = useMemo(
+    () =>
+      keyed
+        ? planCsvImport(keyed, existing)
+        : { fresh: [], statuses: [], duplicates: 0, probableDuplicates: 0, inFileConflicts: 0 },
+    [keyed, existing],
+  );
 
   /** La ligne brute (en-tête → cellule) d'un trade lu. */
   const rawOf = (row: string[]): Record<string, string> => {
@@ -414,15 +334,12 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
   /** La preuve de l'import : chaque ligne du fichier, acceptée ou non. */
   const buildRecords = async (): Promise<RawRowRecord[]> => {
     const indexOf = new Map(mappedTrades.valid.map((tr, i) => [tr.id, i]));
-    const records: RawRowRecord[] = plan.statuses.map(({ row, status, misread }) => ({
-      // Même identifiant, date autrement lue : ce n'est pas le broker qui se
-      // contredit. Une clé à part évite une fausse quarantaine en base.
-      key: misread ? `misread:${row.key}` : row.key,
+    const records: RawRowRecord[] = plan.statuses.map(({ row, status }) => ({
+      key: row.key,
       sha256: row.contentSha256,
       status,
       raw: rawOf(mappedTrades.sourceRows[indexOf.get(row.trade.id) ?? -1] ?? []),
       tradeId: status === "accepted" ? row.trade.id : undefined,
-      diagnostic: misread ? "stored_with_earlier_date_reading" : undefined,
     }));
     for (const r of mappedTrades.rejected) {
       const raw = rawOf(r.row);
@@ -463,7 +380,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         imported: saved,
         duplicates: plan.duplicates,
         probableDuplicates: plan.probableDuplicates,
-        misread: plan.misread.length,
         conflicts: plan.inFileConflicts + (conflicts ?? 0),
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed,
@@ -474,7 +390,6 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
         imported: 0,
         duplicates: plan.duplicates,
         probableDuplicates: plan.probableDuplicates,
-        misread: plan.misread.length,
         conflicts: plan.inFileConflicts,
         invalid: mappedTrades.invalid + (recovery?.discarded ?? 0),
         failed: plan.fresh.length,
@@ -488,43 +403,14 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     orderAnalysis?.anchors.every((candidate) => Boolean(anchorDecision[candidate.symbol])) ?? true;
   const canImport =
     keyed !== null &&
-    !orderPending &&
     mappedTrades.valid.length > 0 &&
     (sourceMode !== "journal" ||
       JOURNAL_REQUIRED.every((f) => mapping[f] !== undefined) ||
       manualTrades.length > 0) &&
     (sourceMode !== "orders" ||
       ((orderAnalysis?.missingMultipliers.length ?? 0) === 0 && anchorsReviewed && confirmedData));
-  /* L'astérisque du formulaire de trade dit « requis ICI » : l'import a sa
-     propre liste de champs requis et pose le sien. */
-  const formLabel = (key: Parameters<typeof t>[0]) => t(key).replace(/\s*\*$/, "");
-  const fieldLabel: Record<Field, string> = {
-    date: formLabel("trade.date"),
-    symbol: formLabel("trade.symbol"),
-    pnl: t("journal.colPnl"),
-    direction: formLabel("trade.direction"),
-    entryTime: formLabel("trade.entryTime"),
-    exitTime: formLabel("trade.exitTime"),
-    risk: formLabel("trade.riskAmount"),
-    rMultiple: formLabel("trade.rrMultiple"),
-    strategy: formLabel("trade.strategy"),
-    fees: tr("Frais", "Fees"),
-    slippage: formLabel("trade.slippage"),
-    tradeId: tr("N° du trade", "Trade ID"),
-    notes: formLabel("trade.notes"),
-  };
-  /** `YYYY-MM-DD` en toutes lettres : le mois écrit ne se confond pas. */
-  const longDate = (iso: string) =>
-    withFrenchFirst(
-      new Intl.DateTimeFormat(intlLocale(lang), { dateStyle: "long", timeZone: "UTC" }).format(
-        new Date(`${iso}T00:00:00Z`),
-      ),
-      lang,
-    );
-  const misreadDates = misread.filter((m) => m.kind === "date");
-  const misreadTimes = misread.length - misreadDates.length;
   const selectClass =
-    "w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-white/20 cursor-pointer";
+    "w-full bg-white/[0.04] border border-white/[0.08] rounded-lg px-2 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500/40 cursor-pointer";
 
   return (
     <Modal
@@ -534,7 +420,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
         <h2 className="tv-title flex items-center gap-2">
-          <Upload className="w-4 h-4 text-white/70" />
+          <Upload className="w-4 h-4 text-cyan-400" />
           {t("import.title")}
         </h2>
         <button
@@ -550,7 +436,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
           /* Progression réelle : le compteur vient des lots effectivement
              écrits, pas d'une animation décorative. */
           <div className="py-10 text-center">
-            <Loader2 className="w-8 h-8 text-white/70 animate-spin mx-auto mb-4" />
+            <Loader2 className="w-8 h-8 text-cyan-400 animate-spin mx-auto mb-4" />
             <div className="text-sm font-semibold text-white mb-3">
               {t("import.importing")
                 .replace("{done}", String(progress.done))
@@ -571,7 +457,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
             <div
               className={cn(
                 "w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4",
-                result.imported > 0 ? "bg-white/[0.06]" : "bg-red-500/10",
+                result.imported > 0 ? "bg-emerald-500/10" : "bg-red-500/10",
               )}
             >
               {result.imported > 0 ? (
@@ -581,31 +467,39 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               )}
             </div>
             <div className="tv-num text-sm font-bold text-white mb-1">
-              {fill(t("count.tradesImported"), { n: result.imported })}
+              {result.imported} {t("import.imported")}
             </div>
             <div className="text-xs text-slate-500">
-              {[
-                result.duplicates > 0 &&
-                  fill(t("import.duplicatesSkipped"), { n: result.duplicates }),
-                result.probableDuplicates > 0 &&
-                  fill(t("import.probableSkipped"), { n: result.probableDuplicates }),
-                result.misread > 0 && fill(t("import.misreadSkipped"), { n: result.misread }),
-                result.conflicts > 0 &&
-                  fill(t("import.conflictsQuarantined"), { n: result.conflicts }),
-                result.invalid > 0 && fill(t("import.invalidSkipped"), { n: result.invalid }),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
+              {result.duplicates > 0 && (
+                <span className="tv-num">
+                  {result.duplicates} {t("import.duplicatesSkipped")} ·{" "}
+                </span>
+              )}
+              {result.probableDuplicates > 0 && (
+                <span className="tv-num">
+                  {result.probableDuplicates} {t("import.probableSkipped")} ·{" "}
+                </span>
+              )}
+              {result.conflicts > 0 && (
+                <span className="tv-num">
+                  {result.conflicts} {t("import.conflictsQuarantined")} ·{" "}
+                </span>
+              )}
+              {result.invalid > 0 && (
+                <span className="tv-num">
+                  {result.invalid} {t("import.invalidSkipped")}
+                </span>
+              )}
             </div>
             {/* Un échec silencieux ferait croire que tout est passé. */}
             {result.failed > 0 && (
               <p className="mt-3 tv-prose text-red-400">
-                {fill(t("import.failedRows"), { n: result.failed })}
+                {t("import.failedRows").replace("{n}", String(result.failed))}
               </p>
             )}
-            <div className="mt-6 flex justify-center">
-              <Button onClick={onClose}>{t("common.close")}</Button>
-            </div>
+            <Button onClick={onClose} className="mt-6">
+              {t("common.close")}
+            </Button>
           </div>
         ) : !parsed ? (
           <>
@@ -617,7 +511,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 <p className="tv-prose text-red-300">{t(ERROR_KEY[error])}</p>
               </div>
             )}
-            <label
+            <div
               onDragOver={(e) => {
                 e.preventDefault();
                 setDragOver(true);
@@ -628,15 +522,16 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 setDragOver(false);
                 handleFile(e.dataTransfer.files?.[0]);
               }}
+              onClick={() => fileRef.current?.click()}
               className={cn(
-                "block rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition focus-within:border-white/40",
+                "rounded-2xl border-2 border-dashed p-10 text-center cursor-pointer transition",
                 dragOver
-                  ? "border-white/25 bg-white/[0.03]"
-                  : "border-white/[0.08] hover:border-white/15 hover:bg-white/[0.02]",
+                  ? "border-cyan-500/50 bg-cyan-500/[0.05]"
+                  : "border-white/[0.08] hover:border-cyan-500/30 hover:bg-cyan-500/[0.02]",
               )}
             >
               {reading ? (
-                <Loader2 className="w-10 h-10 text-white/70 animate-spin mx-auto mb-3" />
+                <Loader2 className="w-10 h-10 text-cyan-400 animate-spin mx-auto mb-3" />
               ) : (
                 <FileSpreadsheet className="w-10 h-10 text-slate-600 mx-auto mb-3" />
               )}
@@ -644,16 +539,16 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {reading ? t("import.analyzing") : t("import.dropHint")}
               </div>
               <div className="text-[11px] text-slate-500">
-                MetaTrader 4 / 5 · NinjaTrader · TradingView · TopStep · TradeVault · CSV
+                NinjaTrader · TradingView · TopStep · TradeVault · CSV
               </div>
-              <div className="text-[11px] text-slate-500 mt-1">{t("import.metatraderHint")}</div>
               <input
+                ref={fileRef}
                 type="file"
-                accept=".csv,.htm,.html,text/csv,text/plain,text/html"
+                accept=".csv,text/csv,text/plain"
                 onChange={(e) => handleFile(e.target.files?.[0])}
-                className="sr-only"
+                className="hidden"
               />
-            </label>
+            </div>
             <button
               type="button"
               onClick={() => {
@@ -671,8 +566,8 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               className="w-full text-sm rounded-xl border border-white/10 p-3 text-slate-300 hover:bg-white/[0.05]"
             >
               {tr(
-                "Je n'ai pas de CSV exploitable - encoder mes trades avec de l'aide",
-                "I don't have a usable CSV - guide me through entering my trades",
+                "Je n'ai pas de CSV exploitable — encoder mes trades avec de l'aide",
+                "I don't have a usable CSV — guide me through entering my trades",
               )}
             </button>
           </>
@@ -680,9 +575,9 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
           <>
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="tv-num text-xs text-slate-400">
-                {fill(t("import.rowsDetected"), { n: parsed.rows.length })}
+                {parsed.rows.length} {t("import.rowsDetected")}
                 {parsed.format && (
-                  <span className="ml-2 px-2 py-0.5 rounded-lg bg-white/10 text-white/70 text-[10px] font-bold">
+                  <span className="ml-2 px-2 py-0.5 rounded-lg bg-cyan-500/10 text-cyan-400 text-[10px] font-bold">
                     {parsed.format}
                   </span>
                 )}
@@ -695,16 +590,16 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </button>
             </div>
 
-            <div className="rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-slate-300 space-y-1">
+            <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-3 text-xs text-slate-300 space-y-1">
               <p className="font-semibold text-white">
                 {sourceMode === "orders"
-                  ? tr("Étape 1 - Reconstruction des exécutions", "Step 1 - Reconstruct fills")
+                  ? tr("Étape 1 — Reconstruction des exécutions", "Step 1 — Reconstruct fills")
                   : sourceMode === "manual"
                     ? tr(
-                        "Saisie accompagnée - un trade à la fois",
-                        "Guided entry - one trade at a time",
+                        "Saisie accompagnée — un trade à la fois",
+                        "Guided entry — one trade at a time",
                       )
-                    : tr("Étape 1 - Vérification des colonnes", "Step 1 - Verify columns")}
+                    : tr("Étape 1 — Vérification des colonnes", "Step 1 — Verify columns")}
               </p>
               {recovery?.warnings.map((warning, i) => (
                 <p key={i} className="text-amber-300">
@@ -772,7 +667,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                           recovery.fragments[fragmentIndex].match(/\b\d{4}-\d{2}-\d{2}\b/);
                         if (candidate) setManualForm((v) => ({ ...v, date: candidate[0] }));
                       }}
-                      className="ml-auto text-xs rounded-lg border border-white/10 bg-white/10 px-2 py-1 text-white"
+                      className="ml-auto text-xs rounded-lg border border-cyan-500/20 bg-cyan-500/10 px-2 py-1 text-cyan-300"
                     >
                       {tr("Saisir ce trade", "Enter this trade")}
                     </button>
@@ -781,7 +676,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             )}
 
-            {/* Column mapping - uniquement pour les exports de TRADES, pas les ordres. */}
+            {/* Column mapping — uniquement pour les exports de TRADES, pas les ordres. */}
             {sourceMode === "journal" && (
               <div>
                 <div className="tv-label text-slate-400 mb-2">{t("import.mapColumns")}</div>
@@ -789,12 +684,32 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                   {FIELDS.map((f) => (
                     <div key={f}>
                       <label className="block text-[10px] text-slate-500 mb-1">
-                        {fieldLabel[f]}
+                        {f === "date"
+                          ? t("trade.date")
+                          : f === "symbol"
+                            ? t("trade.symbol")
+                            : f === "pnl"
+                              ? t("journal.colPnl")
+                              : f === "direction"
+                                ? t("trade.direction")
+                                : f === "entryTime"
+                                  ? t("trade.entryTime")
+                                  : f === "exitTime"
+                                    ? t("trade.exitTime")
+                                    : f === "risk"
+                                      ? t("trade.riskAmount")
+                                      : f === "rMultiple"
+                                        ? t("trade.rrMultiple")
+                                        : f === "strategy"
+                                          ? t("trade.strategy")
+                                          : f === "slippage"
+                                            ? t("trade.slippage")
+                                            : t("trade.notes")}
                         {JOURNAL_REQUIRED.includes(f) && <span className="text-red-400"> *</span>}
                       </label>
                       <SelectPicker
                         variant="field"
-                        label={fieldLabel[f]}
+                        label={f}
                         value={mapping[f] === undefined ? "" : String(mapping[f])}
                         onChange={(v) =>
                           setMapping((m) => ({
@@ -805,7 +720,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={selectClass}
                         searchLabel={t("picker.search")}
                         options={[
-                          { value: "", label: "-" },
+                          { value: "", label: "—" },
                           ...parsed.headers.map((h, i) => ({
                             value: String(i),
                             label: h || `(col ${i + 1})`,
@@ -818,59 +733,20 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             )}
 
-            {dates && dates.kind !== "mixed" && dates.example && (
-              <div className="rounded-xl border border-white/[0.08] p-3 space-y-2">
-                <p className="text-xs font-semibold text-white">{t("import.dateOrderTitle")}</p>
-                <p className="text-xs text-slate-400">
-                  {fill(t("import.dateOrderHint"), { date: dates.example.raw })}
-                </p>
-                <ChoiceGroup<DateOrder>
-                  label={t("import.dateOrderTitle")}
-                  value={chosenOrder}
-                  onChange={(v) => {
-                    setChosenOrder(v);
-                    setAddMisread(false);
-                    setConfirming(false);
-                  }}
-                  options={[
-                    {
-                      value: "dmy",
-                      label: fill(t("import.dayFirst"), { date: longDate(dates.example.dmy) }),
-                    },
-                    {
-                      value: "mdy",
-                      label: fill(t("import.monthFirst"), { date: longDate(dates.example.mdy) }),
-                    },
-                  ]}
-                />
-              </div>
-            )}
-            {dates?.kind === "mixed" && (
-              <p className="text-xs text-amber-300" role="alert">
-                {t("import.dateMixed")}
-              </p>
-            )}
-
             {sourceMode === "orders" && orderAnalysis && (
               <div className="space-y-3">
                 <div className="text-xs text-slate-400">
-                  {[
-                    fill(tr("{n} [ordre exécuté~ordres exécutés]", "{n} filled [order|orders]"), {
-                      n: orderAnalysis.filled,
-                    }),
-                    fill(tr("{n} [trade clôturé~trades clôturés]", "{n} closed [trade|trades]"), {
-                      n: orderAnalysis.trades.length,
-                    }),
-                    fill(tr("{n} [ligne ignorée~lignes ignorées]", "{n} [row|rows] skipped"), {
-                      n: orderAnalysis.skipped,
-                    }),
-                  ].join(" · ")}
+                  <span className="text-white font-semibold">{orderAnalysis.filled}</span>{" "}
+                  {tr("exécutions Filled", "filled orders")} ·{" "}
+                  <span className="text-white font-semibold">{orderAnalysis.trades.length}</span>{" "}
+                  {tr("trades clôturés calculés", "closed trades reconstructed")} ·{" "}
+                  {orderAnalysis.skipped} {tr("ordres/lignes ignorés", "orders/rows ignored")}
                 </div>
                 <div className="rounded-xl border border-white/[0.08] p-3 space-y-3">
                   <p className="text-xs font-semibold text-white">
                     {tr(
-                      "Étape 2 - Vérifier la valeur monétaire du point",
-                      "Step 2 - Verify each instrument's point value",
+                      "Étape 2 — Vérifier la valeur monétaire du point",
+                      "Step 2 — Verify each instrument's point value",
                     )}
                   </p>
                   <p className="text-[11px] text-slate-400">
@@ -928,11 +804,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         "Les premières exécutions pourraient clôturer une position antérieure absente du CSV. Confirme ce qu'il faut en faire ; aucune opération n'est masquée automatiquement.",
                         "The first fills may close a position opened before this export. Choose explicitly; nothing is hidden automatically.",
                       )}{" "}
-                      (
-                      {fill(tr("{n} [exécution~exécutions]", "{n} [fill|fills]"), {
-                        n: anchor.initialExecutions,
-                      })}
-                      )
+                      ({anchor.initialExecutions} {tr("exécution(s)", "fill(s)")})
                     </p>
                     <div className="flex gap-2 flex-wrap">
                       <button
@@ -944,7 +816,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={cn(
                           "rounded-lg border p-2 text-xs",
                           anchorDecision[anchor.symbol] === "exclude"
-                            ? "border-white/15 text-white"
+                            ? "border-cyan-500 text-cyan-300"
                             : "border-white/10 text-slate-300",
                         )}
                       >
@@ -962,7 +834,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                         className={cn(
                           "rounded-lg border p-2 text-xs",
                           anchorDecision[anchor.symbol] === "keep"
-                            ? "border-white/15 text-white"
+                            ? "border-cyan-500 text-cyan-300"
                             : "border-white/10 text-slate-300",
                         )}
                       >
@@ -1000,20 +872,18 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 {sourceMode === "journal" && problems.length > 0 && (
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs text-amber-300">
-                      {tr("Étape 2 - ", "Step 2 - ")}
-                      {fill(
-                        tr(
-                          "{n} [ligne~lignes] à compléter, rien n'est perdu.",
-                          "{n} [row needs|rows need] your help, nothing is discarded.",
-                        ),
-                        { n: problems.length },
+                      {tr("Étape 2 — ", "Step 2 — ")}
+                      {problems.length}{" "}
+                      {tr(
+                        "ligne(s) à compléter, sans les perdre.",
+                        "row(s) need your help, not discarded.",
                       )}
                     </p>
                     {!showManual && (
                       <button
                         type="button"
                         onClick={() => startManual(problems[0])}
-                        className="text-xs rounded-lg bg-white/10 border border-white/10 p-2 text-white"
+                        className="text-xs rounded-lg bg-cyan-500/10 border border-cyan-500/20 p-2 text-cyan-300"
                       >
                         {tr("Corriger ensemble", "Guide me through repairs")}
                       </button>
@@ -1087,7 +957,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                       <button
                         type="button"
                         onClick={saveManual}
-                        className="rounded-lg tv-accent-fill font-semibold px-3 py-2 text-xs"
+                        className="rounded-lg bg-cyan-500 text-slate-950 font-semibold px-3 py-2 text-xs"
                       >
                         {tr("Enregistrer cette ligne", "Save this trade")}
                       </button>
@@ -1109,35 +979,26 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 <button
                   type="button"
                   onClick={() => startManual(null)}
-                  className="text-xs text-white hover:text-white"
+                  className="text-xs text-cyan-300 hover:text-cyan-200"
                 >
                   {tr("+ Ajouter un trade manuellement", "+ Add a trade manually")}
                 </button>
                 {manualTrades.length > 0 && (
                   <p className="text-xs text-slate-400">
-                    {fill(
-                      tr(
-                        "{n} [trade ajouté~trades ajoutés] manuellement",
-                        "{n} [trade|trades] entered manually",
-                      ),
-                      { n: manualTrades.length },
-                    )}
+                    {manualTrades.length}{" "}
+                    {tr("trade(s) ajoutés manuellement", "trade(s) entered manually")}
                   </p>
                 )}
               </div>
             )}
 
-            {/* Preview - rien à montrer tant que l'ordre des dates est inconnu. */}
-            <div className={cn(orderPending && "hidden")}>
+            {/* Preview */}
+            <div>
               <div className="tv-num tv-label text-slate-400 mb-2">
-                {[
-                  t("import.preview"),
-                  fill(t("import.validRows"), { n: mappedTrades.valid.length }),
-                  mappedTrades.invalid > 0 &&
-                    fill(t("import.invalidSkipped"), { n: mappedTrades.invalid }),
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {t("import.preview")} · {mappedTrades.valid.length} {t("import.validRows")}
+                {mappedTrades.invalid > 0
+                  ? ` · ${mappedTrades.invalid} ${t("import.invalidSkipped")}`
+                  : ""}
               </div>
               <div className="rounded-xl border border-white/[0.06] overflow-hidden divide-y divide-white/[0.04]">
                 {mappedTrades.valid.slice(0, 5).map((tr, i) => (
@@ -1166,81 +1027,40 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
               </div>
             </div>
 
-            {/* Le même fichier, importé autrefois avec de mauvaises dates : dit
-                AVANT l'import, sinon chaque trade serait doublé en silence. */}
-            {misread.length > 0 && (
-              <div
-                className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-3 space-y-2 text-xs"
-                role="status"
-              >
-                {misreadDates.length > 0 && (
-                  <>
-                    <p className="font-semibold text-amber-300">
-                      {fill(t("import.misreadDate"), { n: misreadDates.length })}
-                    </p>
-                    <ul className="text-slate-300 space-y-1">
-                      {misreadDates.slice(0, MISREAD_SHOWN).map(({ row, stored }) => (
-                        <li key={row.key}>
-                          {fill(t("import.misreadExample"), {
-                            trade: `${row.trade.symbol} ${formatPnl(row.trade.pnl)}`,
-                            stored: longDate(stored.date),
-                            file: longDate(row.trade.date),
-                          })}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
-                {misreadTimes > 0 && (
-                  <p className="font-semibold text-amber-300">
-                    {fill(t("import.misreadTime"), { n: misreadTimes })}
-                  </p>
-                )}
-                {!addMisread && (
-                  <p className="text-slate-400">
-                    {t(
-                      misread.some((m) => m.sameId) ? "import.misreadFixById" : "import.misreadFix",
-                    )}
-                  </p>
-                )}
-                {canAddMisread && (
-                  <label className="flex gap-2 items-start text-slate-300 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="mt-0.5"
-                      checked={addMisread}
-                      onChange={(e) => {
-                        setAddMisread(e.target.checked);
-                        setConfirming(false);
-                      }}
-                    />
-                    <span>{t("import.misreadAdd")}</span>
-                  </label>
-                )}
-              </div>
-            )}
-
             {/* Confirmation chiffrée AVANT écriture : l'utilisateur voit
                 exactement ce qui sera ajouté et ce qui sera ignoré. */}
             {confirming ? (
-              <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+              <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.04] p-4 space-y-3">
                 <p className="text-sm font-semibold text-white">{t("import.confirmTitle")}</p>
                 <ul className="text-xs text-slate-400 space-y-1">
-                  <li className="font-semibold text-white">
-                    {fill(t("import.willAdd"), { n: plan.fresh.length })}
+                  <li>
+                    <span className="tv-figure text-emerald-400">{plan.fresh.length}</span>{" "}
+                    {t("import.willAdd")}
                   </li>
-                  {[
-                    plan.duplicates > 0 &&
-                      fill(t("import.duplicatesSkipped"), { n: plan.duplicates }),
-                    plan.probableDuplicates > 0 &&
-                      fill(t("import.probableSkipped"), { n: plan.probableDuplicates }),
-                    plan.misread.length > 0 &&
-                      fill(t("import.misreadSkipped"), { n: plan.misread.length }),
-                    plan.inFileConflicts > 0 &&
-                      fill(t("import.conflictsQuarantined"), { n: plan.inFileConflicts }),
-                    mappedTrades.invalid > 0 &&
-                      fill(t("import.invalidSkipped"), { n: mappedTrades.invalid }),
-                  ].map((line) => line && <li key={line}>{line}</li>)}
+                  {plan.duplicates > 0 && (
+                    <li>
+                      <span className="tv-figure text-slate-300">{plan.duplicates}</span>{" "}
+                      {t("import.duplicatesSkipped")}
+                    </li>
+                  )}
+                  {plan.probableDuplicates > 0 && (
+                    <li>
+                      <span className="tv-figure text-slate-300">{plan.probableDuplicates}</span>{" "}
+                      {t("import.probableSkipped")}
+                    </li>
+                  )}
+                  {plan.inFileConflicts > 0 && (
+                    <li>
+                      <span className="tv-figure text-amber-300">{plan.inFileConflicts}</span>{" "}
+                      {t("import.conflictsQuarantined")}
+                    </li>
+                  )}
+                  {mappedTrades.invalid > 0 && (
+                    <li>
+                      <span className="tv-figure text-slate-300">{mappedTrades.invalid}</span>{" "}
+                      {t("import.invalidSkipped")}
+                    </li>
+                  )}
                 </ul>
                 <p className="tv-row-label">{t("import.confirmSafe")}</p>
                 <div className="flex gap-2">
@@ -1263,8 +1083,7 @@ export default function ImportCsvModal({ existing, onClose, onImport }: ImportCs
                 )}
               >
                 <Upload className="w-4 h-4" />
-                {t("import.importBtn")}
-                {!orderPending && ` (${mappedTrades.valid.length})`}
+                {t("import.importBtn")} ({mappedTrades.valid.length})
               </Button>
             )}
           </>

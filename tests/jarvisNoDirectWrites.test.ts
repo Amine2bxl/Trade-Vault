@@ -10,13 +10,13 @@ import { join } from "node:path";
  * ajouté dans un module de l'assistant pour qu'elle tombe, sans qu'aucun test
  * de comportement ne le remarque.
  *
- * Ce test lit donc le SOURCE. Il balaie tout `src/modules/ai/` - le moteur de
- * l'assistant, ses outils, son routeur - et refuse toute écriture Supabase
+ * Ce test lit donc le SOURCE. Il balaie tout `src/modules/ai/` — le moteur de
+ * l'assistant, ses outils, son routeur — et refuse toute écriture Supabase
  * ailleurs que dans les tables `ai_*`.
  *
  * POURQUOI CETTE EXCEPTION, ET SEULEMENT ELLE. `ai_memory` et `ai_agent_runs`
  * sont la mémoire et la télémétrie de l'assistant : ses propres affaires. Les
- * données du TRADER - trades, profil, règles, checklist, séances, objectifs -
+ * données du TRADER — trades, profil, règles, checklist, séances, objectifs —
  * ne lui appartiennent pas, et il n'y touche jamais de sa propre initiative.
  * L'autorisation est écrite en liste blanche (`ai_`) plutôt qu'en liste noire :
  * une table ajoutée demain est refusée par défaut.
@@ -25,7 +25,7 @@ import { join } from "node:path";
  * explicite d'une proposition, qui vit ailleurs
  * (`src/backend/proposals.functions.ts`) et demande un geste.
  *
- * Si un jour l'assistant doit écrire autre chose, ce test échouera - et c'est
+ * Si un jour l'assistant doit écrire autre chose, ce test échouera — et c'est
  * exactement le moment où quelqu'un doit décider consciemment d'ouvrir cette
  * porte, plutôt que de la découvrir ouverte.
  */
@@ -77,7 +77,7 @@ describe("Jarvis ne mute rien hors acceptation d'une proposition", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("le chemin d'acceptation, lui, écrit - sinon ce test ne prouverait rien", () => {
+  it("le chemin d'acceptation, lui, écrit — sinon ce test ne prouverait rien", () => {
     const accept = readFileSync("src/backend/proposals.functions.ts", "utf8");
     expect(forbiddenWrites(accept).length).toBeGreaterThan(0);
   });

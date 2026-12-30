@@ -1,5 +1,4 @@
-import { fill } from "@/shared/plural";
-import { useId, useState, type CSSProperties } from "react";
+import { useId, useState } from "react";
 import { Button, Field, Input, SelectPicker, InfoTip } from "@/shared/ui";
 import { RotateCcw, ArrowRight } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -19,7 +18,6 @@ export function NumberControl({
   unit,
   onChange,
   help,
-  slide,
 }: {
   label: string;
   value: number;
@@ -29,8 +27,6 @@ export function NumberControl({
   unit?: string;
   onChange: (v: number) => void;
   help?: string;
-  /** Ajoute une réglette sous le champ : on tire, l'éventail suit. */
-  slide?: { min: number; max: number; step: number };
 }) {
   const id = useId();
   const [draft, setDraft] = useState<string | null>(null);
@@ -46,13 +42,13 @@ export function NumberControl({
     <Field
       htmlFor={id}
       label={
-        <span className="mc-field-label">
+        <span className="strategy-field-label">
           {label}
           {help && <InfoTip text={help} />}
         </span>
       }
     >
-      <div className="mc-number">
+      <div className="strategy-number">
         <Input
           id={id}
           inputMode="decimal"
@@ -69,28 +65,11 @@ export function NumberControl({
           }}
         />
         {unit && (
-          <span className="mc-unit" aria-hidden="true">
+          <span className="strategy-unit" aria-hidden="true">
             {unit}
           </span>
         )}
       </div>
-      {slide && (
-        <input
-          type="range"
-          className="mc-slide"
-          aria-label={label}
-          min={slide.min}
-          max={slide.max}
-          step={slide.step}
-          value={value}
-          style={
-            {
-              "--mc-fill": `${Math.min(100, Math.max(0, ((value - slide.min) / (slide.max - slide.min)) * 100))}%`,
-            } as CSSProperties
-          }
-          onChange={(e) => onChange(Number(e.target.value))}
-        />
-      )}
     </Field>
   );
 }
@@ -122,13 +101,6 @@ export function StrategyEditor({
 }) {
   const { t } = useT();
   const manual = model?.kind === "planned";
-  // Jusqu'à 3 % du capital par trade : au-delà, le champ reste libre.
-  const riskStep = Math.max(1, Math.round(config.balance * 0.0005));
-  const riskSlide = {
-    min: riskStep,
-    max: Math.max(riskStep * 60, Math.ceil(config.risk / riskStep) * riskStep),
-    step: riskStep,
-  };
   const number = (
     key: keyof StrategyConfig,
     label: string,
@@ -137,7 +109,6 @@ export function StrategyEditor({
     step = 1,
     unit?: string,
     help?: string,
-    slide?: { min: number; max: number; step: number },
   ) => (
     <NumberControl
       label={label}
@@ -147,13 +118,12 @@ export function StrategyEditor({
       step={step}
       unit={unit}
       help={help}
-      slide={slide}
       onChange={(v) => onConfig({ [key]: v })}
     />
   );
   return (
-    <div className="mc-editor-body">
-      <div className="mc-editor-heading">
+    <div className="strategy-editor-body">
+      <div className="strategy-editor-heading">
         <h3>{t(manual ? "lab.yourScenario" : "lab.yourStrategy")}</h3>
         <Button
           variant="ghost"
@@ -166,7 +136,7 @@ export function StrategyEditor({
         </Button>
       </div>
       {manual ? (
-        <div className="mc-input-grid">
+        <div className="strategy-input-grid">
           <NumberControl
             label={t("lab.winRate")}
             value={metrics.winRate * 100}
@@ -207,12 +177,12 @@ export function StrategyEditor({
         </div>
       ) : (
         <>
-          <div className="mc-observed">
+          <div className="strategy-observed">
             <span>
               {t("lab.winRate")}
               <b className="tv-figure">
                 {model && model.values.filter((r) => r !== 0).length < 5
-                  ? "-"
+                  ? "—"
                   : `${(metrics.winRate * 100).toFixed(1)}%`}
               </b>
             </span>
@@ -231,35 +201,21 @@ export function StrategyEditor({
           </Button>
         </>
       )}
-      <div className="mc-input-grid mc-main-inputs">
-        {number(
-          "risk",
-          t("lab.risk"),
-          1,
-          Math.max(1, config.balance),
-          1,
-          currencySymbol(),
-          undefined,
-          riskSlide,
-        )}
-        {number(
-          "trades",
-          t("lab.horizon"),
-          10,
-          1000,
-          1,
-          t("mc.dataTrades").toLowerCase(),
-          undefined,
-          { min: 10, max: Math.max(300, config.trades), step: 10 },
-        )}
+      <div className="strategy-input-grid strategy-main-inputs">
+        {number("risk", t("lab.risk"), 1, Math.max(1, config.balance), 1, currencySymbol())}
+        {number("trades", t("lab.horizon"), 10, 1000, 1, t("mc.dataTrades").toLowerCase())}
       </div>
-      <p className="mc-editor-meta tv-figure">
+      <p className="strategy-editor-meta tv-figure">
         {((config.risk / config.balance) * 100).toFixed(2)}% {t("lab.ofBalance")} ·{" "}
-        {fill(t("count.days"), { n: Math.ceil(config.trades / config.perDay) })}
+        {Math.ceil(config.trades / config.perDay)} {t("mc.days")}
       </p>
-      <details className="mc-editor-section" open={objective || undefined} key={String(objective)}>
+      <details
+        className="strategy-editor-section"
+        open={objective || undefined}
+        key={String(objective)}
+      >
         <summary>{t("lab.targetRules")}</summary>
-        <div className="mc-input-grid">
+        <div className="strategy-input-grid">
           {number("target", t("lab.target"), 1, config.balance * 10, 1, currencySymbol())}
           {number("lossLimit", t("lab.lossLimit"), 1, config.balance, 1, currencySymbol())}
           {number("perDay", t("lab.perDay"), 1, 10, 1)}
@@ -289,9 +245,9 @@ export function StrategyEditor({
         )}
         <p className="tv-prose text-slate-500">{t("lab.rulesHint")}</p>
       </details>
-      <details className="mc-editor-section">
+      <details className="strategy-editor-section">
         <summary>{t("lab.moreAssumptions")}</summary>
-        <div className="mc-input-grid">
+        <div className="strategy-input-grid">
           {number("balance", t("lab.balance"), 100, 1_000_000, 100, currencySymbol())}
           {number(
             "extraCost",
@@ -331,18 +287,15 @@ export function StrategyEditor({
         )}
         {effectiveSample !== null && (
           <p className="tv-prose text-slate-500">
-            {fill(
-              t(
-                config.sampling === "session" && sessionsAvailable
-                  ? "lab.effectiveSessions"
-                  : "lab.effectiveTrades",
-              ),
-              { n: effectiveSample },
-            )}
+            {t(
+              config.sampling === "session" && sessionsAvailable
+                ? "lab.effectiveSessions"
+                : "lab.effectiveTrades",
+            ).replace("{n}", String(effectiveSample))}
           </p>
         )}
       </details>
-      <p className="mc-editor-foot">
+      <p className="strategy-editor-foot">
         {t(
           manual
             ? model.values.length

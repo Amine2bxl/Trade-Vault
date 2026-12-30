@@ -1,4 +1,4 @@
-# SEO - surface publique
+# SEO — surface publique
 
 Domaine canonique : `SITE_URL` (`src/shared/site.ts`, `https://tradevault.be`).
 Toutes les URL absolues en dérivent ; les métadonnées passent par `pageSeo()`
@@ -12,7 +12,6 @@ Toutes les URL absolues en dérivent ; les métadonnées passent par `pageSeo()`
 | `/` | oui | Landing anglaise (`SSR_LANG = "en"`), `hreflang` en · fr · x-default |
 | `/fr` | oui | Landing française, réciproque de `/` |
 | `/pricing` | oui | Tarifs publics |
-| `/mistake-cost`, `/fr/cout-erreurs` | oui | Outil public « coût des erreurs », une adresse par langue (`MISTAKE_COST_PATHS`) |
 | `/privacy`, `/terms`, `/cgu`, `/cookies`, `/contact` | oui | Langue persistée du visiteur, une seule URL, pas de `hreflang` (délibéré) |
 | `/$page` (`/journal`, `/settings`…) | **non** | Écrans authentifiés ; explorables + `noindex` |
 | `/demo`, `/demo-site`, `/reset-password`, `/dev/*` | **non** | Parcours, transactionnel, ateliers internes |
@@ -36,7 +35,7 @@ fonction. `public/llms.txt` résume le produit pour les agents ;
 4. La rendre atteignable par un lien (pied de page de la landing par défaut).
 5. Un mot-clé principal par page ; ne pas en voler un déjà attribué.
 
-## Données structurées - interdits
+## Données structurées — interdits
 
 Une donnée structurée n'affirme que ce que la page montre à un humain. Jamais :
 `aggregateRating` / `ratingValue` / `reviewCount`, `Review`,

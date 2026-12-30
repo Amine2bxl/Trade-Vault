@@ -29,7 +29,7 @@ export function hostedAvailable(): Promise<boolean> {
  *
  * Un seul échec coupait la voix pour TOUTE la session : un hoquet réseau à la
  * première phrase, et Jarvis parlait ensuite avec la voix robot du navigateur
- * jusqu'au rechargement. On ne renonce qu'après deux refus d'affilée - un
+ * jusqu'au rechargement. On ne renonce qu'après deux refus d'affilée — un
  * vrai problème (quota, service indisponible), pas une coupure passagère.
  */
 let failures = 0;

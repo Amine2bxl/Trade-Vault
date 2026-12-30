@@ -1,4 +1,4 @@
-import { Suspense, useState } from "react";
+import { useState } from "react";
 import {
   ArrowUpRight,
   Check,
@@ -10,7 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import PricingPlans from "../features/billing/PricingPlans";
-import { AuthModal, usePrechargeAuthModal } from "./landing/authModalLazy";
+import { AuthModal } from "./landing/AuthModal";
 import { PublicHeader } from "./landing/PublicHeader";
 import { LangMenuPied } from "./landing/LangMenu";
 import { usePublicSubscription } from "./landing/usePublicSubscription";
@@ -22,7 +22,7 @@ import { breadcrumbJsonLd } from "@/shared/seo";
 import "./landing/landing.css";
 
 /**
- * /pricing - la page des tarifs, à part.
+ * /pricing — la page des tarifs, à part.
  *
  * ── POURQUOI UNE PAGE, ALORS QUE LA GRILLE EST DÉJÀ SUR LA LANDING ────────
  *
@@ -60,7 +60,7 @@ import "./landing/landing.css";
  *
  * La section « ce qui change » disait en trois paragraphes ce que la grille
  * montre maintenant ligne par ligne : les pages qui s'ouvrent, les limites
- * qui sautent. Elle ne portait plus qu'une information à elle - et c'est la
+ * qui sautent. Elle ne portait plus qu'une information à elle — et c'est la
  * plus importante de la page.
  *
  * Sans elle, « offre gratuite » se lit comme « version mutilée ». Un gratuit
@@ -87,7 +87,6 @@ const FAQ: [LandingKey, LandingKey, typeof Unlock][] = [
 
 function Contenu() {
   const { t, lang } = useLandingT();
-  usePrechargeAuthModal();
   const [auth, setAuth] = useState<null | { mode: "login" | "signup"; plan?: string }>(null);
   const abo = usePublicSubscription();
 
@@ -98,7 +97,7 @@ function Contenu() {
     <div className="landing-root relative min-h-dvh overflow-x-clip">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(t("pricing.tag"), "/pricing") }}
+        dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(t("price.h1"), "/pricing") }}
       />
 
       <PublicHeader
@@ -151,12 +150,11 @@ function Contenu() {
         <div className="mt-12">
           <PricingPlans
             lang={lang}
-            label={t("pricing.tag")}
             currentPlan={abo.charge ? undefined : abo.plan}
             onChoose={(plan) => {
               /* L'offre choisie mène à SON paiement : retenue sur l'appareil,
                  puis l'application part vers Stripe dès qu'une session
-                 existe - tout de suite si le trader est déjà connecté. */
+                 existe — tout de suite si le trader est déjà connecté. */
               if (!isSalePlan(plan)) return;
               rememberCheckoutIntent(plan);
               if (abo.connecte) {
@@ -178,7 +176,7 @@ function Contenu() {
               key={s}
               className="flex items-center gap-2 text-[13px] font-medium text-slate-500"
             >
-              <Check className="h-4 w-4 text-white" />
+              <Check className="h-4 w-4 text-[var(--tv-chart-green)]" />
               {s}
             </span>
           ))}
@@ -262,9 +260,7 @@ function Contenu() {
       {auth && (
         /* La modale gère elle-même la bascule connexion/création : on lui
            passe le mode d'ouverture, pas un contrôleur. */
-        <Suspense fallback={null}>
-          <AuthModal initialMode={auth.mode} plan={auth.plan} onClose={() => setAuth(null)} />
-        </Suspense>
+        <AuthModal initialMode={auth.mode} plan={auth.plan} onClose={() => setAuth(null)} />
       )}
     </div>
   );

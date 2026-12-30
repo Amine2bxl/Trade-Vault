@@ -12,7 +12,7 @@ import { tradesQueryKey, clearTradesCache } from "./useTrades";
  * rafraîchir, une modification se propage, une suppression disparaît partout.
  * Le cache React Query est corrigé sur place (pas de rechargement complet) :
  * l'écran ne clignote pas et l'écriture optimiste locale n'est jamais annulée
- * - l'écho de sa propre écriture réinjecte exactement la même ligne.
+ * — l'écho de sa propre écriture réinjecte exactement la même ligne.
  *
  * Le miroir sessionStorage est purgé à chaque événement, sinon un F5 juste
  * après repeindrait la version d'avant.

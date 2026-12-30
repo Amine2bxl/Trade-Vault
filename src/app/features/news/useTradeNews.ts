@@ -11,13 +11,13 @@ import { fallbackEvents } from "./useEconomicCalendar";
 import { startOfWeek } from "./economicEvents";
 
 // ============================================================
-//  Les annonces des journées de trades - accès UI.
+//  Les annonces des journées de trades — accès UI.
 // ------------------------------------------------------------
 //  Donnée PUBLIQUE de la feature Calendrier, consommée par le journal
 //  (TradeModal) et l'analyse (jours d'annonce). Trois étages :
 //    1. le cache serveur (`economic_events`, historique conservé 3 ans) ;
 //    2. une semaine absente est demandée au serveur, qui va la chercher
-//       sur la page hebdomadaire de la source - une à la fois, une seule
+//       sur la page hebdomadaire de la source — une à la fois, une seule
 //       fois par session et par semaine ;
 //    3. en attendant, le repli intégré (heures APPROXIMATIVES, signalées).
 // ============================================================
@@ -25,7 +25,7 @@ import { startOfWeek } from "./economicEvents";
 const DAY = 86_400_000;
 /** Au-delà, la source n'est plus interrogée : trois ans, la rétention du cache. */
 const HISTORY_DAYS = 3 * 365;
-/** Semaines demandées au serveur par session - la politesse envers la source. */
+/** Semaines demandées au serveur par session — la politesse envers la source. */
 const MAX_BACKFILL_PER_SESSION = 4;
 /** Le serveur espace les pages de 20 s : inutile de demander plus vite. */
 const BACKFILL_GAP_MS = 21_000;

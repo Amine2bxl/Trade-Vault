@@ -1,4 +1,3 @@
-import { enCount, frCount } from "@/shared/plural";
 import type { Trade, TradeStats } from "@/app/types";
 import type { BehaviorSignals } from "@/app/features/jarvis/behaviorSignals";
 import type { DailyRule } from "@/domain/edgeScore";
@@ -7,13 +6,12 @@ import { sampleVerdict, MIN_SAMPLE } from "@/modules/coaching";
 import { formatMoney } from "../copy/templates";
 import type { BriefEvidence, BriefSection, DailyBrief } from "./types";
 import { formatMoney as money } from "@/shared/currency";
-import { weekdayNames } from "@/shared/weekday";
 
 /**
- * Daily Brief (Step 6A) - le résumé contextualisé que Jarvis affiche à
+ * Daily Brief (Step 6A) — le résumé contextualisé que Jarvis affiche à
  * l'ouverture. PUR et déterministe : il ne fait que RELIER des calculs qui
  * existent déjà (`computeStats`, `computeBehaviorSignals`, `deriveDailyRule`,
- * `computeRuleAdherence`) - aucun calcul dupliqué, aucun chiffre inventé.
+ * `computeRuleAdherence`) — aucun calcul dupliqué, aucun chiffre inventé.
  *
  * Chaque claim porte son `sampleSize` ; sous `MIN_SAMPLE`, le champ `lowSample`
  * force `toBriefBlocks` à formuler « signal faible » au lieu d'affirmer.
@@ -28,8 +26,8 @@ export interface DailyBriefInput {
   goals?: { kind: string; target: number; current: number }[];
 }
 
-const WEEKDAYS = weekdayNames("en-US", "long");
-const WEEKDAYS_FR = weekdayNames("fr-FR", "long");
+const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const WEEKDAYS_FR = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
 
 const GOAL_LABELS: Record<string, { fr: string; en: string }> = {
   capital: { fr: "Capital", en: "Capital" },
@@ -94,19 +92,19 @@ function disciplineSection(input: DailyBriefInput): BriefSection | null {
   if (weakest) {
     const verdict = sampleVerdict(weakest.applicable);
     lines.push({
-      fr: `Règle la plus fragile : « ${weakest.text} » - tenue ${weakest.kept}/${weakest.applicable}.`,
-      en: `Weakest rule: "${weakest.text}" - kept ${weakest.kept}/${weakest.applicable}.`,
+      fr: `Règle la plus fragile : « ${weakest.text} » — tenue ${weakest.kept}/${weakest.applicable}.`,
+      en: `Weakest rule: "${weakest.text}" — kept ${weakest.kept}/${weakest.applicable}.`,
     });
     if (!verdict.sufficient) {
       lines.push({
-        fr: `Signal faible (${frCount(weakest.applicable, "occurrence", "occurrences")}) - trop tôt pour conclure.`,
-        en: `Weak signal (${enCount(weakest.applicable, "occurrence", "occurrences")}) - too early to conclude.`,
+        fr: `Signal faible (${weakest.applicable} occurrences) — trop tôt pour conclure.`,
+        en: `Weak signal (${weakest.applicable} occurrences) — too early to conclude.`,
       });
     }
   } else {
     lines.push({
-      fr: "Aucune règle vérifiable active - ajoute une règle de risque pour que Jarvis mesure ta tenue.",
-      en: "No checkable rule active - add a risk rule so Jarvis can measure how well you hold it.",
+      fr: "Aucune règle vérifiable active — ajoute une règle de risque pour que Jarvis mesure ta tenue.",
+      en: "No checkable rule active — add a risk rule so Jarvis can measure how well you hold it.",
     });
   }
 
@@ -138,8 +136,8 @@ function recentSection(input: DailyBriefInput): BriefSection | null {
     const [name, s] = worst;
     const low = s.count < MIN_SAMPLE;
     lines.push({
-      fr: `Erreur récurrente : « ${name} » - ${s.count}×, ${signedMoney(s.totalPnl, "fr")}.`,
-      en: `Recurring mistake: "${name}" - ${s.count}×, ${signedMoney(s.totalPnl, "en")}.`,
+      fr: `Erreur récurrente : « ${name} » — ${s.count}×, ${signedMoney(s.totalPnl, "fr")}.`,
+      en: `Recurring mistake: "${name}" — ${s.count}×, ${signedMoney(s.totalPnl, "en")}.`,
     });
     evidence = {
       metric: "mistake_cost",
@@ -163,8 +161,8 @@ function recentSection(input: DailyBriefInput): BriefSection | null {
   const best = strategies?.[strategies.length - 1];
   if (best && best.pnl > 0 && best.trades >= 3) {
     lines.push({
-      fr: `Setup le plus rentable : ${best.key} - ${best.winRatePct ?? "-"} %, ${signedMoney(best.pnl, "fr")}.`,
-      en: `Most profitable setup: ${best.key} - ${best.winRatePct ?? "-"}%, ${signedMoney(best.pnl, "en")}.`,
+      fr: `Setup le plus rentable : ${best.key} — ${best.winRatePct ?? "—"} %, ${signedMoney(best.pnl, "fr")}.`,
+      en: `Most profitable setup: ${best.key} — ${best.winRatePct ?? "—"}%, ${signedMoney(best.pnl, "en")}.`,
     });
   }
 
@@ -188,20 +186,20 @@ function temporalSection(input: DailyBriefInput): BriefSection | null {
   if (best && best.pnl > 0) {
     const low = best.trades < MIN_SAMPLE;
     lines.push({
-      fr: `Meilleur jour : ${weekdayFr(best.key)} - ${best.winRatePct ?? "-"} % sur ${frCount(best.trades, "trade", "trades")}.`,
-      en: `Best day: ${best.key} - ${best.winRatePct ?? "-"}% over ${enCount(best.trades, "trade", "trades")}.`,
+      fr: `Meilleur jour : ${weekdayFr(best.key)} — ${best.winRatePct ?? "—"} % sur ${best.trades} trades.`,
+      en: `Best day: ${best.key} — ${best.winRatePct ?? "—"}% over ${best.trades} trades.`,
     });
     if (low) {
       lines.push({
-        fr: `Signal faible (${frCount(best.trades, "trade", "trades")}) - trop tôt pour conclure.`,
-        en: `Weak signal (${enCount(best.trades, "trade", "trades")}) - too early to conclude.`,
+        fr: `Signal faible (${best.trades} trades) — trop tôt pour conclure.`,
+        en: `Weak signal (${best.trades} trades) — too early to conclude.`,
       });
     }
   }
   if (worst && worst.pnl < 0 && worst.key !== best?.key) {
     lines.push({
-      fr: `Jour le plus coûteux : ${weekdayFr(worst.key)} - ${signedMoney(worst.pnl, "fr")} sur ${frCount(worst.trades, "trade", "trades")}.`,
-      en: `Costliest day: ${worst.key} - ${signedMoney(worst.pnl, "en")} over ${enCount(worst.trades, "trade", "trades")}.`,
+      fr: `Jour le plus coûteux : ${weekdayFr(worst.key)} — ${signedMoney(worst.pnl, "fr")} sur ${worst.trades} trades.`,
+      en: `Costliest day: ${worst.key} — ${signedMoney(worst.pnl, "en")} over ${worst.trades} trades.`,
     });
   }
 
@@ -217,7 +215,7 @@ function temporalSection(input: DailyBriefInput): BriefSection | null {
             { label: { fr: "Meilleur jour", en: "Best day" }, value: best.key },
             {
               label: { fr: "Win rate", en: "Win rate" },
-              value: best.winRatePct != null ? `${best.winRatePct} %` : "-",
+              value: best.winRatePct != null ? `${best.winRatePct} %` : "—",
               tone: "up" as const,
             },
           ],

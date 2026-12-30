@@ -8,19 +8,19 @@ import { useLiveTable } from "../hooks/useLiveTable";
 import { useVerifiedBalances } from "./useBalanceLedger";
 
 /**
- * Edge Score - hook PARTAGÉ, sur le modèle de `useGoalProgress`.
+ * Edge Score — hook PARTAGÉ, sur le modèle de `useGoalProgress`.
  *
  * POURQUOI CE HOOK EXISTE. L'Edge Score est l'indicateur de tête du tableau de
  * bord : le premier chiffre que le trader voit à chaque session. Il était
  * calculé uniquement dans `Dashboard.tsx`, avec ses trois entrées assemblées
- * sur place - donc **Jarvis l'ignorait complètement**. Un trader qui demandait
+ * sur place — donc **Jarvis l'ignorait complètement**. Un trader qui demandait
  * « pourquoi mon Edge Score baisse ? » recevait la réponse d'un coach qui ne
  * savait pas ce qu'est cet indicateur.
  *
  * Rassembler la préparation des entrées ici est le seul moyen d'y donner accès
  * sans la recopier. Recopier aurait garanti la divergence : deux assemblages du
  * même score finissent toujours par différer, et un chiffre qui diffère entre
- * deux écrans détruit la confiance - la règle n°1 du projet.
+ * deux écrans détruit la confiance — la règle n°1 du projet.
  */
 
 /**
@@ -48,7 +48,7 @@ export function readChecklistByDay(
       else if (Array.isArray(p.checked) && p.checked.length > 0)
         map[iso] = p.checked.filter(Boolean).length / p.checked.length;
     } catch {
-      /* entrée corrompue - ignorée, jamais bloquante */
+      /* entrée corrompue — ignorée, jamais bloquante */
     }
   }
   return map;

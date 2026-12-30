@@ -9,19 +9,19 @@ import { readSource, stripComments } from "./helpers/source";
  * Sur « Setups manqués », chaque ligne alignait quatre éléments dans un même
  * flux : symbole, date, pastille de R manqué, pastille de captures. Les deux
  * pastilles commençaient donc APRÈS le symbole et la date, dont la largeur
- * change à chaque ligne - « US30 » contre « GBPJPY », « 3 mars » contre
+ * change à chaque ligne — « US30 » contre « GBPJPY », « 3 mars » contre
  * « 12 mars ».
  *
  * Résultat : les pastilles zigzaguaient d'une ligne à l'autre, une fois plus à
  * gauche, une fois plus à droite, alors qu'elles portent exactement la même
  * information sur toutes les lignes. L'œil ne peut pas comparer une colonne qui
- * n'en est pas une - c'est le seul travail que ces pastilles ont à faire.
+ * n'en est pas une — c'est le seul travail que ces pastilles ont à faire.
  *
  * ── CE QUI EST VÉRIFIÉ ──────────────────────────────────────────────────────
  *
  * Une largeur FIXE et un alignement à droite : le bord droit de chaque
  * pastille tombe au même pixel sur toutes les lignes. Et la case reste réservée
- * même quand la pastille est absente - sinon la ligne suivante vient combler le
+ * même quand la pastille est absente — sinon la ligne suivante vient combler le
  * trou, et la colonne se rompt exactement là où il y a le moins de données.
  */
 
@@ -77,7 +77,7 @@ describe("les deux pastilles tiennent une colonne", () => {
     // LE TEST NE CHERCHE PLUS UNE CHAÎNE DE CLASSES EXACTE. Il attendait
     // `"min-w-0 flex-1 truncate"` sur un seul élément ; les trois classes
     // vivent maintenant sur deux (le conteneur est élastique, le symbole
-    // tronque) parce que sur 390px le couple s'EMPILE - côte à côte, la base
+    // tronque) parce que sur 390px le couple s'EMPILE — côte à côte, la base
     // du symbole tombait à zéro et son `truncate` n'affichait plus rien.
     //
     // La propriété à garder est celle-ci, et elle est inchangée : le couple

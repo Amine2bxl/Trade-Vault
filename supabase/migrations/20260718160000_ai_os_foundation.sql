@@ -1,5 +1,5 @@
 -- ============================================================================
--- AI OPERATING SYSTEM - data-model foundation (ADDITIVE, NOT YET APPLIED)
+-- AI OPERATING SYSTEM — data-model foundation (ADDITIVE, NOT YET APPLIED)
 -- ============================================================================
 -- Scaffolding for the AI OS. Ship this only when the AI systems are actually
 -- built. 100% additive: new tables + the pgvector extension, nothing existing
@@ -7,7 +7,7 @@
 --
 -- NOTE: `vector(1536)` assumes a 1536-dim embedding model (e.g. OpenAI
 -- text-embedding-3-small). If a different EmbeddingProvider is chosen, adjust
--- the dimension here and in the provider - it is the one model-coupled number.
+-- the dimension here and in the provider — it is the one model-coupled number.
 
 -- ── Semantic memory / RAG store ──────────────────────────────────────────────
 create extension if not exists vector;

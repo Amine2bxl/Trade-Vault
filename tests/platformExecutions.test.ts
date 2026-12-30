@@ -10,7 +10,7 @@ import {
 import { positionFigures } from "../src/modules/platforms/snapshot";
 
 /**
- * UN TRADE PAR ORDRE D'ENTRÉE - les scénarios d'exécution de la mission,
+ * UN TRADE PAR ORDRE D'ENTRÉE — les scénarios d'exécution de la mission,
  * contre le moteur pur partagé par l'extension et le serveur.
  */
 

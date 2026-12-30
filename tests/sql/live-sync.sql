@@ -1,4 +1,4 @@
--- Synchro live multi-appareils - `20261019120000_live_sync_all_tables.sql`.
+-- Synchro live multi-appareils — `20261019120000_live_sync_all_tables.sql`.
 --
 -- Ce qui est vérifié ici :
 --   • chaque table du compte présente dans la base est publiée pour Realtime,

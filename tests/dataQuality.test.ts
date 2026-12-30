@@ -3,7 +3,7 @@ import { assessDataQuality } from "../src/domain/dataQuality";
 import type { Trade } from "../src/domain/trade";
 
 /**
- * Le rapport de qualité COMPTE ce que les statistiques écartent - il ne
+ * Le rapport de qualité COMPTE ce que les statistiques écartent — il ne
  * corrige rien et n'invente rien.
  */
 

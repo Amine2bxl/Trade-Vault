@@ -39,7 +39,7 @@ export function TimeField({
     ? new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" }).format(
         new Date(2024, 0, 1, current.hour, current.minute),
       )
-    : "-";
+    : "—";
   const choose = (hour: number, minute: number) => {
     const next = formatTimeValue(hour, minute);
     setDraft(next);

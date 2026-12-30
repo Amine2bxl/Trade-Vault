@@ -8,7 +8,7 @@ interface ConfirmOptions {
   danger?: boolean;
   /** Ligne secondaire sous la question (« Cette action est irréversible. »). */
   detail?: string;
-  /** Libellé du bouton de confirmation - le verbe de l'action, pas « Confirmer ». */
+  /** Libellé du bouton de confirmation — le verbe de l'action, pas « Confirmer ». */
   confirmLabel?: string;
 }
 interface PendingConfirm {
@@ -52,7 +52,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
           open
           onClose={() => settle(false)}
           size="sm"
-          // Passe au-dessus de toute autre modale - `--tv-z-modal-top` - avec un
+          // Passe au-dessus de toute autre modale — `--tv-z-modal-top` — avec un
           // fond plus sombre.
           wrapperClassName="z-[var(--tv-z-modal-top)]"
           backdropClassName="bg-black/70"

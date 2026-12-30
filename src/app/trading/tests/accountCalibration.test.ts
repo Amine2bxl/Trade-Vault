@@ -47,20 +47,20 @@ function recalibrate(stored: Trade, currentBalance: number, targetBalance: numbe
   return convertTrade(stored, factorFor(currentBalance, targetBalance));
 }
 
-describe("factorFor - relatif à la représentation COURANTE", () => {
-  it("Test 1 - 25k → 50k applique 2×", () => {
+describe("factorFor — relatif à la représentation COURANTE", () => {
+  it("Test 1 — 25k → 50k applique 2×", () => {
     expect(factorFor(25_000, 50_000)).toBe(2);
   });
 
-  it("Test 2 - 25k → 100k applique 4×", () => {
+  it("Test 2 — 25k → 100k applique 4×", () => {
     expect(factorFor(25_000, 100_000)).toBe(4);
   });
 
-  it("Test 3 - réduction : 50k → 25k applique 0,5×", () => {
+  it("Test 3 — réduction : 50k → 25k applique 0,5×", () => {
     expect(factorFor(50_000, 25_000)).toBe(0.5);
   });
 
-  it("Test 5 - cible égale au courant : facteur neutre, donc aucune écriture", () => {
+  it("Test 5 — cible égale au courant : facteur neutre, donc aucune écriture", () => {
     expect(factorFor(50_000, 50_000)).toBe(IDENTITY_FACTOR);
     expect(isCalibrated(factorFor(50_000, 50_000))).toBe(false);
   });
@@ -72,7 +72,7 @@ describe("factorFor - relatif à la représentation COURANTE", () => {
   });
 });
 
-describe("Test 4 et 15 - recalibrages successifs, sans double multiplication", () => {
+describe("Test 4 et 15 — recalibrages successifs, sans double multiplication", () => {
   it("25k → 50k → 100k aboutit au MÊME montant que 25k → 100k en un saut", () => {
     // Le facteur du second saut porte sur des lignes DÉJÀ converties à 50k :
     // 2× puis 2× est donc correct ici, contrairement au modèle « lentille »
@@ -87,7 +87,7 @@ describe("Test 4 et 15 - recalibrages successifs, sans double multiplication", (
     expect(apres100k.riskAmount).toBe(1000);
   });
 
-  it("Test 5 - revenir au capital d'origine restitue les montants d'origine", () => {
+  it("Test 5 — revenir au capital d'origine restitue les montants d'origine", () => {
     const stocke = trade({ pnl: -250, riskAmount: 250, mae: -300, mfe: 120, slippage: -12.5 });
     const monte = recalibrate(stocke, 25_000, 100_000);
     const retour = recalibrate(monte, 100_000, 25_000);
@@ -98,7 +98,7 @@ describe("Test 4 et 15 - recalibrages successifs, sans double multiplication", (
     expect(retour.slippage).toBe(stocke.slippage);
   });
 
-  it("le trade fourni n'est jamais muté - la conversion rend un nouvel objet", () => {
+  it("le trade fourni n'est jamais muté — la conversion rend un nouvel objet", () => {
     const t = trade();
     convertTrade(t, 4);
     expect(t.pnl).toBe(-250);
@@ -106,7 +106,7 @@ describe("Test 4 et 15 - recalibrages successifs, sans double multiplication", (
   });
 });
 
-describe("LE point du modèle - un trade encodé APRÈS ne bouge pas", () => {
+describe("LE point du modèle — un trade encodé APRÈS ne bouge pas", () => {
   it("seuls les trades antérieurs sont convertis ; les suivants sont intacts", () => {
     // C'est la différence entre l'événement ponctuel et la lentille
     // permanente : un trade saisi après le recalibrage a été tradé sur le
@@ -131,15 +131,15 @@ describe("LE point du modèle - un trade encodé APRÈS ne bouge pas", () => {
   });
 });
 
-describe("Tests 6 à 8 - les ratios sont invariants", () => {
+describe("Tests 6 à 8 — les ratios sont invariants", () => {
   const converti = convertTrade(trade({ pnl: 500, rMultiple: 2 }), 2);
 
-  it("Test 6/7 - le R multiple ne change pas", () => {
+  it("Test 6/7 — le R multiple ne change pas", () => {
     // Risquer 250 pour gagner 500, ou 500 pour gagner 1 000 : le même trade.
     expect(converti.rMultiple).toBe(2);
   });
 
-  it("Test 8 - le risque en % du capital ne change pas", () => {
+  it("Test 8 — le risque en % du capital ne change pas", () => {
     const avant = (250 / 25_000) * 100;
     const apres = (converti.riskAmount / 50_000) * 100;
     expect(apres).toBeCloseTo(avant, 10);
@@ -147,14 +147,14 @@ describe("Tests 6 à 8 - les ratios sont invariants", () => {
   });
 });
 
-describe("Tests 9 et 10 - les montants sont convertis", () => {
+describe("Tests 9 et 10 — les montants sont convertis", () => {
   const converti = convertTrade(trade(), 2);
 
-  it("Test 9 - le P&L suit l'échelle", () => {
+  it("Test 9 — le P&L suit l'échelle", () => {
     expect(converti.pnl).toBe(-500);
   });
 
-  it("Test 10 - risque, MAE, MFE et slippage suivent aussi", () => {
+  it("Test 10 — risque, MAE, MFE et slippage suivent aussi", () => {
     // MAE/MFE sont des excursions EN DOLLARS (cf. types.ts).
     expect(converti.riskAmount).toBe(500);
     expect(converti.mae).toBe(-600);
@@ -162,7 +162,7 @@ describe("Tests 9 et 10 - les montants sont convertis", () => {
     expect(converti.slippage).toBe(-25);
   });
 
-  it("« non renseigné » reste non renseigné - un MAE absent n'est pas un MAE nul", () => {
+  it("« non renseigné » reste non renseigné — un MAE absent n'est pas un MAE nul", () => {
     const c = convertTrade(trade({ mae: null, mfe: undefined, slippage: null }), 2);
     expect(c.mae).toBeNull();
     expect(c.mfe).toBeUndefined();
@@ -170,11 +170,11 @@ describe("Tests 9 et 10 - les montants sont convertis", () => {
   });
 });
 
-describe("Test 11 - aucun prix de marché n'est touché", () => {
+describe("Test 11 — aucun prix de marché n'est touché", () => {
   it("le modèle Trade ne contient AUCUN champ de prix, tick ou point", () => {
     // Garde-fou : si un SL en prix (17 950) est un jour ajouté au modèle, ce
     // test échoue et force à décider explicitement qu'il reste hors
-    // conversion. Doublé, il donnerait 35 900 - un prix qui n'existe pas.
+    // conversion. Doublé, il donnerait 35 900 — un prix qui n'existe pas.
     const champs = Object.keys(trade());
     for (const interdit of [
       "entryPrice",
@@ -189,7 +189,7 @@ describe("Test 11 - aucun prix de marché n'est touché", () => {
   });
 });
 
-describe("Test 12 - le drawdown suit en montant, pas en pourcentage", () => {
+describe("Test 12 — le drawdown suit en montant, pas en pourcentage", () => {
   it("le drawdown monétaire double, sa part du capital reste identique", () => {
     const serie = [trade({ pnl: -250 }), trade({ id: "t2", pnl: -500 })];
     const convertis = serie.map((t) => convertTrade(t, 2));
@@ -200,7 +200,7 @@ describe("Test 12 - le drawdown suit en montant, pas en pourcentage", () => {
   });
 });
 
-describe("Test 13 - le comportement n'est JAMAIS converti", () => {
+describe("Test 13 — le comportement n'est JAMAIS converti", () => {
   it("erreurs, qualité de setup, confiance, confluences et notes sont intacts", () => {
     // « Tu as revenge-tradé 4 fois » reste 4 fois. Changer d'échelle
     // financière ne réécrit pas ce que le trader a fait.
@@ -223,7 +223,7 @@ describe("Test 13 - le comportement n'est JAMAIS converti", () => {
   });
 });
 
-describe("Test 14 - deux comptes ne se contaminent pas", () => {
+describe("Test 14 — deux comptes ne se contaminent pas", () => {
   it("la conversion SQL est bornée par account_id ET user_id", () => {
     // Modélisé ici : convertir la série d'un compte ne touche pas l'autre.
     // Côté base, le filtre `account_id = … and user_id = auth.uid()` et les
@@ -237,7 +237,7 @@ describe("Test 14 - deux comptes ne se contaminent pas", () => {
   });
 });
 
-describe("Test 16 - stabilité numérique", () => {
+describe("Test 16 — stabilité numérique", () => {
   it("un facteur non décimal ne laisse pas traîner de flottants", () => {
     // 25k → 30k = 1,2. Sans arrondi, 250 × 1,2 vaut 299.99999999999994.
     const c = convertTrade(trade({ pnl: 250, riskAmount: 250 }), factorFor(25_000, 30_000));
@@ -266,7 +266,7 @@ describe("previewCalibration", () => {
     expect(row("recal.rowRisk")).toMatchObject({ before: 250, after: 500 });
   });
 
-  it("montre le R et le risque % IDENTIQUES - c'est la démonstration", () => {
+  it("montre le R et le risque % IDENTIQUES — c'est la démonstration", () => {
     const r = row("recal.rowRMultiple");
     expect(r?.before).toBe(r?.after);
     const pct = row("recal.rowRiskPct");
@@ -294,7 +294,7 @@ describe("pickPreviewTrade", () => {
   });
 });
 
-describe("normalizedReturns - compatibilité Monte Carlo", () => {
+describe("normalizedReturns — compatibilité Monte Carlo", () => {
   it("les séries normalisées sont INVARIANTES à la conversion", () => {
     // Une probabilité de ruine calculée sur le même comportement ne doit pas
     // changer parce que le trader a changé de taille de compte.

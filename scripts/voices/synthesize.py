@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Voice synthesizer - Jarvis's cloned voice, fully offline.
+Voice synthesizer — Jarvis's cloned voice, fully offline.
 
 Loads the XTTS-v2 model once, then renders every line of the catalog with the
 cloned voice and writes one WAV per line. This runs on the developer machine;

@@ -1,5 +1,5 @@
 /**
- * QUELLES DEVISES UN TRADE EXPOSE - module PUR.
+ * QUELLES DEVISES UN TRADE EXPOSE — module PUR.
  *
  * Le calendrier économique publie par DEVISE (USD, EUR…), le journal par
  * SYMBOLE (NQ, EURUSD, GC…). Rien ne reliait les deux : une alerte « CPI USD »
@@ -121,7 +121,7 @@ export function normalizeSymbol(raw: string): string {
 }
 
 /**
- * Les devises dont les annonces font bouger ce symbole - vide si inconnu.
+ * Les devises dont les annonces font bouger ce symbole — vide si inconnu.
  * L'ordre suit le symbole (devise de base d'abord pour une paire).
  */
 export function currenciesForSymbol(raw: string): CalendarCurrency[] {
@@ -161,18 +161,18 @@ const MARKET_FALLBACK: Record<string, CalendarCurrency[]> = {
 export interface CurrencyFocus {
   /** Les devises qui comptent pour ce trader, de la plus tradée à la moins. */
   currencies: CalendarCurrency[];
-  /** Part des trades récents exposés à chaque devise (0-1). */
+  /** Part des trades récents exposés à chaque devise (0–1). */
   share: Partial<Record<CalendarCurrency, number>>;
   /** Nombre de trades récents sur lesquels la sélection repose. */
   basedOn: number;
 }
 
 /**
- * LES DEVISES QUI COMPTENT POUR CE TRADER - d'après ce qu'il trade VRAIMENT.
+ * LES DEVISES QUI COMPTENT POUR CE TRADER — d'après ce qu'il trade VRAIMENT.
  *
  * Les 60 derniers jours de son journal (ou tout le journal s'il en contient
  * moins de cinq trades récents) ; une devise compte si au moins 10 % de ces
- * trades y sont exposés - un essai isolé sur l'AUD ne doit pas faire sonner
+ * trades y sont exposés — un essai isolé sur l'AUD ne doit pas faire sonner
  * le téléphone à chaque RBA. Sans journal exploitable, les marchés déclarés
  * à l'onboarding prennent le relais.
  */
@@ -209,7 +209,7 @@ export function currencyFocus(
   return { currencies: [...fromMarkets], share: {}, basedOn: 0 };
 }
 
-/** `YYYY-MM-DD` décalé de `days` jours - arithmétique de date pure, à midi
+/** `YYYY-MM-DD` décalé de `days` jours — arithmétique de date pure, à midi
  *  UTC pour qu'aucun fuseau ne fasse changer de jour. */
 function shiftDate(day: string, days: number): string {
   const d = new Date(`${day}T12:00:00Z`);

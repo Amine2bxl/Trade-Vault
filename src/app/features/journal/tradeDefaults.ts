@@ -1,5 +1,5 @@
 /**
- * LES DÉFAUTS D'UN COMPTE - ce que le trader encode presque toujours là.
+ * LES DÉFAUTS D'UN COMPTE — ce que le trader encode presque toujours là.
  *
  * Après chaque NOUVEAU trade enregistré, son symbole, son setup et son risque
  * deviennent les valeurs de départ du prochain trade SUR CE COMPTE (un compte

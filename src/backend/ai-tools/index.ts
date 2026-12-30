@@ -12,7 +12,7 @@ export { loadTrades, rowToTrade, TRADE_COLS } from "./trades";
  * aussi dans un test qui importe `tools.ts` pour lire un schéma, et dans un
  * bundle qui n'appelle jamais le coach. Un registre global rempli par un effet
  * de bord d'import est impossible à raisonner : on ne sait plus qui l'a rempli
- * ni dans quel ordre. Ici, l'appelant le demande - une fois, explicitement.
+ * ni dans quel ordre. Ici, l'appelant le demande — une fois, explicitement.
  *
  * IDEMPOTENT : `askCoach` l'appelle à chaque requête, et une instance serveur en
  * sert des milliers. Réenregistrer dix mille fois le même outil marcherait

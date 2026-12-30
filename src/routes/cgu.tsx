@@ -6,9 +6,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/cgu")({
   head: () =>
     pageSeo({
-      title: "TradeVault",
+      title: "Conditions Générales d'Utilisation — TradeVault",
       description:
-        "The TradeVault general terms of use: the service, your account, the free plan, your data, and why nothing here is financial advice.",
+        "Les Conditions Générales d'Utilisation de TradeVault : le service, ton compte, la gratuité, tes données, et pourquoi rien ici n'est un conseil financier.",
       path: "/cgu",
       type: "article",
     }),

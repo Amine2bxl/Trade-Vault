@@ -75,7 +75,7 @@ describe("projection d'un objectif de capital", () => {
   });
 });
 
-describe("ce qui ne se projette pas - et doit rendre null", () => {
+describe("ce qui ne se projette pas — et doit rendre null", () => {
   it("historique trop court", () => {
     const petit = buildDataset([
       { pnl: 100, date: "2026-01-01" },

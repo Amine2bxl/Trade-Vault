@@ -28,7 +28,7 @@ function createSupabaseClient() {
     auth: {
       // Stockage REFUSÉ (navigation privée stricte, cookies bloqués) : lire
       // `localStorage` lève. Le lire ici sans garde faisait échouer la création
-      // du client - donc tout l'écran, en 500. `undefined` laisse supabase-js
+      // du client — donc tout l'écran, en 500. `undefined` laisse supabase-js
       // retomber sur son stockage en mémoire : la session tient le temps de
       // l'onglet.
       storage: safeLocalStorage(),

@@ -4,13 +4,13 @@ import type { computeBehaviorSignals } from "./behaviorSignals";
  * Sélection des signaux comportementaux envoyés au coach.
  *
  * Module PUR et isolé (aucun accès réseau, DB ou UI) : la qualité du contexte
- * transmis au modèle est une décision produit à part entière, testable seule -
+ * transmis au modèle est une décision produit à part entière, testable seule —
  * même contrat que les détecteurs et l'Insight Engine.
  *
  * Le problème qu'il résout : les buckets arrivent TRIÉS PAR P&L CROISSANT
  * (`behaviorSignals.ts` : `sort((a, b) => a.pnl - b.pnl)`). Une troncature
  * naïve `slice(0, n)` ne conserve donc que les PERDANTS :
- *   - le contraste disparaît - « win rate 38 % le vendredi » survit, mais le
+ *   - le contraste disparaît — « win rate 38 % le vendredi » survit, mais le
  *     « vs 64 % en semaine » qui rend le diagnostic percutant est supprimé ;
  *   - pour `byStrategy`, le MEILLEUR setup est purement jeté, ce qui rend
  *     « quel setup me rapporte le plus ? » impossible à répondre.
@@ -24,7 +24,7 @@ export type BehaviorSignalsShape = ReturnType<typeof computeBehaviorSignals>;
 export const SIGNALS_CAP = 10_000;
 
 /**
- * Conserve les DEUX extrémités d'une liste triée - exactement la règle que
+ * Conserve les DEUX extrémités d'une liste triée — exactement la règle que
  * `computeBehaviorSignals` applique déjà aux symboles (`bySymbol`).
  */
 export function keepExtremes<T>(list: T[], perSide: number): T[] {
@@ -36,7 +36,7 @@ export function keepExtremes<T>(list: T[], perSide: number): T[] {
  * Combien de buckets conserver par section. `"all"` pour les sections
  * naturellement minuscules dont chaque entrée porte du sens :
  *   - `byWeekday` : 7 buckets maximum (~110 tokens) et c'est la question la
- *     plus fréquente - la tronquer coûte bien plus cher que la garder ;
+ *     plus fréquente — la tronquer coûte bien plus cher que la garder ;
  *   - `bySession` : 3 buckets maximum (Asie / Londres / New York).
  */
 export const SIGNAL_KEEP: Record<string, number | "all"> = {
@@ -67,7 +67,7 @@ function reduceSignals(
 
 /**
  * Garde les signaux sous le plafond serveur tout en préservant le sens.
- * Dégradation en TROIS temps - une section entière n'est sacrifiée qu'en
+ * Dégradation en TROIS temps — une section entière n'est sacrifiée qu'en
  * dernier recours :
  *   1. sélection normale (extrémités des deux côtés) ;
  *   2. resserrage à 2 buckets par côté ;

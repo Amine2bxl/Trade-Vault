@@ -1,5 +1,5 @@
 -- ============================================================================
--- ai_agent_runs - télémétrie des appels IA
+-- ai_agent_runs — télémétrie des appels IA
 -- ============================================================================
 -- Pourquoi cette table
 -- -------------------
@@ -40,7 +40,7 @@ create table if not exists public.ai_agent_runs (
 
 alter table public.ai_agent_runs enable row level security;
 
--- Lecture par le propriétaire uniquement - même contrat que le reste du schéma.
+-- Lecture par le propriétaire uniquement — même contrat que le reste du schéma.
 drop policy if exists "ai_agent_runs_select_own" on public.ai_agent_runs;
 create policy "ai_agent_runs_select_own"
   on public.ai_agent_runs for select to authenticated
@@ -48,7 +48,7 @@ create policy "ai_agent_runs_select_own"
 
 -- AUCUNE politique d'insertion : les écritures passent exclusivement par le
 -- serveur (service role, qui contourne RLS). Un client ne doit pas pouvoir
--- fabriquer de fausses métriques - elles serviront à des décisions produit.
+-- fabriquer de fausses métriques — elles serviront à des décisions produit.
 
 -- Lecture typique : « les N derniers appels de cet utilisateur ».
 create index if not exists ai_agent_runs_user_idx

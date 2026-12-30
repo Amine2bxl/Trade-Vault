@@ -1,5 +1,5 @@
 // ============================================================
-//  Economic calendar - format normalisé.
+//  Economic calendar — format normalisé.
 // ------------------------------------------------------------
 //  Une seule forme d'événement traverse toute l'application :
 //  provider → cache Postgres → server function → UI. Chaque
@@ -10,7 +10,7 @@
 export type EventImpact = "high" | "medium" | "low" | "holiday";
 
 export interface CalendarEvent {
-  /** Hash stable de (instant, devise, titre) - clé d'upsert du cache. */
+  /** Hash stable de (instant, devise, titre) — clé d'upsert du cache. */
   id: string;
   /** Instant absolu ISO 8601 en UTC. Le fuseau d'affichage est une décision UI. */
   startsAt: string;
@@ -25,7 +25,7 @@ export interface CalendarEvent {
   forecast: string | null;
   /** Renseigné à la publication ; null tant que l'événement n'a pas eu lieu. */
   actual: string | null;
-  /** Événement sans heure précise - l'UI affiche un jour, pas un horaire. */
+  /** Événement sans heure précise — l'UI affiche un jour, pas un horaire. */
   allDay: boolean;
   source: string;
 }

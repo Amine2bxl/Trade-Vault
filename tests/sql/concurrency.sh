@@ -5,7 +5,7 @@
 # `recordPromoRedemption` lisait `uses_count`, puis écrivait `uses_count + 1`.
 # Deux checkouts simultanés lisaient la MÊME valeur et écrivaient la MÊME
 # valeur + 1 : sur un code à un seul usage, deux personnes obtenaient l'accès.
-# Aucun test à session unique ne peut montrer ça - il faut deux connexions qui
+# Aucun test à session unique ne peut montrer ça — il faut deux connexions qui
 # se chevauchent réellement.
 #
 # Le scénario : un code à UN SEUL usage, deux sessions qui le réclament en même
@@ -70,27 +70,4 @@ fi
 [ "$COUNT" = "1" ] || fail "uses_count doit valoir 1, vaut $COUNT"
 [ "$ROWS" = "1" ]  || fail "une seule rédemption doit exister, il y en a $ROWS"
 
-echo "CONCURRENCY OK - le verrou de ligne sérialise bien les rédemptions"
-
-# ── Un seul compte de trading en gratuit, douze créations en même temps ──────
-# Chacune compte avant que les autres aient validé : sans verrou, plusieurs
-# passent. Avec, exactement une.
-U='aaaaaaaa-0000-0000-0000-000000000003'
-run -c "
-  insert into auth.users (id, email) values ('$U', 'race3@example.com') on conflict (id) do nothing;
-  delete from public.accounts where user_id = '$U';
-" >/dev/null
-for i in $(seq 1 12); do
-  # shellcheck disable=SC2086
-  psql $PSQL_ARGS -v ON_ERROR_STOP=1 -tAq -c "
-    begin;
-    insert into public.accounts (user_id, name) values ('$U', 'race-$i');
-    select pg_sleep(0.05);
-    commit;
-  " >/dev/null 2>&1 &
-done
-wait
-KEPT=$(run -c "select count(*) from public.accounts where user_id = '$U';" | tr -d '[:space:]')
-run -c "delete from public.accounts where user_id = '$U';" >/dev/null
-[ "$KEPT" = "1" ] || fail "offre gratuite : 1 compte attendu sous concurrence, $KEPT créés"
-echo "QUOTA OK - douze créations simultanées, un seul compte"
+echo "CONCURRENCY OK — le verrou de ligne sérialise bien les rédemptions"

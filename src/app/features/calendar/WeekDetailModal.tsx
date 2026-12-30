@@ -10,7 +10,7 @@ import { cn } from "@/shared/ui/cn";
 /**
  * LA SEMAINE, OUVERTE.
  *
- * Le total de semaine était une case muette - et masquée sur téléphone. Il
+ * Le total de semaine était une case muette — et masquée sur téléphone. Il
  * s'ouvre maintenant sur ce qui l'a produit : les sept jours, leurs trades, le
  * résultat. Les jours d'un mois voisin restent affichés (c'est la vraie
  * semaine) mais à part, marqués, et JAMAIS dans les totaux : consulter
@@ -56,7 +56,7 @@ export default function WeekDetailModal({
   });
   const rangeFmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
   const at = (iso: string) => new Date(`${iso}T12:00:00`);
-  const range = `${rangeFmt.format(at(days[0].date))} - ${rangeFmt.format(at(days[6].date))}`;
+  const range = `${rangeFmt.format(at(days[0].date))} – ${rangeFmt.format(at(days[6].date))}`;
   const maxAbs = Math.max(1, ...days.map((d) => Math.abs(byDate[d.date]?.pnl ?? 0)));
   const tone = (v: number) =>
     v > 0
@@ -91,7 +91,7 @@ export default function WeekDetailModal({
           {[
             {
               label: t("calendar.weekPnl"),
-              value: tradedDays ? formatMoney(pnl, { signed: true }) : "-",
+              value: tradedDays ? formatMoney(pnl, { signed: true }) : "—",
               cls: tradedDays ? tone(pnl) : "text-slate-500",
             },
             {
@@ -101,7 +101,7 @@ export default function WeekDetailModal({
             },
             {
               label: t("stats.winRate"),
-              value: winRate === null ? "-" : `${Math.round(winRate * 100)}%`,
+              value: winRate === null ? "—" : `${Math.round(winRate * 100)}%`,
               cls: "text-white",
             },
             { label: t("calendar.tradingDays"), value: String(tradedDays), cls: "text-white" },
@@ -149,7 +149,7 @@ export default function WeekDetailModal({
                       count ? tone(data!.pnl) : "text-slate-600",
                     )}
                   >
-                    {count ? formatMoney(data!.pnl, { signed: true }) : "-"}
+                    {count ? formatMoney(data!.pnl, { signed: true }) : "—"}
                   </span>
                 </div>
                 {!d.inMonth && count > 0 && (

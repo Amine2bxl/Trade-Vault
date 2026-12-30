@@ -15,7 +15,7 @@ import { recordAgentRun } from "../src/backend/telemetry.server";
 import type { AIProvider, AIRequest, AIResponse } from "../src/modules/ai-provider";
 
 /**
- * LOT 2 - NIVEAUX DE MODÈLE, COÛT ET TÉLÉMÉTRIE (B9/B10).
+ * LOT 2 — NIVEAUX DE MODÈLE, COÛT ET TÉLÉMÉTRIE (B9/B10).
  *
  * Le modèle se choisit par la DIFFICULTÉ de la question, jamais un seul modèle
  * pour tout : un petit modèle route, un rapide répond au simple, un puissant
@@ -107,7 +107,7 @@ describe("chaîne d'un emplacement", () => {
     expect(modelRoutingEnabled()).toBe(false);
   });
 
-  test("un fournisseur épinglé reçoit la politique de l'emplacement - sauf ce que la requête fixe", async () => {
+  test("un fournisseur épinglé reçoit la politique de l'emplacement — sauf ce que la requête fixe", async () => {
     const seen: AIRequest[] = [];
     const pinned = pinToSlot(
       { provider: fakeProvider("gemini", seen), model: "gemini-2.5-pro" },
@@ -131,7 +131,7 @@ describe("chaîne d'un emplacement", () => {
   });
 });
 
-describe("B10 - délai d'un appel", () => {
+describe("B10 — délai d'un appel", () => {
   const p = (id: string) => fakeProvider(id);
   const msg = [{ role: "user" as const, content: "x" }];
 
@@ -149,7 +149,7 @@ describe("B10 - délai d'un appel", () => {
   });
 });
 
-describe("B9 - coût estimé", () => {
+describe("B9 — coût estimé", () => {
   test("par modèle, version datée comprise ; la réflexion est facturée comme de la sortie", () => {
     expect(priceOf("claude-haiku-4-5-20251001")).toEqual([1, 5, 0.1]);
     expect(
@@ -202,7 +202,7 @@ describe("B9 - coût estimé", () => {
   });
 });
 
-describe("B9 - écriture de la télémétrie", () => {
+describe("B9 — écriture de la télémétrie", () => {
   test("base en retard sur la migration : la mesure historique est quand même écrite", async () => {
     const realFetch = globalThis.fetch;
     const url = process.env.SUPABASE_URL;
@@ -264,7 +264,7 @@ describe("B9 - écriture de la télémétrie", () => {
 
 describe("budget de temps d'une question (limite de 300 s de la plateforme)", () => {
   let n = 0;
-  /** Un fournisseur qui ne répond jamais - sauf à l'annulation. */
+  /** Un fournisseur qui ne répond jamais — sauf à l'annulation. */
   function hanging(calls: { n: number }): AIProvider {
     return {
       id: `hang-${++n}`,

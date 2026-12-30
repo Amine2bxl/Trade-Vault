@@ -6,7 +6,7 @@ ALTER TABLE public.profiles
   ADD COLUMN IF NOT EXISTS trading_plan jsonb NOT NULL DEFAULT '{}'::jsonb;
 
 -- Goals 2.0: several customizable goals at once + a derived 6-month action
--- plan. Only the raw goals and the task-done flags are stored - milestones
+-- plan. Only the raw goals and the task-done flags are stored — milestones
 -- and monthly tasks are recomputed deterministically client-side
 -- (src/tradevault/utils/goalPlan.ts), so progress never goes stale.
 create table if not exists public.goal_plans (

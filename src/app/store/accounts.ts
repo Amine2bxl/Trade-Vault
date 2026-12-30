@@ -15,7 +15,7 @@ export type AccountType = (typeof ACCOUNT_TYPES)[number];
  * qu'aucun écran ne sait afficher (`futures`, `replay`…, écrites hors de
  * l'application). L'ancien `r.type as AccountType` les laissait passer : le
  * sélecteur de comptes cherchait alors une icône et un libellé qui
- * n'existaient pas, React plantait au rendu - la bulle « sous-compte »
+ * n'existaient pas, React plantait au rendu — la bulle « sous-compte »
  * disparaissait, ou toute l'app tombait sur la page 500.
  *
  * Une valeur inconnue devient le type par défaut de la colonne (`personal`),
@@ -36,7 +36,7 @@ export interface Account {
   /** Facteur appliqué aux montants historiques à la lecture (1 = aucun
    *  recalibrage). Voir `app/trading/accountCalibration.ts`. */
   calibrationScale: number;
-  /** Capital sur lequel les trades ont RÉELLEMENT été pris - source canonique
+  /** Capital sur lequel les trades ont RÉELLEMENT été pris — source canonique
    *  du facteur. Égal au solde courant tant qu'aucun recalibrage n'a eu lieu. */
   originalBalance: number;
   /** Date du dernier recalibrage, `null` s'il n'y en a jamais eu. */
@@ -98,7 +98,7 @@ function rowToAccount(r: AccountRow): Account {
  * échouer la requête entière (`column accounts.calibration_scale does not
  * exist`) tant que la migration n'était pas appliquée. `loadAccounts` levait,
  * la liste des comptes restait vide, et les sous-comptes DISPARAISSAIENT de
- * l'interface - la fonctionnalité cassait ce qu'elle venait enrichir.
+ * l'interface — la fonctionnalité cassait ce qu'elle venait enrichir.
  *
  * Le code est déployé AVANT que la migration ne tourne : il doit donc tolérer
  * l'ancien schéma. `*` rend ce qui existe, et `rowToAccount` retombe sur les
@@ -190,7 +190,7 @@ export async function updateAccount(
  * des risques de 174 $ sur un capital de 500 000 $.
  *
  * L'état était même définitif : au second essai, le facteur se calcule depuis
- * le solde courant - déjà passé à la nouvelle valeur - donc 1, et la fonction
+ * le solde courant — déjà passé à la nouvelle valeur — donc 1, et la fonction
  * sortait sans rien faire. Aucune manipulation dans l'interface ne pouvait
  * rattraper ça.
  *

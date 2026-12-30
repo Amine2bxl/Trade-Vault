@@ -1,5 +1,5 @@
 /**
- * Une session Supabase est-elle (probablement) déjà là - lu SANS réseau.
+ * Une session Supabase est-elle (probablement) déjà là — lu SANS réseau.
  *
  * Supabase garde la session dans `localStorage` sous `sb-<projet>-auth-token`.
  * Un retour d'OAuth n'en a pas encore : il porte `?code=` (PKCE) ou

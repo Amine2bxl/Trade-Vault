@@ -1,5 +1,3 @@
-import { fill } from "@/shared/plural";
-import { withFrenchFirst } from "@/shared/calendar-date";
 import { useCallback, useMemo, useState, type CSSProperties } from "react";
 import {
   AlertTriangle,
@@ -19,30 +17,29 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { useSubscription, type Subscription as Sub } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
-import { eur } from "@/app/utils/pricing";
 import {
-  FULL_ACCESS_POINTS,
-  LIMITS,
-  MONTHLY_COPY,
-  MONTHLY_PLAN,
   LIFETIME_COPY,
   LIFETIME_PLAN,
   TIER_BY_ID,
+  eur,
   intervalOf,
   planPrice,
   type PaidPlan,
-} from "@/domain/plans";
+} from "@/app/utils/pricing";
+import { FULL_ACCESS_POINTS, LIMITS, MONTHLY_COPY, MONTHLY_PLAN } from "@/domain/plans";
+import { tradesThisMonth } from "@/app/utils/planLimits";
 import { usePageLead } from "@/app/contexts/PageActionsContext";
 import { Disclosure, PageContainer, ScrollArea } from "@/shared/ui";
+import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import SubscriptionSection from "./SubscriptionSection";
-import { estOffert, etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
+import { etatAbonnement, offerMode, type EtatId } from "./subscriptionState";
 import type { Trade } from "@/app/types";
 
 type TFn = (k: TKey) => string;
 type Lg = "fr" | "en";
 
 /**
- * ABONNEMENT - trois blocs, des chiffres, une décision.
+ * ABONNEMENT — trois blocs, des chiffres, une décision.
  *
  * ══ LE RETOUR DU PROPRIÉTAIRE (2026-11-15) ══
  *
@@ -55,11 +52,11 @@ type Lg = "fr" | "en";
  * ══ CE QUI RESTE ══
  *
  *   1. L'ÉTAT, avec SES chiffres. Pour un compte gratuit : son compteur du
- *      mois et - quand il en a - le P&L net de ses trades marqués d'une
+ *      mois et — quand il en a — le P&L net de ses trades marqués d'une
  *      erreur. Des TOTAUX tirés de ses trades, vrais à toute taille
  *      d'échantillon, affichés avec leur `n`, sans aucune formulation causale
  *      (`computeBehavioral().totalCost` n'est PAS un coût imputable).
- *   2. LES DEUX OFFRES et six résultats concrets (`PricingPlans`) - ou la
+ *   2. LES DEUX OFFRES et six résultats concrets (`PricingPlans`) — ou la
  *      seule licence pour qui paie déjà au mois.
  *   3. TROIS questions de facturation, repliées.
  *
@@ -78,6 +75,7 @@ export default function Subscription({
   const live = useSubscription();
   const sub = preview !== undefined ? preview : live.sub;
   const loading = preview !== undefined ? false : live.loading;
+  const { boxRef, height } = useAvailableHeight();
   const [busy, setBusy] = useState(false);
 
   const etat = useMemo(() => etatAbonnement(sub), [sub]);
@@ -85,7 +83,6 @@ export default function Subscription({
   const paid = etat !== "free";
   const lifetime = sub?.plan === LIFETIME_PLAN;
   const meta = ETATS[etat];
-  const offert = paid && estOffert(sub);
 
   const nomOffre = !paid
     ? TIER_BY_ID.free.name[lg]
@@ -96,17 +93,13 @@ export default function Subscription({
         : TIER_BY_ID[sub?.plan.startsWith("pro") ? "pro" : "elite"].name[lg];
 
   const dateFmt = useCallback(
-    (d: Date) =>
-      withFrenchFirst(
-        d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
-        lang,
-      ),
+    (d: Date) => d.toLocaleDateString(lang, { day: "numeric", month: "long", year: "numeric" }),
     [lang],
   );
   const fin = sub?.currentPeriodEnd ? dateFmt(sub.currentPeriodEnd) : null;
 
   /* Portail Stripe quand il existe (reprendre, changer de carte, résilier,
-     factures) ; un ancien accès crypto se reprend par une nouvelle charge -
+     factures) ; un ancien accès crypto se reprend par une nouvelle charge —
      jamais pour une licence, qui possède déjà tout. */
   const agir = useCallback(async () => {
     if (!sub || busy || preview !== undefined) return;
@@ -140,31 +133,27 @@ export default function Subscription({
   );
   usePageLead(lead);
 
-  const prix = offert
-    ? t("sub.payComp")
-    : paid && sub
-      ? eur(planPrice(sub.plan as PaidPlan), lang)
-      : eur(0, lang);
+  const prix = paid && sub ? eur(planPrice(sub.plan as PaidPlan), lang) : eur(0, lang);
   const rythme = !paid
     ? t("sub.forever")
-    : offert
-      ? fin
-        ? null
-        : t("sub.noEnd")
-      : lifetime
-        ? LIFETIME_COPY.priceNote[lg]
-        : intervalOf(sub?.plan ?? "free") === "yearly"
-          ? t("billing.perYear")
-          : t("billing.perMonth");
+    : lifetime
+      ? LIFETIME_COPY.priceNote[lg]
+      : intervalOf(sub?.plan ?? "free") === "yearly"
+        ? t("billing.perYear")
+        : t("billing.perMonth");
 
-  /* Les faits d'un abonnement, sur UNE ligne de texte - plus trois cases. */
+  /* Les faits d'un abonnement, sur UNE ligne de texte — plus trois cases. */
   const faits =
-    sub && paid && !lifetime && !offert
+    sub && paid && !lifetime
       ? [
           fin
             ? `${sub.cancelAtPeriodEnd ? t("billing.accessUntil") : t("sub.nextBilling")} ${fin}`
             : null,
-          sub.source === "crypto" ? t("sub.payCrypto") : t("sub.payCard"),
+          sub.source === "crypto"
+            ? t("sub.payCrypto")
+            : sub.source === "stripe"
+              ? t("sub.payCard")
+              : t("sub.payComp"),
           sub.cancelAtPeriodEnd
             ? t("sub.renewStopped")
             : sub.source === "stripe"
@@ -178,15 +167,15 @@ export default function Subscription({
   // Pleine largeur de page, contenu CENTRÉ : la page d'achat n'est pas une
   // colonne de réglages alignée à gauche.
   return (
-    <PageContainer>
-      <ScrollArea className="space-y-6 pb-4">
+    <PageContainer ref={boxRef} fit height={height}>
+      <ScrollArea className="tv-grow space-y-6 pb-4">
         {/* ══ 1 · L'ÉTAT ═══════════════════════════════════════════════════
             Au gratuit, un BANDEAU compact (l'offre, le compteur du mois) :
             une grande carte « Gratuit · 0 € » en tête de page disait surtout
             ce qu'on n'a pas. La carte d'achat prend la place du héros.
             Pour un abonné, la carte d'adhésion garde son rôle. */}
         {!loading && etat === "free" ? (
-          <Bandeau t={t} nom={nomOffre} prix={prix} />
+          <Bandeau trades={trades} t={t} nom={nomOffre} prix={prix} />
         ) : (
           <section
             className={cn(
@@ -212,7 +201,7 @@ export default function Subscription({
                 </h1>
                 {!loading && (
                   <p className="mt-2 max-w-xl text-[13px] leading-6 text-slate-400">
-                    {offert && fin ? t("sub.giftUntil").replace("{date}", fin) : meta.body(t, fin)}
+                    {meta.body(t, fin)}
                   </p>
                 )}
               </div>
@@ -221,7 +210,7 @@ export default function Subscription({
                   <div className="tv-figure text-3xl leading-none text-white md:text-4xl">
                     {prix}
                   </div>
-                  {rythme && <div className="tv-row-label mt-1.5">{rythme}</div>}
+                  <div className="tv-row-label mt-1.5">{rythme}</div>
                 </div>
               )}
             </div>
@@ -255,7 +244,7 @@ export default function Subscription({
           </section>
         )}
 
-        {/* ══ 2 · LA CARTE D'ACHAT - ou, pour une licence, ce qu'elle contient ══ */}
+        {/* ══ 2 · LA CARTE D'ACHAT — ou, pour une licence, ce qu'elle contient ══ */}
         {!loading && mode !== "none" && (
           <div className="tv-glow dash-arrive" style={{ "--d": "0.12s" } as CSSProperties}>
             {/* La FAQ loge sous le bouton : toute la page tient dans l'écran. */}
@@ -309,16 +298,18 @@ export default function Subscription({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LE BANDEAU DU GRATUIT - ce que l'offre contient, sur une ligne
+   LE BANDEAU DU GRATUIT — l'offre et le compteur, sur une ligne
    ──────────────────────────────────────────────────────────────────────────*/
 
-/** Les chiffres viennent de `LIMITS`, ceux que le serveur applique. */
-function Bandeau({ t, nom, prix }: { t: TFn; nom: string; prix: string }) {
-  const contenu = [
-    t("subpage.free.trades"),
-    fill(t("subpage.free.accounts"), { n: LIMITS.free.accounts }),
-    fill(t("subpage.free.jarvis"), { n: LIMITS.free.jarvisPerDay }),
-  ];
+/**
+ * Le compteur vient de `tradesThisMonth`, la même fonction que celle qui
+ * bloque la saisie au-delà de la limite : ce qu'on lit ici est exactement ce
+ * qui bloquera.
+ */
+function Bandeau({ trades, t, nom, prix }: { trades: Trade[]; t: TFn; nom: string; prix: string }) {
+  const limite = LIMITS.free.tradesPerMonth;
+  const notes = Math.min(tradesThisMonth(trades), limite);
+  const plein = notes >= limite;
   return (
     <section className="sub-strip dash-arrive" aria-label={t("subpage.yourPlan")}>
       <div className="flex min-w-0 items-baseline gap-2">
@@ -326,7 +317,26 @@ function Bandeau({ t, nom, prix }: { t: TFn; nom: string; prix: string }) {
         <span className="text-[14px] font-semibold text-white">{nom}</span>
         <span className="tv-figure text-[13px] text-slate-400">{prix}</span>
       </div>
-      <p className="min-w-0 text-[12.5px] text-slate-400">{contenu.join(" · ")}</p>
+      <div className="flex min-w-0 basis-full items-center gap-3 sm:max-w-[320px] sm:flex-1 sm:basis-auto">
+        <div
+          className="subp-meter flex-1"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={limite}
+          aria-valuenow={notes}
+        >
+          <span
+            className={cn("subp-meter-fill", plein && "subp-meter-fill--full")}
+            style={{ transform: `scaleX(${notes / limite})` }}
+          />
+        </div>
+        <span className={cn("shrink-0 text-[12.5px]", plein ? "text-amber-300" : "text-slate-400")}>
+          <span className="tv-figure font-semibold">
+            {notes}/{limite}
+          </span>{" "}
+          {t("subpage.num.trades")}
+        </span>
+      </div>
     </section>
   );
 }
@@ -360,14 +370,14 @@ function Faq({ t }: { t: TFn }) {
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   LES SEPT ÉTATS - l'apparence de chacun
+   LES SEPT ÉTATS — l'apparence de chacun
    ──────────────────────────────────────────────────────────────────────────*/
 
 interface EtatMeta {
   icon: typeof Crown;
   titleClass: string;
   body: (t: TFn, fin: string | null) => string;
-  /** Libellé de l'action principale - `null` quand l'état n'en propose pas. */
+  /** Libellé de l'action principale — `null` quand l'état n'en propose pas. */
   action: ((t: TFn) => string) | null;
   actionIcon: typeof Crown;
   /** L'action est-elle l'action PRINCIPALE de la page (plein) ? */
@@ -402,7 +412,7 @@ const ETATS: Record<EtatId, EtatMeta> = {
     actionIcon: CreditCard,
     actionStrong: false,
   },
-  /* Ambre, pas rouge : rien n'est cassé, l'accès court toujours - mais il a
+  /* Ambre, pas rouge : rien n'est cassé, l'accès court toujours — mais il a
      une fin, et cette fin est la première chose écrite. */
   cancelling: {
     icon: PauseCircle,
@@ -443,17 +453,17 @@ const ETATS: Record<EtatId, EtatMeta> = {
   },
 };
 
-/** La pastille de la barre de tête - le même état, en un mot. */
+/** La pastille de la barre de tête — le même état, en un mot. */
 function Pastille({ etat, t }: { etat: EtatId; t: TFn }) {
   const style: Record<EtatId, string> = {
     free: "bg-white/[0.05] border-white/[0.08] text-slate-400",
     trialing:
       "bg-[rgb(var(--tv-accent-rgb)/0.12)] border-[var(--tv-border-accent)] text-[var(--tv-highlight)]",
-    active: "bg-white/[0.06] border-white/12 text-white",
+    active: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
     cancelling: "bg-amber-500/10 border-amber-500/30 text-amber-300",
     pastDue: "bg-red-500/10 border-red-500/25 text-red-300",
     expired: "bg-white/[0.05] border-white/[0.08] text-slate-400",
-    lifetime: "bg-white/[0.06] border-white/12 text-white",
+    lifetime: "bg-emerald-500/10 border-emerald-500/25 text-emerald-300",
   };
   const mot: Record<EtatId, string> = {
     free: t("billing.freePlan"),

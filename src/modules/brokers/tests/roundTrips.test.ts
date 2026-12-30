@@ -130,7 +130,7 @@ describe("l'appariement plat → plat", () => {
   });
 });
 
-describe("le risque initial - d'après le premier stop", () => {
+describe("le risque initial — d'après le premier stop", () => {
   const trip = buildRoundTrips("tradovate", [
     fill({ side: "buy", qty: 2, price: 100, time: "2026-10-08T13:00:00Z" }),
     fill({ side: "sell", qty: 2, price: 110, time: "2026-10-08T13:30:00Z" }),

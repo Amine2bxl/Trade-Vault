@@ -6,14 +6,14 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { CalendarEvent, EventImpact } from "@/modules/economic-calendar";
 
 // ============================================================
-//  Lecture du calendrier économique - SOURCE UNIQUE du frontend.
+//  Lecture du calendrier économique — SOURCE UNIQUE du frontend.
 // ------------------------------------------------------------
 //  Toute l'UI passe par ici. Aucun composant ne parle à la source externe, ni
 //  même directement à la table : la forme des données est décidée une fois.
 //
 //  Pas de middleware d'authentification : la donnée est publique et non
 //  personnelle. La sécurité tient à ce que la table n'a AUCUNE policy
-//  d'écriture - la clé publiable ne peut rien faire d'autre que lire.
+//  d'écriture — la clé publiable ne peut rien faire d'autre que lire.
 // ============================================================
 
 const Input = z.object({
@@ -39,7 +39,7 @@ interface EventRow {
 
 export interface EconomicCalendarPayload {
   events: CalendarEvent[];
-  /** Dernière synchro réussie - l'UI affiche la fraîcheur réelle, sans mentir. */
+  /** Dernière synchro réussie — l'UI affiche la fraîcheur réelle, sans mentir. */
   lastSuccessAt: string | null;
   /** `true` quand la dernière synchro réussie de la semaine courante date de plus de 2 h. */
   stale: boolean;
@@ -71,7 +71,7 @@ export const fetchEconomicCalendar = createServerFn({ method: "GET" })
   .inputValidator((input: unknown) => Input.parse(input))
   .handler(async ({ data }): Promise<EconomicCalendarPayload> => {
     // Les variables côté serveur peuvent manquer sur Vercel (les mêmes valeurs
-    // sont exposées en VITE_* pour le client) : on retombe dessus - exactement
+    // sont exposées en VITE_* pour le client) : on retombe dessus — exactement
     // le même repli que le client/auth. Sans lui, la page afficherait « inactif »
     // sur la preview alors que la base est parfaitement lisible.
     const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
@@ -101,7 +101,7 @@ export const fetchEconomicCalendar = createServerFn({ method: "GET" })
     const readSync = () =>
       sb.from("economic_calendar_sync").select("last_success_at").eq("id", true).maybeSingle();
 
-    // 1. LE CACHE D'ABORD - une lecture locale rapide.
+    // 1. LE CACHE D'ABORD — une lecture locale rapide.
     let [eventsResult, syncResult] = await Promise.all([readEvents(), readSync()]);
 
     if (eventsResult.error) {
@@ -113,7 +113,7 @@ export const fetchEconomicCalendar = createServerFn({ method: "GET" })
     //
     // Elle était lancée sans être attendue ni déclarée au runtime. Sur Vercel,
     // l'instance est gelée dès la réponse envoyée : la requête vers la source
-    // restait suspendue, et au dégel le minuteur l'annulait - « This
+    // restait suspendue, et au dégel le minuteur l'annulait — « This
     // operation was aborted », une tentative comptée en échec alors que la
     // source répondait très bien. C'était l'origine du bandeau jaune.
     //
@@ -154,11 +154,11 @@ export const fetchEconomicCalendar = createServerFn({ method: "GET" })
 
 /** Au-delà, une synchro est due : le visiteur l'attend (dans la limite de `SYNC_WAIT_MS`). */
 const REFRESH_DUE_MS = 15 * 60_000;
-/** Attente maximale d'une synchro par le visiteur - la source répond en < 1 s. */
+/** Attente maximale d'une synchro par le visiteur — la source répond en < 1 s. */
 const SYNC_WAIT_MS = 4_000;
 /**
  * Au-delà, les données sont dites en retard. Deux heures : plusieurs
- * tentatives (une toutes les 10 min au plus) ont forcément échoué d'affilée -
+ * tentatives (une toutes les 10 min au plus) ont forcément échoué d'affilée —
  * un vrai problème de source, que l'on montre, et plus un hoquet.
  */
 export const STALE_AFTER_MS = 2 * 60 * 60_000;
@@ -221,14 +221,14 @@ const HistoryInput = z.object({
   to: z.string().datetime(),
 });
 
-/** Plafond de lignes lues par appel - trois ans d'annonces fortes et moyennes. */
+/** Plafond de lignes lues par appel — trois ans d'annonces fortes et moyennes. */
 const HISTORY_MAX_ROWS = 6_000;
 const HISTORY_PAGE = 1_000;
 
 /**
  * Les annonces FORTES et MOYENNES d'une période passée, sans synchro : le
  * contexte des trades (TradeModal) et l'analyse « jours d'annonce ». Lecture
- * paginée - PostgREST plafonne une réponse à mille lignes.
+ * paginée — PostgREST plafonne une réponse à mille lignes.
  */
 export const fetchEconomicHistory = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])

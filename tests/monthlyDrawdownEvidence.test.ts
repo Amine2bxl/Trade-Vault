@@ -23,7 +23,7 @@ function trade(id: string, entryTime: string, exitTime: string, pnl: number): Tr
   };
 }
 
-describe("monthly report - realized drawdown evidence", () => {
+describe("monthly report — realized drawdown evidence", () => {
   it("computes the reference equity drawdown in closing order", () => {
     const rows = [
       trade("opens-first-closes-last", "09:30", "12:00", -100),

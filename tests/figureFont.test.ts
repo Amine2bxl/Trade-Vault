@@ -5,7 +5,7 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("figure typeface - Lexend for numbers, Inter for text", () => {
+describe("figure typeface — Lexend for numbers, Inter for text", () => {
   test("the figure token is Lexend with Inter as immediate fallback", () => {
     const styles = read("src/styles.css");
     expect(styles).toMatch(/--font-figure:\s*\n?\s*"Lexend",\s*"Inter"/);

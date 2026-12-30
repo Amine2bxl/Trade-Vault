@@ -2,7 +2,7 @@ import type { ElementType, HTMLAttributes, LabelHTMLAttributes, ReactNode } from
 import { cn } from "./cn";
 
 /**
- * Typography - a role-based type scale so hierarchy is named, not expressed as
+ * Typography — a role-based type scale so hierarchy is named, not expressed as
  * arbitrary pixel sizes scattered across the app. Each role maps to the sizes
  * already used in the product, so adopting these renders identically.
  *
@@ -17,7 +17,7 @@ import { cn } from "./cn";
 
 type WithAs<P> = P & { as?: ElementType; className?: string; children?: ReactNode };
 
-/** Hero display type. Fluid - matches the landing hero sizing. */
+/** Hero display type. Fluid — matches the landing hero sizing. */
 export function Display({ as, className, children, ...rest }: WithAs<HTMLAttributes<HTMLElement>>) {
   const Comp = as ?? "h1";
   return (
@@ -67,7 +67,7 @@ const TEXT_SIZE = {
   caption: "text-xs",
 } as const;
 
-/** Body / caption text. Floors at 12px (`caption`) - no sub-12px roles. */
+/** Body / caption text. Floors at 12px (`caption`) — no sub-12px roles. */
 export function Text({
   size = "body",
   tone = "default",
@@ -88,7 +88,7 @@ export function Text({
 }
 
 /**
- * Compact uppercase label - the exact skin used for every form/field label in
+ * Compact uppercase label — the exact skin used for every form/field label in
  * the product (`text-[10px] font-semibold uppercase tracking-wider`). Kept as a
  * single role so the ~hundreds of ad-hoc copies can converge here over time.
  */

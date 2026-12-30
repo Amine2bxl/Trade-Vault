@@ -1,5 +1,5 @@
 /**
- * Import CSV - module PUR.
+ * Import CSV — module PUR.
  *
  * POURQUOI CE MODULE. Toute la lecture d'un fichier broker (découpage,
  * normalisation des montants, des dates, des sens, devinette des colonnes,
@@ -16,7 +16,7 @@
 
 import type { Trade } from "@/app/types";
 // `@/domain` et non `../store` : la façade du store importe le client
-// Supabase, ce qui rendrait ce module impossible à tester hors navigateur -
+// Supabase, ce qui rendrait ce module impossible à tester hors navigateur —
 // exactement le problème qu'il vient résoudre.
 import { generateId } from "@/domain";
 import { easternClockOf } from "@/domain/easternClock";
@@ -220,10 +220,10 @@ export const REQUIRED: Field[] = ["date", "symbol", "pnl"];
 export const JOURNAL_REQUIRED: Field[] = [...REQUIRED, "direction"];
 
 /**
- * CE QUE MONTE-CARLO EXIGE - beaucoup moins.
+ * CE QUE MONTE-CARLO EXIGE — beaucoup moins.
  *
  * Il ne journalise rien : il REJOUE des gains et des pertes, tirés au sort avec
- * remise. Le symbole ne lui sert à rien, et la date pas davantage - l'ordre des
+ * remise. Le symbole ne lui sert à rien, et la date pas davantage — l'ordre des
  * trades est justement ce que la simulation détruit.
  *
  * Exiger les trois champs du journal rejetait donc l'export le plus simple qui
@@ -246,19 +246,19 @@ export const MC_REQUIRED: Field[] = ["pnl"];
  * geste du produit, celui où l'on perd le plus d'inscrits.
  *
  * La liste couvre les exports TradeVault, NinjaTrader, TradingView et
- * TopStep(X), les noms génériques anglais, et les en-têtes français - un
+ * TopStep(X), les noms génériques anglais, et les en-têtes français — un
  * export de broker européen arrive avec « Symbole » et « Résultat », que la
  * version précédente ne reconnaissait pas du tout.
  */
 const GUESSES: Record<Field, string[]> = {
   /* Mesuré sur cinq exports réels : « Heure » (MT5 français), « Timestamp »
      (Tradovate) et « Trade Date » n'étaient reconnus par AUCUNE entrée. Sans
-     colonne date, `mapRowsToTrades` rejette chaque ligne - soixante lignes
+     colonne date, `mapRowsToTrades` rejette chaque ligne — soixante lignes
      lues, zéro trade, et un message qui ne dit pas quelle colonne manque.
      « time » et « heure » sont volontairement dans la liste : sur un fichier
-     qui porte À LA FOIS « Date » et « Heure », `guessMapping` les fait passer
-     après toute vraie colonne de date (`CLOCK_ONLY`) ; ils ne servent que
-     lorsqu'ils sont la SEULE colonne temporelle. */
+     qui porte À LA FOIS « Date » et « Time », `matchScore` donne 1000+ à la
+     correspondance exacte « date », donc la vraie date gagne ; ils ne servent
+     que lorsqu'ils sont la SEULE colonne temporelle. */
   date: [
     "date",
     "enteredat",
@@ -292,7 +292,7 @@ const GUESSES: Record<Field, string[]> = {
   direction: ["direction", "side", "market pos", "marketpos", "position", "sens", "type"],
   pnl: [
     "p&l",
-    /* « P/L » - l'une des orthographes les plus répandues chez les brokers -
+    /* « P/L » — l'une des orthographes les plus répandues chez les brokers —
        n'était reconnue par AUCUNE entrée. `normalizeHeader` retire la barre
        oblique, donc l'en-tête arrive ici sous la forme « pl » : il fallait
        cette clé-là, et « p&l » (qui garde son esperluette) ne la couvrait pas.
@@ -323,27 +323,11 @@ const GUESSES: Record<Field, string[]> = {
   ],
   risk: ["risk", "risque", "montant risque", "risk amount"],
   rMultiple: ["r multiple", "rmultiple", "r-multiple", "r:r", "multiple r", "ratio r"],
-  entryTime: [
-    "entry time",
-    "entrytime",
-    "enteredat",
-    "open time",
-    "opened",
-    "heure entree",
-    "heure d'entrée",
-  ],
-  exitTime: [
-    "exit time",
-    "exittime",
-    "exitedat",
-    "close time",
-    "closed",
-    "heure sortie",
-    "heure de sortie",
-  ],
+  entryTime: ["entry time", "entrytime", "enteredat", "open time", "opened", "heure entree"],
+  exitTime: ["exit time", "exittime", "exitedat", "close time", "closed", "heure sortie"],
   strategy: ["strategy", "strategie", "setup", "signal", "systeme"],
   /* Les FRAIS ne sont pas du slippage : « Commission » était rangée dans la
-     colonne slippage. Ils vont désormais dans `fees`, déclarés tels quels - le
+     colonne slippage. Ils vont désormais dans `fees`, déclarés tels quels — le
      P&L du fichier reste celui du fichier (net ou brut : le fichier ne le dit
      pas, et le produit ne le devine pas). */
   fees: ["fees", "fee", "commission", "commissions", "frais", "comm"],
@@ -369,9 +353,6 @@ const GUESSES: Record<Field, string[]> = {
   notes: ["notes", "note", "comment", "commentaire", "description", "remarque"],
 };
 
-/** En-têtes qui peuvent ne porter qu'une heure. */
-const CLOCK_ONLY = new Set(["heure", "time"]);
-
 /** Enlève accents, ponctuation et espaces : « Date d'entrée » et
  *  « date_entree » deviennent la même chaîne, donc comparables. */
 function normalizeHeader(header: string): string {
@@ -388,7 +369,7 @@ function normalizeHeader(header: string): string {
  * POURQUOI UN SCORE, ET NON LA PREMIÈRE SOUS-CHAÎNE TROUVÉE. L'ancienne
  * version prenait la première colonne dont le nom CONTENAIT le mot-clé, dans
  * l'ordre des champs. Sur un fichier portant « Exit Time » avant « Date », le
- * champ `date` - dont la liste contenait « time » - s'accaparait « Exit Time »,
+ * champ `date` — dont la liste contenait « time » — s'accaparait « Exit Time »,
  * et la date se retrouvait mappée sur une heure de sortie. L'import passait
  * sans erreur et produisait un journal faux.
  *
@@ -410,7 +391,7 @@ function matchScore(header: string, keyword: string): number {
  *
  * Toutes les paires (champ, colonne) sont évaluées, puis attribuées de la
  * meilleure à la moins bonne. Un champ et une colonne ne servent qu'une fois :
- * la colonne qui correspond le mieux gagne, où qu'elle soit dans le fichier -
+ * la colonne qui correspond le mieux gagne, où qu'elle soit dans le fichier —
  * l'ordre des colonnes ne décide plus du résultat.
  */
 export function guessMapping(headers: string[]): Partial<Record<Field, number>> {
@@ -424,9 +405,6 @@ export function guessMapping(headers: string[]): Partial<Record<Field, number>> 
         const score = matchScore(normalized[i], kw);
         if (score > best) best = score;
       }
-      // « Heure » (cinq lettres) battait « Date » (quatre) : chaque ligne du
-      // fichier perdait alors sa date et l'import était vide.
-      if (field === "date" && CLOCK_ONLY.has(normalized[i])) best = 1;
       if (best > 0) candidates.push({ field, index: i, score: best });
     }
   }
@@ -473,7 +451,7 @@ export function mapRowsToTrades(
    * journal ; Monte-Carlo passe `MC_REQUIRED`, qui n'exige que le P&L.
    *
    * UN SEUL LECTEUR, DEUX EXIGENCES. Écrire une seconde façon de lire un CSV
-   * aurait donné deux comportements pour un même fichier - deux jeux de
+   * aurait donné deux comportements pour un même fichier — deux jeux de
    * synonymes à maintenir, dont un qui prendrait du retard.
    */
   opts?: { required?: Field[] },
@@ -583,13 +561,12 @@ export type FileRejection = "tooLarge" | "notCsv" | "empty" | "noHeaders";
  *
  * Sans ce contrôle, choisir un PDF ou un fichier vide ne produisait
  * strictement rien à l'écran : l'utilisateur croyait l'application figée.
- *
- * `reports` : l'appelant sait lire une page HTML (rapport MetaTrader).
  */
-export function rejectFile(
-  file: { name: string; size: number; type: string },
-  opts?: { reports?: boolean },
-): FileRejection | null {
+export function rejectFile(file: {
+  name: string;
+  size: number;
+  type: string;
+}): FileRejection | null {
   if (file.size === 0) return "empty";
   if (file.size > MAX_CSV_BYTES) return "tooLarge";
   const name = file.name.toLowerCase();
@@ -598,6 +575,5 @@ export function rejectFile(
     name.endsWith(".txt") ||
     file.type === "text/csv" ||
     file.type === "text/plain";
-  const looksReport = opts?.reports === true && /\.html?$/.test(name);
-  return looksCsv || looksReport ? null : "notCsv";
+  return looksCsv ? null : "notCsv";
 }

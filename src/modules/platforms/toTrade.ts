@@ -15,7 +15,7 @@ export function pointValueOf(s: Pick<PositionSnapshot, "pointValue" | "contract"
  * du point.
  *
  * Trade = ORDRE D'ENTRÉE (`model: entry_order`) : tous ses fills, au prix
- * moyen - les fills partiels d'un même ordre sont un seul risque. Position
+ * moyen — les fills partiels d'un même ordre sont un seul risque. Position
  * complète (historique) : la PREMIÈRE entrée seule ; un ajout ultérieur est un
  * risque nouveau, pas celui que le R mesure. Un stop déplacé n'y entre jamais
  * (le stop INITIAL est gardé à part) ; du mauvais côté de l'entrée : `null`.
@@ -36,7 +36,7 @@ export function initialRiskOf(s: PositionSnapshot): number | null {
 /**
  * Le P&L RÉALISÉ et les frais, dans l'ordre de confiance : le net affiché par
  * la plateforme ; à défaut brut − frais ; à défaut le brut des exécutions.
- * Frais inconnus : le P&L est le BRUT et `fees` reste `null` - même
+ * Frais inconnus : le P&L est le BRUT et `fees` reste `null` — même
  * convention que la synchro broker (`modules/brokers/toTrade`).
  */
 export function realizedOf(s: PositionSnapshot): { pnl: number | null; fees: number | null } {
@@ -67,7 +67,7 @@ export type TradeRowsResult =
  *
  * `insert` y ajoute les champs de JUGEMENT avec les valeurs de compatibilité
  * de la synchro broker, et `review_pending` : le formulaire s'ouvre pour que
- * le trader les renseigne. Ce ne sont pas des observations - un import non
+ * le trader les renseigne. Ce ne sont pas des observations — un import non
  * relu n'en a aucune (`domain/dataQuality`).
  */
 export function positionToTradeRows(s: PositionSnapshot): TradeRowsResult {
@@ -127,7 +127,7 @@ export function positionToTradeRows(s: PositionSnapshot): TradeRowsResult {
 }
 
 /**
- * Les colonnes de `platform_positions` pour un relevé - le miroir de ce que la
+ * Les colonnes de `platform_positions` pour un relevé — le miroir de ce que la
  * plateforme affiche, ouvert ou clos.
  */
 export function positionColumns(s: PositionSnapshot): Record<string, unknown> {

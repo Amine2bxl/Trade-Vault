@@ -42,7 +42,7 @@ test("coach prompt grounds on the trader's real data (stats, trades, mistakes, g
 test("coach handles missing data without fabricating context blocks", () => {
   const messages = buildCoachMessages({ question: "How am I doing?" });
   // The user turn carries the grounded context blocks; with no data it must
-  // carry none (the block *markers* below only appear when data is injected -
+  // carry none (the block *markers* below only appear when data is injected —
   // unlike the rule text in the system prompt, which merely names them).
   const userTurn = messages[messages.length - 1].content;
   expect(userTurn).not.toContain("trust these numbers");

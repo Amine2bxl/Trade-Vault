@@ -49,7 +49,7 @@ export function PageHeader({
 }
 
 /**
- * SectionHeader - intra-page section title (above a card group or table).
+ * SectionHeader — intra-page section title (above a card group or table).
  * One consistent size step below PageHeader, with optional right-side action.
  */
 export function SectionHeader({

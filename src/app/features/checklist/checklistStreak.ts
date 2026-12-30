@@ -1,5 +1,5 @@
 /**
- * Série de jours de checklist - le levier de rétention du rituel.
+ * Série de jours de checklist — le levier de rétention du rituel.
  *
  * POURQUOI
  * --------
@@ -11,21 +11,21 @@
  *
  * AUCUNE NOUVELLE DONNÉE N'EST STOCKÉE. La complétion quotidienne est déjà
  * écrite par la page Checklist sous `tv-chk-{userId}-{ISO}` et déjà relue par
- * l'Edge Score du Dashboard. La série est une LECTURE de cet historique - ce
+ * l'Edge Score du Dashboard. La série est une LECTURE de cet historique — ce
  * qui évite une table, une migration, et surtout un second endroit où la
  * vérité pourrait diverger.
  *
  * TOUT EST DATÉ DANS LE FUSEAU DU TRADER. La clé de stockage
  * (`tv-chk-{userId}-{ISO}`) est écrite par la page Checklist à partir de la
  * date locale : la série doit donc la relire de la même façon, sinon elle
- * cherche les jours d'à côté. La détection du week-end suit la même règle -
+ * cherche les jours d'à côté. La détection du week-end suit la même règle —
  * elle utilisait `getUTCDay()`, ce qui, pour un trader à Auckland (UTC+13),
  * appelait « dimanche » un lundi matin de travail, et « vendredi » un samedi.
  */
 
 import { localDateOf } from "@/shared/calendar-date";
 
-/** Contrat de stockage minimal - `localStorage` le satisfait tel quel. */
+/** Contrat de stockage minimal — `localStorage` le satisfait tel quel. */
 export interface ChecklistStore {
   getItem(key: string): string | null;
 }
@@ -44,7 +44,7 @@ function isoOf(d: Date): string {
   return localDateOf(d);
 }
 
-/** Samedi ou dimanche - marchés fermés. Dans le fuseau du trader, comme le
+/** Samedi ou dimanche — marchés fermés. Dans le fuseau du trader, comme le
  *  reste de ce module. */
 function isWeekend(d: Date): boolean {
   const day = d.getDay();
@@ -71,7 +71,7 @@ export interface StreakResult {
   doneToday: boolean;
   /**
    * `true` quand la série tient encore mais que le jour courant n'est pas
-   * validé - c'est l'état qui justifie de pousser le trader à agir MAINTENANT.
+   * validé — c'est l'état qui justifie de pousser le trader à agir MAINTENANT.
    */
   atRisk: boolean;
 }
@@ -84,7 +84,7 @@ export interface StreakStats extends StreakResult {
   total: number;
 }
 
-/** Une période complétée. */
+/** Une période complétée, au format du composant StreakCalendar. */
 export interface StreakPeriod {
   periodStart: string;
   periodEnd: string;
@@ -100,7 +100,7 @@ export interface StreakPeriod {
  *    absurde et le découragerait de la tenir en semaine.
  *
  * 2. **Le jour courant bénéficie d'un sursis.** Tant qu'aujourd'hui n'est pas
- *    terminé, ne pas l'avoir encore fait ne remet pas la série à zéro - on
+ *    terminé, ne pas l'avoir encore fait ne remet pas la série à zéro — on
  *    repart de la veille. Une série qui tombe à 0 à 9h du matin punirait le
  *    trader pour un jour qu'il n'a pas encore eu l'occasion de vivre.
  */

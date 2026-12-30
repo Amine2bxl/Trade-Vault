@@ -11,13 +11,13 @@ import {
 } from "./types";
 
 /**
- * Anthropic Claude provider. Activates when ANTHROPIC_API_KEY is set - first
+ * Anthropic Claude provider. Activates when ANTHROPIC_API_KEY is set — first
  * when `AI_PROVIDER=anthropic`, otherwise as a link of the multi-key fallback
  * chain (`registry.ts`). No application code changes needed to switch.
  *
  * ── CE QUE CET ADAPTATEUR GARANTIT ─────────────────────────────────────────
  *  - APPELS D'OUTILS NATIFS. Le tour assistant d'une boucle d'outils est rejoué
- *    TEL QUEL (`providerTurn`) : blocs `thinking` signés compris - l'API refuse
+ *    TEL QUEL (`providerTurn`) : blocs `thinking` signés compris — l'API refuse
  *    un historique dont on aurait retiré ou réécrit la réflexion. Les résultats
  *    partent en UN message `user` de blocs `tool_result`.
  *  - LA RÉFLEXION SELON LE MODÈLE. Les modèles 4.6+/5.x se règlent par
@@ -29,7 +29,7 @@ import {
  *    les tours suivants d'une boucle d'outils ne le paient plus en entier.
  *  - LE REPLI SERVEUR sur refus de politique (`fallbacks: "default"`) pour les
  *    modèles qui l'acceptent ; un refus restant (`stop_reason: "refusal"`) est
- *    rendu VIDE avec `content_filter` - jamais un texte partiel, jamais un
+ *    rendu VIDE avec `content_filter` — jamais un texte partiel, jamais un
  *    appel d'outil à demi écrit.
  *  - DES ERREURS QUI DISENT LEUR STATUT (`ProviderHttpError`), pour que le
  *    routeur sache attendre un 429 et réessayer un 529.
@@ -63,7 +63,7 @@ interface AnthropicResponse {
 
 // ── Capacités par modèle ─────────────────────────────────────────────────────
 
-/** Famille réglée par `effort` (réflexion adaptative) - un budget de tokens y est refusé. */
+/** Famille réglée par `effort` (réflexion adaptative) — un budget de tokens y est refusé. */
 function usesEffort(model: string): boolean {
   return /^claude-(opus-5|sonnet-5|haiku-5|fable-5|mythos-5|opus-4-[678]|sonnet-4-6)/.test(model);
 }
@@ -191,8 +191,8 @@ export const AnthropicProvider: AIProvider = {
 
     const model = req.model ?? getModel();
     const maxTokens = req.maxTokens ?? 4096;
-    // Un bloc par message système. Le PREMIER - persona, règles, protocole,
-    // identique d'une question à l'autre - porte le point de cache ; les
+    // Un bloc par message système. Le PREMIER — persona, règles, protocole,
+    // identique d'une question à l'autre — porte le point de cache ; les
     // consignes propres à la question suivent sans casser ce préfixe.
     const systemBlocks = req.messages
       .filter((m) => m.role === "system" && m.content.trim())

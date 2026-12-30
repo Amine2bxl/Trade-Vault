@@ -1,7 +1,7 @@
 import { LIMITS } from "../../../src/modules/platforms/types";
 
 /**
- * LA CAPTURE DU GRAPHIQUE - au moment même de l'événement.
+ * LA CAPTURE DU GRAPHIQUE — au moment même de l'événement.
  *
  * `captureVisibleTab` photographie l'onglet ACTIF d'une fenêtre (la page, sans
  * l'interface du navigateur) : si le trader a changé d'onglet, l'image

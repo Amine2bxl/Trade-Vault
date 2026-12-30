@@ -1,19 +1,18 @@
 /**
- * NOTES MISES EN FORME - du texte simple qui sait porter du gras.
+ * NOTES MISES EN FORME — du texte simple qui sait porter du gras.
  *
  * Une note reste une chaîne : la recherche du journal, l'export CSV, l'import
  * et Jarvis la lisent sans rien savoir de la mise en forme. Le gras,
  * l'italique et le souligné y sont des marques doublées, toutes différentes
  * pour qu'un mélange reste sans ambiguïté :
  *
- *     **gras**   __italique__   ++souligné++   ==surligné==
- *     ==++**__les quatre__**++==
+ *     **gras**   __italique__   ++souligné++   ++**__les trois__**++
  *
  * Règles qui protègent les notes existantes et ce que le trader tape :
  *   • une marque ne s'ouvre que si elle se ferme sur la même ligne, avec du
- *     texte entre les deux - sinon c'est du texte (`R ++2`, `* puce`) ;
+ *     texte entre les deux — sinon c'est du texte (`R ++2`, `* puce`) ;
  *   • une marque tapée littéralement est échappée à l'écriture (`\*\*`) ;
- *   • `\` n'échappe que `\ * _ + =` : `C:\dossier` reste lisible.
+ *   • `\` n'échappe que `\ * _ +` : `C:\dossier` reste lisible.
  *
  * Aucune dépendance au DOM : `domToRichText` lit une structure de nœuds
  * minimale (celle de l'éditeur `RichTextarea`), testable sans navigateur.
@@ -24,29 +23,22 @@ export interface RichRun {
   bold: boolean;
   italic: boolean;
   underline: boolean;
-  highlight: boolean;
 }
 
-type Style = "bold" | "italic" | "underline" | "highlight";
+type Style = "bold" | "italic" | "underline";
 type Fmt = Record<Style, boolean>;
 
 const MARKS: readonly [string, Style][] = [
   ["**", "bold"],
   ["__", "italic"],
   ["++", "underline"],
-  ["==", "highlight"],
 ];
 /** Ordre d'ouverture à l'écriture : extérieur → intérieur. */
-const ORDER: readonly Style[] = ["highlight", "underline", "bold", "italic"];
-const MARK_OF: Record<Style, string> = {
-  bold: "**",
-  italic: "__",
-  underline: "++",
-  highlight: "==",
-};
-const SPECIAL = new Set(["\\", "*", "_", "+", "="]);
-const MARK_CHARS = new Set(["*", "_", "+", "="]);
-const PLAIN: Fmt = { bold: false, italic: false, underline: false, highlight: false };
+const ORDER: readonly Style[] = ["underline", "bold", "italic"];
+const MARK_OF: Record<Style, string> = { bold: "**", italic: "__", underline: "++" };
+const SPECIAL = new Set(["\\", "*", "_", "+"]);
+const MARK_CHARS = new Set(["*", "_", "+"]);
+const PLAIN: Fmt = { bold: false, italic: false, underline: false };
 
 function pushRun(out: RichRun[], text: string, fmt: Fmt): void {
   if (!text) return;
@@ -55,8 +47,7 @@ function pushRun(out: RichRun[], text: string, fmt: Fmt): void {
     last &&
     last.bold === fmt.bold &&
     last.italic === fmt.italic &&
-    last.underline === fmt.underline &&
-    last.highlight === fmt.highlight
+    last.underline === fmt.underline
   ) {
     last.text += text;
     return;
@@ -182,7 +173,7 @@ function escapeHtml(s: string): string {
     .replace(/'/g, "&#39;");
 }
 
-/** HTML de l'éditeur : tout est échappé, seules `<u> <strong> <em> <mark> <br>` sont produites. */
+/** HTML de l'éditeur : tout est échappé, seules `<u> <strong> <em> <br>` sont produites. */
 export function richTextToHtml(src: string): string {
   let html = "";
   for (const r of parseRichText(src)) {
@@ -190,7 +181,6 @@ export function richTextToHtml(src: string): string {
     if (r.italic) piece = `<em>${piece}</em>`;
     if (r.bold) piece = `<strong>${piece}</strong>`;
     if (r.underline) piece = `<u>${piece}</u>`;
-    if (r.highlight) piece = `<mark>${piece}</mark>`;
     html += piece;
   }
   // Une ligne vide en fin de note n'existe à l'écran que suivie d'un <br>.
@@ -233,9 +223,6 @@ function styleOf(node: RichNodeLike, fmt: Fmt): Fmt {
       name === "U" ||
       decoration.includes("underline") ||
       (fmt.underline && decoration.trim() !== "none"),
-    // Un surlignage vit sur `<mark>` : le style CSS n'est pas lu, seul le
-    // balisage compte (un `<span>` de couleur ne doit pas devenir une marque).
-    highlight: name === "MARK" || fmt.highlight,
   };
 }
 

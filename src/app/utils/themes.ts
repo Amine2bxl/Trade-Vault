@@ -1,7 +1,7 @@
 // ============================================================
 //  Theme engine
 // ------------------------------------------------------------
-//  A theme is defined by 2-3 anchor colors (primary / secondary /
+//  A theme is defined by 2–3 anchor colors (primary / secondary /
 //  highlight). From those we derive a flat map of CSS custom
 //  properties that the whole UI inherits automatically:
 //
@@ -31,7 +31,7 @@ export interface ThemeDef {
   /** bright highlight used for glows / gradient tips */
   highlight: string;
   /**
-   * Fond de l'application. OPTIONNEL - et c'est ce qui rend l'extension sûre :
+   * Fond de l'application. OPTIONNEL — et c'est ce qui rend l'extension sûre :
    * les thèmes déjà enregistrés par les utilisateurs ne portent pas ce champ,
    * ils retombent donc sur la valeur d'origine et restent identiques.
    */
@@ -40,7 +40,7 @@ export interface ThemeDef {
   text?: string;
 }
 
-/** Valeurs d'origine - le rendu sans thème personnalisé, à l'identique. */
+/** Valeurs d'origine — le rendu sans thème personnalisé, à l'identique. */
 export const DEFAULT_BACKGROUND = "#0a0b0d";
 export const DEFAULT_TEXT = "#e6e8ea";
 
@@ -84,12 +84,6 @@ function rgbToOklch([r, g, b]: [number, number, number]): { L: number; C: number
   return { L, C, H };
 }
 
-/** L'encre posée SUR l'accent : sombre dès que l'accent est clair (WCAG). */
-export function inkOn(hex: string): string {
-  const [r, g, b] = hexToRgb(hex).map(srgbToLinear);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.32 ? "#0b0d10" : "#ffffff";
-}
-
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 /** Resolve a theme definition into the flat CSS-variable map applied to :root. */
@@ -99,18 +93,14 @@ export function computeThemeVars(theme: ThemeDef): ThemeVars {
   const rgbStr = (hex: string) => hexToRgb(hex).join(" ");
   // Normalise chroma against a "vivid" reference (~0.14) so a muted anchor
   // (steel/graphite) yields a muted ramp and a punchy anchor stays punchy.
-  // Un accent neutre (gris, argent) n'a pas de teinte : sans ce garde-fou,
-  // `atan2(0, 0)` rendrait une teinte rouge et les dérivés oklch (rail,
-  // lueurs) prendraient une couleur que la palette n'a pas demandée.
-  const pc = p.C < 0.01 ? 0 : clamp(p.C / 0.14, 0.35, 1.3);
-  const sc = s.C < 0.01 ? 0 : clamp(s.C / 0.14, 0.35, 1.3);
+  const pc = clamp(p.C / 0.14, 0.35, 1.3);
+  const sc = clamp(s.C / 0.14, 0.35, 1.3);
   return {
     "--tv-primary-h": p.H.toFixed(1),
     "--tv-primary-c": pc.toFixed(3),
     "--tv-secondary-h": s.H.toFixed(1),
     "--tv-secondary-c": sc.toFixed(3),
     "--tv-accent": theme.primary,
-    "--tv-on-accent": inkOn(theme.primary),
     "--tv-accent-2": theme.secondary,
     "--tv-highlight": theme.highlight,
     "--tv-accent-rgb": rgbStr(theme.primary),
@@ -151,7 +141,7 @@ export function harmonize(hex: string): string {
   return oklchToHex(L, C, (H + 32) % 360);
 }
 
-/** Nudge a hex toward black - the deeper tone of an accent. */
+/** Nudge a hex toward black — the deeper tone of an accent. */
 export function darken(hex: string, amt = 0.18): string {
   const [r, g, b] = hexToRgb(hex);
   const mix = (c: number) => Math.round(c * (1 - amt));
@@ -162,7 +152,7 @@ export function darken(hex: string, amt = 0.18): string {
  * LES DEUX ACCENTS QUI SUIVENT LE PRINCIPAL.
  *
  * Le studio demandait trois couleurs (« principale », « secondaire »,
- * « éclat ») sans dire ce que faisaient les deux dernières - des réglages de
+ * « éclat ») sans dire ce que faisaient les deux dernières — des réglages de
  * développeur. Les thèmes intégrés montrent la règle : le secondaire est le
  * même ton plus profond, l'éclat le même ton plus clair. Le studio les dérive
  * donc du principal ; les régler à la main reste possible, en option.
@@ -178,14 +168,15 @@ export interface PaletteFamily {
 }
 
 /**
- * LA PALETTE TRADEVAULT - des accents choisis pour tenir sur un fond presque
+ * LA PALETTE TRADEVAULT — des accents choisis pour tenir sur un fond presque
  * noir : ni fluo, ni pastel délavé. Quatre tons par famille (profond, base,
- * vif, doux). L'identité par défaut est le chrome/argent TradeVault.
+ * vif, doux). Les verts Lucid/Émeraude sont ceux des thèmes intégrés.
  */
 export const ACCENT_PALETTE: PaletteFamily[] = [
-  { name: "Lucid", tones: ["#7e868d", "#aeb5ba", "#dfe3e7", "#ffffff"] },
-  { name: "Argent", tones: ["#50565c", "#838a91", "#c9cfd4", "#f4f5f6"] },
-  { name: "Acier", tones: ["#334155", "#64748b", "#94a3b8", "#cbd5e1"] },
+  { name: "Lucid", tones: ["#1fb574", "#31d68a", "#6be3a8", "#a7f5cf"] },
+  { name: "Emerald", tones: ["#047857", "#10b981", "#34d399", "#a7f3d0"] },
+  { name: "Teal", tones: ["#0f766e", "#14b8a6", "#2dd4bf", "#99f6e4"] },
+  { name: "Cyan", tones: ["#0e7490", "#06b6d4", "#22d3ee", "#a5f3fc"] },
   { name: "Sky", tones: ["#0369a1", "#0ea5e9", "#38bdf8", "#bae6fd"] },
   { name: "Steel", tones: ["#1d4ed8", "#3b82f6", "#60a5fa", "#bfdbfe"] },
   { name: "Lavender", tones: ["#4550b8", "#5e6ad2", "#8b93e6", "#c7cbf5"] },
@@ -245,19 +236,19 @@ function oklchToHex(L: number, C: number, H: number): string {
 
 export const BUILTIN_THEMES: ThemeDef[] = [
   {
-    /* L'identité émeraude. Émeraude sobre sur noir neutre - la lecture
+    /* L'identité émeraude. Émeraude sobre sur noir neutre — la lecture
        que font les plateformes de prop firm (Lucid, Topstep) : le vert est
        déjà la couleur du gain, l'accent parle donc la langue du métier.
-       Plus le défaut - Graphite l'est désormais - mais un choix courant. */
+       Plus le défaut — Graphite l'est désormais — mais un choix courant. */
     id: "vault",
     name: "Vault",
     builtin: true,
-    primary: "#aeb5ba",
-    secondary: "#7e868d",
-    highlight: "#e7e9ed",
+    primary: "#10b981",
+    secondary: "#059669",
+    highlight: "#34d399",
   },
   {
-    /* LUCID - l'identité par défaut du produit.
+    /* LUCID — l'identité par défaut du produit.
        Le vert menthe est l'ACCENT, pas seulement la donnée : bouton, onglet
        actif, pastille, bouton `+`, anneau de focus. C'est le renversement
        décrit dans `docs/DESIGN_SYSTEM.md` §1, et la raison pour laquelle
@@ -267,19 +258,18 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "lucid",
     name: "Lucid",
     builtin: true,
-    /* ARGENT - l'identité par défaut devient monochrome : argent brossé, acier
-       et blanc pur. Aucune teinte hors du P&L (vert/rouge) et des états
-       fonctionnels. L'id reste « lucid » pour que les appareils existants
-       basculent sur cette palette sans ressaisie de thème. */
-    primary: "#dfe3e7",
-    secondary: "#96999d",
-    highlight: "#ffffff",
-    /* LIQUID - le noir profond qui porte le papier peint (même valeur que `:root`). */
-    background: "#010102",
+    /* Le vert relevé sur le tableau de bord Lucid lui-même (aplat du bouton
+       actif, P&L positif) : un menthe un cran plus posé que l'ancien #22e08a,
+       qui « criait » à côté des chiffres. */
+    primary: "#31d68a",
+    secondary: "#1fb574",
+    highlight: "#6be3a8",
+    /* LIQUID — le noir profond qui porte le papier peint (même valeur que `:root`). */
+    background: "#050607",
   },
   {
-    /* Gris pur, aucune teinte - l'ancienne identité par défaut. Pour qui ne veut
-       AUCUNE couleur en dehors du P&L lui-même - la version la plus austère
+    /* Gris pur, aucune teinte — l'ancienne identité par défaut. Pour qui ne veut
+       AUCUNE couleur en dehors du P&L lui-même — la version la plus austère
        du produit. Le P&L ne suit pas l'accent : il reste vert/rouge. */
     id: "graphite",
     name: "Graphite",
@@ -318,20 +308,20 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     highlight: "#818cf8",
   },
   {
-    /* Cyan - l'ancienne identité « Jarvis », conservée comme thème pour
+    /* Cyan — l'ancienne identité « Jarvis », conservée comme thème pour
        qui la préférait. Elle n'est plus le défaut. */
     id: "jarvis",
     name: "Jarvis",
     builtin: true,
-    primary: "#96a0a8",
-    secondary: "#6b747c",
-    highlight: "#e2e6ea",
+    primary: "#06b6d4",
+    secondary: "#0891b2",
+    highlight: "#22d3ee",
   },
 ];
 
 /// ---- default theme ----
 
-/* Graphite : l'identité PAR DÉFAUT du produit. Gris pur, aucune teinte - la
+/* Graphite : l'identité PAR DÉFAUT du produit. Gris pur, aucune teinte — la
    version la plus austère, celle qui ne montre AUCUNE couleur en dehors du
    P&L lui-même (vert = gain, rouge = perte). Parfait pour une interface qui
    doit rester neutre et lisible quelle que soit la couleur qui suit le chiffre.
@@ -393,7 +383,7 @@ export function saveThemeStore(store: ThemeStore, activeVars: ThemeVars) {
     // can apply them without any color math.
     localStorage.setItem(VARS_KEY, JSON.stringify(activeVars));
   } catch {
-    /* best-effort persistence - ignore */
+    /* best-effort persistence — ignore */
   }
 }
 

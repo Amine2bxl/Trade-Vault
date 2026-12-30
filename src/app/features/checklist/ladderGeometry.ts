@@ -1,5 +1,5 @@
 /**
- * La carte du plan - géométrie PURE de l'échelle des niveaux.
+ * La carte du plan — géométrie PURE de l'échelle des niveaux.
  *
  * POURQUOI. Trois prix écrits côte à côte (« 21 450 · FVG 21 520 · 21 580 »)
  * ne disent pas d'un coup d'œil ce que le plan promet. Posés sur une échelle,

@@ -5,7 +5,7 @@ import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
  *
  * `user_preferences` porte un objet `prefs` par compte (calculateur de lots,
  * catégories de notifications…). Un réglage changé sur le téléphone doit
- * apparaître sur l'ordinateur sans rafraîchir - sans que l'écho d'un
+ * apparaître sur l'ordinateur sans rafraîchir — sans que l'écho d'un
  * enregistrement plus ancien n'efface ce que le trader est en train de saisir.
  */
 
@@ -76,7 +76,7 @@ beforeEach(() => {
   prefs.invalidateUserPrefs();
 });
 
-describe("userPrefs - en direct", () => {
+describe("userPrefs — en direct", () => {
   test("un changement distant devient visible et prévient les écrans", async () => {
     const seen: unknown[] = [];
     const on = (e: Event) => seen.push((e as CustomEvent).detail);

@@ -7,7 +7,7 @@ import { todayLocalDate } from "../utils/sessionDate";
 export { todayLocalDate };
 
 /**
- * Séances de trading - la couche de persistance.
+ * Séances de trading — la couche de persistance.
  *
  * Une séance est UNE journée sur UN compte : préparation le matin, trades
  * pendant, revue le soir. La contrainte d'unicité `(user, compte, date)` en
@@ -16,7 +16,7 @@ export { todayLocalDate };
  *
  * RÈGLE QUI GOUVERNE TOUT LE FICHIER : rien ici ne doit jamais empêcher
  * d'enregistrer un trade. Une séance absente, une écriture refusée, une table
- * pas encore migrée - le journal continue de fonctionner. D'où les retours
+ * pas encore migrée — le journal continue de fonctionner. D'où les retours
  * `null` plutôt que des exceptions sur les chemins d'attachement.
  */
 
@@ -28,7 +28,7 @@ export interface TradingSession {
   startedAt: string;
   endedAt: string | null;
   emotionalState: EmotionalState | null;
-  /** DÉRIVÉ. Voir `app/trading/readiness.ts` - jamais saisi par l'utilisateur. */
+  /** DÉRIVÉ. Voir `app/trading/readiness.ts` — jamais saisi par l'utilisateur. */
   readinessScore: number | null;
   readinessInputs: Record<string, unknown>;
   checklistSnapshot: Record<string, unknown>;
@@ -149,7 +149,7 @@ export async function openSession(
     activeRuleCount: input.activeRules.length,
   });
 
-  // Les trois champs `jsonb` sont typés `Json` par le schéma généré - un type
+  // Les trois champs `jsonb` sont typés `Json` par le schéma généré — un type
   // récursif que TypeScript ne peut pas déduire d'une interface applicative.
   // La conversion est explicite et LOCALE plutôt qu'un `as any` sur tout le
   // payload : ce qui traverse reste nommé, et les autres champs restent
@@ -230,7 +230,7 @@ export async function closeSession(
  *
  * « Au mieux » est le contrat : s'il n'y a pas de séance ce jour-là, ou si
  * l'écriture échoue, le trade reste tel quel et la fonction rend `false`.
- * Aucun appelant ne doit traiter cet échec comme une erreur - un trade sans
+ * Aucun appelant ne doit traiter cet échec comme une erreur — un trade sans
  * séance est un trade parfaitement valide, et c'est la raison pour laquelle
  * `trades.session_id` est nullable.
  */

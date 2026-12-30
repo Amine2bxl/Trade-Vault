@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { onResync, onTable } from "../store/liveSync";
 
 /**
- * LES PRÉFÉRENCES DU COMPTE - durables, suivies d'un appareil à l'autre.
+ * LES PRÉFÉRENCES DU COMPTE — durables, suivies d'un appareil à l'autre.
  *
  * `localStorage` ne suffit pas pour un réglage que le trader s'attend à
  * retrouver : il ne suit pas d'un appareil à l'autre, et la déconnexion le
@@ -52,7 +52,7 @@ function notify(userId: string): void {
   window.dispatchEvent(new CustomEvent(USER_PREFS_EVENT, { detail: { userId } }));
 }
 
-/** Toutes les préférences du compte - lues une fois, puis tenues à jour en direct. */
+/** Toutes les préférences du compte — lues une fois, puis tenues à jour en direct. */
 export function loadUserPrefs(userId: string): Promise<Prefs> {
   let p = loaded.get(userId);
   if (!p) {
@@ -133,7 +133,7 @@ function scheduleFlush(userId: string): void {
   );
 }
 
-/** Les préférences arrivées d'ailleurs remplacent le cache - hors clés en attente d'envoi. */
+/** Les préférences arrivées d'ailleurs remplacent le cache — hors clés en attente d'envoi. */
 export function replaceUserPrefs(userId: string, prefs: Prefs): void {
   current.set(userId, { ...prefs, ...dirtyOnly(userId) });
   if (!loaded.has(userId)) loaded.set(userId, Promise.resolve());

@@ -79,7 +79,7 @@ export function FilterControls({
  * Une famille de filtres, TOUJOURS dépliée.
  *
  * C'était un accordéon exclusif : ouvrir le panneau, déplier la section,
- * puis choisir - trois gestes, et une seule famille visible à la fois. Le
+ * puis choisir — trois gestes, et une seule famille visible à la fois. Le
  * propriétaire veut deux gestes au plus et tout réglable d'un coup : le
  * panneau s'ouvre sur toutes les familles, chacune avec ses choix directs.
  * Le libellé porte la valeur active à droite, lisible d'un regard.

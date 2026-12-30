@@ -4,7 +4,7 @@ import { pickPriority } from "./priority";
 import type { JarvisConfidence, JarvisHomeData, JarvisInsight, JarvisMemory } from "./types";
 
 /**
- * Insight Engine - orchestration UNIQUEMENT.
+ * Insight Engine — orchestration UNIQUEMENT.
  *
  *   DETECTORS (candidats) → validation de confiance → priorité unique (Hero).
  *
@@ -23,7 +23,7 @@ export interface EngineResult {
 /**
  * La faiblesse déclarée à l'onboarding (pain) oriente le Hero : Jarvis
  * surveille en priorité ce que le trader a dit être son point faible.
- * `pain` peut être une liste séparée par virgules (multi-sélection) - on
+ * `pain` peut être une liste séparée par virgules (multi-sélection) — on
  * retourne le premier pattern mappable (best-effort, null si aucun).
  */
 export function patternForPain(pain: string | null | undefined): string | null {

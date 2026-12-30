@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
  * produit, 768px).
  *
  * Il sert aux réglages qu'une media-query CSS ne peut pas atteindre : ce qu'un
- * graphe SVG calcule en JavaScript - la largeur réservée à un axe, le format
- * d'une graduation - n'a pas de feuille de style où se laisser corriger.
+ * graphe SVG calcule en JavaScript — la largeur réservée à un axe, le format
+ * d'une graduation — n'a pas de feuille de style où se laisser corriger.
  *
  * Il part sur `false` et se corrige au montage, pas avant : le rendu serveur
  * n'a pas de fenêtre, et supposer « large » évite de peindre une version
@@ -28,7 +28,7 @@ export function useIsNarrow(query = "(max-width: 767px)"): boolean {
 }
 
 /**
- * Même mesure, lue DÈS LE PREMIER RENDU - réservée aux surfaces qui n'existent
+ * Même mesure, lue DÈS LE PREMIER RENDU — réservée aux surfaces qui n'existent
  * qu'après un geste (une modale ouverte d'un toucher) et ne passent donc
  * jamais par le rendu serveur. Partir sur `false` y ferait voir la version
  * bureau une image avant la version mobile.

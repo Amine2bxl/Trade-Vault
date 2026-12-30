@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Cookie } from "lucide-react";
-import { Modal } from "@/shared/ui/Modal";
+import { Modal } from "@/shared/ui";
 import { useLandingT } from "./i18n";
 
 const CLE_CONSENTEMENT = "tv.cookie-consent";
 
 /**
- * L'AVIS COOKIES - une pastille, une modale, et un état qu'on lit vraiment.
+ * L'AVIS COOKIES — une pastille, une modale, et un état qu'on lit vraiment.
  *
  * ── CE QUI N'ALLAIT PAS ───────────────────────────────────────────────────
  *
@@ -14,7 +14,7 @@ const CLE_CONSENTEMENT = "tv.cookie-consent";
  *    posé à l'acceptation et plus personne ne le consultait : la pastille
  *    affichait « Cookies » à vie, identique avant et après. On ne pouvait
  *    donc pas savoir si on avait accepté, et le seul geste proposé était de
- *    réaccepter - ce qui est exactement ce qu'un avis de cookies ne doit pas
+ *    réaccepter — ce qui est exactement ce qu'un avis de cookies ne doit pas
  *    faire.
  * 2. ELLE PARLAIT FRANÇAIS À TOUT LE MONDE. Cinq chaînes en dur sur une
  *    vitrine dont la langue par défaut est l'anglais.
@@ -24,7 +24,7 @@ const CLE_CONSENTEMENT = "tv.cookie-consent";
  *
  * ── L'ÉTAT, EN TROIS TEMPS ────────────────────────────────────────────────
  *
- *   `null`    on n'a pas encore lu le stockage - on n'affiche RIEN. Rendre
+ *   `null`    on n'a pas encore lu le stockage — on n'affiche RIEN. Rendre
  *             « Cookies » puis le corriger en coche ferait clignoter la
  *             pastille à chaque chargement pour ceux qui ont déjà accepté.
  *   `false`   à demander : pastille large, icône de cookie, libellé.

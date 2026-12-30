@@ -1,5 +1,5 @@
 /**
- * Le manifeste FINAL et sa validation - partagés par le build et les tests.
+ * Le manifeste FINAL et sa validation — partagés par le build et les tests.
  *
  * Le manifeste source (`extension/manifest.json`) est celui de production :
  * permissions minimales, seules les origines de TradeVault. Le build de
@@ -49,7 +49,7 @@ export function finalManifest(source: Manifest, flavor: BuildFlavor): Manifest {
 }
 
 /** Les seules permissions que l'extension a le droit de demander. */
-// `activeTab` : seule voie, sans avertissement, vers `captureVisibleTab` - une
+// `activeTab` : seule voie, sans avertissement, vers `captureVisibleTab` — une
 // permission d'hôte ciblée ne suffit pas (vérifié dans Chromium par le test de
 // pipeline : « Either the '<all_urls>' or 'activeTab' permission is required »).
 // `scripting` : enregistrer le détecteur générique pour les seuls sites activés.

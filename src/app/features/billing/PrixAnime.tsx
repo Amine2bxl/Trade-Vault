@@ -7,8 +7,8 @@ import { cn } from "@/shared/ui/cn";
  * ── CE QUE ÇA RÈGLE ───────────────────────────────────────────────────────
  *
  * La bascule mensuel / annuel remplaçait « 15 € » par « 10 € » d'une frame à
- * l'autre. Le geste le plus commercial de la page - celui qui montre
- * l'économie - ne se voyait donc pas : on cliquait, et un chiffre différent
+ * l'autre. Le geste le plus commercial de la page — celui qui montre
+ * l'économie — ne se voyait donc pas : on cliquait, et un chiffre différent
  * était déjà là. Rien ne disait qu'il avait BAISSÉ, ni de combien.
  *
  * Les deux valeurs se croisent maintenant dans la même fenêtre : l'ancienne
@@ -22,13 +22,13 @@ import { cn } from "@/shared/ui/cn";
  * La loi de mouvement du produit tient à huit gestes, et n'en veut pas un
  * neuvième. Celui-ci n'en est pas un : c'est `fade-in-up`, le geste d'entrée
  * unique de la maison, paramétré en direction. Deux keyframes
- * (`prix-entre` / `prix-sort`) et une variable de décalage, rien d'autre -
+ * (`prix-entre` / `prix-sort`) et une variable de décalage, rien d'autre —
  * `transform` et `opacity`, jamais une propriété de mise en page.
  *
  * La sortie dure 70 % de l'entrée, comme partout ailleurs : sans ça, la
  * valeur qui part pèse autant que celle qui arrive et le geste s'alourdit.
  *
- * Sous `prefers-reduced-motion`, le chiffre change sans transition - il n'y
+ * Sous `prefers-reduced-motion`, le chiffre change sans transition — il n'y
  * a rien à comprendre en plus, seulement quelque chose en moins à voir.
  */
 

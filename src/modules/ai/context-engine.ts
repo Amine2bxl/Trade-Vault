@@ -1,12 +1,12 @@
 /**
- * LE CONTEXT ENGINE DE JARVIS - envoyer au modèle ce dont la question a besoin,
+ * LE CONTEXT ENGINE DE JARVIS — envoyer au modèle ce dont la question a besoin,
  * et rien d'autre.
  *
  * ── LE PROBLÈME ────────────────────────────────────────────────────────────
  * Le client poussait TOUT à chaque question : statistiques, 25 trades, ~12 Ko
  * de signaux, règles, objectifs, adhérence, intentions, réflexions, mémoire et
  * jusqu'à seize tours de conversation. « Salut » payait le même contexte
- * qu'une revue mensuelle - et à l'inverse, « qu'est-ce qui a changé entre août
+ * qu'une revue mensuelle — et à l'inverse, « qu'est-ce qui a changé entre août
  * et septembre ? » n'avait ni août ni septembre dans le paquet : le modèle
  * devait deviner qu'il fallait les lire.
  *
@@ -15,11 +15,11 @@
  *   1. quels BLOCS poussés par le client garder (la mémoire pour une question
  *      de discipline, l'adhérence pour une question de plan…) ;
  *   2. quelles LECTURES préparer côté serveur, EN PARALLÈLE, avant le premier
- *      appel modèle - la période nommée, les deux périodes comparées, la
+ *      appel modèle — la période nommée, les deux périodes comparées, la
  *      journée citée ; le modèle n'a plus à deviner ce que TradeVault sait ;
  *   3. quels OUTILS offrir ensuite au modèle pour ce qui manquerait encore ;
  *   4. combien de tours de CONVERSATION garder ;
- *   5. quelles SOURCES ne sont pas branchées (marché, base produit) - dites
+ *   5. quelles SOURCES ne sont pas branchées (marché, base produit) — dites
  *      au modèle pour qu'il le dise au lieu d'inventer.
  *
  * ── CE QU'IL NE FAIT PAS ───────────────────────────────────────────────────
@@ -159,7 +159,7 @@ function mistakesFor(route: QuestionRoute): PrefetchCall[] {
 const RECIPES: Record<RouteDomain, Recipe> = {
   smalltalk: { blocks: ["profile"], tools: [] },
   // `get_contract_math` : « combien vaut un tick de NQ ? » est une question
-  // de connaissance dont la réponse est un CHIFFRE - calculé, jamais de tête.
+  // de connaissance dont la réponse est un CHIFFRE — calculé, jamais de tête.
   knowledge: { blocks: ["profile"], tools: ["get_contract_math"] },
   product: { blocks: [], tools: [] },
   identity: {
@@ -206,7 +206,7 @@ const RECIPES: Record<RouteDomain, Recipe> = {
     },
   },
   performance: {
-    // `edge` : « quel est mon Edge Score ? » arrive ici - le bloc client EST le
+    // `edge` : « quel est mon Edge Score ? » arrive ici — le bloc client EST le
     // chiffre du tableau de bord, et l'outil serveur est retiré quand il est là.
     blocks: ["stats", "mistakes", "goals", "calibration", "edge"],
     tools: ["get_stats", "get_trades", "get_mistakes"],
@@ -308,8 +308,8 @@ const MAX_PREFETCH = 6;
  * Le plan de contexte d'une question. PUR et déterministe.
  *
  * `hasEdgeBlock` : quand le client a envoyé l'Edge Score (identique au tableau
- * de bord, routine de la checklist comprise), l'outil serveur - qui ne voit pas
- * la checklist - n'est pas offert.
+ * de bord, routine de la checklist comprise), l'outil serveur — qui ne voit pas
+ * la checklist — n'est pas offert.
  */
 export function planContext(
   route: QuestionRoute,
@@ -457,7 +457,7 @@ const PREFETCH_BLOCK_CHARS = 8_000;
 
 /**
  * Une sortie d'outil, bornée pour le prompt. Les listes longues (trades,
- * erreurs) sont raccourcies et le DISENT - jamais tronquées en silence.
+ * erreurs) sont raccourcies et le DISENT — jamais tronquées en silence.
  */
 export function compactOutput(output: unknown, maxChars = PREFETCH_BLOCK_CHARS): string {
   let json = JSON.stringify(output) ?? "null";
@@ -492,8 +492,8 @@ export function prefetchBlocks(results: readonly PrefetchResult[]): string {
   return results
     .map((r) =>
       r.ok
-        ? `MEASURED - ${r.call.label} (tool ${r.call.tool}, read for you from the active account by TradeVault's deterministic engines - the same numbers the app shows; quote, never recompute):\n${compactOutput(r.output)}`
-        : `UNAVAILABLE - ${r.call.label}: this read failed (${(r.error ?? "error").slice(0, 120)}). Do NOT treat it as "no data"; say it could not be read, or call the tool again.`,
+        ? `MEASURED — ${r.call.label} (tool ${r.call.tool}, read for you from the active account by TradeVault's deterministic engines — the same numbers the app shows; quote, never recompute):\n${compactOutput(r.output)}`
+        : `UNAVAILABLE — ${r.call.label}: this read failed (${(r.error ?? "error").slice(0, 120)}). Do NOT treat it as "no data"; say it could not be read, or call the tool again.`,
     )
     .join("\n\n");
 }

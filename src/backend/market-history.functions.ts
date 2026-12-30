@@ -1,5 +1,5 @@
 /**
- * LECTURE DE LA SAISONNALITÉ DE MARCHÉ - fonction serveur publique.
+ * LECTURE DE LA SAISONNALITÉ DE MARCHÉ — fonction serveur publique.
  *
  * Lit les clôtures synchronisées par le cron et calcule, pour chaque actif,
  * sa saisonnalité (`domain/marketSeasonality`). Le calcul se fait ici : la
@@ -7,7 +7,7 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import { requireProPlan } from "./require-pro";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { seasonalityFromCloses, type MarketSeasonality } from "@/domain/marketSeasonality";
 
 export interface MarketAssetSeasonality {
@@ -27,9 +27,10 @@ export interface MarketSeasonalityPayload {
 
 const PAGE = 1000;
 
-// Même palier que le bloc Saisonnalité qui la lit (`CAPABILITY_TIER`).
+// Authentifiée : la page n'existe que dans l'app connectée — aucune raison
+// d'ouvrir une route de plus au monde.
 export const fetchMarketSeasonality = createServerFn({ method: "GET" })
-  .middleware([requireProPlan])
+  .middleware([requireSupabaseAuth])
   .handler(async (): Promise<MarketSeasonalityPayload> => {
     const url = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
     const key = process.env.SUPABASE_PUBLISHABLE_KEY ?? process.env.VITE_SUPABASE_PUBLISHABLE_KEY;

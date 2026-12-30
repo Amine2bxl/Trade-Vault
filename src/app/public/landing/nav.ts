@@ -1,7 +1,7 @@
 import type { LandingKey } from "./i18n";
 
 /**
- * LES ENTRÉES DE NAVIGATION - une seule liste, pour de bon.
+ * LES ENTRÉES DE NAVIGATION — une seule liste, pour de bon.
  *
  * Il y en avait DEUX : `LINKS` dans `MegaNav.tsx`, qui dessinait la barre, et
  * `NAV` dans `Landing.tsx`, qui pilotait le scrollspy. Elles ont divergé à la
@@ -11,7 +11,7 @@ import type { LandingKey } from "./i18n";
  *
  * Une entrée = un libellé + une ancre. Les deux surfaces lisent ce tableau, et
  * le test de `seo.test.ts` vérifie que chaque ancre de pied de page désigne une
- * `<section id>` réelle - ce qui ferme la boucle.
+ * `<section id>` réelle — ce qui ferme la boucle.
  */
 export interface LienNav {
   key: LandingKey;

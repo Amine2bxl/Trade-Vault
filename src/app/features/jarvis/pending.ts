@@ -1,5 +1,5 @@
 /**
- * LES QUESTIONS EN COURS - elles survivent à la fenêtre.
+ * LES QUESTIONS EN COURS — elles survivent à la fenêtre.
  *
  * Jarvis répondait dans le composant de conversation : fermer la fenêtre
  * pendant qu'il réfléchissait démontait le composant, et la réponse, arrivée

@@ -2,7 +2,7 @@ import { cn } from "@/shared/ui";
 import { symbolLogoFor, type LogoKey } from "./symbolCatalog";
 
 /**
- * LE LOGO D'UN INSTRUMENT - Nasdaq pour NQ/MNQ, drapeaux croisés pour une
+ * LE LOGO D'UN INSTRUMENT — Nasdaq pour NQ/MNQ, drapeaux croisés pour une
  * paire, pièce orange pour le bitcoin. La table vit dans `symbolCatalog.ts` ;
  * les images dans `src/assets/symbols/` (origines et licences : son README).
  *

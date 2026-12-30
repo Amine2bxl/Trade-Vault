@@ -1,10 +1,10 @@
 /**
- * QUEL LOGO POUR QUEL SYMBOLE - module PUR (aucune image importée ici).
+ * QUEL LOGO POUR QUEL SYMBOLE — module PUR (aucune image importée ici).
  *
  * Le journal écrivait « NQ », « EURUSD », « BTC » en lettres nues : vingt
  * lignes identiques à l'œil, alors qu'un trader reconnaît son instrument à sa
- * marque avant de lire son nom. Ce module répond à une seule question - quel
- * logo désigne ce symbole - et sert aussi le CATALOGUE proposé à la saisie
+ * marque avant de lire son nom. Ce module répond à une seule question — quel
+ * logo désigne ce symbole — et sert aussi le CATALOGUE proposé à la saisie
  * d'un trade. Une seule table : ce que la liste propose a forcément un logo.
  *
  * Règle d'honnêteté : un symbole inconnu ne reçoit AUCUN logo (le composant

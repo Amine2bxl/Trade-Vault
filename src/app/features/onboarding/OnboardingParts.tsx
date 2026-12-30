@@ -9,13 +9,13 @@ import { prefersReducedMotion, rise } from "./onboardingMotion";
 
 /**
  * Les briques de l'onboarding. Elles n'existent qu'ici : une carte de réponse
- * plein écran, une ligne de Jarvis qui s'écrit, un sélecteur pas-à-pas - des
+ * plein écran, une ligne de Jarvis qui s'écrit, un sélecteur pas-à-pas — des
  * gestes propres à cette séquence, pas des primitives du produit. Tout le
  * reste (sélecteur de devise, orbe de Jarvis, icônes) vient de `shared/ui`.
  */
 
 /**
- * LA LIGNE DE JARVIS - elle s'écrit, avec le son d'un terminal.
+ * LA LIGNE DE JARVIS — elle s'écrit, avec le son d'un terminal.
  *
  * Chaque écran dit POURQUOI il pose sa question (ce que la réponse change
  * dans l'application). L'écrire caractère par caractère, avec l'orbe qui
@@ -67,7 +67,7 @@ export function JarvisLine({
   );
 }
 
-/** Le liseré qui se trace autour d'une réponse choisie - la primitive
+/** Le liseré qui se trace autour d'une réponse choisie — la primitive
  *  partagée (`TraceRing`), au rythme long de l'onboarding. */
 export function LockSweep({ radius = 16 }: { radius?: number }) {
   return <TraceRing radius={radius} pace="onboarding" />;
@@ -271,13 +271,13 @@ export interface FileRow {
 }
 
 /**
- * L'APERÇU D'UN THÈME - l'application en miniature, peinte par le moteur.
+ * L'APERÇU D'UN THÈME — l'application en miniature, peinte par le moteur.
  *
  * Une pastille de couleur ne dit pas ce qu'un thème change. Ici, chaque carte
  * est rendue avec les VRAIES variables du thème (`computeThemeVars`, celles
  * que l'application appliquera) : le rail, l'onglet actif, le bouton et la
  * courbe prennent l'accent, tandis que les barres de P&L restent vertes et
- * rouges dans tous les thèmes - exactement ce qui se passera dans l'app.
+ * rouges dans tous les thèmes — exactement ce qui se passera dans l'app.
  */
 function ThemePreview() {
   return (
@@ -402,7 +402,7 @@ export function SceneFrame({
   children,
   footer,
 }: {
-  /** Ancien code de module (« ARN-02 ») - ignoré : il ne s'affiche plus. */
+  /** Ancien code de module (« ARN-02 ») — ignoré : il ne s'affiche plus. */
   code?: string;
   title: string;
   why: string;
@@ -436,7 +436,7 @@ export function SceneFrame({
 }
 
 /**
- * LE PORTRAIT - ce que TradeVault sait déjà de toi, en bas de l'écran.
+ * LE PORTRAIT — ce que TradeVault sait déjà de toi, en bas de l'écran.
  *
  * Remplace la « fiche trader » en colonne (titres en capitales, pastille
  * LIVE) : la même preuve que chaque réponse sert, mais en quelques pastilles

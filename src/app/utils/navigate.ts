@@ -2,7 +2,7 @@ import type { Page } from "@/app/types";
 import { encodeFilter, type UnifiedFilter } from "@/app/trading/tradeFilter";
 
 /**
- * LA NAVIGATION CONTEXTUELLE - un seul canal pour passer d'une donnée à sa
+ * LA NAVIGATION CONTEXTUELLE — un seul canal pour passer d'une donnée à sa
  * source, depuis n'importe quel écran (Jarvis, Inbox, Analytics, Erreurs,
  * capture…).
  *

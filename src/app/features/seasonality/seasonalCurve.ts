@@ -2,7 +2,7 @@ import type { SeasonalAsset } from "./assetSeasonality";
 import type { Trade } from "@/app/types";
 
 /**
- * LA COURBE SAISONNIÈRE - la même donnée que les barres, lue autrement.
+ * LA COURBE SAISONNIÈRE — la même donnée que les barres, lue autrement.
  *
  * Les barres disent « mars rapporte +1,1 % en moyenne ». Elles ne disent pas
  * où l'année moyenne culmine, combien elle rend entre deux points, ni ce qu'il
@@ -34,7 +34,7 @@ export interface SeasonalReading {
   toDate: number;
   /** Du début du mois courant au 31 décembre. */
   remaining: number;
-  /** Mois (0-11) à la fin duquel la courbe culmine, et sa valeur. */
+  /** Mois (0–11) à la fin duquel la courbe culmine, et sa valeur. */
   peak: { month: number; cum: number };
   /** Mois à la fin duquel elle touche son point bas. */
   trough: { month: number; cum: number };
@@ -72,7 +72,7 @@ export function readSeasonalPath(path: SeasonalPoint[], currentMonth: number): S
  * Un même marché s'écrit de dix façons selon le courtier : le S&P 500 est
  * « US500 », « SPX500 », « ES », « US500.cash »… On compare des symboles
  * normalisés (majuscules, alphanumérique seul, suffixes de courtier retirés)
- * à une liste d'alias explicite - pas de correspondance floue qui rangerait
+ * à une liste d'alias explicite — pas de correspondance floue qui rangerait
  * « ETHUSD » sous « ETH » ET « USD ».
  */
 const ALIASES: Record<string, string[]> = {

@@ -1,4 +1,3 @@
-import { enCount, frCount } from "@/shared/plural";
 import type { Trade, TradeStats } from "@/app/types";
 import type { BehaviorSignals } from "@/app/features/jarvis/behaviorSignals";
 import type { RuleAdherence } from "@/app/trading/ruleAdherence";
@@ -10,7 +9,7 @@ import type { DailyReview } from "./types";
 import { formatMoney as money } from "@/shared/currency";
 
 /**
- * Daily Review (Step 6C) - le bilan de fin de journée.
+ * Daily Review (Step 6C) — le bilan de fin de journée.
  *
  * Produit UNE conclusion principale (« what went wrong »), sa preuve (les
  * trades du jour, deep-linkés) et UNE priorité pour demain. Jamais 15 conseils :
@@ -22,7 +21,7 @@ import { formatMoney as money } from "@/shared/currency";
  * DEPUIS 6I, elle consomme AUSSI l'intention et la réflexion des trades du jour
  * (quand elles existent) : le principal problème peut alors être l'écart
  * intention → exécution, exactement comme dans l'exemple du spec (« le problème
- * principal aujourd'hui était l'entrée anticipée ») - jamais un reproche inventé.
+ * principal aujourd'hui était l'entrée anticipée ») — jamais un reproche inventé.
  */
 
 export interface DailyReviewInput {
@@ -30,9 +29,9 @@ export interface DailyReviewInput {
   stats: TradeStats;
   signals: BehaviorSignals;
   adherence: RuleAdherence[];
-  /** Intentions AVANT les trades du jour (optionnelles - aucune = pas de bloc). */
+  /** Intentions AVANT les trades du jour (optionnelles — aucune = pas de bloc). */
   intents?: Record<string, TradeIntent | null>;
-  /** Réflexions APRÈS les trades du jour (optionnelles - aucune = pas de bloc). */
+  /** Réflexions APRÈS les trades du jour (optionnelles — aucune = pas de bloc). */
   reflections?: Record<string, TradeReflection | null>;
 }
 
@@ -62,14 +61,14 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
 
   if (dayStats.totalPnl > 0) {
     well.push({
-      fr: `Journée verte : ${signedMoney(dayStats.totalPnl, "fr")} sur ${frCount(day.length, "trade", "trades")}.`,
-      en: `Green day: ${signedMoney(dayStats.totalPnl, "en")} over ${enCount(day.length, "trade", "trades")}.`,
+      fr: `Journée verte : ${signedMoney(dayStats.totalPnl, "fr")} sur ${day.length} trade(s).`,
+      en: `Green day: ${signedMoney(dayStats.totalPnl, "en")} over ${day.length} trade(s).`,
     });
   }
   if (clean > 0) {
     well.push({
-      fr: `${clean}/${frCount(day.length, "trade journalisé", "trades journalisés")} sans erreur cochée.`,
-      en: `${clean}/${enCount(day.length, "trade", "trades")} logged with no mistake flagged.`,
+      fr: `${clean}/${day.length} trade(s) journalisé(s) sans erreur cochée.`,
+      en: `${clean}/${day.length} trade(s) logged with no mistake flagged.`,
     });
   }
   const held = input.adherence.find((a) => a.ratePct >= 80 && a.applicable >= 3);
@@ -81,7 +80,7 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   }
 
   // ── Intent vs exécution (6I) : ce que le trader pensait vs ce qu'il a fait.
-  // Seulement quand les données existent - jamais un reproche inventé.
+  // Seulement quand les données existent — jamais un reproche inventé.
   const reflected = day
     .map((t) => ({ t, reflection: input.reflections?.[t.id] ?? null }))
     .filter((x) => x.reflection);
@@ -89,8 +88,8 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   if (reflected.length >= 2) {
     const low = reflected.length < 3;
     well.push({
-      fr: `Plan respecté sur ${respectedCount}/${frCount(reflected.length, "trade réfléchi", "trades réfléchis")}.${low ? " Signal faible." : ""}`,
-      en: `Plan respected on ${respectedCount}/${enCount(reflected.length, "reflected trade", "reflected trades")}.${low ? " Weak signal." : ""}`,
+      fr: `Plan respecté sur ${respectedCount}/${reflected.length} trade(s) réfléchi(s).${low ? " Signal faible." : ""}`,
+      en: `Plan respected on ${respectedCount}/${reflected.length} reflected trade(s).${low ? " Weak signal." : ""}`,
     });
   }
   const lowConfidence = day.find((t) => {
@@ -128,14 +127,14 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
       en: `You didn't follow your plan on ${planBreak.t.symbol}${reason}.`,
     };
     tomorrow = {
-      fr: "Demain : une seule priorité - suivre ton plan avant chaque entrée.",
-      en: "Tomorrow: one priority - follow your plan before every entry.",
+      fr: "Demain : une seule priorité — suivre ton plan avant chaque entrée.",
+      en: "Tomorrow: one priority — follow your plan before every entry.",
     };
   } else if (riskBreach) {
     const i = input.intents![riskBreach.id]!;
     wrong = {
-      fr: `Risque prévu : ${money(i.plannedRisk!)}, risque réel : ${money(riskBreach.riskAmount)} - tu as dépassé ton plan.`,
-      en: `Planned risk: ${money(i.plannedRisk!)}, actual risk: ${money(riskBreach.riskAmount)} - you exceeded your plan.`,
+      fr: `Risque prévu : ${money(i.plannedRisk!)}, risque réel : ${money(riskBreach.riskAmount)} — tu as dépassé ton plan.`,
+      en: `Planned risk: ${money(i.plannedRisk!)}, actual risk: ${money(riskBreach.riskAmount)} — you exceeded your plan.`,
     };
     tomorrow = {
       fr: "Demain : risque fixe, exactement comme prévu, quoi qu'il arrive.",
@@ -144,17 +143,17 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   } else if (worstMistake) {
     const [name, s] = worstMistake;
     wrong = {
-      fr: `Le problème principal : « ${name} » - ${s.count}×, ${signedMoney(s.totalPnl, "fr")}.`,
-      en: `Main problem: "${name}" - ${s.count}×, ${signedMoney(s.totalPnl, "en")}.`,
+      fr: `Le problème principal : « ${name} » — ${s.count}×, ${signedMoney(s.totalPnl, "fr")}.`,
+      en: `Main problem: "${name}" — ${s.count}×, ${signedMoney(s.totalPnl, "en")}.`,
     };
     tomorrow = {
-      fr: `Demain : une seule priorité - éliminer « ${name} ».`,
-      en: `Tomorrow: one priority - eliminate "${name}".`,
+      fr: `Demain : une seule priorité — éliminer « ${name} ».`,
+      en: `Tomorrow: one priority — eliminate "${name}".`,
     };
   } else if (dayStats.totalPnl < 0) {
     wrong = {
-      fr: `Le problème principal : journée nette négative - ${signedMoney(dayStats.totalPnl, "fr")}.`,
-      en: `Main problem: net negative day - ${signedMoney(dayStats.totalPnl, "en")}.`,
+      fr: `Le problème principal : journée nette négative — ${signedMoney(dayStats.totalPnl, "fr")}.`,
+      en: `Main problem: net negative day — ${signedMoney(dayStats.totalPnl, "en")}.`,
     };
     tomorrow = {
       fr: "Demain : réduire la taille et attendre la confirmation avant chaque entrée.",
@@ -168,8 +167,8 @@ export function buildDailyReview(input: DailyReviewInput): DailyReview {
   }
 
   const summary = {
-    fr: `${frCount(day.length, "trade", "trades")}, ${signedMoney(dayStats.totalPnl, "fr")} au total.`,
-    en: `${enCount(day.length, "trade", "trades")}, ${signedMoney(dayStats.totalPnl, "en")} net.`,
+    fr: `${day.length} trade(s), ${signedMoney(dayStats.totalPnl, "fr")} au total.`,
+    en: `${day.length} trade(s), ${signedMoney(dayStats.totalPnl, "en")} net.`,
   };
 
   const evidence = {

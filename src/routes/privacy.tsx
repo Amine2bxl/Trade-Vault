@@ -6,9 +6,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/privacy")({
   head: () =>
     pageSeo({
-      title: "TradeVault",
+      title: "Politique de confidentialité — TradeVault",
       description:
-        "What data TradeVault collects, why, where it is stored, what is sent to the AI, and how to delete your account and all your data at any time.",
+        "Quelles données TradeVault collecte, pourquoi, où elles sont stockées, ce qui est transmis à l'IA, et comment supprimer ton compte et toutes tes données à tout moment.",
       path: "/privacy",
       type: "article",
     }),

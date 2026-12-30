@@ -1,12 +1,12 @@
 import { futuresSpecFor } from "../../../src/domain/futuresContracts";
 
 /**
- * LECTURE D'UN ÉVÉNEMENT D'ORDRE dans un texte quelconque - notification
+ * LECTURE D'UN ÉVÉNEMENT D'ORDRE dans un texte quelconque — notification
  * (« Buy 1 NQ filled @ 12,000.25 »), ligne d'un tableau d'ordres
  * (« NQH3 Sell 2 Limit 12010 Working »), message de refus.
  *
  * Pur et sans DOM : le content script lui passe le texte des nœuds ajoutés à
- * la page. Générique par construction - aucun sélecteur d'aucun site - donc
+ * la page. Générique par construction — aucun sélecteur d'aucun site — donc
  * PROBABILISTE : un texte qui ne dit pas clairement son statut, son sens et
  * son instrument n'est pas un événement. Mieux vaut manquer un ordre que d'en
  * inventer un.
@@ -218,7 +218,7 @@ function findQuantity(text: string, symbol: string | null, price: number | null)
     if (m) return parseNumber(m[1]);
   }
   if (symbol) {
-    // « 2 NQ » ou « NQ x2 » - jamais le prix, jamais un nombre de prix.
+    // « 2 NQ » ou « NQ x2 » — jamais le prix, jamais un nombre de prix.
     const before = new RegExp(String.raw`\b([0-9]+(?:[.,][0-9]+)?)\s+${symbol}`, "i").exec(text);
     const n = before ? parseNumber(before[1]) : null;
     if (n !== null && n !== price && n <= 500) return n;

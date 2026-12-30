@@ -6,7 +6,7 @@ import { useLiveTable } from "./useLiveTable";
  * leurs lignes dans un `useState` local : à chaque changement venu d'un AUTRE
  * appareil (ou d'un autre onglet), `onChange` est appelé pour recharger.
  *
- * Passe par le moyeu unique (`store/liveSync.ts`) - voir `useLiveTable`.
+ * Passe par le moyeu unique (`store/liveSync.ts`) — voir `useLiveTable`.
  * Conservé pour ses appelants ; rien n'est ouvert sans utilisateur.
  */
 export function useRealtimeTable(

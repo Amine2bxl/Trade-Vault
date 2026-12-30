@@ -1,38 +1,35 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CTA « LIQUID » - une seule tuile graphite, alignée sur PillNav.
+   LE CTA « LIQUID » — reprise des boutons de LiquidJournal.
 
-   Tous les CTA du site (barre publique, héros, tarifs, modales, pages
-   légales, outil « coût des erreurs ») partagent la matière des pilules de
-   navigation :
-     • une tuile graphite `#24262b → #15161a` ;
-     • un filet très discret (8 % de blanc) et une arête haute à 13 % ;
-     • du texte clair, sans relief lourd ni bordure blanche épaisse ;
-     • une forme de rectangle adouci (10 px), jamais une pilule.
+   La vitrine publique de LiquidJournal pose deux mats pour ses actions :
+     • une pilule PLEINE, dégradé d'accent + reflet diagonal (`--w-accent-sheen`),
+       disque de flèche blanc, relief interne et ombre portée ;
+     • une pilule SOMBRE ou GIVRÉE, bord en dégradé, même relief.
 
-   Les gestes restent ceux de LiquidJournal, en plus sobre :
-     • le halo et le liseré qui suivent le curseur (`--mx` / `--my`) ;
-     • le balayage de lumière au moment où le bouton se montre ;
-     • l'entrée en flou + translation, puis un décollage d'1 px au survol
-       et un enfoncement discret à l'appui.
+   Et deux gestes, toujours les mêmes :
+     • le halo et le liseré qui suivent le curseur (`--mx` / `--my`, posés en
+       JS par `LiquidCta`) ;
+     • le balayage de lumière au moment où le bouton se montre (`.lj-cta-sweep`,
+       1.2 s, démarré 0.3 s après l'entrée) ;
+     • l'entrée en flou + translation (opacité 0, blur 4px, 10px plus bas),
+       puis `translate` -2px + `scale` 1.025 au survol, `translate` +1px +
+       `scale` .97 à l'appui.
+
+   Les couleurs sont celles de TradeVault : le dégradé d'accent bleu de
+   LiquidJournal devient le vert d'action de la maison, assombri à gauche pour
+   que le libellé blanc garde son contraste. Les durées, courbes et distances
+   sont celles de LiquidJournal, à la milliseconde.
    ══════════════════════════════════════════════════════════════════════════ */
 
 .lj-cta {
-  --lj-ink: #f4f4f5;
+  --lj-ink: #ffffff;
   --lj-ink-hover: #ffffff;
-  --lj-body: linear-gradient(180deg, #24262b 0%, #15161a 100%);
-  --lj-body-hover: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  --lj-body-active: linear-gradient(180deg, #1e2024 0%, #111214 100%);
-  --lj-sheen: linear-gradient(
-    112deg,
-    #fff0 34%,
-    rgb(255 255 255 / 0.05) 46%,
-    rgb(255 255 255 / 0.012) 54%,
-    #fff0 66%
-  );
-  --lj-edge: rgb(255 255 255 / 0.08);
-  --lj-rim: rgb(255 255 255 / 0.4);
-  --lj-light: rgb(255 255 255 / 0.06);
-  --lj-glow: rgb(0 0 0 / 0.7);
+  --lj-body: linear-gradient(135deg, #064e34 0%, #0a7a4f 30%, #12a56f 60%, #22e08a 100%);
+  --lj-sheen: linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%);
+  --lj-edge: linear-gradient(155deg, #ffffff66 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff38 100%);
+  --lj-rim: #ffffffe0;
+  --lj-light: #ffffff2e;
+  --lj-glow: rgb(34 224 138 / 0.35);
   --mx: 50%;
   --my: 0%;
   --appear-delay: 0s;
@@ -41,18 +38,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--lj-edge);
-  border-radius: 10px;
+  height: 48px;
+  padding: 0 26px;
+  border: 1px solid transparent;
+  border-radius: 999px;
   background:
     var(--lj-sheen) padding-box,
-    var(--lj-body) padding-box;
+    var(--lj-body) padding-box,
+    var(--lj-edge) border-box;
   color: var(--lj-ink);
   font: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
@@ -60,12 +58,14 @@
   -webkit-user-select: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  text-shadow: none;
+  text-shadow: 0 1px 2px rgb(4 18 11 / 0.35);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px var(--lj-glow);
+    inset 0 1px #ffffff4d,
+    inset 0 -1px #04124859,
+    0 1px 2px #0412484d,
+    0 14px 26px -12px rgb(6 78 52 / 0.85);
 
-  /* L'ENTRÉE - mêmes temps que `.nipD7G_btn` de LiquidJournal. `translate`
+  /* L'ENTRÉE — mêmes temps que `.nipD7G_btn` de LiquidJournal. `translate`
      et `scale` sont des propriétés distinctes : la translation d'entrée vit
      sur `transform`, le décollage et l'appui sur `translate` / `scale`, donc
      les deux ne se marchent jamais dessus. */
@@ -74,25 +74,24 @@
   transform: translateY(10px);
   translate: 0 0;
   scale: 1;
-  transition-property:
-    opacity, filter, transform, translate, scale, box-shadow, border-color, color;
-  transition-duration: 0.42s, 0.42s, 0.5s, 0.22s, 0.22s, 0.22s, 0.22s, 0.2s;
+  transition-property: opacity, filter, transform, translate, scale, box-shadow, color;
+  transition-duration: 0.42s, 0.42s, 0.5s, 0.24s, 0.24s, 0.26s, 0.2s;
   transition-timing-function:
-    cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1),
-    var(--tv-ease), var(--tv-ease), ease, ease, ease;
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    var(--tv-ease),
+    var(--tv-ease),
+    ease,
+    ease;
   transition-delay:
-    var(--appear-delay), var(--appear-delay), var(--appear-delay), 0s, 0s, 0s, 0s, 0s;
-}
-
-/* L'action principale : un filet à peine plus présent que la variante calme.
-   Même tuile, même forme - la hiérarchie reste dans le contraste, pas dans
-   une bordure blanche. */
-.lj-cta:not(.lj-cta--quiet) {
-  --lj-ink: #ffffff;
-  --lj-edge: rgb(255 255 255 / 0.1);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.16),
-    0 4px 10px -4px var(--lj-glow);
+    var(--appear-delay),
+    var(--appear-delay),
+    var(--appear-delay),
+    0s,
+    0s,
+    0s,
+    0s;
 }
 
 .lj-cta[data-shown="oui"] {
@@ -107,11 +106,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(
-    150px circle at var(--mx) var(--my),
-    var(--lj-light),
-    transparent 70%
-  );
+  background: radial-gradient(150px circle at var(--mx) var(--my), var(--lj-light), transparent 70%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.26s;
@@ -138,7 +133,7 @@
   transition: opacity 0.26s;
 }
 
-/* Le balayage d'entrée : une bande de lumière très discrète. */
+/* Le balayage d'entrée : une bande de lumière qui traverse la pilule. */
 .lj-cta-sweep {
   position: absolute;
   inset: 0;
@@ -147,9 +142,9 @@
   background: linear-gradient(
       100deg,
       #0000 38%,
-      #ffffff08 44%,
-      #ffffff26 49%,
-      #ffffff08 53%,
+      #ffffff0d 44%,
+      #ffffff4d 49%,
+      #ffffff0d 53%,
       #0000 60%
     )
     95% 0 / 260% 100% no-repeat;
@@ -166,88 +161,93 @@
   z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.5rem;
 }
 
-/* Le disque de flèche : discret, dans la même famille graphite. */
+/* Le disque de flèche : 22 px (26 px en grand), débordant de 8 px à droite —
+   le détail qui donne à la pilule sa silhouette LiquidJournal. */
 .lj-cta-disc {
   display: grid;
   place-items: center;
   flex: none;
-  width: 20px;
-  height: 20px;
-  margin-right: -6px;
-  border-radius: 6px;
-  background: rgb(255 255 255 / 0.07);
-  color: #f4f4f5;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  width: 22px;
+  height: 22px;
+  margin-right: -8px;
+  border-radius: 50%;
+  background: #ffffff;
+  color: #04120b;
   transition: translate 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .lj-cta-disc > svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 2;
+  width: 15px;
+  height: 15px;
+  stroke-width: 2.4;
 }
 
 .lj-cta--lg {
-  height: 42px;
-  padding: 0 20px;
-  font-size: 14.5px;
-  border-radius: 12px;
+  height: 56px;
+  padding: 0 30px;
+  font-size: 17px;
 }
 
 .lj-cta--lg .lj-cta-disc {
-  width: 22px;
-  height: 22px;
-  margin-right: -7px;
+  width: 26px;
+  height: 26px;
+  margin-right: -10px;
 }
 
 .lj-cta--sm {
-  height: 30px;
-  padding: 0 11px;
-  font-size: 12px;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13.5px;
   gap: 0.35rem;
-  border-radius: 9px;
 }
 
 .lj-cta--sm .lj-cta-disc {
-  width: 16px;
-  height: 16px;
-  margin-right: -5px;
-  border-radius: 5px;
+  width: 20px;
+  height: 20px;
+  margin-right: -7px;
 }
 
 .lj-cta--sm .lj-cta-disc > svg {
-  width: 11px;
-  height: 11px;
+  width: 13px;
+  height: 13px;
 }
 
-/* LA VARIANTE CALME - la même tuile, simplement un cran plus sourde. */
+/* LA VARIANTE CALME — la pilule sombre à bord dégradé (`_0dIzIW_black` dans
+   LiquidJournal) : sur le fond nocturne de TradeVault elle joue la sœur
+   sombre de la pilule verte, sans concurrencer l'action principale. */
 .lj-cta--quiet {
-  --lj-ink: #f4f4f5;
+  --lj-ink: #f5f5f7;
   --lj-ink-hover: #ffffff;
-  --lj-edge: rgb(255 255 255 / 0.07);
+  --lj-body: linear-gradient(180deg, #3a3a3c 0%, #151516 55%, #000000 100%);
+  --lj-edge: linear-gradient(180deg, #ffffff38, #00000099);
+  --lj-rim: #fffffff2;
+  --lj-light: #ffffff24;
+  --lj-glow: #000000a6;
   text-shadow: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.11),
-    0 4px 10px -4px var(--lj-glow);
+    inset 0 1px 0 #ffffff38,
+    inset 0 -1px 0 #00000099,
+    0 1px 2px #0000004d,
+    0 14px 26px -12px #00000080;
 }
 
 .lj-cta--quiet .lj-cta-disc {
-  background: rgb(255 255 255 / 0.06);
-  color: #e4e4e7;
+  background: #ffffff;
+  color: #0b0b0c;
 }
 
 .lj-cta:not(:disabled):hover {
-  --lj-body: var(--lj-body-hover);
-  translate: 0 -1px;
-  scale: 1;
+  translate: 0 -2px;
+  scale: 1.025;
   color: var(--lj-ink-hover);
-  border-color: rgb(255 255 255 / 0.14);
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 8px 18px -8px var(--lj-glow);
+    inset 0 1px 0 #ffffff4d,
+    inset 0 -1px 0 #00000080,
+    0 1px 1px #000000a6,
+    0 16px 36px -12px var(--lj-glow);
 }
 
 .lj-cta:not(:disabled):hover::before,
@@ -256,23 +256,26 @@
 }
 
 .lj-cta:not(:disabled):hover .lj-cta-disc {
-  translate: 2px;
-  background: rgb(255 255 255 / 0.1);
-  color: #ffffff;
+  translate: 3px;
 }
 
 .lj-cta:not(:disabled):active {
-  --lj-body: var(--lj-body-active);
   translate: 0 1px;
-  scale: 0.985;
-  border-color: rgb(255 255 255 / 0.1);
-  transition-duration: 0.42s, 0.42s, 0.5s, 90ms, 90ms, 90ms, 90ms, 0.2s;
+  scale: 0.97;
+  transition-duration: 0.42s, 0.42s, 0.5s, 90ms, 90ms, 90ms, 0.2s;
   transition-timing-function:
-    cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1), cubic-bezier(0.22, 1, 0.36, 1),
-    ease-out, ease-out, ease-out, ease-out, ease;
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    cubic-bezier(0.22, 1, 0.36, 1),
+    ease-out,
+    ease-out,
+    ease-out,
+    ease;
   box-shadow:
-    inset 0 2px 5px rgb(0 0 0 / 0.55),
-    inset 0 -1px 0 rgb(255 255 255 / 0.05);
+    inset 0 3px 7px #000000e6,
+    inset 0 -1px #ffffff14,
+    0 0 #0000,
+    0 3px 8px -6px #000999;
 }
 
 .lj-cta:not(:disabled):active::before {
@@ -280,8 +283,8 @@
 }
 
 .lj-cta:focus-visible {
-  outline: 2px solid rgb(244 244 245 / 0.55);
-  outline-offset: 2px;
+  outline: 2px solid #f5f5f7eb;
+  outline-offset: 3px;
 }
 
 .lj-cta:disabled {

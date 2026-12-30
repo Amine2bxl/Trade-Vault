@@ -3,7 +3,7 @@ import { Check, ChevronDown, Globe } from "lucide-react";
 import { LANDING_LANGS, useLandingT } from "./i18n";
 
 /**
- * LE SÉLECTEUR DE LANGUE - un bouton, pas une rangée.
+ * LE SÉLECTEUR DE LANGUE — un bouton, pas une rangée.
  *
  * ── POURQUOI IL CHANGE DE FORME ───────────────────────────────────────────
  *
@@ -29,7 +29,7 @@ import { LANDING_LANGS, useLandingT } from "./i18n";
  * langue, et il ne se prononce pas. Le nom complet de la langue reste la
  * seule chose lue. Le déclencheur porte `aria-haspopup`/`aria-expanded`, les
  * entrées sont des `menuitemradio` avec leur état coché, Échap referme et
- * rend le focus au déclencheur - sans quoi on quitte le menu au clavier en
+ * rend le focus au déclencheur — sans quoi on quitte le menu au clavier en
  * atterrissant en bas de page.
  */
 export function LangMenu({ compact = false }: { compact?: boolean }) {
@@ -69,9 +69,8 @@ export function LangMenu({ compact = false }: { compact?: boolean }) {
         aria-expanded={ouvert}
         aria-controls={ouvert ? id : undefined}
         /* Le nom accessible dit la langue EN COURS, pas « changer de langue » :
-           c'est l'information dont on a besoin avant d'ouvrir. Il contient le
-           texte visible (« EN »), pour la commande vocale. */
-        aria-label={`${actuelle.label} (${actuelle.short})`}
+           c'est l'information dont on a besoin avant d'ouvrir. */
+        aria-label={actuelle.label}
         className={`flex items-center gap-1.5 rounded-lg border px-2.5 text-[12px] font-semibold transition-colors ${
           compact ? "h-9" : "h-9"
         } ${

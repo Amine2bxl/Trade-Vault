@@ -12,7 +12,7 @@
 --
 -- Le bon modèle est un ÉVÉNEMENT PONCTUEL : au moment du recalibrage, les
 -- trades DÉJÀ ENCODÉS sont réellement convertis, une fois. Ensuite tout
--- redevient normal - plus aucune conversion, ni en lecture ni en écriture. On
+-- redevient normal — plus aucune conversion, ni en lecture ni en écriture. On
 -- crée, édite et supprime des trades exactement comme avant.
 --
 -- ── LE POINT DE COUPURE ────────────────────────────────────────────────────
@@ -28,7 +28,7 @@
 --
 -- C'est aussi ce qui rend les recalibrages successifs corrects : 25k → 50k
 -- applique 2 aux trades d'avant ; 50k → 100k applique 2 à tout ce qui précède
--- ce second moment - les plus anciens cumulent 4, ceux saisis entre les deux
+-- ce second moment — les plus anciens cumulent 4, ceux saisis entre les deux
 -- cumulent 2. Chacun est ramené à la bonne échelle, aucun ne l'est deux fois.
 
 alter table public.trades

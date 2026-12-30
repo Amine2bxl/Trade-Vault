@@ -1,5 +1,5 @@
 /**
- * AI context contract - everything the AI Core may know about a trader,
+ * AI context contract — everything the AI Core may know about a trader,
  * gathered client-side (where the data already lives) and shipped to the
  * server functions. Every field is optional: services degrade gracefully
  * and the context builder only sends what the feature needs.
@@ -30,7 +30,7 @@ export interface AIUserContext {
   /** Recurring mistakes with how often they occur and their net cost. */
   mistakes?: { name: string; count: number; totalPnl: number }[];
   /**
-   * Precomputed behaviour signals - the deterministic "why" behind the stats
+   * Precomputed behaviour signals — the deterministic "why" behind the stats
    * (weekday/session edge, size drift after a loss, cost of over-trading…).
    * Shape is owned by the caller: this layer stays business-agnostic and only
    * serializes whatever structured object it is handed.
@@ -44,7 +44,7 @@ export interface AIUserContext {
   /**
    * Intentions capturées AVANT les trades récents (snapshot figé à l'entrée :
    * setup, raisonnement, confiance, risque prévu, plan, émotion). C'est
-   * « ce que je pensais avant ce trade » - la moitié intention → exécution.
+   * « ce que je pensais avant ce trade » — la moitié intention → exécution.
    */
   intent?: {
     tradeId: string;
@@ -63,7 +63,7 @@ export interface AIUserContext {
     reason?: string | null;
     note?: string | null;
   }[];
-  /** Edge Score - indicateur de tête, déjà calculé par `computeEdgeScore`. */
+  /** Edge Score — indicateur de tête, déjà calculé par `computeEdgeScore`. */
   edge?: {
     score: number | null;
     weakest: string | null;
@@ -107,7 +107,7 @@ export interface AIUserContext {
      *  divise par deux »). Absent = scenario tel qu'enregistre. */
     scenario?: string;
   };
-  /** UI language (ISO 639-1) - answers are written in this language. */
+  /** UI language (ISO 639-1) — answers are written in this language. */
   language?: string;
 }
 
@@ -135,14 +135,14 @@ export function contextBlocks(ctx: AIUserContext): string {
   const blocks: string[] = [];
   if (ctx.memory?.length) {
     blocks.push(
-      `LONG-TERM MEMORY about this trader (facts you already know - use them):\n${ctx.memory
+      `LONG-TERM MEMORY about this trader (facts you already know — use them):\n${ctx.memory
         .map((m) => `- [${m.kind}] ${m.content}`)
         .join("\n")}`,
     );
   }
   if (ctx.adherence?.length) {
     blocks.push(
-      `RULE ADHERENCE (measured over the recent window - cite these, they prove progress):\n${ctx.adherence
+      `RULE ADHERENCE (measured over the recent window — cite these, they prove progress):\n${ctx.adherence
         .map((a) => `- "${a.text}": kept ${a.kept}/${a.applicable} (${a.ratePct}%)`)
         .join("\n")}`,
     );
@@ -164,7 +164,7 @@ export function contextBlocks(ctx: AIUserContext): string {
   if (ctx.mistakes?.length) {
     blocks.push(
       // Le signe dit en toutes lettres : un net POSITIF n'est pas un coût.
-      `RECURRING MISTAKES (name · times · net P&L - trust these numbers; a negative net is a cost, a positive net means those trades were net profitable):\n${ctx.mistakes
+      `RECURRING MISTAKES (name · times · net P&L — trust these numbers; a negative net is a cost, a positive net means those trades were net profitable):\n${ctx.mistakes
         .map(
           (m) =>
             `- ${m.name}: ${m.count}×, net ${m.totalPnl} (${m.totalPnl < 0 ? "cost" : m.totalPnl > 0 ? "net gain" : "flat"})`,
@@ -178,14 +178,14 @@ export function contextBlocks(ctx: AIUserContext): string {
   if (ctx.calibration && ctx.calibration.scale !== 1) {
     const c = ctx.calibration;
     blocks.push(
-      "ACCOUNT SCALE - this history has been RECALIBRATED. It was actually " +
+      "ACCOUNT SCALE — this history has been RECALIBRATED. It was actually " +
         `traded on a ${c.originalBalance} account and is now represented on a ` +
         `${c.currentBalance} account (${c.scale}× scale). Every monetary value ` +
-        "below is ALREADY expressed at the current scale - never convert them " +
+        "below is ALREADY expressed at the current scale — never convert them " +
         "yourself. Ratios (R multiple, risk %, win rate) and behaviour " +
         "(mistakes, rule adherence, streaks) are UNAFFECTED by recalibration: " +
         "never explain a change in them by the scale change. Do not claim the " +
-        "trader increased their risk just because dollar amounts grew - their " +
+        "trader increased their risk just because dollar amounts grew — their " +
         "relative risk is unchanged. Mention the recalibration only when the " +
         "question is about monetary amounts or account size.",
     );
@@ -195,7 +195,7 @@ export function contextBlocks(ctx: AIUserContext): string {
   }
   if (ctx.signals && Object.keys(ctx.signals).length) {
     blocks.push(
-      "BEHAVIOUR SIGNALS (precomputed by the deterministic engine - trust these " +
+      "BEHAVIOUR SIGNALS (precomputed by the deterministic engine — trust these " +
         "numbers and cite them; they are the evidence behind every diagnosis. " +
         "P&L values are in account currency, winRatePct and driftPct are " +
         `percentages):\n${JSON.stringify(ctx.signals)}`,
@@ -210,7 +210,7 @@ export function contextBlocks(ctx: AIUserContext): string {
       : "";
     blocks.push(
       `EDGE SCORE (precomputed 0-100 discipline score over the last ` +
-        `${ctx.edge.windowDays} traded days - measures behaviour, never PnL. ` +
+        `${ctx.edge.windowDays} traded days — measures behaviour, never PnL. ` +
         `Cite it but never recompute it. Weakest component: ` +
         `${ctx.edge.weakest ?? "none"}${subs ? ` | sub-scores: ${subs}` : ""}): ` +
         `${ctx.edge.score}`,
@@ -252,7 +252,7 @@ export function contextBlocks(ctx: AIUserContext): string {
     });
     blocks.push(
       "TRADE INTENT & REFLECTION (what this trader planned BEFORE each recent " +
-        "trade vs how they judged it AFTER - compare intent, execution and " +
+        "trade vs how they judged it AFTER — compare intent, execution and " +
         "result. A single instance is an observation, NEVER a pattern; only " +
         "generalize when the sample supports it):\n" +
         lines.join("\n"),
@@ -270,16 +270,16 @@ export function contextBlocks(ctx: AIUserContext): string {
   if (ctx.simulation) {
     // Le seul endroit d'ou une probabilite a le droit de venir. Le bloc porte
     // sa methode et sa taille d'echantillon pour que la reponse puisse dire
-    // d'ou sort le chiffre - « 62 % simule sur tes 140 trades », jamais
+    // d'ou sort le chiffre — « 62 % simule sur tes 140 trades », jamais
     // « 62 % de chances ».
     blocks.push(
-      "SIMULATION (produced by the deterministic Monte-Carlo engine - the ONLY " +
+      "SIMULATION (produced by the deterministic Monte-Carlo engine — the ONLY " +
         "source of any probability. Never recompute, never estimate another " +
         "one. passProbability and riskOfRuin are 0..1; medianPnl and " +
         "medianDrawdown are in account currency; sampleSize is how many real " +
-        "trades were resampled - say so when it is thin. When `scenario` is " +
+        "trades were resampled — say so when it is thin. When `scenario` is " +
         "present, this simulation answers the change the trader just asked " +
-        "about, not their saved setup - say which change it reflects):\n" +
+        "about, not their saved setup — say which change it reflects):\n" +
         JSON.stringify(ctx.simulation),
     );
   }

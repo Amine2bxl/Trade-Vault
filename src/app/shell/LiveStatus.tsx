@@ -5,7 +5,7 @@ import { getLiveStatus, subscribeLiveStatus } from "../store/liveSync";
 import { LIVE_STATUS_GRACE_MS, liveStatusMessage } from "./liveStatusMessage";
 
 /**
- * L'INDICATEUR DU DIRECT - muet tant que tout va bien.
+ * L'INDICATEUR DU DIRECT — muet tant que tout va bien.
  *
  * Il ne paraît que si le navigateur est hors ligne, ou si la synchro en
  * direct se reconnecte depuis plus de deux secondes après avoir fonctionné :

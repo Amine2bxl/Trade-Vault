@@ -3,7 +3,7 @@ import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 
 /**
- * L'ÉTOILE UNIQUE DES FAVORIS - même geste et même dessin sur le journal, la
+ * L'ÉTOILE UNIQUE DES FAVORIS — même geste et même dessin sur le journal, la
  * bibliothèque, les setups manqués et les fiches ouvertes.
  *
  * `stopPropagation` sur le clic ET le clavier : le bouton vit souvent dans une

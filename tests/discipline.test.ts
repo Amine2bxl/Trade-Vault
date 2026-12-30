@@ -9,7 +9,7 @@ import { isEntitled } from "../src/domain/entitlement";
  * L'import vient désormais de `domain/entitlement` et non plus de
  * `backend/require-pro` : la définition a été déplacée là pour que le serveur
  * et l'application partagent le MÊME prédicat. Le déplacement a un effet de
- * bord bienvenu - `require-pro` importe `@tanstack/react-start` et le client
+ * bord bienvenu — `require-pro` importe `@tanstack/react-start` et le client
  * Supabase, donc ce fichier de test ne pouvait pas s'exécuter sans un
  * `node_modules` complet, et il était silencieusement compté comme « erreur
  * entre les tests » plutôt que comme un échec.
@@ -49,7 +49,7 @@ describe("require-pro", () => {
  */
 const REQUIRE_PRO = readFileSync(resolve(import.meta.dir, "../src/backend/require-pro.ts"), "utf8");
 
-describe("require-pro - invariants de la garde serveur", () => {
+describe("require-pro — invariants de la garde serveur", () => {
   it("lit les colonnes dont dépend l'expiration de période", () => {
     // Sans `source` ni `current_period_end`, `isEntitled` ne peut PAS voir
     // qu'une période est écoulée : la requête doit les demander.
@@ -65,7 +65,7 @@ describe("require-pro - invariants de la garde serveur", () => {
   });
 
   it("échoue FERMÉ quand la base est illisible", () => {
-    // `error || !isEntitled(data)` - l'erreur de lecture doit refuser l'accès,
+    // `error || !isEntitled(data)` — l'erreur de lecture doit refuser l'accès,
     // jamais l'accorder. Un paywall qui s'ouvre pendant une panne n'est pas un
     // paywall.
     expect(REQUIRE_PRO).toContain(

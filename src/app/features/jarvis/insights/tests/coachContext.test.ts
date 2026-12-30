@@ -5,7 +5,7 @@ import { makeTrade } from "./fixtures";
 import type { Trade } from "@/app/types";
 
 /**
- * Sélection des signaux envoyés au coach - non-régression.
+ * Sélection des signaux envoyés au coach — non-régression.
  *
  * Les buckets sont triés par P&L croissant en amont. Une troncature naïve
  * (`slice(0, n)`) ne garde donc que les perdants : le contraste disparaît et,
@@ -15,7 +15,7 @@ import type { Trade } from "@/app/types";
  */
 
 /** Semaine type : lundi→jeudi gagnants, vendredis perdants. 3 trades minimum
- *  par jour - seuil d'émission de `computeBehaviorSignals`. */
+ *  par jour — seuil d'émission de `computeBehaviorSignals`. */
 function weekdayTrader(): Trade[] {
   const trades: Trade[] = [];
   const winners = ["2026-08-03", "2026-08-04", "2026-08-05", "2026-08-06"]; // lun→jeu
@@ -35,7 +35,7 @@ describe("keepExtremes", () => {
   });
 });
 
-describe("slimSignals - qualité du contexte", () => {
+describe("slimSignals — qualité du contexte", () => {
   it("conserve le jour perdant ET les jours gagnants (le contraste survit)", () => {
     const out = slimSignals(computeBehaviorSignals(weekdayTrader()));
     const byWeekday = out.byWeekday as SignalBucket[];
@@ -50,7 +50,7 @@ describe("slimSignals - qualité du contexte", () => {
   it("ne tronque plus les jours de semaine à 4 buckets", () => {
     const out = slimSignals(computeBehaviorSignals(weekdayTrader()));
     const byWeekday = out.byWeekday as SignalBucket[];
-    // 5 jours distincts atteignent le seuil - une troncature à 4 en perdrait un.
+    // 5 jours distincts atteignent le seuil — une troncature à 4 en perdrait un.
     expect(byWeekday.length).toBe(5);
   });
 

@@ -1,5 +1,5 @@
 /**
- * Métriques runtime IA - en mémoire (par instance serverless). Suffisant pour
+ * Métriques runtime IA — en mémoire (par instance serverless). Suffisant pour
  * le diagnostic et le taux de fallback ; la persistance multi-instance viendra
  * plus tard (points d'extension : coût estimé, agrégation).
  */

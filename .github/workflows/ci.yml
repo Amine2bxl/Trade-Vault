@@ -22,12 +22,12 @@ jobs:
       - run: bun install --frozen-lockfile
 
       # LA PORTE QUI MANQUAIT. La charte du projet exige quatre vérifications
-      # avant tout push - `tsc --noEmit`, `lint`, `build`, `test` - mais seules
+      # avant tout push — `tsc --noEmit`, `lint`, `build`, `test` — mais seules
       # trois tournaient ici. Le typecheck produisait 188 erreurs (types
       # Supabase générés en retard sur les migrations, `bun:test` sans
       # déclarations) : il était donc infranchissable, et personne ne l'avait
       # remis en état. C'est ce trou qui a laissé un appel à
-      # `.onConflict().ignore()` - une méthode qui n'existe pas - casser tous
+      # `.onConflict().ignore()` — une méthode qui n'existe pas — casser tous
       # les checkouts avec code promo en production.
       - run: bun run typecheck
 
@@ -41,7 +41,7 @@ jobs:
       #
       # Les dates métier du produit (série de discipline, compteur du jour,
       # fenêtres de période) sont celles du TRADER, pas celles de Greenwich.
-      # Une suite qui ne tourne qu'en UTC ne peut pas voir la différence - et
+      # Une suite qui ne tourne qu'en UTC ne peut pas voir la différence — et
       # c'est ce qui a laissé passer vingt-quatre `toISOString().slice(0, 10)`
       # qui décalaient la journée d'un cran pour tout le continent américain.
       #
@@ -52,7 +52,7 @@ jobs:
 
   # Les garanties de facturation et de quota vivent dans du SQL : un verrou de
   # ligne sur `promo_codes`, un `on conflict … where` sur `subscriptions`, deux
-  # déclencheurs `before insert`. Aucun test TypeScript ne peut les observer -
+  # déclencheurs `before insert`. Aucun test TypeScript ne peut les observer —
   # il faut un vrai Postgres, et pour la concurrence, deux vraies sessions.
   #
   # Job SÉPARÉ pour que son échec se lise comme ce qu'il est : une régression de

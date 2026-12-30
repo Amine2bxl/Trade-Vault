@@ -16,14 +16,14 @@ import { onResync, onTable } from "../store/liveSync";
 // Subscription state + billing actions for the signed-in user.
 //
 // The row itself is written only by the server (signup trigger, Stripe and
-// crypto webhooks) - the client just reads it and calls the /api/billing
+// crypto webhooks) — the client just reads it and calls the /api/billing
 // endpoints, which redirect to Stripe Checkout / Billing Portal / Coinbase
 // Commerce hosted pages.
 
 export type { Plan, PaidPlan, Tier } from "@/domain/plans";
 // Le statut et la source sont décrits par `domain/entitlement`, qui est aussi
 // ce que lit le serveur : deux définitions de « qui a accès » se seraient
-// séparées à la première évolution - et `source` avait DÉJÀ divergé, la valeur
+// séparées à la première évolution — et `source` avait DÉJÀ divergé, la valeur
 // `promo` étant écrite en base sans exister dans ce type.
 export type { SubStatus, SubSource } from "@/domain/entitlement";
 
@@ -47,7 +47,7 @@ export interface UseSubscription {
   tier: Tier;
   /** L'accès à une capacité gardée (le palier du dessus donne toujours accès). */
   can: (capability: Capability) => boolean;
-  /** Le palier minimum qui ouvre cette capacité - pour le libellé du cadenas. */
+  /** Le palier minimum qui ouvre cette capacité — pour le libellé du cadenas. */
   requiredTier: (capability: Capability) => Tier;
   /** Nombre de comptes de trading autorisés par le palier courant. */
   accountLimit: number;
@@ -90,7 +90,7 @@ let cachedFor: string | null = null;
 let cachedRow: Subscription | null = null;
 let inFlight: Promise<Subscription | null> | null = null;
 
-/** Vide le cache - après un checkout, une reprise, ou un changement d'utilisateur. */
+/** Vide le cache — après un checkout, une reprise, ou un changement d'utilisateur. */
 export function invalidateSubscription(): void {
   cachedFor = null;
   cachedRow = null;
@@ -99,7 +99,7 @@ export function invalidateSubscription(): void {
 
 /* EN DIRECT : un paiement validé (webhook), une résiliation ou un code promo
    appliqué ailleurs change la ligne `subscriptions`. Branché UNE fois pour
-   tout le module - vingt composants utilisent ce hook, ils ne doivent pas
+   tout le module — vingt composants utilisent ce hook, ils ne doivent pas
    relancer vingt requêtes : le cache est vidé une fois, et chaque instance
    relit en partageant la même promesse. */
 const SUBSCRIPTION_CHANGED = "tv:subscription-changed";

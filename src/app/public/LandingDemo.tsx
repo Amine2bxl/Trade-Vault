@@ -1,20 +1,19 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { BrandWord } from "@/shared/ui/Brand";
-import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { Bot, X, ArrowRight, ArrowLeft, Play, CheckCircle2 } from "lucide-react";
 import { cn } from "@/shared/ui/cn";
+import logoSrc from "@/assets/tradevault-logo-128.png";
 // `demoBar` / `demoProgress` vivent dans la feuille de la landing, pas dans le
 // CSS global : la démo est aussi montée par /demo et /demo-site, qui
-// n'importent pas Landing.tsx - d'où cet import ici plutôt que là-bas.
+// n'importent pas Landing.tsx — d'où cet import ici plutôt que là-bas.
 import "./landing/landing.css";
 
 /**
- * LandingDemo - la démo « voir l'app en action ».
+ * LandingDemo — la démo « voir l'app en action ».
  *
  * Deux modes, un seul composant, ZÉRO personnalisation (aucune donnée user) :
  *   - mode "video"  : lecture automatique qui boucle comme un GIF, chaque
  *                     écran un mockup animé d'une feature.
- *   - mode "guide"  : tour guidé - l'utilisateur avance écran par écran avec
+ *   - mode "guide"  : tour guidé — l'utilisateur avance écran par écran avec
  *                     « Suivant », dans l'ordre des features, et ne peut rien
  *                     modifier.
  * Entièrement local : mockups statiques animés, aucune dépendance externe.
@@ -42,7 +41,7 @@ const SLIDES: Slide[] = [
   {
     id: "journal",
     title: "Journalise chaque trade",
-    desc: "Setup, R-multiple, erreurs - chaque trade est enregistré en 45 secondes.",
+    desc: "Setup, R-multiple, erreurs — chaque trade est enregistré en 45 secondes.",
     tagline: "Chaque trade compte",
     body: <JournalMock />,
   },
@@ -101,7 +100,10 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
   return (
     <div className="fixed inset-0 z-[var(--tv-z-overlay)] flex items-center justify-center p-3 sm:p-6">
       {/* Backdrop flouté */}
-      <div className="absolute inset-0 bg-black/85 animate-fade-in" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/80 backdrop-blur-md animate-fade-in"
+        onClick={onClose}
+      />
 
       {/* Panneau */}
       <div className="relative w-full max-w-3xl max-h-[92dvh] overflow-hidden rounded-3xl border border-white/[0.08] bg-[var(--tv-plate-2)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] animate-slide-in flex flex-col">
@@ -109,11 +111,17 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
         <div className="flex items-center justify-between px-5 py-4 border-b border-white/[0.06]">
           <div className="flex items-center gap-2.5">
             <span className="relative">
-              <span className="absolute -inset-1 rounded-xl bg-white/20 blur-md" />
-              <TradeVaultSymbol size={28} className="relative w-7 h-7" title="TradeVault" />
+              <span className="absolute -inset-1 rounded-xl bg-cyan-500/30 blur-md" />
+              <img
+                src={logoSrc}
+                alt="TradeVault"
+                width={28}
+                height={28}
+                className="relative w-7 h-7 rounded-lg"
+              />
             </span>
             <div className="leading-none">
-              <BrandWord className="block text-[13px] text-white" />
+              <div className="text-sm font-bold text-white tracking-tight">TradeVault</div>
               <div className="text-[10px] text-slate-500 mt-0.5">
                 {mode === "video" ? "Démo · vue d'ensemble" : "Découverte guidée"}
               </div>
@@ -150,8 +158,8 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
               {i === idx && playing && (
                 <div className="h-full bg-[var(--tv-accent)] animate-[demoProgress_4.2s_linear_forwards]" />
               )}
-              {i === idx && !playing && <div className="h-full bg-white/70" />}
-              {i < idx && <div className="h-full bg-white/40" />}
+              {i === idx && !playing && <div className="h-full bg-cyan-500/70" />}
+              {i < idx && <div className="h-full bg-cyan-500/40" />}
             </div>
           ))}
         </div>
@@ -159,8 +167,8 @@ export function LandingDemo({ mode, onClose }: { mode: Mode; onClose: () => void
         {/* Contenu */}
         <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6">
           <div key={slide.id} className="animate-fade-in-up">
-            <div className="tv-label flex items-center gap-2 text-white/80 mb-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-white/10" />
+            <div className="tv-label flex items-center gap-2 text-cyan-400/80 mb-1.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
               {slide.tagline}
             </div>
             <h2 className="text-sm sm:text-2xl font-bold text-white tracking-tight">
@@ -223,7 +231,7 @@ function DashboardMock() {
     <div className="space-y-3">
       <div className="grid grid-cols-3 gap-2.5">
         <StatCard label="P&L du jour" value="+$1,240" color="text-emerald-400" />
-        <StatCard label="Win rate" value="64%" color="text-white" />
+        <StatCard label="Win rate" value="64%" color="text-cyan-300" />
         <StatCard label="Trades" value="12" color="text-white" />
       </div>
       {/* Sparkline */}
@@ -239,10 +247,10 @@ function DashboardMock() {
         </div>
       </div>
       {/* Objectif mensuel */}
-      <div className="rounded-xl border border-white/15 bg-white/[0.03] p-3.5">
+      <div className="rounded-xl border border-cyan-500/15 bg-cyan-500/[0.05] p-3.5">
         <div className="flex items-center justify-between text-[11px] mb-2">
           <span className="text-slate-400">Objectif mensuel</span>
-          <span className="text-white font-bold">+6.2% / +8%</span>
+          <span className="text-cyan-300 font-bold">+6.2% / +8%</span>
         </div>
         <div className="h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
           <div className="h-full w-[78%] rounded-full bg-[var(--tv-accent)]" />
@@ -285,7 +293,7 @@ function JournalMock() {
             <div
               className={cn(
                 "tv-figure tv-figure-secondary text-[10px]",
-                r.win ? "text-white/80" : "text-red-300/80",
+                r.win ? "text-emerald-300/80" : "text-red-300/80",
               )}
             >
               {r.p}
@@ -316,7 +324,7 @@ function AnalyticsMock() {
                 className={cn(
                   "w-full rounded-t",
                   x.w
-                    ? "bg-gradient-to-t from-white/20 to-white/70"
+                    ? "bg-gradient-to-t from-emerald-600/40 to-emerald-400/80"
                     : "bg-gradient-to-t from-red-600/40 to-red-400/80",
                 )}
                 style={{ height: `${x.v}%`, animation: `demoBar 0.6s ${i * 0.08}s both` }}
@@ -328,7 +336,7 @@ function AnalyticsMock() {
       </div>
       <div className="grid grid-cols-2 gap-2.5">
         <StatCard label="Profit factor" value="1.84" color="text-emerald-400" />
-        <StatCard label="R-multiple moyen" value="+1.6R" color="text-white" />
+        <StatCard label="R-multiple moyen" value="+1.6R" color="text-cyan-300" />
       </div>
     </div>
   );
@@ -343,7 +351,7 @@ function JarvisMock() {
         </div>
         <div className="max-w-[85%] rounded-2xl rounded-bl-md bg-white/[0.04] border border-white/[0.08] px-3.5 py-2.5 text-[12px] text-slate-200 leading-relaxed">
           <b className="text-white">Série de pertes</b> : 3 pertes consécutives après une victoire.
-          Ton risque après perte augmente de 42 % - c'est le pattern qui te coûte le plus.
+          Ton risque après perte augmente de 42 % — c'est le pattern qui te coûte le plus.
         </div>
       </div>
       <div className="flex items-end gap-2 justify-end">
@@ -351,8 +359,8 @@ function JarvisMock() {
           Comment je stoppe ça demain ?
         </div>
       </div>
-      <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3.5 py-3">
-        <div className="tv-label text-white/80 mb-1">Mission du jour</div>
+      <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/[0.05] px-3.5 py-3">
+        <div className="tv-label text-cyan-400/80 mb-1">Mission du jour</div>
         <div className="text-[12px] text-slate-200 leading-relaxed">
           Max 2 trades · taille fixe · stop après 1 perte. À revérifier ce soir.
         </div>

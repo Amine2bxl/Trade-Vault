@@ -2,9 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   badgeLabel,
   createPersistAdapter,
-  groupRepeats,
   notificationDedupKey,
-  notificationTopic,
   planArchive,
   shouldClosePopup,
   shouldInterrupt,
@@ -40,59 +38,6 @@ describe("la boîte s'entretient : expiration et doublons", () => {
       n("d", "discipline_success", at(1), "Armed", "4 rules"),
     ]);
     expect(out.sort()).toEqual(["b", "c"]);
-  });
-});
-
-describe("la même alerte ne revient pas sur plusieurs lignes", () => {
-  const alert = (id: string, kind: string, daysAgo: number, dedupKey: string, body = id) => ({
-    ...n(id, kind, at(daysAgo), `titre ${id}`, body),
-    data: { dedupKey },
-  });
-
-  test("le sujet ignore la période et les comptes, pas le fait signalé", () => {
-    const topic = (kind: string, dedupKey: string) =>
-      notificationTopic({ kind: kind as never, title: "t", body: "b", data: { dedupKey } });
-    expect(topic("risk_max_loss", "risk_leak:FOMO:2026-10-12")).toBe(
-      topic("risk_max_loss", "risk_leak:FOMO:2026-10-19"),
-    );
-    expect(topic("risk_loss_streak", "risk_loss_streak:3:2026-10-12")).toBe(
-      topic("risk_loss_streak", "risk_loss_streak:4:2026-10-13"),
-    );
-    expect(topic("risk_max_loss", "risk_leak:FOMO:2026-10-12")).not.toBe(
-      topic("risk_max_loss", "risk_leak:Revenge:2026-10-12"),
-    );
-    // Un bilan et une annonce parlent chacun d'un autre jour.
-    expect(topic("weekly_review", "weekly_review:2026-10-12")).toBeNull();
-    expect(topic("economic_event", "economic_event:12:60")).toBeNull();
-  });
-
-  test("à lire : seule la plus récente, même quand les chiffres ont bougé", () => {
-    const out = planArchive([
-      alert("neuve", "risk_max_loss", 1, "risk_leak:FOMO:2026-10-19"),
-      alert("vieille", "risk_max_loss", 8, "risk_leak:FOMO:2026-10-12"),
-      alert("autre", "risk_max_loss", 8, "risk_leak:Revenge:2026-10-12"),
-      alert("bilan-1", "weekly_review", 1, "weekly_review:2026-10-19"),
-      alert("bilan-2", "weekly_review", 6, "weekly_review:2026-10-12"),
-    ]);
-    expect(out).toEqual(["vieille"]);
-  });
-
-  test("à l'écran : une ligne, ses fois précédentes, et rien de perdu", () => {
-    const full = (x: ReturnType<typeof alert>, readAt: string | null = null) =>
-      ({ ...x, readAt }) as never as Parameters<typeof groupRepeats>[0][number];
-    const list = [
-      full(alert("a3", "discipline_warning", 0, "discipline_warning:max_trades"), at(0)),
-      full(alert("b", "daily_review", 1, "daily_review:2026-10-18")),
-      full(alert("a1", "discipline_warning", 2, "discipline_warning:max_trades")),
-      full(alert("a2", "discipline_warning", 1, "discipline_warning:max_trades"), at(1)),
-    ];
-    const groups = groupRepeats(list);
-    expect(groups.map((g) => [g.n.id, ...g.earlier.map((e) => e.id)])).toEqual([
-      ["a3", "a2", "a1"],
-      ["b"],
-    ]);
-    // `a1` n'est pas lue : la ligne le dit encore.
-    expect(groups[0].n.readAt).toBeNull();
   });
 });
 

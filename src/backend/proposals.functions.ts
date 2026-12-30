@@ -2,11 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { validateProposal } from "@/modules/patterns/proposalSchemas";
-import { addRule, planAfterRulesEdit } from "@/domain/planRules";
-import type { RuleKind } from "@/domain/ruleCheck";
 
 /**
- * L'acceptation d'une proposition - LA seule voie d'écriture de Jarvis.
+ * L'acceptation d'une proposition — LA seule voie d'écriture de Jarvis.
  *
  * Jarvis ne modifie jamais les données du trader. Il dépose une ligne en
  * attente ; c'est CE fichier, côté serveur, après un accord explicite, qui
@@ -83,8 +81,11 @@ export const acceptProposal = createServerFn({ method: "POST" })
       rationale: proposal.rationale,
     });
     if (!check.ok) {
-      // Refus JOURNALISÉ et rien de créé - l'exigence explicite du spec.
-      console.error("[proposals] rejected on accept", check.reason);
+      // Refus JOURNALISÉ et rien de créé — l'exigence explicite du spec.
+      console.error("[proposals] rejected on accept", {
+        id: proposal.id,
+        reason: check.reason,
+      });
       return { ok: false, appliedRef: null, reason: check.reason };
     }
 
@@ -93,7 +94,7 @@ export const acceptProposal = createServerFn({ method: "POST" })
     // La lecture de `status` plus haut n'engage à rien : entre elle et
     // l'écriture, une seconde requête peut passer. Un double-clic, ou le même
     // écran ouvert sur deux appareils, créait DEUX règles de trading pour une
-    // seule proposition - et le trader se retrouvait avec un doublon qu'il
+    // seule proposition — et le trader se retrouvait avec un doublon qu'il
     // n'avait jamais accepté deux fois.
     //
     // `update … where status = 'pending'` est un test-et-pose : la première
@@ -118,7 +119,7 @@ export const acceptProposal = createServerFn({ method: "POST" })
     const appliedRef = await applyAction(sb, userId, proposal.action_type, check.value);
     if (!appliedRef) {
       // L'action n'a rien créé : on REND la proposition. La laisser `accepted`
-      // sans `applied_ref` la rendrait morte - ni appliquée, ni réessayable.
+      // sans `applied_ref` la rendrait morte — ni appliquée, ni réessayable.
       await sb
         .from("agent_proposals")
         .update({ status: "pending", decided_at: null })
@@ -138,7 +139,7 @@ export const acceptProposal = createServerFn({ method: "POST" })
  * DEUX TYPES D'ACTION SEULEMENT pour l'instant : une règle de trading et un
  * item de checklist. Les quatre autres (`create_goal`, `create_mission`,
  * `add_tag`, `add_note`) sont déclarés dans le schéma mais rendent `null` ici,
- * et le moteur n'en émet pas - plutôt que d'écrire quatre chemins de création
+ * et le moteur n'en émet pas — plutôt que d'écrire quatre chemins de création
  * non testés pour des propositions que rien ne produit encore.
  */
 
@@ -157,24 +158,22 @@ async function applyAction(
     };
     const { data } = await sb
       .from("profiles")
-      .select("trading_rules, trading_plan")
+      .select("trading_rules")
       .eq("id", userId)
       .maybeSingle();
     const rules = Array.isArray(data?.trading_rules) ? data.trading_rules : [];
     const id = crypto.randomUUID();
-    const next = addRule(rules, {
-      id,
-      kind: (metric === "none" ? "custom" : metric) as RuleKind,
-      value: threshold === undefined ? "" : String(threshold),
-      text,
-      enabled: true,
-    });
-    const plan = data?.trading_plan;
-    const patch: Record<string, unknown> = { trading_rules: next };
-    if (plan && typeof plan === "object" && !Array.isArray(plan)) {
-      patch.trading_plan = planAfterRulesEdit(plan, rules, next);
-    }
-    await sb.from("profiles").update(patch).eq("id", userId);
+    const next = [
+      ...rules,
+      {
+        id,
+        kind: metric === "none" ? "custom" : metric,
+        value: threshold === undefined ? "" : String(threshold),
+        text,
+        enabled: true,
+      },
+    ];
+    await sb.from("profiles").update({ trading_rules: next }).eq("id", userId);
     return `trading_rule:${id}`;
   }
 

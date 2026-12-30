@@ -1,5 +1,5 @@
 /**
- * INGESTION DES PLATEFORMES DE BACKTEST - endpoints HTTP appelés par
+ * INGESTION DES PLATEFORMES DE BACKTEST — endpoints HTTP appelés par
  * l'extension Chrome (`extension/`), jamais par l'interface.
  *
  * Pourquoi le rôle de service ici, alors qu'il est réservé aux crons et aux
@@ -59,7 +59,7 @@ const json = (body: unknown, status = 200) =>
 
 const fail = (error: string, status: number) => json({ error }, status);
 
-/** 32 octets aléatoires en base64url - 43 caractères. */
+/** 32 octets aléatoires en base64url — 43 caractères. */
 export function randomSecret(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes))
@@ -350,7 +350,7 @@ export async function handlePlatformEvents(request: Request): Promise<Response> 
 
 /**
  * Le chemin d'une capture : déterministe (un renvoi la remplace), dans UN seul
- * dossier par utilisateur - `list()` n'est pas récursif, et la suppression de
+ * dossier par utilisateur — `list()` n'est pas récursif, et la suppression de
  * compte doit pouvoir le vider sans connaître chaque site.
  */
 export async function screenshotPath(
@@ -463,7 +463,7 @@ export async function handlePlatformAccounts(request: Request): Promise<Response
 }
 
 /**
- * Change le compte de la connexion - un des comptes DU TRADER seulement (choix
+ * Change le compte de la connexion — un des comptes DU TRADER seulement (choix
  * du propriétaire : tous ses comptes, réels compris). Les trades clos ensuite
  * y arrivent ; ceux déjà au journal ne bougent pas.
  */
@@ -538,7 +538,7 @@ export async function handlePlatformTrades(request: Request): Promise<Response> 
     .eq("account_id", caller.accountId);
   if (one) query = query.eq("id", one);
   if (range) query = query.gte("trade_date", range.from).lte("trade_date", range.to);
-  // shortcut: 1 000 trades par mois au plus - paginer si un compte y arrive.
+  // shortcut: 1 000 trades par mois au plus — paginer si un compte y arrive.
   const { data, error } = await query
     .order("created_at", { ascending: false })
     .limit(range ? 1000 : 50);
@@ -588,7 +588,7 @@ const REASONS: readonly string[] = PLAN_REASONS;
 const text = (v: unknown, max: number) =>
   typeof v === "string" && v.length <= max ? v.trim() : null;
 
-/** Plafond d'un risque saisi à la relecture ($) - au-delà, une faute de frappe. */
+/** Plafond d'un risque saisi à la relecture ($) — au-delà, une faute de frappe. */
 export const MAX_REVIEW_RISK = 10_000_000;
 
 /**
@@ -627,7 +627,7 @@ export interface ReviewInput {
 const ID_RE = /^[A-Za-z0-9_.:-]{1,120}$/;
 
 /**
- * VALIDE une revue reçue de l'extension - frontière de confiance. Seuls les
+ * VALIDE une revue reçue de l'extension — frontière de confiance. Seuls les
  * champs FOURNIS seront écrits : la fenêtre de revue n'envoie que qualité,
  * plan et notes, et ne doit jamais effacer le setup ou les erreurs saisis
  * dans l'app.
@@ -693,7 +693,7 @@ export function parseReview(body: Record<string, unknown> | undefined): ReviewIn
 }
 
 /**
- * La revue d'un backtest : le JUGEMENT du trader (qualité, plan, notes - et,
+ * La revue d'un backtest : le JUGEMENT du trader (qualité, plan, notes — et,
  * depuis le panneau, setup, erreurs, confiance), jamais l'exécution. Le trade
  * doit être un backtest DU trader. Revue commencée sur un trade « à relire »
  * mais relu entre-temps ailleurs : 409 `conflict`, la version de TradeVault

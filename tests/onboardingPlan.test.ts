@@ -19,12 +19,12 @@ import { EMPTY_PLAN } from "../src/app/trading/tradingPlan";
 import { readSource, stripComments } from "./helpers/source";
 
 /**
- * L'ONBOARDING RECONFIGURE L'APPLICATION - ce fichier garde ce contrat.
+ * L'ONBOARDING RECONFIGURE L'APPLICATION — ce fichier garde ce contrat.
  *
  * Chaque réponse doit produire un réglage réel (compte, règles, profil lu par
  * la checklist et par Jarvis), dans le VOCABULAIRE que ces consommateurs
  * lisent déjà. Le bug que la refonte ferme : l'ancien écran « faiblesses »
- * était à choix multiple et enregistrait « emotions, overtrading » - la
+ * était à choix multiple et enregistrait « emotions, overtrading » — la
  * checklist compare `pain` par égalité, aucun de ses blocs ne se déclenchait.
  */
 
@@ -104,20 +104,6 @@ describe("les garde-fous proposés", () => {
     expect(again.filter((r) => r.id === "onb-max-risk")).toHaveLength(1);
   });
 
-  test("une limite répondue remplace celle du trader, jamais deux du même type", () => {
-    const mine = {
-      id: "r1",
-      kind: "max_trades_day" as const,
-      value: "9",
-      text: "Max 9",
-      enabled: true,
-    };
-    const rules = buildRules(base.guardrails, texts, String, [mine]);
-    expect(rules.filter((r) => r.kind === "max_trades_day")).toHaveLength(1);
-    const skipped = buildRules({ ...base.guardrails, maxTrades: null }, texts, String, [mine]);
-    expect(skipped.find((r) => r.id === "r1")).toBeDefined();
-  });
-
   test("un garde-fou désactivé n'écrit aucune règle", () => {
     expect(
       buildRules(
@@ -168,7 +154,7 @@ describe("la séquence elle-même", () => {
 
   test("n'affiche aucun chiffre de performance inventé au lancement", () => {
     // L'ancien lancement montrait un P&L, un profit factor « 1.84 » et
-    // « 18 jours » - pour un compte qui n'avait pas encore un seul trade.
+    // « 18 jours » — pour un compte qui n'avait pas encore un seul trade.
     const code = stripComments(src);
     expect(code).not.toContain("1.84");
     expect(code).not.toContain("previewPnl");
@@ -191,7 +177,7 @@ describe("la séquence elle-même", () => {
 });
 
 /**
- * CHAQUE RÉPONSE ARRIVE QUELQUE PART - le contrat de la seconde passe.
+ * CHAQUE RÉPONSE ARRIVE QUELQUE PART — le contrat de la seconde passe.
  *
  * Avant : la calibration annonçait « construction de ta checklist » et rien
  * n'était écrit pour elle ; l'Edge Score ignorait le risque max choisi (il lit
@@ -201,7 +187,7 @@ describe("la séquence elle-même", () => {
 describe("le reste de l'application reçoit les réponses", () => {
   const money = (n: number) => `$${n.toLocaleString("en-US")}`;
   const planTexts = {
-    mission: "Pass my challenge - Hit the target, keep every rule",
+    mission: "Pass my challenge — Hit the target, keep every rule",
     markets: ["Futures"],
     sessions: "09:30 · New York",
     preMarket: "Checklist first.",
@@ -225,12 +211,12 @@ describe("le reste de l'application reçoit les réponses", () => {
       ...structuredClone(EMPTY_PLAN),
       mission: "Ma mission à moi",
       markets: ["NQ"],
-      sessions: "10:00-11:00",
+      sessions: "10:00–11:00",
     };
     const plan = planFromAnswers(base, mine, planTexts);
     expect(plan.mission).toBe("Ma mission à moi");
     expect(plan.markets).toEqual(["NQ"]);
-    expect(plan.sessions).toBe("10:00-11:00");
+    expect(plan.sessions).toBe("10:00–11:00");
     // …mais les chiffres viennent d'être choisis : ils font foi.
     expect(plan.risk.maxRiskPerTradePct).toBe("0.5");
   });
@@ -253,7 +239,7 @@ describe("le reste de l'application reçoit les réponses", () => {
     expect(cfg.fomo.length).toBe(4);
   });
 
-  test("Jarvis retient le terrain, l'engagement daté et le ton - sans doublon du profil", () => {
+  test("Jarvis retient le terrain, l'engagement daté et le ton — sans doublon du profil", () => {
     const mem = memoriesFromAnswers(base, money, "2026-10-18");
     const byKey = Object.fromEntries(mem.map((m) => [m.key, m]));
     expect(byKey["onb:arena"].content).toContain("prop firm evaluation with Apex");

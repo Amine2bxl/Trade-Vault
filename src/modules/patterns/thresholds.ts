@@ -5,7 +5,7 @@
  * noir sur blanc dans le spec : *un trader qui change de comportement à cause
  * d'une corrélation fausse observée sur douze séances est activement abîmé par
  * le produit*. Ces constantes vivent donc dans un fichier à elles, importées
- * par chaque détecteur, plutôt que recopiées à côté de chaque comparaison - la
+ * par chaque détecteur, plutôt que recopiées à côté de chaque comparaison — la
  * recopie finit toujours par diverger, et ici diverger veut dire mentir.
  *
  * Trois règles, sans exception :
@@ -35,7 +35,7 @@ export const DISMISS_DAYS = 30;
  *
  * Un `n` suffisant protège d'un petit échantillon. Il ne protège en RIEN d'un
  * grand nombre de comparaisons. Quatre détecteurs qui balaient chacun
- * plusieurs tranches - familles, créneaux horaires, jours - finissent par en
+ * plusieurs tranches — familles, créneaux horaires, jours — finissent par en
  * trouver une qui paraît extrême par le seul jeu du hasard. Remonter la plus
  * forte revient alors à publier le maximum d'un bruit, pas un motif.
  *
@@ -44,7 +44,7 @@ export const DISMISS_DAYS = 30;
  * 1. Un écart MINIMUM en valeur absolue. Une famille à 26 % des pertes quand
  *    la référence est 25 % franchit tous les seuils de taille et ne veut rien
  *    dire. Sous ces planchers, le détecteur se tait.
- * 2. `Evidence.comparisons` - le nombre de tranches examinées voyage AVEC le
+ * 2. `Evidence.comparisons` — le nombre de tranches examinées voyage AVEC le
  *    résultat. Un écart trouvé en regardant vingt tranches ne se lit pas comme
  *    le même écart trouvé en en regardant une.
  *
@@ -55,7 +55,7 @@ export const DISMISS_DAYS = 30;
  * un réglage.
  */
 
-/** Écart minimum sur une PART (0-1) : 15 points de pourcentage au-dessus de la
+/** Écart minimum sur une PART (0–1) : 15 points de pourcentage au-dessus de la
  *  référence pour qu'une famille soit signalée. */
 export const MIN_SHARE_DELTA = 0.15;
 
@@ -77,7 +77,7 @@ export interface NotEnough {
   n: number;
   /** Combien il en faut. */
   required: number;
-  /** Combien il en manque - jamais négatif. */
+  /** Combien il en manque — jamais négatif. */
   missing: number;
 }
 

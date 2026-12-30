@@ -1,4 +1,4 @@
-/** Le trade et ses statistiques - SOURCE UNIQUE du type (`app/types.ts` le ré-exporte). */
+/** Le trade et ses statistiques — SOURCE UNIQUE du type (`app/types.ts` le ré-exporte). */
 
 export type TradeDirection = "long" | "short" | "be";
 
@@ -15,19 +15,17 @@ export interface Trade {
   setupQuality: number;
   notes: string;
   screenshots: string[];
-  /** Fichiers joints (PDF, CSV, texte…) - D-051. Absent sur les anciens trades. */
-  attachments?: TradeAttachment[];
   entryTime: string;
   exitTime: string;
   confluences: string[];
   confidence: number;
-  /** Maximum Adverse Excursion in $ - worst unrealized drawdown during the trade (optional) */
+  /** Maximum Adverse Excursion in $ — worst unrealized drawdown during the trade (optional) */
   mae?: number | null;
-  /** Maximum Favorable Excursion in $ - best unrealized profit during the trade (optional) */
+  /** Maximum Favorable Excursion in $ — best unrealized profit during the trade (optional) */
   mfe?: number | null;
   /** Slippage in $ (optional, mostly populated by broker imports) */
   slippage?: number | null;
-  /** Demo trade inserted by onboarding - badged "Example" until the user edits it */
+  /** Demo trade inserted by onboarding — badged "Example" until the user edits it */
   isExample?: boolean;
   /**
    * Le compte de trading auquel ce trade appartient.
@@ -36,7 +34,7 @@ export interface Trade {
    * `tradeToRow` lisait `getActiveAccountId()` à chaque enregistrement, y
    * compris lors d'une MODIFICATION : corriger une note sur un trade du compte
    * A pendant que le compte B était sélectionné déplaçait silencieusement ce
-   * trade vers B - il disparaissait de son compte d'origine sans que rien ne le
+   * trade vers B — il disparaissait de son compte d'origine sans que rien ne le
    * signale. Absent (import, création) : le compte actif s'applique, ce qui est
    * le comportement voulu à la CRÉATION.
    */
@@ -48,7 +46,7 @@ export interface Trade {
   // le formulaire (« 2 contrats, 18 012,25 → 18 031,50 ») et pour que le trader
   // puisse vérifier ce que le broker a réellement exécuté.
 
-  /** Nombre de contrats (ou de lots) - la taille maximale de la position. */
+  /** Nombre de contrats (ou de lots) — la taille maximale de la position. */
   quantity?: number | null;
   /** Prix moyen d'entrée (prix de MARCHÉ : jamais recalibré). */
   entryPrice?: number | null;
@@ -56,7 +54,7 @@ export interface Trade {
   exitPrice?: number | null;
   /** Commissions et frais en monnaie du compte, déjà déduits de `pnl`. */
   fees?: number | null;
-  /** Broker d'origine (`tradovate`…) - absent pour une saisie manuelle. */
+  /** Broker d'origine (`tradovate`…) — absent pour une saisie manuelle. */
   broker?: string | null;
   /** Identifiant STABLE du trade chez le broker : la clé de déduplication. */
   externalId?: string | null;
@@ -105,32 +103,6 @@ export interface Trade {
   currentTakeProfit?: number | null;
 }
 
-/** Un fichier joint à un trade : le chemin Storage et sa fiche lisible. */
-export interface TradeAttachment {
-  path: string;
-  name: string;
-  size: number;
-  type: string;
-}
-
-/** Relit une valeur jsonb quelconque en liste propre de pièces jointes. */
-export function normalizeAttachments(value: unknown): TradeAttachment[] {
-  if (!Array.isArray(value)) return [];
-  const out: TradeAttachment[] = [];
-  for (const item of value) {
-    if (!item || typeof item !== "object") continue;
-    const o = item as Record<string, unknown>;
-    if (typeof o.path !== "string" || !o.path) continue;
-    out.push({
-      path: o.path,
-      name: typeof o.name === "string" && o.name ? o.name : o.path.split("/").pop() || "file",
-      size: typeof o.size === "number" && Number.isFinite(o.size) ? o.size : 0,
-      type: typeof o.type === "string" ? o.type : "",
-    });
-  }
-  return out;
-}
-
 export type TradeSource = "manual" | "csv" | "broker" | "copy" | "backtest";
 /** `platform_stop` : stop initial relevé sur la plateforme de backtest. */
 export type RiskSource = "user" | "csv" | "broker_stop" | "broker_default" | "platform_stop";
@@ -144,11 +116,6 @@ export interface TradeStats {
   breakEven: number;
   avgWin: number;
   avgLoss: number;
-  /** Somme des gagnants et des perdants décisifs, en valeur absolue. */
-  grossProfit: number;
-  grossLoss: number;
-  /** Gagnant moyen / perdant moyen ; null tant qu'il manque l'un des deux. */
-  payoffRatio: number | null;
   /** Gains bruts / pertes brutes ; null si aucune perte observée. */
   profitFactor: number | null;
   maxDrawdown: number;
@@ -186,7 +153,7 @@ export type RiskEvidence = Pick<Trade, "pnl" | "riskAmount" | "broker" | "review
   Partial<Pick<Trade, "riskSource">>;
 
 /**
- * LE RISQUE INITIAL EST-IL UNE DONNÉE EXPLOITABLE ? - définition UNIQUE du
+ * LE RISQUE INITIAL EST-IL UNE DONNÉE EXPLOITABLE ? — définition UNIQUE du
  * produit, partagée par le client, le serveur et Jarvis.
  *
  * Sept écrans recalculaient chacun leur propre règle : Analytics et le
@@ -212,7 +179,7 @@ export function hasMeasuredRisk(
 }
 
 /**
- * Le R RÉALISÉ d'un trade - P&L net / risque initial - ou `null` s'il n'est
+ * Le R RÉALISÉ d'un trade — P&L net / risque initial — ou `null` s'il n'est
  * pas mesurable. `null` n'est jamais 0R : un trade sans risque connu n'a pas
  * de multiple, il n'a pas un multiple nul.
  */

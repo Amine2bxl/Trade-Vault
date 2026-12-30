@@ -7,12 +7,12 @@ import {
 } from "../checklistStreak";
 
 /**
- * Série de checklist - non-régression.
+ * Série de checklist — non-régression.
  *
  * Les deux règles produit (week-ends neutres, sursis du jour courant) sont ce
  * qui sépare une mécanique motivante d'une mécanique punitive. Une série qui
  * casse à tort décourage exactement le comportement qu'elle est censée
- * renforcer - d'où une couverture serrée de ces deux cas.
+ * renforcer — d'où une couverture serrée de ces deux cas.
  */
 
 const USER = "u1";
@@ -28,7 +28,7 @@ function storeWith(doneDays: string[], extra: Record<string, string> = {}): Chec
 // 08-09 dimanche).
 //
 // CONSTRUITS EN HEURE LOCALE, pas en UTC. La série est datée dans le fuseau du
-// trader - c'est la même date que celle sous laquelle la page Checklist écrit
+// trader — c'est la même date que celle sous laquelle la page Checklist écrit
 // ses clés. Un repère écrit `"2026-08-05T12:00:00Z"` désigne, pour un trader à
 // Auckland (UTC+12), le 6 août à minuit : le test parlait alors d'un autre jour
 // et d'un autre jour de la semaine que celui annoncé par son propre nom.
@@ -74,7 +74,7 @@ describe("règles de base", () => {
   });
 });
 
-describe("RÈGLE 1 - les week-ends ne cassent jamais la série", () => {
+describe("RÈGLE 1 — les week-ends ne cassent jamais la série", () => {
   it("enjambe samedi et dimanche", () => {
     // Lundi 10 + vendredi 7 + jeudi 6 : le week-end (8 et 9) est ignoré.
     const store = storeWith(["2026-08-10", "2026-08-07", "2026-08-06"]);
@@ -88,7 +88,7 @@ describe("RÈGLE 1 - les week-ends ne cassent jamais la série", () => {
   });
 });
 
-describe("RÈGLE 2 - sursis du jour courant", () => {
+describe("RÈGLE 2 — sursis du jour courant", () => {
   it("ne remet PAS la série à zéro tant qu'aujourd'hui n'est pas terminé", () => {
     // Rien fait aujourd'hui, mais les deux jours précédents le sont.
     // Une série tombant à 0 dès 9h punirait un jour pas encore vécu.
@@ -98,7 +98,7 @@ describe("RÈGLE 2 - sursis du jour courant", () => {
     expect(r.doneToday).toBe(false);
   });
 
-  it("signale la série EN RISQUE - l'état qui justifie de pousser à agir", () => {
+  it("signale la série EN RISQUE — l'état qui justifie de pousser à agir", () => {
     const store = storeWith(["2026-08-04", "2026-08-03"]);
     expect(computeChecklistStreak(store, USER, WED).atRisk).toBe(true);
   });

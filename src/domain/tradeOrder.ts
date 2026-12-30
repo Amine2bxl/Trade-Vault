@@ -2,7 +2,7 @@ import type { Trade } from "./trade";
 import { instantMs } from "./easternClock";
 
 /**
- * L'ORDRE CHRONOLOGIQUE D'UN TRADE - la date, puis l'HEURE D'ENTRÉE.
+ * L'ORDRE CHRONOLOGIQUE D'UN TRADE — la date, puis l'HEURE D'ENTRÉE.
  *
  * Le journal ne triait que sur la date : les trades d'une même journée
  * gardaient l'ordre de chargement, et « 09:47 » pouvait s'afficher au-dessus
@@ -11,7 +11,7 @@ import { instantMs } from "./easternClock";
  *
  * Les heures sont stockées en « HH:MM » ; une heure saisie sans zéro (« 9:05 »)
  * est normalisée pour que la comparaison de chaînes reste chronologique. Une
- * heure absente passe AVANT toutes les autres dans l'ordre croissant - donc en
+ * heure absente passe AVANT toutes les autres dans l'ordre croissant — donc en
  * bas de la journée dans le journal, qui lit du plus récent au plus ancien.
  */
 
@@ -42,7 +42,7 @@ function entryKey(t: EntryClock): string {
   return `${t.date} ${hhmm(t.entryTime)}`;
 }
 
-/** Décroissant : le plus récent d'abord - l'ordre du journal. */
+/** Décroissant : le plus récent d'abord — l'ordre du journal. */
 export function newestFirst(a: EntryClock, b: EntryClock): number {
   return -compareChronological(a, b);
 }

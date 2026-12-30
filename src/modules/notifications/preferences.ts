@@ -1,7 +1,7 @@
 import type { NotificationCategory } from "./types";
 
 /**
- * CE QUE LE TRADER VEUT ENTENDRE - module PUR.
+ * CE QUE LE TRADER VEUT ENTENDRE — module PUR.
  *
  * Les interrupteurs de catégories existaient dans les Réglages, mais leur
  * valeur dormait dans `localStorage` sans qu'aucun moteur ne la lise : couper

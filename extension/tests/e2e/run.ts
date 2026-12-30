@@ -1,8 +1,8 @@
 /**
- * TEST DE PIPELINE DE L'EXTENSION - vrai Chromium, extension chargée, source
+ * TEST DE PIPELINE DE L'EXTENSION — vrai Chromium, extension chargée, source
  * SYNTHÉTIQUE. `bun run ext:e2e` (Playwright et Chromium requis).
  *
- * CE QUE CE TEST PROUVE : la mécanique MV3 de l'extension, de bout en bout -
+ * CE QUE CE TEST PROUVE : la mécanique MV3 de l'extension, de bout en bout —
  * relais d'un content script, registre durable, révisions, capture réelle de
  * l'onglet (`captureVisibleTab`), file d'envoi, recul après panne, reprise
  * après arrêt du service worker, rechargement de page, onglet masqué, jeton
@@ -440,7 +440,7 @@ try {
   ];
   await page.evaluate(() =>
     (window as never as { drawChart: (l: string, e: number, s: number) => void }).drawChart(
-      "09:45 NQ - exit",
+      "09:45 NQ — exit",
       150,
       250,
     ),
@@ -594,7 +594,7 @@ try {
   await shotPage.waitForTimeout(400);
   check("fenêtre sans erreur console", consoleErrors.length === 0, consoleErrors);
 
-  // ══ DÉTECTEUR GÉNÉRIQUE - un site de backtest quelconque ═══════════════
+  // ══ DÉTECTEUR GÉNÉRIQUE — un site de backtest quelconque ═══════════════
   // Page de test : notifications, tableau d'ordres, horloge du rejeu. Aucun
   // sélecteur propre à elle dans l'extension : seul son TEXTE est lu.
   const SITE = `http://localhost:${SITE_PORT}`;
@@ -663,7 +663,7 @@ try {
 
   // Refus et ordre en attente : journalisés, aucune position.
   await js(
-    `toast("Order rejected: Buy 5 ES - insufficient margin"); row(["NQH3","Buy","1","Limit","11950.00","Working"])`,
+    `toast("Order rejected: Buy 5 ES — insufficient margin"); row(["NQH3","Buy","1","Limit","11950.00","Working"])`,
   );
   await sleep(500);
   const log = (await extMsg({ type: "popup_state" })) as { events: { kind: string }[] };
@@ -677,7 +677,7 @@ try {
 
   // Sortie : capture instantanée, trade gagnant au journal.
   await js(
-    `setClock("2023-03-14 09:45:10"); drawChart("NQ · exit 09:45"); toast("Sell 1 NQ filled @ 12,020.25 - P&L +$400.00")`,
+    `setClock("2023-03-14 09:45:10"); drawChart("NQ · exit 09:45"); toast("Sell 1 NQ filled @ 12,020.25 — P&L +$400.00")`,
   );
   const nqTrade = () =>
     [...stub.trades.values()].find((t) => t.platform === "localhost" && t.symbol === "NQ");
@@ -802,7 +802,7 @@ try {
   await ov(".go").click();
   const nqId = [...stub.trades.entries()].find(([, t]) => t === nqTrade())?.[0] ?? "";
   check(
-    "validée dans la page : qualité 4/5, plan non respecté, notes - par l'identité de la position",
+    "validée dans la page : qualité 4/5, plan non respecté, notes — par l'identité de la position",
     await until(() => stub.reviews.has(nqId)),
     stub.reviews.get(nqId),
   );
@@ -848,7 +848,7 @@ try {
     await until(() => stub.reviews.get(esId)?.setupQuality === 2),
   );
 
-  // Le MNQ : aucun stop lu - risque inconnu, et AUCUN champ de saisie manuelle.
+  // Le MNQ : aucun stop lu — risque inconnu, et AUCUN champ de saisie manuelle.
   await until(
     async () =>
       (await ov(".sym")
@@ -916,7 +916,7 @@ try {
   await js(`setClock("2023-03-14 14:00:00"); frameToast("Long position opened: 1 ES @ 4,010.00")`);
   await sleep(700);
   await js(
-    `setClock("2023-03-14 14:05:00"); shadowToast("Long position closed ES @ 4,012.00 - P&L +$100.00")`,
+    `setClock("2023-03-14 14:05:00"); shadowToast("Long position closed ES @ 4,012.00 — P&L +$100.00")`,
   );
   const esLate = () =>
     [...stub.trades.values()].find((t) => t.symbol === "ES" && t.entry_time === "14:00");
@@ -1151,6 +1151,6 @@ writeFileSync(
 );
 const failed = results.filter((r) => !r.ok);
 console.log(
-  `\n${results.length - failed.length}/${results.length} vérifications - preuves dans ${OUT}`,
+  `\n${results.length - failed.length}/${results.length} vérifications — preuves dans ${OUT}`,
 );
 if (failed.length) process.exit(1);

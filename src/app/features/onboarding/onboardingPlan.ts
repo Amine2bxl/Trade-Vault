@@ -1,19 +1,19 @@
 /**
- * LE PLAN DE PERSONNALISATION - module PUR.
+ * LE PLAN DE PERSONNALISATION — module PUR.
  *
  * L'onboarding n'est pas un questionnaire posé sur l'application : chaque
  * réponse RECONFIGURE quelque chose de réel. Ce module dit quoi, sans rien
- * écrire - `Onboarding.tsx` applique, ce fichier décide. Séparé pour être
+ * écrire — `Onboarding.tsx` applique, ce fichier décide. Séparé pour être
  * testé sans Supabase, et pour qu'on lise en un endroit ce que l'onboarding
  * change dans le produit :
  *
- *   • le COMPTE      - nom, type, capital et devise du compte principal
+ *   • le COMPTE      — nom, type, capital et devise du compte principal
  *                      (ex. « Apex 50K », prop, 50 000 $) : chaque %, chaque
  *                      drawdown est juste dès le premier trade ;
- *   • les RÈGLES     - risque max, trades par jour, arrêt après N pertes,
+ *   • les RÈGLES     — risque max, trades par jour, arrêt après N pertes,
  *                      perte max du jour : `domain/ruleCheck` vérifie chaque
  *                      trade loggé contre elles ;
- *   • le PROFIL      - style, marchés, expérience, angle mort, mission : la
+ *   • le PROFIL      — style, marchés, expérience, angle mort, mission : la
  *                      checklist pré-market se génère dessus
  *                      (`checklistDefaults`), Jarvis s'y ancre (`aiContext`,
  *                      mode de voix, motif surveillé en priorité) ;
@@ -21,10 +21,9 @@
  *
  * Les vocabulaires (`style`, `experience`, `goal`, `pain`) sont ceux que lisent
  * déjà ces consommateurs : on ne les renomme pas. `pain` est désormais UNE
- * valeur - la checklist le compare par égalité, et l'ancienne multi-sélection
+ * valeur — la checklist le compare par égalité, et l'ancienne multi-sélection
  * (« emotions, overtrading ») ne déclenchait donc aucun de ses blocs.
  */
-import { isLinkedKind } from "@/domain/planRules";
 import type { TradingRule } from "@/domain/ruleCheck";
 import type { AccountType } from "@/app/store/accounts";
 import type { OnboardingData } from "@/app/store/profile";
@@ -73,7 +72,7 @@ export interface Guardrails {
   maxTrades: number | null;
   /** Arrêt pour la journée après N pertes (`stop_after_losses`). */
   stopAfter: number | null;
-  /** Perte max du jour, en devise du compte - engagement écrit (`custom`). */
+  /** Perte max du jour, en devise du compte — engagement écrit (`custom`). */
   dailyLoss: number | null;
 }
 
@@ -119,7 +118,7 @@ export function defaultGoal(arena: Arena | null): Goal {
 }
 
 /**
- * Les garde-fous PROPOSÉS - un point de départ prudent, que le trader ajuste.
+ * Les garde-fous PROPOSÉS — un point de départ prudent, que le trader ajuste.
  *
  * Des valeurs de bon sens, pas des promesses : un compte de prop firm ou un
  * débutant part sur 0,5 % de risque, les autres sur 1 % ; le nombre de trades
@@ -139,7 +138,7 @@ export function suggestGuardrails(
   const stopAfter = a.leak === "emotions" ? 2 : 3;
 
   // Perte max du jour : seulement pour une prop firm, où elle existe déjà
-  // dans le contrat. 2 % du compte, arrondi à la centaine - le trader la
+  // dans le contrat. 2 % du compte, arrondi à la centaine — le trader la
   // remplace par celle de SA firme.
   const dailyLoss =
     isProp(a.arena) && a.capital && a.capital > 0
@@ -149,7 +148,7 @@ export function suggestGuardrails(
   return { riskPct, maxTrades, stopAfter, dailyLoss };
 }
 
-/** Le garde-fou qui répond à l'angle mort déclaré - mis en avant à l'écran. */
+/** Le garde-fou qui répond à l'angle mort déclaré — mis en avant à l'écran. */
 export function guardrailForLeak(leak: Leak | null): keyof Guardrails | null {
   switch (leak) {
     case "emotions":
@@ -198,8 +197,8 @@ const fill = (tpl: string, v: string) => tpl.replace("{v}", v);
  * Les règles écrites dans `profiles.trading_rules`.
  *
  * Identifiants STABLES (`onb-…`) : refaire l'onboarding remplace ces règles
- * sans dupliquer, et les règles que le trader a écrites lui-même - tout autre
- * identifiant - sont conservées telles quelles.
+ * sans dupliquer, et les règles que le trader a écrites lui-même — tout autre
+ * identifiant — sont conservées telles quelles.
  */
 export function buildRules(
   g: Guardrails,
@@ -245,22 +244,17 @@ export function buildRules(
       enabled: true,
     });
   }
-  // Une limite que le trader vient de fixer remplace la sienne du même type :
-  // deux « max trades par jour » se contrediraient.
-  const answered = new Set(generated.map((r) => r.kind).filter(isLinkedKind));
-  const kept = existing.filter(
-    (r) => !r.id.startsWith("onb-") && !(isLinkedKind(r.kind) && answered.has(r.kind)),
-  );
+  const kept = existing.filter((r) => !r.id.startsWith("onb-"));
   return [...kept, ...generated];
 }
 
-/** Combien de garde-fous seront actifs - affiché pendant la calibration. */
+/** Combien de garde-fous seront actifs — affiché pendant la calibration. */
 export function armedCount(g: Guardrails): number {
   return [g.riskPct, g.maxTrades, g.stopAfter, g.dailyLoss].filter((v) => v !== null && v > 0)
     .length;
 }
 
-/** Ce qui part sur le profil (`saveOnboarding`) - vocabulaire des consommateurs. */
+/** Ce qui part sur le profil (`saveOnboarding`) — vocabulaire des consommateurs. */
 export function profileFields(a: OnboardingAnswers): OnboardingData {
   const ictMarkets: Market[] = ["futures", "forex", "crypto"];
   return {
@@ -287,7 +281,7 @@ export function profileFields(a: OnboardingAnswers): OnboardingData {
 
 /** Les textes du plan, dans la langue du trader (il les relit sur sa page). */
 export interface PlanTexts {
-  /** La mission, déjà rédigée (« Passer mon challenge - atteindre l'objectif… »). */
+  /** La mission, déjà rédigée (« Passer mon challenge — atteindre l'objectif… »). */
   mission: string;
   /** Les marchés choisis, en libellés (« Futures », « Forex »). */
   markets: string[];
@@ -295,7 +289,7 @@ export interface PlanTexts {
   sessions: string;
   /** La routine d'avant séance. */
   preMarket: string;
-  /** La routine d'après séance - seulement si l'angle mort est la revue. */
+  /** La routine d'après séance — seulement si l'angle mort est la revue. */
   postMarket: string;
 }
 
@@ -307,7 +301,7 @@ const numStr = (n: number | null | undefined): string | null =>
  * Le plan de trading après l'onboarding.
  *
  * Deux règles de fusion, parce que le plan est une page que le trader écrit :
- *   • les CHIFFRES des garde-fous remplacent les anciens - ils viennent d'être
+ *   • les CHIFFRES des garde-fous remplacent les anciens — ils viennent d'être
  *     choisis, ce sont eux qui font foi (et `useEdgeScore` lit ce risque max) ;
  *   • les TEXTES (mission, marchés, session, routine) ne remplissent que ce
  *     qui est vide : on ne réécrit jamais ce que le trader a rédigé lui-même.
@@ -404,10 +398,10 @@ export interface OnboardingMemory {
  *
  * Seulement ce qu'aucune autre colonne ne porte déjà (règle de `memory.ts` :
  * pas deux sources de vérité) :
- *   • le TERRAIN (challenge, financé, capital propre, démo) - nulle part
+ *   • le TERRAIN (challenge, financé, capital propre, démo) — nulle part
  *     ailleurs : le type du compte dit « prop » pour un challenge comme pour
  *     un compte financé ;
- *   • l'ENGAGEMENT daté - les garde-fous tels qu'acceptés ce jour-là, la même
+ *   • l'ENGAGEMENT daté — les garde-fous tels qu'acceptés ce jour-là, la même
  *     forme qu'une règle acceptée dans la conversation ;
  *   • le TON attendu, selon l'expérience.
  * En anglais : c'est la langue de travail du modèle, quelle que soit celle de
@@ -457,11 +451,11 @@ export function memoriesFromAnswers(
   const tone: Record<Experience, string> = {
     new: "New to trading (under a year): explain the why, one step at a time, no jargon without a definition.",
     intermediate:
-      "1-3 years of trading: short explanations, then the numbers. Skip the basics unless asked.",
+      "1–3 years of trading: short explanations, then the numbers. Skip the basics unless asked.",
     seasoned:
       "Experienced (3+ years): straight numbers, no basics, challenge them when the data does.",
     funded:
-      "Already funded with payouts: talk like a risk manager - precise, brief, account first.",
+      "Already funded with payouts: talk like a risk manager — precise, brief, account first.",
   };
   if (a.experience) {
     out.push({
@@ -476,7 +470,7 @@ export function memoriesFromAnswers(
 }
 
 /**
- * Les confluences du journal pour un trader ICT / SMC - le vocabulaire qu'il
+ * Les confluences du journal pour un trader ICT / SMC — le vocabulaire qu'il
  * coche réellement, au lieu de la liste générique (Fibonacci, EMA…).
  */
 export const ICT_CONFLUENCES = [

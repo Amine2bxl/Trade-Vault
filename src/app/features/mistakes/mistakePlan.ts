@@ -4,14 +4,14 @@ import { localDateOf } from "@/shared/calendar-date";
 import { verifiedPriorClosedTrade } from "@/domain/tradeOrder";
 
 /**
- * LE PLAN DE CORRECTION - ce que la page « Erreurs » aurait dû dire depuis le
+ * LE PLAN DE CORRECTION — ce que la page « Erreurs » aurait dû dire depuis le
  * début.
  *
  * ── CE QU'ELLE DISAIT ───────────────────────────────────────────────────────
  *
  * Un montant en gros (« le P&L de tes trades marqués »), puis un classement des
- * erreurs par coût. Deux façons de répondre à la même question - COMBIEN ÇA
- * M'A COÛTÉ - et le retour du trader a été exactement celui-là : « ce n'est pas
+ * erreurs par coût. Deux façons de répondre à la même question — COMBIEN ÇA
+ * M'A COÛTÉ — et le retour du trader a été exactement celui-là : « ce n'est pas
  * ça qu'un trader veut voir ».
  *
  * Il a raison, et pour une raison mesurable : le coût d'une erreur passée n'est
@@ -20,13 +20,13 @@ import { verifiedPriorClosedTrade } from "@/domain/tradeOrder";
  *
  * ── CE QU'ELLE DIT MAINTENANT ───────────────────────────────────────────────
  *
- * Trois voies, reprises des mots mêmes de la demande - « les choses qu'on ne
+ * Trois voies, reprises des mots mêmes de la demande — « les choses qu'on ne
  * fait pas bien, les choses qu'on peut améliorer, les choses à ne plus
  * reproduire du tout » :
  *
- *   • `banish`  - GRAVE et encore présente. La ligne rouge.
- *   • `work`    - encore présente, réparable.
- *   • `stopped` - présente avant, ABSENTE de la fenêtre récente. Ce qu'il a
+ *   • `banish`  — GRAVE et encore présente. La ligne rouge.
+ *   • `work`    — encore présente, réparable.
+ *   • `stopped` — présente avant, ABSENTE de la fenêtre récente. Ce qu'il a
  *                 déjà arrêté : la seule preuve que la page serve à quelque
  *                 chose.
  *
@@ -37,7 +37,7 @@ import { verifiedPriorClosedTrade } from "@/domain/tradeOrder";
  * ── LA FENÊTRE EST ANCRÉE SUR LE DERNIER TRADE ──────────────────────────────
  *
  * `behavioral.ts` ancre ses fenêtres sur la dernière date où une ERREUR a été
- * journalisée - ce qui empêche un trader en pause de voir toutes ses erreurs
+ * journalisée — ce qui empêche un trader en pause de voir toutes ses erreurs
  * « reculer » parce qu'il ne trade plus. Correct pour ce qu'il mesure, mais
  * insuffisant ici : un trader qui trade PROPREMENT depuis un mois n'aurait
  * jamais rien vu bouger, puisque l'ancre serait restée collée à sa dernière
@@ -63,7 +63,7 @@ export interface PlanItem {
    * une erreur qui vient d'apparaître serait une affirmation sans mesure.
    */
   deltaPct: number | null;
-  /** Occurrences sur tout l'historique - le poids de l'habitude. */
+  /** Occurrences sur tout l'historique — le poids de l'habitude. */
   total: number;
 }
 
@@ -76,11 +76,11 @@ export interface MistakePlan {
   stopped: PlanItem[];
   /**
    * Y a-t-il assez d'historique pour comparer ? Faux quand la fenêtre
-   * précédente est entièrement vide - la page doit alors se taire sur les
+   * précédente est entièrement vide — la page doit alors se taire sur les
    * progrès au lieu d'en inventer.
    */
   hasPrevious: boolean;
-  /** Durée d'une fenêtre, en jours - pour l'écrire à l'écran. */
+  /** Durée d'une fenêtre, en jours — pour l'écrire à l'écran. */
   windowDays: number;
 }
 
@@ -90,7 +90,7 @@ export interface CleanStreak {
   current: number;
   /** La plus longue jamais tenue. */
   best: number;
-  /** Trades observés - aucune série ne se lit sans sa base. */
+  /** Trades observés — aucune série ne se lit sans sa base. */
   total: number;
 }
 
@@ -123,7 +123,7 @@ function severityOf(mistake: string): Severity {
  * Le classement d'une erreur dans le plan, en un seul endroit.
  *
  * Le tri final ne pouvait pas vivre dans le composant : trois filtres écrits à
- * la main dans du JSX auraient laissé passer le cas qui compte - une erreur
+ * la main dans du JSX auraient laissé passer le cas qui compte — une erreur
  * absente des trois voies, donc invisible alors qu'elle est journalisée.
  */
 export function buildMistakePlan(trades: Trade[]): MistakePlan {
@@ -161,7 +161,7 @@ export function buildMistakePlan(trades: Trade[]): MistakePlan {
   });
 
   /* Les plus fréquentes d'abord, dans chaque voie : c'est la fréquence RÉCENTE
-     qui dit sur quoi agir, pas le total historique - une erreur commise vingt
+     qui dit sur quoi agir, pas le total historique — une erreur commise vingt
      fois l'an dernier et jamais depuis n'a plus rien à corriger. */
   const parFrequence = (a: PlanItem, b: PlanItem) => b.recent - a.recent || b.total - a.total;
   const parAncienneté = (a: PlanItem, b: PlanItem) => b.previous - a.previous;
@@ -181,7 +181,7 @@ export function buildMistakePlan(trades: Trade[]): MistakePlan {
  * `date` seule ne suffit pas : plusieurs trades partagent une journée, et une
  * série se compte trade par trade. `entryTime` les départage quand il est
  * renseigné ; il peut être vide (import CSV sans horaire), auquel cas l'ordre
- * de la liste sert de départage - stable, faute de mieux, et jamais faux
+ * de la liste sert de départage — stable, faute de mieux, et jamais faux
  * puisqu'il n'affirme rien.
  */
 function chronologique(trades: Trade[]): Trade[] {
@@ -191,11 +191,11 @@ function chronologique(trades: Trade[]): Trade[] {
 }
 
 /**
- * LA SÉRIE PROPRE - la seule mesure de cette page qu'on ait envie de faire
+ * LA SÉRIE PROPRE — la seule mesure de cette page qu'on ait envie de faire
  * monter.
  *
  * Un score sur 100 dit où l'on en est ; il ne donne aucune raison d'ouvrir la
- * page demain. Une série dit « quatorze trades sans une erreur » - et le
+ * page demain. Une série dit « quatorze trades sans une erreur » — et le
  * quinzième compte.
  *
  * Elle se lit sur les erreurs COCHÉES, donc sur ce que le trader a bien voulu
@@ -259,7 +259,7 @@ export function computeIncidentRate(trades: Trade[]): IncidentRate {
  *
  * La page savait dire QUELLE erreur revient, et à quelle fréquence. Elle ne
  * savait pas dire QUAND. Or la question que se pose un trader devant sa liste
- * d'erreurs n'est pas « laquelle » - il la connaît - mais « qu'est-ce qui
+ * d'erreurs n'est pas « laquelle » — il la connaît — mais « qu'est-ce qui
  * déclenche ça ». Le moment le plus documenté du métier est le trade qui SUIT
  * une perte, et c'est aussi le seul déclencheur qu'on puisse lire dans le
  * journal sans rien demander de plus au trader.
@@ -268,7 +268,7 @@ export function computeIncidentRate(trades: Trade[]): IncidentRate {
  *
  * Deux taux comparés : la part de trades portant une erreur parmi ceux qui
  * suivent une perte, et la même part parmi les autres. C'est une ASSOCIATION
- * observée sur ce que le trader a coché lui-même - pas une cause. Le produit
+ * observée sur ce que le trader a coché lui-même — pas une cause. Le produit
  * l'écrit comme tel : « après une perte, X % de tes trades portent une erreur,
  * contre Y % sinon. » Il ne dit pas que la perte produit l'erreur.
  *
@@ -314,13 +314,13 @@ export function computeAfterLoss(trades: Trade[]): AfterLoss | null {
  * CE QUE LES DEUX PAGES SE DOIVENT.
  *
  * « Erreurs » dit ce que le trader fait mal. Monte-Carlo dit où son compte va
- * s'il continue. Chacune répond à la moitié d'une question - et aucune des deux
+ * s'il continue. Chacune répond à la moitié d'une question — et aucune des deux
  * ne posait la seule qui les relie : ces erreurs-là, elles changent quoi à la
  * suite ?
  *
  * On y répond sans rien inventer : en rejouant la simulation sur le
  * SOUS-ENSEMBLE de ses trades qui ne portent aucune erreur cochée. Ce sont ses
- * vrais trades, sa vraie forme de gains et de pertes - simplement ceux qu'il a
+ * vrais trades, sa vraie forme de gains et de pertes — simplement ceux qu'il a
  * lui-même jugés propres.
  *
  * ── CE QUE CETTE COMPARAISON N'EST PAS ──────────────────────────────────────
@@ -332,7 +332,7 @@ export function computeAfterLoss(trades: Trade[]): AfterLoss | null {
  *      autre état : ce sont deux trades différents. Retirer les seconds ne
  *      « corrige » rien, ça change l'échantillon.
  *   2. Le marquage est DÉCLARATIF. Un trader marque plus volontiers ses
- *      pertes que ses gains - le sous-ensemble propre est donc biaisé vers le
+ *      pertes que ses gains — le sous-ensemble propre est donc biaisé vers le
  *      haut par construction, et l'écart surestime probablement le gain.
  *
  * La formulation honnête est descriptive : « en rejouant uniquement tes trades
@@ -362,7 +362,7 @@ export function splitCleanTrades(trades: Trade[]): CleanSplit {
     clean,
     flagged,
     // Il faut assez de trades propres pour que la simulation ait une forme, ET
-    // au moins un trade marqué - sinon les deux échantillons sont le même et
+    // au moins un trade marqué — sinon les deux échantillons sont le même et
     // la comparaison ne compare rien.
     comparable: clean.length >= CLEAN_SPLIT_MIN && flagged.length > 0,
   };

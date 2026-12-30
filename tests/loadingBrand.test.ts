@@ -5,38 +5,21 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("marque des écrans de chargement - intro TradeVault unique", () => {
-  test("LoadingScreen retient l'intro au lieu de dessiner son propre écran", () => {
+describe("marque des écrans de chargement — sigle + mot TradeVault", () => {
+  test("LoadingScreen montre le sigle et le mot de la marque, message traduit par défaut", () => {
     const screen = read("src/app/shell/LoadingScreen.tsx");
-    expect(screen).toContain("holdTradeVaultIntro(");
+    expect(screen).toContain('from "@/assets/tradevault-logo-128.png"');
+    expect(screen).toContain("<BrandWord");
     expect(screen).toContain('t("common.loading")');
-    expect(screen).not.toContain("/icon-192.png");
+    // L'ancien point d'accent isolé ne remplace plus le sigle.
     expect(screen).not.toContain("tv-accent-fill");
   });
 
-  test("l'intro montre le logo Liquid Chrome, le mot et une barre", () => {
-    const intro = read("src/app/shell/TradeVaultIntro.tsx");
-    expect(intro).toContain("<BrandWord");
-    expect(intro).toContain('src="/branding/tradevault-mark.webp"');
-    expect(intro).toContain("TradeVaultChromeScene");
-    expect(intro).toContain("tradevault-intro__bar");
-    // Le logo 2048 px existe (webp, qualite 94) et la scene WebGL aussi.
-    const mark = readFileSync(join(ROOT, "public/branding/tradevault-mark.webp"));
-    expect(mark.length).toBeGreaterThan(10_000);
-    expect(read("src/app/shell/TradeVaultChromeScene.tsx")).toContain("uReveal");
-    // Le mot de la marque est TradeVault.
-    expect(read("src/shared/ui/Brand.tsx")).toContain("TradeVault");
-  });
-
-  test("le voile pré-hydratation ouvre la même intro, montée une seule fois à la racine", () => {
+  test("le voile pré-hydratation porte le même couple sigle + nom", () => {
     const root = read("src/routes/__root.tsx");
+    expect(root).toContain("url(/icon-192.png)");
+    expect(root).toContain('content:"TradeVault"');
     expect(root).toContain("tv-session-veil");
-    expect(root).toContain("tradevault-intro-on");
-    expect(root).toContain("<TradeVaultIntro />");
-    expect(root).toContain("introCss");
-    // Plus d'interception de Ctrl+R qui retardait le rechargement.
-    expect(root).not.toContain("window.location.reload(), 2800");
-    expect(root).not.toContain('logo="/icon-192.png"');
   });
 
   test("le squelette public des routes connectées utilise BrandWord", () => {

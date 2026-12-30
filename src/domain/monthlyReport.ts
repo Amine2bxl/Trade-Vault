@@ -2,7 +2,7 @@ import { Trade } from "./trade";
 import { computeStats } from "./tradeCalcs";
 import { computeQuantStats, winRateOf, MIN_BUCKET_SAMPLE } from "./quantStats";
 
-// Pure report builder - shared by the Vercel cron (service role) and the
+// Pure report builder — shared by the Vercel cron (service role) and the
 // on-demand server function. No I/O here; callers fetch the trades.
 
 export interface SetupLine {
@@ -19,7 +19,7 @@ export interface MistakeLine {
 }
 
 export interface WeekLine {
-  /** 1-based week-of-month bucket (days 1-7, 8-14, …) */
+  /** 1-based week-of-month bucket (days 1–7, 8–14, …) */
   week: number;
   pnl: number;
   trades: number;
@@ -29,8 +29,8 @@ export interface WeekLine {
  * Version de la MÉTHODE de calcul d'un rapport archivé.
  *
  * 2 : PF nullable, drawdown ordonné par clôtures, Sortino sans plafond.
- * 3 : R moyen limité au R MESURÉ (`domain/trade.measuredR`) - un import broker
- *     ou non relu n'y entre plus - et colonnes de provenance lues côté serveur.
+ * 3 : R moyen limité au R MESURÉ (`domain/trade.measuredR`) — un import broker
+ *     ou non relu n'y entre plus — et colonnes de provenance lues côté serveur.
  *     Un rapport v2 n'a jamais quitté la branche du lot 0, mais un R qu'il
  *     aurait calculé ne se compare pas à un R v3 : il est traité comme hérité.
  */
@@ -58,7 +58,7 @@ export interface MonthlyReportData {
   worstSetups: SetupLine[];
   mistakes: MistakeLine[];
   prev: { month: string; totalPnl: number; winRate: number; trades: number } | null;
-  /** Optional Gemini synthesis (Étape 5, option A) - null when unavailable */
+  /** Optional Gemini synthesis (Étape 5, option A) — null when unavailable */
   aiSummary: string | null;
 }
 
@@ -135,7 +135,7 @@ export function buildMonthlyReport(
     strategy,
     pnl: round2(s.pnl),
     count: s.count,
-    // `winRateOf` - l'unique définition du produit. Ce fichier recalculait la
+    // `winRateOf` — l'unique définition du produit. Ce fichier recalculait la
     // sienne, ce qui en faisait la TROISIÈME et la faisait échapper au plancher
     // d'échantillon.
     winRate: (() => {
@@ -145,7 +145,7 @@ export function buildMonthlyReport(
   }));
   // Un bilan mensuel AFFIRME plus fortement qu'un graphique : il est écrit,
   // archivé, et relu à froid. Désigner « ton meilleur setup du mois » sur deux
-  // trades y est donc plus coûteux qu'ailleurs - le trader relira ce rapport
+  // trades y est donc plus coûteux qu'ailleurs — le trader relira ce rapport
   // dans six mois en le prenant pour un constat établi.
   //
   // Les setups sous le plancher restent dans `setups` (le tableau complet, où

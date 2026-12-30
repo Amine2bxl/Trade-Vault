@@ -4,7 +4,7 @@ import type { MissedOpportunity } from "@/app/types";
 import type { PlannedLevels } from "@/domain/executionPlan";
 
 /**
- * Le passage de relais entre deux écrans - UNE valeur, lue UNE fois.
+ * Le passage de relais entre deux écrans — UNE valeur, lue UNE fois.
  *
  * POURQUOI. Le bilan de séance sait déjà presque tout d'un trade ou d'un
  * setup manqué : date, sens, risque, état, plan, écarts, leçon. Le faire
@@ -42,7 +42,7 @@ export type MissedPrefill = Partial<Omit<MissedOpportunity, "id" | "screenshots"
 /**
  * Le bilan d'une séance, à ajouter à un trade DÉJÀ au journal (saisi ou
  * importé du broker) : on complète ce trade au lieu d'en créer un doublon.
- * Le formulaire ne prend que ce qui est vide - il ne réécrit jamais une
+ * Le formulaire ne prend que ce qui est vide — il ne réécrit jamais une
  * réflexion déjà saisie.
  */
 export type TradeReviewPrefill = Pick<

@@ -3,12 +3,12 @@ import { historyTextOf, HISTORY_CHARS } from "../history";
 import type { JarvisMessage } from "../blocks";
 
 /**
- * Mémoire conversationnelle - non-régression.
+ * Mémoire conversationnelle — non-régression.
  *
  * Le rendu lit le premier bloc `markdown` ; depuis le découpage des réponses en
  * blocs, le PLAN vit dans un bloc `mission`. Sérialiser l'historique de la même
  * façon que l'affichage faisait donc oublier à Jarvis ce qu'il venait de
- * recommander. Ces tests verrouillent ce qui doit être transmis - et surtout ce
+ * recommander. Ces tests verrouillent ce qui doit être transmis — et surtout ce
  * qui ne doit PAS l'être.
  */
 
@@ -17,7 +17,7 @@ function assistant(blocks: JarvisMessage["blocks"]): JarvisMessage {
 }
 
 describe("historyTextOf", () => {
-  it("transmet le PLAN - ce que l'affichage seul perdait", () => {
+  it("transmet le PLAN — ce que l'affichage seul perdait", () => {
     const out = historyTextOf(
       assistant([
         { type: "markdown", content: "Tu perds le vendredi." },
@@ -60,7 +60,7 @@ describe("historyTextOf", () => {
     expect(out).toContain("Diagnostic.");
   });
 
-  it("conserve l'action proposée - l'engagement fait partie du fil", () => {
+  it("conserve l'action proposée — l'engagement fait partie du fil", () => {
     const out = historyTextOf(
       assistant([
         { type: "tool", tool: "createChecklist", label: "Ajouter cette règle à ma checklist" },

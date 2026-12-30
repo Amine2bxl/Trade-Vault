@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getLiveEpoch, onResync, onTable } from "./liveSync";
 
 /**
- * LA LIGNE `profiles` DU COMPTE - lue une fois, tenue à jour en direct.
+ * LA LIGNE `profiles` DU COMPTE — lue une fois, tenue à jour en direct.
  *
  * Une vingtaine d'écrans lisent chacun leur morceau du profil : règles, plan
  * de trading, devise, soldes, config de checklist, profil Jarvis… Chacun
@@ -49,8 +49,8 @@ function overlay(userId: string, row: ProfileRow | null): ProfileRow | null {
 /**
  * Le cache n'est fiable que si le direct est EN LIGNE et que la ligne a été
  * lue (ou reçue) depuis le dernier abonnement réussi : sinon des changements
- * ont pu passer sans qu'on les voie (direct qui ne se connecte jamais - proxy,
- * quota -, reconnexion, nouvelle session dans le même onglet). Dans ce cas,
+ * ont pu passer sans qu'on les voie (direct qui ne se connecte jamais — proxy,
+ * quota —, reconnexion, nouvelle session dans le même onglet). Dans ce cas,
  * chaque lecture repart de la base, comme avant le direct.
  */
 function isFresh(userId: string): boolean {
@@ -58,7 +58,7 @@ function isFresh(userId: string): boolean {
   return rows.has(userId) && epoch !== null && rowEpoch.get(userId) === epoch;
 }
 
-/** La ligne du compte (ou `null` s'il n'en a pas). Rejette si la lecture échoue - sans mémoriser l'échec. */
+/** La ligne du compte (ou `null` s'il n'en a pas). Rejette si la lecture échoue — sans mémoriser l'échec. */
 export function loadProfileRow(userId: string): Promise<ProfileRow | null> {
   if (isFresh(userId)) return Promise.resolve(overlay(userId, rows.get(userId) ?? null));
   let p = inflight.get(userId);

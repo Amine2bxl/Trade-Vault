@@ -34,7 +34,7 @@ export const sendPushToSelf = createServerFn({ method: "POST" })
         url: data.url || "/",
         icon: data.icon || "/icon-512.png",
       },
-      // Subscription gone - prune it. RLS allows this: the subscription belongs
+      // Subscription gone — prune it. RLS allows this: the subscription belongs
       // to the currently authenticated user.
       async (id) => {
         await sb.from("push_subscriptions").delete().eq("id", id);

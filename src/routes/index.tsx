@@ -6,17 +6,17 @@ import Landing from "@/app/public/landing/Landing";
 // tab, search results and Google's brand review all read "TradeVault" first.
 // The suffix stays because a bare one-word title loses the SEO keywords, and it
 // is what the page actually is.
-const SEO_TITLE = "TradeVault";
+const SEO_TITLE = "TradeVault — AI Trading Journal & Performance Analytics";
 // Naturel, au service d'une vraie question : que fait TradeVault pour le trader
 // qui veut comprendre son historique ? Les mots-clés (trading journal, analysis,
 // performance) viennent du contenu visible de la page, pas d'un bourrage.
 // ≤ 155 caractères.
 const SEO_DESCRIPTION =
-  "TradeVault is the AI trading journal that turns your history into clear performance analytics - equity curve, drawdown, expectancy, recurring mistakes. Understand your own trading, not generic advice.";
+  "TradeVault is the AI trading journal that turns your history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes. Understand your own trading, not generic advice.";
 
 export const Route = createFileRoute("/")({
   // Routed through the shared SEO builder so the home page gets a single,
-  // self-referential canonical, an absolute og:image and og:url - the same
+  // self-referential canonical, an absolute og:image and og:url — the same
   // contract as every other public route, domain-independent via SITE_URL.
   //
   // `alternates` déclare la paire de langues. La vitrine française vit

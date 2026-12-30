@@ -2,7 +2,7 @@ import { describe, expect, it } from "bun:test";
 import { previewTrades } from "./previewTrades";
 
 describe("historique d'aperçu", () => {
-  it("est déterministe - la même page montre toujours la même chose", () => {
+  it("est déterministe — la même page montre toujours la même chose", () => {
     const a = previewTrades({ count: 40, seed: 7 });
     const b = previewTrades({ count: 40, seed: 7 });
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
@@ -34,7 +34,7 @@ describe("historique d'aperçu", () => {
     }
   });
 
-  it("marque tout comme exemple - ces trades ne doivent jamais passer pour réels", () => {
+  it("marque tout comme exemple — ces trades ne doivent jamais passer pour réels", () => {
     for (const t of previewTrades({ count: 30, seed: 9 })) {
       expect(t.isExample).toBe(true);
       expect(t.id.startsWith("preview-")).toBe(true);

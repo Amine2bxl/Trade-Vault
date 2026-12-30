@@ -11,14 +11,14 @@ import {
 } from "../csvImport";
 
 describe("parseCsv", () => {
-  it("détecte le séparateur - virgule, point-virgule ou tabulation", () => {
+  it("détecte le séparateur — virgule, point-virgule ou tabulation", () => {
     // Les exports européens utilisent le point-virgule ; imposer la virgule
     // ferait lire tout le fichier comme une seule colonne.
     expect(parseCsv("a;b;c\n1;2;3").headers).toEqual(["a", "b", "c"]);
     expect(parseCsv("a\tb\n1\t2").headers).toEqual(["a", "b"]);
   });
 
-  it("respecte les guillemets - un champ notes peut contenir le séparateur", () => {
+  it("respecte les guillemets — un champ notes peut contenir le séparateur", () => {
     const { rows } = parseCsv('date,notes\n2026-01-02,"trop tôt, encore"');
     expect(rows[0][1]).toBe("trop tôt, encore");
   });
@@ -104,7 +104,7 @@ describe("parseDateTime", () => {
     expect(parseDateTime("3/14/2026 12:05 AM")).toEqual({ date: "2026-03-14", time: "00:05" });
   });
 
-  it("rend null sur une date illisible - mieux vaut ignorer que deviner", () => {
+  it("rend null sur une date illisible — mieux vaut ignorer que deviner", () => {
     expect(parseDateTime("hier")).toBeNull();
     expect(parseDateTime("2026-02-31")).toBeNull();
     expect(parseDateTime("2026-13-01")).toBeNull();
@@ -238,7 +238,7 @@ describe("mapRowsToTrades", () => {
   });
 });
 
-describe("journal import - provenance de la direction", () => {
+describe("journal import — provenance de la direction", () => {
   const mapping = { date: 0, symbol: 1, pnl: 2, direction: 3 };
 
   it("rejette un sens absent au lieu de produire silencieusement un long", () => {
@@ -277,7 +277,7 @@ describe("journal import - provenance de la direction", () => {
 // Les garanties qu'ils portaient vivent dans `tests/importKey.test.ts` :
 // réimporter le même fichier n'ajoute rien, un trade déjà saisi est reconnu
 // (doublon probable, compté à part), deux P&L différents restent deux trades
-// - et deux lignes identiques restent DEUX trades.
+// — et deux lignes identiques restent DEUX trades.
 
 describe("rejectFile", () => {
   const file = (over: Partial<{ name: string; size: number; type: string }> = {}) => ({
@@ -298,7 +298,7 @@ describe("rejectFile", () => {
     expect(rejectFile(file({ size: 20 * 1024 * 1024 }))).toBe("tooLarge");
   });
 
-  it("accepte un .txt - certains brokers exportent en texte tabulé", () => {
+  it("accepte un .txt — certains brokers exportent en texte tabulé", () => {
     expect(rejectFile(file({ name: "export.txt", type: "text/plain" }))).toBeNull();
   });
 });

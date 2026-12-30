@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
--- RESEARCH NOTEBOOK (lot 2) - une hypothèse se fige AVANT d'être confrontée.
+-- RESEARCH NOTEBOOK (lot 2) — une hypothèse se fige AVANT d'être confrontée.
 --
 -- Une note de recherche enregistre une hypothèse (une valeur d'une dimension
 -- d'EdgeLab), la date à partir de laquelle commence son holdout, la version de

@@ -1,5 +1,5 @@
 /**
- * L'adresse de retour OAuth - d'où Tradovate renvoie le trader après sa
+ * L'adresse de retour OAuth — d'où Tradovate renvoie le trader après sa
  * connexion chez eux.
  *
  * Tradovate exige la MÊME adresse, au caractère près, à trois endroits :
@@ -39,7 +39,7 @@ export function allowedRedirectHosts(): Set<string> {
   add(SITE_URL);
   add(process.env.PUBLIC_SITE_URL);
   // Variables système de Vercel : l'URL de CE déploiement, de sa branche, et
-  // du domaine de production - jamais un hôte tiers.
+  // du domaine de production — jamais un hôte tiers.
   add(process.env.VERCEL_URL);
   add(process.env.VERCEL_BRANCH_URL);
   add(process.env.VERCEL_PROJECT_PRODUCTION_URL);
@@ -89,7 +89,7 @@ export function requestOrigin(req: Request | null | undefined): string | null {
   }
 }
 
-/** Les variables à poser pour ouvrir la connexion - NOMS seulement, jamais
+/** Les variables à poser pour ouvrir la connexion — NOMS seulement, jamais
  *  de valeur. Montré à l'administrateur, à personne d'autre. */
 export function missingBrokerEnv(): string[] {
   const out: string[] = [];

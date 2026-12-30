@@ -5,7 +5,7 @@ import type { LiveStatus } from "../store/liveSync";
 export const LIVE_STATUS_GRACE_MS = 2_000;
 
 /**
- * Ce que l'indicateur de connexion doit dire - ou `null` pour se taire.
+ * Ce que l'indicateur de connexion doit dire — ou `null` pour se taire.
  *
  * `since` : instant où le statut courant a commencé. « Hors ligne » n'est dit
  * que si le NAVIGATEUR l'est ; un canal tombé avec un réseau présent est une

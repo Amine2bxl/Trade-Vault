@@ -1,5 +1,5 @@
 // ============================================================
-//  Saisonnalité des actifs - la FORME commune.
+//  Saisonnalité des actifs — la FORME commune.
 // ------------------------------------------------------------
 //  Pour chaque actif : le rendement MOYEN de chaque mois du
 //  calendrier et la part d'années où il a fini positif. Les
@@ -18,7 +18,7 @@ export interface SeasonalAsset {
   category: AssetCategory;
   /** Avg % return, index 0 = January … 11 = December. */
   monthlyAvg: number[];
-  /** Share of years that month was positive (0-100), same indexing. */
+  /** Share of years that month was positive (0–100), same indexing. */
   monthlyWin: number[];
   /** Years the averages are drawn from (smallest monthly sample). */
   years: number;

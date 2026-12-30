@@ -1,11 +1,11 @@
 /**
- * AI Router - resolves a request to a routing decision (which agent, which
+ * AI Router — resolves a request to a routing decision (which agent, which
  * model hint, whether to retrieve). Explicit intents route deterministically
  * via INTENT_AGENT (config); free-text is handed to an optional, injectable
  * classifier, falling back to a default intent when none is provided.
  *
  * The classifier is a seam, not a hardcoded model call, so intent inference can
- * be added/swapped without touching the router. No agent is executed here -
+ * be added/swapped without touching the router. No agent is executed here —
  * routing only. Business agents are supplied elsewhere.
  */
 import type { AgentId } from "../agents/types";

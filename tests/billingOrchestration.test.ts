@@ -18,7 +18,7 @@ import {
  * qu'il fait de la réponse.
  *
  * Le comportement de Postgres lui-même (verrou de ligne, `max_uses`, ordre des
- * événements) est vérifié pour de vrai dans `tests/sql/` - contre un vrai
+ * événements) est vérifié pour de vrai dans `tests/sql/` — contre un vrai
  * serveur, avec deux sessions simultanées. Ici on vérifie l'autre moitié du
  * contrat : le bon nom de fonction, les bons paramètres, et surtout que le
  * verdict de la base n'est pas perdu en chemin.
@@ -80,7 +80,7 @@ describe("reservePromoRedemption", () => {
     expect(await reservePromoRedemption(sb, "C", USER, "pro_yearly", "free")).toBe("error");
   });
 
-  test("une exception est attrapée - un échec de journalisation ne casse pas un paiement", async () => {
+  test("une exception est attrapée — un échec de journalisation ne casse pas un paiement", async () => {
     // C'est LE bug d'origine : `.onConflict().ignore()` levait un TypeError qui
     // remontait jusqu'au gestionnaire global et transformait un checkout réussi
     // en page d'erreur 500.
@@ -96,7 +96,7 @@ describe("reservePromoRedemption", () => {
   });
 });
 
-describe("redemptionGrantsAccess - quelles issues laissent passer", () => {
+describe("redemptionGrantsAccess — quelles issues laissent passer", () => {
   test("une rédemption neuve et une rédemption déjà faite ouvrent toutes deux l'accès", () => {
     // Reprendre un checkout abandonné n'est pas un abus : la place est déjà
     // payée par cette personne, la lui refuser serait un bug.
@@ -175,7 +175,7 @@ describe("applySubscriptionEvent", () => {
     expect(result).toBe("stale");
   });
 
-  test("LÈVE en cas d'échec réel - pour que le webhook réponde 500 et soit rejoué", async () => {
+  test("LÈVE en cas d'échec réel — pour que le webhook réponde 500 et soit rejoué", async () => {
     // Avaler l'erreur ici, c'est répondre 200 à Stripe sur un paiement non
     // enregistré : l'événement ne serait jamais renvoyé.
     const sb = fakeClient({ error: { message: "deadlock detected" } });
@@ -208,7 +208,7 @@ describe("timingSafeEqualHex", () => {
  *
  * Les abonnés d'AVANT la licence ont reçu une promesse : convertis, sans
  * repayer. Depuis la relance du mensuel (9 €), un abonnement actif peut aussi
- * être un abonné d'aujourd'hui - le convertir offrirait 49 € à qui en a payé
+ * être un abonné d'aujourd'hui — le convertir offrirait 49 € à qui en a payé
  * 9. La frontière est `isLegacySubscription`.
  */
 describe("isLegacySubscription", () => {
@@ -225,7 +225,7 @@ describe("isLegacySubscription", () => {
     ).toBe(false);
   });
 
-  test("la variable d'environnement n'est pas une preuve - elle peut désigner l'ancien prix", () => {
+  test("la variable d'environnement n'est pas une preuve — elle peut désigner l'ancien prix", () => {
     // En production, STRIPE_PRICE_ELITE_MONTHLY désigne encore l'ancien Elite
     // mensuel : s'y fier soustrairait ses abonnés à la conversion promise.
     process.env.STRIPE_PRICE_ELITE_MONTHLY = PRICE;
@@ -252,7 +252,7 @@ describe("isLegacySubscription", () => {
     ).toBe(false);
   });
 
-  test("sans prix configuré, seule la marque protège - jamais l'inverse", () => {
+  test("sans prix configuré, seule la marque protège — jamais l'inverse", () => {
     delete process.env.STRIPE_PRICE_ELITE_MONTHLY;
     expect(isLegacySubscription({ metadata: { offer: SUBSCRIPTION_OFFER } })).toBe(false);
     expect(isLegacySubscription({ metadata: { plan: "elite_monthly" } })).toBe(true);
@@ -261,7 +261,7 @@ describe("isLegacySubscription", () => {
   });
 });
 
-describe("stripeLookupKey - le prix facturé est celui du catalogue", () => {
+describe("stripeLookupKey — le prix facturé est celui du catalogue", () => {
   test("la clé encode le montant affiché, en centimes", () => {
     // Si le catalogue change de montant, la clé change avec lui : un prix
     // Stripe resté à l'ancien tarif n'est plus trouvé, donc plus vendu.

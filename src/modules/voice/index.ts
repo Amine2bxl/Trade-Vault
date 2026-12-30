@@ -1,5 +1,5 @@
 /**
- * Voice module - Jarvis's speech, provider-agnostic.
+ * Voice module — Jarvis's speech, provider-agnostic.
  *
  * `local` (the browser's speech engine, shaped by this module) is the default
  * and needs no key, no vendor and no network. `hosted` is an optional upgrade

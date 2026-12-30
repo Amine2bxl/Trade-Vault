@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Voice synthesizer - F5-TTS engine (MIT, commercial OK).
+Voice synthesizer — F5-TTS engine (MIT, commercial OK).
 
 Loads F5-TTS once, transcribes the reference voice (cached), then renders every
 line of the catalog and writes one WAV per line. Runs on the developer machine;
@@ -62,7 +62,7 @@ def main() -> int:
     ap.add_argument("--cache", required=True, help="cache dir for the transcript")
     ap.add_argument("--device", default="auto", help="auto | cpu | mps | cuda")
     ap.add_argument("--speed", type=float, default=float(os.environ.get("F5_SPEED", "1.0")),
-                    help="F5 render pace - keep 1.0 (native); slow down via ffmpeg atempo")
+                    help="F5 render pace — keep 1.0 (native); slow down via ffmpeg atempo")
     ap.add_argument("--steps", type=int, default=int(os.environ.get("F5_STEPS", "24")),
                     help="diffusion steps (32 = best quality, 24 = fast, 16 = quick)")
     ap.add_argument("--cfg", type=float, default=float(os.environ.get("F5_CFG", "3.0")),
@@ -93,7 +93,7 @@ def main() -> int:
         t0 = time.time()
         try:
             # Deterministic render: a fixed seed per line makes every
-            # regeneration byte-stable - the "cadre" the product guarantees.
+            # regeneration byte-stable — the "cadre" the product guarantees.
             seed = int(hashlib.sha256(text.encode()).hexdigest()[:8], 16)
             tts.infer(
                 ref_file=args.ref,

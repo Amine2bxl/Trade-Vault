@@ -2,7 +2,7 @@
  * L'intention d'un trade : le PRÉVU est figé à la création.
  *
  * Défaut corrigé : l'ancien upsert réécrivait `planned_risk` (et le setup, la
- * confiance) à chaque enregistrement - le « risque prévu » suivait le risque
+ * confiance) à chaque enregistrement — le « risque prévu » suivait le risque
  * édité, et tout écart prévu / réalisé se comparait à lui-même.
  */
 import { beforeEach, describe, expect, mock, test } from "bun:test";

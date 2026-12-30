@@ -1,5 +1,5 @@
 /**
- * QUI EST ADMINISTRATEUR - la réponse, et rien d'autre.
+ * QUI EST ADMINISTRATEUR — la réponse, et rien d'autre.
  *
  * Module volontairement SANS DÉPENDANCE : il ne lit que `process.env`. La
  * décision vivait dans `admin.server.ts`, qui importe le client Supabase et
@@ -25,7 +25,7 @@ export function adminEmails(): string[] {
  * Cette adresse est-elle administratrice ?
  *
  * FERMÉ PAR DÉFAUT : sans `ADMIN_EMAILS`, la liste est vide et personne ne
- * l'est. Une adresse absente ou vide ne passe jamais - `"".toLowerCase()` ne
+ * l'est. Une adresse absente ou vide ne passe jamais — `"".toLowerCase()` ne
  * peut pas correspondre puisque `filter(Boolean)` a retiré les entrées vides
  * de la liste.
  */

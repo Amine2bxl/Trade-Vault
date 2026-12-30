@@ -15,10 +15,10 @@ import {
 import { eur } from "@/app/utils/pricing";
 
 /**
- * UNE OFFRE PAYANTE - la carte du mensuel OU de la licence.
+ * UNE OFFRE PAYANTE — la carte du mensuel OU de la licence.
  *
  * Les deux plans ouvrent exactement le même produit : la carte ne dit donc
- * que ce qui les distingue - le prix, son rythme, et comment on s'en va.
+ * que ce qui les distingue — le prix, son rythme, et comment on s'en va.
  * La liste de ce qui est inclus vit UNE fois, sous les deux cartes
  * (`PricingPlans`) : la répéter dans chaque colonne ferait comparer deux
  * listes identiques à la recherche d'une différence qui n'existe pas.
@@ -31,7 +31,7 @@ import { eur } from "@/app/utils/pricing";
 export type OfferState =
   /** À vendre. */
   | "buy"
-  /** Déjà possédée - la carte le dit au lieu de vendre. */
+  /** Déjà possédée — la carte le dit au lieu de vendre. */
   | "owned"
   /** Rendue inutile par une offre supérieure déjà possédée (mensuel face à
    *  une licence). */
@@ -51,7 +51,7 @@ export default function OfferCard({
   state?: OfferState;
   busy?: boolean;
   onChoose?: (plan: PaidPlan) => void;
-  /** Portail Stripe - pour gérer ou résilier un mensuel en cours. */
+  /** Portail Stripe — pour gérer ou résilier un mensuel en cours. */
   onManage?: () => void;
   className?: string;
 }) {

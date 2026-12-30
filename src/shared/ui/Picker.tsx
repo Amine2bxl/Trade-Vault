@@ -6,7 +6,7 @@ import { FIELD_BASE } from "./Input";
 import { DateField } from "./DateField";
 
 /**
- * LES SÉLECTEURS TRADEVAULT - une seule famille pour tout ce qui se choisit.
+ * LES SÉLECTEURS TRADEVAULT — une seule famille pour tout ce qui se choisit.
  *
  * Le produit avait un calendrier et une roue d'heure à lui, et, à côté, des
  * `<select>` natifs : une liste blanche du système au milieu d'une application
@@ -16,7 +16,7 @@ import { DateField } from "./DateField";
  *
  * Ici, un seul langage, celui du sélecteur de date (`.tv-pop`) :
  *   - la même plaque, le même rayon, la même profondeur, la même entrée ;
- *   - un déclencheur en deux formes - PASTILLE de filtre (nom + valeur) ou
+ *   - un déclencheur en deux formes — PASTILLE de filtre (nom + valeur) ou
  *     CHAMP de formulaire ;
  *   - sur bureau, un panneau ancré sous son déclencheur ; sur téléphone, le
  *     même panneau CENTRÉ au-dessus d'un voile (jamais une feuille qui jaillit
@@ -167,7 +167,7 @@ function OptionList<V extends string>({
   const offerCustom =
     !!custom && typed !== "" && !options.some((o) => o.value.toLowerCase() === typed.toLowerCase());
 
-  // À l'ouverture, l'option choisie est sous les yeux - pas vingt lignes plus bas.
+  // À l'ouverture, l'option choisie est sous les yeux — pas vingt lignes plus bas.
   useEffect(() => {
     const on = listRef.current?.querySelector<HTMLElement>("[aria-selected='true']");
     on?.scrollIntoView({ block: "nearest" });
@@ -275,7 +275,7 @@ function OptionList<V extends string>({
           );
         })}
         {shown.length === 0 && !offerCustom && (
-          <li className="px-3 py-4 text-center text-xs text-slate-500">-</li>
+          <li className="px-3 py-4 text-center text-xs text-slate-500">—</li>
         )}
       </ul>
     </>
@@ -304,7 +304,7 @@ function InlineChoices<V extends string>({
   const [expanded, setExpanded] = useState(false);
   const [query, setQuery] = useState("");
   /* Dans un panneau de filtres, une douzaine de pastilles se lisent d'un
-     regard : « plus » n'apparaît qu'au-delà - un filtre reste à deux gestes. */
+     regard : « plus » n'apparaît qu'au-delà — un filtre reste à deux gestes. */
   const INLINE_MAX = 12;
   const long = options.length > INLINE_MAX;
   const shown = options.filter((o, i) =>
@@ -359,7 +359,7 @@ function InlineChoices<V extends string>({
   );
 }
 
-/* ══ SELECT - un choix ══════════════════════════════════════════════════ */
+/* ══ SELECT — un choix ══════════════════════════════════════════════════ */
 
 export interface SelectPickerProps<V extends string> {
   label: string;
@@ -482,7 +482,7 @@ export function SelectPicker<V extends string>({
   );
 }
 
-/* ══ MULTI - plusieurs choix ════════════════════════════════════════════ */
+/* ══ MULTI — plusieurs choix ════════════════════════════════════════════ */
 
 export interface MultiPickerProps<V extends string> {
   label: string;
@@ -495,7 +495,7 @@ export interface MultiPickerProps<V extends string> {
   /** Libellés du pied : effacer, valider. */
   clearLabel?: string;
   doneLabel?: string;
-  /** « {n} sélectionnés » - `{n}` est remplacé. */
+  /** « {n} sélectionnés » — `{n}` est remplacé. */
   countLabel?: string;
   searchLabel?: string;
   variant?: Variant;
@@ -639,7 +639,7 @@ export function MultiPicker<V extends string>({
   );
 }
 
-/* ══ RANGE - une période ════════════════════════════════════════════════ */
+/* ══ RANGE — une période ════════════════════════════════════════════════ */
 
 /** Une période : un raccourci (`preset`), ou des bornes civiles `YYYY-MM-DD`. */
 export type RangeValue<P extends string = string> =
@@ -658,7 +658,7 @@ export interface RangePickerProps<P extends string> {
   applyLabel: string;
   todayLabel?: string;
   locale?: string;
-  /** Le raccourci « neutre » (tout l'historique) - la pastille reste éteinte. */
+  /** Le raccourci « neutre » (tout l'historique) — la pastille reste éteinte. */
   neutralPreset?: P;
   variant?: Variant;
   inline?: boolean;
@@ -717,7 +717,7 @@ export function RangePicker<P extends string>({
   };
   const display =
     value.kind === "custom"
-      ? `${fmt(value.from)} - ${fmt(value.to)}`
+      ? `${fmt(value.from)} – ${fmt(value.to)}`
       : (presets.find((p) => p.value === value.preset)?.label ?? String(value.preset));
   const active = value.kind === "custom" || value.preset !== neutralPreset;
   const valid = from <= to;
@@ -831,7 +831,7 @@ export function RangePicker<P extends string>({
   );
 }
 
-/** Les bornes civiles d'une période - `null` pour « tout l'historique ». */
+/** Les bornes civiles d'une période — `null` pour « tout l'historique ». */
 export function rangeBounds(
   value: RangeValue,
   presetDays: Record<string, number | null>,

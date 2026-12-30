@@ -9,7 +9,7 @@ import {
 } from "../src/app/public/landing/landingModals";
 
 /**
- * « SE CONNECTER NE S'OUVRE PAS AU CLIC » - le bug de production.
+ * « SE CONNECTER NE S'OUVRE PAS AU CLIC » — le bug de production.
  *
  * Sur `/`, la vitrine est montée trois fois pendant le chargement (rendu
  * serveur, attente du code de l'application, application). Un clic sur

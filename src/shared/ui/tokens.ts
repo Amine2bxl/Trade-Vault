@@ -1,5 +1,5 @@
 /**
- * Design tokens - the TradeVault visual identity, centralized.
+ * Design tokens — the TradeVault visual identity, centralized.
  *
  * Ils codifient l'identité « Vault » : UNE seule police (Inter) pour la parole
  * comme pour le chiffre, un accent vert unique et rare, des plaques opaques sur
@@ -7,12 +7,12 @@
  * documentée sur laquelle chaque primitive et chaque nouvel écran s'appuient.
  *
  * Les trois règles que ce fichier fait tenir :
- *   1. La couleur est RARE - elle marque l'état actif, l'action principale et
+ *   1. La couleur est RARE — elle marque l'état actif, l'action principale et
  *      le signe du P&L. Une surface qui n'est ni l'un ni l'autre est grise.
- *   2. La profondeur vient de la VALEUR, pas de la lumière - une plaque plus
+ *   2. La profondeur vient de la VALEUR, pas de la lumière — une plaque plus
  *      claire est devant. Rien ne rayonne, rien ne flotte sans raison.
- *   3. Le chiffre suit la référence produit - Inter en 800, chiffres
- *      tabulaires - et garde donc la même carrure sur chaque appareil.
+ *   3. Le chiffre suit la référence produit — Inter en 800, chiffres
+ *      tabulaires — et garde donc la même carrure sur chaque appareil.
  *
  * IMPORTANT: this does not restyle anything. The visual source of truth is the
  * CSS in `src/styles.css` (custom properties + utility classes); these tokens
@@ -20,7 +20,7 @@
  * the rendered theme instead of hardcoding divergent values.
  */
 
-/** Typography - one identity across marketing site and product.
+/** Typography — one identity across marketing site and product.
  *  Inter porte body ET display (la grotesque de référence côté 21st.dev /
  *  Linktree, le raffinement de Roboto côté Google/YouTube) : la hiérarchie
  *  vient de la graisse, de la taille et de l'approche, jamais d'un changement
@@ -28,7 +28,7 @@
 export const font = {
   /** Inter body stack (applied to `body` in styles.css). */
   body: '"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
-  /** Inter display stack - use via the `font-display` utility class. */
+  /** Inter display stack — use via the `font-display` utility class. */
   display: '"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif',
   /** Roboto Mono stack for the rare technical spots (codes, session times). */
   mono: '"Roboto Mono",ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace',
@@ -41,32 +41,32 @@ export const font = {
 } as const;
 
 /**
- * Color - semantic roles as Tailwind color *stems* (compose with a utility
+ * Color — semantic roles as Tailwind color *stems* (compose with a utility
  * prefix, e.g. `text-${color.profit}`, `bg-${color.brand}/15`). Brand accents
  * are runtime-themeable via the `--tv-*` variables (défaut = émeraude « Vault »).
  */
 export const color = {
-  // Les noms de rampe restent `cyan`/`teal` - ce sont les utilitaires Tailwind
-  // que ~700 appels portent déjà - mais leurs valeurs sont RÉGÉNÉRÉES depuis
-  // l'accent du thème (émeraude par défaut). Écrire `text-white/70` revient
+  // Les noms de rampe restent `cyan`/`teal` — ce sont les utilitaires Tailwind
+  // que ~700 appels portent déjà — mais leurs valeurs sont RÉGÉNÉRÉES depuis
+  // l'accent du thème (émeraude par défaut). Écrire `text-cyan-400` revient
   // donc à écrire « la couleur d'accent, cran 400 ».
   brand: "cyan", // primary accent ramp (regenerated from --tv-primary-*)
   brandAlt: "teal", // secondary accent ramp (--tv-secondary-*)
-  profit: "white",
+  profit: "emerald-500",
   loss: "red-500",
   warning: "amber-500",
 } as const;
 
 /** Brand accent CSS variables (themeable at runtime by the ThemeProvider). */
 export const accentVar = {
-  accent: "var(--tv-accent)", // #dfe3e7 par défaut
-  accentAlt: "var(--tv-accent-2)", // #9aa1a8 par défaut
-  highlight: "var(--tv-highlight)", // #ffffff par défaut
+  accent: "var(--tv-accent)", // #22e08a par défaut
+  accentAlt: "var(--tv-accent-2)", // #12b981 par défaut
+  highlight: "var(--tv-highlight)", // #5bf0ab par défaut
 } as const;
 
-/** Surfaces - les plaques opaques partagées par la landing et le produit. */
+/** Surfaces — les plaques opaques partagées par la landing et le produit. */
 export const surface = {
-  /** Base page background (html) - noir neutre, un seul à-plat. */
+  /** Base page background (html) — noir neutre, un seul à-plat. */
   base: "#07090a",
   /** La plaque standard. Le nom « glass » survit aux ~200 appels existants ;
    *  la matière, elle, est opaque depuis la refonte. */
@@ -75,7 +75,7 @@ export const surface = {
   glassStrongClass: "glass-strong",
   /** Carte qui répond au survol (éclaircissement, jamais de soulèvement). */
   cardPremiumClass: "card-premium",
-  /** Alias historique - rend exactement la même plaque que `glass`. */
+  /** Alias historique — rend exactement la même plaque que `glass`. */
   panelClass: "panel rounded-2xl",
   /** Surface creuse pour une section imbriquée. */
   insetClass: "bg-white/[0.025] border border-white/[0.06] rounded-xl",
@@ -85,7 +85,7 @@ export const surface = {
 export const radius = ["sm", "md", "lg", "xl", "2xl", "3xl", "full"] as const;
 
 /**
- * Motion - the shared animation language. All signature transitions use the
+ * Motion — the shared animation language. All signature transitions use the
  * same ease-out-with-late-settle curve, so new components feel like one motion
  * system. Use the class names for entrances; use `easing` for JS/inline styles.
  */
@@ -98,17 +98,17 @@ export const motion = {
   slideIn: "animate-slide-in",
   /** Bottom-sheet entrance (used by the Modal primitive on mobile). */
   slideUp: "animate-slide-up",
-  /** Neutralisée par la refonte - ne peint plus rien. Conservée le temps que
+  /** Neutralisée par la refonte — ne peint plus rien. Conservée le temps que
    *  les derniers appels disparaissent ; ne pas en ajouter. */
   glow: "animate-glow",
 } as const;
 
 /**
- * Densité - le contrat d'espacement du produit.
+ * Densité — le contrat d'espacement du produit.
  *
  * L'échelle précédente était celle d'un terminal : 14px de padding de carte,
  * 12px de gouttière. Sur des cartes désormais arrondies à 18-24px, ce serrage
- * donnait des angles qui mordaient sur le contenu - un rayon large a besoin
+ * donnait des angles qui mordaient sur le contenu — un rayon large a besoin
  * d'air pour se lire comme une forme, sinon il se lit comme un défaut. Chaque
  * cran monte donc d'une marche.
  *
@@ -116,7 +116,7 @@ export const motion = {
  * `PageContainer` et `PageHeader` les consomment, donc la densité du produit
  * entier se règle ici et nulle part ailleurs.
  */
-/* LA LARGEUR DE PAGE - une seule pour toute l'app connectée : pages, en-tête
+/* LA LARGEUR DE PAGE — une seule pour toute l'app connectée : pages, en-tête
    et squelettes de chargement. Le calendrier avait 1400 px quand le reste
    avait 1200 : passer du Journal au Calendrier déplaçait tout le contenu (et
    l'en-tête) d'une centaine de pixels vers la gauche sur un grand écran, et
@@ -126,17 +126,7 @@ export const motion = {
 // largeur du site, pour toutes les pages ». Le cadre de l'app donne déjà les
 // marges ; une colonne plafonnée à 1400 px laissait des bandes vides sur les
 // grands écrans.
-// COUPE ORBITA (décision du propriétaire, 2026-12-20) : Orbita est le modèle
-// de « taille du site » - une colonne centrée de 1280 px, de l'air autour.
-// Remplace la pleine largeur du 2026-11-15.
-//
-// PALIERS PAR RÉSOLUTION (2026-12-21) : la colonne unique de 1280 px
-// « zoomait » les pages au centre des grands écrans (MacBook 14/16, 1920,
-// 2560). `.tv-frame` (styles.css) porte un palier par famille d'écran :
-// 1280 → 1296, 1440 → 1416, 1600 → 1520, 1728 → 1632, 1920 → 1760,
-// 2304 → 1920, 2560 → 2048. En-tête, barre du haut et pages partagent ce
-// même cadre : les bords restent alignés à toutes les tailles.
-export const PAGE_WIDTH = "tv-frame";
+export const PAGE_WIDTH = "max-w-none";
 
 /* LES PAGES DE RÉGLAGES (Réglages, Profil, Apparence, Brokers, Abonnement)
    partagent UNE largeur de lecture : on passe de l'une à l'autre par les
@@ -147,7 +137,7 @@ export const PAGE_WIDTH = "tv-frame";
 export const SETTINGS_WIDTH = "max-w-none";
 
 /* Un cran plus serré que la première version : les cartes se lisaient
-   « épaisses » - beaucoup de marge autour de peu de contenu. Ces pas se
+   « épaisses » — beaucoup de marge autour de peu de contenu. Ces pas se
    multiplient en plus par la base fluide de l'app (`html.tv-app`). */
 export const density = {
   /** Card/panel inner padding. */
@@ -156,8 +146,8 @@ export const density = {
   cardPadTight: "p-2.5 md:p-3",
   /** Roomier variant, reserved for hero/feature surfaces. */
   cardPadLoose: "p-4 md:p-5",
-  /** Page gutters - mobile reste un cran plus serré, l'écran est étroit. */
-  pagePad: "py-2 md:py-3 xl:py-4",
+  /** Page gutters — mobile reste un cran plus serré, l'écran est étroit. */
+  pagePad: "px-3 py-2 md:px-5 md:py-3",
   /** Vertical rhythm between page sections. */
   sectionGap: "mb-2 md:mb-3",
   /** Grid gap between sibling cards. */
@@ -165,7 +155,7 @@ export const density = {
 } as const;
 
 /**
- * Typography roles - sept étapes nommées remplaçant les `text-[Npx]` ad hoc.
+ * Typography roles — sept étapes nommées remplaçant les `text-[Npx]` ad hoc.
  *
  * PLANCHER RÉEL : 10px (`micro`), et rien en dessous dans l'UI produit.
  *
@@ -174,17 +164,17 @@ export const density = {
  * de chrome dense réellement utilisé (badges, unités, méta de cellule) et il
  * reste lisible ; le supprimer aurait été une réécriture visuelle massive et
  * invérifiable, pas une amélioration. Le palier 8px, lui, a été éliminé de
- * l'UI produit - il ne subsiste que dans la maquette miniature décorative de
+ * l'UI produit — il ne subsiste que dans la maquette miniature décorative de
  * la landing, où le texte est un motif et non une information à lire.
  *
  * Toute nouvelle surface utilise ces rôles, jamais une classe en pixels.
  */
 export const type = {
-  /** Hero / display - titres d'en-tête à très forte présence. */
+  /** Hero / display — titres d'en-tête à très forte présence. */
   display: "font-display text-[30px] md:text-[34px] font-bold tracking-[-0.025em]",
-  /** Page title - calm, not massive. */
+  /** Page title — calm, not massive. */
   h1: "tv-title",
-  /** Titre de section - même rôle que le titre de carte. Le produit n'a plus
+  /** Titre de section — même rôle que le titre de carte. Le produit n'a plus
    *  qu'UN titre : la calculatrice n'en tient qu'un, à 14px, et ça suffit. */
   h2: "tv-title",
   /** Titre de carte. */
@@ -197,17 +187,17 @@ export const type = {
   hint: "tv-hint",
   /** Libellé de ligne, en face d'un chiffre. */
   rowLabel: "tv-row-label",
-  /** Le libellé LARGE - la légende sous un chiffre héros. */
+  /** Le libellé LARGE — la légende sous un chiffre héros. */
   labelWide: "tv-label-wide",
-  /** Libellé de case - petites capitales espacées. C'est LE rôle d'étiquetage
+  /** Libellé de case — petites capitales espacées. C'est LE rôle d'étiquetage
    *  du produit : il nomme une case, il ne la décrit pas. Toute étiquette de
    *  KPI, de colonne ou de champ le porte. Les valeurs viennent de la page
    *  Calculatrice de lot, référence typographique du produit. La couleur reste
    *  au point d'appel (un libellé peut porter un état). */
   label: "tv-label",
-  /** Chrome dense : badges, unités, méta de cellule. Le plancher - rien en dessous. */
+  /** Chrome dense : badges, unités, méta de cellule. Le plancher — rien en dessous. */
   micro: "text-[10px]",
-  /** LE CHIFFRE - Inter 800, chiffres tabulaires. Le « Capital » de la
+  /** LE CHIFFRE — Inter 800, chiffres tabulaires. Le « Capital » de la
    *  Calculatrice de lot, appliqué à TOUTE donnée chiffrée du produit. */
   fin: "tv-figure text-base",
   /** Le même chiffre, taille de tuile KPI. */
@@ -221,7 +211,7 @@ export const type = {
 } as const;
 
 /**
- * Semantic layer - the seven levels of the TradeVault visual language.
+ * Semantic layer — the seven levels of the TradeVault visual language.
  *
  * `color` above answers "which Tailwind ramp"; this answers "what is this
  * surface FOR". Every entry points at a CSS variable defined in `styles.css`,
@@ -229,38 +219,38 @@ export const type = {
  * looking like a different product.
  */
 export const level = {
-  /** L1 - the page itself. */
+  /** L1 — the page itself. */
   background: "var(--tv-bg)",
-  /** L2 - primary surface: a card, a section, a list. Class: `tv-l2`. */
+  /** L2 — primary surface: a card, a section, a list. Class: `tv-l2`. */
   surface: "var(--tv-surface-1)",
-  /** L3 - secondary surface: a panel inside a panel. Class: `tv-l3`. */
+  /** L3 — secondary surface: a panel inside a panel. Class: `tv-l3`. */
   surfaceElevated: "var(--tv-surface-2)",
-  /** L4 - interactive at rest: buttons, chips, toggles. Class: `tv-l4`. */
+  /** L4 — interactive at rest: buttons, chips, toggles. Class: `tv-l4`. */
   interactive: "var(--tv-surface-3)",
-  /** L5 - data emphasis: the accent, used on what the trader must read first. */
+  /** L5 — data emphasis: the accent, used on what the trader must read first. */
   emphasis: "var(--tv-accent)",
-  /** L6 - risk. */
+  /** L6 — risk. */
   warning: "var(--tv-warning)",
   danger: "var(--tv-danger)",
-  /** L7 - discipline kept. */
+  /** L7 — discipline kept. */
   success: "var(--tv-success)",
 } as const;
 
-/** Text roles - three steps. Nothing readable lives below `muted`. */
+/** Text roles — three steps. Nothing readable lives below `muted`. */
 export const text = {
   primary: "var(--tv-text-primary)",
   secondary: "var(--tv-text-secondary)",
   muted: "var(--tv-text-muted)",
 } as const;
 
-/** Borders - three weights, no more. */
+/** Borders — three weights, no more. */
 export const border = {
   hairline: "var(--tv-border)",
   strong: "var(--tv-border-strong)",
   accent: "var(--tv-border-accent)",
 } as const;
 
-/** Élévation - et le premier cran est `none` : sur un fond quasi noir, une
+/** Élévation — et le premier cran est `none` : sur un fond quasi noir, une
  *  ombre portée assombrit du noir. Ce qui sépare deux plans, c'est la valeur
  *  de la plaque et son liseré. Les ombres ne restent que sous ce qui flotte
  *  vraiment (modales, menus, docks). `glow` ne vaut plus rien : l'accent est
@@ -273,7 +263,7 @@ export const elevation = {
 } as const;
 
 /**
- * Durations - four steps, and every transition in the product picks one.
+ * Durations — four steps, and every transition in the product picks one.
  * 1 = pointer feedback · 2 = state/page change · 3 = entrance · 4 = deliberate.
  */
 export const duration = {
@@ -283,7 +273,7 @@ export const duration = {
   deliberate: "var(--tv-dur-4)",
 } as const;
 
-/** Stacking order - declared once so no component guesses a z-index. */
+/** Stacking order — declared once so no component guesses a z-index. */
 export const zIndex = {
   rail: 30,
   float: 40,

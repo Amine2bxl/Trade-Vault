@@ -1,5 +1,5 @@
-import { fill } from "@/shared/plural";
-import { Button, EmptyState, PageContainer } from "@/shared/ui";
+import { Button, EmptyState, PageContainer, ScrollArea } from "@/shared/ui";
+import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonthCelebration from "./MonthCelebration";
 import { Loader2, Flag } from "@/shared/ui/icons";
@@ -10,14 +10,17 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { useToast } from "@/app/contexts/ToastContext";
 import { useConfirm } from "@/app/contexts/ConfirmContext";
 import type { Trade } from "@/app/types";
+import { computeStats } from "@/domain/tradeCalcs";
 import { useGoalProgress } from "./useGoalProgress";
 import { buildDataset } from "@/modules/probability/dataset";
 import { forecastCapitalGoal } from "@/modules/probability/goals";
+import { loadStartingBalance } from "@/app/store";
 import { sendPushToSelf } from "@/backend/push.functions";
 import {
   HORIZON,
   type GoalDef,
   type GoalPlan,
+  type MeasureCtx,
   currentMonthIndex,
   deleteGoalPlan,
   accountsWithGoalPlan,
@@ -27,7 +30,7 @@ import {
   setTaskDone,
 } from "./goalPlan";
 
-// Goals 2.0 - pick SEVERAL fully customizable goals at once; TradeVault
+// Goals 2.0 — pick SEVERAL fully customizable goals at once; TradeVault
 // generates a progressive 6-month action plan: per-goal milestones + concrete
 // monthly tasks, checkable and persisted, with push reminders.
 
@@ -35,15 +38,9 @@ import { GoalPicker, PlanView } from "./views";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
-export default function Goals({
-  trades,
-  embedded,
-}: {
-  trades: Trade[];
-  /** Imbriqué sous le plan (D-027) : pas de second cadre de page. */
-  embedded?: boolean;
-}) {
+export default function Goals({ trades }: { trades: Trade[] }) {
   const { user } = useAuth();
+  const { boxRef, height } = useAvailableHeight();
   const { activeId, accounts, switchAccount } = useAccounts();
   const { lang, t } = useT();
   const { toast } = useToast();
@@ -53,17 +50,18 @@ export default function Goals({
 
   const [plan, setPlan] = useState<GoalPlan | null>(null);
   const [loading, setLoading] = useState(true);
-  /* Un chargement raté affichait le CHOIX des objectifs, vide - exactement
+  /* Un chargement raté affichait le CHOIX des objectifs, vide — exactement
      l'écran « mes objectifs ont disparu ». Il est désormais dit, avec un
      bouton pour réessayer, et rien n'invite à recréer un plan par-dessus. */
   const [loadFailed, setLoadFailed] = useState(false);
   const [elsewhere, setElsewhere] = useState<string[]>([]);
   const [attempt, setAttempt] = useState(0);
+  const [startingBalance, setStartingBalance] = useState(0);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     /* Même raison que dans le plan de trading : sans utilisateur ni compte,
-       il n'y a rien à charger - donc plus rien à attendre. `loading` restait
+       il n'y a rien à charger — donc plus rien à attendre. `loading` restait
        à `true` et la page ne montrait qu'un rond qui tourne. */
     if (!user || !activeId) {
       setLoading(false);
@@ -74,11 +72,13 @@ export default function Goals({
     setLoadFailed(false);
     Promise.all([
       loadGoalPlan(user.id, activeId),
+      loadStartingBalance(user.id),
       accountsWithGoalPlan(user.id).catch(() => [] as string[]),
     ])
-      .then(([p, ids]) => {
+      .then(([p, b, ids]) => {
         if (!active) return;
         setPlan(p);
+        setStartingBalance(b);
         setElsewhere(ids.filter((id) => id !== activeId));
       })
       .catch((e) => {
@@ -92,33 +92,35 @@ export default function Goals({
   }, [user?.id, activeId, attempt]);
 
   // Plan d'objectifs, compte ou solde changés sur un autre appareil : relecture
-  // SILENCIEUSE - pas de retour à l'écran de chargement pour un changement distant.
+  // SILENCIEUSE — pas de retour à l'écran de chargement pour un changement distant.
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
   const reloadLive = () => {
     if (!user || !activeId) return;
     const key = activeId;
-    loadGoalPlan(user.id, key)
-      .then((p) => {
+    Promise.all([loadGoalPlan(user.id, key), loadStartingBalance(user.id)])
+      .then(([p, b]) => {
         if (key !== activeIdRef.current) return;
         setPlan(p);
+        setStartingBalance(b);
       })
       .catch(() => {});
   };
+  useLiveTable("profiles", reloadLive);
   useLiveTable("accounts", reloadLive);
   useLiveTable("goal_plans", reloadLive);
   const otherPlanAccount = accounts.find((a) => elsewhere.includes(a.id)) ?? null;
 
   // Contexte de mesure : hook PARTAGÉ avec Jarvis. Deux implémentations de
   // « où en est cet objectif ? » auraient divergé au premier changement de
-  // formule - le trader aurait alors lu deux chiffres différents pour le même
+  // formule — le trader aurait alors lu deux chiffres différents pour le même
   // objectif selon la page ouverte.
   const { ctx } = useGoalProgress(trades, user?.id, activeId);
 
   // Projection de l'objectif de capital. La barre de progression dit ou le
   // trader en est ; elle ne dit pas si ca va se faire. `null` quand la
   // question n'a pas de reponse honnete (historique trop court, echeance
-  // depassee, objectif deja atteint) - l'interface n'affiche alors rien.
+  // depassee, objectif deja atteint) — l'interface n'affiche alors rien.
   const capitalForecast = useMemo(() => {
     const goal = plan?.goals.find((g) => g.kind === "capital");
     if (!goal) return null;
@@ -146,11 +148,13 @@ export default function Goals({
         await saveGoalPlan(user.id, activeId, p);
         setPlan(p);
         toast(t("goals.actionPlanGenerated6"), "success");
-        // Confirmation push (mobile + desktop) - best-effort.
+        // Confirmation push (mobile + desktop) — best-effort.
         sendPush({
           data: {
             title: t("goals.yourActionPlanIs"),
-            body: fill(t("goals.aGoalSB"), { a: goals.length, b: HORIZON }),
+            body: t("goals.aGoalSB")
+              .replace("{a}", String(goals.length))
+              .replace("{b}", String(HORIZON)),
             url: "/",
           },
         }).catch(() => {});
@@ -181,7 +185,7 @@ export default function Goals({
   const toggleTask = useCallback(
     async (key: string, done: boolean) => {
       if (!user || !activeId || !plan) return;
-      // Optimistic - revert on failure.
+      // Optimistic — revert on failure.
       const prev = plan;
       const optimistic = {
         ...plan,
@@ -238,17 +242,17 @@ export default function Goals({
 
   if (loading) {
     return (
-      <Frame embedded={embedded}>
+      <PageContainer>
         <div className="glass rounded-3xl p-10 flex justify-center">
-          <Loader2 className="w-6 h-6 text-white/70 animate-spin" />
+          <Loader2 className="w-6 h-6 text-cyan-400 animate-spin" />
         </div>
-      </Frame>
+      </PageContainer>
     );
   }
 
   return (
-    <Frame embedded={embedded}>
-      <div>
+    <PageContainer ref={boxRef} fit height={height}>
+      <ScrollArea className="tv-grow">
         {loadFailed ? (
           <EmptyState
             icon={<Flag className="h-6 w-6" />}
@@ -291,21 +295,12 @@ export default function Goals({
             forecast={capitalForecast}
           />
         )}
-      </div>
+      </ScrollArea>
 
       {fete && (
         <MonthCelebration mois={fete.mois} total={fete.total} onDone={() => setFete(null)} />
       )}
-    </Frame>
-  );
-}
-
-/** Le cadre de la page, ou rien quand les objectifs vivent sous le plan. */
-function Frame({ embedded, children }: { embedded?: boolean; children: React.ReactNode }) {
-  return embedded ? (
-    <div className="min-w-0">{children}</div>
-  ) : (
-    <PageContainer>{children}</PageContainer>
+    </PageContainer>
   );
 }
 

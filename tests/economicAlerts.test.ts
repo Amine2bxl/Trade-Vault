@@ -8,12 +8,12 @@ import {
 import { shouldInterrupt } from "../src/modules/notifications/policy";
 
 /**
- * LES ALERTES DU CALENDRIER ÉCONOMIQUE - le seul popup du produit.
+ * LES ALERTES DU CALENDRIER ÉCONOMIQUE — le seul popup du produit.
  *
  * Une heure avant une annonce à fort impact, sur une devise que le trader
  * trade vraiment. Le mode d'échec d'une alerte datée est le SPAM : évaluée
  * toutes les cinq minutes, une règle mal bornée produit douze notifications
- * pour une seule publication - et le trader coupe tout. Ces tests fixent donc
+ * pour une seule publication — et le trader coupe tout. Ces tests fixent donc
  * surtout ce qui NE doit pas déclencher.
  */
 
@@ -112,7 +112,7 @@ describe("seulement ce que le trader trade", () => {
     expect(a.map((x) => x.event.currency).sort()).toEqual(["EUR", "USD"]);
   });
 
-  test("sans devise connue, l'USD - la plus tradée du produit", () => {
+  test("sans devise connue, l'USD — la plus tradée du produit", () => {
     const a = alertesEconomiquesImminentes([usd, jpy], MAINTENANT, { currencies: [] });
     expect(a.map((x) => x.event.currency)).toEqual(["USD"]);
   });

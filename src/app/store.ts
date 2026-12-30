@@ -1,7 +1,7 @@
 /**
  * Barrel de la couche persistance (Supabase).
  *
- * Le contenu a été éclaté par domaine dans `store/` (Phase D) - ce fichier
+ * Le contenu a été éclaté par domaine dans `store/` (Phase D) — ce fichier
  * ré-exporte l'API publique pour que les importeurs gardent `from "../store"`
  * inchangé. Le bloc Trustpilot reste ici volontairement (zone gelée).
  */
@@ -89,14 +89,13 @@ export {
 export { type MonthlyReportRow, loadMonthlyReports } from "./store/reports";
 export {
   uploadScreenshot,
-  uploadTradeFile,
   uploadMissedScreenshot,
   getScreenshotUrl,
   getScreenshotUrls,
   deleteScreenshot,
 } from "./store/storage";
 
-// ── Trustpilot review prompt state (stored on profile) - ZONE GELÉE, ne pas déplacer ──
+// ── Trustpilot review prompt state (stored on profile) — ZONE GELÉE, ne pas déplacer ──
 export interface TrustpilotState {
   promptedAt: string | null;
   status: "rated" | "dismissed" | null;

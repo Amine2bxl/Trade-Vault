@@ -29,14 +29,14 @@ import { CONFIGURABLE_LIMITS, enforcementOf, type Enforcement } from "./sessionS
 import { LIMIT_KEYS } from "./checklistLabels";
 
 /**
- * Les réglages de la checklist - hors de l'écran de séance.
+ * Les réglages de la checklist — hors de l'écran de séance.
  *
  * Deux choses se règlent : la fenêtre de séance et les questions d'entrée.
  * Chaque question est éditable, activable, déplaçable ; un modèle (Essentiel,
  * ICT, price action, order flow) sert de point de départ. Les variables
  * ({entry}, {inv}…) sont remplacées par le plan du jour : c'est ce qui garde
  * une question vivante. Tout ce que l'application lit elle-même (trades du
- * jour, pertes, news) n'a pas à devenir une question - le panneau le dit.
+ * jour, pertes, news) n'a pas à devenir une question — le panneau le dit.
  */
 
 /** « 09:49 » + 30 → « 10:19 », plafonné à 23:59. */

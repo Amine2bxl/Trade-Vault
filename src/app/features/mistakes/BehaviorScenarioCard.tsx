@@ -1,4 +1,3 @@
-import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -7,7 +6,7 @@ import { stopAfterLossesScenario } from "@/modules/research";
 import { Badge, Card, SelectPicker } from "@/shared/ui";
 
 /**
- * BEHAVIORLAB (lot 2) - « et si je m'étais arrêté après N pertes ? »
+ * BEHAVIORLAB (lot 2) — « et si je m'étais arrêté après N pertes ? »
  *
  * Un SCÉNARIO rejoué sur l'historique, étiqueté comme tel : il dit ce que les
  * trades qui ont suivi N pertes ont rapporté ou coûté, pas ce qui se serait
@@ -28,8 +27,9 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
         <div className="min-w-0">
           <h3 className="tv-title flex flex-wrap items-center gap-2">
             {t("behavior.title")}
-            <Badge variant="neutral">{t("behavior.hypothetical")}</Badge>
+            <Badge variant="warning">{t("behavior.hypothetical")}</Badge>
           </h3>
+          <p className="tv-row-label mt-1 max-w-xl">{t("behavior.subtitle")}</p>
         </div>
         <SelectPicker
           label={t("behavior.after")}
@@ -37,32 +37,29 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
           onChange={setN}
           options={OPTIONS.map((o) => ({
             value: o,
-            label: fill(t("behavior.afterN"), { n: o }),
+            label: t("behavior.afterN").replace("{n}", o),
           }))}
         />
       </div>
 
       {r.sessionsEvaluated === 0 ? (
         <p className="tv-prose mt-3 text-slate-500">
-          {fill(t("behavior.none"), { unknown: r.sessionsUnknown })}
+          {t("behavior.none").replace("{unknown}", String(r.sessionsUnknown))}
         </p>
       ) : (
         <div className="mt-3 space-y-1.5">
           <p className="tv-prose text-slate-300">
-            {fill(t("behavior.result"), {
-              triggered: r.sessionsTriggered,
-              evaluated: r.sessionsEvaluated,
-              removed: r.tradesRemoved,
-            })}
+            {t("behavior.result")
+              .replace("{triggered}", String(r.sessionsTriggered))
+              .replace("{evaluated}", String(r.sessionsEvaluated))
+              .replace("{removed}", String(r.tradesRemoved))}
           </p>
           {r.tradesRemoved > 0 && (
             <p className="tv-prose text-slate-300">
               {t("behavior.removedPnl")}{" "}
               <span
                 className={
-                  r.removedPnl < 0
-                    ? "tv-figure text-[var(--tv-chart-red)]"
-                    : "tv-figure text-[var(--tv-chart-green)]"
+                  r.removedPnl < 0 ? "tv-figure text-red-400" : "tv-figure text-emerald-400"
                 }
               >
                 {formatPnl(r.removedPnl)}
@@ -75,7 +72,9 @@ export function BehaviorScenarioCard({ trades }: { trades: Trade[] }) {
             </p>
           )}
           {r.sessionsUnknown > 0 && (
-            <p className="tv-hint">{fill(t("behavior.excluded"), { n: r.sessionsUnknown })}</p>
+            <p className="tv-hint">
+              {t("behavior.excluded").replace("{n}", String(r.sessionsUnknown))}
+            </p>
           )}
           <p className="tv-hint">{t("behavior.caveat")}</p>
         </div>

@@ -9,7 +9,7 @@ import type { PendingReview, PendingShot } from "../storage/db";
 import type { LedgerEntry } from "../storage/ledger";
 
 /**
- * LA CARTE D'UN TRADE À VALIDER - ce que la fenêtre de revue affiche.
+ * LA CARTE D'UN TRADE À VALIDER — ce que la fenêtre de revue affiche.
  *
  * Les chiffres sont ceux que TradeVault enregistrera : mêmes fonctions que le
  * serveur (`positionToTradeRows`, `initialRiskOf`, `realizedOf`). Ce qui est
