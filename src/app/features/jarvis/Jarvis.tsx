@@ -239,6 +239,10 @@ export default function Jarvis() {
               />
             </Suspense>
           </div>
+          <span className="jarvis-stage-tag">
+            <i className="jarvis-stage-pin" />
+            Jarvis
+          </span>
         </div>
         <div className="jarvis-page dash-arrive flex h-full min-w-0 flex-col">
           {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────
