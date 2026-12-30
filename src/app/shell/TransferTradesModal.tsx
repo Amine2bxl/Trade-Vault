@@ -48,7 +48,7 @@ import { formatMoney } from "@/shared/currency";
  *
  * Le geste du trader qui a repris sur un nouveau sous-compte (un 25k acheté
  * après un compte sauté) et veut, quand il le décide, reverser ce travail dans
- * son compte principal — ou l'inverse. Tout est réglable, rien n'est caché :
+ * son compte principal - ou l'inverse. Tout est réglable, rien n'est caché :
  *
  *   • de quel compte, vers quel compte ;
  *   • sur quelle période (tout, ou de telle date à telle date) ;
@@ -253,7 +253,7 @@ export default function TransferTradesModal({
 
   const label = "tv-label block text-slate-400 mb-1.5";
   const fmtDate = (d: string | null) =>
-    d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "—";
+    d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "-";
 
   const retry = () => {
     setResult(null);
@@ -586,7 +586,7 @@ export default function TransferTradesModal({
                 )}
               </div>
 
-              {/* ── L'APERÇU — collé en haut sur grand écran : il suit le trader
+              {/* ── L'APERÇU - collé en haut sur grand écran : il suit le trader
               pendant qu'il règle, au lieu d'attendre sous le dernier champ. ── */}
               <div className="border-t border-[var(--tv-border)] bg-[var(--tv-plate-0)] p-4 sm:px-6 sm:py-5 md:border-l md:border-t-0">
                 <div className="space-y-4 md:sticky md:top-0">

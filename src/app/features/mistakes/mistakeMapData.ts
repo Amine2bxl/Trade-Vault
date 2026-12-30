@@ -6,7 +6,7 @@ import { clusterOf, type MistakeClusterId } from "@/app/trading/mistakeClusters"
 import type { PlanRespected, ReflectionReason, TradeReflection } from "@/app/store/tradeIntel";
 
 /**
- * LES DONNÉES DE LA MISTAKE MAP — calculées à partir des seuls moteurs
+ * LES DONNÉES DE LA MISTAKE MAP - calculées à partir des seuls moteurs
  * existants.
  *
  * Ce module ne crée aucune métrique : la fréquence, le P&L net observé, la
@@ -39,7 +39,7 @@ export interface MistakeMapItem {
   severity: Severity;
   /** Occurrences dans tout l'historique (source : `computeBehavioral`). */
   count: number;
-  /** P&L net des trades portant cette erreur — observé, jamais causal. */
+  /** P&L net des trades portant cette erreur - observé, jamais causal. */
   totalPnl: number;
   avgPnl: number;
   recent: number | null;

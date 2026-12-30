@@ -59,7 +59,7 @@ shared  ──▶ rien de métier             (shared/ui : React, mais jamais ap
 | Couche | Peut importer | Ne doit pas importer |
 | --- | --- | --- |
 | `app/features/<x>` | tout `app/` partagé, une autre feature **quand il consomme sa donnée publique** (ex. `useGoalProgress`), `domain`, `modules`, `backend/*.functions.ts`, `shared` | `backend/*.server.ts` |
-| `app/shell` | features (chargement paresseux), `app/` partagé | — |
+| `app/shell` | features (chargement paresseux), `app/` partagé | - |
 | `app/trading`, `components`, `hooks`, `store`, `utils` | `domain`, `modules`, `shared`, `integrations` | une feature |
 | `domain` | `shared` | `app`, `modules`, React, Supabase, `process.env` |
 | `modules` | `domain`, `shared`, autres `modules` | `app`, React |
@@ -89,7 +89,7 @@ le vérifie.
   du snapshot en cas d'échec.
 - Statistiques : **calculées en mémoire côté client** par les fonctions pures
   de `domain/` (`computeStats`, `computeQuantStats`, `computeEdgeScore`…) via
-  `useTradeStats` — aucune requête, aucun N+1.
+  `useTradeStats` - aucune requête, aucun N+1.
 - Contextes React : Auth, Account (sous-comptes), Language, Theme, Toast,
   Confirm, PageActions.
 - **Synchro live multi-appareils** : un moyeu unique (`store/liveSync.ts`)
@@ -106,14 +106,14 @@ le vérifie.
   `shell/LiveStatus`.
 - `localStorage` namespacé par utilisateur (`utils/persistence.ts`,
   `nsKey`) ; tout est purgé à la déconnexion (`utils/session-purge.ts`).
-- Hauteur mesurée (Jarvis, mur Premium seulement — les pages coulent, D-025) : `hooks/useAvailableHeight.ts`.
+- Hauteur mesurée (Jarvis, mur Premium seulement - les pages coulent, D-025) : `hooks/useAvailableHeight.ts`.
 - Barre : épingles `shell/navPins.ts`, raccourcis G + lettre `shell/useGoShortcuts.ts`, descriptions et lettres dans `shell/navigation.ts` (`PAGE_DESC`, `PAGE_KEYS`).
 
 **Surface publique.** `/`, `/fr`, les pages légales, `/contact`, `/pricing`
 se rendent en SSR complet, **hors de l'arbre de l'app** (pas de
 `LanguageProvider`) ; elles lisent la langue via `public/usePersistedLang`.
 Toute nouvelle route publique indexable s'ajoute à `PUBLIC_ROUTES`
-(`src/server.ts`) — voir [`SEO.md`](SEO.md).
+(`src/server.ts`) - voir [`SEO.md`](SEO.md).
 
 ## 4. Moteurs (`src/modules/`)
 
@@ -133,9 +133,9 @@ moteur pour en brancher un autre.
 | `coaching` | Observations d'après-trade et sécurité statistique |
 | `economic-calendar` | Source Forex Factory (fournisseur interchangeable) |
 | `brokers` | Synchro broker : exécutions → allers-retours plat → plat (déterministe), stop initial → risque, ligne de journal ; adaptateur pur par broker (`tradovate.ts`) |
-| `platforms` | Plateformes de backtest : contrat du relevé de position (validation, grandeurs déduites des exécutions), cycle de vie et captures, position close → ligne de journal. Partagé avec l'extension Chrome — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
+| `platforms` | Plateformes de backtest : contrat du relevé de position (validation, grandeurs déduites des exécutions), cycle de vie et captures, position close → ligne de journal. Partagé avec l'extension Chrome - [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
 | `voice` | Voix unique de Jarvis (clips, voix locale, prosodie) |
-| `ai`, `ai-provider` | Plateforme IA — [`AI.md`](AI.md) |
+| `ai`, `ai-provider` | Plateforme IA - [`AI.md`](AI.md) |
 
 Le laboratoire Monte Carlo étend le module avec `strategy.ts` : données R
 nettes, hypothèses exactes, quantiles et résultats de 10 000 trajectoires.

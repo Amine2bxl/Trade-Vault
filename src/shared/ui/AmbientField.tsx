@@ -3,15 +3,15 @@ import { cn } from "./cn";
 import { deviceBudget } from "./deviceBudget";
 
 /**
- * LE CHAMP D'AMBIANCE — la couche vivante de l'environnement (D-024).
+ * LE CHAMP D'AMBIANCE - la couche vivante de l'environnement (D-024).
  *
  * Quatre choses, une seule boucle :
- *  - la PIÈCE de la scène (crêtes, métal liquide, halo — peinte en CSS par
+ *  - la PIÈCE de la scène (crêtes, métal liquide, halo - peinte en CSS par
  *    `html[data-scene]`) suit le pointeur de quelques pixels et remonte un peu
  *    quand la page descend : une parallaxe en `transform`, aucun repeint ;
  *  - le CIEL (la tuile d'étoiles, `.tv-ambient__sky`) suit le défilement de
  *    `<main>` à mi-vitesse (D-025) : la page descend, le fond la suit, plus
- *    loin — la profondeur sans bloquer la page ;
+ *    loin - la profondeur sans bloquer la page ;
  *  - la POUSSIÈRE d'argent (canvas 2D) dérive lentement, plus ou moins dense
  *    selon la scène (aucune sur Obsidienne) et selon l'appareil, et glisse
  *    avec le ciel selon sa profondeur ;
@@ -47,7 +47,7 @@ interface Grain {
   tw: number;
   ts: number;
   depth: number;
-  /** Grain teinté du cyan glacé de LUNEA (#9CE1FF). */
+  /** Grain teinté du cyan glacé de TradeVault (#9CE1FF). */
   cool: boolean;
 }
 
@@ -70,7 +70,7 @@ const SKY_TILE = 720;
 const SCENE_RATE = 0.06;
 const SCENE_MAX = 48;
 
-/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,7 s de vol — un peu
+/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,7 s de vol - un peu
  *  plus longues, aussi discrètes (même luminosité, traînée en fondu doux). */
 const METEOR_EVERY = 9000;
 const METEOR_JITTER = 4000;
@@ -166,7 +166,7 @@ export function AmbientField({
 
     /* LE DÉFILEMENT. On accumule les ÉCARTS (et non la position) : un
        changement de page remet `<main>` en haut d'un coup, et le ciel ne doit
-       pas sauter pour autant — un écart de plus d'un écran est ignoré. */
+       pas sauter pour autant - un écart de plus d'un écran est ignoré. */
     let lastTop = scroller?.scrollTop ?? 0;
     let skyTarget = skyOffset;
     let skyShown = skyOffset;
@@ -223,7 +223,7 @@ export function AmbientField({
       const tx = hx - (m.dx / norm) * m.len;
       const ty = hy - (m.dy / norm) * m.len;
       // Traînée en trois paliers : la tête reste fine, la queue s'évapore
-      // sans cassure — plus longue à regarder, toujours discrète.
+      // sans cassure - plus longue à regarder, toujours discrète.
       const grad = ctx.createLinearGradient(hx, hy, tx, ty);
       grad.addColorStop(0, `rgba(255,255,255,${(m.alpha * fade).toFixed(3)})`);
       grad.addColorStop(0.45, `rgba(255,255,255,${(m.alpha * fade * 0.32).toFixed(3)})`);

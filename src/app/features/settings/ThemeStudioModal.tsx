@@ -25,20 +25,20 @@ import {
 import { cn } from "@/shared/ui/cn";
 
 /**
- * LE CRÉATEUR DE THÈME — trois étapes, aucun réglage de développeur.
+ * LE CRÉATEUR DE THÈME - trois étapes, aucun réglage de développeur.
  *
  * L'ancien studio posait cinq sélecteurs natifs à plat (« principale »,
  * « secondaire », « éclat », fond, texte), chacun avec son code HEX : on
  * configurait des variables CSS plus qu'on ne choisissait une ambiance. Le
  * parcours suit maintenant ce qu'on fait vraiment :
  *
- *   1. NOM — et, si on veut, un point de départ parmi les thèmes intégrés ;
- *   2. PERSONNALISER — UNE couleur principale ; les deux tons qui
+ *   1. NOM - et, si on veut, un point de départ parmi les thèmes intégrés ;
+ *   2. PERSONNALISER - UNE couleur principale ; les deux tons qui
  *      l'accompagnent en sont dérivés (le secondaire plus profond, l'éclat
  *      plus clair, la règle des thèmes intégrés) et restent réglables à part.
  *      Fond et texte vivent dans leur propre section, avec des palettes
  *      pensées pour eux (des noirs teintés, des blancs de lecture) ;
- *   3. APERÇU — une maquette qui assemble les couleurs, un contrôle de
+ *   3. APERÇU - une maquette qui assemble les couleurs, un contrôle de
  *      lisibilité du texte, puis « Enregistrer ».
  *
  * L'APERÇU RESTE AUSSI L'APPLICATION ELLE-MÊME : chaque changement est écrit
@@ -440,7 +440,7 @@ export default function ThemeStudioModal({
 }
 
 /**
- * L'APERÇU COMPOSÉ — un morceau d'application peint avec le thème : onglet
+ * L'APERÇU COMPOSÉ - un morceau d'application peint avec le thème : onglet
  * actif, bouton, chiffre clé, courbe. Le P&L y garde son vert : il ne suit
  * jamais l'accent.
  */
@@ -464,7 +464,7 @@ function ThemePreview({
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-3.5 py-2.5">
         <span className="h-2.5 w-2.5 rounded-full" style={{ background: theme.primary }} />
         <span className="truncate text-xs font-semibold" style={{ color: text }}>
-          {name || "LUNEA"}
+          {name || "TradeVault"}
         </span>
         <span className="ml-auto flex gap-1">
           {[t("nav.dashboard"), t("nav.journal")].map((tab, i) => (

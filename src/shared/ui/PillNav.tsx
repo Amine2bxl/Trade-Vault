@@ -1,5 +1,5 @@
 /*
- * Basé sur React Bits PillNav, adapté en TypeScript/CSS pour LUNEA.
+ * Basé sur React Bits PillNav, adapté en TypeScript/CSS pour TradeVault.
  * Avis et conditions de licence : ./PillNav.LICENSE.md.
  */
 import {
@@ -18,7 +18,7 @@ import {
 import "./PillNav.css";
 
 /**
- * PillNav — composant React Bits (https://reactbits.dev), adapté en TypeScript
+ * PillNav - composant React Bits (https://reactbits.dev), adapté en TypeScript
  * pour TradeVault. Barre de navigation en pilules : la pilule claire monte
  * dans l'élément survolé (`hoverEffect="fill"`), un point glisse vers la page
  * active (`indicator="dot"`), et `surface="none"` retire le fond derrière

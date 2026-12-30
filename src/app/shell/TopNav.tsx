@@ -2,7 +2,7 @@ import { memo, useEffect, useMemo } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
 import { Plus } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/Button";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
 import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
@@ -34,14 +34,14 @@ function swapInstantly(apply: () => void) {
   apply();
 }
 
-/* LA BARRE DU HAUT — dépouillée.
+/* LA BARRE DU HAUT - dépouillée.
    Gauche : la marque et la bascule % / devise. Centre : le dock de toutes
    les pages (D-030). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
    compte (qui porte Réglages, Apparence et Profil).
 
    Téléphone : la même barre, et la SEULE. Le compte actif prend la place du
-   mot LUNEA et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
+   mot TradeVault et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
    et Profil sont dans le menu de l'avatar. Deux barres se superposaient,
    chacune avec sa cloche.
 
@@ -100,7 +100,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             aria-label="TradeVault"
             className="top-nav-brand"
           >
-            <LuneaSymbol className="h-[30px] w-[30px]" />
+            <TradeVaultSymbol className="h-[30px] w-[30px]" />
             <span className="top-nav-wordmark">TradeVault</span>
           </button>
           <div className="top-nav-phone-account">

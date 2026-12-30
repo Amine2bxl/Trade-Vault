@@ -4,7 +4,7 @@ Seul ce qui a été vérifié compte comme disponible. Vérifié : une question 
 mot, envoyée depuis un dossier vide, a reçu une réponse. En cas de panne :
 [`AGENT_RECOVERY_LOG.md`](AGENT_RECOVERY_LOG.md).
 
-## Mac — vérifié le 2026-12-29
+## Mac - vérifié le 2026-12-29
 
 | Agent | Version | État | Lancement |
 | --- | --- | --- | --- |
@@ -15,11 +15,11 @@ mot, envoyée depuis un dossier vide, a reçu une réponse. En cas de panne :
 
 « Muse Hub » est installé sur le Mac, mais c'est un logiciel de musique, pas un agent.
 
-## Windows — vérifié par Claude Windows le 2026-12-29
+## Windows - vérifié par Claude Windows le 2026-12-29
 
 | Agent | Version | État | Lancement |
 | --- | --- | --- | --- |
-| Claude Windows | — | disponible | session de l'application Claude |
+| Claude Windows | - | disponible | session de l'application Claude |
 | OpenCode | 2.7.0 | disponible | `opencode-cli.exe run "…"`, absent du `PATH` |
 | Hermes | 1.1.2 | disponible | `hermes -z "…"` |
 | Muse | 7.19.0.0 | non vérifié | application du Microsoft Store, sans ligne de commande trouvée ; ne rien lui confier |

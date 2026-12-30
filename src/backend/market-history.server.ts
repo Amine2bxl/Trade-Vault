@@ -1,10 +1,10 @@
 /**
- * SYNCHRO DE L'HISTORIQUE DE MARCHÉ — cron quotidien `/api/cron/market-history`.
+ * SYNCHRO DE L'HISTORIQUE DE MARCHÉ - cron quotidien `/api/cron/market-history`.
  *
  * Pour chaque actif suivi : la chaîne de fournisseurs (Yahoo → Stooq → FRED,
  * voir `modules/market-history/chain`) rend une série validée et, quand un
  * témoin concorde, vérifiée. Les clôtures sont fusionnées (upsert) : un actif
- * dont toutes les sources tombent garde sa dernière série — la page ne voit
+ * dont toutes les sources tombent garde sa dernière série - la page ne voit
  * jamais un trou. Rien ne s'écrit côté utilisateur ; la clé de service reste
  * sur le serveur.
  */

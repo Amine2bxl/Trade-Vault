@@ -1,5 +1,5 @@
 /**
- * CE QUE DIT JARVIS PENDANT L'ONBOARDING — module PUR.
+ * CE QUE DIT JARVIS PENDANT L'ONBOARDING - module PUR.
  *
  * Une phrase fixe par écran faisait de Jarvis une légende : la même pour un
  * débutant en démo et pour un trader financé chez Apex. Ici, chaque réplique
@@ -9,12 +9,12 @@
  *
  * Trois règles d'écriture, celles du produit :
  *   • aucune statistique, aucune promesse de gain, aucune formulation causale
- *     (« la plupart des traders… ») — Jarvis dit ce qu'IL va faire ;
+ *     (« la plupart des traders… ») - Jarvis dit ce qu'IL va faire ;
  *   • une phrase courte, deux au plus ;
  *   • les chiffres cités sont ceux du trader (sa taille, ses garde-fous).
  *
  * Variation : plusieurs formulations par situation, tirées par une graine
- * stable (l'identifiant du compte) — la séquence ne change pas d'un rendu à
+ * stable (l'identifiant du compte) - la séquence ne change pas d'un rendu à
  * l'autre, mais deux traders au même profil ne lisent pas mot pour mot la même.
  *
  * Langues : français et anglais rédigés ; les autres langues reçoivent
@@ -110,25 +110,25 @@ const EN: Record<keyof JarvisLines, Bank> = {
   identity: {
     any: [
       "I'm Jarvis, your coach in here. Your name opens every debrief I write.",
-      "Jarvis here. I'll be in every debrief — first names, then.",
+      "Jarvis here. I'll be in every debrief - first names, then.",
       "I read every trade you log. Let's start with who's trading.",
     ],
   },
   arena: {
     named: [
       "Good to meet you, {name}. This sets your account, your drawdown guard and the rules I check.",
-      "{name}. This decides how strict I am — a challenge isn't a demo.",
-      "Noted, {name}. Evaluation, funded or your own money — each gets different guardrails.",
+      "{name}. This decides how strict I am - a challenge isn't a demo.",
+      "Noted, {name}. Evaluation, funded or your own money - each gets different guardrails.",
     ],
     any: [
       "This sets your account, your drawdown guard and the rules I check.",
-      "This decides how strict I am — a challenge isn't a demo.",
+      "This decides how strict I am - a challenge isn't a demo.",
     ],
   },
   account: {
     prop_challenge: [
       "Every drawdown I show you starts from this number.",
-      "I size every limit from it — before the firm does.",
+      "I size every limit from it - before the firm does.",
       "That's the account I guard for the whole challenge.",
     ],
     funded: [
@@ -137,7 +137,7 @@ const EN: Record<keyof JarvisLines, Bank> = {
     ],
     personal: [
       "Your own money. Every % I show you is measured on this balance.",
-      "Real capital — risk is measured from here.",
+      "Real capital - risk is measured from here.",
     ],
     demo: ["Treat this balance as real. I will.", "Paper money, real habits."],
     any: ["Every % I show you is measured on this balance."],
@@ -145,10 +145,10 @@ const EN: Record<keyof JarvisLines, Bank> = {
   markets: {
     firm: [
       "On your {firm} {size}, your checklist and my briefings follow these markets.",
-      "Your checklist follows these markets — on the {firm} account first.",
+      "Your checklist follows these markets - on the {firm} account first.",
     ],
     prop: ["Your checklist follows the markets you pick."],
-    demo: ["Pick what you practise on — your checklist is tuned to it."],
+    demo: ["Pick what you practise on - your checklist is tuned to it."],
     any: [
       "Your checklist and my briefings follow your markets.",
       "The checklist you'll run each morning is built on these.",
@@ -157,17 +157,17 @@ const EN: Record<keyof JarvisLines, Bank> = {
   style: {
     futures: [
       "In futures, your holding time sets your daily trade cap.",
-      "Futures move fast — this decides how many trades a day I let pass quietly.",
+      "Futures move fast - this decides how many trades a day I let pass quietly.",
     ],
     forex: [
-      "London, New York or both — this shapes your session checklist.",
+      "London, New York or both - this shapes your session checklist.",
       "Your holding time decides when your forex day is over.",
     ],
     crypto: [
       "Crypto never closes. Your holding time decides when your day ends.",
-      "No closing bell in crypto — so this sets your daily trade cap.",
+      "No closing bell in crypto - so this sets your daily trade cap.",
     ],
-    stocks: ["From the opening bell or overnight — this shapes your session."],
+    stocks: ["From the opening bell or overnight - this shapes your session."],
     options: ["With options, time costs you. This shapes your checklist."],
     any: [
       "It sets your daily trade cap and the shape of your session checklist.",
@@ -198,22 +198,22 @@ const EN: Record<keyof JarvisLines, Bank> = {
     ],
     any: [
       "This is what I watch first, on every trade you log.",
-      "No judgment — I just watch it first, every trade.",
+      "No judgment - I just watch it first, every trade.",
     ],
   },
   ack: {
     "emotions:prop": [
-      "Noted. On your {firm} account, after {stop} losses we stop — I'll hold you to it.",
+      "Noted. On your {firm} account, after {stop} losses we stop - I'll hold you to it.",
       "Understood. After a red trade, I watch your next entry. {stop} losses and the day is over.",
     ],
     emotions: [
       "Understood. After a red trade, I'll be watching your next entry.",
-      "Noted. {stop} losses in a day and we stop — no negotiation.",
+      "Noted. {stop} losses in a day and we stop - no negotiation.",
       "Got it. When a day starts red, I'm on your next entry.",
     ],
     "overtrading:scalping": [
       "For a scalper, the line is a number: {trades} trades a day. Past it, I flag every entry.",
-      "Understood. Fast is fine — {trades} trades, then every extra one gets flagged.",
+      "Understood. Fast is fine - {trades} trades, then every extra one gets flagged.",
     ],
     overtrading: [
       "Understood. Every trade past {trades} a day gets flagged.",
@@ -221,18 +221,18 @@ const EN: Record<keyof JarvisLines, Bank> = {
     ],
     "risk:prop": [
       "On a prop account, size is everything. Above {risk}% a trade, I flag it on the spot.",
-      "Understood. Your cap is {risk}% — the {firm} account never takes more.",
+      "Understood. Your cap is {risk}% - the {firm} account never takes more.",
     ],
     risk: [
       "Understood. Any trade above {risk}% of the account gets flagged the moment you log it.",
       "Noted. {risk}% per trade, maximum. I'll flag anything above.",
     ],
     consistency: [
-      "Understood. Your plan becomes rules — and I count how often you keep them.",
+      "Understood. Your plan becomes rules - and I count how often you keep them.",
       "Noted. No opinions: I'll show you, trade by trade, when you followed the plan.",
     ],
     journaling: [
-      "Understood. Every session ends with a short review — that's where patterns show.",
+      "Understood. Every session ends with a short review - that's where patterns show.",
       "Noted. Your checklist closes each day with two minutes of review. I read every one.",
     ],
   },
@@ -243,7 +243,7 @@ const EN: Record<keyof JarvisLines, Bank> = {
     ],
     funded: [
       "These keep the funded account alive. Growing it comes second.",
-      "Built to protect the payouts. Adjust anything — I check every trade against them.",
+      "Built to protect the payouts. Adjust anything - I check every trade against them.",
     ],
     demo: [
       "Practise the rules too. Every demo trade is checked against them.",
@@ -257,12 +257,12 @@ const EN: Record<keyof JarvisLines, Bank> = {
   },
   mission: {
     prop_challenge: [
-      "Passing is the obvious answer. Make sure it's yours — I anchor everything to it.",
+      "Passing is the obvious answer. Make sure it's yours - I anchor everything to it.",
       "Whatever you pick, every piece of advice I give points at it.",
     ],
     funded: ["Ninety days from now, this is how we judge the account."],
     new: ["Pick what would make you proud in 90 days. I'll keep you pointed at it."],
-    demo: ["Decide what practice should prove — then I hold you to it."],
+    demo: ["Decide what practice should prove - then I hold you to it."],
     any: [
       "I anchor my advice to this mission.",
       "One mission for 90 days. Everything I say points at it.",
@@ -270,7 +270,7 @@ const EN: Record<keyof JarvisLines, Bank> = {
   },
   look: {
     named: [
-      "Last thing, {name}. Profit stays green, loss stays red — whatever you pick.",
+      "Last thing, {name}. Profit stays green, loss stays red - whatever you pick.",
       "Almost done, {name}. Your colour runs through the whole app.",
     ],
     any: ["Your colour runs through the whole app. Profit stays green, loss stays red."],
@@ -283,7 +283,7 @@ const EN: Record<keyof JarvisLines, Bank> = {
     demo: ["Want to see it alive first? Sample trades are clearly marked."],
     any: [
       "Your first trade is where I start learning.",
-      "Bring your history and I'll read all of it — or start clean.",
+      "Bring your history and I'll read all of it - or start clean.",
     ],
   },
 };
@@ -294,25 +294,25 @@ const FR: Record<keyof JarvisLines, Bank> = {
   identity: {
     any: [
       "Je suis Jarvis, ton coach ici. Ton prénom ouvre chaque débrief que j'écris.",
-      "Ici Jarvis. Je serai dans chaque débrief — autant se tutoyer.",
+      "Ici Jarvis. Je serai dans chaque débrief - autant se tutoyer.",
       "Je lis chaque trade que tu loggues. Commençons par qui trade.",
     ],
   },
   arena: {
     named: [
       "Enchanté, {name}. Ça règle ton compte, ta protection de drawdown et les règles que je vérifie.",
-      "{name}. Ta réponse décide de ma sévérité — un challenge n'est pas une démo.",
-      "Noté, {name}. Évaluation, financé ou ton argent — chacun a ses garde-fous.",
+      "{name}. Ta réponse décide de ma sévérité - un challenge n'est pas une démo.",
+      "Noté, {name}. Évaluation, financé ou ton argent - chacun a ses garde-fous.",
     ],
     any: [
       "Ça règle ton compte, ta protection de drawdown et les règles que je vérifie.",
-      "Ta réponse décide de ma sévérité — un challenge n'est pas une démo.",
+      "Ta réponse décide de ma sévérité - un challenge n'est pas une démo.",
     ],
   },
   account: {
     prop_challenge: [
       "Chaque drawdown que je t'affiche part de ce chiffre.",
-      "Je dimensionne chaque limite dessus — avant la firme.",
+      "Je dimensionne chaque limite dessus - avant la firme.",
       "C'est le compte que je garde pendant tout le challenge.",
     ],
     funded: [
@@ -321,7 +321,7 @@ const FR: Record<keyof JarvisLines, Bank> = {
     ],
     personal: [
       "Ton propre argent. Chaque % que je t'affiche se mesure sur ce solde.",
-      "Du capital réel — le risque se mesure à partir d'ici.",
+      "Du capital réel - le risque se mesure à partir d'ici.",
     ],
     demo: ["Traite ce solde comme du réel. Moi, je le ferai.", "Argent fictif, habitudes réelles."],
     any: ["Chaque % que je t'affiche se mesure sur ce solde."],
@@ -329,10 +329,10 @@ const FR: Record<keyof JarvisLines, Bank> = {
   markets: {
     firm: [
       "Sur ton {firm} {size}, ta checklist et mes briefings suivent ces marchés.",
-      "Ta checklist suit ces marchés — sur le compte {firm} d'abord.",
+      "Ta checklist suit ces marchés - sur le compte {firm} d'abord.",
     ],
     prop: ["Ta checklist suit les marchés que tu choisis."],
-    demo: ["Choisis sur quoi tu t'entraînes — ta checklist s'y règle."],
+    demo: ["Choisis sur quoi tu t'entraînes - ta checklist s'y règle."],
     any: [
       "Ta checklist et mes briefings suivent tes marchés.",
       "La checklist de chaque matin est construite dessus.",
@@ -341,17 +341,17 @@ const FR: Record<keyof JarvisLines, Bank> = {
   style: {
     futures: [
       "Sur les futures, ta durée de détention fixe ton plafond de trades par jour.",
-      "Les futures bougent vite — ça décide combien de trades par jour je laisse passer sans rien dire.",
+      "Les futures bougent vite - ça décide combien de trades par jour je laisse passer sans rien dire.",
     ],
     forex: [
-      "Londres, New York ou les deux — ça façonne ta checklist de session.",
+      "Londres, New York ou les deux - ça façonne ta checklist de session.",
       "Ta durée de détention décide quand ta journée forex est finie.",
     ],
     crypto: [
       "La crypto ne ferme jamais. Ta durée de détention décide quand ta journée s'arrête.",
-      "Pas de cloche en crypto — c'est donc ça qui fixe ton plafond du jour.",
+      "Pas de cloche en crypto - c'est donc ça qui fixe ton plafond du jour.",
     ],
-    stocks: ["Dès l'ouverture ou en overnight — ça façonne ta session."],
+    stocks: ["Dès l'ouverture ou en overnight - ça façonne ta session."],
     options: ["Avec les options, le temps te coûte. Ça façonne ta checklist."],
     any: [
       "Ça fixe ton plafond de trades par jour et la forme de ta checklist de session.",
@@ -385,22 +385,22 @@ const FR: Record<keyof JarvisLines, Bank> = {
     ],
     any: [
       "C'est ce que je surveille en premier, sur chaque trade que tu loggues.",
-      "Aucun jugement — je le surveille juste en premier, à chaque trade.",
+      "Aucun jugement - je le surveille juste en premier, à chaque trade.",
     ],
   },
   ack: {
     "emotions:prop": [
-      "Noté. Sur ton compte {firm}, après {stop} pertes on s'arrête — je te le rappellerai.",
+      "Noté. Sur ton compte {firm}, après {stop} pertes on s'arrête - je te le rappellerai.",
       "Compris. Après un trade rouge, je surveille ta prochaine entrée. {stop} pertes et la journée est finie.",
     ],
     emotions: [
       "Compris. Après un trade rouge, je surveille ta prochaine entrée.",
-      "Noté. {stop} pertes dans la journée et on s'arrête — sans négociation.",
+      "Noté. {stop} pertes dans la journée et on s'arrête - sans négociation.",
       "Entendu. Quand une journée commence dans le rouge, je suis sur ta prochaine entrée.",
     ],
     "overtrading:scalping": [
       "Pour un scalpeur, la limite est un chiffre : {trades} trades par jour. Au-delà, je signale chaque entrée.",
-      "Compris. Rapide, oui — {trades} trades, puis chaque trade en plus est signalé.",
+      "Compris. Rapide, oui - {trades} trades, puis chaque trade en plus est signalé.",
     ],
     overtrading: [
       "Compris. Chaque trade au-delà de {trades} par jour est signalé.",
@@ -408,18 +408,18 @@ const FR: Record<keyof JarvisLines, Bank> = {
     ],
     "risk:prop": [
       "Sur un compte prop, la taille fait tout. Au-dessus de {risk} % par trade, je signale sur-le-champ.",
-      "Compris. Ton plafond est {risk} % — le compte {firm} n'en prend jamais plus.",
+      "Compris. Ton plafond est {risk} % - le compte {firm} n'en prend jamais plus.",
     ],
     risk: [
       "Compris. Tout trade au-dessus de {risk} % du compte est signalé dès que tu le loggues.",
       "Noté. {risk} % par trade, au maximum. Je signale tout ce qui dépasse.",
     ],
     consistency: [
-      "Compris. Ton plan devient des règles — et je compte combien de fois tu les tiens.",
+      "Compris. Ton plan devient des règles - et je compte combien de fois tu les tiens.",
       "Noté. Pas d'avis : je te montre, trade par trade, quand tu as suivi le plan.",
     ],
     journaling: [
-      "Compris. Chaque session se termine par une courte revue — c'est là que les schémas apparaissent.",
+      "Compris. Chaque session se termine par une courte revue - c'est là que les schémas apparaissent.",
       "Noté. Ta checklist ferme chaque journée par deux minutes de revue. Je les lis toutes.",
     ],
   },
@@ -430,7 +430,7 @@ const FR: Record<keyof JarvisLines, Bank> = {
     ],
     funded: [
       "Elles gardent le compte financé en vie. Le faire grossir vient ensuite.",
-      "Pensées pour protéger les payouts. Ajuste ce que tu veux — je vérifie chaque trade.",
+      "Pensées pour protéger les payouts. Ajuste ce que tu veux - je vérifie chaque trade.",
     ],
     demo: [
       "Entraîne-toi aussi aux règles. Chaque trade démo est vérifié contre elles.",
@@ -444,12 +444,12 @@ const FR: Record<keyof JarvisLines, Bank> = {
   },
   mission: {
     prop_challenge: [
-      "Passer, c'est la réponse évidente. Vérifie que c'est la tienne — j'ancre tout dessus.",
+      "Passer, c'est la réponse évidente. Vérifie que c'est la tienne - j'ancre tout dessus.",
       "Quoi que tu choisisses, chacun de mes conseils pointera vers elle.",
     ],
     funded: ["Dans 90 jours, c'est sur ça qu'on jugera le compte."],
     new: ["Choisis ce dont tu serais fier dans 90 jours. Je te garde pointé dessus."],
-    demo: ["Décide ce que l'entraînement doit prouver — ensuite, je t'y tiens."],
+    demo: ["Décide ce que l'entraînement doit prouver - ensuite, je t'y tiens."],
     any: [
       "J'ancre mes conseils sur cette mission.",
       "Une mission pour 90 jours. Tout ce que je dis pointe vers elle.",
@@ -457,7 +457,7 @@ const FR: Record<keyof JarvisLines, Bank> = {
   },
   look: {
     named: [
-      "Dernière chose, {name}. Le gain reste vert, la perte rouge — quoi que tu choisisses.",
+      "Dernière chose, {name}. Le gain reste vert, la perte rouge - quoi que tu choisisses.",
       "Presque fini, {name}. Ta couleur traverse toute l'app.",
     ],
     any: ["Ta couleur traverse toute l'app. Le gain reste vert, la perte rouge."],
@@ -470,7 +470,7 @@ const FR: Record<keyof JarvisLines, Bank> = {
     demo: ["Envie de voir l'app vivre d'abord ? Les trades d'exemple sont bien signalés."],
     any: [
       "Ton premier trade, c'est là que je commence à apprendre.",
-      "Apporte ton historique, je le lis en entier — ou repars de zéro.",
+      "Apporte ton historique, je le lis en entier - ou repars de zéro.",
     ],
   },
 };

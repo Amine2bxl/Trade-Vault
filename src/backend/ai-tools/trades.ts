@@ -13,7 +13,7 @@ import {
  * lecture : ce dernier importe le client Supabase du NAVIGATEUR et lit
  * `getActiveAccountId()` dans un état de module. Il ne peut donc ni s'exécuter
  * ici, ni recevoir une identité qui n'est pas celle de l'onglet courant. Un
- * outil, lui, s'exécute pour l'utilisateur que le contexte lui donne — jamais
+ * outil, lui, s'exécute pour l'utilisateur que le contexte lui donne - jamais
  * pour « celui qui est connecté », notion qui n'existe pas côté serveur.
  *
  * RIEN N'EST RECALIBRÉ À LA LECTURE. Le recalibrage d'échelle de compte est un
@@ -31,8 +31,8 @@ export type AnyClient = SupabaseClient<any, any, any>;
  *
  *  `account_id`, `broker` et `review_pending` sont des colonnes de PREUVE : sans
  *  elles, un import broker non relu passait côté serveur pour une saisie
- *  manuelle — son heure lue comme Eastern, son risque par défaut compté comme R
- *  mesuré — et Jarvis citait des chiffres que l'écran du trader refusait. */
+ *  manuelle - son heure lue comme Eastern, son risque par défaut compté comme R
+ *  mesuré - et Jarvis citait des chiffres que l'écran du trader refusait. */
 export const TRADE_COLS =
   "id, account_id, trade_date, symbol, direction, pnl, risk_amount, r_multiple, strategy, mistakes, setup_quality, entry_time, exit_time, confluences, confidence, mae, mfe, broker, review_pending";
 
@@ -95,7 +95,7 @@ export function rowToTrade(r: TradeRow): Trade {
 }
 
 export interface LoadTradesOptions {
-  /** Le compte actif du trader. `null`/absent = tous ses comptes — c'est
+  /** Le compte actif du trader. `null`/absent = tous ses comptes - c'est
    *  exactement la règle de `app/store/trades.ts`, pour que Jarvis voie le même
    *  journal que la page qui l'a ouvert. */
   accountId?: string | null;
@@ -105,7 +105,7 @@ export interface LoadTradesOptions {
 }
 
 /**
- * Taille d'une page de lecture — la même que le journal client
+ * Taille d'une page de lecture - la même que le journal client
  * (`app/store/trades.ts`).
  *
  * PostgREST plafonne TOUTE réponse à `db.max_rows` (1 000 chez Supabase) sans
@@ -121,7 +121,7 @@ export const TRADES_HARD_CAP = 50_000;
 
 export interface LoadedTrades {
   trades: Trade[];
-  /** `true` quand le garde-fou a coupé l'historique — à DIRE au modèle. */
+  /** `true` quand le garde-fou a coupé l'historique - à DIRE au modèle. */
   truncated: boolean;
 }
 
@@ -171,7 +171,7 @@ export async function loadTradesWithMeta(
   return { trades, truncated: true };
 }
 
-/** Les trades seuls — pour les appelants qui n'ont pas à signaler la coupure. */
+/** Les trades seuls - pour les appelants qui n'ont pas à signaler la coupure. */
 export async function loadTrades(
   sb: AnyClient,
   userId: string,
@@ -186,7 +186,7 @@ export async function loadTrades(
  * `TRADE_COLS` ne les sélectionne pas, et c'est voulu : aucun moteur ne les
  * consomme, et les lire pour cinq ans d'historique ferait transiter des
  * mégaoctets de texte pour en rendre une poignée. Mais `get_trades` et
- * `get_day` PROMETTENT les notes au modèle — et les rendaient toujours `null`
+ * `get_day` PROMETTENT les notes au modèle - et les rendaient toujours `null`
  * (bug B2) : Jarvis pouvait dire « tu n'as rien noté » à un trader qui avait
  * tout écrit. On lit donc les notes des seules lignes renvoyées, bornées.
  */

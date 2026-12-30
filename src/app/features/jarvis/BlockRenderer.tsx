@@ -24,7 +24,7 @@ export type BlockToolHandler = (block: JarvisToolBlock) => void | Promise<void>;
  * (une direction) ; `Kpi` parle en `pos`/`neg` (un signe). Une seule fonction
  * fait la traduction, pour les deux blocs qui affichent des chiffres.
  *
- * Les deux le faisaient chacun de leur côté, en réécrivant la case elle-même —
+ * Les deux le faisaient chacun de leur côté, en réécrivant la case elle-même -
  * même plaque, même liseré, même rembourrage, copiés à l'identique. La case
  * statique du produit est `Kpi` : les chiffres de Jarvis la portent comme ceux
  * d'Analytics, et se compactent avec elle.
@@ -34,7 +34,7 @@ function toneOf(direction: "up" | "down" | "neutral" | undefined): KpiTone {
 }
 
 /**
- * BlockRenderer — LA SEULE façon d'afficher du contenu produit par Jarvis.
+ * BlockRenderer - LA SEULE façon d'afficher du contenu produit par Jarvis.
  *
  * Aucun composant ne rend directement une réponse IA : tout passe par un bloc.
  * Les rendus `hero`, `insight`, `mission` (Phase 1, Étape 4) sont des
@@ -327,7 +327,7 @@ export function BlockRenderer({
     case "card":
       return <CardView block={block} />;
     default:
-      // Bloc structuré non encore rendu (stats, card, tool…) — affichage
+      // Bloc structuré non encore rendu (stats, card, tool…) - affichage
       // gracieux, jamais de crash. Les rendus arrivent dans leurs phases.
       return null;
   }

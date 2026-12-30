@@ -5,17 +5,17 @@ import { readSource, stripComments } from "./helpers/source";
 import { BUILTIN_THEMES, DEFAULT_THEME_ID } from "../src/app/utils/themes";
 
 /**
- * LE LANGAGE « LIQUID » — CE QUI NE DOIT PAS DÉRIVER.
+ * LE LANGAGE « LIQUID » - CE QUI NE DOIT PAS DÉRIVER.
  *
  * Le verre est la seule matière translucide du produit, et il est réservé à la
  * COUCHE DE NAVIGATION (rail, barre mobile, en-tête collant, menus, feuilles).
  * Trois dérives se glissent facilement en revue, et aucune ne casse un rendu :
  *
- *   1. un `backdrop-filter` posé sur une CARTE de contenu — un chiffre se lit
+ *   1. un `backdrop-filter` posé sur une CARTE de contenu - un chiffre se lit
  *      alors à travers un flou, et la page entière se re-floute au défilement ;
- *   2. un flou sans REPLI — sans `backdrop-filter` (ou avec la transparence
+ *   2. un flou sans REPLI - sans `backdrop-filter` (ou avec la transparence
  *      réduite demandée par le système), le verre devient un voile illisible ;
- *   3. une ombre COLORÉE par l'accent — un halo, que la loi interdit toujours.
+ *   3. une ombre COLORÉE par l'accent - un halo, que la loi interdit toujours.
  *
  * On vérifie aussi que le fond SSR (`:root`) reste celui du thème par défaut.
  */
@@ -71,8 +71,8 @@ describe("le langage Liquid", () => {
     /* D-024 (2026-12-20) : le flou revient, mais pour la seule COUCHE
        FLOTTANTE (menus, sélecteurs, feuilles, modales), déclarée une fois
        dans `argent.css`, sous `@supports` et avec un repli opaque quand le
-       système demande moins de transparence. Ailleurs — contenu, coque,
-       vitrine — aucun `backdrop-filter` ne doit revenir par une surcouche. */
+       système demande moins de transparence. Ailleurs - contenu, coque,
+       vitrine - aucun `backdrop-filter` ne doit revenir par une surcouche. */
     const argent = stripComments(readSource(import.meta.dir, "../src/app/theme/argent.css"));
     const flottant =
       /^html :is\(\.tv-dialog, \.tv-selection-panel, \.glass-strong\):not\(\.app-main \*, \.tv-terminal, \.tv-trade-sheet\)$/;
@@ -90,7 +90,7 @@ describe("le langage Liquid", () => {
       "../src/shared/ui/liquid-glass-pages.css",
       "../src/shared/ui/liquid-cta.css",
       "../src/shared/ui/button-liquid.css",
-      "../src/app/shell/lunea-intro.css",
+      "../src/app/shell/tradevault-intro.css",
       "../src/app/theme/argent.css",
       "../src/app/theme/instrument.css",
       "../src/app/public/landing/landing.css",
@@ -159,7 +159,7 @@ describe("le langage Liquid", () => {
   test("la lueur d'ambiance reste légère, et derrière les blocs", () => {
     /* Décision du propriétaire (2026-11-15) : une lueur TRÈS légère derrière
        les blocs. Elle a une seule intensité, plafonnée, et ne vit que dans un
-       pseudo-élément d'arrière-plan — jamais dans l'ombre d'un objet. */
+       pseudo-élément d'arrière-plan - jamais dans l'ombre d'un objet. */
     const alpha = css.match(/--tv-glow-alpha:\s*([\d.]+)/);
     expect(alpha).not.toBeNull();
     expect(parseFloat(alpha![1])).toBeLessThanOrEqual(0.08);

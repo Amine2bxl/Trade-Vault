@@ -1,7 +1,7 @@
 import { cn } from "@/shared/ui/cn";
 
 /**
- * RBar — le R d'un trade, de part et d'autre d'un axe (D-042).
+ * RBar - le R d'un trade, de part et d'autre d'un axe (D-042).
  *
  * À droite et plein quand il est gagné, à gauche et hachuré quand il est
  * perdu : le résultat se lit sans distinguer le vert du rouge. `max` est

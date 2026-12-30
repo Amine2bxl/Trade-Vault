@@ -1,13 +1,13 @@
 import { safeError } from "./safe-error";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
-// Billing core — Stripe subscriptions over raw REST (no SDK: the Stripe npm
+// Billing core - Stripe subscriptions over raw REST (no SDK: the Stripe npm
 // package drags Node built-ins that break on edge runtimes, and fetch covers
 // the four calls we make). All handlers here are wired as raw HTTP endpoints
 // in src/server.ts.
 //
 // Plans en vente : `elite_monthly` (abonnement mensuel) et `lifetime`
-// (paiement unique) — le catalogue est dans `src/domain/plans.ts`, partagé
+// (paiement unique) - le catalogue est dans `src/domain/plans.ts`, partagé
 // avec l'app. Les anciens plans pro_* / elite_yearly restent reconnus.
 //
 // PAS D'ESSAI GRATUIT. Une inscription démarre sur l'offre gratuite, qui est
@@ -33,14 +33,14 @@ import {
 import { normalizePromoCode } from "../domain/promo";
 
 /**
- * LE PRIX STRIPE D'UN PLAN — retrouvé par le MONTANT du catalogue.
+ * LE PRIX STRIPE D'UN PLAN - retrouvé par le MONTANT du catalogue.
  *
  * ── LE DÉFAUT QUE ÇA FERME ──────────────────────────────────────────────────
  *
  * Le prix affiché vient de `domain/plans` ; le prix facturé venait d'une
  * variable Vercel (`STRIPE_PRICE_LIFETIME`…) qui désignait un prix Stripe
- * IMMUABLE. Changer un tarif demandait donc deux éditions synchronisées — le
- * catalogue dans le code, la variable dans Vercel — et toute fenêtre entre
+ * IMMUABLE. Changer un tarif demandait donc deux éditions synchronisées - le
+ * catalogue dans le code, la variable dans Vercel - et toute fenêtre entre
  * les deux affichait un montant et en facturait un autre.
  *
  * ── LA RÈGLE ────────────────────────────────────────────────────────────────
@@ -110,7 +110,7 @@ export function serviceClient(): AnyClient | null {
   return createClient(url, key, { auth: { persistSession: false } });
 }
 
-/** Les variables Supabase serveur manquantes — pour nommer l'erreur au lieu
+/** Les variables Supabase serveur manquantes - pour nommer l'erreur au lieu
  *  de renvoyer un « misconfigured » muet. Le client de l'app utilise
  *  `VITE_SUPABASE_URL` (compilée dans le bundle) ; les server functions, elles,
  *  lisent `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` à l'exécution. */
@@ -122,7 +122,7 @@ export function missingServerSupabaseConfig(): string[] {
 }
 
 /** Resolves the calling user from the Supabase access token in the
- *  Authorization header. Returns null on any failure — callers 401. */
+ *  Authorization header. Returns null on any failure - callers 401. */
 export async function userFromRequest(
   request: Request,
 ): Promise<{ id: string; email: string } | null> {
@@ -213,7 +213,7 @@ export function siteUrl(request: Request): string {
 }
 
 /** Finds (or creates) the Stripe customer for a user, persisting the id.
- *  §4 STRIPE_INTEGRATION : l'écriture est un UPSERT — une `update` matchant
+ *  §4 STRIPE_INTEGRATION : l'écriture est un UPSERT - une `update` matchant
  *  zéro ligne ne renvoyait pas d'erreur et laissait le client Stripe orphelin,
  *  puis le checkout suivant créait un DEUXIÈME customer pour le même humain. */
 async function ensureCustomer(sb: AnyClient, userId: string, email: string): Promise<string> {
@@ -242,7 +242,7 @@ async function ensureCustomer(sb: AnyClient, userId: string, email: string): Pro
  *
  * Lu en base (la projection des webhooks), pas chez Stripe : c'est la même
  * vérité que celle qui ouvre les pages payantes. Une ligne expirée ou en
- * défaut de paiement ne bloque rien — elle doit pouvoir repayer.
+ * défaut de paiement ne bloque rien - elle doit pouvoir repayer.
  */
 async function alreadyHolds(
   sb: AnyClient,
@@ -327,7 +327,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
     if (app.status === "granted") {
       // Parcours influenceur : accès permanent, sans paiement.
       //
-      // ORDRE VOLONTAIRE — on RÉSERVE l'usage AVANT d'ouvrir l'accès. Réserver
+      // ORDRE VOLONTAIRE - on RÉSERVE l'usage AVANT d'ouvrir l'accès. Réserver
       // après (l'ordre précédent) laissait `max_uses` inopérant : l'accès était
       // déjà donné quand on découvrait que le code était épuisé, et il n'y
       // avait plus rien à refuser. `resolveAppPromo` a déjà lu le compteur,
@@ -376,7 +376,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
         return json({ error: "checkout failed" }, 500);
       }
     }
-    // `app.status === "not_app"` : code inconnu de l'app — on laisse Stripe
+    // `app.status === "not_app"` : code inconnu de l'app - on laisse Stripe
     // dashboard tenter le sien plus bas.
   }
 
@@ -387,7 +387,7 @@ export async function handleCheckout(request: Request): Promise<Response> {
 
   // Promotion codes (e.g. VAULT20) créés dans le dashboard Stripe : on résout
   // le code humain vers son identifiant pour le pré-appliquer. Un code
-  // introuvable n'est pas une erreur — on laisse simplement le champ ouvert
+  // introuvable n'est pas une erreur - on laisse simplement le champ ouvert
   // dans le checkout.
   let promotionCodeId: string | undefined;
   if (payload.promoCode) {
@@ -424,13 +424,13 @@ export async function handleCheckout(request: Request): Promise<Response> {
 /**
  * Ouvre une session de checkout Stripe et rend son URL.
  *
- * SEUL constructeur de session du fichier. Il y en avait deux — celui-ci et
- * une copie inline dans `handleCheckout` — et ils avaient déjà divergé : la
+ * SEUL constructeur de session du fichier. Il y en avait deux - celui-ci et
+ * une copie inline dans `handleCheckout` - et ils avaient déjà divergé : la
  * copie posait `subscription_data[metadata]`, l'autre non systématiquement.
  * Ces métadonnées sont ce que le webhook lit pour savoir À QUI attribuer
  * l'abonnement ; les oublier sur un chemin, c'est perdre un paiement.
  *
- * Lève en cas d'échec — c'est l'appelant qui décide quoi défaire (rendre un
+ * Lève en cas d'échec - c'est l'appelant qui décide quoi défaire (rendre un
  * usage promo réservé, par exemple) avant de répondre.
  */
 async function openCheckoutSession(
@@ -482,7 +482,7 @@ async function openCheckoutSession(
 
   // L'apparence de la page de paiement, puis un repli : si Stripe refusait un
   // paramètre d'apparence (version d'API, image injoignable), le paiement part
-  // quand même, sans habillage — jamais un achat perdu pour une couleur.
+  // quand même, sans habillage - jamais un achat perdu pour une couleur.
   // UN SEUL appel de création de session (`tests/checkoutInvariants`) : la
   // tentative habillée, puis, au besoin, la même sans habillage.
   let session: { url?: string } | null = null;
@@ -504,11 +504,11 @@ async function openCheckoutSession(
 }
 
 /**
- * L'APPARENCE DE LA PAGE DE PAIEMENT STRIPE — celle de TradeVault (2026-11-15).
+ * L'APPARENCE DE LA PAGE DE PAIEMENT STRIPE - celle de TradeVault (2026-11-15).
  *
  * Le fond sombre et l'accent menthe du thème `lucid` (`src/styles.css`), les
  * angles adoucis, la police Inter (celle des chiffres de l'app et de la
- * vitrine), et le nouveau logo menthe — l'ancien logo violet restait celui
+ * vitrine), et le nouveau logo menthe - l'ancien logo violet restait celui
  * du compte Stripe. L'icône est servie par le site de PRODUCTION, jamais par
  * l'origine de la requête : une préversion protégée par Vercel serait
  * injoignable pour Stripe. Exporté pour les tests.
@@ -516,7 +516,7 @@ async function openCheckoutSession(
 export function checkoutBranding(): Record<string, string> {
   const site = (process.env.PUBLIC_SITE_URL ?? "https://tradevault.be").replace(/\/+$/, "");
   return {
-    "branding_settings[display_name]": "LUNEA",
+    "branding_settings[display_name]": "TradeVault",
     "branding_settings[background_color]": "#050607",
     "branding_settings[button_color]": "#111214",
     "branding_settings[border_style]": "rounded",
@@ -527,7 +527,7 @@ export function checkoutBranding(): Record<string, string> {
 }
 
 // ── POST /api/billing/portal ─────────────────────────────────────────────────
-// Stripe Billing Portal: upgrade/downgrade, change card, cancel — all managed
+// Stripe Billing Portal: upgrade/downgrade, change card, cancel - all managed
 // by Stripe's hosted UI, one click from the profile page.
 export async function handlePortal(request: Request): Promise<Response> {
   const sb = serviceClient();
@@ -561,7 +561,7 @@ export async function handlePortal(request: Request): Promise<Response> {
 }
 
 // ── POST /api/stripe/webhook ─────────────────────────────────────────────────
-// Signature-verified (HMAC-SHA256 over `t.payload`, per Stripe's scheme —
+// Signature-verified (HMAC-SHA256 over `t.payload`, per Stripe's scheme -
 // webcrypto, no SDK). Subscription lifecycle events project onto our row.
 
 /** Constant-time equality for two same-length hex digests. Avoids the early
@@ -606,13 +606,13 @@ async function verifyStripeSignature(payload: string, header: string | null): Pr
  * Le plan d'un abonnement Stripe.
  *
  * Les métadonnées sont la source fiable : c'est nous qui les écrivons au
- * checkout. En secours — un abonnement créé depuis le dashboard, ou une
- * ancienne ligne — on retombe sur le palier déduit de l'identifiant de prix,
+ * checkout. En secours - un abonnement créé depuis le dashboard, ou une
+ * ancienne ligne - on retombe sur le palier déduit de l'identifiant de prix,
  * puis sur la période de facturation. Sans cela, un abonné Elite serait
  * silencieusement projeté en Pro par le webhook.
  */
 /**
- * La FORME de l'objet Stripe que nous lisons — pas le modèle complet.
+ * La FORME de l'objet Stripe que nous lisons - pas le modèle complet.
  *
  * Ces champs étaient traversés depuis un `Record<string, unknown>` :
  * TypeScript signalait chaque accès (`Property 'metadata' does not exist`) et
@@ -635,7 +635,7 @@ export interface StripeSubscriptionObject {
   };
 }
 
-/** Session Checkout et charge — les champs lus par le webhook. */
+/** Session Checkout et charge - les champs lus par le webhook. */
 interface StripeCheckoutObject {
   mode?: string;
   payment_status?: string;
@@ -658,7 +658,7 @@ interface StripeEvent {
  * Décision produit : personne ne repaie, personne ne perd l'accès. La ligne
  * passe en `lifetime` (sans échéance) et le renouvellement Stripe est coupé
  * (`cancel_at_period_end`) : la période déjà payée court jusqu'au bout, puis
- * l'abonnement s'éteint — son dernier événement ne peut plus rétrograder la
+ * l'abonnement s'éteint - son dernier événement ne peut plus rétrograder la
  * licence (garde SQL de `apply_subscription_event`).
  */
 async function convertToLifetime(
@@ -744,7 +744,7 @@ export const SUBSCRIPTION_OFFER = "monthly-2026-11";
  *
  * Ceux-là ont reçu une promesse : convertis en licence, sans repayer. Les
  * abonnements mensuels vendus depuis la relance, eux, sont de vrais
- * abonnements et ne doivent JAMAIS devenir une licence — ce serait offrir
+ * abonnements et ne doivent JAMAIS devenir une licence - ce serait offrir
  * 49 € à qui en a payé 9.
  *
  * Deux preuves de modernité, l'une suffit : la marque `offer` que notre
@@ -784,7 +784,7 @@ function planFromStripeSub(sub: StripeSubscriptionObject): PaidPlan {
  * Projette un état d'abonnement en base, via `apply_subscription_event`.
  *
  * Passe par la fonction SQL plutôt que par un `update` : elle CRÉE la ligne si
- * elle manque (abonnement né dans le dashboard Stripe, compte recréé — le
+ * elle manque (abonnement né dans le dashboard Stripe, compte recréé - le
  * `update` précédent ne touchait alors aucune ligne, ne renvoyait aucune
  * erreur, et le paiement était perdu en silence) et elle ignore une livraison
  * arrivée hors ordre au lieu de faire régresser l'état.
@@ -862,7 +862,7 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
         return json({ received: true, skipped: "payment not settled yet" });
       }
       // Un ancien abonnement encore actif chez ce client : on coupe son
-      // renouvellement — il ne doit pas payer deux fois.
+      // renouvellement - il ne doit pas payer deux fois.
       const { data: prev, error: prevError } = await sb
         .from("subscriptions")
         .select("stripe_subscription_id, plan, cancel_at_period_end")
@@ -894,7 +894,7 @@ export async function handleStripeWebhook(request: Request): Promise<Response> {
 
     // ── Remboursement d'une licence : l'accès est retiré ──
     if (type === "charge.refunded" && obj.refunded && obj.customer && obj.payment_intent) {
-      // Seul le remboursement du PAIEMENT DE LA LICENCE retire l'accès — pas
+      // Seul le remboursement du PAIEMENT DE LA LICENCE retire l'accès - pas
       // celui d'une ancienne mensualité d'un abonné converti.
       const intent = await stripe(`/payment_intents/${obj.payment_intent}`, {}, "GET");
       if (intent?.metadata?.plan !== LIFETIME_PLAN) {

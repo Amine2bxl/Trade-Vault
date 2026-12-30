@@ -8,7 +8,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * Un `React.lazy` brut ne reconnaît pas le fichier de code périmé après un
  * déploiement : au lieu de recharger une fois (garde partagée de
- * `src/shared/lazy-page.ts`), il lève, et la zone tombe — ou tout l'écran, en
+ * `src/shared/lazy-page.ts`), il lève, et la zone tombe - ou tout l'écran, en
  * « Error 500 ». Sept composants (décor en particules, transfert de trades)
  * l'avaient contourné. Les routes `/dev/*` (diagnostics) restent libres.
  */

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
-// VAPID public key — safe to expose to the browser.
+// VAPID public key - safe to expose to the browser.
 export const VAPID_PUBLIC_KEY =
   "BDkC7QUwB0PLYU3Go24FEBGER2FTvqkBZIcExhsymEny5yBDPtNmrkyxGwU3NZ0N_ikK_pGa7quP3vhC2kTW3lU";
 

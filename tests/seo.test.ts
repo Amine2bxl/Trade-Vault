@@ -25,7 +25,7 @@ import { readSource, stripComments } from "./helpers/source";
  * se clique, une carte sociale rognée se partage, un `hreflang` à sens unique
  * s'écrit très bien, et une donnée structurée qui contredit la page se rend
  * sans un mot. On ne les découvre que des semaines plus tard, dans une courbe
- * de trafic — quand on les découvre.
+ * de trafic - quand on les découvre.
  *
  * Chaque test ci-dessous correspond à un défaut RÉEL trouvé dans l'audit
  * (`docs/SEO.md`), et existe pour qu'il ne revienne pas.
@@ -44,7 +44,7 @@ describe("le graphe schema.org ne dit que ce que la page dit", () => {
   test("il n'invente NI note, NI avis, NI audience", () => {
     // La règle la plus importante de tout ce fichier. Une donnée structurée est
     // une affirmation faite à une machine ; ces quatre-là seraient invérifiables
-    // et fausses — le site n'affiche aucune note, aucun avis, aucun compteur
+    // et fausses - le site n'affiche aucune note, aucun avis, aucun compteur
     // d'utilisateurs.
     const raw = structuredData();
     for (const forbidden of [
@@ -76,7 +76,7 @@ describe("le graphe schema.org ne dit que ce que la page dit", () => {
     // Le pied de page affichait cinq icônes de réseaux sociaux sans compte
     // derrière. Elles ont été retirées, pas promues en `sameAs`. Deux comptes
     // existent depuis (TikTok, X) et sortent de la MÊME table que le pied de
-    // page — ce test vérifie donc l'égalité avec elle, pas un nombre gravé :
+    // page - ce test vérifie donc l'égalité avec elle, pas un nombre gravé :
     // ouvrir Instagram ne doit pas faire échouer la suite, mais poser une
     // `url` bidon dans la table doit rester impossible à publier.
     const sameAs: string[] = node("Organization").sameAs;
@@ -105,7 +105,7 @@ describe("le graphe schema.org ne dit que ce que la page dit", () => {
   });
 
   test("`inLanguage` suit la langue servie", () => {
-    // La cinquième déclaration de langue du document — la seule qui avait été
+    // La cinquième déclaration de langue du document - la seule qui avait été
     // oubliée. Elle valait `fr-FR` en dur pour un site servi en anglais.
     expect(node("WebSite").inLanguage).toBe("en-US");
   });
@@ -114,7 +114,7 @@ describe("le graphe schema.org ne dit que ce que la page dit", () => {
 describe("les balisages dérivés du contenu visible", () => {
   test("le `FAQPage` reprend EXACTEMENT les entrées qu'on lui donne", () => {
     const entries = [
-      { q: "Is the free plan really free?", a: "Yes — no time limit, no credit card." },
+      { q: "Is the free plan really free?", a: "Yes - no time limit, no credit card." },
     ];
     const faq = JSON.parse(faqPageJsonLd(entries));
     expect(faq["@type"]).toBe("FAQPage");
@@ -177,7 +177,7 @@ describe("titres et descriptions dans la langue servie", () => {
 describe("la carte sociale peut réellement s'afficher", () => {
   test("l'aperçu est un PNG de 1200×630", () => {
     // `twitter:card` vaut `summary_large_image`, qui attend un rapport 1,91:1.
-    // `og:image` pointait sur `/icon-512.png` — une icône CARRÉE : carte rognée,
+    // `og:image` pointait sur `/icon-512.png` - une icône CARRÉE : carte rognée,
     // ou repli silencieux en petite vignette, sur chaque partage du lien.
     expect(DEFAULT_OG_IMAGE).toBe(absoluteUrl("/og-image.png"));
 
@@ -188,7 +188,7 @@ describe("la carte sociale peut réellement s'afficher", () => {
   });
 
   test("le SVG source est conservé, mais n'est JAMAIS servi comme aperçu", () => {
-    // Aucun moissonneur social ne rend le SVG — ni Facebook, ni LinkedIn, ni X,
+    // Aucun moissonneur social ne rend le SVG - ni Facebook, ni LinkedIn, ni X,
     // ni Slack, ni Discord. Un `og-image.svg` aux bonnes dimensions dormait dans
     // `public/` sans être référencé nulle part, et n'aurait de toute façon
     // jamais pu s'afficher.
@@ -225,7 +225,7 @@ describe("la carte sociale peut réellement s'afficher", () => {
 describe("la langue suit l'adresse", () => {
   test("`langForPath` ne réclame le français que sous `/fr`", () => {
     // C'est cette fonction qui pilote `<html lang>` (`routes/__root.tsx`). Une
-    // correspondance trop large — un `includes("fr")` par exemple — servirait
+    // correspondance trop large - un `includes("fr")` par exemple - servirait
     // du français sur `/from-somewhere`, et un document se contredirait à
     // nouveau sur sa propre langue.
     expect(langForPath("/fr")).toBe("fr");
@@ -239,7 +239,7 @@ describe("la langue suit l'adresse", () => {
   test("le dictionnaire rend RÉELLEMENT deux langues différentes", () => {
     // Le garde-fou du pari « /fr ». Si le dictionnaire français retombait sur
     // l'anglais, `/fr` servirait de l'anglais sous un `hreflang="fr"` et un
-    // canonical distinct — c'est-à-dire un contenu dupliqué déclaré comme une
+    // canonical distinct - c'est-à-dire un contenu dupliqué déclaré comme une
     // traduction, le pire des deux mondes.
     for (const key of ["hero.sub", "faq.q1", "faq.a2", "footer.r1"] as const) {
       expect(tr("fr", key), key).not.toBe(tr("en", key));
@@ -310,7 +310,7 @@ describe("indexabilité", () => {
     // Il valait `new Date()` DANS le gestionnaire : chaque URL était déclarée
     // modifiée aujourd'hui, tous les jours, y compris des CGU inchangées depuis
     // des mois. Google en conclut que le `lastmod` du site n'est pas fiable et
-    // cesse alors de le lire — pour toutes les URL, y compris celles qui
+    // cesse alors de le lire - pour toutes les URL, y compris celles qui
     // changent vraiment.
     expect(server).toContain("const BUILD_DATE =");
     expect(server).toContain("<lastmod>${BUILD_DATE}</lastmod>");
@@ -335,8 +335,8 @@ describe("maillage interne", () => {
   const landing = stripComments(read("../src/app/public/landing/Landing.tsx"));
 
   test("le pied de page ne contient plus un seul lien mort", () => {
-    // Il en portait TREIZE — quatre « Produit », quatre « Ressources », cinq
-    // icônes sociales — tous en `href="#"`, dans le seul bloc du site censé
+    // Il en portait TREIZE - quatre « Produit », quatre « Ressources », cinq
+    // icônes sociales - tous en `href="#"`, dans le seul bloc du site censé
     // faire circuler le maillage.
     expect(landing).not.toContain('href="#"');
   });
@@ -358,14 +358,14 @@ describe("maillage interne", () => {
     //
     // La visite du produit monte `<section id="product">` depuis `Tour.tsx` :
     // ne lire que `Landing.tsx` ferait échouer ce test sur une ancre
-    // parfaitement valide — et, pire, pousserait à supprimer le lien plutôt
+    // parfaitement valide - et, pire, pousserait à supprimer le lien plutôt
     // qu'à élargir la recherche. L'intention du garde-fou est inchangée :
     // tout lien de pied de page désigne quelque chose qui existe.
     //
     // `Proof.tsx` a disparu de cette liste AVEC le fichier. Il montait les
     // sections « preuve », « Edge Score » et « ancrage de prix » ; la
     // dernière à partir est l'Edge Score, retirée parce qu'elle ouvrait sur
-    // « un score qui ne regarde pas ton P&L » — une affirmation qui demande
+    // « un score qui ne regarde pas ton P&L » - une affirmation qui demande
     // d'avoir déjà adhéré à la philosophie du produit pour ne pas sonner
     // comme un reproche, et qui arrivait avant qu'on ait montré quoi que ce
     // soit. Le fichier n'avait plus aucun appelant.
@@ -395,7 +395,7 @@ describe("maillage interne", () => {
   });
 
   test("aucune icône de réseau social sans compte derrière", () => {
-    // Cinq logos — Twitter, LinkedIn, Instagram, Facebook, YouTube — annonçaient
+    // Cinq logos - Twitter, LinkedIn, Instagram, Facebook, YouTube - annonçaient
     // une présence que la marque n'a pas. Un logo de réseau est une affirmation.
     for (const brand of ["Twitter", "Linkedin", "Instagram", "Facebook", "Youtube"]) {
       expect(landing, brand).not.toContain(brand);

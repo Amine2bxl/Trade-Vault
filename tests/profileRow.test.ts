@@ -11,7 +11,7 @@ import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
  *
  * Le piège vérifié ici : l'ÉCHO. Le trader tape dans le plan de trading, une
  * première sauvegarde part, il continue à taper ; l'écho Realtime de la
- * première sauvegarde arrive — il ne doit pas effacer ce qui a été tapé depuis.
+ * première sauvegarde arrive - il ne doit pas effacer ce qui a été tapé depuis.
  */
 
 // ── Client Supabase substitué : compte les lectures, rend la ligne voulue ────
@@ -178,7 +178,7 @@ describe("limites du plan et règles : une seule écriture, une seule valeur", (
   });
 });
 
-describe("profileRow — lecture", () => {
+describe("profileRow - lecture", () => {
   test("une seule requête pour tous les lecteurs du profil", async () => {
     const [conf, bal, onb, chk, cur, rules, plan, lang, jarvis] = await Promise.all([
       profile.loadConfluences("u1"),
@@ -231,7 +231,7 @@ describe("profileRow — lecture", () => {
   });
 });
 
-describe("profileRow — direct muet", () => {
+describe("profileRow - direct muet", () => {
   test("direct pas en ligne : chaque lecture repart de la base", async () => {
     await profile.loadCurrency("u1");
     row = { ...BASE, currency: "USD" };
@@ -256,7 +256,7 @@ describe("profileRow — direct muet", () => {
   });
 });
 
-describe("profileRow — écho de ses propres écritures", () => {
+describe("profileRow - écho de ses propres écritures", () => {
   test("une écriture en cours n'est pas écrasée par l'écho d'une plus ancienne", async () => {
     await loadTradingPlan("u1");
     const settle = profileRow.beginProfileWrite("u1", { trading_plan: { mission: "B" } });
@@ -277,7 +277,7 @@ describe("profileRow — écho de ses propres écritures", () => {
   });
 });
 
-describe("profileRow — branchement live", () => {
+describe("profileRow - branchement live", () => {
   const unwire = profileRow.wireProfileRowLive();
   afterAll(() => unwire());
 

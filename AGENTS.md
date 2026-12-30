@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Point d'entrée de tout agent IA sur ce dépôt. Le produit s'affiche **LUNEA** ;
+Point d'entrée de tout agent IA sur ce dépôt. Le produit s'affiche **TradeVault** ;
 le dépôt et le projet gardent le nom TradeVault. Le dépôt est **public** : aucun
 secret, aucune donnée d'utilisateur, aucune faille non corrigée dans un fichier,
 un commit ou une PR.

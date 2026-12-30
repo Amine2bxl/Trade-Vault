@@ -1,7 +1,7 @@
 import type { MonthlyReportData, WeekLine } from "@/domain/monthlyReport";
 import type { Trade } from "@/app/types";
 
-/** Calculs propres à la page Rapports — purs, sans React ni lecture réseau. */
+/** Calculs propres à la page Rapports - purs, sans React ni lecture réseau. */
 
 export type RailState = "archived" | "live" | "missing" | "empty";
 
@@ -57,8 +57,8 @@ export function railMonths(
 }
 
 /**
- * Le mois jour par jour, découpé comme dans le rapport archivé : jours 1–7,
- * 8–14, 15–21, 22–28, puis le reste.
+ * Le mois jour par jour, découpé comme dans le rapport archivé : jours 1-7,
+ * 8-14, 15-21, 22-28, puis le reste.
  */
 export function monthWeeks(month: string, trades: readonly Trade[]): WeekCell[] {
   const [y, m] = month.split("-").map(Number);

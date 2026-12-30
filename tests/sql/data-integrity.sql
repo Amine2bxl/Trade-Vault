@@ -1,4 +1,4 @@
--- Intégrité des données (lot 1) — `20261028140000_data_integrity_provenance.sql`.
+-- Intégrité des données (lot 1) - `20261028140000_data_integrity_provenance.sql`.
 --
 -- Vérifié ici, contre un vrai Postgres, en rôle `authenticated` (la RLS
 -- s'applique, comme pour un client PostgREST) :
@@ -108,7 +108,7 @@ begin
   if n <> 1 then raise exception 'ASSERT: batch counters not updatable by owner'; end if;
 end $$;
 
--- 5. Un événement brut ne se réécrit pas — même par son propriétaire, même
+-- 5. Un événement brut ne se réécrit pas - même par son propriétaire, même
 --    par le service.
 do $$
 begin
@@ -300,4 +300,4 @@ begin
   if n <> 0 then raise exception 'ASSERT: % cashflows survived account deletion', n; end if;
 end $$;
 
-\echo 'DATA INTEGRITY OK — isolation, insert-only, rejeu, conflits, clés par compte, trésorerie'
+\echo 'DATA INTEGRITY OK - isolation, insert-only, rejeu, conflits, clés par compte, trésorerie'

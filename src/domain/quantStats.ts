@@ -4,7 +4,7 @@ import { easternClockOf } from "./easternClock";
 
 // ── Trading sessions (ET, ICT convention) ──────────────────────────────────
 // Times entered in the journal are treated as US Eastern (the reference for
-// NQ/ES futures traders): London 02:00–08:00, New York 08:00–16:30, Asia the
+// NQ/ES futures traders): London 02:00-08:00, New York 08:00-16:30, Asia the
 // overnight remainder.
 export type TradingSession = "asia" | "london" | "newyork";
 
@@ -30,7 +30,7 @@ export type EntryClockEvidence = Pick<Trade, "entryTime" | "broker" | "reviewPen
   Partial<Pick<Trade, "entryAt">>;
 
 /** Broker and unreviewed CSV display-clock times are not evidence of
- * America/New_York timestamps — unless the UTC entry instant is proven
+ * America/New_York timestamps - unless the UTC entry instant is proven
  * (`entryAt`, lot 1), from which the Eastern clock is derived exactly.
  * Manual journal entries follow TradeVault's existing ET/ICT convention. */
 export function hasUnverifiedEtTime(
@@ -41,9 +41,9 @@ export function hasUnverifiedEtTime(
 }
 
 /**
- * LA minute Eastern de l'entrée (0–1439), ou `null` si elle n'est pas
+ * LA minute Eastern de l'entrée (0-1439), ou `null` si elle n'est pas
  * établie. Seul point d'accès : un trade broker porte des heures écrites dans
- * le fuseau du TRADER — lire `entryTime` comme une heure de New York dès que
+ * le fuseau du TRADER - lire `entryTime` comme une heure de New York dès que
  * l'instant est prouvé décalerait sa session de plusieurs heures.
  */
 export function easternEntryMinute(trade: EntryClockEvidence): number | null {
@@ -131,13 +131,13 @@ export interface QuantStats {
   /**
    * Part des trades journalisés SANS erreur cochée.
    *
-   * ATTENTION — ce n'est PAS l'adhérence aux règles. Cet indicateur mesure ce
+   * ATTENTION - ce n'est PAS l'adhérence aux règles. Cet indicateur mesure ce
    * que le trader s'est lui-même reproché ; `ruleAdherence.ts` mesure ce que le
    * moteur de discipline constate, règle par règle, sur une fenêtre de 30 jours.
    * Les deux portaient le même libellé « Respect du plan » et affichaient des
    * valeurs différentes : le tableau de bord pouvait annoncer 90 % pendant que
    * Jarvis disait 55 %. Un chiffre qui diverge entre deux écrans détruit la
-   * confiance dans un produit d'analyse — c'est la règle n°1 du projet.
+   * confiance dans un produit d'analyse - c'est la règle n°1 du projet.
    */
   cleanTrades: number;
 }
@@ -263,12 +263,12 @@ export function computeQuantStats(
 
   // Kelly: W − (1−W)/R avec R = avgWin/|avgLoss|
   //
-  // PLANCHER D'ÉCHANTILLON — le garde-fou le plus important de ce fichier.
+  // PLANCHER D'ÉCHANTILLON - le garde-fou le plus important de ce fichier.
   // Kelly ne décrit pas une performance passée : il RECOMMANDE une taille de
   // position. Il était calculé dès qu'un gagnant et un perdant existaient, donc
   // affiché à partir de DEUX trades. Trois trades chanceux produisent un Kelly
   // de plusieurs dizaines de pourcents ; un trader qui le suit fait sauter son
-  // compte. La mention « indicatif uniquement » ne protège personne — un
+  // compte. La mention « indicatif uniquement » ne protège personne - un
   // chiffre affiché est un chiffre lu.
   //
   // 30 trades décisifs : même esprit que le plancher de 10 jours du Sharpe, à
@@ -355,7 +355,7 @@ export function statsByHour(trades: Trade[]): Record<number, BucketStat> {
   return out;
 }
 
-/** day-of-week (0–6) × hour matrix for the Analytics heatmap */
+/** day-of-week (0-6) × hour matrix for the Analytics heatmap */
 export function dayHourMatrix(trades: Trade[]): Record<string, BucketStat> {
   const map: Record<string, BucketStat> = {};
   for (const t of trades) {
@@ -375,13 +375,13 @@ export function dayHourMatrix(trades: Trade[]): Record<string, BucketStat> {
  *
  * Un total (P&L) reste vrai à n'importe quelle taille d'échantillon : la somme
  * de deux trades est exactement la somme de deux trades. Un TAUX, lui, ne veut
- * rien dire sur trois trades — et il invite pourtant à une conclusion
+ * rien dire sur trois trades - et il invite pourtant à une conclusion
  * généralisante : « ma meilleure heure est 14 h » tiré d'un unique gagnant.
  *
  * Le graphique horaire traçait un taux pour chaque heure sans plancher, et
  * `behaviorSignals` transmettait ces mêmes taux à Jarvis comme preuve. Le
  * garde vit donc ICI, dans l'unique définition du taux par bucket, plutôt que
- * dans chaque consommateur — ils sont tous protégés du même coup.
+ * dans chaque consommateur - ils sont tous protégés du même coup.
  */
 export const MIN_BUCKET_SAMPLE = 5;
 

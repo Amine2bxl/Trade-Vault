@@ -1,9 +1,9 @@
 /**
- * TABLE TARIFAIRE EN VERRE — adapté de Vitra (21st.dev / Code and Chill).
+ * TABLE TARIFAIRE EN VERRE - adapté de Vitra (21st.dev / Code and Chill).
  *
  * Repris pour la page Tarifs : deux offres posées sur une photo sombre que le
  * verre déforme, avec inclinaison au curseur, reflet, prix qui roule et bouton
- * à ondulation. Recoloré en noir / blanc / argent (identité LUNEA), sans
+ * à ondulation. Recoloré en noir / blanc / argent (identité TradeVault), sans
  * abonnement mensuel / annuel : TradeVault vend un mensuel et une licence.
  * Le prix, les textes et l'action viennent du catalogue (`domain/plans`).
  */

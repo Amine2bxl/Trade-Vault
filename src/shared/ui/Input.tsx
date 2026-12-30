@@ -13,11 +13,11 @@ import { cn } from "./cn";
 import { Label } from "./Typography";
 
 /**
- * Les contrôles de formulaire — une seule peau de champ pour tout le produit.
+ * Les contrôles de formulaire - une seule peau de champ pour tout le produit.
  *
  * Un champ est une PLAQUE CREUSE : un cran plus clair que la carte qui le
  * contient, arrondi comme elle, sans ombre. Au focus, c'est le liseré qui
- * s'allume à l'accent du thème, doublé d'un anneau discret — jamais un halo.
+ * s'allume à l'accent du thème, doublé d'un anneau discret - jamais un halo.
  * L'ancienne version codait le cyan en dur : les champs restaient bleus quel
  * que soit le thème actif.
  */
@@ -31,7 +31,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
   },
 );
 
-// SSR : `useLayoutEffect` avertit côté serveur — on retombe sur `useEffect`.
+// SSR : `useLayoutEffect` avertit côté serveur - on retombe sur `useEffect`.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -42,7 +42,7 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
 }
 
 /**
- * Textarea — le texte saisi reste TOUJOURS visible en entier.
+ * Textarea - le texte saisi reste TOUJOURS visible en entier.
  *
  * Une zone de texte à hauteur fixe cache ce qu'on vient d'écrire derrière une
  * barre de défilement de 3 lignes : on relit mal, donc on se relit moins. Ici
@@ -107,7 +107,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSel
 );
 
 /**
- * Field — label + control + optional error, stacked with the standard spacing
+ * Field - label + control + optional error, stacked with the standard spacing
  * used in the product's forms. Pass the control as children.
  */
 export function Field({

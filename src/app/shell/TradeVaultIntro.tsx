@@ -1,16 +1,16 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
 import {
-  getLuneaIntroServerSnapshot,
-  getLuneaIntroSnapshot,
+  getTradeVaultIntroServerSnapshot,
+  getTradeVaultIntroSnapshot,
   introCanLeave,
   introSeenThisTab,
   markIntroSeen,
-  subscribeLuneaIntro,
-} from "./luneaIntroStore";
+  subscribeTradeVaultIntro,
+} from "./tradevaultIntroStore";
 
 /**
- * L'INTRO LUNEA — l'écran d'entrée de l'application, du premier pixel à
+ * L'INTRO TradeVault - l'écran d'entrée de l'application, du premier pixel à
  * l'arrivée sur la page.
  *
  * Avant, trois écrans se relayaient : le voile pré-hydratation (une image
@@ -18,11 +18,11 @@ import {
  * l'application, apparue d'un coup. Chaque relais était un saut. Désormais :
  *
  *   1. le serveur rend cet écran CACHÉ ; le script du voile le montre dès la
- *      première peinture (`#lunea-intro-on`) — une graine de lumière, le
- *      mot LUNEA et la barre qui avance déjà ;
+ *      première peinture (`#tradevault-intro-on`) - une graine de lumière, le
+ *      mot TradeVault et la barre qui avance déjà ;
  *   2. à l'hydratation, React reprend le MÊME nœud : l'ancien logo TradeVault
  *      (chrome et particules, D-046) et le mot TradeVault s'y trouvent déjà ;
- *   3. tant qu'une porte de chargement est montée (`holdLuneaIntro`), l'écran
+ *   3. tant qu'une porte de chargement est montée (`holdTradeVaultIntro`), l'écran
  *      reste ; dès qu'elles sont toutes levées, la barre file à 100 % depuis sa
  *      valeur courante, puis on « entre » dans la marque pendant que le ciel
  *      s'ouvre sur l'application.
@@ -30,8 +30,8 @@ import {
 
 type Phase = "idle" | "loading" | "leaving" | "done";
 
-/* Présence minimale et attente du symbole : `introCanLeave` (luneaIntroStore). */
-/** Durée de la sortie (zoom + ouverture du ciel), alignée sur `lunea-intro.css`. */
+/* Présence minimale et attente du symbole : `introCanLeave` (tradevaultIntroStore). */
+/** Durée de la sortie (zoom + ouverture du ciel), alignée sur `tradevault-intro.css`. */
 const LEAVE_MS = 920;
 const BAR_FINISH_MS = 380;
 
@@ -43,11 +43,11 @@ function currentScaleX(el: HTMLElement): number {
   return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.94;
 }
 
-export function LuneaIntro() {
+export function TradeVaultIntro() {
   const { holds, message } = useSyncExternalStore(
-    subscribeLuneaIntro,
-    getLuneaIntroSnapshot,
-    getLuneaIntroServerSnapshot,
+    subscribeTradeVaultIntro,
+    getTradeVaultIntroSnapshot,
+    getTradeVaultIntroServerSnapshot,
   );
   const [phase, setPhase] = useState<Phase>("idle");
   const barRef = useRef<HTMLSpanElement>(null);
@@ -55,10 +55,10 @@ export function LuneaIntro() {
   const shownAt = useRef(0);
 
   // Hydratation : si le voile a déjà montré l'écran, on le reprend tel quel.
-  // L'horloge part du début de la navigation — le temps passé avant React
+  // L'horloge part du début de la navigation - le temps passé avant React
   // compte dans la présence minimale.
   useLayoutEffect(() => {
-    if (document.getElementById("lunea-intro-on")) {
+    if (document.getElementById("tradevault-intro-on")) {
       shownAt.current = 0;
       setPhase("loading");
     }
@@ -124,7 +124,7 @@ export function LuneaIntro() {
     const tick = () => {
       if (cancelled || finishing) return;
       const free =
-        getLuneaIntroSnapshot().holds === 0 && !document.getElementById("tv-session-veil");
+        getTradeVaultIntroSnapshot().holds === 0 && !document.getElementById("tv-session-veil");
       const ready = introCanLeave({
         free,
         elapsedMs: performance.now() - shownAt.current,
@@ -153,12 +153,12 @@ export function LuneaIntro() {
   useEffect(() => {
     if (phase !== "leaving") return;
     markIntroSeen();
-    document.getElementById("lunea-intro-on")?.remove();
+    document.getElementById("tradevault-intro-on")?.remove();
     const id = window.setTimeout(() => setPhase("done"), LEAVE_MS);
     return () => window.clearTimeout(id);
   }, [phase]);
 
-  // Un champ d'étoiles déterministe — l'« astra » de l'intro, qui scintille.
+  // Un champ d'étoiles déterministe - l'« astra » de l'intro, qui scintille.
   const stars = useMemo(() => {
     const out: { x: number; y: number; r: number; o: number }[] = [];
     let s = 1337;
@@ -175,10 +175,10 @@ export function LuneaIntro() {
   if (phase === "done") return null;
 
   return (
-    <div className="lunea-intro" data-phase={phase} aria-busy={active || undefined}>
-      <div className="lunea-intro__sky" aria-hidden />
+    <div className="tradevault-intro" data-phase={phase} aria-busy={active || undefined}>
+      <div className="tradevault-intro__sky" aria-hidden />
       <svg
-        className="lunea-intro__astra"
+        className="tradevault-intro__astra"
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
         aria-hidden
@@ -187,21 +187,21 @@ export function LuneaIntro() {
           <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="#ffffff" opacity={s.o} />
         ))}
       </svg>
-      <div className="lunea-intro__stage" aria-hidden>
-        <div className="lunea-intro__logo">
-          <img className="lunea-intro__poster" src="/branding/tradevault-mark.svg" alt="" />
+      <div className="tradevault-intro__stage" aria-hidden>
+        <div className="tradevault-intro__logo">
+          <img className="tradevault-intro__poster" src="/branding/tradevault-mark.png" alt="" draggable={false} />
         </div>
-        <BrandWord className="lunea-intro__word" />
+        <BrandWord className="tradevault-intro__word" />
       </div>
-      <div className="lunea-intro__foot" aria-hidden>
-        <div className="lunea-intro__track">
-          <span ref={barRef} className="lunea-intro__bar">
-            <span className="lunea-intro__shine" />
+      <div className="tradevault-intro__foot" aria-hidden>
+        <div className="tradevault-intro__track">
+          <span ref={barRef} className="tradevault-intro__bar">
+            <span className="tradevault-intro__shine" />
           </span>
         </div>
         {/* Vide au rendu serveur : le premier pourcentage écrit par React est
             déjà la valeur réelle de la barre (pas de faux 0 % avant l'hydratation). */}
-        <span ref={pctRef} className="lunea-intro__pct" />
+        <span ref={pctRef} className="tradevault-intro__pct" />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {message}

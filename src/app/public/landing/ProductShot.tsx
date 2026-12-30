@@ -19,7 +19,7 @@ import { shot } from "./shots";
  * elle est vue une fois, en défilant, par quelqu'un qui ne sait pas encore ce
  * qu'est le produit.
  *
- * Or une capture sombre posée à plat sur un fond sombre n'a pas de bord — elle
+ * Or une capture sombre posée à plat sur un fond sombre n'a pas de bord - elle
  * bave, et se lit comme une pièce jointe. La même capture posée dans la
  * lumière se lit comme un écran allumé. C'est très exactement la différence
  * entre « voici une image du produit » et « le terminal tourne déjà ».
@@ -28,7 +28,7 @@ import { shot } from "./shots";
  * de ces règles ne peut atteindre l'application.
  *
  * `priorite` distingue les deux emplacements : celle du héros est visible sans
- * défiler et doit être demandée tout de suite — et, sur une page dont elle est
+ * défiler et doit être demandée tout de suite - et, sur une page dont elle est
  * la première image, elle mérite `fetchPriority="high"`, sans quoi le
  * navigateur la met en file derrière les scripts.
  */
@@ -64,7 +64,7 @@ export function ProductShot({
    *
    * `<nom>-m.webp` est le MÊME écran, photographié à 390px de large : le
    * produit s'y est replié tout seul, donc son texte est lisible à l'échelle
-   * 1 au lieu d'être réduit à 26 %. Absente, on sert la capture de bureau —
+   * 1 au lieu d'être réduit à 26 %. Absente, on sert la capture de bureau -
    * c'est un repli, pas une panne. */
   const srcMobile = shot(`${nom}-m`, lang);
 
@@ -73,7 +73,7 @@ export function ProductShot({
        capture est cadrée sur une RÉGION différente (voir `landing.css`) : le
        cadrage ne peut pas être le même pour une conversation alignée à droite
        et pour un tableau aligné à gauche. */
-    /* `shot-halo` porte la lueur, `shot-flotte` le mouvement — les deux sur
+    /* `shot-halo` porte la lueur, `shot-flotte` le mouvement - les deux sur
        le `<figure>` et non sur le cadre, parce que le cadre a
        `overflow: hidden` (pour ses coins) et découpait donc la lueur à zéro,
        et parce qu'il porte déjà sa propre `transform` sur le héros. */
@@ -106,7 +106,7 @@ export function ProductShot({
 }
 
 /**
- * LA CAPTURE, OU LE DESSIN — jamais les deux, jamais rien.
+ * LA CAPTURE, OU LE DESSIN - jamais les deux, jamais rien.
  *
  * Le point unique où l'on choisit. Écrire ce ternaire sur chaque section
  * laisserait tôt ou tard un dessin en place à côté d'une capture disponible :

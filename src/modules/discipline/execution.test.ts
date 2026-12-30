@@ -17,7 +17,7 @@ const base: ExecutionInput = {
   override: null,
 };
 
-describe("qualité d'exécution — les six cas du brief", () => {
+describe("qualité d'exécution - les six cas du brief", () => {
   test("setup A+ et TP : bonne exécution", () => {
     expect(assessExecution(base).verdict).toBe("good_execution");
   });
@@ -50,9 +50,9 @@ describe("qualité d'exécution — les six cas du brief", () => {
   });
 });
 
-describe("qualité d'exécution — preuves", () => {
+describe("qualité d'exécution - preuves", () => {
   test("le P&L n'est pas une entrée", () => {
-    // @ts-expect-error — le P&L ne fait pas partie de l'entrée, par construction.
+    // @ts-expect-error - le P&L ne fait pas partie de l'entrée, par construction.
     expect(assessExecution({ ...base, pnl: -500 }).verdict).toBe("good_execution");
   });
 

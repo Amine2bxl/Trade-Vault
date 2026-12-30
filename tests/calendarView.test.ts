@@ -8,7 +8,7 @@ import {
 } from "../src/app/features/calendar/calendarView";
 import { readSource } from "./helpers/source";
 
-describe("calendar — month memory per sub-account", () => {
+describe("calendar - month memory per sub-account", () => {
   test("same user, two accounts, two independent saved months", () => {
     const first = calendarViewKey("user-1", "account-A");
     const second = calendarViewKey("user-1", "account-B");

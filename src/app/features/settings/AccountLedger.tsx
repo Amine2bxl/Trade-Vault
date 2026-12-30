@@ -39,7 +39,7 @@ import {
  * Le trader y déclare ses mouvements hors trades (dépôts, retraits, payouts…)
  * et les soldes qu'il relève, et y voit ce que les statistiques écartent faute
  * de preuve. Une déclaration reste une déclaration : elle ESTIME un solde
- * historique (PARTIAL), elle ne le prouve pas — seuls un solde observé par le
+ * historique (PARTIAL), elle ne le prouve pas - seuls un solde observé par le
  * broker ou un relevé le peuvent (`domain/balanceAtEntry`).
  */
 export default function AccountLedger({ trades }: { trades: Trade[] }) {

@@ -1470,7 +1470,7 @@ export default function TopNavDockTools({
                     type="button"
                     className={cn("tv-dk-track", current && "is-active")}
                     onClick={() => selectTrack(tr)}
-                    aria-label={`${tr.title} — ${tr.artist}`}
+                    aria-label={`${tr.title} - ${tr.artist}`}
                   >
                     <span className="tv-dk-track-art">
                       {tr.artwork ? (

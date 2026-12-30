@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   // `.vercel` est LA sortie de build de ce projet (`nitro.preset = "vercel"`,
-  // voir vite.config.ts) — elle manquait à cette liste. En CI le lint passe
+  // voir vite.config.ts) - elle manquait à cette liste. En CI le lint passe
   // avant le build, donc personne ne l'a vu ; en local, `bun run build` puis
   // `bun run lint` fait parcourir des milliers de fichiers générés et le lint
   // ne rend jamais la main.

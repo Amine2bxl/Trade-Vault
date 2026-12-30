@@ -1,5 +1,5 @@
 /**
- * LA QUALITÉ D'EXÉCUTION — jugée sur le plan et les faits, JAMAIS sur le P&L.
+ * LA QUALITÉ D'EXÉCUTION - jugée sur le plan et les faits, JAMAIS sur le P&L.
  *
  * Un A+ perdant est une bonne exécution ; un trade hors plan gagnant est une
  * mauvaise exécution. Le P&L n'est donc pas une entrée de ce module : le type
@@ -12,13 +12,13 @@
  *   - `declared`   : dit par le trader (erreur cochée, « plan non respecté »,
  *                    raison de réflexion) ;
  *   - `to_confirm` : possible d'après les prix (sortie avant cible et stop),
- *                    mais l'intention n'est pas lisible dans un prix — c'est
+ *                    mais l'intention n'est pas lisible dans un prix - c'est
  *                    une question, pas un verdict.
  *
  * VERDICT : une correction manuelle l'emporte ; sinon un écart observé ou
  * déclaré donne « mauvaise exécution » ; une conformité PROUVÉE (comparée à un
  * plan écrit, ou déclarée) donne « bonne exécution » ; sans rien pour comparer,
- * le verdict est INCONNU — jamais bon par défaut.
+ * le verdict est INCONNU - jamais bon par défaut.
  *
  * Module PUR : aucune IO, aucune horloge.
  */
@@ -66,7 +66,7 @@ export interface ExecutionInput {
   plannedRisk: number | null;
   /**
    * Écarts du trade face au plan de séance (`tradeBreaches`) ; `null` quand
-   * aucun plan n'a été écrit ce jour-là — rien n'a été comparé.
+   * aucun plan n'a été écrit ce jour-là - rien n'a été comparé.
    */
   sessionBreaches: readonly ("direction" | "extra" | "observation")[] | null;
   planRespected: "yes" | "partial" | "no" | null;
@@ -158,7 +158,7 @@ function questions(input: ExecutionInput, side: Side | null): Deviation[] {
   if (stop == null || target == null) return [];
   const [low, high] = side === "long" ? [stop, target] : [target, stop];
   // Sortie strictement entre le stop et la cible : ni l'un ni l'autre n'a été
-  // touché. Une sortie volontaire peut être juste — on la demande.
+  // touché. Une sortie volontaire peut être juste - on la demande.
   if (input.exitPrice > low && input.exitPrice < high) {
     return [{ kind: "early_exit", certainty: "to_confirm", detail: String(input.exitPrice) }];
   }
@@ -188,7 +188,7 @@ export type SessionVerdict = "good_discipline" | "good_execution" | "bad_executi
 
 /**
  * Le verdict d'une séance close. Ne pas trader, ou laisser passer un setup
- * sans trade de revanche, est une BONNE discipline — c'est précisément ce que
+ * sans trade de revanche, est une BONNE discipline - c'est précisément ce que
  * le P&L ne montre jamais.
  */
 export function assessSession(input: {
@@ -224,7 +224,7 @@ export interface ExecutionMatrix {
 /**
  * Les deux systèmes côte à côte, jamais fusionnés : la qualité d'exécution en
  * lignes, le résultat en colonnes. Un gain mal exécuté et une perte bien
- * exécutée deviennent visibles — c'est tout l'objet. Aucun taux ici : des
+ * exécutée deviennent visibles - c'est tout l'objet. Aucun taux ici : des
  * comptes et des sommes, vrais quel que soit l'échantillon.
  */
 export function executionMatrix(

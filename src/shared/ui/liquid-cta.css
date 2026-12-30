@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CTA « LIQUID » — une seule tuile graphite, alignée sur PillNav.
+   LE CTA « LIQUID » - une seule tuile graphite, alignée sur PillNav.
 
    Tous les CTA du site (barre publique, héros, tarifs, modales, pages
    légales, outil « coût des erreurs ») partagent la matière des pilules de
@@ -65,7 +65,7 @@
     inset 0 1px 0 rgb(255 255 255 / 0.13),
     0 4px 10px -4px var(--lj-glow);
 
-  /* L'ENTRÉE — mêmes temps que `.nipD7G_btn` de LiquidJournal. `translate`
+  /* L'ENTRÉE - mêmes temps que `.nipD7G_btn` de LiquidJournal. `translate`
      et `scale` sont des propriétés distinctes : la translation d'entrée vit
      sur `transform`, le décollage et l'appui sur `translate` / `scale`, donc
      les deux ne se marchent jamais dessus. */
@@ -85,7 +85,7 @@
 }
 
 /* L'action principale : un filet à peine plus présent que la variante calme.
-   Même tuile, même forme — la hiérarchie reste dans le contraste, pas dans
+   Même tuile, même forme - la hiérarchie reste dans le contraste, pas dans
    une bordure blanche. */
 .lj-cta:not(.lj-cta--quiet) {
   --lj-ink: #ffffff;
@@ -223,7 +223,7 @@
   height: 11px;
 }
 
-/* LA VARIANTE CALME — la même tuile, simplement un cran plus sourde. */
+/* LA VARIANTE CALME - la même tuile, simplement un cran plus sourde. */
 .lj-cta--quiet {
   --lj-ink: #f4f4f5;
   --lj-ink-hover: #ffffff;

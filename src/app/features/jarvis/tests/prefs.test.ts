@@ -15,7 +15,7 @@ function installStorageMock() {
   return () => data.clear();
 }
 
-describe("prefs — langue de réponse", () => {
+describe("prefs - langue de réponse", () => {
   beforeEach(() => {
     installStorageMock();
   });

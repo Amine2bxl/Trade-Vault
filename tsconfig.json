@@ -3,7 +3,7 @@
     "src/**/*.ts",
     "src/**/*.tsx",
     "tests/**/*.ts",
-    // Déclarations ambiantes maison — `bun:test` et `import.meta.dir`. Sans
+    // Déclarations ambiantes maison - `bun:test` et `import.meta.dir`. Sans
     // elles, `tsc --noEmit` produisait ~95 erreurs sur les fichiers de test et
     // la porte de typecheck ne pouvait pas être franchie. Voir l'en-tête de
     // `types/bun-test.d.ts`.

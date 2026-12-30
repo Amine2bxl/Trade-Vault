@@ -1,5 +1,5 @@
 /**
- * Qualité de l'échantillon — module PUR.
+ * Qualité de l'échantillon - module PUR.
  *
  * POURQUOI CE MODULE EXISTE. Le bootstrap rend un chiffre également net qu'il
  * rééchantillonne 8 trades ou 400. « 92 % » calculé sur 8 trades et « 92 % »
@@ -7,30 +7,30 @@
  * identiquement. C'est le défaut le plus dangereux d'un simulateur : il ne
  * ment pas sur le calcul, il ment sur ce que le calcul vaut.
  *
- * Ce module ne corrige pas la probabilité — la corriger serait inventer une
+ * Ce module ne corrige pas la probabilité - la corriger serait inventer une
  * seconde vérité. Il QUALIFIE l'échantillon, et l'interface est tenue
  * d'afficher cette qualification à côté du chiffre.
  *
  * ── POURQUOI DE NOUVEAUX SEUILS, ET NON CEUX QUI EXISTENT ──────────────────
  * Le dépôt porte déjà trois seuils, tous conservés, aucun dupliqué ici :
- *   `MIN_BUCKET_SAMPLE = 5`  (quantStats) — à partir de combien de trades on
+ *   `MIN_BUCKET_SAMPLE = 5`  (quantStats) - à partir de combien de trades on
  *       ose AFFICHER la statistique d'un sous-groupe (un symbole, une heure).
- *   `MIN_SAMPLE = 10`        (jarvis/insights) — à partir de combien on ose
+ *   `MIN_SAMPLE = 10`        (jarvis/insights) - à partir de combien on ose
  *       formuler un INSIGHT sur une observation.
- *   `MIN_KELLY_SAMPLE = 30`  (quantStats) — à partir de combien un
+ *   `MIN_KELLY_SAMPLE = 30`  (quantStats) - à partir de combien un
  *       dimensionnement de Kelly cesse d'être dangereux.
  *
  * Aucun ne répond à la question posée ici, qui est différente : combien de
  * trades faut-il pour que la distribution rééchantillonnée ressemble à la
  * distribution réelle ? Le bootstrap ne peut tirer que ce qu'il a vu. Avec 8
- * trades, la pire perte simulée sur 200 trades reste la pire perte de ces 8 —
+ * trades, la pire perte simulée sur 200 trades reste la pire perte de ces 8 -
  * le moteur est structurellement incapable d'imaginer pire, et sous-estime
  * donc la ruine. Les paliers ci-dessous décrivent cette limite, pas un seuil
  * d'affichage.
  *
  * Ils sont volontairement alignés sur les ordres de grandeur usuels du
  * bootstrap (n < 20 : distribution non couverte ; n ≥ 100 : queues
- * raisonnablement échantillonnées) et cohérents avec l'échelle existante —
+ * raisonnablement échantillonnées) et cohérents avec l'échelle existante -
  * 30 (Kelly) tombe dans « LIMITED », ce qui est le message voulu.
  */
 
@@ -51,7 +51,7 @@ export interface SampleAssessment {
    *  avertissement bloquant. */
   usable: boolean;
   /** Combien de trades manquent pour atteindre le palier suivant. `null` au
-   *  palier maximal — sert à dire « encore 12 trades » plutôt que « attends ». */
+   *  palier maximal - sert à dire « encore 12 trades » plutôt que « attends ». */
   toNextBand: number | null;
   /** Part des trades portant un R exploitable (0..1), reprise du dataset. */
   rCoverage: number;
@@ -90,7 +90,7 @@ export function assessSample(size: number, rCoverage = 0): SampleAssessment {
  * Intervalle de confiance à 95 % d'une proportion issue de N tirages, par la
  * méthode de Wilson.
  *
- * ATTENTION À CE QUE CET INTERVALLE MESURE — et à ce qu'il ne mesure pas.
+ * ATTENTION À CE QUE CET INTERVALLE MESURE - et à ce qu'il ne mesure pas.
  * Il quantifie l'incertitude de TIRAGE : « avec 2 000 trajectoires au lieu
  * d'une infinité, de combien mon 62 % peut-il bouger ? ». Il ne dit rien de
  * l'incertitude d'ÉCHANTILLON, qui est bien plus grande et vient de ce que

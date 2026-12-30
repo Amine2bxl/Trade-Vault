@@ -2,7 +2,7 @@
  * Agent d'extraction de mémoire.
  *
  * Rôle unique : lire UN tour de conversation et proposer ce qui mérite d'être
- * retenu durablement. Il ne parle jamais au trader — sa sortie n'atteint
+ * retenu durablement. Il ne parle jamais au trader - sa sortie n'atteint
  * l'interface sous aucune forme.
  *
  * Séparé de `coach.agent` délibérément. Fusionner les deux (demander au coach
@@ -26,7 +26,7 @@ import {
 } from "../memory-extract";
 
 export interface MemoryExtractInput {
-  /** Le message du TRADER — jamais la réponse de Jarvis. */
+  /** Le message du TRADER - jamais la réponse de Jarvis. */
   userMessage: string;
   /** Clés déjà connues, pour ne pas réapprendre ce qui est su. */
   knownKeys?: string[];
@@ -40,13 +40,13 @@ export interface MemoryExtractInput {
  * « qu'as-tu appris ? » trouve toujours quelque chose à répondre : la question
  * elle-même l'incite à produire. On lui demande donc l'inverse.
  *
- * Ces consignes ne sont PAS la sécurité du système — `validateCandidates` l'est,
+ * Ces consignes ne sont PAS la sécurité du système - `validateCandidates` l'est,
  * et elle s'applique quoi que réponde le modèle. Le prompt ne fait qu'éviter de
  * payer pour des candidats qui seront rejetés.
  */
 const EXTRACTION_IDENTITY = `You extract durable memories from a trader's own words.
 
-Return ONLY a JSON array. Return [] when in doubt — silence is the correct
+Return ONLY a JSON array. Return [] when in doubt - silence is the correct
 default and an empty array is a successful answer.
 
 You may ONLY return these kinds: ${EXTRACTABLE_KINDS.join(", ")}.

@@ -32,7 +32,7 @@ type EquityPoint = { date: string; equity: number };
 const EQUITY_FLOOR = { ...SHARED_FLOOR, stroke: "var(--tv-chart-red)", strokeWidth: 1.25 };
 
 /**
- * LA COURBE DE LA PAGE STATISTIQUES — verte, tramée, zéro en rouge.
+ * LA COURBE DE LA PAGE STATISTIQUES - verte, tramée, zéro en rouge.
  *
  * Séparée de `trading/EquityChart` (trait d'argent, D-042) par choix du
  * propriétaire : cette page garde son dessin d'avant la refonte, le tableau de
@@ -44,7 +44,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
   // sans remonter la page.
   const moneyDisplay = useMoneyDisplay();
 
-  // LE ZÉRO — toujours zéro, jamais la valeur du premier jour.
+  // LE ZÉRO - toujours zéro, jamais la valeur du premier jour.
   //
   // La courbe trace un CUMUL de P&L qui part de zéro. Le repère était posé sur
   // `data[0].equity`, c'est-à-dire sur le cumul du PREMIER JOUR TRADÉ : si ce
@@ -57,7 +57,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
   // Elle virait au rouge dès que le cumul passait sous zéro. Deux raisons de
   // ne plus le faire :
   //   • la couleur portait alors la MÊME information que la position de la
-  //     courbe par rapport au zéro — qui est déjà tracé, en rouge, juste
+  //     courbe par rapport au zéro - qui est déjà tracé, en rouge, juste
   //     dessous. Une redondance qui coûte l'identité du graphe ;
   //   • un tableau de bord dont la pièce maîtresse change de couleur selon la
   //     semaine n'a pas d'identité. La référence garde son vert quoi qu'il
@@ -75,7 +75,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
     () => niceEquityScale([0, ...data.map((p) => p.equity)]),
     [data],
   );
-  // Sur téléphone, les montants passent en COMPACT — « $15k », pas « $15,000 ».
+  // Sur téléphone, les montants passent en COMPACT - « $15k », pas « $15,000 ».
   // Un axe de 78px sur une carte de 350 mange 22 % de la largeur : la courbe,
   // qui est le sujet, se retrouve comprimée pour que l'axe respire. Sur
   // desktop les montants restent entiers, comme la référence l'exige.
@@ -92,8 +92,8 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
 
   // Deux identifiants SVG par INSTANCE. Ils étaient constants (`eqGrad`), et
   // deux `<defs>` portant le même id dans un document, c'est le second qui est
-  // ignoré : la seconde courbe de la page reprenait le dégradé — et désormais
-  // le masque — de la première.
+  // ignoré : la seconde courbe de la page reprenait le dégradé - et désormais
+  // le masque - de la première.
   const uid = useId().replace(/:/g, "");
   const gradId = `eqGrad-${uid}`;
   const clipId = `eqDraw-${uid}`;
@@ -107,7 +107,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
   //
   // Une animation CSS ne rejoue pas parce qu'un attribut change : il faut que
   // l'élément soit REMONTÉ. En la posant en `key`, un changement de période
-  // (ou de compte) détruit le masque et le recrée — le trait se redessine.
+  // (ou de compte) détruit le masque et le recrée - le trait se redessine.
   // Sans elle, la courbe changerait de forme sous nos yeux : exactement le
   // morphing qu'on ne veut pas.
   const drawKey = useMemo(() => {
@@ -115,7 +115,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
     // Longueur + premier jour + dernier jour + DERNIÈRE VALEUR. Les trois
     // premiers ne suffisent pas : changer de sous-compte, ou saisir un trade
     // dans la période affichée, garde la même fenêtre de dates et la même
-    // longueur — la clé n'aurait pas bougé, et la nouvelle courbe serait
+    // longueur - la clé n'aurait pas bougé, et la nouvelle courbe serait
     // apparue d'un coup, sans être tracée.
     return `${data.length}|${data[0]?.date ?? ""}|${last?.date ?? ""}|${last?.equity ?? ""}`;
   }, [data]);
@@ -152,10 +152,10 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
               {/* LE MASQUE DE TRACÉ. Un rectangle plein largeur, écrasé à zéro,
                   qui se déploie de gauche à droite. Le trait et sa masse
                   apparaissent donc DANS L'ORDRE DE LA COURBE, en suivant
-                  réellement son tracé — un stylo qui avance, pas une forme qui
+                  réellement son tracé - un stylo qui avance, pas une forme qui
                   se transforme. C'est un `scaleX` : le compositeur le prend en
                   charge, rien n'est recalculé à chaque frame. */}
-              {/* LA TEXTURE (Liquid) — une trame de points fins dans l'aire, qui
+              {/* LA TEXTURE (Liquid) - une trame de points fins dans l'aire, qui
                   s'éteint vers le bas comme le dégradé. Elle donne de la
                   matière à la surface sans ajouter d'information : la courbe et
                   ses valeurs restent la seule donnée. */}
@@ -238,7 +238,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
               fill={`url(#${gradId})`}
               /* Le masque porte l'animation ; recharts n'anime plus rien. Sa
                  propre animation interpole les VALEURS, donc la courbe se
-                 déforme d'une forme à l'autre — le morphing. Ici la géométrie
+                 déforme d'une forme à l'autre - le morphing. Ici la géométrie
                  finale est posée d'emblée et seule sa révélation bouge. */
               clipPath={`url(#${clipId})`}
               isAnimationActive={false}

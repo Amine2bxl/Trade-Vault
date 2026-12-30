@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 import { cn } from "./cn";
 
 /**
- * Badge — small status pill. Variants encode the product's semantic colours
+ * Badge - small status pill. Variants encode the product's semantic colours
  * (profit/loss/warning/accent) using the exact tint patterns already used
  * inline across the app, so adopting them changes nothing visually while giving
  * profit/loss a single source of truth.

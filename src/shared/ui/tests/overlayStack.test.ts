@@ -1,7 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { isTopOverlay, pushOverlay } from "../overlayStack";
 
-describe("overlayStack — une seule couche répond à Échap", () => {
+describe("overlayStack - une seule couche répond à Échap", () => {
   it("la dernière ouverte répond, puis celle d'en dessous", () => {
     const form = {};
     const shot = {};

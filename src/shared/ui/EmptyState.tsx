@@ -3,7 +3,7 @@ import { cn } from "./cn";
 import { density } from "./tokens";
 
 /**
- * EmptyState — the one way a screen says "nothing here yet". Same glass
+ * EmptyState - the one way a screen says "nothing here yet". Same glass
  * surface as everywhere else, centered, with room for a guided next step
  * (ROADMAP P2 #19: empty states become pedagogical, not dead ends).
  */

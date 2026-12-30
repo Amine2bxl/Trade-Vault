@@ -1,5 +1,5 @@
 /**
- * LA DEVISE DE TRADEVAULT — une préférence, une source, un formateur.
+ * LA DEVISE DE TRADEVAULT - une préférence, une source, un formateur.
  *
  * Avant, `$` était écrit en dur à plus de cent endroits : un trader en euros
  * voyait ses gains en dollars dans le tableau de bord, le journal, les
@@ -48,7 +48,7 @@ export const CURRENCIES = [
 export type CurrencyCode = (typeof CURRENCIES)[number]["code"];
 export const DEFAULT_CURRENCY: CurrencyCode = "USD";
 
-/** Une valeur lue en base ou dans le stockage local, validée — jamais supposée. */
+/** Une valeur lue en base ou dans le stockage local, validée - jamais supposée. */
 export function parseCurrency(raw: unknown): CurrencyCode {
   return CURRENCIES.some((c) => c.code === raw) ? (raw as CurrencyCode) : DEFAULT_CURRENCY;
 }
@@ -98,13 +98,13 @@ export interface MoneyOptions {
   compact?: boolean;
   /** Avec `compact` : jamais d'arrondi qui fausse un palier d'axe (« $1.25k »). */
   exact?: boolean;
-  /** Devise explicite — sinon la préférence courante. */
+  /** Devise explicite - sinon la préférence courante. */
   currency?: CurrencyCode;
   /** Force une unité pour cet appel (soldes de comptes en argent, par ex.). */
   unit?: MoneyUnit;
 }
 
-/* ── L'UNITÉ D'AFFICHAGE — montants ou pourcentage du capital ───────────────
+/* ── L'UNITÉ D'AFFICHAGE - montants ou pourcentage du capital ───────────────
    La bascule `% / $` de la barre du haut, comme chez Orbita : en mode
    pourcentage, chaque montant passe par `formatMoney` et devient sa part du
    capital de départ du compte actif. Le capital est publié par `TopAccount`
@@ -131,7 +131,7 @@ export function setDisplayCapital(value: number): void {
   if (changed) for (const l of listeners) l();
 }
 
-/* ── LES CHIFFRES MASQUÉS — l'œil de la barre du haut ────────────────────
+/* ── LES CHIFFRES MASQUÉS - l'œil de la barre du haut ────────────────────
    Masqués, les montants (P&L, soldes, objectifs, axes) s'écrivent « ••••• »
    au lieu d'être floutés : rien ne se devine, ni la valeur ni son signe
    (la couleur reste neutre, voir `.tv-masked`). Même état de module que

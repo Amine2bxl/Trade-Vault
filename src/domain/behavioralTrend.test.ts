@@ -3,7 +3,7 @@ import { computeBehavioral, TREND_WINDOW_DAYS } from "./behavioral";
 import type { Trade } from "./trade";
 
 /**
- * Tendance PAR ERREUR — non-régression.
+ * Tendance PAR ERREUR - non-régression.
  *
  * La tendance agrégée (`weeklyTrend`) existait déjà, mais elle ne dit pas
  * LAQUELLE des erreurs s'améliore. Or « mon sur-trading a reculé de 40 % » est
@@ -60,7 +60,7 @@ describe("tendance par erreur", () => {
     expect(row?.trend?.deltaPct).toBe(200);
   });
 
-  it("null quand la fenêtre précédente est VIDE — une erreur nouvelle n'a pas de tendance", () => {
+  it("null quand la fenêtre précédente est VIDE - une erreur nouvelle n'a pas de tendance", () => {
     // Sans ce garde-fou, une erreur apparue cette semaine afficherait une
     // variation inventée à partir d'une division par zéro.
     const trades = [trade(daysBefore(REF, 3), ["FOMO entry"])];
@@ -114,17 +114,17 @@ describe("tendance par erreur", () => {
 });
 
 /**
- * LA PENTE HEBDOMADAIRE — ce que la page Erreurs dessine sur chaque ligne.
+ * LA PENTE HEBDOMADAIRE - ce que la page Erreurs dessine sur chaque ligne.
  *
  * `trend` rend un verdict (« −40 % ») ; la pente rend une FORME, et c'est elle
  * qui encourage. Trois invariants, et chacun correspond à une manière précise
  * de mentir avec un graphique :
  *
- *  • même axe pour toutes les erreurs — sinon deux pentes voisines couvrent
+ *  • même axe pour toutes les erreurs - sinon deux pentes voisines couvrent
  *    des périodes différentes tout en se ressemblant ;
- *  • une semaine sans occurrence vaut ZÉRO, elle n'est pas omise — un trou se
+ *  • une semaine sans occurrence vaut ZÉRO, elle n'est pas omise - un trou se
  *    lit comme une donnée manquante, un socle vide comme une semaine réussie ;
- *  • l'ordre est chronologique — une série lue à l'envers montre une
+ *  • l'ordre est chronologique - une série lue à l'envers montre une
  *    aggravation là où il y a un progrès.
  */
 describe("pente hebdomadaire par erreur", () => {

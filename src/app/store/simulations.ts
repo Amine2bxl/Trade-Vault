@@ -1,5 +1,5 @@
 /**
- * Scénarios de simulation — accès aux données.
+ * Scénarios de simulation - accès aux données.
  *
  * Couche IO pure : elle lit et écrit, elle ne calcule rien. Tout ce qui touche
  * aux probabilités vit dans `modules/probability`, et cette frontière est ce
@@ -55,7 +55,7 @@ interface Row {
 }
 
 /** `numeric` revient en texte depuis PostgREST ; le convertir ici évite que
- *  chaque appelant refasse la conversion — et l'oublie une fois sur deux. */
+ *  chaque appelant refasse la conversion - et l'oublie une fois sur deux. */
 function num(v: number | string | null): number | null {
   if (v === null || v === undefined) return null;
   const n = Number(v);

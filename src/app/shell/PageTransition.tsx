@@ -9,8 +9,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  *  1. THE SKELETON FLASH. Every page navigation rendered a full-page skeleton
  *     through `<Suspense>`. Since `pageModules` preloads the likely-next pages
  *     and the sidebar preloads on hover, the lazy chunk is usually already in
- *     memory and resolves in 20–80ms. The skeleton therefore appeared and
- *     disappeared inside a couple of frames — a grey strobe. A user reads that
+ *     memory and resolves in 20-80ms. The skeleton therefore appeared and
+ *     disappeared inside a couple of frames - a grey strobe. A user reads that
  *     as "the app had to go and fetch something", which is the exact opposite
  *     of what happened. `DeferredFallback` shows nothing at all for the first
  *     `delay` ms; only a genuinely slow load ever gets a skeleton.
@@ -27,7 +27,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  *
  * @param delay ms of silence before the fallback is allowed to appear. 320ms is
  *   just past the threshold where a delay stops reading as "instant" and starts
- *   reading as "waiting" — below it a loader costs more than it explains.
+ *   reading as "waiting" - below it a loader costs more than it explains.
  */
 export function DeferredFallback({
   children,
@@ -58,13 +58,13 @@ export function DeferredFallback({
 }
 
 /**
- * PageTransition — the shell's one page-change animation.
+ * PageTransition - the shell's one page-change animation.
  *
  * The wrapper element is deliberately **never remounted** (no `key={page}`):
  * remounting would throw away every page's scroll offset, filter state and
  * expanded rows, and would cost a full re-render on each navigation. Instead
- * the animation is restarted imperatively on the same DOM node — remove the
- * class, force a reflow, add it back — which is the only reliable way to replay
+ * the animation is restarted imperatively on the same DOM node - remove the
+ * class, force a reflow, add it back - which is the only reliable way to replay
  * a CSS animation without touching React's tree.
  *
  * La tendance « Argent » : la nouvelle page arrive d'un flou (`.page-in`,
@@ -79,11 +79,11 @@ export function DeferredFallback({
  * Un seul geste pour tout le site finit par ne plus se voir. Chaque famille
  * de pages a donc son arrivée, toujours en `transform` + `opacité`, ≤ 300 ms :
  *
- *   rise  — Dashboard, Jarvis : la page monte (le geste d'origine)
- *   slide — Journal, Calendrier, Bibliothèque, Setups manqués : elle glisse de la gauche
- *   zoom  — Analytics, Erreurs, Rapports, Monte-Carlo, Saisonnalité : elle se pose
- *   drop  — Checklist, Plan, Objectifs, News, Calculateur : elle descend
- *   fade  — Réglages, compte : fondu seul
+ *   rise  - Dashboard, Jarvis : la page monte (le geste d'origine)
+ *   slide - Journal, Calendrier, Bibliothèque, Setups manqués : elle glisse de la gauche
+ *   zoom  - Analytics, Erreurs, Rapports, Monte-Carlo, Saisonnalité : elle se pose
+ *   drop  - Checklist, Plan, Objectifs, News, Calculateur : elle descend
+ *   fade  - Réglages, compte : fondu seul
  *
  * Les pages dont les blocs portent déjà `.dash-arrive` reçoivent le geste sur
  * ces blocs (le voile ne fait que fondre, jamais deux voyages superposés).
@@ -172,12 +172,12 @@ export function PageTransition({ page, children }: { page: string; children: Rea
 }
 
 /**
- * PageLoader — ce qu'on voit quand une page tarde VRAIMENT (plus de 320 ms).
+ * PageLoader - ce qu'on voit quand une page tarde VRAIMENT (plus de 320 ms).
  *
  * Il remplace les squelettes de page (décision du propriétaire, 2026-11-15 :
  * « pas de chargement squelette, des pages en un temps »). Un squelette peint
  * une fausse page grise, puis la vraie par-dessus : deux temps, à chaque fois.
- * Ici, rien pendant 320 ms — la place est réservée, rien ne bouge — puis, si
+ * Ici, rien pendant 320 ms - la place est réservée, rien ne bouge - puis, si
  * l'attente dure, un seul anneau menthe qui tourne au centre, en fondu. La
  * page arrive ensuite d'un seul geste (`.page-in`).
  */

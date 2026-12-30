@@ -7,7 +7,7 @@ import { generateReportForUser } from "./monthly-reports.server";
 // automatically; this powers the "generate now" button on the Reports page).
 // Reports are part of full access: the page wall alone could be bypassed by
 // calling this function directly, and the summary is a paid AI call.
-// Runs with the user's RLS client — the insert passes the own-row policy.
+// Runs with the user's RLS client - the insert passes the own-row policy.
 
 const Input = z.object({
   /** YYYY-MM; must be the current or a past month */

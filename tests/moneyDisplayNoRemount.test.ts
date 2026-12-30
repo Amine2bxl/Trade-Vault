@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 /**
  * Bascule % / $ et œil : seuls les chiffres se réécrivent. L'App ne remonte
- * plus la page sur une clé liée à la devise, à l'unité ou au masque — sinon
+ * plus la page sur une clé liée à la devise, à l'unité ou au masque - sinon
  * filtres, ligne dépliée, formulaire et défilement seraient perdus à chaque
  * clic. (D-066)
  */

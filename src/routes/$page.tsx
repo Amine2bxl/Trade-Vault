@@ -10,7 +10,7 @@ import { resolveLocation, pathForPage } from "@/app/utils/pageUrl";
  * POURQUOI UNE SEULE ROUTE PARAMÉTRÉE plutôt que 18 fichiers. Toutes ces pages
  * partagent le MÊME shell (barre latérale, navigation mobile, Jarvis, modales,
  * garde d'onboarding, contextes). Dix-huit fichiers de route auraient dupliqué
- * ce montage dix-huit fois, ou exigé un layout partagé — pour un gain nul,
+ * ce montage dix-huit fois, ou exigé un layout partagé - pour un gain nul,
  * puisque le rendu diffère uniquement par le composant de contenu.
  *
  * La liste des pages valides vient de `PAGES` (`app/types.ts`), l'unique source
@@ -54,7 +54,7 @@ export const Route = createFileRoute("/$page")({
     // suivante, et `pathForPage` n'accepte qu'une page réelle.
     const path = isPage(params.page) ? pathForPage(params.page) : "/";
     return pageSeo({
-      title: isPage(params.page) ? pageTitle(params.page, en) : SITE_NAME,
+      title: SITE_NAME,
       description: "Trading journal and AI coach.",
       path,
       index: false,
@@ -67,14 +67,14 @@ function AppPage() {
   // Le repli SSR n'est PLUS la landing complète. Elle était importée ici en
   // statique, ce que le build disait noir sur blanc : « Landing.tsx is
   // dynamically imported by App.tsx but also statically imported by
-  // $page.tsx » — autrement dit le `lazyPage()` d'`App.tsx` ne déplaçait rien et
+  // $page.tsx » - autrement dit le `lazyPage()` d'`App.tsx` ne déplaçait rien et
   // 279 Ko de page de vente partaient dans le chargement initial de chaque
   // trader connecté ouvrant `/journal` ou `/settings`.
   //
   // `PublicShell` tient le même rôle (pas d'écran blanc avant hydratation)
   // pour quelques centaines d'octets. Un visiteur non connecté voit ensuite la
   // vraie landing : `App` la rend, chargée à la demande. Ces routes sont en
-  // `noindex`, donc rien n'est perdu côté référencement — la landing complète
+  // `noindex`, donc rien n'est perdu côté référencement - la landing complète
   // reste servie en SSR sur `/`.
   //
   // `App` elle-même est montée par la RACINE (`AppHost`, `routes/__root.tsx`),

@@ -2,13 +2,13 @@ import { Fragment, useEffect, useRef } from "react";
 import { deviceBudget } from "../deviceBudget";
 
 /**
- * LA DICTÉE EN GRAINS — ce que le trader dit sort d'un monticule de points
+ * LA DICTÉE EN GRAINS - ce que le trader dit sort d'un monticule de points
  * et se pose, mot après mot, dans le champ de Jarvis.
  *
  * Né du composant « glyph mound voice input » (une démo qui rejouait une
  * phrase écrite d'avance), refait pour le produit :
  *  - les MOTS sont ceux que la reconnaissance vocale entend vraiment
- *    (`transcript`, provisoire puis final) — aucune phrase de démonstration ;
+ *    (`transcript`, provisoire puis final) - aucune phrase de démonstration ;
  *  - un seul langage de particules (D-024) : la matrice de points argentés,
  *    pas de glyphes en police monospace (une seule police, D-023) ;
  *  - le monticule RÉAGIT à la parole : chaque mot reçu le soulève, le silence

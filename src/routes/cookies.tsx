@@ -4,7 +4,7 @@ import { getCookiesDoc } from "../app/public/legal-content";
 import { pageSeo } from "../shared/seo";
 
 /**
- * `/cookies` — la page que le pied de page promettait depuis toujours.
+ * `/cookies` - la page que le pied de page promettait depuis toujours.
  *
  * Le lien « Cookies » existait et menait à `/privacy`, qui ne mentionnait pas
  * un seul cookie. Un lien qui annonce un document et en sert un autre est un
@@ -13,9 +13,9 @@ import { pageSeo } from "../shared/seo";
 export const Route = createFileRoute("/cookies")({
   head: () =>
     pageSeo({
-      title: "Cookies and Local Storage · LUNEA",
+      title: "TradeVault",
       description:
-        "The full list of what LUNEA stores in your browser: your session, your preferences, your work in progress. No ads, no third-party audience tracking.",
+        "The full list of what TradeVault stores in your browser: your session, your preferences, your work in progress. No ads, no third-party audience tracking.",
       path: "/cookies",
       type: "article",
     }),

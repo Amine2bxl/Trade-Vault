@@ -1,7 +1,7 @@
 // ============================================================
 //  Theme engine
 // ------------------------------------------------------------
-//  A theme is defined by 2–3 anchor colors (primary / secondary /
+//  A theme is defined by 2-3 anchor colors (primary / secondary /
 //  highlight). From those we derive a flat map of CSS custom
 //  properties that the whole UI inherits automatically:
 //
@@ -31,7 +31,7 @@ export interface ThemeDef {
   /** bright highlight used for glows / gradient tips */
   highlight: string;
   /**
-   * Fond de l'application. OPTIONNEL — et c'est ce qui rend l'extension sûre :
+   * Fond de l'application. OPTIONNEL - et c'est ce qui rend l'extension sûre :
    * les thèmes déjà enregistrés par les utilisateurs ne portent pas ce champ,
    * ils retombent donc sur la valeur d'origine et restent identiques.
    */
@@ -40,7 +40,7 @@ export interface ThemeDef {
   text?: string;
 }
 
-/** Valeurs d'origine — le rendu sans thème personnalisé, à l'identique. */
+/** Valeurs d'origine - le rendu sans thème personnalisé, à l'identique. */
 export const DEFAULT_BACKGROUND = "#0a0b0d";
 export const DEFAULT_TEXT = "#e6e8ea";
 
@@ -151,7 +151,7 @@ export function harmonize(hex: string): string {
   return oklchToHex(L, C, (H + 32) % 360);
 }
 
-/** Nudge a hex toward black — the deeper tone of an accent. */
+/** Nudge a hex toward black - the deeper tone of an accent. */
 export function darken(hex: string, amt = 0.18): string {
   const [r, g, b] = hexToRgb(hex);
   const mix = (c: number) => Math.round(c * (1 - amt));
@@ -162,7 +162,7 @@ export function darken(hex: string, amt = 0.18): string {
  * LES DEUX ACCENTS QUI SUIVENT LE PRINCIPAL.
  *
  * Le studio demandait trois couleurs (« principale », « secondaire »,
- * « éclat ») sans dire ce que faisaient les deux dernières — des réglages de
+ * « éclat ») sans dire ce que faisaient les deux dernières - des réglages de
  * développeur. Les thèmes intégrés montrent la règle : le secondaire est le
  * même ton plus profond, l'éclat le même ton plus clair. Le studio les dérive
  * donc du principal ; les régler à la main reste possible, en option.
@@ -178,9 +178,9 @@ export interface PaletteFamily {
 }
 
 /**
- * LA PALETTE TRADEVAULT — des accents choisis pour tenir sur un fond presque
+ * LA PALETTE TRADEVAULT - des accents choisis pour tenir sur un fond presque
  * noir : ni fluo, ni pastel délavé. Quatre tons par famille (profond, base,
- * vif, doux). L'identité par défaut est le chrome/argent LUNEA.
+ * vif, doux). L'identité par défaut est le chrome/argent TradeVault.
  */
 export const ACCENT_PALETTE: PaletteFamily[] = [
   { name: "Lucid", tones: ["#7e868d", "#aeb5ba", "#dfe3e7", "#ffffff"] },
@@ -245,10 +245,10 @@ function oklchToHex(L: number, C: number, H: number): string {
 
 export const BUILTIN_THEMES: ThemeDef[] = [
   {
-    /* L'identité émeraude. Émeraude sobre sur noir neutre — la lecture
+    /* L'identité émeraude. Émeraude sobre sur noir neutre - la lecture
        que font les plateformes de prop firm (Lucid, Topstep) : le vert est
        déjà la couleur du gain, l'accent parle donc la langue du métier.
-       Plus le défaut — Graphite l'est désormais — mais un choix courant. */
+       Plus le défaut - Graphite l'est désormais - mais un choix courant. */
     id: "vault",
     name: "Vault",
     builtin: true,
@@ -257,7 +257,7 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     highlight: "#e7e9ed",
   },
   {
-    /* LUCID — l'identité par défaut du produit.
+    /* LUCID - l'identité par défaut du produit.
        Le vert menthe est l'ACCENT, pas seulement la donnée : bouton, onglet
        actif, pastille, bouton `+`, anneau de focus. C'est le renversement
        décrit dans `docs/DESIGN_SYSTEM.md` §1, et la raison pour laquelle
@@ -267,19 +267,19 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     id: "lucid",
     name: "Lucid",
     builtin: true,
-    /* ARGENT — l'identité par défaut devient monochrome : argent brossé, acier
+    /* ARGENT - l'identité par défaut devient monochrome : argent brossé, acier
        et blanc pur. Aucune teinte hors du P&L (vert/rouge) et des états
        fonctionnels. L'id reste « lucid » pour que les appareils existants
        basculent sur cette palette sans ressaisie de thème. */
     primary: "#dfe3e7",
     secondary: "#96999d",
     highlight: "#ffffff",
-    /* LIQUID — le noir profond qui porte le papier peint (même valeur que `:root`). */
+    /* LIQUID - le noir profond qui porte le papier peint (même valeur que `:root`). */
     background: "#010102",
   },
   {
-    /* Gris pur, aucune teinte — l'ancienne identité par défaut. Pour qui ne veut
-       AUCUNE couleur en dehors du P&L lui-même — la version la plus austère
+    /* Gris pur, aucune teinte - l'ancienne identité par défaut. Pour qui ne veut
+       AUCUNE couleur en dehors du P&L lui-même - la version la plus austère
        du produit. Le P&L ne suit pas l'accent : il reste vert/rouge. */
     id: "graphite",
     name: "Graphite",
@@ -318,7 +318,7 @@ export const BUILTIN_THEMES: ThemeDef[] = [
     highlight: "#818cf8",
   },
   {
-    /* Cyan — l'ancienne identité « Jarvis », conservée comme thème pour
+    /* Cyan - l'ancienne identité « Jarvis », conservée comme thème pour
        qui la préférait. Elle n'est plus le défaut. */
     id: "jarvis",
     name: "Jarvis",
@@ -331,7 +331,7 @@ export const BUILTIN_THEMES: ThemeDef[] = [
 
 /// ---- default theme ----
 
-/* Graphite : l'identité PAR DÉFAUT du produit. Gris pur, aucune teinte — la
+/* Graphite : l'identité PAR DÉFAUT du produit. Gris pur, aucune teinte - la
    version la plus austère, celle qui ne montre AUCUNE couleur en dehors du
    P&L lui-même (vert = gain, rouge = perte). Parfait pour une interface qui
    doit rester neutre et lisible quelle que soit la couleur qui suit le chiffre.
@@ -393,7 +393,7 @@ export function saveThemeStore(store: ThemeStore, activeVars: ThemeVars) {
     // can apply them without any color math.
     localStorage.setItem(VARS_KEY, JSON.stringify(activeVars));
   } catch {
-    /* best-effort persistence — ignore */
+    /* best-effort persistence - ignore */
   }
 }
 

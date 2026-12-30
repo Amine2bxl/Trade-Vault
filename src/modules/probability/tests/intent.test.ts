@@ -1,7 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { detectWhatIf } from "../intent";
 
-describe("intention « et si… ? » — risque", () => {
+describe("intention « et si… ? » - risque", () => {
   it("reconnaît « moitié moins » en français, accents ou pas", () => {
     expect(detectWhatIf("et si je risquais moitié moins ?")).toEqual({
       kind: "risk",
@@ -32,7 +32,7 @@ describe("intention « et si… ? » — risque", () => {
   });
 });
 
-describe("intention — arrêt journalier", () => {
+describe("intention - arrêt journalier", () => {
   it("reconnaît « stop après 2 pertes »", () => {
     expect(detectWhatIf("et si je m'arrête après 2 pertes ?")).toEqual({
       kind: "stopAfterLosses",

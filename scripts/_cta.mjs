@@ -1,4 +1,4 @@
-/* Sonde jetable — traque le 500 des CTA après un changement de langue. */
+/* Sonde jetable - traque le 500 des CTA après un changement de langue. */
 import { chromium } from "playwright";
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:4173";

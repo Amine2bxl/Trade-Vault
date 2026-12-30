@@ -28,7 +28,7 @@ import { drawShareCard } from "./shareImage";
 import "../landing/landing.css";
 
 /**
- * L'OUTIL PUBLIC — « Combien tes erreurs de trading t'ont-elles coûté ? ».
+ * L'OUTIL PUBLIC - « Combien tes erreurs de trading t'ont-elles coûté ? ».
  *
  * Tout se passe dans cette page : le fichier est lu avec `File.arrayBuffer`,
  * calculé par `domain/mistakeCost`, et l'image à partager est dessinée ici.
@@ -284,8 +284,8 @@ function Preview({
                 <tr key={t.id} className="border-t border-white/[0.06]">
                   <td className="whitespace-nowrap py-2.5 pr-4">{dateLabel(t.date)}</td>
                   <td className="py-2.5 pr-4">{t.symbol}</td>
-                  <td className="py-2.5 pr-4">{t.entryTime || "–"}</td>
-                  <td className="py-2.5 pr-4">{t.exitTime || "–"}</td>
+                  <td className="py-2.5 pr-4">{t.entryTime || "-"}</td>
+                  <td className="py-2.5 pr-4">{t.exitTime || "-"}</td>
                   <td
                     className={cn(
                       "py-2.5 text-right",
@@ -473,7 +473,7 @@ function Result({
   const title = cost.flagged === 0 ? c.resultNone : costs ? c.resultCost : c.resultGain;
   const amount = costs ? money.plain(cost.total) : money.signed(cost.total);
   const line = fill(c.resultLine, { n: cost.flagged, total: cost.trades });
-  const headline = hidden ? (lossShare !== null ? percent(lossShare) : "–") : amount;
+  const headline = hidden ? (lossShare !== null ? percent(lossShare) : "-") : amount;
 
   const image = () =>
     drawShareCard({
@@ -488,7 +488,7 @@ function Result({
   const save = async () => {
     try {
       setFailed(false);
-      saveImage(await image(), "lunea.png");
+      saveImage(await image(), "tradevault.png");
     } catch {
       setFailed(true);
     }
@@ -496,7 +496,7 @@ function Result({
   const share = async () => {
     try {
       setFailed(false);
-      await shareImage(await image(), "lunea.png", {
+      await shareImage(await image(), "tradevault.png", {
         title: c.shareTitle,
         url: `https://${SITE_DOMAIN}${MISTAKE_COST_PATHS[lang]}`,
       });
@@ -585,7 +585,7 @@ function Result({
           <dl className="mt-4 grid grid-cols-2 gap-4">
             {[
               [c.net, money.signed(cost.netPnl)],
-              [c.winRate, cost.winRate === null ? "–" : percent(cost.winRate)],
+              [c.winRate, cost.winRate === null ? "-" : percent(cost.winRate)],
               [c.trades, String(cost.trades)],
               [c.daysTraded, String(cost.days)],
             ].map(([k, v]) => (

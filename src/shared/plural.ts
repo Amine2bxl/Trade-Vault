@@ -1,5 +1,5 @@
 /**
- * LES PLURIELS — une seule règle pour toute l'app : « 1 trades » ne se lit
+ * LES PLURIELS - une seule règle pour toute l'app : « 1 trades » ne se lit
  * nulle part.
  *
  * Un texte traduit porte ses deux formes entre crochets, juste là où elles

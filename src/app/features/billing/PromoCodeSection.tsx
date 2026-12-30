@@ -7,12 +7,12 @@ import { Button, DateField, Input, SelectPicker } from "@/shared/ui";
 import { PAID_TIERS, TIER_BY_ID, planId, type PaidPlan } from "@/domain/plans";
 
 /**
- * Codes promo — le panneau du propriétaire.
+ * Codes promo - le panneau du propriétaire.
  *
  * Un code, deux usages, dans le même enregistrement :
- *   • `ownerEmail`    — l'influenceur : son code lui ouvre l'accès PERMANENT,
+ *   • `ownerEmail`    - l'influenceur : son code lui ouvre l'accès PERMANENT,
  *                       sans carte ni Stripe (source `promo` en base).
- *   • `discountPercent` — sa communauté : -N% encaissés via un coupon Stripe
+ *   • `discountPercent` - sa communauté : -N% encaissés via un coupon Stripe
  *                       réel, récurrent.
  * Un code sans titulaire ni réduction est un code d'invitation : accès
  * permanent pour quiconque le possède, dans la limite de `maxUses`.

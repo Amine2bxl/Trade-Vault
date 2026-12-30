@@ -22,7 +22,7 @@ import { breadcrumbJsonLd } from "@/shared/seo";
 import "./landing/landing.css";
 
 /**
- * /pricing — la page des tarifs, à part.
+ * /pricing - la page des tarifs, à part.
  *
  * ── POURQUOI UNE PAGE, ALORS QUE LA GRILLE EST DÉJÀ SUR LA LANDING ────────
  *
@@ -60,7 +60,7 @@ import "./landing/landing.css";
  *
  * La section « ce qui change » disait en trois paragraphes ce que la grille
  * montre maintenant ligne par ligne : les pages qui s'ouvrent, les limites
- * qui sautent. Elle ne portait plus qu'une information à elle — et c'est la
+ * qui sautent. Elle ne portait plus qu'une information à elle - et c'est la
  * plus importante de la page.
  *
  * Sans elle, « offre gratuite » se lit comme « version mutilée ». Un gratuit
@@ -156,7 +156,7 @@ function Contenu() {
             onChoose={(plan) => {
               /* L'offre choisie mène à SON paiement : retenue sur l'appareil,
                  puis l'application part vers Stripe dès qu'une session
-                 existe — tout de suite si le trader est déjà connecté. */
+                 existe - tout de suite si le trader est déjà connecté. */
               if (!isSalePlan(plan)) return;
               rememberCheckoutIntent(plan);
               if (abo.connecte) {
@@ -165,7 +165,7 @@ function Contenu() {
               }
               setAuth({
                 mode: "signup",
-                plan: `LUNEA · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lang]}`,
+                plan: `TradeVault · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lang]}`,
               });
             }}
             onFree={() => setAuth({ mode: "signup", plan: "Free" })}

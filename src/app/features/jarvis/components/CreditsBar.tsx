@@ -7,7 +7,7 @@ import { useSubscription } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
 
 /**
- * Le pied de Jarvis — il dépend de l'abonnement, et il ne vend qu'à qui peut
+ * Le pied de Jarvis - il dépend de l'abonnement, et il ne vend qu'à qui peut
  * encore acheter.
  *
  * ══ CE QUI N'ALLAIT PAS ══
@@ -20,12 +20,12 @@ import { cn } from "@/shared/ui/cn";
  *
  * ══ CE QU'IL EST ══
  *
- *   • GRATUIT — le compteur en pastilles (on voit ce qu'il reste d'un coup
+ *   • GRATUIT - le compteur en pastilles (on voit ce qu'il reste d'un coup
  *     d'œil), quand il se recharge, et UN appel à l'action lumineux vers Pro.
- *   • PRO — le compteur et le badge du palier ; aucune publicité. Le seul
+ *   • PRO - le compteur et le badge du palier ; aucune publicité. Le seul
  *     moment où Elite est proposé, c'est quand la limite du jour est atteinte :
  *     c'est la seule situation où l'offre répond à un besoin réel.
- *   • ELITE — le badge et « analyses illimitées ». Rien à vendre.
+ *   • ELITE - le badge et « analyses illimitées ». Rien à vendre.
  *   • Tant que l'abonnement se charge, AUCUN appel à l'action : un abonné ne
  *     doit jamais voir clignoter une offre qu'il a déjà.
  */

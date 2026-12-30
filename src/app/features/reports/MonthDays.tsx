@@ -81,7 +81,7 @@ export function MonthDays({
                   w.trades === 0 ? "is-empty" : w.pnl > 0 ? "rp-pos" : w.pnl < 0 && "rp-neg",
                 )}
               >
-                {w.trades === 0 ? "—" : formatPnl(w.pnl)}
+                {w.trades === 0 ? "-" : formatPnl(w.pnl)}
               </span>
               <span className="tv-row-label">{fill(t("count.trades"), { n: w.trades })}</span>
             </div>

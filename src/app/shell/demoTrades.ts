@@ -14,7 +14,7 @@ function prevWeekday(from: Date): Date {
 const iso = (d: Date) => localDateOf(d);
 
 /**
- * Three realistic, fully editable sample trades (2 wins, 1 loss — a believable
+ * Three realistic, fully editable sample trades (2 wins, 1 loss - a believable
  * week, not a fantasy). Flagged `isExample` so the Journal badges them; the
  * flag clears the moment the user edits one.
  */

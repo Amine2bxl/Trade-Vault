@@ -19,7 +19,7 @@ export function isAppOrigin(origin: string | undefined | null): boolean {
 }
 
 /**
- * ADAPTATEURS DÉDIÉS — un content script écrit pour UNE plateforme, qui
+ * ADAPTATEURS DÉDIÉS - un content script écrit pour UNE plateforme, qui
  * envoie des `observation` déjà structurées. Aucun n'est livré : les sites de
  * backtest passent par le DÉTECTEUR GÉNÉRIQUE (`content/detector.ts`), activé
  * site par site par le trader. Le registre ne sert plus qu'au test de pipeline.

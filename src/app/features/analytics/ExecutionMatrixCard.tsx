@@ -18,11 +18,11 @@ import { assessTrade, type SessionContext } from "@/app/features/checklist/execu
 import { executionMatrix, type MatrixCell } from "@/modules/discipline";
 
 /**
- * EXÉCUTION × RÉSULTAT — les deux systèmes de performance, côte à côte.
+ * EXÉCUTION × RÉSULTAT - les deux systèmes de performance, côte à côte.
  *
  * En lignes : la qualité d'exécution (jugée sur le plan, jamais sur le P&L).
  * En colonnes : le résultat. Un gain mal exécuté et une perte bien exécutée
- * deviennent visibles. Des comptes et des sommes seulement — aucun taux, donc
+ * deviennent visibles. Des comptes et des sommes seulement - aucun taux, donc
  * aucun seuil d'échantillon à franchir ; les trades sans rien pour comparer
  * sont comptés à part, jamais rangés « bons ».
  */

@@ -47,7 +47,7 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "Risicobeheer",
     reasonOther: "Anders",
     tip: "Praktisch spoor",
-    hypotheses: "AI-hypotheses — Jarvis",
+    hypotheses: "AI-hypotheses - Jarvis",
     hypothesesNote: "Een hypothese is een spoor om na te gaan, geen feit.",
     askJarvis: "Vraag Jarvis",
     jarvisPrompt:
@@ -110,8 +110,8 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "Управление риском",
     reasonOther: "Другое",
     tip: "Практическая подсказка",
-    hypotheses: "Гипотезы ИИ — Jarvis",
-    hypothesesNote: "Гипотеза — это версия для проверки, а не факт.",
+    hypotheses: "Гипотезы ИИ - Jarvis",
+    hypothesesNote: "Гипотеза - это версия для проверки, а не факт.",
     askJarvis: "Спросить Jarvis",
     jarvisPrompt:
       'Mistake Map: ошибка "{mistake}" записана {n} раз в моём журнале. Дай одну гипотезу для проверки и одно простое действие. Не подавай её как причину.',
@@ -173,7 +173,7 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "风险管理",
     reasonOther: "其他",
     tip: "实践线索",
-    hypotheses: "AI 假设 — Jarvis",
+    hypotheses: "AI 假设 - Jarvis",
     hypothesesNote: "假设是待验证的线索，不是事实。",
     askJarvis: "询问 Jarvis",
     jarvisPrompt:
@@ -236,7 +236,7 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "リスク管理",
     reasonOther: "その他",
     tip: "実践の手がかり",
-    hypotheses: "AI 仮説 — Jarvis",
+    hypotheses: "AI 仮説 - Jarvis",
     hypothesesNote: "仮説は確認すべき手がかりであり、事実ではありません。",
     askJarvis: "Jarvis に聞く",
     jarvisPrompt:
@@ -299,7 +299,7 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "إدارة المخاطر",
     reasonOther: "أخرى",
     tip: "مسار عملي",
-    hypotheses: "فرضيات الذكاء الاصطناعي — Jarvis",
+    hypotheses: "فرضيات الذكاء الاصطناعي - Jarvis",
     hypothesesNote: "الفرضية مسار للتحقق وليست حقيقة.",
     askJarvis: "اسأل Jarvis",
     jarvisPrompt:
@@ -362,7 +362,7 @@ export const MAP_STRINGS_B: Record<RemainingLang, MapStrings> = {
     reasonRisk: "जोखिम प्रबंधन",
     reasonOther: "अन्य",
     tip: "व्यावहारिक सुझाव",
-    hypotheses: "AI परिकल्पनाएँ — Jarvis",
+    hypotheses: "AI परिकल्पनाएँ - Jarvis",
     hypothesesNote: "परिकल्पना जाँचने की दिशा है, तथ्य नहीं।",
     askJarvis: "Jarvis से पूछें",
     jarvisPrompt:

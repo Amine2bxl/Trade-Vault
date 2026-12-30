@@ -17,13 +17,13 @@ const TRADE_THRESHOLD = 20;
 /**
  * Discreet Trustpilot review nudge.
  *
- * Golden rule: never interrupts an active flow — hidden while a modal is open
+ * Golden rule: never interrupts an active flow - hidden while a modal is open
  * or on the pre-market checklist page.
  *
  * Triggers (any): ≥20 logged trades, or the `tv:trustpilot-nudge` event fired
  * when the user views a positive monthly report.
  *
- * Respect: `trustpilot_status` on the profile is terminal — once the user
+ * Respect: `trustpilot_status` on the profile is terminal - once the user
  * rates or dismisses, the prompt never comes back. Otherwise a shown prompt
  * re-arms at most once every 14 days (`trustpilot_prompted_at`).
  */
@@ -64,7 +64,7 @@ export default function TrustpilotPrompt({
 
   useEffect(() => {
     if (!user || !state || visible) return;
-    if (state.status) return; // rated or dismissed — never again
+    if (state.status) return; // rated or dismissed - never again
     const cooledDown =
       !state.promptedAt || Date.now() - new Date(state.promptedAt).getTime() > TWO_WEEKS_MS;
     if (!cooledDown) return;

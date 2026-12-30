@@ -1,7 +1,7 @@
 import { BUST_LIFT } from "./shapes";
 
 /**
- * LE SHADER DU MANNEQUIN — repris du composant Particle Agent fourni, réduit
+ * LE SHADER DU MANNEQUIN - repris du composant Particle Agent fourni, réduit
  * aux motifs utiles à la Mistake Map.
  *
  * Le CPU tient la forme (chaque particule est un point sur un ressort, vers sa
@@ -65,13 +65,13 @@ void main() {
   float glow = 0.0;
   float lift = 0.0;
 
-  // ONDE — un anneau qui se propage depuis le haut du torse, au clic.
+  // ONDE - un anneau qui se propage depuis le haut du torse, au clic.
   float reach = distance(aPos, vec3(0.0, CHIN + 0.5, 0.35));
   float ring = exp(-pow((reach - uRipple.x * 1.7) * 8.0, 2.0)) * exp(-uRipple.x * 2.2) * uRipple.y;
   glow += ring * 0.8;
   lift += ring * 0.05;
 
-  // RÉFLEXION — des bandes de lumière tournent autour de la tête, des vagues
+  // RÉFLEXION - des bandes de lumière tournent autour de la tête, des vagues
   // montent dans le corps. (Famille « plan non suivi ».)
   float band = floor(hy * 10.0);
   float speed = (hash(band) - 0.5) * 5.0;
@@ -80,7 +80,7 @@ void main() {
   glow += uThink * mix(climb * 0.55, streak * 1.1, head);
   lift += uThink * head * streak * 0.035 * (0.5 + aSeed.z);
 
-  // RELECTURE — un faisceau descend sur la face et laisse des lignes écrites.
+  // RELECTURE - un faisceau descend sur la face et laisse des lignes écrites.
   float row = floor(aPos.y * 14.0);
   float inked = step(fract(aPos.y * 14.0), 0.3) * step(0.12, hash(row + 3.0));
   float belowChin = CHIN - aPos.y;
@@ -97,7 +97,7 @@ void main() {
   float ink = mix(0.62, 0.34, head);
   glow += uRows * page * (text * smoothstep(beamY, beamY + 0.05, aPos.y) * ink + beam * 0.5);
 
-  // ANALYSE — des colonnes montent et descendent dans le buste, avec un
+  // ANALYSE - des colonnes montent et descendent dans le buste, avec un
   // sommet brillant. (Famille « gestion du risque ».)
   float cell = aPos.x * 8.0 + 0.5;
   float level = -1.0 + (0.45 + 0.55 * (0.5 + 0.5 * sin(uTime * 1.6 + hash(floor(cell)) * 6.283))) * 2.0;
@@ -105,7 +105,7 @@ void main() {
   float cap = exp(-pow((aPos.y - level) * 18.0, 2.0));
   glow += uBars * front * inColumn * (step(aPos.y, level) * 0.4 + cap * 0.9);
 
-  // ERREUR — le buste est coupé en tranches ; quelques-unes glissent sur le
+  // ERREUR - le buste est coupé en tranches ; quelques-unes glissent sur le
   // côté et s'allument. (Famille « gestion du risque ».)
   vec3 home = aPos;
   float slice = floor(aPos.y * 16.0);
@@ -114,7 +114,7 @@ void main() {
   home.x += uGlitch * slip * 0.22;
   glow += uGlitch * abs(slip) * 0.9;
 
-  // DÉBIT — un peu des grains des côtés de la tête la quittent : vers
+  // DÉBIT - un peu des grains des côtés de la tête la quittent : vers
   // l'extérieur, en montant, puis s'effacent avant de revenir. L'écart est
   // contenu (D-047) : les grains restent près du buste, sans se répandre
   // dans toute la page.
@@ -137,7 +137,7 @@ void main() {
   );
   vec3 p = home + (drift * 0.005 + n0 * lift);
 
-  // POSE — la tête tourne autour de la base du cou, puis tout le buste suit.
+  // POSE - la tête tourne autour de la base du cou, puis tout le buste suit.
   float bend = smoothstep(-0.05, 0.3, hy);
   vec3 pivot = vec3(0.0, CHIN + 0.02, 0.0);
   p = turn(p - pivot, uHead * bend);
@@ -152,7 +152,7 @@ void main() {
   float persp = CAMERA / (CAMERA - p.z);
   vec2 screen = p.xy * persp;
 
-  // POINTEUR — les particules s'écartent un peu autour du curseur et s'y
+  // POINTEUR - les particules s'écartent un peu autour du curseur et s'y
   // allument (écart réduit, D-047).
   vec2 away = screen - uPointer.xy;
   float near = exp(-dot(away, away) * 14.0) * uPointer.z;
@@ -160,7 +160,7 @@ void main() {
 
   gl_Position = vec4(uCenter + screen * uScale, 0.0, 1.0);
 
-  // ÉCLAIRAGE — un solide noir et brillant : sombre de face, clair sur le
+  // ÉCLAIRAGE - un solide noir et brillant : sombre de face, clair sur le
   // bord, avec une lumière principale en haut à gauche et un rebond sous le
   // menton. Les faces opposées sont presque éteintes, d'où l'effet de volume.
   vec3 toCamera = normalize(vec3(-p.xy, CAMERA - p.z));
@@ -198,7 +198,7 @@ varying float vCool;
 void main() {
   float d = length(gl_PointCoord - 0.5);
   float a = smoothstep(0.5, 0.25, d) * vAlpha;
-  // Prémultiplié : blanc, avec une poignée de grains d'argent froid — LUNEA
+  // Prémultiplié : blanc, avec une poignée de grains d'argent froid - TradeVault
   // est noir et blanc depuis le 2026-12-20, le cyan glacé est retiré.
   vec3 tint = mix(vec3(1.0), vec3(0.78, 0.8, 0.84), vCool);
   gl_FragColor = vec4(tint * a, a);

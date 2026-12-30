@@ -4,7 +4,7 @@ import type { TradeStats } from "@/app/types";
 import type { QuantStats } from "@/domain/quantStats";
 import { formatMoney } from "@/shared/currency";
 
-// Goals 2.0 — the trader selects SEVERAL fully customizable goals at once;
+// Goals 2.0 - the trader selects SEVERAL fully customizable goals at once;
 // TradeVault derives a progressive 6-month action plan from them: one
 // milestone per goal per month + concrete monthly tasks. Only the raw goals
 // and the task-done flags are stored (goal_plans table); milestones and
@@ -17,7 +17,7 @@ export type GoalKind =
   | "win_rate" // % winners
   | "avg_rr" // average R multiple
   | "discipline" // journaling consistency, % of trades with notes
-  | "custom"; // anything — label + unit + direction, manually tracked
+  | "custom"; // anything - label + unit + direction, manually tracked
 
 export interface GoalDef {
   id: string;
@@ -46,8 +46,8 @@ export const HORIZON = 6;
 
 // ── Storage (goal_plans, un plan actif par COMPTE) ───────────────────────────
 //
-// Les objectifs etaient globaux alors que tout le reste — trades, statistiques,
-// simulateur — est scope par sous-compte. Un trader avec un compte perso et un
+// Les objectifs etaient globaux alors que tout le reste - trades, statistiques,
+// simulateur - est scope par sous-compte. Un trader avec un compte perso et un
 // compte finance voyait le meme objectif de capital sur les deux, mesure contre
 // le P&L du compte affiche : la barre sautait au changement de compte.
 //
@@ -74,7 +74,7 @@ export async function loadGoalPlan(userId: string, accountId: string): Promise<G
 
 /**
  * Les comptes qui portent DÉJÀ un plan. Un plan vit par compte : passer sur un
- * sous-compte faisait « disparaître » les objectifs — ils étaient sur l'autre.
+ * sous-compte faisait « disparaître » les objectifs - ils étaient sur l'autre.
  * La page s'en sert pour le dire et proposer d'y revenir.
  */
 export async function accountsWithGoalPlan(userId: string): Promise<string[]> {
@@ -150,7 +150,7 @@ export interface MeasureCtx {
   stats: TradeStats;
   quant: QuantStats;
   startingBalance: number;
-  /** 0..1 — share of trades with a filled journal note. */
+  /** 0..1 - share of trades with a filled journal note. */
   journalRate: number;
 }
 
@@ -348,11 +348,11 @@ const TASKS: Record<Exclude<GoalKind, "custom">, Tpl[]> = {
     {
       fr: [
         "Respiration 4-7-8 après perte",
-        "Inspire 4s, retiens 7s, expire 8s — 3 cycles après chaque perte, avant toute décision.",
+        "Inspire 4s, retiens 7s, expire 8s - 3 cycles après chaque perte, avant toute décision.",
       ],
       en: [
         "4-7-8 breathing after a loss",
-        "Inhale 4s, hold 7s, exhale 8s — 3 cycles after every loss, before any decision.",
+        "Inhale 4s, hold 7s, exhale 8s - 3 cycles after every loss, before any decision.",
       ],
     },
     {
@@ -461,11 +461,11 @@ const TASKS: Record<Exclude<GoalKind, "custom">, Tpl[]> = {
     {
       fr: [
         "Journalise dans l'heure",
-        "Chaque trade loggé dans l'heure qui suit la sortie — notes + screenshot, sans exception.",
+        "Chaque trade loggé dans l'heure qui suit la sortie - notes + screenshot, sans exception.",
       ],
       en: [
         "Journal within the hour",
-        "Every trade logged within an hour of exit — notes + screenshot, no exception.",
+        "Every trade logged within an hour of exit - notes + screenshot, no exception.",
       ],
     },
     {
@@ -535,7 +535,7 @@ const GENERIC: Tpl[] = [
 ];
 
 export interface PlanTask {
-  /** Stable id — `${monthIndex}:${goalId}:${slot}` (used as tasksDone key). */
+  /** Stable id - `${monthIndex}:${goalId}:${slot}` (used as tasksDone key). */
   key: string;
   goalId: string | null; // null = generic
   title: string;
@@ -553,7 +553,7 @@ export interface PlanPersonalization {
 }
 
 /**
- * A progressive 6-step campaign against the trader's #1 recurring mistake —
+ * A progressive 6-step campaign against the trader's #1 recurring mistake -
  * one concrete action per month, escalating from awareness to proof. Cites the
  * real cost so the task is unmistakably about THIS trader's data.
  * Occupies the shared task slot (same key), so it never changes the task count.
@@ -567,7 +567,7 @@ function leakTask(
   const stagesFr: [string, string][] = [
     [
       `Cible ta fuite n°1 : ${m.name}`,
-      `« ${m.name} » t'a coûté environ ${cost} sur ${frCount(m.count, "trade", "trades")}. Ce mois-ci, marque chaque occurrence dans ton journal — on mesure avant de corriger.`,
+      `« ${m.name} » t'a coûté environ ${cost} sur ${frCount(m.count, "trade", "trades")}. Ce mois-ci, marque chaque occurrence dans ton journal - on mesure avant de corriger.`,
     ],
     [
       `Écris la règle anti « ${m.name} »`,
@@ -593,7 +593,7 @@ function leakTask(
   const stagesEn: [string, string][] = [
     [
       `Target your #1 leak: ${m.name}`,
-      `"${m.name}" cost you about ${cost} across ${enCount(m.count, "trade", "trades")}. This month, flag every occurrence in your journal — measure before you fix.`,
+      `"${m.name}" cost you about ${cost} across ${enCount(m.count, "trade", "trades")}. This month, flag every occurrence in your journal - measure before you fix.`,
     ],
     [
       `Write the anti-"${m.name}" rule`,
@@ -666,7 +666,7 @@ export function tasksForMonth(
 
 /** Share of month-i tasks already checked off. */
 export function monthTaskCompletion(plan: GoalPlan, i: number): number {
-  // Language doesn't change the number of tasks — use "en" as the counter.
+  // Language doesn't change the number of tasks - use "en" as the counter.
   const tasks = tasksForMonth(plan, i, "en");
   if (tasks.length === 0) return 0;
   const done = tasks.filter((t) => plan.tasksDone[t.key]).length;

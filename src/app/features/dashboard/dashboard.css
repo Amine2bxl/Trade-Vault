@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
- * LE TABLEAU DE BORD — l'ancien dessin (avant la refonte D-042), remis par
+ * LE TABLEAU DE BORD - l'ancien dessin (avant la refonte D-042), remis par
  * choix du propriétaire (D-044, TV-032).
  *
  * Le chiffre héros et son horizon de Terre en particules, la courbe d'equity
@@ -85,7 +85,7 @@
   border-radius: 9999px;
 }
 
-/* ══ LE TABLEAU DE BORD — trois panneaux d'une même matière ══════════════
+/* ══ LE TABLEAU DE BORD - trois panneaux d'une même matière ══════════════
  * La courbe coiffée de ses quatre chiffres (deux tiers), le mois puis les
  * derniers trades (un tiers). Une plaque, un rayon, un en-tête : les blocs se
  * lisent comme une seule surface, aucun ne s'étire autour d'un chiffre.
@@ -300,7 +300,7 @@
 }
 /* Téléphone : quatre cases sur UNE ligne (libellés courts), la courbe et
    les derniers trades se partagent la hauteur ; le mois tient en une ligne
-   — son P&L est déjà le chiffre héros quand la période est « Mois ». */
+   - son P&L est déjà le chiffre héros quand la période est « Mois ». */
 @media (max-width: 639px) {
   .dash-panel {
     padding: 10px 12px;
@@ -424,7 +424,7 @@
     padding: 5px 0;
   }
 }
-/* Petit téléphone (hauteur < 760 px) : la courbe passe avant la liste —
+/* Petit téléphone (hauteur < 760 px) : la courbe passe avant la liste -
    les derniers trades restent à un appui, dans le Journal. */
 @media (max-width: 639px) and (max-height: 759px) {
   .dash-recent {
@@ -504,7 +504,7 @@
 
 /* SUR ORDINATEUR, UN HÉROS PLUS SOBRE. La courbe est l'objet de l'écran : le
    bloc du compte (pilule, chiffre, actions) rend environ 50px à la rangée de
-   l'equity, dans les mêmes proportions — chiffre 38, disques 46. */
+   l'equity, dans les mêmes proportions - chiffre 38, disques 46. */
 @media (min-width: 1024px) {
   .dash-hero {
     gap: 6px;
@@ -595,7 +595,7 @@ html.tv-app .dash-row {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   KPI DU DASHBOARD — tuiles d'instruments
+   KPI DU DASHBOARD - tuiles d'instruments
    ══════════════════════════════════════════════════════════════════════════
    Chaque case porte une pastille d'icône teintée, sa valeur, et un anneau de
    proportion séparé. Le liseré gauche reprend la couleur de la mesure : les
@@ -699,7 +699,7 @@ html .app-main .dash-main {
 /* ── LE CHIFFRE HÉROS ET SON HORIZON (modèle Orbita) ──────────────────────
    Le globe en particules se lève sous le P&L : le bandeau grandit, le globe
    est posé bas et plus large que le contenu, si bien qu'on n'en voit que la
-   calotte — un horizon. Fondu en bas et sur les côtés : il entre dans la
+   calotte - un horizon. Fondu en bas et sur les côtés : il entre dans la
    page au lieu d'y être posé. Le texte passe devant (ordre d'empilement). */
 .dash-hero {
   position: relative;
@@ -732,7 +732,7 @@ html .app-main:has(.dash-hero) .dash-lead {
   /* L'HORIZON (modèle Orbita) : seule la calotte d'un grand globe se lève
      sous le chiffre, rognée par le héros (`overflow: hidden`). La sphère a un
      rayon de 0,32 × la boîte (`ParticleGlobe`) : son sommet est à 0,18 × la
-     boîte sous le bord haut — on cale ce sommet à 74 % du héros, sous les
+     boîte sous le bord haut - on cale ce sommet à 74 % du héros, sous les
      actions, et on fond la calotte 120 px plus bas. Le globe entier
      agrandissait la zone de défilement d'un grand vide noir. */
   --g: min(1700px, 160vw);

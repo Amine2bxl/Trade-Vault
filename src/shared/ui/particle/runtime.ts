@@ -1,5 +1,5 @@
 /**
- * SOCLE DES MODULES EN PARTICULES — la mécanique commune à `ParticleAgent`,
+ * SOCLE DES MODULES EN PARTICULES - la mécanique commune à `ParticleAgent`,
  * `ParticleGlobe`, `ParticleEquityCurve` et `ParticleAnalytics`.
  *
  * Rien de métier ici : un seul contexte WebGL 1, un programme compilé une fois,
@@ -56,7 +56,7 @@ float hash(float n) {
   return fract(sin(n * 12.9898) * 43758.5453);
 }
 
-// Yaw autour de y, puis pitch autour de x — même rotation que le buste.
+// Yaw autour de y, puis pitch autour de x - même rotation que le buste.
 vec3 turn(vec3 v, vec2 by) {
   float cy = cos(by.x);
   float sy = sin(by.x);
@@ -66,7 +66,7 @@ vec3 turn(vec3 v, vec2 by) {
   return vec3(a.x, cp * a.y - sp * a.z, sp * a.y + cp * a.z);
 }
 
-// L'ÉCLAIRAGE DE LA DA — un solide noir et brillant : presque éteint là où la
+// L'ÉCLAIRAGE DE LA DA - un solide noir et brillant : presque éteint là où la
 // surface fait face à la caméra, lumineux sur le limbe (rim), avec une clef
 // haute à gauche et un rebond doux par le bas. facing < 0 = face cachée.
 float glossyLight(vec3 n, vec3 p, float camera) {
@@ -101,7 +101,7 @@ export function hexToRgb(hex: string): [number, number, number] {
   ];
 }
 
-/** Éclaircit une couleur (vers le blanc) — pour le cœur d'un néon. */
+/** Éclaircit une couleur (vers le blanc) - pour le cœur d'un néon. */
 export function lighten(rgb: [number, number, number], amount: number): [number, number, number] {
   return [
     rgb[0] + (1 - rgb[0]) * amount,

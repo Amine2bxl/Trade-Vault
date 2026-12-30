@@ -1,5 +1,5 @@
 /**
- * LA MUSIQUE DU DOCK — de vrais titres, sans compte à créer (D-067).
+ * LA MUSIQUE DU DOCK - de vrais titres, sans compte à créer (D-067).
  *
  * Source : le catalogue public d'Apple (API iTunes Search, CORS ouvert, sans
  * clé ni connexion). Chaque résultat porte sa couverture 600 px et un extrait

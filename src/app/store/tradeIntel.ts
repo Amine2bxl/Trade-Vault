@@ -4,7 +4,7 @@ import { isEmotionalState, type EmotionalState } from "../trading/readiness";
 import { hasPlannedLevels, priceOrNull, type PlannedLevels } from "@/domain/executionPlan";
 
 /**
- * Intention & réflexion — Phase 0b, capture LÉGÈRE et OPTIONNELLE.
+ * Intention & réflexion - Phase 0b, capture LÉGÈRE et OPTIONNELLE.
  *
  * `trade_intent` fige ce que le trader pensait AVANT d'entrer ; `trade_reflection`
  * ce qu'il conclut APRÈS. Les deux sont 1:1 avec un trade et restent absentes si
@@ -14,7 +14,7 @@ import { hasPlannedLevels, priceOrNull, type PlannedLevels } from "@/domain/exec
  * l'appelant décide de prévenir ou non. Un trade sans intention est un trade
  * parfaitement valide.
  *
- * L'émotion reprend `EMOTIONAL_STATES` de `readiness.ts` — une seule taxonomie,
+ * L'émotion reprend `EMOTIONAL_STATES` de `readiness.ts` - une seule taxonomie,
  * pas deux. La raison de la réflexion est une liste fermée (`REFLECTION_REASONS`),
  * pour rester agrégable, avec `other` en échappatoire.
  */
@@ -51,9 +51,9 @@ export interface TradeReflectionInput {
   planRespected: PlanRespected | null;
   reason: ReflectionReason | null;
   note: string | null;
-  /** Intensité émotionnelle après le trade, 1 à 5 — DÉCLARÉE. Absent = non touché. */
+  /** Intensité émotionnelle après le trade, 1 à 5 - DÉCLARÉE. Absent = non touché. */
   intensity?: number | null;
-  /** Envie de reprendre un trade tout de suite — DÉCLARÉE. Absent = non touché. */
+  /** Envie de reprendre un trade tout de suite - DÉCLARÉE. Absent = non touché. */
   reentryUrge?: boolean | null;
 }
 
@@ -180,7 +180,7 @@ function plannedFromRow(r: IntentRow): PlannedLevels | null {
 /* Colonnes de la migration `20261122120000_plan_vs_execution`. L'app est
    déployée AVANT ses migrations : tant qu'elles manquent, PostgREST refuse la
    colonne (`PGRST204` à l'écriture, `42703` à la lecture) et on réécrit sans
-   elles — l'intention de base ne doit jamais se perdre pour autant. */
+   elles - l'intention de base ne doit jamais se perdre pour autant. */
 const PLAN_COLUMNS = [
   "planned_direction",
   "planned_entry",
@@ -278,7 +278,7 @@ export function frozenIntent(trade: Trade, input: TradeIntentInput) {
  * `setup`, `confidence`, `planned_risk` et les niveaux `planned_*` sont un
  * INSTANTANÉ pris à la création de l'intention : ils ne s'écrivent qu'à
  * l'insertion (`ignoreDuplicates`). L'ancien upsert les réécrivait à chaque
- * enregistrement — le risque « prévu » suivait alors le risque édité, et tout
+ * enregistrement - le risque « prévu » suivait alors le risque édité, et tout
  * « prévu contre réalisé » se comparait à lui-même. Le reste (texte, émotion,
  * stop et cible posés) est mis à jour ensuite.
  */
@@ -335,7 +335,7 @@ export async function saveTradeReflection(
 /**
  * Corrige À LA MAIN le verdict d'exécution d'un trade (ou retire la
  * correction avec `null`). Seules ces deux colonnes partent : la réflexion
- * déjà saisie reste intacte. `false` tant que la migration manque — une
+ * déjà saisie reste intacte. `false` tant que la migration manque - une
  * correction ne doit pas sembler enregistrée quand elle ne l'est pas.
  */
 export async function saveExecutionOverride(
@@ -390,7 +390,7 @@ export async function loadTradeReflection(
 
 /** Charge les intentions de plusieurs trades en UNE requête (`.in`). C'est la
  *  voie BULK que le coach (6I) exige : relire 25 trades un par un ferait 50
- *  requêtes par question — deux suffisent. Clé de retour : `trade_id`. */
+ *  requêtes par question - deux suffisent. Clé de retour : `trade_id`. */
 export async function loadTradeIntents(
   userId: string,
   tradeIds: string[],
@@ -411,7 +411,7 @@ export async function loadTradeIntents(
   return out;
 }
 
-/** Idem pour les réflexions — l'accès au « avant vs après » de plusieurs trades. */
+/** Idem pour les réflexions - l'accès au « avant vs après » de plusieurs trades. */
 export async function loadTradeReflections(
   userId: string,
   tradeIds: string[],

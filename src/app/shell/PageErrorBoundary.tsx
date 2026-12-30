@@ -2,12 +2,12 @@ import { Component, type ReactNode } from "react";
 import { reportAppError } from "@/shared/error-reporting";
 
 /**
- * PageErrorBoundary — le filet d'UNE zone de l'application (une page, la
+ * PageErrorBoundary - le filet d'UNE zone de l'application (une page, la
  * barre du haut, une modale…) : sa panne de rendu ne fait plus tomber tout
  * l'écran en « Error 500 ».
  *
  * Instead of showing a scary error card, it logs the error and renders
- * nothing in the zone — the user keeps the rest of the app and can move on.
+ * nothing in the zone - the user keeps the rest of the app and can move on.
  * A resetKey change (navigation, modal closed) clears the error.
  *
  * UNE SEULE relance automatique : elle couvre la panne passagère (connexion
@@ -67,7 +67,7 @@ export default class PageErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.error) {
-      // Render nothing — the shell (nav, sidebar, coach) stays visible
+      // Render nothing - the shell (nav, sidebar, coach) stays visible
       // and the user can navigate away. No scary messages.
       return this.props.fallback ?? null;
     }

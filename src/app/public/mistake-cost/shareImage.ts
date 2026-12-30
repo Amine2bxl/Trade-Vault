@@ -44,7 +44,7 @@ export async function drawShareCard(card: ShareCard): Promise<Blob> {
 
   font(500, 20);
   c.fillStyle = "#94a3b8";
-  c.fillText(`—  ${card.legend[0]}     - -  ${card.legend[1]}`, 64, 590);
+  c.fillText(`-  ${card.legend[0]}     - -  ${card.legend[1]}`, 64, 590);
   c.textAlign = "right";
   c.fillText(card.footer, W - 64, 590);
 

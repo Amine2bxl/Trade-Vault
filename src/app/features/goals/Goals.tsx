@@ -27,7 +27,7 @@ import {
   setTaskDone,
 } from "./goalPlan";
 
-// Goals 2.0 — pick SEVERAL fully customizable goals at once; TradeVault
+// Goals 2.0 - pick SEVERAL fully customizable goals at once; TradeVault
 // generates a progressive 6-month action plan: per-goal milestones + concrete
 // monthly tasks, checkable and persisted, with push reminders.
 
@@ -53,7 +53,7 @@ export default function Goals({
 
   const [plan, setPlan] = useState<GoalPlan | null>(null);
   const [loading, setLoading] = useState(true);
-  /* Un chargement raté affichait le CHOIX des objectifs, vide — exactement
+  /* Un chargement raté affichait le CHOIX des objectifs, vide - exactement
      l'écran « mes objectifs ont disparu ». Il est désormais dit, avec un
      bouton pour réessayer, et rien n'invite à recréer un plan par-dessus. */
   const [loadFailed, setLoadFailed] = useState(false);
@@ -63,7 +63,7 @@ export default function Goals({
 
   useEffect(() => {
     /* Même raison que dans le plan de trading : sans utilisateur ni compte,
-       il n'y a rien à charger — donc plus rien à attendre. `loading` restait
+       il n'y a rien à charger - donc plus rien à attendre. `loading` restait
        à `true` et la page ne montrait qu'un rond qui tourne. */
     if (!user || !activeId) {
       setLoading(false);
@@ -92,7 +92,7 @@ export default function Goals({
   }, [user?.id, activeId, attempt]);
 
   // Plan d'objectifs, compte ou solde changés sur un autre appareil : relecture
-  // SILENCIEUSE — pas de retour à l'écran de chargement pour un changement distant.
+  // SILENCIEUSE - pas de retour à l'écran de chargement pour un changement distant.
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
   const reloadLive = () => {
@@ -111,14 +111,14 @@ export default function Goals({
 
   // Contexte de mesure : hook PARTAGÉ avec Jarvis. Deux implémentations de
   // « où en est cet objectif ? » auraient divergé au premier changement de
-  // formule — le trader aurait alors lu deux chiffres différents pour le même
+  // formule - le trader aurait alors lu deux chiffres différents pour le même
   // objectif selon la page ouverte.
   const { ctx } = useGoalProgress(trades, user?.id, activeId);
 
   // Projection de l'objectif de capital. La barre de progression dit ou le
   // trader en est ; elle ne dit pas si ca va se faire. `null` quand la
   // question n'a pas de reponse honnete (historique trop court, echeance
-  // depassee, objectif deja atteint) — l'interface n'affiche alors rien.
+  // depassee, objectif deja atteint) - l'interface n'affiche alors rien.
   const capitalForecast = useMemo(() => {
     const goal = plan?.goals.find((g) => g.kind === "capital");
     if (!goal) return null;
@@ -146,7 +146,7 @@ export default function Goals({
         await saveGoalPlan(user.id, activeId, p);
         setPlan(p);
         toast(t("goals.actionPlanGenerated6"), "success");
-        // Confirmation push (mobile + desktop) — best-effort.
+        // Confirmation push (mobile + desktop) - best-effort.
         sendPush({
           data: {
             title: t("goals.yourActionPlanIs"),
@@ -181,7 +181,7 @@ export default function Goals({
   const toggleTask = useCallback(
     async (key: string, done: boolean) => {
       if (!user || !activeId || !plan) return;
-      // Optimistic — revert on failure.
+      // Optimistic - revert on failure.
       const prev = plan;
       const optimistic = {
         ...plan,

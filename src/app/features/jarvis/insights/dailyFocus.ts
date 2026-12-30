@@ -9,7 +9,7 @@ import { runInsightEngine } from "./engine";
 import type { JarvisMemory } from "./types";
 
 /**
- * LE POINT DU JOUR — la seule chose à corriger aujourd'hui.
+ * LE POINT DU JOUR - la seule chose à corriger aujourd'hui.
  *
  * Le moteur d'insights savait déjà classer les fuites d'un journal, mais aucun
  * écran ne le lisait. Ce module en tire UNE phrase pour le tableau de bord et

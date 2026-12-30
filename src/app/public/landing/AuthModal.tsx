@@ -2,7 +2,7 @@
  * Layout split-screen : marque + confiance à gauche, formulaire à droite.
  *
  * TRADUITE. Ce composant était intégralement en français, sans passer par le
- * dictionnaire de la landing — alors que celle-ci s'ouvre en ANGLAIS pour tout
+ * dictionnaire de la landing - alors que celle-ci s'ouvre en ANGLAIS pour tout
  * navigateur non francophone. Un visiteur anglophone traversait donc une page
  * de vente anglaise et tombait sur un formulaire français au moment exact de la
  * conversion : le seul écran où l'on demande quelque chose. */
@@ -15,7 +15,7 @@ import type { LandingKey } from "./i18n";
 import { TRUSTPILOT_URL } from "@/shared/site";
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 
 interface AuthModalProps {
   onClose: () => void;
@@ -69,7 +69,7 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
    * Sur `/`, l'application tient la session et remplace la vitrine dès que
    * le trader est connecté. Sur `/fr` et `/pricing`, personne ne la recevait :
    * le bouton restait sur « Un instant… » pour toujours. On y emmène donc le
-   * trader dans l'application dès que la session existe — y compris s'il
+   * trader dans l'application dès que la session existe - y compris s'il
    * était déjà connecté en ouvrant la modale. `replace` : « retour » ne doit
    * pas ramener à une modale de connexion devenue sans objet. */
   useEffect(() => {
@@ -107,7 +107,7 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
       const err = await signup(name, email, password);
       if (err === "confirm_email") {
         // Inscription réussie, confirmation d'e-mail requise : une INFO, pas
-        // une erreur — et la suite logique est de se connecter.
+        // une erreur - et la suite logique est de se connecter.
         setInfo(t("auth.info.confirmEmail"));
         setMode("login");
         setPassword("");
@@ -156,7 +156,7 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
        C'était une carte de 880px flottant au centre d'un voile noir flouté :
        une boîte de dialogue posée SUR la vitrine, qu'on lisait comme une
        interruption. Or l'inscription n'est pas une interruption du parcours,
-       c'en est la fin — le moment où le visiteur décide.
+       c'en est la fin - le moment où le visiteur décide.
 
        C'est maintenant un écran entier, bord à bord : fond opaque, aucun
        rayon, aucune bordure, aucune ombre. La colonne de gauche porte la
@@ -189,7 +189,7 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
 
             <div className="relative">
               <div className="flex items-center gap-2.5">
-                <LuneaSymbol size={32} className="h-8 w-8" />
+                <TradeVaultSymbol size={32} className="h-8 w-8" />
                 <BrandWord className="text-[15px] text-white" />
               </div>
 
@@ -253,13 +253,13 @@ function AuthModalInterne({ onClose, initialMode = "signup", plan, initialError 
               largeur de sa colonne s'étire à 700px sur un moniteur large : des
               champs de cette largeur se lisent mal et se remplissent encore
               moins bien. Il garde donc sa mesure (`max-w-[420px]`) et se pose
-              au centre de la colonne — c'est la colonne qui grandit, pas les
+              au centre de la colonne - c'est la colonne qui grandit, pas les
               champs. */}
           <div className="relative flex items-center justify-center p-6 sm:p-8 lg:p-12">
             <div className="w-full max-w-[420px]">
               {/* Logo mobile */}
               <div className="flex items-center gap-2.5 md:hidden mb-6">
-                <LuneaSymbol size={28} className="h-7 w-7" />
+                <TradeVaultSymbol size={28} className="h-7 w-7" />
                 <BrandWord className="text-[15px] text-white" />
               </div>
 

@@ -23,7 +23,7 @@ honnête ; le reste de l'app fonctionne. L'app de dev parle à la base Supabase
 | `bun run build` | Build Vite (preset Nitro `vercel`, sortie `.vercel/output`) ; régénère `routeTree.gen.ts` |
 | `bun test` | ~1 200 tests `bun:test`, ~5 s |
 | `bash scripts/test-sql.sh` | Garanties SQL facturation/quota (Postgres 16 réel) |
-| `bun run ext:typecheck` · `ext:build` · `ext:zip` | Extension Chrome : typecheck, build validé (manifeste), archive installable — [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
+| `bun run ext:typecheck` · `ext:build` · `ext:zip` | Extension Chrome : typecheck, build validé (manifeste), archive installable - [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md) |
 | `bun run ext:e2e` | Test de pipeline de l'extension dans un vrai Chromium (Playwright), source synthétique |
 | `bun run voices` | Régénère les clips de voix de Jarvis (`public/voices/`) |
 
@@ -55,9 +55,9 @@ date métier, utiliser `todayLocalDate()` / `localDateOf()`
 - Ne jamais modifier une assertion pour faire passer un test : corriger le code.
   Seuls les **chemins** lus par un test suivent un déplacement de fichier.
 
-## 5. Internationalisation — trois systèmes, à ne pas mélanger
+## 5. Internationalisation - trois systèmes, à ne pas mélanger
 
-1. **App** : `src/app/i18n/` — `LanguageContext` + `useT()`, dictionnaire
+1. **App** : `src/app/i18n/` - `LanguageContext` + `useT()`, dictionnaire
    anglais source `translations.ts` + `locales/*.ts` (12 langues ; `fr`
    complet, les autres partiellement). **Anglais par défaut, changement
    uniquement par choix explicite dans les Réglages, aucune détection
@@ -103,7 +103,7 @@ en-têtes de sécurité (CSP, HSTS, `X-Frame-Options`…) et les crons sont dans
 toujours la dernière version. Le site ne peut pas être empaqueté en statique
 (fonctions serveur, routes `/api/*`).
 
-- Installateurs : workflow **Desktop** (`.github/workflows/desktop.yml`) —
+- Installateurs : workflow **Desktop** (`.github/workflows/desktop.yml`) -
   lancé à la main, sur un tag `desktop-v*`, ou sur une PR qui touche
   `desktop/**`. Il génère les icônes depuis `public/icon-512.png`
   (`tauri icon`) puis produit `.msi` / `.exe` (Windows) et `.dmg` universel

@@ -6,7 +6,7 @@ import { json } from "../shared/response";
 export { safeError };
 
 /**
- * L'EXÉCUTION D'UNE TÂCHE PLANIFIÉE — mode, chronomètre, trace.
+ * L'EXÉCUTION D'UNE TÂCHE PLANIFIÉE - mode, chronomètre, trace.
  *
  * Chaque passage laisse une ligne dans `cron_runs` : quand, combien de temps,
  * dans quel mode, avec quel résultat ou quelle erreur. Avant, une tâche qui ne

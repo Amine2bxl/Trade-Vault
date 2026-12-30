@@ -79,7 +79,7 @@ interface Draft {
   label: string;
   unit: string;
   direction: "up" | "down";
-  current: string; // custom only — manual start/current value
+  current: string; // custom only - manual start/current value
 }
 
 export function GoalPicker({

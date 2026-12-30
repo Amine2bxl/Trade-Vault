@@ -4,7 +4,7 @@ import type { TradingRule } from "../tradingRules";
 import type { Trade } from "@/app/types";
 
 /**
- * Adhérence aux règles — non-régression.
+ * Adhérence aux règles - non-régression.
  *
  * Ce module dit au trader s'il tient ses engagements. Une erreur ici ne
  * provoque pas de crash : elle produit une félicitation imméritée ou un
@@ -64,7 +64,7 @@ describe("computeRuleAdherence", () => {
     expect(a.ratePct).toBe(75);
   });
 
-  it("EXCLUT les règles custom — un texte libre n'est pas vérifiable", () => {
+  it("EXCLUT les règles custom - un texte libre n'est pas vérifiable", () => {
     // Afficher « tenue 100 % » pour un engagement que personne ne peut
     // contrôler serait une flatterie mensongère.
     const trades = [trade(daysBefore(1), "10:00")];

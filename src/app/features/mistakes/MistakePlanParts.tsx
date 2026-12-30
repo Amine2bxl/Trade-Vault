@@ -19,7 +19,7 @@ import type { PlanItem } from "./mistakePlan";
    ──────────────────────────────────────────────────────────────────────────*/
 
 /**
- * LE TON D'UNE VOIE — son icône, et son intensité.
+ * LE TON D'UNE VOIE - son icône, et son intensité.
  *
  * Trois voies, trois registres : on INTERDIT, on TRAVAILLE, on FÉLICITE.
  * L'icône et le titre portent la différence ; la couleur reste aux montants.
@@ -37,7 +37,7 @@ export const TON_VOIE = {
  *
  * Elle affiche TOUJOURS quelque chose. Une colonne vide qui disparaîtrait
  * laisserait croire que la page n'a rien mesuré, alors qu'elle a mesuré et n'a
- * rien trouvé — deux choses différentes, et la seconde est une bonne nouvelle
+ * rien trouvé - deux choses différentes, et la seconde est une bonne nouvelle
  * dans deux colonnes sur trois.
  */
 export function Voie({
@@ -91,7 +91,7 @@ export function Voie({
               /* La consigne ne s'affiche pas partout : douze erreurs × deux
                  lignes de conseil rendraient la colonne illisible, ce qui est
                  exactement le reproche fait à la version précédente. Une seule
-                 est ouverte — celle sur laquelle on demande d'agir. */
+                 est ouverte - celle sur laquelle on demande d'agir. */
               ouvert={ouvrirPremier && i === 0}
               /* Rien à corriger sur une erreur arrêtée : elle porte son nom et
                  sa preuve, pas une consigne. */
@@ -108,7 +108,7 @@ export function Voie({
  * UNE ERREUR DANS SA VOIE.
  *
  * Trois faits, jamais plus : combien de fois SUR LA FENÊTRE (pas depuis
- * toujours — une habitude morte n'a rien à corriger), dans quel sens elle va,
+ * toujours - une habitude morte n'a rien à corriger), dans quel sens elle va,
  * et la consigne pour l'arrêter.
  *
  * Le COÛT n'y figure plus. Il était le héros de cette page, et c'est la seule
@@ -116,7 +116,7 @@ export function Voie({
  * le journal, où il qualifie des trades.
  */
 /**
- * LA PENTE — huit semaines, huit barres.
+ * LA PENTE - huit semaines, huit barres.
  *
  * ── POURQUOI UN DESSIN PLUTÔT QU'UN POURCENTAGE ─────────────────────────────
  *
@@ -133,7 +133,7 @@ export function Voie({
  *    sinon la comparaison qu'elles invitent à faire serait fausse.
  *  • UNE SEMAINE SANS ERREUR EST UNE BARRE À ZÉRO, pas une barre absente. Un
  *    trou se lit comme une donnée manquante ; un socle vide se lit comme une
- *    semaine réussie — et c'est bien de cela qu'il s'agit.
+ *    semaine réussie - et c'est bien de cela qu'il s'agit.
  *  • LA COULEUR SUIT LE SENS, pas la gravité : la dernière semaine sous la
  *    précédente teinte la série en vert. Le rouge reste possible, parce qu'une
  *    page qui ne sait dire que « bravo » ne se lit plus.
@@ -141,7 +141,7 @@ export function Voie({
  *    exact vit dans l'infobulle et dans le « n× » juste à côté.
  */
 function Pente({ semaines, legende }: { semaines: number[]; legende: string }) {
-  // Sous trois semaines, il n'y a pas de pente — il y a deux points. On se tait
+  // Sous trois semaines, il n'y a pas de pente - il y a deux points. On se tait
   // plutôt que de dessiner une tendance que la donnée ne porte pas.
   if (semaines.length < 3) return null;
   const max = Math.max(...semaines);
@@ -184,7 +184,7 @@ function ItemPlan({
   consigne,
 }: {
   item: PlanItem;
-  /** Les occurrences semaine par semaine — l'axe est commun à toute la page. */
+  /** Les occurrences semaine par semaine - l'axe est commun à toute la page. */
   semaines: number[];
   pastille: string;
   tip: string;
@@ -270,7 +270,7 @@ function ItemPlan({
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   D'OÙ ÇA VIENT — LES QUATRE FAMILLES
+   D'OÙ ÇA VIENT - LES QUATRE FAMILLES
    ──────────────────────────────────────────────────────────────────────────*/
 
 /** La teinte d'une famille. La gravité de `MISTAKE_CLUSTERS` donne l'ordre du
@@ -341,7 +341,7 @@ export function BandeFamilles({ counts }: { counts: Record<string, number> }) {
    ──────────────────────────────────────────────────────────────────────────*/
 
 /**
- * DEUX TAUX, CÔTE À CÔTE — et une phrase qui ne promet pas de cause.
+ * DEUX TAUX, CÔTE À CÔTE - et une phrase qui ne promet pas de cause.
  *
  * Le produit observe une ASSOCIATION sur des erreurs que le trader coche
  * lui-même. « Après une perte, X % de tes trades portent une erreur, contre
@@ -380,7 +380,7 @@ export function ApresPerte({
   );
 }
 
-/** Une des deux colonnes du comparatif — sa hauteur EST son pourcentage. */
+/** Une des deux colonnes du comparatif - sa hauteur EST son pourcentage. */
 function Colonne({ pct, ton }: { pct: number; ton: "neg" | "neutre" }) {
   return (
     <span className="flex w-8 shrink-0 flex-col items-center gap-1">

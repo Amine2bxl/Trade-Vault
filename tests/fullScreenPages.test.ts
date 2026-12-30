@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readSource, stripComments } from "./helpers/source";
 
 /**
- * LA PAGE COULE — LE FOND SUIT (D-025, 2026-12-20).
+ * LA PAGE COULE - LE FOND SUIT (D-025, 2026-12-20).
  *
  * ── LA DÉCISION ─────────────────────────────────────────────────────────────
  *
@@ -89,15 +89,15 @@ describe("les pages coulent avec leur fond", () => {
  * `ResponsiveContainer height="100%"` ne dessine RIEN quand son parent n'a pas
  * de hauteur définie. Monte-Carlo posait ses graphes dans une chaîne
  * `flex-1 → min-h-0 → 100 %`, qui fonctionnait tant que la PAGE portait une
- * hauteur fixe. En la faisant passer en `minHeight` + `overflow-y-auto` — la
- * correction juste, celle qui empêche l'écrasement testé plus haut — un maillon
+ * hauteur fixe. En la faisant passer en `minHeight` + `overflow-y-auto` - la
+ * correction juste, celle qui empêche l'écrasement testé plus haut - un maillon
  * de cette chaîne est redevenu un bloc ordinaire : la section n'était plus
  * étirée, sa hauteur est retombée sur son contenu, le conteneur a mesuré 0.
  *
  * Rien n'a échoué. Pas d'erreur, pas de typage rouge, pas de test rouge : la
  * page s'affichait entière, sans sa courbe. Le retour utilisateur a été « pas
  * de courbe ». Deux corrections structurelles justes se sont annulées l'une
- * l'autre — c'est le mode de panne le plus coûteux, parce que rien ne le
+ * l'autre - c'est le mode de panne le plus coûteux, parce que rien ne le
  * signale.
  *
  * ── CE QUI EST VÉRIFIÉ ──────────────────────────────────────────────────────
@@ -144,12 +144,12 @@ describe("la grille du calendrier", () => {
 
   test("garde un plancher de hauteur sur ses cellules", () => {
     // Le plancher a existé (`md:min-h-[112px]`), puis a été remplacé par
-    // `md:min-h-[0]` — ce qui revient à n'en avoir aucun. Une cellule doit
+    // `md:min-h-[0]` - ce qui revient à n'en avoir aucun. Une cellule doit
     // pouvoir porter la date, le P&L et le nombre de trades : ~52 px.
     // Demande du propriétaire (14/11/2026) : un mois de SIX semaines tient à
     // l'écran sans défiler, comme un mois de cinq. Le plancher s'écrit donc en
     // rem (il suit la base de l'app) et descend à 3,25 rem minimum (52 px à la
-    // base de référence) — assez pour le contenu, pas assez pour déborder.
+    // base de référence) - assez pour le contenu, pas assez pour déborder.
     const planchers = [...src.matchAll(/md:min-h-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) =>
       m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1]),
     );

@@ -26,7 +26,7 @@ const EVERY: Required<UnifiedFilter> = {
   trades: ["t1", "t2"],
 };
 
-describe("linkedFilter — un lien ne filtre jamais en silence", () => {
+describe("linkedFilter - un lien ne filtre jamais en silence", () => {
   it("nomme l'erreur, sans l'attribuer à Jarvis", () => {
     // Le lien « Voir les trades » de la page Erreurs, lu comme le fait le journal.
     const filter = readFilterParam(`?${filterParam({ mistake: "Revenge trade" })}`);

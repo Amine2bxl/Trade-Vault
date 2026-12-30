@@ -10,8 +10,8 @@ import { resolve } from "node:path";
  * la donnée ne porte pas.
  *
  * Le spec demande explicitement un grep. Le voici, en test : il tourne en CI et
- * couvre les clés des surfaces concernées — séances, familles d'erreurs,
- * motifs — dans TOUTES les locales, pas seulement `fr`.
+ * couvre les clés des surfaces concernées - séances, familles d'erreurs,
+ * motifs - dans TOUTES les locales, pas seulement `fr`.
  *
  * Portée volontairement étroite : les mots visés sont courants et parfaitement
  * légitimes ailleurs (une FAQ marketing, un message d'erreur). Élargir la
@@ -29,12 +29,12 @@ const SOURCE = resolve(import.meta.dir, "../src/app/i18n/translations.ts");
 const WATCHED = ["session.", "cluster.", "pattern.", "chk."];
 
 /**
- * Formulations qui promettent une cause — IMPORTÉES, jamais recopiées.
+ * Formulations qui promettent une cause - IMPORTÉES, jamais recopiées.
  *
  * La même liste sert au contrôle d'exécution qui filtre les justifications
  * écrites par Jarvis (`checkCausalLanguage`). Deux copies auraient divergé, et
  * celle qu'on aurait oublié de mettre à jour serait celle du chemin de
- * production — là où aucun test ne regarde.
+ * production - là où aucun test ne regarde.
  */
 const BANNED = CAUSAL_PHRASES;
 
@@ -84,13 +84,13 @@ test("an association phrased as an association passes", () => {
   expect(good.matched).toBeNull();
 });
 
-test("the check is case-insensitive — a capitalised claim is still a claim", () => {
+test("the check is case-insensitive - a capitalised claim is still a claim", () => {
   expect(checkCausalLanguage("Because you skipped the checklist").ok).toBe(false);
 });
 
 test("the static scan and the runtime guard share one list", () => {
   // Si quelqu'un ajoute une formulation d'un côté seulement, ce test ne le dira
-  // pas — mais l'import garantit qu'il n'y a qu'un côté.
+  // pas - mais l'import garantit qu'il n'y a qu'un côté.
   expect(BANNED).toBe(CAUSAL_PHRASES);
   expect(CAUSAL_PHRASES.length).toBeGreaterThan(5);
 });

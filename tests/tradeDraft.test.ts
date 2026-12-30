@@ -5,7 +5,7 @@ import {
 } from "../src/app/features/journal/tradeDraft";
 import { readSource } from "./helpers/source";
 
-describe("TradeModal — a draft must preserve every modification", () => {
+describe("TradeModal - a draft must preserve every modification", () => {
   test("restores uploaded screenshot references in order after reopening", () => {
     const saved = ["user/one.png", "user/two.jpg"];
     expect(restoreDraftScreenshots(saved, [])).toEqual(saved);

@@ -317,7 +317,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
           />
           <li className="tv-platform-node" data-state={appState}>
             <span className="tv-platform-dot" aria-hidden />
-            <span className="text-[13px] font-semibold text-white">LUNEA</span>
+            <span className="text-[13px] font-semibold text-white">TradeVault</span>
             <span className="tv-hint">
               {connectedAccount?.name ?? t("platforms.notConnectedShort")}
             </span>
@@ -326,11 +326,11 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
           <SettingsFact
             label={t("platforms.factImported")}
-            value={state === "ready" ? (summary?.importedTrades ?? 0) : "—"}
+            value={state === "ready" ? (summary?.importedTrades ?? 0) : "-"}
           />
           <SettingsFact
             label={t("platforms.factOpen")}
-            value={state === "ready" ? (summary?.open.length ?? 0) : "—"}
+            value={state === "ready" ? (summary?.open.length ?? 0) : "-"}
           />
           <SettingsFact
             label={t("platforms.factLastSync")}
@@ -341,7 +341,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
               </span>
             }
           />
-          <SettingsFact label={t("platforms.factAccount")} value={connectedAccount?.name ?? "—"} />
+          <SettingsFact label={t("platforms.factAccount")} value={connectedAccount?.name ?? "-"} />
         </div>
       </SettingsHero>
 
@@ -374,12 +374,12 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
         )}
         {connection ? (
           <SettingsRow
-            label={t("platforms.linkedTo").replace("{account}", connectedAccount?.name ?? "—")}
+            label={t("platforms.linkedTo").replace("{account}", connectedAccount?.name ?? "-")}
             hint={t("platforms.tokenHint").replace(
               "{date}",
               connection.tokenExpiresAt
                 ? new Date(connection.tokenExpiresAt).toLocaleDateString(lang)
-                : "—",
+                : "-",
             )}
           >
             <Button variant="danger" size="sm" onClick={disconnect} disabled={busy}>
@@ -424,7 +424,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
             }
           >
             <span className="tv-figure text-right text-sm text-slate-300">
-              {p.openQuantity ?? "—"} @ {p.avgEntryPrice?.toLocaleString("en-US") ?? "—"}
+              {p.openQuantity ?? "-"} @ {p.avgEntryPrice?.toLocaleString("en-US") ?? "-"}
             </span>
           </SettingsRow>
         ))}
@@ -439,7 +439,7 @@ export default function ConnectedPlatforms({ preview }: { preview?: PlatformsPre
             key={e.id}
             label={
               <span className="inline-flex min-w-0 items-center gap-2">
-                <span className="font-semibold text-white">{e.symbol ?? "—"}</span>
+                <span className="font-semibold text-white">{e.symbol ?? "-"}</span>
                 <span className="text-slate-400">{e.positionStatus ?? ""}</span>
                 <span className="tv-hint truncate">
                   {new Date(e.receivedAt).toLocaleTimeString(lang)}

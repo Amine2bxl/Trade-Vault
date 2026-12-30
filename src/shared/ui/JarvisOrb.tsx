@@ -7,7 +7,7 @@ import { JARVIS_BUST_MODE, type JarvisOrbState } from "./particle/jarvisBust";
 export type { JarvisOrbState } from "./particle/jarvisBust";
 
 /**
- * JARVIS — LE BONHOMME EN PARTICULES.
+ * JARVIS - LE BONHOMME EN PARTICULES.
  *
  * L'ancienne orbe CSS est remplacée par le buste en particules (le même
  * personnage que la carte des erreurs). Le composant garde son contrat
@@ -30,7 +30,7 @@ export function JarvisOrb({
   state?: JarvisOrbState;
   size?: number;
   className?: string;
-  /** Nom accessible — sinon le personnage est décoratif. */
+  /** Nom accessible - sinon le personnage est décoratif. */
   label?: string;
 }) {
   return (

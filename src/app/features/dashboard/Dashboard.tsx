@@ -35,7 +35,7 @@ import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
 
 /* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
    l'encre blanche, anneau compris : le vert et le rouge restent aux MONTANTS
-   de P&L — le chiffre héros et le P&L du mois — pour qu'ils gardent leur
+   de P&L - le chiffre héros et le P&L du mois - pour qu'ils gardent leur
    poids (2026-12-20). */
 const KPI_INK = "#f4f5f6";
 import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
@@ -59,7 +59,7 @@ import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import { monthlyObjective } from "@/domain/monthlyObjective";
 
 // recharts (~150-200 KB) is loaded on demand: the Dashboard shell is eager
-// (landing page), but the equity chart — below the fold — is code-split so it
+// (landing page), but the equity chart - below the fold - is code-split so it
 // no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChartLegacy"));
 
@@ -77,7 +77,7 @@ interface DashboardProps {
   /** Ouvre un trade récent en édition. La liste affichait déjà un état `hover`
    *  qui promettait cette interaction sans la fournir. */
   onEditTrade?: (trade: Trade) => void;
-  /** « Tout voir » — la liste est tronquée à 4, il faut un accès au reste. */
+  /** « Tout voir » - la liste est tronquée à 4, il faut un accès au reste. */
   onOpenJournal?: () => void;
 }
 
@@ -85,7 +85,7 @@ interface DashboardProps {
    une courbe de quelques jours sous un bouton qui promettait l'année : 1A est
    une fenêtre glissante, toujours pleine. Un « ytd » mémorisé devient « 1y ». */
 /* LES PÉRIODES DU TABLEAU DE BORD SONT CALENDAIRES (maquette Liquid v1) :
-   « Mois » veut dire le mois en cours — « P&L net · octobre » —, pas les
+   « Mois » veut dire le mois en cours - « P&L net · octobre » -, pas les
    trente derniers jours. Les anciens choix enregistrés (fenêtres glissantes)
    sont convertis vers leur équivalent calendaire à la lecture. */
 type Period = "day" | "week" | "month" | "year" | "all";
@@ -111,7 +111,7 @@ const PERIOD_LONG: Record<Exclude<Period, "month">, TKey> = {
   all: "dashboard.pLongAll",
 };
 
-/** Date locale `YYYY-MM-DD` — jamais `toISOString()` (UTC), qui décale le filtre
+/** Date locale `YYYY-MM-DD` - jamais `toISOString()` (UTC), qui décale le filtre
  *  d'un jour selon le fuseau et fait disparaître la journée la plus récente. */
 function localDateStr(d: Date): string {
   const y = d.getFullYear();
@@ -137,7 +137,7 @@ function periodCutoff(period: Period): string | null {
   return null;
 }
 
-/** Jours ouvrés (lun.–ven.) qui restent dans le mois APRÈS aujourd'hui. */
+/** Jours ouvrés (lun.-ven.) qui restent dans le mois APRÈS aujourd'hui. */
 function tradingDaysLeftInMonth(now = new Date()): number {
   const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
   let n = 0;
@@ -181,7 +181,7 @@ export default function Dashboard({
   // Le solde de départ vient DU COMPTE ACTIF déjà chargé (AccountContext), pas
   // d'un `loadStartingBalance` séparé : cet aller-retour Supabase redondant se
   // résolvait APRÈS le premier rendu et re-peignait les chiffres (expectancy,
-  // % de période, objectif) une seconde plus tard — le « chargement en deux
+  // % de période, objectif) une seconde plus tard - le « chargement en deux
   // temps » du tableau de bord. La valeur est la même (même colonne `starting_balance`).
   const startingBalance = activeAccount?.startingBalance ?? 0;
   const [monthlyTarget, setMonthlyTarget] = useState<number | null>(null);
@@ -225,7 +225,7 @@ export default function Dashboard({
     try {
       localStorage.setItem(PERIOD_STORAGE_KEY, p);
     } catch {
-      /* best-effort persistence — ignore */
+      /* best-effort persistence - ignore */
     }
   };
 
@@ -279,7 +279,7 @@ export default function Dashboard({
   const periodPct = baseline > 0 ? stats.totalPnl / baseline : null;
 
   /* LE TABLEAU DE BORD TIENT EN UN ÉCRAN (retour du propriétaire) : le
-     copilote Jarvis et la série de checklist ont quitté la page — Jarvis
+     copilote Jarvis et la série de checklist ont quitté la page - Jarvis
      reste à un appui (action ronde), la série vit sur la page Checklist. */
   const today = localDateStr(new Date());
 
@@ -305,7 +305,7 @@ export default function Dashboard({
   const hasObjective = objective.targetAmount !== null;
   const objectiveShare = objective.share;
 
-  /* LES QUATRE CHIFFRES — chacun dit sur sa seconde ligne d'où il vient,
+  /* LES QUATRE CHIFFRES - chacun dit sur sa seconde ligne d'où il vient,
      en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
      nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
   const kpis = useMemo(() => {
@@ -331,11 +331,11 @@ export default function Dashboard({
         label: t("dashboard.profitFactor"),
         short: "PF",
         subShort: fill(t("count.trades"), { n: stats.totalTrades }),
-        value: stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2),
+        value: stats.profitFactor === null ? "-" : stats.profitFactor.toFixed(2),
         sub:
           decided > 0
             ? `${formatMoney(stats.grossProfit, { whole: true })} / ${formatMoney(-stats.grossLoss, { whole: true })}`
-            : "—",
+            : "-",
         tone: "",
         pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
         color: KPI_INK,
@@ -347,7 +347,7 @@ export default function Dashboard({
         subShort: `${stats.rSampleSize} / ${stats.totalTrades}`,
         value:
           stats.avgRR === null
-            ? "—"
+            ? "-"
             : `${stats.avgRR >= 0 ? "+" : "−"}${Math.abs(stats.avgRR).toFixed(2)} R`,
         sub: t("dashboard.rKnown")
           .replace("{n}", String(stats.rSampleSize))
@@ -364,7 +364,7 @@ export default function Dashboard({
         label: t("dashboard.cleanTrades"),
         short: t("dashboard.cleanShort"),
         subShort: `${clean} / ${filtered.length}`,
-        value: filtered.length > 0 ? formatPct(clean / filtered.length) : "—",
+        value: filtered.length > 0 ? formatPct(clean / filtered.length) : "-",
         sub: `${clean} / ${filtered.length}`,
         tone: "",
         pct: filtered.length > 0 ? clean / filtered.length : 0,
@@ -382,7 +382,7 @@ export default function Dashboard({
 
   const gain = stats.totalPnl >= 0;
   /* `streakLabel` / `streakColor` ont été supprimés : la série s'affichait en
-     pied de tuile, dans la grille de détail ET dans la carte de série — trois
+     pied de tuile, dans la grille de détail ET dans la carte de série - trois
      fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
      consacrée. */
 
@@ -405,7 +405,7 @@ export default function Dashboard({
      La barre de tête du Tableau de bord n'a pas d'onglets : sa moitié gauche
      était une bande vide au-dessus de la courbe. Elle porte maintenant la
      seule chose qu'un trader cherche avant tout le reste en ouvrant son
-     journal — où en est LA JOURNÉE. Trois faits, une ligne, aucune phrase :
+     journal - où en est LA JOURNÉE. Trois faits, une ligne, aucune phrase :
      la date, le P&L du jour, le nombre de trades. Rien qui ne soit déjà une
      donnée : ce n'est pas un message d'accueil. */
   const jour = useMemo(() => {
@@ -428,7 +428,7 @@ export default function Dashboard({
 
   const lead = useMemo(
     () => (
-      /* Le SOUS-TITRE du grand titre : la date, puis où en est la journée —
+      /* Le SOUS-TITRE du grand titre : la date, puis où en est la journée -
          le P&L du jour et le nombre de trades, ou l'absence de trade. Rien
          qui ne soit déjà une donnée : ce n'est pas un message d'accueil. */
       <p className="dash-lead">
@@ -459,7 +459,7 @@ export default function Dashboard({
           l'œil rencontrait sur la page la plus consultée du produit, et il ne
           portait aucune information : ni un chiffre, ni un état, ni une action.
           Le premier objet de la page est désormais le seul qui compte à
-          l'ouverture — le P&L. */}
+          l'ouverture - le P&L. */}
         {/* Frame paints instantly; data sections show a skeleton only while the
           first trades load. The skeleton is deferred (>320 ms) so it never
           flashes for the 50 ms it takes the React Query cache to re-read. */}
@@ -467,7 +467,7 @@ export default function Dashboard({
           <DeferredFallback reserve="min-h-[420px]">
             {/* Le squelette suit la MÊME hiérarchie que la page : le hero
               d'abord, les quatre tuiles ensuite. Il annonçait l'ordre inverse
-              — c'est-à-dire qu'il promettait une mise en page qui n'existe
+              - c'est-à-dire qu'il promettait une mise en page qui n'existe
               plus, et le contenu réel sautait par-dessus en arrivant. */}
             <div className={cn(density.sectionGap)}>
               <div className="stat-card h-60 skeleton md:h-72" />
@@ -481,23 +481,23 @@ export default function Dashboard({
         ) : (
           <>
             {/* ══════════════════════════════════════════════════════════════
-              LA HIÉRARCHIE DE LA PAGE — quatre niveaux, dans cet ordre.
+              LA HIÉRARCHIE DE LA PAGE - quatre niveaux, dans cet ordre.
 
               Avant, la page ouvrait sur un « Bonjour » puis quatre tuiles, et
-              le P&L du mois — la seule chose qu'un trader vient vérifier en
-              ouvrant son journal — apparaissait DEUX FOIS : en petit dans la
+              le P&L du mois - la seule chose qu'un trader vient vérifier en
+              ouvrant son journal - apparaissait DEUX FOIS : en petit dans la
               première tuile, puis en grand au tiers de la page. Le win rate y
               était aussi deux fois, le R:R deux fois, la série trois fois. Une
               vingtaine de chiffres se disputaient le même rang.
 
-                1. LE CHIFFRE — le P&L de la période et sa courbe, pleine
+                1. LE CHIFFRE - le P&L de la période et sa courbe, pleine
                    largeur, seul en haut. Rien ne le concurrence.
-                2. LES QUATRE AUTRES — ce que le hero ne dit PAS : win rate,
+                2. LES QUATRE AUTRES - ce que le hero ne dit PAS : win rate,
                    profit factor, R:R, drawdown max. Un chiffre par tuile, et
                    aucun qui soit déjà affiché ailleurs.
-                3. LA DISCIPLINE — le focus du jour et la série. C'est de la
+                3. LA DISCIPLINE - le focus du jour et la série. C'est de la
                    conduite, pas de la performance : ça vient après.
-                4. LE DÉTAIL — les statistiques secondaires et les derniers
+                4. LE DÉTAIL - les statistiques secondaires et les derniers
                    trades. On y descend quand on cherche, pas quand on ouvre.
               ══════════════════════════════════════════════════════════════ */}
             {trades.length === 0 ? (
@@ -587,7 +587,7 @@ export default function Dashboard({
                   </div>
                 </section>
 
-                {/* ── 2. LE TABLEAU — trois panneaux d'une même matière ──
+                {/* ── 2. LE TABLEAU - trois panneaux d'une même matière ──
                    À gauche, la courbe coiffée de ses quatre chiffres ; à
                    droite, le mois en cours puis les derniers trades. Même
                    plaque, même rayon, même en-tête : rien ne s'étire autour
@@ -634,7 +634,7 @@ export default function Dashboard({
                               <span className="dash-kpi-chip" aria-hidden>
                                 <Icon className="dash-kpi-chip-icon" strokeWidth={2.1} />
                               </span>
-                              {/* Téléphone : libellé et provenance courts — quatre
+                              {/* Téléphone : libellé et provenance courts - quatre
                                   cases tiennent sur une ligne, chacune garde son n. */}
                               <span className="tv-label dash-kpi-label">
                                 <span className="max-sm:hidden">{k.label}</span>
@@ -703,7 +703,7 @@ export default function Dashboard({
                   </section>
 
                   <div className="dash-side">
-                    {/* LE MOIS — l'objectif, sa jauge, puis trois chiffres du
+                    {/* LE MOIS - l'objectif, sa jauge, puis trois chiffres du
                         mois en cours, sur une ligne. */}
                     <section
                       className="dash-panel dash-month dash-arrive"
@@ -763,7 +763,7 @@ export default function Dashboard({
                           >
                             {objective.monthTrades > 0
                               ? formatMoney(objective.monthPnl, { whole: true, signed: true })
-                              : "—"}
+                              : "-"}
                           </b>
                         </span>
                         <span>
@@ -771,7 +771,7 @@ export default function Dashboard({
                           <b className="tv-figure">
                             {objective.monthTrades > 0
                               ? formatMoney(objective.monthDrawdown, { whole: true })
-                              : "—"}
+                              : "-"}
                           </b>
                         </span>
                         <span>
@@ -781,7 +781,7 @@ export default function Dashboard({
                       </div>
                     </section>
 
-                    {/* LES DERNIERS TRADES — autant de lignes ENTIÈRES que le
+                    {/* LES DERNIERS TRADES - autant de lignes ENTIÈRES que le
                         panneau en contient : jamais une ligne coupée, jamais
                         de défilement. */}
                     <section

@@ -320,7 +320,7 @@ export function MissedEditor({
         inputMode="decimal"
         value={m[key] ?? ""}
         onChange={(e) => set(key, priceOrNull(e.target.value))}
-        placeholder="—"
+        placeholder="-"
         className="tv-figure"
       />
     </label>
@@ -360,7 +360,7 @@ export function MissedEditor({
         </button>
       </header>
       <div className="tv-trade-form min-h-0 flex-1 space-y-6 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6">
-        {/* 1 — LE SETUP */}
+        {/* 1 - LE SETUP */}
         <FormSection n={1} title={t("missed.secSetup")} done={setupDone}>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             <div className="col-span-2 min-w-0 sm:col-span-1">
@@ -402,7 +402,7 @@ export function MissedEditor({
           </div>
         </FormSection>
 
-        {/* POURQUOI PAS PRIS — en un geste, puis ce que ça vaut */}
+        {/* POURQUOI PAS PRIS - en un geste, puis ce que ça vaut */}
         <FormSection n={2} title={t("missed.secWhy")} done={storyDone}>
           <div className={CHIP_ROW}>
             {MISSED_REASONS.map((reason) => (
@@ -476,7 +476,7 @@ export function MissedEditor({
           </div>
         </FormSection>
 
-        {/* 3 — CE QUI S'EST PASSÉ */}
+        {/* 3 - CE QUI S'EST PASSÉ */}
         <FormSection
           n={3}
           title={t("missed.secStory")}
@@ -504,7 +504,7 @@ export function MissedEditor({
           </div>
         </FormSection>
 
-        {/* 4 — LA LEÇON */}
+        {/* 4 - LA LEÇON */}
         <FormSection n={4} title={t("missed.secLesson")} done={lessonDone}>
           <div className="grid gap-2.5 sm:grid-cols-2">
             <label className="block min-w-0">
@@ -528,7 +528,7 @@ export function MissedEditor({
           </div>
         </FormSection>
 
-        {/* 5 — CAPTURES */}
+        {/* 5 - CAPTURES */}
         <FormSection n={5} title={t("missed.field.screenshots")} done={shots.length > 0}>
           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
             <span className="tv-figure text-[11px] text-slate-500">{shots.length}/3</span>

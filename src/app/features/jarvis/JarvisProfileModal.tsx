@@ -15,7 +15,7 @@ interface JarvisProfileModalProps {
     strength: string;
     goal: string;
   }) => Promise<void>;
-  /** Profil existant (édition) — pré-remplit le formulaire. */
+  /** Profil existant (édition) - pré-remplit le formulaire. */
   initial?: {
     firstName?: string | null;
     style?: string | null;

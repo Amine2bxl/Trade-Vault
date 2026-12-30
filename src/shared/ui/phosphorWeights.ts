@@ -1,5 +1,5 @@
 /**
- * LES GRAISSES PHOSPHOR EMBARQUÉES — un filtre de build, pas un composant.
+ * LES GRAISSES PHOSPHOR EMBARQUÉES - un filtre de build, pas un composant.
  *
  * Chaque icône Phosphor publie ses six graisses (thin, light, regular, bold,
  * fill, duotone) dans une `Map` (`dist/defs/<Nom>.es.js`). Le produit n'en

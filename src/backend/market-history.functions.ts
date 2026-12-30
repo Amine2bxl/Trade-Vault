@@ -1,5 +1,5 @@
 /**
- * LECTURE DE LA SAISONNALITÉ DE MARCHÉ — fonction serveur publique.
+ * LECTURE DE LA SAISONNALITÉ DE MARCHÉ - fonction serveur publique.
  *
  * Lit les clôtures synchronisées par le cron et calcule, pour chaque actif,
  * sa saisonnalité (`domain/marketSeasonality`). Le calcul se fait ici : la

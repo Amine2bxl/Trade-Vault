@@ -29,8 +29,8 @@ import { cn } from "@/shared/ui/cn";
  *
  * ══ CE QUI EST GARDÉ ══
  *
- * Le micro — la dictée est le vrai raccourci d'un journal de trading, on parle
- * plus vite qu'on ne tape après une séance — et l'envoi, qui ne s'allume que
+ * Le micro - la dictée est le vrai raccourci d'un journal de trading, on parle
+ * plus vite qu'on ne tape après une séance - et l'envoi, qui ne s'allume que
  * lorsqu'il y a quelque chose à envoyer.
  *
  * ══ CE QUI EST AJOUTÉ ══
@@ -149,7 +149,7 @@ export default function Composer({
 
         {/* CHAMP VIDE : LA VOIX PREND LA PLACE DE L'ENVOI. Un bouton
             « envoyer » grisé ne sert à rien tant qu'il n'y a rien à envoyer ;
-            à sa place, la conversation vocale — dès qu'on tape, l'envoi
+            à sa place, la conversation vocale - dès qu'on tape, l'envoi
             revient. Un seul bouton d'action à droite, jamais deux. */}
         {listening ? null : !pret && onVoice ? (
           <button

@@ -15,7 +15,7 @@ export interface TradeCard {
 }
 
 /**
- * CE QU'UNE IMAGE DE TRADE MONTRE — le marché, le sens, la date, le résultat.
+ * CE QU'UNE IMAGE DE TRADE MONTRE - le marché, le sens, la date, le résultat.
  *
  * Par défaut le montant est ABSENT : le résultat s'écrit en R, ou en « Gagnant /
  * Perdant » quand le risque n'est pas connu (jamais un R inventé). Les notes, la

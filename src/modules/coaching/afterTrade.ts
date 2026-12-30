@@ -8,7 +8,7 @@ import {
 import type { AfterTradeInput, AfterTradeObservation, CoachingPriority } from "./types";
 
 /**
- * Observation d'après-trade (Step 6B) — la boucle « intent vs exécution ».
+ * Observation d'après-trade (Step 6B) - la boucle « intent vs exécution ».
  *
  * Après chaque trade, Jarvis compare ce que le trader PENSAIT (intention) à ce
  * qu'il a FAIT (résultat + réflexion). Le signal le plus parlant n'est pas la
@@ -27,10 +27,10 @@ import type { AfterTradeInput, AfterTradeObservation, CoachingPriority } from ".
 /** États émotionnels qui rendent un écart de plan grave. */
 const EMOTIONAL = new Set(["frustrated", "overconfident"]);
 
-/** Raisons de type « j'ai forcé » — plus graves qu'une erreur de timing. */
+/** Raisons de type « j'ai forcé » - plus graves qu'une erreur de timing. */
 const REVENGE_REASONS = new Set(["revenge", "fomo"]);
 
-/** Raisons d'exécution (timing/setup/risque) — un problème, mais maîtrisé. */
+/** Raisons d'exécution (timing/setup/risque) - un problème, mais maîtrisé. */
 const EXECUTION_REASONS = new Set([
   "early_entry",
   "late_entry",
@@ -76,7 +76,7 @@ function sameDaySequence(trade: Trade, previousTrades: Trade[]): Trade[] {
  * Pertes consécutives du jour, en remontant depuis ce trade, dans l'ordre des
  * CLÔTURES. La série n'est affirmée que si elle est certaine : toutes les
  * pertes de la journée, ou un ordre de clôture prouvé. Sinon seul ce trade
- * compte — un gain pouvait s'intercaler sans qu'on le sache.
+ * compte - un gain pouvait s'intercaler sans qu'on le sache.
  */
 function trailingLosses(seq: Trade[], tradeId: string): number {
   const self = seq.find((t) => t.id === tradeId);
@@ -118,7 +118,7 @@ export function buildAfterTradeObservation(input: AfterTradeInput): AfterTradeOb
 
   const priority = classifyPriority(planRespected, reason, emotion, consecutive);
   // LOW ne devient jamais une notification ; null ne produit rien. On ne garde
-  // ici que ce qui peut vivre une observation (high/medium) — le reste (LOW)
+  // ici que ce qui peut vivre une observation (high/medium) - le reste (LOW)
   // appartient à la review, pas au flux proactif.
   if (priority === null || priority === "low") return null;
 
@@ -142,7 +142,7 @@ export function buildAfterTradeObservation(input: AfterTradeInput): AfterTradeOb
   };
 }
 
-/** Copie localisée de l'observation — la seule prose produite par ce module. */
+/** Copie localisée de l'observation - la seule prose produite par ce module. */
 export function afterTradeCopy(
   obs: AfterTradeObservation,
   fr: boolean,
@@ -156,7 +156,7 @@ export function afterTradeCopy(
         : "Revois ce trade à la lumière de ce qui était prévu, et note un seul ajustement pour le prochain.";
     let body = `Résultat ${money}.`;
     if (e.planRespected === "no") {
-      body += ` Tu avais ${e.confidence ?? 0} % de confiance et un plan, mais tu ne l'as pas suivi. Le problème n'est pas le résultat — c'est l'écart entre ton intention et ton exécution.`;
+      body += ` Tu avais ${e.confidence ?? 0} % de confiance et un plan, mais tu ne l'as pas suivi. Le problème n'est pas le résultat - c'est l'écart entre ton intention et ton exécution.`;
     } else if (e.planRespected === "partial") {
       // Un seul trade ne mesure aucune tendance : pas de « l'écart se creuse ».
       body += ` Tu n'as suivi ton plan qu'en partie.`;
@@ -173,7 +173,7 @@ export function afterTradeCopy(
       : "Review this trade against what was planned, and write down one single adjustment for next time.";
   let body = `Result ${money}.`;
   if (e.planRespected === "no") {
-    body += ` You had ${e.confidence ?? 0}% confidence and a plan, but you didn't follow it. The problem isn't the result — it's the gap between your intent and your execution.`;
+    body += ` You had ${e.confidence ?? 0}% confidence and a plan, but you didn't follow it. The problem isn't the result - it's the gap between your intent and your execution.`;
   } else if (e.planRespected === "partial") {
     body += ` You only partly followed your plan.`;
   }

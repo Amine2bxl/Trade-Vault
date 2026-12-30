@@ -4,25 +4,25 @@ import { clipFor, loadVoiceClips, refreshVoiceClips } from "@/modules/voice/clip
 import { JARVIS_VOICE, pickJarvisVoice, toSpeechSegments } from "@/modules/voice";
 
 /**
- * Jarvis voice — the product's ONE voice, shared by every surface (the
+ * Jarvis voice - the product's ONE voice, shared by every surface (the
  * pre-market Checklist and the Jarvis coaching page).
  *
  * Contract, identical everywhere:
- *   1. Speak LOCALLY by default — `modules/voice` picks the closest deep male
+ *   1. Speak LOCALLY by default - `modules/voice` picks the closest deep male
  *      English voice on the device and shapes the delivery clause by clause.
  *      No key, no vendor, no network: this works the moment main is deployed.
  *   2. If a hosted neural voice is configured server-side, use it instead so
  *      every trader hears the identical voice on every OS. Availability is
  *      probed once per session, never per line.
  *   3. Any hosted failure (network, quota, autoplay refusal) falls back to the
- *      local voice mid-sentence — the trader hears a voice, never an error.
+ *      local voice mid-sentence - the trader hears a voice, never an error.
  *   4. Fixed lines (checklist, greetings) are English. A conversation answer is
  *      spoken in the language it was WRITTEN in (`opts.lang`): the hosted
  *      voice is multilingual (same timbre), and the local fallback picks a
  *      voice of that language instead of reading French with an English one.
  */
 
-/** Back-compat alias — the Checklist imports the picker under this name. */
+/** Back-compat alias - the Checklist imports the picker under this name. */
 export { pickJarvisVoice as pickEnglishMaleVoice } from "@/modules/voice";
 
 export interface SpeakOptions {
@@ -34,7 +34,7 @@ export interface SpeakOptions {
   volume?: number;
   /**
    * Réplique FIXE du catalogue : le clip pré-rendu passe AVANT la voix
-   * hébergée — zéro coût, zéro attente, la voix clonée d'origine. Le Mode
+   * hébergée - zéro coût, zéro attente, la voix clonée d'origine. Le Mode
    * Terminal s'en sert ; la conversation, elle, garde l'ordre par défaut.
    */
   clipFirst?: boolean;
@@ -51,12 +51,12 @@ function utteranceLang(lang?: string): string {
 export interface JarvisVoice {
   /** Speak a line (English unless `opts.lang`). Resolves once playback has started. */
   speak: (text: string, opts?: SpeakOptions) => Promise<void>;
-  /** Speak STRICTLY with the local browser voice — no clips, no hosted TTS,
+  /** Speak STRICTLY with the local browser voice - no clips, no hosted TTS,
    *  no network, zero cost. Used for ambient greetings (never counted). */
   speakLocal: (text: string, lang?: string, opts?: Pick<SpeakOptions, "rate" | "volume">) => void;
   /** Stop any current playback immediately. */
   stop: () => void;
-  /** True while Jarvis is talking — drive a subtle "speaking" indicator. */
+  /** True while Jarvis is talking - drive a subtle "speaking" indicator. */
   speaking: boolean;
 }
 
@@ -69,7 +69,7 @@ export function useJarvisVoice(): JarvisVoice {
   const runRef = useRef(0);
   // Incrémenté par `stop()` SEULEMENT. Une réplique hébergée met une seconde
   // à arriver : sans ce ticket, couper la parole à Jarvis pendant ce temps
-  // n'empêchait pas l'audio de partir ensuite — par-dessus le micro rouvert.
+  // n'empêchait pas l'audio de partir ensuite - par-dessus le micro rouvert.
   const cancelRef = useRef(0);
 
   // Keep the browser voice list warm (it populates asynchronously, and on some
@@ -84,7 +84,7 @@ export function useJarvisVoice(): JarvisVoice {
     return () => speechSynthesis.removeEventListener("voiceschanged", load);
   }, []);
 
-  // Preload the cloned-voice clip map — fixed lines play the exact voice.
+  // Preload the cloned-voice clip map - fixed lines play the exact voice.
   useEffect(() => {
     void loadVoiceClips();
   }, []);
@@ -204,7 +204,7 @@ export function useJarvisVoice(): JarvisVoice {
       // 0. Réplique fixe : son clip d'abord, s'il existe (aucun coût).
       if (opts?.clipFirst && (await playClip())) return;
 
-      // 1. LA voix de Jarvis — la même sur tous les écrans (voir hostedVoice).
+      // 1. LA voix de Jarvis - la même sur tous les écrans (voir hostedVoice).
       if (cancelled()) return;
       if (await hostedAvailable()) {
         const audio = await hostedAudio(line);
@@ -213,13 +213,13 @@ export function useJarvisVoice(): JarvisVoice {
         if (!audio) markHostedDown();
       }
 
-      // 2. Secours : le clip pré-rendu de la réplique, s'il existe — clips
+      // 2. Secours : le clip pré-rendu de la réplique, s'il existe - clips
       //    anglais uniquement : inutile d'en chercher pour une réponse française.
       if (cancelled()) return;
       if (!opts?.clipFirst && (await playClip())) return;
       if (cancelled()) return;
 
-      // 3. Dernier secours : la voix du navigateur — jamais une erreur.
+      // 3. Dernier secours : la voix du navigateur - jamais une erreur.
       speakLocal(line, opts?.lang, opts);
     },
     [speakLocal],

@@ -10,15 +10,15 @@
  *
  * ONE token system: the TradeVault `--tv-*` variables + the `@theme` block
  * below (surface, profit/loss, themeable cyan/teal ramps). The former shadcn
- * scaffold tokens (oklch `--primary`, `--card`, `--sidebar-*`…) were dead —
- * zero usage in the UI — and have been removed so there is a single,
+ * scaffold tokens (oklch `--primary`, `--card`, `--sidebar-*`…) were dead -
+ * zero usage in the UI - and have been removed so there is a single,
  * unambiguous source of truth. The radius scale keeps the exact values the
  * app has always rendered (base 10px, ±2/4px steps).
  */
 
 @theme inline {
   /* ────────────────────────────────────────────────────────────────
-   * L'ÉCHELLE DE RAYON — « bubble ».
+   * L'ÉCHELLE DE RAYON - « bubble ».
    *
    * L'échelle précédente était celle d'un terminal dense (6→20px) : des
    * angles presque vifs, qui donnaient à chaque carte un air de cellule de
@@ -28,10 +28,10 @@
    * `rounded-xl/2xl/3xl` dominent le produit et se résolvent ici : élargir
    * ces trois crans réarrondit CHAQUE carte, hero et bouton de l'application
    * d'un seul geste, sans toucher un composant. L'échelle reste monotone,
-   * et les petits contrôles (sm/md) restent nets — une pastille de 24px avec
+   * et les petits contrôles (sm/md) restent nets - une pastille de 24px avec
    * 18px de rayon n'est plus une pastille, c'est un cercle raté.
    * ──────────────────────────────────────────────────────────────── */
-  /* LIQUID — rayons concentriques (iOS 27 / Revolut) : contrôles 14–16,
+  /* LIQUID - rayons concentriques (iOS 27 / Revolut) : contrôles 14-16,
      cartes 22, feuilles et panneaux 28, coque 32. Un rayon intérieur vaut le
      rayon extérieur moins la marge : c'est ce qui fait qu'un bouton posé dans
      une carte « épouse » la carte au lieu de flotter dedans. */
@@ -57,7 +57,7 @@
   }
 
   body {
-    /* Same deep navy as <html> — no white flash on overscroll or before
+    /* Same deep navy as <html> - no white flash on overscroll or before
        pages paint their own surfaces. */
     background-color: var(--tv-bg);
     color: var(--tv-text);
@@ -69,7 +69,7 @@
  * ============================================================ */
 @theme {
   /* ----------------------------------------------------------------
-   * Typographie — UNE police, Geist (D-023, modèle Orbita), pour le texte,
+   * Typographie - UNE police, Geist (D-023, modèle Orbita), pour le texte,
    * l'interface ET les chiffres (tabulaires). Inter reste le repli immédiat.
    * Historique : Inter porte le texte et l'interface, Lexend porte les
    * chiffres (`--font-figure`). La grotesque neutre Inter garde la lecture des
@@ -90,7 +90,7 @@
    *
    * ~560 appels à `text-slate-500` / `text-slate-600` court-circuitent
    * `--tv-text-muted` et atterrissaient à 3.94:1 et 2.47:1 sur le fond produit
-   * — sous le minimum de 4.5:1, pour du texte réel : mentions légales,
+   * - sous le minimum de 4.5:1, pour du texte réel : mentions légales,
    * placeholders, méta de cellule, libellés de séparateur.
    *
    * Réécrire 560 appels aurait été une migration invérifiable ; on remonte donc
@@ -98,14 +98,14 @@
    * que 500) pour que la hiérarchie existante tienne toujours :
    *   slate-400 #94a3b8  7.3:1   secondaire
    *   slate-500 #8296ad  6.2:1   sourd
-   *   slate-600 #7c8ba1  5.4:1   le plus sourd — et lisible
+   *   slate-600 #7c8ba1  5.4:1   le plus sourd - et lisible
    *
    * Les 19 usages non-textuels (`bg-slate-500`, `border-slate-*`) ne perdent
    * rien : un slate un cran plus clair y est neutre ou meilleur.
    * ---------------------------------------------------------------- */
   /* La rampe entière est NEUTRALISÉE : le slate de Tailwind est un gris
      bleuté, pensé pour des fonds bleutés. Sur le nouveau fond neutre, ce
-     bleu résiduel se voyait — il donnait à tout le texte secondaire une
+     bleu résiduel se voyait - il donnait à tout le texte secondaire une
      teinte froide qui rappelait l'ancienne identité. Les valeurs ci-dessous
      conservent EXACTEMENT la même luminance perçue, cran par cran : rien ne
      change de hiérarchie, tout perd sa teinte. */
@@ -136,7 +136,7 @@
    *
    * 136 `text-emerald-400` et 123 `text-red-400` écrivent des P&L dans le
    * produit. Ils rendaient déjà EXACTEMENT `--tv-chart-green` et
-   * `--tv-chart-red` — mais par coïncidence de valeur, pas par construction :
+   * `--tv-chart-red` - mais par coïncidence de valeur, pas par construction :
    * retoucher le vert des graphes aurait laissé deux cent soixante chiffres
    * derrière, et un P&L en tuile n'aurait plus eu la couleur de la courbe
    * juste en dessous.
@@ -162,7 +162,7 @@
   --color-red-400: var(--tv-chart-red);
 
   /* ----------------------------------------------------------------
-   * LE VERT DES ACTIONS — celui des boutons pleins, et lui seul.
+   * LE VERT DES ACTIONS - celui des boutons pleins, et lui seul.
    *
    * Le bouton principal portait l'accent avec du texte QUASI NOIR. C'était
    * lisible (7,2:1) mais ça se lit comme une pastille de statut, pas comme un
@@ -170,18 +170,18 @@
    * grammaire de l'action, le noir sur couleur celle de l'étiquette.
    *
    * On ne peut pas simplement écrire en blanc sur l'accent : mesuré, ça donne
-   * 2,6:1 — sous le minimum de 4,5. La teinte d'action est donc l'accent
+   * 2,6:1 - sous le minimum de 4,5. La teinte d'action est donc l'accent
    * RAMENÉ À UNE LUMINOSITÉ FIXE, assez basse pour que le blanc passe :
    *   • la TEINTE et la SATURATION viennent du thème (mêmes variables que les
    *     rampes), donc le bouton change avec lui ;
    *   • la LUMINOSITÉ est verrouillée, donc le contraste est garanti quel que
-   *     soit le thème choisi — y compris un thème clair ou pastel, où l'accent
+   *     soit le thème choisi - y compris un thème clair ou pastel, où l'accent
    *     seul aurait rendu le bouton illisible.
    * ---------------------------------------------------------------- */
   /* LE BOUTON D'ACTION EST CELUI DE LA VITRINE. Il était l'accent assombri
      (un vert sourd, « bizarre » à côté du « Get Started ») : l'application et
      la landing semblaient deux produits. Il prend maintenant l'accent du
-     thème lui-même — #22e08a sur le thème par défaut — et le texte blanc est
+     thème lui-même - #22e08a sur le thème par défaut - et le texte blanc est
      porté par une ombre courte (`.tv-accent-fill`), exactement comme sur la
      vitrine. */
   --tv-cta: #0a0a0b;
@@ -195,7 +195,7 @@
    * and `teal-*` (secondary) utilities. Here we regenerate both ramps in
    * oklch from a single hue + chroma pair per family, so changing
    * --tv-primary-h / --tv-secondary-h at runtime retints every accent
-   * surface in one paint — no component edits, no rebuild.
+   * surface in one paint - no component edits, no rebuild.
    * ---------------------------------------------------------------- */
   --color-cyan-50: oklch(0.971 calc(0.022 * var(--tv-primary-c)) var(--tv-primary-h));
   --color-cyan-100: oklch(0.941 calc(0.05 * var(--tv-primary-c)) var(--tv-primary-h));
@@ -222,7 +222,7 @@
   --color-teal-950: oklch(0.3 calc(0.055 * var(--tv-secondary-c)) var(--tv-secondary-h));
 
   /* ----------------------------------------------------------------
-   * Échelle de mouvement — UNE seule.
+   * Échelle de mouvement - UNE seule.
    *
    * Le raffinement perçu vient d'un petit nombre d'animations répétées,
    * pas d'un grand nombre d'animations différentes. Toute durée de
@@ -233,7 +233,7 @@
   --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --duration-micro: 100ms; /* survol, appui */
-  --duration-base: 150ms; /* défaut — tout, sauf mention contraire */
+  --duration-base: 150ms; /* défaut - tout, sauf mention contraire */
   --duration-panel: 250ms; /* modales, tiroirs */
 }
 
@@ -276,7 +276,7 @@
   }
 }
 /* Panneaux mobiles et tiroirs : ils montent depuis le bas, jamais depuis la
-   droite — l'application n'a aucun tiroir latéral, elle a des feuilles. */
+   droite - l'application n'a aucun tiroir latéral, elle a des feuilles. */
 @keyframes slide-in-panel {
   from {
     opacity: 0;
@@ -320,7 +320,7 @@
   }
 }
 
-/* Mouvement réduit : plus aucun déplacement, les fondus restent — ils
+/* Mouvement réduit : plus aucun déplacement, les fondus restent - ils
    portent l'information « ceci vient d'arriver » sans rien faire bouger. */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -349,19 +349,19 @@
   }
 }
 
-/* Theme tokens — default = "Graphite" (neutral gray). The ThemeProvider (and the
+/* Theme tokens - default = "Graphite" (neutral gray). The ThemeProvider (and the
  * pre-paint bootstrap in __root) override these on :root at runtime. Defining
  * them here means SSR / no-JS still renders the default identity with no flash. */
 :root {
-  /* Inter — la même famille partout (body + display). `--font-display` est
+  /* Inter - la même famille partout (body + display). `--font-display` est
      une variable pure, PAS un token `@theme` : une `--font-*` dans @theme
      aurait généré une utility Tailwind `font-display` en conflit avec notre
-     classe du même nom. H1–H6, `.font-display`, `.metric-display` et la marque
+     classe du même nom. H1-H6, `.font-display`, `.metric-display` et la marque
      de la sidebar l'utilisent. */
   --font-display:
     "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  /* LA PILE DE L'APP — Inter, comme la vitrine et comme les terminaux de
+  /* LA PILE DE L'APP - Inter, comme la vitrine et comme les terminaux de
      backtest du trader (Alltra, vérifié dans leur CSS, 2026-12-12). La police
      système variait d'un poste à l'autre (SF Pro, Segoe UI, Roboto) : le même
      P&L n'avait pas le même dessin sur deux écrans. Le nom du jeton reste pour
@@ -377,17 +377,17 @@
   /* Une valeur balisée (`.tv-figure`) est en demi-gras ; le chiffre héros
      monte à 700 dans sa propre classe ; un chiffre secondaire suit son texte. */
   --tv-numeric-weight: 600;
-  /* Default identity = "Graphite" neutral gray — matches the public landing
+  /* Default identity = "Graphite" neutral gray - matches the public landing
      page so the signed-in app and the marketing site share one identity. */
-  /* Surfaces et textes — extraits en variables pour que le studio de thème
+  /* Surfaces et textes - extraits en variables pour que le studio de thème
      puisse les piloter. Les valeurs par défaut sont EXACTEMENT celles qui
      étaient codées en dur : sans thème personnalisé, le rendu est inchangé. */
   /* ────────────────────────────────────────────────────────────────
-   * IDENTITÉ — « Graphite », le pupitre de trading.
+   * IDENTITÉ - « Graphite », le pupitre de trading.
    *
    * Un accent GRIS NEUTRE, aucune teinte. La couleur la plus austère du
    * produit : celle qui ne montre AUCUNE couleur en dehors du P&L lui-même
-   * (vert = gagné, rouge = perdu). C'est l'identité PAR DÉFAUT — le trader
+   * (vert = gagné, rouge = perdu). C'est l'identité PAR DÉFAUT - le trader
    * peut la remplacer par Vault / Steel / Amber dans Réglages.
    *
    * Les trois partis pris communs aux plateformes respectées (Topstep,
@@ -404,16 +404,16 @@
    * L'accent n'a plus de « halo » : `--tv-glow-accent` reste défini pour
    * compatibilité, mais vaut `none` (voir le bloc élévation plus bas).
    * ──────────────────────────────────────────────────────────────── */
-  /* LIQUID — un noir plus profond : c'est lui qui fait ressortir le papier
+  /* LIQUID - un noir plus profond : c'est lui qui fait ressortir le papier
      peint d'ambiance et le verre de la couche de navigation. */
   --tv-bg: #010102;
   /* Le même noir, en triplet : un dégradé qui doit s'ÉTEINDRE dans le fond a
      besoin de la couleur avec alpha 0, et `transparent` vaut du noir
-     transparent — ce qui donne un voile gris sur toute couleur de fond qui
+     transparent - ce qui donne un voile gris sur toute couleur de fond qui
      n'est pas noire. */
   --tv-bg-rgb: 5 6 7;
   --tv-text: #e6e8ea;
-  /* Graphite — gris neutre. L'accent du thème par défaut est une encre, pas une
+  /* Graphite - gris neutre. L'accent du thème par défaut est une encre, pas une
      diode : il ne porte le sens que par la valeur.
      ────────────────────────────────────────────────────────────────────────
      CES QUATRE NOMBRES SONT CEUX QUE `computeThemeVars()` CALCULE, PAS UNE
@@ -421,15 +421,15 @@
 
      `docs/DESIGN_SYSTEM.md` pose la règle : « the :root palette in styles.css is the
      SSR/no-JS fallback and must match the default theme ». Elle ne l'était
-     pas. Ce bloc annonçait H 210 / C 0.02 — des valeurs plausibles pour un
-     gris — alors que le moteur de thème, nourri des ancres réelles du graphite
+     pas. Ce bloc annonçait H 210 / C 0.02 - des valeurs plausibles pour un
+     gris - alors que le moteur de thème, nourri des ancres réelles du graphite
      (#94a3b8 / #64748b), produit H 256.8 / C 0.350 au moment de l'hydratation.
 
      Le chroma n'est PAS une saturation absolue ici : `computeThemeVars` le
      normalise contre 0.14 puis le borne à [0.35, 1.3], et chaque `--color-*`
      le remultiplie par son propre coefficient. Un `0.02` écrit à la main
      revient donc à éteindre l'accent au premier rendu, puis à le rallumer
-     d'un coup — un saut de teinte ET de saturation sur toute la page, à chaque
+     d'un coup - un saut de teinte ET de saturation sur toute la page, à chaque
      chargement à froid, avant que JavaScript ne prenne la main.
 
      Vérifié par le calcul sur `computeThemeVars(graphite)`. Si les ancres du
@@ -457,7 +457,7 @@
    * rôle. La donnée, elle, ne change pas de sens parce qu'on a choisi Amber :
    * une courbe d'equity qui monte est verte, un P&L positif est vert. Si la
    * courbe suivait l'accent, elle deviendrait ambre sur le thème Amber et
-   * bleue sur Steel — et le trader lirait une couleur qui ne veut plus rien
+   * bleue sur Steel - et le trader lirait une couleur qui ne veut plus rien
    * dire. Un thème repeint le décor, jamais le chiffre.
    *
    * `--tv-chart-green` est donc fixe, sur tous les thèmes, et c'est la source
@@ -483,7 +483,7 @@
   /* ── L'ÉCHELLE DE PROFONDEUR ──
    *
    * Cinq marches, et une seule règle : plus une surface est DEVANT, plus elle
-   * est CLAIRE. Il n'y a ni ombre ni halo pour dire la profondeur — sur un
+   * est CLAIRE. Il n'y a ni ombre ni halo pour dire la profondeur - sur un
    * fond quasi noir, une ombre portée assombrit du noir et ne se voit pas.
    * C'est la valeur seule qui construit les plans, et l'écart entre deux
    * marches est calibré pour rester visible sans jamais virer au gris.
@@ -497,7 +497,7 @@
    * Les valeurs sont écrites en dur, jamais en voiles blancs : un voile
    * translucide sur un fond presque noir vire au gris sale dès la deuxième
    * superposition, et deux cartes côte à côte ne se ressemblent plus. */
-  /* LIQUID — matière Revolut : des cartes opaques un cran plus détachées du
+  /* LIQUID - matière Revolut : des cartes opaques un cran plus détachées du
      fond, pour que la carte se lise comme un objet posé sur le papier peint. */
   --tv-plate-0: #050506;
   --tv-plate-1: #08080a;
@@ -506,7 +506,7 @@
   --tv-plate-3: #151517;
 
   /* ══════════════════════════════════════════════════════════════════
-   * SEMANTIC LAYER — the TradeVault visual language.
+   * SEMANTIC LAYER - the TradeVault visual language.
    *
    * Everything above is *identity* (which hue is the accent, how dark is
    * the page). Everything below is *meaning*: what a surface is FOR, not
@@ -519,7 +519,7 @@
    *   L4 interactive · L5 data emphasis · L6 risk · L7 discipline
    * ══════════════════════════════════════════════════════════════════ */
 
-  /* L2/L3/L4 — surfaces, expressed as white veils over --tv-bg so a theme
+  /* L2/L3/L4 - surfaces, expressed as white veils over --tv-bg so a theme
      that changes the background keeps the exact same depth relationships. */
   --tv-surface-1: var(--tv-plate-1);
   --tv-surface-2: var(--tv-plate-2);
@@ -538,22 +538,22 @@
    * couleur codée en dur.
    */
   /*
-   * LE PLAFOND DE CHROMA — et pourquoi il manquait.
+   * LE PLAFOND DE CHROMA - et pourquoi il manquait.
    *
    * Les trois multiplicateurs (0.075 / 0.06 / 0.022) ont été réglés à l'œil
    * quand l'accent du produit était le graphite. Or `computeThemeVars` calcule
    * `--tv-primary-c` par `clamp(C / 0.14, 0.35, 1.3)` : le graphite a un chroma
    * de 0.035, donc `pc` était COLLÉ À SON PLANCHER (0.350), et le rail sortait
-   * à 0.026 de chroma — une ardoise à peine teintée.
+   * à 0.026 de chroma - une ardoise à peine teintée.
    *
    * Le passage au vert menthe (chroma 0.186) a envoyé `pc` AU PLAFOND (1.300).
    * Le même multiplicateur rend alors 0.098 : trois fois et demie plus saturé.
-   * L'intention n'a pas changé — « un objet distinct posé SUR le produit » —
+   * L'intention n'a pas changé - « un objet distinct posé SUR le produit » -
    * mais personne n'a choisi ce facteur 3,7 ; il est tombé du réglage.
    *
    * `min()` borne la contribution sans toucher aux thèmes sourds : à 0.350 de
    * `pc` le calcul reste sous le plafond et Graphite rend EXACTEMENT ce qu'il
-   * rendait. Seuls les accents vifs sont retenus — le rail reste franchement
+   * rendait. Seuls les accents vifs sont retenus - le rail reste franchement
    * teinté (0.045, soit 1,7× le graphite), il cesse d'être une colonne verte.
    */
   --tv-rail-top: oklch(0.34 min(calc(0.075 * var(--tv-primary-c)), 0.045) var(--tv-primary-h));
@@ -562,14 +562,14 @@
   /* Conservé : quelques surfaces héritées lisent encore `--tv-rail`. */
   --tv-rail: var(--tv-rail-mid);
 
-  /* Borders — a hairline is structure, not decoration. Three weights only.
+  /* Borders - a hairline is structure, not decoration. Three weights only.
      Elles remontent (0.06 → 0.08) : sur un fond neutre quasi noir, c'est le
      liseré qui dessine la grille, puisque plus aucune ombre ne le fait. */
   --tv-border: rgb(255 255 255 / 0.06);
   --tv-border-strong: rgb(255 255 255 / 0.11);
   --tv-border-accent: rgb(var(--tv-accent-rgb) / 0.35);
 
-  /* Text — three steps. Anything below `muted` is not readable content.
+  /* Text - three steps. Anything below `muted` is not readable content.
    *
    * Les trois paliers passent 4.5:1 sur le fond le plus sombre du produit
    * (`--tv-bg` #060d16) ET sur les surfaces de modale (#0a1220) :
@@ -579,7 +579,7 @@
    *
    * `muted` valait #64748b (slate-500), mesuré à 3.94:1 : le fichier annonçait
    * un plancher de lisibilité que sa propre valeur ne tenait pas. Le palier est
-   * remonté au lieu d'être documenté comme illisible — c'est le dernier cran de
+   * remonté au lieu d'être documenté comme illisible - c'est le dernier cran de
    * texte réel, pas de la décoration. */
   --tv-text-primary: #f4f5f6;
   --tv-text-secondary: #9ba1a6;
@@ -593,7 +593,7 @@
   --tv-warning-rgb: 245 158 11;
   --tv-danger-rgb: 239 68 68;
 
-  /* Élévation — trois crans, et le premier est « rien ».
+  /* Élévation - trois crans, et le premier est « rien ».
    *
    * Sur un fond quasi noir, une ombre portée ne se voit pas : elle assombrit
    * du noir. Ce qui sépare deux plans ici, c'est la VALEUR de la plaque et
@@ -612,7 +612,7 @@
   --tv-elev-3: 0 24px 60px -28px rgb(0 0 0 / 0.85);
   --tv-glow-accent: none;
 
-  /* Motion — four durations, two curves. Every transition in the product
+  /* Motion - four durations, two curves. Every transition in the product
      picks from this list; nothing invents its own timing.
      1 = pointer feedback · 2 = state/page change · 3 = entrance · 4 = deliberate */
   --tv-ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -622,7 +622,7 @@
   --tv-dur-3: 260ms;
   --tv-dur-4: 400ms;
 
-  /* ORDRE D'EMPILEMENT — déclaré une fois pour que rien n'ait à deviner.
+  /* ORDRE D'EMPILEMENT - déclaré une fois pour que rien n'ait à deviner.
      Ces jetons existaient déjà mais n'étaient utilisés NULLE PART : onze
      composants choisissaient leur propre nombre entre 50 et 200, et l'ordre
      réel du produit n'était écrit dans aucun fichier.
@@ -634,7 +634,7 @@
      perdu. « Erreur d'enregistrement » affiché derrière la modale qu'on est en
      train d'utiliser n'existe pas.
 
-     Les valeurs reprennent l'ordre existant à l'identique — seul le toast
+     Les valeurs reprennent l'ordre existant à l'identique - seul le toast
      change de place, et il passe au-dessus de tout, par définition de ce
      qu'il est. Son conteneur est `pointer-events-none` : il ne peut donc rien
      bloquer de ce qu'il survole. */
@@ -648,11 +648,11 @@
   --tv-z-modal-top: 110; /* confirmation, paywall : au-dessus de tout dialogue */
   --tv-z-overlay: 120; /* plein écran : démo, célébration, assistant */
   --tv-z-top: 200; /* visionneuse, inscription, bandeau de consentement */
-  --tv-z-toast: 300; /* retour transitoire — AU-DESSUS DE TOUT */
+  --tv-z-toast: 300; /* retour transitoire - AU-DESSUS DE TOUT */
 
-  /* Type scale — the ladder the `type` tokens in shared/ui/tokens.ts express
+  /* Type scale - the ladder the `type` tokens in shared/ui/tokens.ts express
      as classes. 10px is the floor; there is no step below it. */
-  /* LIQUID — grand titre façon iOS (Large Title) et chiffre héros façon
+  /* LIQUID - grand titre façon iOS (Large Title) et chiffre héros façon
      Revolut. Le plancher passe à 11px : c'est le minimum d'iOS. */
   --tv-t-display: 44px;
   --tv-t-h1: 30px;
@@ -673,7 +673,7 @@
    *   fill         le verre de navigation (on devine le papier peint)
    *   fill-solid   le verre « solide » (barre mobile, rail) : presque opaque
    *   fill-strong  menus, modales, feuilles : du texte dense se lit dessus
-   *   specular     l'arête haute éclairée d'1px — blanche, jamais colorée
+   *   specular     l'arête haute éclairée d'1px - blanche, jamais colorée
    *   shadow       l'ombre NOIRE d'un objet qui flotte réellement */
   --tv-glass-fill: #08080a;
   --tv-glass-fill-solid: #070708;
@@ -712,7 +712,7 @@
 }
 
 html {
-  /* Deep navy — the landing page's base (#060d16), shared by the whole app
+  /* Deep navy - the landing page's base (#060d16), shared by the whole app
      so marketing site and product read as ONE surface. */
   background: var(--tv-bg);
   /* App-like: allow scroll panning but kill pinch-zoom and double-tap zoom. */
@@ -782,12 +782,12 @@ body {
     transform var(--duration-micro) var(--tv-ease),
     border-color var(--duration-base) var(--tv-ease),
     background-color var(--duration-base) var(--tv-ease);
-  /* No permanent will-change — see .card-premium: it blurred text on Windows. */
+  /* No permanent will-change - see .card-premium: it blurred text on Windows. */
 }
 .onb-card:active {
   transform: scale(0.975);
 }
-/* ══ L'ONBOARDING — UNE SÉQUENCE, PAS UN FORMULAIRE ══
+/* ══ L'ONBOARDING - UNE SÉQUENCE, PAS UN FORMULAIRE ══
  *
  * C'est la seule surface de l'application connectée qui a le droit d'être
  * cinématique : on y entre une fois, et c'est là que le trader décide si
@@ -796,7 +796,7 @@ body {
  * séquence d'allumage. Le reste de la loi tient :
  *   • `transform` et `opacity` uniquement (le seul `stroke-dashoffset` est le
  *     tracé, l'une des huit keyframes autorisées) ;
- *   • rien ne boucle sans raison — le curseur clignote tant qu'on écrit,
+ *   • rien ne boucle sans raison - le curseur clignote tant qu'on écrit,
  *     la pastille « en direct » est le seul pouls ;
  *   • rien ne rayonne : pas de halo, pas d'ombre, pas de dégradé. La
  *     profondeur vient des plaques et des liserés, la couleur du thème du
@@ -929,7 +929,7 @@ body {
   outline-offset: 2px;
 }
 /* La vignette d'icône : plaque sourde, icône dans l'accent clair. Choisie,
-   elle prend le plein du CTA — un seul accent plein à l'écran. */
+   elle prend le plein du CTA - un seul accent plein à l'écran. */
 .onb-glyph {
   display: grid;
   place-items: center;
@@ -957,7 +957,7 @@ body {
   color: var(--tv-highlight);
 }
 /* La vignette d'un service tiers : son VRAI logo, tel quel. Ni plaque ni
-   aplat d'accent par-dessus — c'est sa couleur qui le fait reconnaître. */
+   aplat d'accent par-dessus - c'est sa couleur qui le fait reconnaître. */
 .onb-glyph-media {
   display: grid;
   place-items: center;
@@ -1159,7 +1159,7 @@ body {
 
 /* ── La métamorphose : la carte finale devient l'application ──
    1. `.onb-morphing` (onboarding) : tout ce qui n'est pas la carte s'efface,
-      et la carte se vide — il ne reste qu'une plaque.
+      et la carte se vide - il ne reste qu'une plaque.
    2. `.tv-morph-in` (shell) : l'application s'ouvre depuis le rectangle de
       cette plaque (`clip-path`, transformé par le GPU, aucune mise en page
       recalculée) jusqu'au plein écran. Les tuiles du tableau de bord font
@@ -1202,7 +1202,7 @@ body {
     animation: none;
     opacity: 1;
   }
-  /* Le changement d'étape reste signalé — par un fondu seul, sans
+  /* Le changement d'étape reste signalé - par un fondu seul, sans
    * déplacement : supprimer tout retour ferait croire que rien ne s'est passé. */
   .onb-scene,
   .onb-rise,
@@ -1247,7 +1247,7 @@ body {
   text-align: center;
 }
 .jarvis-accueil-greeting {
-  /* À LA CLAUDE — la salutation porte l'écran : grande, nette, au prénom du
+  /* À LA CLAUDE - la salutation porte l'écran : grande, nette, au prénom du
      trader. La phrase d'invitation passe dessous, en corps de lecture. */
   color: var(--tv-text-primary);
   font-size: var(--tv-t-h1);
@@ -1302,7 +1302,7 @@ body {
   flex: 0 1 auto;
 }
 /* La signature d'une réponse de Jarvis : sa marque, sur une plaque sourde
-   liserée d'émeraude — plus un aplat plein à chaque message, qui répétait la
+   liserée d'émeraude - plus un aplat plein à chaque message, qui répétait la
    couleur d'action dix fois dans un fil de dix réponses. */
 .jarvis-avatar {
   display: grid;
@@ -1343,7 +1343,7 @@ body {
  * quand le SSR lui-même échoue. Les deux doivent se ressembler : la même
  * panne ne doit pas avoir deux visages selon l'endroit où elle survient.
  *
- * Le « 500 » faisait 9rem — la moitié de l'écran pour une information qui
+ * Le « 500 » faisait 9rem - la moitié de l'écran pour une information qui
  * n'aide personne. Il devient une étiquette, et la place rendue va au
  * message et aux actions. */
 .err-ecran {
@@ -1384,7 +1384,7 @@ body {
   left: -32vmax;
   background: radial-gradient(closest-side, rgb(var(--tv-accent-2-rgb) / 0.11), transparent);
 }
-/* La carte : même plaque que les modales de l'application — valeur de
+/* La carte : même plaque que les modales de l'application - valeur de
    surface et liseré, un seul halo d'accent très court sous le bord haut. */
 .err-carte {
   position: relative;
@@ -1427,7 +1427,7 @@ body {
    au-dessus d'un titre ne se lit pas comme une étiquette : elle se lit comme
    un petit bouton rond, et on cherche à cliquer dessus. Un rectangle à coin
    franc se range avec les boutons rectangulaires d'en dessous et redevient
-   ce qu'il est — une mention. */
+   ce qu'il est - une mention. */
 .err-etiquette {
   display: inline-block;
   margin-bottom: 1.25rem;
@@ -1546,7 +1546,7 @@ select,
 }
 
 body {
-  /* Inter — l'identité complète (body + UI + titres), même voix des
+  /* Inter - l'identité complète (body + UI + titres), même voix des
      deux côtés du mur de connexion. */
   font-family: var(--font-sans);
   font-weight: 400;
@@ -1561,7 +1561,7 @@ body {
      la lumière (`body::before` / `::after`, plus bas) sont en `z-index: -1`
      dans le contexte racine : elles se peignent APRÈS le canevas (le fond de
      `html`, qui porte déjà `--tv-bg`) mais AVANT le fond de `body`. Un fond
-     opaque ici les recouvrait entièrement — le fond « comme la vitrine »
+     opaque ici les recouvrait entièrement - le fond « comme la vitrine »
      existait dans le code et ne s'est jamais vu. */
   background: transparent;
   color: var(--tv-text);
@@ -1573,27 +1573,27 @@ body {
   letter-spacing: -0.01em;
   /* TOUS LES CHIFFRES, MÊME DESSIN QUE LE CHIFFRE HÉROS DU DASHBOARD (2026-12-21).
      Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Geist
-     tabulaire (`tnum`). Les chiffres mêlés au texte — dates, compteurs,
-     mentions, libellés — n'avaient pas ces réglages et prenaient les chiffres
+     tabulaire (`tnum`). Les chiffres mêlés au texte - dates, compteurs,
+     mentions, libellés - n'avaient pas ces réglages et prenaient les chiffres
      proportionnels de Geist : deux dessins de chiffres sur le même écran.
      `tabular-nums` est héréditaire : posé ici, tout chiffre de l'écosystème
      (app, vitrine, pages publiques) suit le même dessin, sans changer la
      graisse ni la taille de son rôle. */
   font-variant-numeric: tabular-nums;
   /* Inter : glyphes alternatifs de désambiguïsation (1 vs l, etc.) déjà
-     activés dans l'ancienne pile Inter — on les conserve ; `tnum` en plus pour
+     activés dans l'ancienne pile Inter - on les conserve ; `tnum` en plus pour
      les chiffres tabulaires. */
   font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
 }
 
 /* Full-height app shell that respects the notch/status bar and the home
  * indicator. On mobile the fixed bottom nav is ~62px tall, so the scroll
- * area only reserves exactly that plus the safe-area inset — no dead gap. */
+ * area only reserves exactly that plus the safe-area inset - no dead gap. */
 .app-main {
   min-height: 0;
   /* LAYOUT STABILITY: reserve the scrollbar gutter permanently. Without this,
      navigating from a long page (Journal) to a short one (Calculator) removes
-     the scrollbar and every centered container jumps ~8px sideways — the single
+     the scrollbar and every centered container jumps ~8px sideways - the single
      most visible layout shift in the product, on every navigation. */
   scrollbar-gutter: stable;
 }
@@ -1621,7 +1621,7 @@ body {
   }
 }
 
-/* iOS focus-zoom guard — Mobile Safari zooms & pans the viewport whenever a
+/* iOS focus-zoom guard - Mobile Safari zooms & pans the viewport whenever a
    focused form control renders below 16px, so every 14px (`text-sm`) field in
    the app triggered a jarring zoom-in on tap. Bumping the *rendered* size to
    16px on phones (visual only, no logic) keeps typing native and steady.
@@ -1652,7 +1652,7 @@ body {
  *
  * L'app garde le dessin standard d'Inter (« a » à deux étages, 4/6/9 fermés),
  * celui des plateformes de trading ; les alternates `cv02`… restent à la
- * vitrine. Approche à 0 : à 13–14 px sur fond noir, Inter serré colle. */
+ * vitrine. Approche à 0 : à 13-14 px sur fond noir, Inter serré colle. */
 body.tv-app-type {
   font-family: var(--font-lucid);
   /* `tnum` seul : le dessin tabulaire du chiffre héros du Dashboard s'applique
@@ -1665,7 +1665,7 @@ body.tv-app-type :is(h1, h2, h3, h4, h5, h6, .font-display) {
   letter-spacing: -0.01em;
 }
 
-/* Display family — Inter, la même voix que la landing : les titres portent la
+/* Display family - Inter, la même voix que la landing : les titres portent la
  * même identité des deux côtés du mur de connexion. */
 h1,
 h2,
@@ -1705,7 +1705,7 @@ h6 {
 }
 /* Une barre de défilement est un organe de chrome, pas un accent : elle est
    grise. Colorée, elle mettait la couleur de marque sur le bord de CHAQUE
-   liste de l'application — l'exact inverse d'un accent. */
+   liste de l'application - l'exact inverse d'un accent. */
 ::-webkit-scrollbar-thumb {
   background: rgb(255 255 255 / 0.14);
   border-radius: 3px;
@@ -1726,7 +1726,7 @@ input[type="number"] {
   font-feature-settings: "tnum";
 }
 
-/* Page content entrance — désormais le geste du Dashboard (`lu-rise`) :
+/* Page content entrance - désormais le geste du Dashboard (`lu-rise`) :
    montée de 18px avec un léger dézoom, 0.56s sur la courbe de LiquidJournal.
    Appliqué à chaque `.animate-fade-in-up` de l'application : la cascade des
    pages est la même que celle du tableau de bord. `--d` permet un retard
@@ -1746,7 +1746,7 @@ input[type="number"] {
 .tv-set-group:nth-child(n + 4) {
   animation-delay: 180ms;
 }
-/* Simple fade-in (no movement) — used by modals, lightboxes, overlays */
+/* Simple fade-in (no movement) - used by modals, lightboxes, overlays */
 .animate-fade-in {
   animation: fade-in var(--duration-base) var(--ease-out) both;
 }
@@ -1763,7 +1763,7 @@ input[type="number"] {
 }
 
 /* La cascade des pages : 40ms par rang, comme les pas du Dashboard
-   (0.035–0.05s). Un enfant `stagger-3` part 120ms après le premier. */
+   (0.035-0.05s). Un enfant `stagger-3` part 120ms après le premier. */
 .stagger-0 {
   animation-delay: 0ms;
 }
@@ -1795,15 +1795,15 @@ input[type="number"] {
 .glass {
   /* UNE plaque, une seule, partout : `.glass`, `.panel`, `.stat-card` et
    * `.stat-card-elevated` rendent désormais exactement la même surface.
-   * Il n'y a plus de « verre » dans l'application — le nom reste parce que
+   * Il n'y a plus de « verre » dans l'application - le nom reste parce que
    * ~200 appels le portent, la matière, elle, a changé.
    *
    * Ce que la carte a perdu, et pourquoi :
-   *   • le dégradé vertical — deux valeurs pour une seule plaque, invisible
+   *   • le dégradé vertical - deux valeurs pour une seule plaque, invisible
    *     à l'œil, mais qui empêchait deux cartes voisines de s'aligner ;
-   *   • le liseré interne blanc en haut (« sheen ») — un reflet simulé sur
+   *   • le liseré interne blanc en haut (« sheen ») - un reflet simulé sur
    *     une surface qui ne reflète rien ;
-   *   • l'ombre portée de 48px — sur un fond quasi noir, elle assombrissait
+   *   • l'ombre portée de 48px - sur un fond quasi noir, elle assombrissait
    *     du noir.
    * Reste ce qui porte l'information : une valeur, un liseré.
    */
@@ -1811,7 +1811,7 @@ input[type="number"] {
   border: 1px solid var(--tv-border);
 }
 .glass-strong {
-  /* LIQUID — modales, menus, feuilles, palette : le VERRE FORT. Presque
+  /* LIQUID - modales, menus, feuilles, palette : le VERRE FORT. Presque
      opaque (94 %) pour que du texte dense s'y lise, flouté pour que le
      papier peint et la page se devinent derrière, avec l'arête spéculaire
      d'1px. Repli opaque plus bas (`@supports not` et transparence réduite). */
@@ -1829,7 +1829,7 @@ input[type="number"] {
   .card-premium:hover {
     /* Le survol ne SOULÈVE plus rien et n'allume plus rien : il ÉCLAIRCIT
      * la plaque d'un cran et affirme son liseré. C'est la même réponse que
-     * donne une ligne de tableau — cohérente avec le reste de l'outil, et
+     * donne une ligne de tableau - cohérente avec le reste de l'outil, et
      * lisible même quand douze cartes sont à l'écran, là où douze cartes
      * qui décollent donnaient le tournis. */
     background: var(--tv-plate-2);
@@ -1846,7 +1846,7 @@ input[type="number"] {
   box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
 }
 
-/* ══ LE VERRE DE NAVIGATION — `.tv-glass` / `.tv-glass-solid` ══
+/* ══ LE VERRE DE NAVIGATION - `.tv-glass` / `.tv-glass-solid` ══
  *
  * Le flou vit sur un PSEUDO-ÉLÉMENT et non sur l'élément : un
  * `backdrop-filter` fait de son porteur le bloc conteneur de tous ses
@@ -1908,7 +1908,7 @@ input[type="number"] {
   border-radius: var(--radius-2xl);
 }
 
-/* Anatomie de carte du bloc checklist (StreakCard) — appliquée à toutes les
+/* Anatomie de carte du bloc checklist (StreakCard) - appliquée à toutes les
  * cartes et blocs du produit : en-tête icône + titre + action, chiffres en
  * display, labels muted, séparateurs, lignes internes au survol. */
 .card-header {
@@ -1986,7 +1986,7 @@ input[type="number"] {
 /* Le remplissage occupe toute la piste et se réduit par `scaleX` : le compositeur
  * suffit, là où animer la largeur relançait un calcul de layout à chaque image.
  *
- * Le `border-radius` a été retiré d'ici volontairement — c'est `.metric-bar` qui
+ * Le `border-radius` a été retiré d'ici volontairement - c'est `.metric-bar` qui
  * arrondit, via son propre rayon et `overflow: hidden`. Sans rayon propre, il n'y
  * a plus de galbe à déformer sous l'échelle, et le dégradé se comprime exactement
  * comme il le faisait avec une largeur variable. */
@@ -2008,7 +2008,7 @@ input[type="number"] {
   }
 }
 
-/* Sidebar brand mark — larger, more grounded presence. */
+/* Sidebar brand mark - larger, more grounded presence. */
 .sidebar-brand {
   display: flex;
   align-items: center;
@@ -2063,19 +2063,19 @@ input[type="number"] {
 
 /* The equity curve is a data surface, not an ornament: no breathing glow, no
  * drop-shadow. `.chart-organic` now only guarantees crisp rendering of the
- * stroke — the premium feel comes from the geometry and the restraint, the way
+ * stroke - the premium feel comes from the geometry and the restraint, the way
  * institutional platforms (Topstep, Lucid) draw it. */
 .chart-organic .recharts-area-curve {
   shape-rendering: geometricPrecision;
 }
 
-/* Hover cursor — recharts renders it as .recharts-tooltip-cursor. A plain
+/* Hover cursor - recharts renders it as .recharts-tooltip-cursor. A plain
  * hairline guide: no glow, nothing competing with the marker dot. */
 .recharts-tooltip-cursor {
   filter: none;
 }
 
-/* Equity curve "draw in" reveal — the plotted area wipes left→right on mount /
+/* Equity curve "draw in" reveal - the plotted area wipes left→right on mount /
  * data change, on top of recharts' own line growth, for a hand-drawn feel. A
  * paired fade softens the leading edge so the curve appears to be *drawn* rather
  * than uncovered. Scoped to the area/line layers so axes/grid don't wipe. */
@@ -2090,16 +2090,16 @@ input[type="number"] {
   }
 }
 
-/* LE CURSEUR — la zone tactile n'est pas la piste.
+/* LE CURSEUR - la zone tactile n'est pas la piste.
  *
  * L'élément faisait 6px de haut : la hauteur du TRAIT. Sur téléphone, attraper
- * une poignée dans une bande de six pixels relève de la chance — mesuré, c'était
+ * une poignée dans une bande de six pixels relève de la chance - mesuré, c'était
  * la plus petite cible de tout le formulaire de trade.
  *
  * La boîte fait maintenant 28px et devient transparente ; c'est un
  * pseudo-élément qui peint la piste de 6px, centrée dedans. Le doigt a une
  * zone, l'œil garde le même trait fin. Les deux moteurs ont chacun leur
- * pseudo-élément, d'où la duplication — elle n'est pas décorative.
+ * pseudo-élément, d'où la duplication - elle n'est pas décorative.
  */
 input[type="range"] {
   -webkit-appearance: none;
@@ -2152,7 +2152,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
 .auth-orb {
   display: none !important;
 }
-/* Continuously animating 80px blurs are a GPU drain on phones — freeze them
+/* Continuously animating 80px blurs are a GPU drain on phones - freeze them
  * on small screens and for users who prefer reduced motion. */
 @media (max-width: 767px), (prefers-reduced-motion: reduce) {
   .auth-orb {
@@ -2160,7 +2160,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   }
 }
 
-/* ══ LA BARRE MOBILE — LE DOCK À ENCOCHE ══
+/* ══ LA BARRE MOBILE - LE DOCK À ENCOCHE ══
  *
  * Une pilule de verre détachée du bord, presque opaque : le contenu qui
  * défile dessous ne la traverse plus, il s'y estompe. Au-dessus de l'onglet
@@ -2168,7 +2168,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
  * l'onglet actif devient une bulle assise dedans.
  *
  * La position de l'encoche (`--dock-x`) est posée par `MobileNav` sur la
- * barre, d'après le bouton ouvert — même principe que la pastille du dock
+ * barre, d'après le bouton ouvert - même principe que la pastille du dock
  * du haut.
  *
  * Le voile en dégradé sous la barre dissout la dernière ligne avant le bord.
@@ -2191,13 +2191,13 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   background: var(--tv-glass-fill-solid);
   box-shadow: var(--tv-glass-specular), var(--tv-glass-shadow);
 }
-/* L'ENCOCHE — un anneau de la couleur du fond autour de la bulle de
+/* L'ENCOCHE - un anneau de la couleur du fond autour de la bulle de
    l'onglet ouvert : la barre s'interrompt sur trois pixels, la bulle se
    pose dans la découpe. Aucun élément à positionner, donc aucun coin cassé
    quand l'onglet ouvert est le premier ou le dernier. */
 
 /* Bulles flottantes (dock Jarvis + pilule sous-comptes) : la MÊME surface que
-   la barre de navigation — même dégradé (opacité renforcée), même liseré
+   la barre de navigation - même dégradé (opacité renforcée), même liseré
    accent, mêmes ombres internes, même blur. La forme est posée sur l'élément
    (rounded-full = pilule, comme la nav). */
 .float-shell {
@@ -2223,7 +2223,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   -webkit-tap-highlight-color: transparent;
 }
 /* La case de l'icône : 40 px, transparente au repos. Sa taille ne change
-   pas quand l'onglet s'ouvre — le libellé ne saute donc jamais. */
+   pas quand l'onglet s'ouvre - le libellé ne saute donc jamais. */
 .bottom-nav-orb {
   display: grid;
   height: 40px;
@@ -2249,7 +2249,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
   outline-offset: -2px;
 }
-/* L'ONGLET OUVERT — une bulle de verre remontée dans l'encoche, icône à
+/* L'ONGLET OUVERT - une bulle de verre remontée dans l'encoche, icône à
    l'accent, libellé en blanc. Un état qui se lit d'un coup d'œil, sans trait
    décoratif ni lueur. */
 .bottom-nav-item-on {
@@ -2268,7 +2268,7 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   transform: translateY(-9px) var(--tv-press);
 }
 
-/* L'AJOUT — LE bouton d'action de la barre : un carré adouci plein, à
+/* L'AJOUT - LE bouton d'action de la barre : un carré adouci plein, à
    l'accent, icône blanche. Même hauteur que les onglets, au centre exact :
    le pouce le trouve sans regarder. Aucune ombre colorée, aucun anneau. */
 .bottom-nav-add {
@@ -2294,7 +2294,7 @@ button:active > .bottom-nav-add {
   transform: var(--tv-press);
 }
 
-/* Setup-quality stars — soft amber glow + spring pop on select */
+/* Setup-quality stars - soft amber glow + spring pop on select */
 .star-btn {
   transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -2312,10 +2312,10 @@ button:active > .bottom-nav-add {
   transform: scale(0.98);
 }
 
-/* Squelettes de chargement — un reflet balaie la plaque pendant le chargement.
+/* Squelettes de chargement - un reflet balaie la plaque pendant le chargement.
  * Le reflet est un pseudo-élément déplacé par `transform` : le compositeur
  * l'anime seul. Animer `background-position` repeignait chaque squelette à
- * chaque image — une page entière de squelettes, c'était un repeint plein
+ * chaque image - une page entière de squelettes, c'était un repeint plein
  * écran soixante fois par seconde sur un téléphone. */
 /* Plus de gris qui scintille (2026-11-15) : la plaque réserve la place et
    ne peint rien ; le contenu arrive d'un seul geste. */
@@ -2344,13 +2344,13 @@ button:active > .bottom-nav-add {
   }
 }
 /* Le reflet se cale sur sa plaque ; une plaque déjà positionnée (`absolute`,
-   `fixed`) garde sa position — la règle n'est pas dans un @layer et
+   `fixed`) garde sa position - la règle n'est pas dans un @layer et
    l'emporterait sur l'utilitaire. */
 .skeleton:not(.absolute):not(.fixed) {
   position: relative;
 }
 
-/* Jarvis "thinking" — trois points qui ondulent pendant que l'IA réfléchit. */
+/* Jarvis "thinking" - trois points qui ondulent pendant que l'IA réfléchit. */
 .thinking-dot {
   width: 6px;
   height: 6px;
@@ -2501,7 +2501,7 @@ button:active > .bottom-nav-add {
   }
 }
 
-/* Confettis de confirmation d'abonnement — purement transform/opacity (GPU),
+/* Confettis de confirmation d'abonnement - purement transform/opacity (GPU),
  * chaque pièce ne fait que tomber et tourner. `top:-8vh` : sorti de l'écran +
  * penché pour que la chute commence déjà orientée. */
 .confetti-piece {
@@ -2727,7 +2727,7 @@ svg.lucide {
 /* ── shared button system ── */
 /* These classes are used by <Button variant="primary|ghost"> across the
  * entire app (not just the landing page). They MUST live in the global
- * stylesheet so authenticated pages — which never load landing.css —
+ * stylesheet so authenticated pages - which never load landing.css -
  * still get the correct styling. */
 .btn-primary {
   position: relative;
@@ -2739,7 +2739,7 @@ svg.lucide {
   font-size: 0.875rem;
   font-weight: 600;
   letter-spacing: -0.005em;
-  /* LIQUID — un RECTANGLE ADOUCI PLEIN, pas une pilule : l'action se lit
+  /* LIQUID - un RECTANGLE ADOUCI PLEIN, pas une pilule : l'action se lit
      comme un objet solide (retour du propriétaire sur maquette). Les pilules
      restent aux sélecteurs (segmented, compte, puces). */
   border-radius: var(--radius-md);
@@ -2863,7 +2863,7 @@ svg.lucide {
   position: relative;
 }
 
-/* ══ L'ACTION RONDE — `ActionButton` (shared/ui) ══
+/* ══ L'ACTION RONDE - `ActionButton` (shared/ui) ══
  * La rangée d'actions de Revolut : un disque de 52px et son libellé dessous.
  * Le disque `primary` est le seul plein (accent, icône blanche) ; les autres
  * sont des plaques. Pression = 0,97, rien d'autre ne bouge. */
@@ -2957,7 +2957,7 @@ svg.lucide {
   white-space: nowrap;
 }
 
-/* App-shell ambient orbs: static — the animated orb-float behind a
+/* App-shell ambient orbs: static - the animated orb-float behind a
  * backdrop-blur sidebar forces a GPU repaint every frame, which is the
  * cause of the navbar "saccadé" on F5. Keeping them static preserves
  * the ambient glow without the repaint cost. */
@@ -2973,17 +2973,17 @@ svg.lucide {
  * semantic tokens above, so retinting a theme retints every one of them.
  * ══════════════════════════════════════════════════════════════════════ */
 
-/* L2 — primary surface. The default panel: a card, a section, a list. */
+/* L2 - primary surface. The default panel: a card, a section, a list. */
 .tv-l2 {
   background: var(--tv-surface-1);
   border: 1px solid var(--tv-border);
 }
-/* L3 — secondary surface. A panel INSIDE a panel: a row, a nested tile. */
+/* L3 - secondary surface. A panel INSIDE a panel: a row, a nested tile. */
 .tv-l3 {
   background: var(--tv-surface-2);
   border: 1px solid var(--tv-border);
 }
-/* L4 — interactive rest state. Buttons, chips, toggles at rest. */
+/* L4 - interactive rest state. Buttons, chips, toggles at rest. */
 .tv-l4 {
   background: var(--tv-surface-3);
   border: 1px solid var(--tv-border-strong);
@@ -2993,7 +2993,7 @@ svg.lucide {
   border-color: var(--tv-border);
 }
 
-/* Interactive feedback contract — one press/hover language for everything
+/* Interactive feedback contract - one press/hover language for everything
    that responds to a pointer. Transform + colour only: never layout. */
 .tv-interactive {
   transition:
@@ -3011,7 +3011,7 @@ svg.lucide {
   transform: scale(0.97);
 }
 
-/* Focus — visible, themed, and identical on every focusable surface. It is an
+/* Focus - visible, themed, and identical on every focusable surface. It is an
    accessibility contract, not a style choice, so it is defined once. */
 .tv-interactive:focus-visible,
 button:focus-visible,
@@ -3022,7 +3022,7 @@ a:focus-visible,
   border-radius: var(--radius-md);
 }
 
-/* Numeric role — prices, R, P&L. Tabular so digits never jitter as values
+/* Numeric role - prices, R, P&L. Tabular so digits never jitter as values
    change, slightly tightened so long figures stay compact. */
 .tv-num {
   font-variant-numeric: tabular-nums;
@@ -3031,7 +3031,7 @@ a:focus-visible,
 }
 
 /* ══════════════════════════════════════════════════════════════════════
- * LE RAIL DE NAVIGATION — L'INDEX
+ * LE RAIL DE NAVIGATION - L'INDEX
  *
  * Un panneau de verre pleine hauteur, structuré comme le sommaire d'un
  * terminal : les sections sont numérotées, celle qui est active déploie ses
@@ -3459,7 +3459,7 @@ a:focus-visible,
 
 /* La pastille de chevron du sélecteur de compte, quand le rail est plié.
    Elle mord sur l'angle du disque et porte un anneau de la couleur du rail à
-   cet endroit — c'est ce qui la détache du disque sans dessiner de bordure. */
+   cet endroit - c'est ce qui la détache du disque sans dessiner de bordure. */
 .acc-caret {
   position: absolute;
   right: -2px;
@@ -3483,13 +3483,13 @@ a:focus-visible,
 /* ══ LA FENÊTRE DE CONTENU ══
  *
  * Le pendant du rail : une plaque neutre, elle aussi arrondie et détachée.
- * Les deux flottent côte à côte sur le fond de la page — c'est ce qui crée
+ * Les deux flottent côte à côte sur le fond de la page - c'est ce qui crée
  * la séparation nette que le rail seul ne suffisait pas à produire.
  * Sur mobile, pas de cadre : l'écran est trop étroit pour s'offrir une
  * marge, le contenu va d'un bord à l'autre. */
 @media (min-width: 768px) {
   .app-frame {
-    /* LIQUID — plus de fenêtre. Le contenu se pose directement sur le papier
+    /* LIQUID - plus de fenêtre. Le contenu se pose directement sur le papier
        peint : ce sont les cartes qui font les plans, pas un cadre autour
        d'elles. Le rayon reste pour rogner proprement le défilement. */
     background: transparent;
@@ -3505,7 +3505,7 @@ a:focus-visible,
  * Elle est relevée telle quelle sur la page Calculatrice de lot, qui est la
  * seule du produit à tenir un système complet. Trois partis pris s'y lisent :
  *
- *   1. TOUT est petit. Le plus gros TEXTE de la page fait 14px — c'est son
+ *   1. TOUT est petit. Le plus gros TEXTE de la page fait 14px - c'est son
  *      titre de carte. Rien au-dessus. Ce qui est gros, ce sont les CHIFFRES,
  *      et eux seuls : c'est ce qui fait qu'on lit d'abord la donnée.
  *   2. TOUT est sourd. Le blanc est réservé aux titres et aux valeurs ; la
@@ -3515,11 +3515,11 @@ a:focus-visible,
  *
  * Les classes ci-dessous nomment ces rôles. Comme `.tv-label` et `.tv-figure`,
  * elles ne fixent pas de couleur quand celle-ci porte un sens (un titre est
- * blanc, une prose d'avertissement est ambre) — sauf pour les rôles dont la
+ * blanc, une prose d'avertissement est ambre) - sauf pour les rôles dont la
  * teinte EST la définition (`.tv-hint` est sourde par nature).
  * ══════════════════════════════════════════════════════════════════════ */
 
-/* 14px — le titre. C'est le plafond du texte dans le produit. */
+/* 14px - le titre. C'est le plafond du texte dans le produit. */
 .tv-title {
   font-size: var(--tv-t-body);
   font-weight: 700;
@@ -3528,7 +3528,7 @@ a:focus-visible,
   color: var(--tv-text-primary);
 }
 
-/* 12px — la prose. Une explication, une phrase d'aide, un état vide.
+/* 12px - la prose. Une explication, une phrase d'aide, un état vide.
    `leading-relaxed` n'est pas décoratif : c'est ce qui rend trois lignes de
    12px lisibles d'un coup d'œil plutôt qu'un pavé. */
 .tv-prose {
@@ -3536,7 +3536,7 @@ a:focus-visible,
   line-height: 1.6;
 }
 
-/* 10px — la mention. Sous un titre, sous un champ : le détail qu'on lit une
+/* 10px - la mention. Sous un titre, sous un champ : le détail qu'on lit une
    fois puis qu'on ignore. Sourde par définition. */
 .tv-hint {
   font-size: var(--tv-t-micro);
@@ -3544,14 +3544,14 @@ a:focus-visible,
   color: var(--tv-text-muted);
 }
 
-/* 11px — le libellé de ligne. La colonne de gauche d'une liste clé/valeur,
+/* 11px - le libellé de ligne. La colonne de gauche d'une liste clé/valeur,
    en face d'un `.tv-figure`. */
 .tv-row-label {
   font-size: 11px;
   color: var(--tv-text-muted);
 }
 
-/* Le libellé LARGE — la légende posée sous un chiffre héros (« LOTS »,
+/* Le libellé LARGE - la légende posée sous un chiffre héros (« LOTS »,
    « CONTRATS »). Son approche très ouverte n'est pas un caprice : sous un
    nombre de 60px, un libellé serré se lit comme une rature. */
 .tv-label-wide {
@@ -3569,14 +3569,14 @@ a:focus-visible,
  *
  * Elle remplace ~85 appels à `bg-gradient-to-r from-cyan-500 to-teal-500` et
  * ses variantes. Le dégradé posait deux problèmes bien réels :
- *   • il était CODÉ EN DUR sur la rampe cyan/teal — donc la moitié des
+ *   • il était CODÉ EN DUR sur la rampe cyan/teal - donc la moitié des
  *     boutons de l'application ignorait le thème actif ;
  *   • du blanc sur du vert vif plafonne à 2,3:1. Le libellé du bouton le plus
  *     important du produit était le texte le moins lisible de l'écran. Le
  *     texte quasi noir sur le même vert donne 8,4:1.
  */
 /* La surface d'action : même vert, même blanc que `.btn-primary`. Toute pièce
-   pleine qui déclenche quelque chose la porte — bouton, pastille de
+   pleine qui déclenche quelque chose la porte - bouton, pastille de
    confirmation, bascule engagée. C'est ce qui fait que le vert PLEIN veut dire
    « ceci agit », et rien d'autre. */
 .tv-accent-fill {
@@ -3588,7 +3588,7 @@ a:focus-visible,
  *
  * Voir `src/app/features/billing/PrixAnime.tsx` pour le pourquoi. Ici, la
  * mécanique : une fenêtre de la hauteur d'une ligne, deux valeurs empilées
- * au même endroit, et un seul geste — `fade-in-up` paramétré en direction.
+ * au même endroit, et un seul geste - `fade-in-up` paramétré en direction.
  *
  * `--prix-de` / `--prix-vers` portent le SENS : un prix qui baisse fait
  * tomber le nouveau chiffre d'en haut, un prix qui monte le fait monter d'en
@@ -3628,7 +3628,7 @@ a:focus-visible,
   }
 }
 /* Mouvement réduit : la valeur sortante n'a pas d'animation, donc pas de
-   `animationend` pour la retirer — elle resterait empilée derrière la bonne.
+   `animationend` pour la retirer - elle resterait empilée derrière la bonne.
    Elle ne s'affiche tout simplement pas. */
 @media (prefers-reduced-motion: reduce) {
   .prix-anime-sort {
@@ -3668,7 +3668,7 @@ a:focus-visible,
 
    Mais ces variables vivent sur la racine, donc elles descendent aussi sur
    la vitrine, sur `/pricing`, sur les pages légales et sur les écrans
-   d'erreur — des pages qui ne sont pas « son » espace de travail mais la
+   d'erreur - des pages qui ne sont pas « son » espace de travail mais la
    MARQUE. Un visiteur arrivait sur une page de vente orange parce qu'un
    réglage pris trois semaines plus tôt dans un tableau de bord était encore
    en mémoire locale. L'identité d'un produit ne se négocie pas avec la
@@ -3685,13 +3685,13 @@ a:focus-visible,
 
    `--tv-cta` est verrouillé à `oklch(0.52 …)` : une luminosité choisie pour
    qu'un bouton tienne dans un tableau de bord dense sans crier. Sur une page
-   de vente noire où il est le seul objet coloré, ce même vert est terne — et
+   de vente noire où il est le seul objet coloré, ce même vert est terne - et
    la vitrine l'avait déjà contourné en repeignant `.btn-primary` à la main
    avec `--tv-accent`.
 
    On supprime le contournement en traitant la cause : ici, la rampe d'action
-   EST l'émeraude clair. Tout ce qui est plein et agit — `.btn-primary`,
-   `.tv-accent-fill`, une pastille active — devient donc le bouton
+   EST l'émeraude clair. Tout ce qui est plein et agit - `.btn-primary`,
+   `.tv-accent-fill`, une pastille active - devient donc le bouton
    « Get Started », sans qu'aucun composant n'ait à le savoir. C'est ce qui
    rend `PricingPlans` cohérent sur les deux surfaces d'un seul coup : vert
    de marque sur `/pricing`, accent du thème dans la page d'abonnement. */
@@ -3785,7 +3785,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  *
  * Petites capitales espacées : le vocabulaire d'étiquetage de Topstep
  * (« BAL: », « MLL: », « RPNL: ») et de Lucid (« START », « TARGET »,
- * « EOD DRAWDOWN »). Un libellé n'est pas une phrase — il NOMME la case, et
+ * « EOD DRAWDOWN »). Un libellé n'est pas une phrase - il NOMME la case, et
  * doit pouvoir être ignoré une fois qu'on sait ce qu'il y a dedans.
  *
  * Les valeurs viennent de la page Calculatrice de lot, qui est la référence
@@ -3798,7 +3798,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * classe l'écraserait silencieusement. */
 .tv-label {
   /* Un libellé est du texte, pas un chiffre : il reste dans Inter, la voix de
-     l'interface — petites capitales grasses et espacées. */
+     l'interface - petites capitales grasses et espacées. */
   font-family: var(--font-lucid);
   font-size: var(--tv-t-micro);
   font-weight: 700;
@@ -3817,11 +3817,11 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * scroll position, filters and expanded rows survive the transition.
  * ══════════════════════════════════════════════════════════════════════ */
 .page-in {
-  /* UN SEUL MOUVEMENT PAR CHANGEMENT DE PAGE — un fondu, sans déplacement.
+  /* UN SEUL MOUVEMENT PAR CHANGEMENT DE PAGE - un fondu, sans déplacement.
      L'enveloppe montait de 10 px sur 260 ms PENDANT que chaque carte de la
      page montait de 6 px sur 150 ms (`animate-fade-in-up`) : deux courses de
      longueurs et de durées différentes, additionnées. Le contenu arrivait,
-     s'arrêtait presque, puis finissait sa course — un geste en deux temps,
+     s'arrêtait presque, puis finissait sa course - un geste en deux temps,
      lu comme un « zoom » qui s'y reprend. `fade-in-up` reste LA seule entrée
      (skill motion) ; l'enveloppe ne fait plus que fondre.
 
@@ -3836,7 +3836,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 
-/* Value change — a number that just updated pulses its own colour for a beat.
+/* Value change - a number that just updated pulses its own colour for a beat.
    No layout, no movement: the eye is drawn to WHAT changed, not to motion. */
 @keyframes valueTick {
   from {
@@ -3850,7 +3850,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   animation: valueTick var(--tv-dur-4) var(--tv-ease-out);
 }
 
-/* Confirmation — the micro-acknowledgement for a completed checklist item,
+/* Confirmation - the micro-acknowledgement for a completed checklist item,
    a saved trade, a reached goal. One spring, 320ms, then gone. */
 @keyframes confirmPop {
   0% {
@@ -3897,7 +3897,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * `transform` compose sur le GPU et ne touche à rien d'autre.
  */
 
-/* ── Onglets de section — CONTRÔLE SEGMENTÉ ──
+/* ── Onglets de section - CONTRÔLE SEGMENTÉ ──
  * Un cadre unique, des pastilles dedans, celle qui est active posée sur une
  * surface pleine. L'ancienne version était une rangée soulignée : à côté de la
  * barre latérale, qui pose déjà des lignes actives, ça faisait deux grammaires
@@ -3906,14 +3906,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 /* Le contrôle segmenté n'existe QU'À PARTIR DE md. Sous ce seuil, c'est le
    sélecteur (`.section-picker`) qui prend le relais. La bascule vit ici et non
    en utilitaire : `display` déclaré dans une règle non calquée bat un
-   `hidden` de Tailwind, qui vit dans une couche — la rangée restait donc
+   `hidden` de Tailwind, qui vit dans une couche - la rangée restait donc
    visible sous le sélecteur. */
 /* Les onglets de section apparaissent à `lg`, pas à `md`. Sur tablette le
    rail prend déjà ~230px : les cinq onglets de Préparation demandaient 249px
    de plus que la fenêtre. En dessous, c'est le sélecteur compact (le même
    menu que sur téléphone) qui porte la navigation. */
 .section-tabs {
-  /* LIQUID — le segmented d'iOS en version « solide » : une piste creuse
+  /* LIQUID - le segmented d'iOS en version « solide » : une piste creuse
      (plate-0) et une pastille pleine posée dedans, rayons concentriques
      (14 dehors, 11 dedans). */
   display: none;
@@ -3931,7 +3931,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 .section-tabs-row {
   /* `min-width: 0` : sans lui, la rangée (élément flex) ne descend jamais
-     sous la largeur de ses onglets — son défilement interne ne s'enclenchait
+     sous la largeur de ses onglets - son défilement interne ne s'enclenchait
      pas, et c'est la fenêtre de contenu entière qui débordait. */
   min-width: 0;
   display: flex;
@@ -3977,7 +3977,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   color: var(--tv-text-primary);
   background-color: var(--tv-plate-2);
 }
-/* L'onglet actif est une pastille CLAIRE sur un cadre sombre — la grammaire
+/* L'onglet actif est une pastille CLAIRE sur un cadre sombre - la grammaire
    d'un contrôle segmenté (macOS, Linear, Lucid), pas d'un bouton allumé. Il se
    lit par le contraste, comme un onglet de classeur, et n'a donc besoin ni de
    teinte d'accent ni d'ombre colorée. */
@@ -4006,14 +4006,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * La différence n'est pas cosmétique. L'animation par défaut d'un graphe
  * interpole les VALEURS : entre deux périodes, chaque point glisse vers sa
  * nouvelle hauteur et la courbe se tord d'une forme à l'autre. On lit une
- * déformation, c'est-à-dire une information fausse — un mouvement qui n'a
+ * déformation, c'est-à-dire une information fausse - un mouvement qui n'a
  * jamais eu lieu dans le compte. Ici la géométrie finale est posée d'emblée et
  * seule sa RÉVÉLATION bouge : ce qu'on voit avancer, c'est un stylo.
  *
  * `scaleX` sur un rectangle de masque, et rien d'autre : c'est une propriété
  * que le compositeur prend en charge, donc aucune reprise de mise en page,
  * aucun recalcul de chemin à chaque frame. 780ms sur une décélération franche
- * — assez pour qu'on voie le geste, assez court pour ne jamais attendre.
+ * - assez pour qu'on voie le geste, assez court pour ne jamais attendre.
  */
 .eq-draw {
   transform-box: fill-box;
@@ -4042,16 +4042,16 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 /* ══ LE DÉFILEMENT HORIZONTAL, QUI SE VOIT ══
  *
  * Une table de sept colonnes fait 640px : sur un téléphone de 390, elle
- * défile dans sa boîte. C'est le bon comportement — mais RIEN ne le disait.
+ * défile dans sa boîte. C'est le bon comportement - mais RIEN ne le disait.
  * La table était coupée net au bord droit de la carte, ce qui se lit comme
  * une mise en page cassée, pas comme « il y a la suite ».
  *
  * L'ombre de défilement ci-dessous est la recette classique à quatre couches,
  * et son astuce tient dans `background-attachment` :
  *
- *   • les deux VOILES sont en `scroll` — ils restent collés aux bords de la
+ *   • les deux VOILES sont en `scroll` - ils restent collés aux bords de la
  *     boîte, quel que soit le défilement ;
- *   • les deux MASQUES sont en `local` — ils défilent AVEC le contenu.
+ *   • les deux MASQUES sont en `local` - ils défilent AVEC le contenu.
  *
  * Au repos à gauche, le masque de gauche est posé sur le voile de gauche et
  * l'efface ; dès qu'on défile, il part avec le contenu et découvre le voile.
@@ -4082,7 +4082,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * icône-seule qui défile, c'est six cibles ambiguës dont la moitié sort de
  * l'écran ; le sélecteur dit où l'on est, en toutes lettres, et ouvre la liste
  * complète d'un appui. Il a la hauteur d'une cible tactile pleine et la même
- * matière que les cartes du produit — ce n'est pas un contrôle à part, c'est
+ * matière que les cartes du produit - ce n'est pas un contrôle à part, c'est
  * une ligne de la page.
  */
 .section-picker {
@@ -4090,7 +4090,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   align-items: center;
   gap: 0.625rem;
   /* Largeur FIXE (plafonnée) : le sélecteur ne rétrécit plus quand la page
-     pose ses actions à droite — même taille sur toutes les pages. */
+     pose ses actions à droite - même taille sur toutes les pages. */
   width: min(100%, 17.5rem);
   height: 2.75rem;
   padding: 0 0.875rem;
@@ -4128,7 +4128,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   font-weight: 600;
   color: var(--tv-text-primary);
 }
-/* Le sélecteur n'existe QUE sous md — au-dessus, c'est le contrôle segmenté.
+/* Le sélecteur n'existe QUE sous md - au-dessus, c'est le contrôle segmenté.
    La bascule vit ici, APRÈS la règle de base : à spécificité égale c'est la
    dernière déclarée qui gagne. Et elle vit en CSS plutôt qu'en `md:hidden`
    parce qu'un `display` déclaré hors couche bat un utilitaire Tailwind, qui
@@ -4143,8 +4143,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
  * 380px, revient à partir de md).
  *
  * L'onglet actif PULSAIT en boucle, indéfiniment, tant que la page restait
- * ouverte. C'était le gadget le plus coûteux du produit — un contrôle qui
- * s'agite en permanence pour dire ce que sa couleur dit déjà — et le premier
+ * ouverte. C'était le gadget le plus coûteux du produit - un contrôle qui
+ * s'agite en permanence pour dire ce que sa couleur dit déjà - et le premier
  * à disparaître. Il est actif, il est plus clair : c'est tout. */
 @media (max-width: 767px) {
   .section-tab {
@@ -4193,8 +4193,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    ══════════════════════════════════════════════════════════════════════════
 
    Le rapport mensuel n'est pas une carte de plus : c'est un DOCUMENT. Il en a
-   donc la grammaire — des sections séparées par un filet, une largeur de
-   lecture, des chiffres alignés — et il s'imprime (voir `@media print` en bas
+   donc la grammaire - des sections séparées par un filet, une largeur de
+   lecture, des chiffres alignés - et il s'imprime (voir `@media print` en bas
    de ce fichier), ce qui interdit deux facilités du web sombre :
 
      • pas de texte posé SUR une teinte (la barre passe sous le texte, jamais
@@ -4204,7 +4204,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    ────────────────────────────────────────────────────────────────────────── */
 
 /* LES TROIS COULEURS DE LA DONNÉE. Une seule déclaration pour l'écran ET le
-   papier — c'est ce qui permet à la feuille d'impression de ne retoucher que
+   papier - c'est ce qui permet à la feuille d'impression de ne retoucher que
    ces trois règles au lieu de courir après des classes utilitaires. */
 .rp-pos {
   color: var(--tv-chart-green);
@@ -4225,7 +4225,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   background: var(--tv-text-muted);
 }
 
-/* LA SECTION — l'unité du document. Le filet ne sépare que deux sections
+/* LA SECTION - l'unité du document. Le filet ne sépare que deux sections
    voisines : la première n'en porte pas, sinon elle doublerait le bord de la
    feuille. */
 .rp-section {
@@ -4271,7 +4271,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   border-radius: 999px;
 }
 
-/* LE DÉBRIEF — du texte courant, sans encadré ni filet. */
+/* LE DÉBRIEF - du texte courant, sans encadré ni filet. */
 .rp-debrief {
   font-size: 0.875rem;
   line-height: 1.65;
@@ -4291,7 +4291,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    transparent : à l'écran, seule la vue choisie s'affiche ; sur le papier,
    toutes. Le filet de tête de chaque vue est repris ici, puisque
    l'enveloppe coupe la relation de fratrie avec la section précédente. */
-/* La note « chiffres provisoires » : sur le papier seulement — à l'écran,
+/* La note « chiffres provisoires » : sur le papier seulement - à l'écran,
    la pastille « en cours » du verdict la porte déjà. */
 .rp-section.rp-provisional.rp-print-only {
   display: none;
@@ -4324,13 +4324,13 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   L'IMPRESSION  —  « Enregistrer au format PDF »
+   L'IMPRESSION  -  « Enregistrer au format PDF »
    ══════════════════════════════════════════════════════════════════════════
 
    Le rapport mensuel s'exporte en PDF sans aucune bibliothèque : le bouton
    appelle `window.print()`, et c'est cette feuille de style qui transforme
    l'application en document A4. Le PDF obtenu contient du VRAI TEXTE (il se
-   sélectionne, se cherche, se lit à l'écran d'un lecteur) — une capture
+   sélectionne, se cherche, se lit à l'écran d'un lecteur) - une capture
    d'image aurait pesé dix fois plus pour un résultat flou.
 
    TROIS RÈGLES SUFFISENT À SORTIR LA FEUILLE DE SA COQUE.
@@ -4339,7 +4339,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
       La règle générique ci-dessous se lit : pour tout élément qui CONTIENT la
       feuille, masquer ceux de ses enfants qui ne la contiennent pas et ne
       sont pas elle. Appliquée à chaque niveau, elle élague récursivement le
-      rail, la barre de tête, la navigation mobile, les FAB et les portails —
+      rail, la barre de tête, la navigation mobile, les FAB et les portails -
       sans que ce fichier ait à connaître un seul de leurs noms de classe.
 
    2. « Les ancêtres cessent d'être des fenêtres. »
@@ -4352,7 +4352,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
       Le PDF garde l'identité du produit : fond sombre, nappes d'accent très
       diffuses, émeraude du CTA pour ce qui gagne, rouge pour ce qui perd.
       `print-color-adjust: exact` sur la racine et la feuille empêche le
-      navigateur d'effacer les fonds au nom de l'économie d'encre — sans
+      navigateur d'effacer les fonds au nom de l'économie d'encre - sans
       lui, on retrouverait du texte clair sur du blanc. Une couverture ouvre
       le document ; chaque section reste d'un seul tenant sur sa page.
    ────────────────────────────────────────────────────────────────────────── */
@@ -4368,7 +4368,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 
 @media print {
   /* Le FOND DE PAGE vit ici, pas sur `html` : Chromium ne peint jamais le
-     fond de la racine dans la marge de page — mesuré, les quatre bords du PDF
+     fond de la racine dans la marge de page - mesuré, les quatre bords du PDF
      sortaient blancs autour d'une feuille sombre. `@page { background }` est
      le seul fond qui couvre la page entière, marges comprises, et il est
      imprimé même quand « graphiques d'arrière-plan » est décoché. */
@@ -4378,12 +4378,12 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     background: #0a0b0d;
   }
 
-  /* 1 — l'élagage récursif */
+  /* 1 - l'élagage récursif */
   :has(.tv-print-sheet) > *:not(.tv-print-sheet):not(:has(.tv-print-sheet)) {
     display: none !important;
   }
 
-  /* 2 — les ancêtres redeviennent des blocs */
+  /* 2 - les ancêtres redeviennent des blocs */
   *:has(.tv-print-sheet) {
     display: block !important;
     position: static !important;
@@ -4402,7 +4402,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     backdrop-filter: none !important;
   }
 
-  /* 3 — le papier TradeVault : `@page` porte le fond des marges, la racine
+  /* 3 - le papier TradeVault : `@page` porte le fond des marges, la racine
      celui de la zone de contenu, la feuille ses nappes d'accent. Le sélecteur
      porte `:has()` pour peser plus lourd que l'élagage (2), qui remettait
      sinon `background: none` sur `html` et `body`. */
@@ -4433,7 +4433,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
-    /* UNE seule lueur, en haut à droite — la signature de la vitrine. La
+    /* UNE seule lueur, en haut à droite - la signature de la vitrine. La
        seconde, en bas à gauche, en faisait une nappe décorative. */
     background:
       radial-gradient(55% 22% at 100% 0%, rgba(255, 255, 255, 0.07), transparent 72%), #0a0b0d !important;
@@ -4475,8 +4475,8 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   /* ── LA DENSITÉ DU PAPIER ──
      La feuille imprimée fait ~700px de large : les points de rupture `md`
      n'y jouent jamais, et tout retombe sur la mise en page du téléphone.
-     La taille de base descend à 13px — tout ce qui est en rem suit d'un
-     seul geste — et les grilles du papier sont fixées ici. */
+     La taille de base descend à 13px - tout ce qui est en rem suit d'un
+     seul geste - et les grilles du papier sont fixées ici. */
   html:has(.tv-print-sheet) {
     font-size: 13px !important;
   }
@@ -4597,7 +4597,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    `<input type="date">` et `<input type="time">` ouvrent le widget NATIF du
    navigateur : sur Chrome, un calendrier et un minuteur BLANCS, avec la
    typographie et les couleurs du système, posés au milieu d'une application
-   noire. Aucune règle CSS ne les teinte — ils vivent hors du document. Le
+   noire. Aucune règle CSS ne les teinte - ils vivent hors du document. Le
    trader ouvre une date et reçoit la page d'un autre site.
 
    Ces classes habillent des remplaçants faits de DOM ordinaire
@@ -4606,7 +4606,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    ────────────────────────────────────────────────────────────────────────── */
 
 /* ══ LA VALIDATION DU MOIS (plan d'action) ══
- * Terminer les actions d'un mois ne produisait qu'un toast — la même bande
+ * Terminer les actions d'un mois ne produisait qu'un toast - la même bande
  * grise, au même endroit, que « trade enregistré ». Un jalon qu'on met quatre
  * semaines à atteindre mérite autre chose que l'accusé de réception d'un clic.
  *
@@ -4659,19 +4659,19 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LA TUILE KPI — LA RÈGLE DES CARTES STATIQUES
+   LA TUILE KPI - LA RÈGLE DES CARTES STATIQUES
    ══════════════════════════════════════════════════════════════════════════
 
    Le produit gonflait ses cartes d'information : une tuile « Avg RR » qui ne
    porte qu'un libellé, un chiffre et une légende occupait 86px de haut sur un
-   téléphone — la même hauteur qu'une carte qui contient un graphe, un menu et
+   téléphone - la même hauteur qu'une carte qui contient un graphe, un menu et
    trois actions. Sept de ces tuiles en tête d'Analytics, et l'écran entier
    partait avant la première information utile.
 
    La règle, appliquée partout : une carte qui n'a AUCUNE interaction est
    compacte. Elle n'a pas de survol (rien à survoler), pas de rayon de carte
    pleine (elle n'est pas une carte, c'est une case), et sa hauteur est celle
-   de son contenu — libellé, chiffre, mention. Ce qui grandit, ce sont les
+   de son contenu - libellé, chiffre, mention. Ce qui grandit, ce sont les
    surfaces qui contiennent une action, un graphe ou une vraie complexité.
 
    Mesuré : 86px → 54px sur téléphone, 96px → 66px sur desktop. Sept tuiles
@@ -4691,7 +4691,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     border-radius: 0.875rem;
   }
 }
-/* La variante CREUSE — la même case, posée DANS une carte. */
+/* La variante CREUSE - la même case, posée DANS une carte. */
 .tv-kpi-inset {
   background: var(--tv-plate-2);
   box-shadow: var(--tv-relief-sink);
@@ -4714,7 +4714,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 /* La rangée de cases. `auto-fit` avec un plancher de 108px : deux colonnes à
-   360px, trois à 520px, autant que ça tient ensuite — et JAMAIS de défilement
+   360px, trois à 520px, autant que ça tient ensuite - et JAMAIS de défilement
    horizontal, ce que `grid-auto-flow: column` aurait produit. */
 .tv-kpi-grid {
   display: grid;
@@ -4726,7 +4726,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
     gap: 0.625rem;
   }
 }
-/* Une rangée bornée à N colonnes — pour les grilles qui ont un compte exact. */
+/* Une rangée bornée à N colonnes - pour les grilles qui ont un compte exact. */
 .tv-kpi-grid-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -4777,19 +4777,19 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LA NAVIGATION SECONDAIRE — `.tv-subnav`
+   LA NAVIGATION SECONDAIRE - `.tv-subnav`
    ══════════════════════════════════════════════════════════════════════════
 
    `.section-tabs` est la navigation de SECTION (Analyse → Analytics, Rapports,
    Monte-Carlo) et disparaît sous 768px au profit d'un sélecteur. Il manquait
-   le cran du dessous : la navigation DANS une page — les parties d'un plan de
-   trading, les vues d'une simulation — qui doit exister sur téléphone aussi,
+   le cran du dessous : la navigation DANS une page - les parties d'un plan de
+   trading, les vues d'une simulation - qui doit exister sur téléphone aussi,
    parce que c'est elle qui évite d'empiler six sections dans un seul rouleau.
 
    Même grammaire que le contrôle segmenté (un cadre, des pastilles, l'active
    sur une plaque claire), mais visible à toutes les tailles et défilante quand
    elle déborde. Une seule différence assumée : la pastille active porte
-   l'accent en texte, parce qu'ici elle sélectionne un CONTENU, pas une page —
+   l'accent en texte, parce qu'ici elle sélectionne un CONTENU, pas une page -
    et que la barre latérale, qui pose déjà l'actif de la page, n'est pas dans
    le même plan de lecture. */
 .tv-subnav {
@@ -4858,7 +4858,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 
-/* Le compteur d'un onglet (nombre d'éléments) — jamais une pastille colorée :
+/* Le compteur d'un onglet (nombre d'éléments) - jamais une pastille colorée :
    un chiffre suffit, et six pastilles dans une rangée font un sapin. */
 .tv-subnav-count {
   font-variant-numeric: tabular-nums;
@@ -4871,7 +4871,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   color: var(--tv-highlight);
 }
 
-/* LA BARRE D'OUTILS DE PAGE — la ligne qui porte la navigation secondaire et
+/* LA BARRE D'OUTILS DE PAGE - la ligne qui porte la navigation secondaire et
    les commandes de la vue. Collante sous la barre de tête : sur une page de
    simulation ou de plan, on change de vue depuis n'importe quel point du
    défilement, sans remonter. */
@@ -4897,10 +4897,10 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LA FEUILLE ANCRÉE — `Sheet`
+   LA FEUILLE ANCRÉE - `Sheet`
    ══════════════════════════════════════════════════════════════════════════
    Un panneau qui entre par un BORD : les réglages d'une simulation, un
-   formulaire secondaire. Ce n'est pas une modale — il ne coupe pas la tâche,
+   formulaire secondaire. Ce n'est pas une modale - il ne coupe pas la tâche,
    il l'accompagne, et le contenu reste visible derrière lui. */
 @keyframes tv-sheet-right {
   from {
@@ -4932,14 +4932,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LA LIGNE DÉPLIABLE — `.tv-row-toggle`
+   LA LIGNE DÉPLIABLE - `.tv-row-toggle`
    ══════════════════════════════════════════════════════════════════════════
    Une ligne de liste qui OUVRE quelque chose. Elle se distingue d'une ligne
    morte par son survol et son chevron ; c'est le seul signal dont une liste a
    besoin pour dire « ceci répond au clic ». */
 /* Elle ne déclare NI `display` NI largeur : une règle non calquée bat les
    utilitaires Tailwind, et une ligne qui posait ici `display: flex` rendait
-   `block`, `grid` ou `w-full` inopérants au point d'appel — mesuré sur la
+   `block`, `grid` ou `w-full` inopérants au point d'appel - mesuré sur la
    liste des fuites, où la barre de part passait en élément flex de largeur
    nulle et disparaissait. Cette classe ne porte que le CONTRAT d'interaction ;
    la mise en page reste au point d'appel. */
@@ -4958,7 +4958,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   JARVIS — LE COPILOTE INTÉGRÉ
+   JARVIS - LE COPILOTE INTÉGRÉ
    ══════════════════════════════════════════════════════════════════════════
 
    Jarvis se rendait comme un widget greffé : un halo cyan flou de 30% derrière
@@ -4966,28 +4966,28 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    « coach en ligne », un dégradé cyan dans l'en-tête de la fenêtre. Trois
    effets qui contredisent les trois règles du système :
 
-     • « rien ne rayonne » — un halo flou est de la lumière simulée, et la
+     • « rien ne rayonne » - un halo flou est de la lumière simulée, et la
        profondeur du produit vient de la VALEUR de la plaque ;
-     • « la couleur est RARE » — le cyan marquait ici une identité, pas un état,
+     • « la couleur est RARE » - le cyan marquait ici une identité, pas un état,
        donc il ne désignait plus rien quand il marquait vraiment quelque chose ;
      • un point qui clignote en permanence est un appel à l'attention pour une
        information qui n'en demande aucune (le coach est toujours en ligne).
 
    Ce que Jarvis garde : sa marque, sa place, son rôle. Ce qu'il perd : les
-   effets. Les classes ci-dessous nomment les trois surfaces de Jarvis — le
-   module fixe, la fenêtre, ses bandes — pour qu'aucune ne se redessine à la
+   effets. Les classes ci-dessous nomment les trois surfaces de Jarvis - le
+   module fixe, la fenêtre, ses bandes - pour qu'aucune ne se redessine à la
    main dans un composant. */
 
 /* ── LE MODULE FIXE ────────────────────────────────────────────────────────
    Discret au repos, net quand il est actif. Au repos c'est du chrome : la
    plaque flottante du produit, un liseré, un texte sourd. Ouvert, il porte le
-   liseré d'accent — le MÊME signal d'état actif que la navigation. */
+   liseré d'accent - le MÊME signal d'état actif que la navigation. */
 .tv-jarvis-dock {
   display: inline-flex;
   align-items: center;
   background: var(--tv-plate-2);
   /* Le liseré est un cran PLUS FORT que celui d'une carte. Ce module flotte
-     au-dessus de la page — il ne s'y pose pas —, et un liseré de carte sur une
+     au-dessus de la page - il ne s'y pose pas -, et un liseré de carte sur une
      plaque flottante donne exactement l'impression d'une vignette collée. */
   border: 1px solid var(--tv-border-strong);
   box-shadow: var(--tv-elev-3);
@@ -5015,7 +5015,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    Elle portait un glyphe SOURD sur une plaque sourde : gris sur gris, ce qui
    ne se lit pas comme « discret » mais comme « désactivé ». Discret, c'est
    petit et sans effet ; désactivé, c'est sans contraste. Le sigle passe donc
-   en texte PRIMAIRE, et la plaque garde un liseré d'accent en creux — un
+   en texte PRIMAIRE, et la plaque garde un liseré d'accent en creux - un
    filet, pas une lueur : il signe la surface IA sans lui donner l'à-plat
    d'accent, qui reste au bouton d'action principal (le « + » de la barre
    basse, seul aplat saturé de l'écran mobile). */
@@ -5030,7 +5030,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   transition-duration: var(--tv-dur-2);
   transition-timing-function: var(--tv-ease);
 }
-/* OUVERT : là, l'à-plat est justifié — c'est un ÉTAT, et c'est le seul moment
+/* OUVERT : là, l'à-plat est justifié - c'est un ÉTAT, et c'est le seul moment
    où ce module en porte un. */
 .tv-jarvis-mark-on {
   background: var(--tv-cta);
@@ -5051,7 +5051,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 
-/* Les bandes de la fenêtre — en-tête et pied. Fines, sans dégradé : une bande
+/* Les bandes de la fenêtre - en-tête et pied. Fines, sans dégradé : une bande
    de chrome porte une bordure, pas une teinte. L'en-tête tient la marque, le
    nom et la navigation ; le pied tient le quota. */
 .tv-jarvis-bar {
@@ -5072,7 +5072,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   border-bottom: 1px solid var(--tv-border);
 }
 /* LE BAS DE LA FENÊTRE : le quota (à droite) et le compte (en bas de la
-   colonne) partagent LA MÊME hauteur — une seule ligne de base. */
+   colonne) partagent LA MÊME hauteur - une seule ligne de base. */
 .tv-jarvis-bar-bottom,
 .tv-jarvis-side-foot {
   height: 60px;
@@ -5088,7 +5088,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   padding: 0 8px;
 }
 
-/* Le bouton d'icône des bandes — fermer, réglages, tiroir. Une seule cible,
+/* Le bouton d'icône des bandes - fermer, réglages, tiroir. Une seule cible,
    une seule taille, partout dans Jarvis. */
 .tv-jarvis-icon-btn {
   display: grid;
@@ -5114,14 +5114,14 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LA SCÈNE DE JARVIS — profondeur et lumière
+   LA SCÈNE DE JARVIS - profondeur et lumière
    ═══════════════════════════════════════════════════════════════════════════
    La fenêtre et la page étaient une plaque unie : tout au même plan, rien ne
    disait « ici vit l'agent ». La scène pose trois couches, toutes tirées de
    l'accent du thème (`--tv-accent-rgb`), donc repeintes par le studio :
      1. une lumière d'ambiance qui tombe du haut, derrière l'orbe ;
-     2. une trame fine, masquée vers le bas — la matière de l'écran ;
-     3. un liseré lumineux en haut de la plaque — le bord qui accroche la
+     2. une trame fine, masquée vers le bas - la matière de l'écran ;
+     3. un liseré lumineux en haut de la plaque - le bord qui accroche la
         lumière et détache la fenêtre du fond.
    La P&L garde ses propres couleurs ; rien ici ne touche au contenu. */
 .jarvis-stage {
@@ -5139,7 +5139,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   backdrop-filter: none;
 }
 /* Une réponse de Jarvis n'est plus une carte : il PARLE, à plat, sous sa
-   marque — comme un interlocuteur, pas comme un widget. */
+   marque - comme un interlocuteur, pas comme un widget. */
 .jarvis-turn {
   position: relative;
   min-width: 0;
@@ -5181,7 +5181,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 /* ── LE COMPOSITEUR ── il s'allume quand on écrit. */
 .jarvis-composer {
   /* LE CHAMP DE CLAUDE : une grande plaque douce, rayon 24, de l'air autour
-     du texte. Au focus elle s'éclaircit d'un cran — aucun anneau coloré. */
+     du texte. Au focus elle s'éclaircit d'un cran - aucun anneau coloré. */
   /* Plus compacte (retour du propriétaire, 2026-11-15) : une ligne de
      46 px, pas une boîte de 60. */
   min-height: 46px;
@@ -5382,7 +5382,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 .jarvis-upgrade:hover {
   background: rgb(var(--tv-accent-rgb) / 0.1);
 }
-/* L'offre du palier gratuit : pleine, lumineuse — la seule surface de la
+/* L'offre du palier gratuit : pleine, lumineuse - la seule surface de la
    fenêtre qui a le droit de briller autant, parce qu'elle mène quelque part. */
 .jarvis-upgrade-hot {
   border-color: transparent;
@@ -5444,18 +5444,18 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 /* ═══════════════════════════════════════════════════════════════════════════
-   LE DOCK DE JARVIS — l'orbite
+   LE DOCK DE JARVIS - l'orbite
    ═══════════════════════════════════════════════════════════════════════════
 
    Le bouton était une gélule grise portant un « V » cerclé et le mot
    « Jarvis ». Chaque pièce est correcte ; ensemble elles disent « widget de
-   chat greffé dans un coin » — la forme, la position et le mot sont
+   chat greffé dans un coin » - la forme, la position et le mot sont
    exactement ceux d'Intercom, de Crisp et de tous les autres. Or Jarvis n'est
    pas un module tiers posé sur le produit : c'est l'intelligence du produit.
 
    Ce qui le distingue maintenant tient en une chose, et une seule : UNE
    ORBITE. Un anneau très fin autour du monogramme, qui tourne lentement et
-   s'accélère à peine au survol. Elle ne clignote pas, elle ne pulse pas — un
+   s'accélère à peine au survol. Elle ne clignote pas, elle ne pulse pas - un
    point qui clignote dit « notification en attente », ce qui serait un
    mensonge au repos. Elle tourne, donc elle dit « ça tourne ».
 
@@ -5474,7 +5474,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   border-radius: 9999px;
   pointer-events: none;
   /* Un anneau OUVERT : trois quarts transparents, un quart teinté. C'est
-     l'asymétrie qui rend la rotation lisible — un anneau plein tournerait
+     l'asymétrie qui rend la rotation lisible - un anneau plein tournerait
      sans que rien ne le montre. */
   background: conic-gradient(
     from 0deg,
@@ -5497,7 +5497,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    une animation infinie sur un pseudo-élément masqué, logé dans une bulle
    fixe en `backdrop-filter`. Mesuré au défilement mobile : un recalcul de
    style à chaque trame (~60/s) sur toutes les pages, et sur iOS le verre de
-   la bulle se recompose à chaque trame par-dessus le contenu qui défile —
+   la bulle se recompose à chaque trame par-dessus le contenu qui défile -
    du travail GPU permanent pour un ornement. Au repos, l'anneau ouvert
    reste dessiné : le bouton garde sa signature sans rien faire tourner. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -5507,7 +5507,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
   }
 }
 /* Ouvert, l'orbite s'efface : la fenêtre est là, le bouton n'a plus à faire
-   signe — et une croix dans un anneau qui tourne se lit mal. */
+   signe - et une croix dans un anneau qui tourne se lit mal. */
 .tv-jarvis-mark-on::after {
   opacity: 0;
   animation: none;
@@ -5522,7 +5522,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
    LE TABLEAU DE COMPARAISON DES OFFRES (`PlanMatrix`)
    ═══════════════════════════════════════════════════════════════════════════
    Un vrai tableau : une ligne guide l'œil d'une colonne à l'autre, les limites
-   se lisent en chiffres, et la colonne Pro est UNE bande lumineuse continue —
+   se lisent en chiffres, et la colonne Pro est UNE bande lumineuse continue -
    chaque cellule porte le même fond, sans interstice, et la première et la
    dernière arrondissent la bande. */
 .plan-cmp {
@@ -5565,7 +5565,7 @@ body.tv-app-type :is(.tv-figure, .tv-num, .tabular-nums) {
 .plan-cmp-row:hover > * {
   background-color: rgb(255 255 255 / 0.02);
 }
-/* La bande Pro — même fond de haut en bas, liserés latéraux d'accent. */
+/* La bande Pro - même fond de haut en bas, liserés latéraux d'accent. */
 .plan-cmp-col.is-pro {
   background: rgb(var(--tv-accent-rgb) / 0.07);
   border-left: 1px solid rgb(var(--tv-accent-rgb) / 0.3);
@@ -5607,7 +5607,7 @@ thead .plan-cmp-col.is-pro {
 .plan-cmp-ribbon {
   /* DANS la tête de colonne, pas à cheval sur son bord : le tableau vit dans
      un conteneur `overflow-x: auto`, qui rogne aussi tout ce qui dépasse en
-     hauteur — la pastille sortait coupée en deux. */
+     hauteur - la pastille sortait coupée en deux. */
   position: absolute;
   top: 0.35rem;
   left: 50%;
@@ -5759,7 +5759,7 @@ thead .plan-cmp-col.is-pro {
 
 /* SUR TÉLÉPHONE, LE TABLEAU TIENT DANS L'ÉCRAN. Il imposait 520px de large
    dans une carte de 304 : trois offres sur quatre défilaient à l'horizontale,
-   et la colonne Pro — celle qu'on vient comparer — sortait du cadre. Les
+   et la colonne Pro - celle qu'on vient comparer - sortait du cadre. Les
    colonnes se resserrent (le libellé passe à la ligne, le prix perd sa
    taille d'affiche, l'annuel s'enroule) au lieu de pousser le tableau. */
 @media (max-width: 639px) {
@@ -5812,7 +5812,7 @@ thead .plan-cmp-col.is-pro {
 /* ══ LE CALENDRIER ÉCONOMIQUE ══ la Terre libre et le fil vivent dans
  * `shared/ui/liquid-glass-pages.css` (bloc « NEWS »). */
 
-/* ══ L'ARRIVÉE EN CASCADE — reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
+/* ══ L'ARRIVÉE EN CASCADE - reprise des `lu-rise` / `pm-rise` de LiquidJournal ══
  * Le héros, les panneaux puis les tuiles montent dans l'ordre où l'œil les
  * lit, avec les mêmes courbes que LiquidJournal. `--d` porte le retard de
  * chaque pièce ; `both` garde l'état initial pendant le délai. */
@@ -5852,7 +5852,7 @@ thead .plan-cmp-col.is-pro {
   }
 }
 
-/* Le sélecteur de période — Jour · Semaine · Mois · Année · Tout. Une
+/* Le sélecteur de période - Jour · Semaine · Mois · Année · Tout. Une
    capsule de verre, la pastille active en verre clair (maquette v1). C'est une
    VUE, pas une action : jamais d'aplat d'accent. */
 .dash-period {
@@ -6003,14 +6003,14 @@ thead .plan-cmp-col.is-pro {
 }
 /* Téléphone : quatre cases sur UNE ligne (libellés courts), la courbe et
    les derniers trades se partagent la hauteur ; le mois tient en une ligne
-   — son P&L est déjà le chiffre héros quand la période est « Mois ». */
+   - son P&L est déjà le chiffre héros quand la période est « Mois ». */
 /* Téléphone : le mois en une ligne (titre, part de l'objectif, jauge). */
-/* Petit téléphone (hauteur < 760 px) : la courbe passe avant la liste —
+/* Petit téléphone (hauteur < 760 px) : la courbe passe avant la liste -
    les derniers trades restent à un appui, dans le Journal. */
 
 /* SUR ORDINATEUR, UN HÉROS PLUS SOBRE. La courbe est l'objet de l'écran : le
    bloc du compte (pilule, chiffre, actions) rend environ 50px à la rangée de
-   l'equity, dans les mêmes proportions — chiffre 38, disques 46. */
+   l'equity, dans les mêmes proportions - chiffre 38, disques 46. */
 
 /* La jauge des tuiles de chiffres (`Metric`). */
 .metric-track {
@@ -6025,7 +6025,7 @@ thead .plan-cmp-col.is-pro {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LE FOND DU SITE — celui de la vitrine, partout
+   LE FOND DU SITE - celui de la vitrine, partout
    ═══════════════════════════════════════════════════════════════════════════
    Une grille fine qui s'efface vers le centre, une lumière en haut à droite
    et une en bas à gauche. Les deux teintes viennent du THÈME (`--tv-accent`
@@ -6040,7 +6040,7 @@ body::after {
   z-index: -1;
   pointer-events: none;
 }
-/* LIQUID — LE PAPIER PEINT. Trois nappes très floues, fixes, dans la teinte
+/* LIQUID - LE PAPIER PEINT. Trois nappes très floues, fixes, dans la teinte
    du thème : c'est ce que le verre de la navigation laisse deviner. La grille
    a disparu (un fond d'écran n'est pas une feuille quadrillée). Aucune
    animation, aucun repeint au défilement. */
@@ -6058,7 +6058,7 @@ body {
 /* LE CIEL DE L'ONBOARDING, PARTOUT (clin d'œil, 2026-11-15). Les points
    fixes de la première rencontre restent au fond de l'app et de la
    vitrine : même générateur (graine 17), tuile de 720 px, opacités de 10
-   à 30 %, effacés vers le bas. Statique — aucune animation, aucun repeint. */
+   à 30 %, effacés vers le bas. Statique - aucune animation, aucun repeint. */
 body::after {
   background-image: var(--tv-sky);
   background-size: 720px 720px;
@@ -6103,18 +6103,18 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   }
 }
 
-/* ── L'ORBE DU CURSEUR — vitrine et produit ──
+/* ── L'ORBE DU CURSEUR - vitrine et produit ──
  *
  * 300px de diamètre pour une lueur à 7 % au centre : à cette taille elle ne se
  * voit pas comme un cercle, elle se voit comme un éclairage qui suit la main.
- * Un disque net, même discret, distrait — on le suit du regard au lieu de lire.
+ * Un disque net, même discret, distrait - on le suit du regard au lieu de lire.
  *
  * Sur la vitrine, `z-index: 0` sous la barre de navigation. Dans le produit,
  * elle vit DANS la fenêtre de contenu (contexte d'empilement propre) à
  * `z-index: -1` : au-dessus de la plaque, sous les cartes et le texte.
  *
  * Elle n'existe que pour un pointeur fin, sur un écran de bureau, et sans
- * `prefers-reduced-motion` — le composant ne monte rien dans les autres cas,
+ * `prefers-reduced-motion` - le composant ne monte rien dans les autres cas,
  * et ces requêtes média sont la seconde ceinture. */
 .cursor-orb {
   position: fixed;
@@ -6155,7 +6155,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LE DIALOGUE — une seule famille pour toutes les modales et popups
+   LE DIALOGUE - une seule famille pour toutes les modales et popups
    ═══════════════════════════════════════════════════════════════════════════
    Carte centrée partout (plus de feuille qui jaillit du bas sur mobile),
    marge d'écran constante et safe areas respectées, rayon unique, voile
@@ -6180,7 +6180,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   max-height: calc(
     100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)
   );
-  /* LIQUID — une FEUILLE de verre fort : rayon de feuille (28), papier peint
+  /* LIQUID - une FEUILLE de verre fort : rayon de feuille (28), papier peint
      et page devinés derrière, arête spéculaire, ombre noire large. */
   border-radius: var(--radius-3xl);
   border-color: var(--tv-border-strong);
@@ -6189,7 +6189,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     var(--tv-glass-specular),
     0 30px 80px -24px rgb(0 0 0 / 0.85);
 }
-/* TÉLÉPHONE : la feuille MONTE DU BAS, pleine largeur, coins hauts arrondis —
+/* TÉLÉPHONE : la feuille MONTE DU BAS, pleine largeur, coins hauts arrondis -
    la feuille d'iOS. Le pouce atteint ses boutons sans changer de prise.
    Exceptions : les fenêtres ancrées en haut (palette de commandes) et les
    pleins écrans (aperçu d'un trade, terminal), qui ont leur propre géométrie. */
@@ -6254,7 +6254,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: var(--tv-plate-0);
   box-shadow: var(--tv-elev-3);
 }
-/* L'APERÇU D'UN TRADE SUR TÉLÉPHONE (`TradeDetailSheet`) — exception assumée
+/* L'APERÇU D'UN TRADE SUR TÉLÉPHONE (`TradeDetailSheet`) - exception assumée
    à « carte centrée partout ». Un aperçu se LIT : captures, notes. Dans une
    carte entourée de marges, les captures restaient minuscules et le ✕ dur à
    viser. La feuille prend tout l'écran (safe areas comprises), sans ombre ni
@@ -6291,7 +6291,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   display: none;
 }
 /* La feuille (`Sheet`) : carte centrée sur téléphone, panneau latéral sur
-   bureau — le même langage que `.tv-dialog`. */
+   bureau - le même langage que `.tv-dialog`. */
 .tv-sheet-wrap {
   padding: max(12px, env(safe-area-inset-top, 0px)) 12px max(12px, env(safe-area-inset-bottom, 0px));
 }
@@ -6341,7 +6341,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .section-menu {
   /* Portail + position fixe : ni la largeur ni la couche ne dépendent plus
-     de la page (voir SectionTabs). Plaque OPAQUE — rien derrière ne transparaît. */
+     de la page (voir SectionTabs). Plaque OPAQUE - rien derrière ne transparaît. */
   position: fixed;
   z-index: var(--tv-z-sheet);
   max-height: calc(100dvh - 120px);
@@ -6349,7 +6349,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   display: grid;
   gap: 2px;
   padding: 6px;
-  /* LIQUID — verre fort, comme les menus d'iOS. */
+  /* LIQUID - verre fort, comme les menus d'iOS. */
   border: 1px solid var(--tv-border-strong);
   border-radius: 20px;
   background: #101113;
@@ -6388,7 +6388,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LES BULLES FLOTTANTES — sous-comptes et Jarvis, une seule famille
+   LES BULLES FLOTTANTES - sous-comptes et Jarvis, une seule famille
    ═══════════════════════════════════════════════════════════════════════════
    Elles appartiennent à la navigation : même plaque que la barre du bas,
    même liseré fin qui accroche l'accent en haut, même ombre portée courte.
@@ -6397,7 +6397,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
    Safari), pour un verre que personne ne voit sur un fond presque noir. */
 .float-shell,
 .tv-jarvis-dock {
-  /* LIQUID — la même matière SOLIDE que la barre du bas : plaque pleine,
+  /* LIQUID - la même matière SOLIDE que la barre du bas : plaque pleine,
      arête spéculaire, ombre noire. Aucune lueur d'accent. */
   background: var(--tv-plate-2);
   border: 1px solid var(--tv-glass-edge);
@@ -6434,7 +6434,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   LE CALENDRIER — la trame (la matière des cases vit dans `calendar.css`)
+   LE CALENDRIER - la trame (la matière des cases vit dans `calendar.css`)
    ══════════════════════════════════════════════════════════════════════════
    Des jours SÉPARÉS : chaque case est une plaque, chaque en-tête de jour
    aussi. Le résultat se lit d'abord dans la teinte et le liseré, ensuite
@@ -6509,7 +6509,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     min-height: clamp(5.75rem, calc((100dvh - 25rem) / var(--cal-rows, 5)), 9.5rem);
   }
 }
-/* UN JOUR D'UN MOIS VOISIN — daté, lisible, mais en retrait : pas de plaque,
+/* UN JOUR D'UN MOIS VOISIN - daté, lisible, mais en retrait : pas de plaque,
    un liseré pointillé, le numéro éteint. On comprend d'un coup d'œil « ce
    jour est là pour compléter la semaine, il n'appartient pas au mois ». */
 .cal-cell-out {
@@ -6518,7 +6518,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: transparent;
 }
 /* La case de semaine (bureau) et sa ligne (téléphone) : même plaque que les
-   jours, sans teinte de résultat — c'est un total, pas une journée. */
+   jours, sans teinte de résultat - c'est un total, pas une journée. */
 .cal-week {
   border: 1px solid var(--tv-border);
   background: var(--tv-plate-1);
@@ -6547,10 +6547,10 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
    ══════════════════════════════════════════════════════════════════════════
    Une carte de membre, pas une pile de blocs : la profondeur vient d'une
    plaque un cran plus claire que la page, d'un filet de lumière sur le bord
-   haut et d'une ombre courte — jamais d'un dégradé de remplissage. L'état se
+   haut et d'une ombre courte - jamais d'un dégradé de remplissage. L'état se
    lit dans le liseré (et la pastille), la couleur reste rare. */
 .sub-hero {
-  /* LIQUID — la même plaque que la carte héros des autres pages de réglages
+  /* LIQUID - la même plaque que la carte héros des autres pages de réglages
      (`.tv-set-hero`) : rayon 28, plaque 1, arête claire. L'état ne se lit
      plus dans un filet coloré en haut, mais dans la pastille et le liseré. */
   position: relative;
@@ -6630,7 +6630,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
    blocs choisis de la vitrine (`.tv-glow`). Aucune ombre colorée sur une
    carte, un texte ou un bouton ; aucune animation ; rien à l'impression.
    Intensité unique : `--tv-glow-alpha`. */
-/* ══ LE CADRE COMMUN — UN PALIER PAR FAMILLE D'ÉCRAN ══
+/* ══ LE CADRE COMMUN - UN PALIER PAR FAMILLE D'ÉCRAN ══
    En-tête de page, barre du haut et contenu partagent ce cadre : même
    largeur, mêmes marges, donc mêmes bords à toutes les résolutions. Chaque
    palier a été réglé pour la famille d'écran qu'il vise (voir aussi le
@@ -6654,7 +6654,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     padding-inline: 2rem;
   }
 }
-/* MacBook Air/Pro 14" (1440–1512) : ~1336 px utiles au lieu de 1240. */
+/* MacBook Air/Pro 14" (1440-1512) : ~1336 px utiles au lieu de 1240. */
 @media (min-width: 1440px) {
   .tv-frame {
     max-width: 1416px;
@@ -6709,7 +6709,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 /* LA LUMIÈRE SOUS LES BLOCS. Les cartes de contenu sont opaques et
    couvrent presque toute la largeur : une lueur de fond ne se voit que dans
    les interstices. Chaque carte porte donc, en plus de sa plaque, une lumière
-   douce qui déborde de son bord bas — le bloc semble posé sur un halo très
+   douce qui déborde de son bord bas - le bloc semble posé sur un halo très
    léger. Un seul jeton (`--tv-card-glow`), aucune variante locale. */
 .glass,
 .stat-card,
@@ -6726,7 +6726,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 
 /* Où elle se pose : AU MILIEU du contenu, pas en haut. Concentrée en haut à
    gauche, elle tombait exactement derrière la barre d'onglets et la première
-   carte opaque — donc nulle part à l'écran. Centrée et plus large que les
+   carte opaque - donc nulle part à l'écran. Centrée et plus large que les
    blocs, elle déborde entre eux et autour d'eux : c'est là qu'elle donne la
    profondeur. Elle commence sous l'en-tête de la page. */
 .tv-page::before {
@@ -6806,7 +6806,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
     padding: 32px 32px 28px;
   }
 }
-/* Deux colonnes sur ordinateur : la promesse à gauche, l'achat à droite —
+/* Deux colonnes sur ordinateur : la promesse à gauche, l'achat à droite -
    la page tient dans l'écran sans défiler. */
 .pw-card--split {
   max-width: 1040px;
@@ -6884,7 +6884,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 
 /* ── LE MUR D'APERÇU ──────────────────────────────────────────────────────
    Le fondu finit sur le fond EXACT de la page : aucune bande dessous. La
-   barre est une plaque opaque qui flotte — ombre noire, pas de lueur. */
+   barre est une plaque opaque qui flotte - ombre noire, pas de lueur. */
 .tv-preview-fade {
   background: linear-gradient(
     to bottom,
@@ -7113,7 +7113,7 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
   background: var(--tv-plate-1);
 }
 
-/* ── LES RÉSULTATS DE L'ACCÈS COMPLET — sans cadre ─────────────────────────
+/* ── LES RÉSULTATS DE L'ACCÈS COMPLET - sans cadre ─────────────────────────
    Six lignes icône + phrase, en grille : la liste vaut pour les deux offres
    et n'ajoute aucune carte. */
 .offer-points {
@@ -7206,7 +7206,7 @@ body.tv-app-type .offer-point-icon {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   CALCULATEUR — LE CHOIX DU MARCHÉ
+   CALCULATEUR - LE CHOIX DU MARCHÉ
    ══════════════════════════════════════════════════════════════════════════
    Deux options décrites et un indicateur qui GLISSE (transform seul) de l'une
    à l'autre : la bascule se voit, se comprend, et ne recalcule aucune mise en
@@ -7262,7 +7262,7 @@ body.tv-app-type .offer-point-icon {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   ERREURS — LE TABLEAU DE SCORE (téléphone)
+   ERREURS - LE TABLEAU DE SCORE (téléphone)
    ══════════════════════════════════════════════════════════════════════════
    Trois comptes côte à côte qui sont aussi la navigation entre les voies du
    plan. L'onglet actif monte d'une plaque, comme partout ailleurs : la couleur
@@ -7297,7 +7297,7 @@ body.tv-app-type .offer-point-icon {
   background: var(--tv-plate-1);
 }
 
-/* ══ SAISIE D'UN TRADE — V2 (D-051) ═══════════════════════════════════════
+/* ══ SAISIE D'UN TRADE - V2 (D-051) ═══════════════════════════════════════
    Une ouverture plus ample : la feuille arrive d'un peu plus bas, légèrement
    plus petite et plus douce, puis se pose (380 ms, sortie douce). Le voile
    s'assombrit en même temps. Mouvement réduit : rien ne bouge. */
@@ -7612,7 +7612,7 @@ body.tv-app-type .offer-point-icon {
 }
 
 /* ── Saisie d'un trade ─────────────────────────────────────────────────────
-   Une seule taille de texte pour les données (13–14 px, la police chiffrée du
+   Une seule taille de texte pour les données (13-14 px, la police chiffrée du
    calendrier), des sections numérotées qui se cochent, des couleurs qui
    portent une information (signe du P&L, sens, qualité, confiance). */
 .tv-trade-modal .tv-control {
@@ -7937,7 +7937,7 @@ body.tv-app-type .offer-point-icon {
   border-color: var(--tv-border-accent);
   color: var(--tv-highlight);
 }
-/* ── FICHES DÉTAIL (TRADE & SETUP MANQUÉ) — panneaux symétriques ──────────
+/* ── FICHES DÉTAIL (TRADE & SETUP MANQUÉ) - panneaux symétriques ──────────
    Les deux fiches du bureau partagent la même fenêtre à hauteur fixe : des
    panneaux de même rayon, même bordure, même rembourrage, et aucun défilement
    général. Seul un texte exceptionnellement long défile dans son panneau. */
@@ -7964,11 +7964,11 @@ body.tv-app-type .offer-point-icon {
   letter-spacing: 0.06em;
 }
 
-/* ── SETUPS MANQUÉS — LIQUID ───────────────────────────────────────────────
+/* ── SETUPS MANQUÉS - LIQUID ───────────────────────────────────────────────
    Une colonne de synthèse (le chiffre héros, ses six derniers mois, deux
    cases) et un flux groupé par mois, à la manière d'un relevé Revolut : un
    disque d'instrument, le symbole et la raison, le R à droite. Plaques
-   opaques, aucun verre — ce sont des cartes de contenu. */
+   opaques, aucun verre - ce sont des cartes de contenu. */
 .tv-missed-hero {
   border: 1px solid var(--tv-border);
   border-radius: var(--radius-3xl);
@@ -8473,7 +8473,7 @@ body.tv-app-type .offer-point-icon {
   background: var(--tv-plate-2);
 }
 .jarvis-response-actions {
-  /* Sous la réponse, sans filet : copier, écouter — à portée, jamais un
+  /* Sous la réponse, sans filet : copier, écouter - à portée, jamais un
      pied de carte. */
   display: flex;
   align-items: center;
@@ -8576,7 +8576,7 @@ body.tv-app-type .offer-point-icon {
   cursor: default;
 }
 /* Deux lignes : sur téléphone, une seule coupait la phrase entendue au
-   quatrième mot — or c'est la seule preuve que Jarvis a bien compris. */
+   quatrième mot - or c'est la seule preuve que Jarvis a bien compris. */
 .jarvis-voicebar-text {
   display: -webkit-box;
   margin-top: 2px;
@@ -8651,7 +8651,7 @@ body.tv-app-type .offer-point-icon {
   align-items: center;
   min-width: 0;
 }
-/* LA PRÉSENCE COMPACTE — une ligne de 44px sur le champ de saisie.
+/* LA PRÉSENCE COMPACTE - une ligne de 44px sur le champ de saisie.
    Le cœur respire à gauche, l'état se lit à côté ; pendant la préparation,
    les quatre phases tiennent sur la même ligne (la seule active sur
    téléphone). Rien ne recouvre le fil : la ligne est dans le flux du dock. */
@@ -8872,7 +8872,7 @@ body.tv-app-type .offer-point-icon {
 /* Une création de trade compacte, repérable par son signe d'ajout encadré.
    32px de haut (et non les 36px de `.tv-entry-button`) : dans la barre de tête,
    le bouton pesait plus lourd que le titre de la page qu'il accompagne. */
-/* LIQUIDJOURNAL — l'ajout du Dashboard est la pilule pleine `[data-primary]` :
+/* LIQUIDJOURNAL - l'ajout du Dashboard est la pilule pleine `[data-primary]` :
    dégradé d'accent + reflet diagonal, relief interne, décollage à 1.035 au
    survol et appui à 0.97 en 90 ms. Le quart de tour du « + » reste, avec le
    ressort de la flèche LiquidJournal. */
@@ -9162,7 +9162,7 @@ body.tv-app-type .offer-point-icon {
   }
 }
 
-/* ── LES OFFRES — mensuel, licence à vie, gratuit (matière Revolut) ───────────
+/* ── LES OFFRES - mensuel, licence à vie, gratuit (matière Revolut) ───────────
    Une carte opaque à grand rayon par offre ; la licence porte le liseré
    d'accent (l'offre la plus avantageuse dès le sixième mois). Aucune ombre
    colorée : le liseré suffit à la distinguer. */
@@ -9225,7 +9225,7 @@ body.tv-app-type .offer-point-icon {
    `ScrollArea` (`.tv-scroll`) reste un bloc ordinaire ; seuls Jarvis (le fil
    et son champ) et le mur Premium gardent une hauteur mesurée. */
 
-/* ── PAGES DE RÉGLAGES — LIQUID ─────────────────────────────────────────────
+/* ── PAGES DE RÉGLAGES - LIQUID ─────────────────────────────────────────────
    Les cinq pages de la section (Réglages, Profil, Apparence, Brokers,
    Abonnement) parlent UNE langue : les listes groupées d'iOS dans la matière
    Revolut. Un titre de groupe discret aligné sur le texte des rangées, une
@@ -9340,7 +9340,7 @@ body.tv-app-type .offer-point-icon {
   background: rgb(255 255 255 / 0.03);
 }
 /* Une rangée d'information (pas une commande) : même géométrie que
-   l'action — tuile, texte, état à droite — sans survol. */
+   l'action - tuile, texte, état à droite - sans survol. */
 .tv-set-item {
   display: flex;
   align-items: center;
@@ -9353,7 +9353,7 @@ body.tv-app-type .offer-point-icon {
   cursor: not-allowed;
   opacity: 0.5;
 }
-/* La tuile d'icône : 32px, coins de 10px — la pastille des réglages d'iOS,
+/* La tuile d'icône : 32px, coins de 10px - la pastille des réglages d'iOS,
    en gris, sans couleur décorative. */
 .tv-set-action-icon {
   display: grid;
@@ -9450,7 +9450,7 @@ body.tv-app-type .offer-point-icon {
   pointer-events: none;
 }
 
-/* LA CARTE HÉROS d'une page de réglages — Profil, Abonnement, Brokers,
+/* LA CARTE HÉROS d'une page de réglages - Profil, Abonnement, Brokers,
    Apparence ouvrent toutes sur elle : une plaque à grand rayon, un disque (ou
    un visuel) à gauche, le titre à 20px, une phrase, et à droite les chiffres
    ou l'action. C'est elle qui fait qu'on reconnaît la section d'un coup
@@ -9559,7 +9559,7 @@ body.tv-app-type .offer-point-icon {
   color: var(--tv-chart-red);
 }
 
-/* Plateformes connectées — LE CHEMIN DU SIGNAL. Trois nœuds (plateforme,
+/* Plateformes connectées - LE CHEMIN DU SIGNAL. Trois nœuds (plateforme,
    extension, TradeVault) et deux liens ; chaque état vient d'un fait réel
    (extension détectée, appairage, dernier relevé reçu). Le lien vers
    TradeVault se TRACE (`draw`) quand un relevé vient d'arriver par le temps
@@ -9622,7 +9622,7 @@ body.tv-app-type .offer-point-icon {
 /* Monte-Carlo : la courbe porte l'explication, les détails se dévoilent à la
    demande. Le nuage est un canevas statique, sans 10 000 éléments React. */
 
-/* ══ LA PALETTE ⌘K — la recherche d'une app ═══════════════════════════════
+/* ══ LA PALETTE ⌘K - la recherche d'une app ═══════════════════════════════
  * Une surface centrée en haut d'écran : le champ, des lignes de même
  * hauteur (vignette 28 px, libellé, valeur), les touches en pied. */
 .tv-dialog-wrap.tv-palette-wrap {
@@ -9732,7 +9732,7 @@ body.tv-app-type .offer-point-icon {
   color: var(--tv-text-secondary);
 }
 
-/* ══ DENSITÉ DE L'APP — fine, et la même sur chaque écran ═══════════════
+/* ══ DENSITÉ DE L'APP - fine, et la même sur chaque écran ═══════════════
  *
  * L'app se lisait « zoomée » et ses blocs « épais » : grand titre de 30 px,
  * chiffre héros de 44 px, disques de 52 px, cartes à 22 px de rayon et 20 px
@@ -9741,8 +9741,8 @@ body.tv-app-type .offer-point-icon {
  *
  *   1. la taille de base du document : chaque mesure Tailwind (marges,
  *      hauteurs, textes `text-*`, écarts) suit d'un même pas. Elle est
- *      FLUIDE — 13,5 px sur un portable de 1280, 15 px à partir d'environ
- *      1700 ; 13 à 14 px sur téléphone — pour qu'un écran plus grand montre
+ *      FLUIDE - 13,5 px sur un portable de 1280, 15 px à partir d'environ
+ *      1700 ; 13 à 14 px sur téléphone - pour qu'un écran plus grand montre
  *      la même composition, pas des blocs plus gros ;
  *   2. l'échelle typographique `--tv-t-*` et les rayons `--radius-*`, écrits
  *      en px, descendent d'un cran ;
@@ -9829,7 +9829,7 @@ html.tv-app .tv-set-label {
 @media (max-width: 767px) {
   html.tv-app {
     /* 14 px dès 390 px de large ; un petit téléphone (360, 375) descend
-       jusqu'à 13 px — c'est lui qui manquait le plus de place. */
+       jusqu'à 13 px - c'est lui qui manquait le plus de place. */
     font-size: clamp(13px, 3.6vw, 14px);
     --tv-t-display: 32px;
     --tv-t-h1: 22px;
@@ -9906,7 +9906,7 @@ html.tv-app .tv-set-label {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   SETUPS MANQUÉS — action depuis la fuite principale et densité mobile
+   SETUPS MANQUÉS - action depuis la fuite principale et densité mobile
    ══════════════════════════════════════════════════════════════════════════ */
 .tv-missed-leak-cta {
   display: inline-flex;
@@ -9995,7 +9995,7 @@ html.tv-app .tv-set-label {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   FICHE TRADE — état vide de la capture et notes intégrées au panneau
+   FICHE TRADE - état vide de la capture et notes intégrées au panneau
    ══════════════════════════════════════════════════════════════════════════ */
 .tv-tdetail-notes-panel {
   padding: 11px 12px 12px;
@@ -10008,7 +10008,7 @@ html.tv-app .tv-set-label {
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   REFONTE UI 2 — rail animé, CTA fins, Jarvis futuriste, fiches à plat,
+   REFONTE UI 2 - rail animé, CTA fins, Jarvis futuriste, fiches à plat,
    Journal et Setups manqués paginés.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -10374,10 +10374,10 @@ html.tv-app .tv-set-label {
   opacity: 0.35;
 }
 
-/* ── FICHE TRADE (APERÇU) — à plat, symétrique, sans cadres imbriqués ─────
+/* ── FICHE TRADE (APERÇU) - à plat, symétrique, sans cadres imbriqués ─────
    Deux colonnes égales séparées par un seul filet ; à l'intérieur, aucun
    panneau : de l'espace, des libellés discrets et des valeurs alignées.
-   Les filets entre sections sont supprimés — seul le bord des colonnes et
+   Les filets entre sections sont supprimés - seul le bord des colonnes et
    celui sous l'en-tête restent. */
 .tv-tdetail-dialog {
   --tv-tdetail-gap: 28px;

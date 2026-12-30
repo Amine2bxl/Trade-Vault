@@ -1,9 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
- * ARGENT / LUNEA — la couche de refonte visuelle.
+ * ARGENT / TradeVault - la couche de refonte visuelle.
  *
  * Ce fichier est importé APRÈS `styles.css` (voir `routes/__root.tsx`) et
  * surcharge la direction visuelle sans réécrire l'ancienne feuille :
- *   • Void Black, Graphite, Metallic Silver, Mist White — aucun vert ni cyan ;
+ *   • Void Black, Graphite, Metallic Silver, Mist White - aucun vert ni cyan ;
  *   • surfaces opaques, filets d'argent, aucun flou d'arrière-plan ;
  *   • une seule action polie blanche par écran, les autres mates (D-042) ;
  *   • une lumière brossée fixe en arrière-plan (scène Obsidienne) ;
@@ -181,9 +181,9 @@ body {
   color: #0a0b0d;
 }
 
-/* ── LA MARQUE LUNEA ────────────────────────────────────────────────────
+/* ── LA MARQUE TradeVault ────────────────────────────────────────────────────
  * Le mot s'écrit en capitales espacées (planche d'identité). */
-/* Le mot de la barre : Geist, serré, en chrome discret — propre et posé. */
+/* Le mot de la barre : Geist, serré, en chrome discret - propre et posé. */
 .top-nav-wordmark {
   font-family: var(--font-display, Geist), system-ui, sans-serif;
   font-size: 19px;
@@ -292,7 +292,7 @@ body {
 /* ── TROIS PLANS : SOL, VOILE, VERRE FLOTTANT (D-024, 2026-12-20) ────────
    Le SOL est l'environnement (`html[data-scene]`, plus bas). Le CONTENU ne
    porte plus de plaque noire qui trouait le ciel, mais il n'est plus nu non
-   plus : un VOILE — blanc à 1,8 %, une arête haute d'1 px, aucun liseré
+   plus : un VOILE - blanc à 1,8 %, une arête haute d'1 px, aucun liseré
    complet, aucun flou. Les blocs se lisent comme des surfaces posées dans
    l'espace (Orbita) sans cacher le fond. Un voile dans un voile redevient
    transparent : la profondeur se compte en un cran, pas en empilement.
@@ -380,7 +380,7 @@ html {
   }
 }
 
-/* Le VERRE FLOTTANT — la seule matière floutée du produit : menus,
+/* Le VERRE FLOTTANT - la seule matière floutée du produit : menus,
    sélecteurs, feuilles, modales, palette. Petites surfaces, posées au-dessus
    du contenu : le flou y donne la profondeur sans coûter un repeint au
    défilement. Repli opaque sans `backdrop-filter` ou quand le système
@@ -423,7 +423,7 @@ html {
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }
-/* La scène du buste seulement — le nom `.jarvis-stage` est aussi porté par
+/* La scène du buste seulement - le nom `.jarvis-stage` est aussi porté par
    la coque de la fenêtre Jarvis, qui ne doit ni être masquée ni changer de
    hauteur. */
 .jarvis-stage-layout > .jarvis-stage {
@@ -575,7 +575,7 @@ html {
    Orbita (orbitajournal.com) est le modèle de structure : barre fine, dock
    en pilule, titre de page en 26 px serré avec sa phrase, sections sans
    plaque titrées en 15 px, libellés en casse de phrase, CTA en pilule qui
-   se soulèvent d'un pixel. La MATIÈRE reste celle de LUNEA : noir, argent,
+   se soulèvent d'un pixel. La MATIÈRE reste celle de TradeVault : noir, argent,
    métal en relief. Préfixe `html` : ces règles passent devant les feuilles
    de composants chargées après ce thème. */
 
@@ -683,7 +683,7 @@ html .top-nav {
    Intel ») : les vues d'un espace sont la piste en pilule (`SpaceTabs`) ;
    les parties d'une vue (Vue d'ensemble · Exécution · Horaires, Mission ·
    Risque…) sont du texte souligné, sans piste. Avant, la pastille blanche
-   sur piste noire du second cran criait plus fort que le premier — et sa
+   sur piste noire du second cran criait plus fort que le premier - et sa
    piste était un bloc noir de plus. */
 html .tv-subnav {
   gap: 20px;
@@ -742,11 +742,11 @@ html .tv-subnav-item-active::after {
   background: transparent;
 }
 
-/* ══ LES ENVIRONNEMENTS — LE SOL (D-024, 2026-12-20) ═════════════════════
+/* ══ LES ENVIRONNEMENTS - LE SOL (D-024, 2026-12-20) ═════════════════════
    Une scène par écran, choisie dans Apparence (`html[data-scene]`, posée
    avant le premier rendu par le script de `__root.tsx`). Chaque scène est
    un jeu de variables : l'ATMOSPHÈRE (lumières, peinte sur `body::before`),
-   la PIÈCE (crêtes, métal, halo — `.tv-ambient__scene`, la seule couche
+   la PIÈCE (crêtes, métal, halo - `.tv-ambient__scene`, la seule couche
    qui suit le pointeur), la densité d'ÉTOILES. Tout est procédural :
    dégradés et SVG en ligne, aucune image à charger, rien ne s'anime en
    boucle. Les mêmes variables peignent les vignettes du sélecteur
@@ -823,7 +823,7 @@ html body::before {
 html body::after {
   opacity: var(--lu-stars);
 }
-/* LES TACHES DE LUMIÈRE (D-031) — quatre lueurs blanches et grises, posées
+/* LES TACHES DE LUMIÈRE (D-031) - quatre lueurs blanches et grises, posées
    de biais derrière le contenu : elles donnent un avant et un arrière à la
    page. Des dégradés fixes, sans flou ni boucle. */
 .tv-ambient__glow {
@@ -911,7 +911,7 @@ html.tv-wallpaper-on .tv-ambient__scene {
 }
 
 /* Le sélecteur d'environnement : cinq vignettes, la retenue cerclée
-   d'argent. Le survol n'éclaire pas la carte — c'est TOUTE l'app qui
+   d'argent. Le survol n'éclaire pas la carte - c'est TOUTE l'app qui
    change derrière. */
 .lu-scene-grid {
   display: grid;
@@ -1302,9 +1302,9 @@ html .top-nav .top-nav-dock-label {
 /* ═══════════════════════════════════════════════════════════════════════
    LA MATIÈRE, EN DEUX DOSES (D-042)
    -----------------------------------------------------------------------
-     • LA FEUILLE (cartes, tableaux, listes, réglages) — graphite mat opaque,
+     • LA FEUILLE (cartes, tableaux, listes, réglages) - graphite mat opaque,
        filet net, arête haute d'un pixel, rayon 18.
-     • LA TUILE (statistiques, encarts) — un cran plus clair, rayon 14, posée
+     • LA TUILE (statistiques, encarts) - un cran plus clair, rayon 14, posée
        sans arête : elle n'entre pas en concurrence avec la feuille.
    ═══════════════════════════════════════════════════════════════════════ */
 html
@@ -1392,7 +1392,7 @@ html .app-main .tv-toolbar {
   box-shadow: none;
 }
 
-/* ── RÉGLAGES — LES QUATRE SOUS-PAGES SANS LE BLEU ─────────────────────
+/* ── RÉGLAGES - LES QUATRE SOUS-PAGES SANS LE BLEU ─────────────────────
    Le rail reprend la pilule du filtre temporel : blanche à 14 % pour la
    sous-page ouverte, un voile léger au survol. Les cartes viennent du bloc
    commun ci-dessus. Les pastilles restent gris/blanc, sans anneau bleu. */
@@ -1435,4 +1435,108 @@ html .app-main .tv-toolbar {
 /* Un surtitre est du texte, pas une pastille : aucun fond derrière. */
 .tv-page--settings .tv-set-hero-eyebrow {
   color: var(--tv-text-secondary);
+}
+
+/* ======================================================================
+ * LIQUID CHROME - la marque TradeVault (nouvelle DA)
+ * Le sigle chrome (3D au survol, flip au clin d'oeil), le mot metallique.
+ * ====================================================================== */
+.tv-chrome-mark {
+  filter:
+    drop-shadow(0 2px 10px rgb(200 220 245 / 0.32))
+    drop-shadow(0 0 20px rgb(170 195 230 / 0.18));
+  transition:
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1),
+    filter 0.5s ease;
+}
+.tv-logo {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  perspective: 700px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tv-logo__mark {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  transform-style: preserve-3d;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tv-logo:hover .tv-logo__mark {
+    transform: rotateY(-18deg) rotateX(8deg) translateZ(10px) scale(1.06);
+  }
+  .tv-logo:hover .tv-chrome-mark {
+    filter:
+      drop-shadow(0 6px 16px rgb(200 220 245 / 0.55))
+      drop-shadow(0 0 26px rgb(180 205 235 / 0.35));
+  }
+}
+.tv-logo__mark.tv-spin {
+  animation: tv-logo-spin 0.9s cubic-bezier(0.25, 0.9, 0.3, 1);
+}
+@keyframes tv-logo-spin {
+  0% {
+    transform: rotateY(0deg) scale(1);
+  }
+  45% {
+    transform: rotateY(360deg) scale(1.18);
+  }
+  100% {
+    transform: rotateY(720deg) scale(1);
+  }
+}
+.tv-logo__ring {
+  position: absolute;
+  inset: -14%;
+  border-radius: 42%;
+  border: 1px solid rgb(220 232 248 / 0.75);
+  box-shadow: 0 0 18px rgb(200 220 245 / 0.4);
+  opacity: 0;
+  pointer-events: none;
+}
+.tv-logo__mark.tv-spin .tv-logo__ring {
+  animation: tv-logo-ring 0.9s ease-out;
+}
+@keyframes tv-logo-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.7) rotate(100deg);
+  }
+}
+.tv-chrome-text {
+  background: linear-gradient(
+    115deg,
+    #ffffff 0%,
+    #d6e0ec 20%,
+    #93a5bd 42%,
+    #f8fbff 56%,
+    #bcc9db 74%,
+    #ffffff 100%
+  );
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: tv-chrome-sheen 7s linear infinite;
+}
+@keyframes tv-chrome-sheen {
+  to {
+    background-position: 220% center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-chrome-mark,
+  .tv-logo__mark.tv-spin,
+  .tv-chrome-text {
+    animation: none;
+    transition: none;
+  }
 }

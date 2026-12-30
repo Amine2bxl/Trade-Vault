@@ -1,11 +1,11 @@
--- PRÉVU CONTRE RÉALISÉ — ce que le trader avait écrit, à côté de ce qu'il a fait.
+-- PRÉVU CONTRE RÉALISÉ - ce que le trader avait écrit, à côté de ce qu'il a fait.
 --
 -- Additif : uniquement des colonnes NULLABLES sur deux tables existantes,
 -- aucune donnée réécrite, RLS owner-only déjà en place (20260818000000).
 -- Une colonne NULL = inconnue : les trades d'avant cette migration n'ont pas de
 -- prévu, et le produit l'affiche ainsi, jamais comme 0.
 --
--- `trade_intent` — le prévu, FIGÉ à la création de l'intention :
+-- `trade_intent` - le prévu, FIGÉ à la création de l'intention :
 --   planned_*        les niveaux du plan de séance au moment de l'encodage
 --                    (sens, zone d'entrée, invalidation, cible, scénario A/B) ;
 --   initial_stop     le stop réellement posé à l'entrée, en prix ;
@@ -13,7 +13,7 @@
 -- Seuls les deux derniers restent corrigeables (faute de frappe) : le prévu
 -- d'un trade ne change plus une fois écrit.
 --
--- `trade_reflection` — le jugement d'exécution, séparé du P&L :
+-- `trade_reflection` - le jugement d'exécution, séparé du P&L :
 --   execution_override  correction MANUELLE du verdict calculé (le calcul, lui,
 --                       n'est jamais stocké : il se refait à la lecture) ;
 --   override_note       pourquoi le trader corrige ;

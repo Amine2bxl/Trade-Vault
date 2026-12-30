@@ -3,7 +3,7 @@ import { Check, ChevronDown, Globe } from "lucide-react";
 import { LANDING_LANGS, useLandingT } from "./i18n";
 
 /**
- * LE SÉLECTEUR DE LANGUE — un bouton, pas une rangée.
+ * LE SÉLECTEUR DE LANGUE - un bouton, pas une rangée.
  *
  * ── POURQUOI IL CHANGE DE FORME ───────────────────────────────────────────
  *
@@ -29,7 +29,7 @@ import { LANDING_LANGS, useLandingT } from "./i18n";
  * langue, et il ne se prononce pas. Le nom complet de la langue reste la
  * seule chose lue. Le déclencheur porte `aria-haspopup`/`aria-expanded`, les
  * entrées sont des `menuitemradio` avec leur état coché, Échap referme et
- * rend le focus au déclencheur — sans quoi on quitte le menu au clavier en
+ * rend le focus au déclencheur - sans quoi on quitte le menu au clavier en
  * atterrissant en bas de page.
  */
 export function LangMenu({ compact = false }: { compact?: boolean }) {

@@ -1,5 +1,5 @@
 /**
- * Chiffrement des jetons broker — AES-256-GCM, clé serveur.
+ * Chiffrement des jetons broker - AES-256-GCM, clé serveur.
  *
  * Le jeton d'accès Tradovate donne la lecture d'un compte de trading réel. Il
  * n'est JAMAIS écrit en clair : la base ne voit qu'un texte chiffré, et la clé
@@ -7,10 +7,10 @@
  * donc rien d'exploitable.
  *
  * ── D'OÙ VIENT LA CLÉ ──
- * 1. `BROKER_CREDENTIALS_KEY` quand l'opérateur l'a posée (≥ 32 caractères) —
+ * 1. `BROKER_CREDENTIALS_KEY` quand l'opérateur l'a posée (≥ 32 caractères) -
  *    format `v1:` ;
  * 2. sinon, une clé DÉRIVÉE (HKDF-SHA256, étiquette dédiée) du secret serveur
- *    `SUPABASE_SERVICE_ROLE_KEY`, déjà présent dans chaque environnement —
+ *    `SUPABASE_SERVICE_ROLE_KEY`, déjà présent dans chaque environnement -
  *    format `d1:`. La synchro n'exige donc aucune variable de plus pour
  *    démarrer, et la clé dérivée ne sert qu'à ça : connaître le texte chiffré
  *    et la clé de service ne donne pas plus que la clé de service seule, qui

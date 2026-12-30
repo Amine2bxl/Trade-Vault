@@ -1,13 +1,13 @@
 /**
- * Voice catalogue generator — renders every fixed Jarvis line with the cloned
+ * Voice catalogue generator - renders every fixed Jarvis line with the cloned
  * voice and ships it as a static MP3, so the SaaS plays the exact voice with
  * zero per-utterance cost and no vendor token.
  *
  * Run:  bun run scripts/voices/generate.ts
  *
  * Engines (switch freely, both offline and free):
- *   - f5  (default)  F5-TTS — MIT, natural, closest to a neural provider
- *   - xtts           XTTS-v2 — Coqui, heavier but well-known
+ *   - f5  (default)  F5-TTS - MIT, natural, closest to a neural provider
+ *   - xtts           XTTS-v2 - Coqui, heavier but well-known
  *
  * Inputs:
  *   - the reference voice sample   (env VOICE_REF, default src/modules/voice/Jarvis.mp3)
@@ -86,7 +86,7 @@ function sha256(input: string | Buffer): string {
   return createHash("sha256").update(input).digest("hex");
 }
 
-/** Fingerprint of the reference sample — changing it re-renders every line. */
+/** Fingerprint of the reference sample - changing it re-renders every line. */
 function referenceHash(refPath: string): string {
   return sha256(readFileSync(refPath)).slice(0, 8);
 }

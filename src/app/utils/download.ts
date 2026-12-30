@@ -3,7 +3,7 @@
  *
  * Le fichier est lu en flux : chaque morceau reçu fait avancer `report`
  * (0..1) au prorata de la taille annoncée. Le fichier finit ensuite dans un
- * `<a download>` classique — le navigateur enregistre exactement le nom
+ * `<a download>` classique - le navigateur enregistre exactement le nom
  * d'origine. Si la taille n'est pas annoncée, la progression saute à 0,5
  * puis à 1 une fois le fichier entier reçu.
  */

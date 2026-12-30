@@ -3,10 +3,10 @@
 -- Un code promo = une offre d'abonnement. Il en existe deux usages, dans le
 -- même enregistrement ou séparés :
 --
---   • `owner_email` — l'accès PERMANENT pour une personne (l'influenceur).
+--   • `owner_email` - l'accès PERMANENT pour une personne (l'influenceur).
 --     Quand cette adresse utilise le code au checkout, l'accès est ouvert en
 --     base (`source = 'promo'`) sans passer par Stripe ni demander une carte.
---   • `discount_percent` — la réduction pour sa communauté. Tous les autres
+--   • `discount_percent` - la réduction pour sa communauté. Tous les autres
 --     utilisateurs du code arrivent sur Stripe Checkout avec un coupon
 --     `percent_off` récurrent : on encaisse réellement, à prix réduit.
 --
@@ -50,7 +50,7 @@ create unique index if not exists promo_codes_code_lower_idx
   on public.promo_codes (lower(code));
 
 -- RLS active et AUCUNE politique : la table est invisible aux clients. Seul
--- le rôle de service — le checkout et les points d'entrée admin — la lit.
+-- le rôle de service - le checkout et les points d'entrée admin - la lit.
 alter table public.promo_codes enable row level security;
 
 -- Chaque utilisation du code, pour savoir qui l'a utilisé et pouvoir retirer

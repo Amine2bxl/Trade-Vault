@@ -193,7 +193,7 @@ export interface DailyRule {
 /**
  * Derive today's rule from the trader's #1 money-bleeding mistake
  * (`stats.mistakeStats`, most negative total PnL). Returns null when there
- * isn't a clearly costly leak yet — the caller then shows a neutral fallback.
+ * isn't a clearly costly leak yet - the caller then shows a neutral fallback.
  * Never invents a rule.
  */
 export function deriveDailyRule(stats: TradeStats): DailyRule | null {

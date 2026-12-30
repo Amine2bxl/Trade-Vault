@@ -88,7 +88,7 @@ export function diffPosition(
 /**
  * Les positions de la séance qui ont DISPARU de la liste complète que la
  * plateforme affiche : supprimées à la source. Seules les positions déjà
- * connues comme closes comptent — une position ouverte absente d'une liste
+ * connues comme closes comptent - une position ouverte absente d'une liste
  * d'historique est simplement encore ouverte.
  */
 export function missingFromSession(
@@ -126,7 +126,7 @@ export const CAPTURE_MAX_REPLAY_DRIFT_MS = 60_000;
  * l'état du marché à l'événement : position vue à son ouverture (ou à sa
  * clôture), et horloge du rejeu encore à moins d'une minute rejouée de
  * l'exécution. Une position découverte déjà close, ou un rejeu qui a avancé,
- * ne donne pas de capture — mieux vaut aucune image qu'une image fausse.
+ * ne donne pas de capture - mieux vaut aucune image qu'une image fausse.
  */
 export function capturesFor(
   events: readonly LifecycleKind[],

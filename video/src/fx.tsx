@@ -130,7 +130,7 @@ export const Hud: React.FC = () => {
         textTransform: "uppercase",
       }}
     >
-      <div style={{ ...cell, left: 48, top: 42 }}>LUNEA</div>
+      <div style={{ ...cell, left: 48, top: 42 }}>TradeVault</div>
       <div style={{ ...cell, right: 48, top: 42 }}>
         Shot {pad(idx + 1)}/{pad(SCENES.length)}
       </div>

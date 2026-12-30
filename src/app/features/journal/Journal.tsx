@@ -97,12 +97,12 @@ const PAGE_SIZE = 25;
 const FILTERS_STORAGE_KEY = "tv.journal.filters";
 
 interface StoredFilters {
-  /** Setups retenus — vide : tous. (Anciennement une chaîne unique.) */
+  /** Setups retenus - vide : tous. (Anciennement une chaîne unique.) */
   strategies: string[];
   resultFilter: ResultFilter;
   sortKey: SortKey;
   sortDir: SortDir;
-  /** Jours retenus (0 = dimanche, comme `getDay()`) — vide : tous. */
+  /** Jours retenus (0 = dimanche, comme `getDay()`) - vide : tous. */
   days: string[];
 }
 
@@ -226,7 +226,7 @@ export default function Journal({
     }
 
     // Bornes CIVILES comparées en chaînes : `new Date("YYYY-MM-DD")` est minuit
-    // UTC, la veille à New York — la période perdait ou gagnait un jour.
+    // UTC, la veille à New York - la période perdait ou gagnait un jour.
     const bounds = rangeBounds(period, PERIOD_DAYS);
     if (bounds) list = list.filter((t) => t.date >= bounds.from && t.date <= bounds.to);
 
@@ -299,7 +299,7 @@ export default function Journal({
   };
 
   /* LE FIL : trié par date, le journal se lit jour par jour. Un autre tri
-     mélange les jours — la liste redevient alors une seule plaque, et chaque
+     mélange les jours - la liste redevient alors une seule plaque, et chaque
      ligne porte sa date. Le total d'un jour compte TOUS ses trades retenus,
      même ceux de la page suivante. */
   const byDay = sortKey === "date";
@@ -377,7 +377,7 @@ export default function Journal({
     (favoritesOnly ? 1 : 0) +
     (linkedParts.length > 0 ? 1 : 0);
 
-  /* LES SETUPS PROPOSÉS — CEUX QU'IL A TRADÉS, LES PLUS FRÉQUENTS D'ABORD.
+  /* LES SETUPS PROPOSÉS - CEUX QU'IL A TRADÉS, LES PLUS FRÉQUENTS D'ABORD.
      La liste mêlait les presets du produit à ses setups : une quinzaine de
      choix dont la plupart ne filtraient RIEN (zéro trade), et c'est elle qui
      faisait défiler la feuille de filtres. Un filtre qui rend une liste vide
@@ -394,7 +394,7 @@ export default function Journal({
       .map(([n, c]) => ({ value: n, label: n, count: c }));
   }, [trades, strategies]);
   /* Lundi d'abord : c'est l'ordre d'une semaine de trading. Le samedi et le
-     dimanche n'apparaissent que si le journal en contient — sinon ce sont
+     dimanche n'apparaissent que si le journal en contient - sinon ce sont
      deux filtres qui ne peuvent rien rendre. */
   const dayOptions = useMemo(() => {
     const traded = new Set(trades.map((tr) => new Date(`${tr.date}T12:00:00`).getDay()));
@@ -517,7 +517,7 @@ export default function Journal({
     filtered.length > 0 ? (
       <nav className="tv-pager" aria-label={t("common.pagination")}>
         <span className="tv-pager-info tv-num">
-          {pageStart + 1}–{Math.min(pageStart + PAGE_SIZE, filtered.length)} / {filtered.length}
+          {pageStart + 1}-{Math.min(pageStart + PAGE_SIZE, filtered.length)} / {filtered.length}
         </span>
         <div className="tv-pager-actions">
           <button
@@ -625,7 +625,7 @@ export default function Journal({
           {r === null ? (
             // Sans R mesuré (risque inconnu, import broker ou à relire), rien
             // à éditer ici : le formulaire garde le P&L observé et en déduit le R.
-            <span className="tv-figure text-sm text-slate-500">—</span>
+            <span className="tv-figure text-sm text-slate-500">-</span>
           ) : (
             <QuickEditCell
               value={trade.rMultiple}
@@ -713,7 +713,7 @@ export default function Journal({
                 <Kpi label={t("stats.winRate")} value={formatWinRate(summary)} />
                 <Kpi
                   label={t("dashboard.avgRR")}
-                  value={summary.avgRR === null ? "—" : `${summary.avgRR.toFixed(2)}R`}
+                  value={summary.avgRR === null ? "-" : `${summary.avgRR.toFixed(2)}R`}
                 />
                 <Kpi
                   label={t("dashboard.bestTrade")}
@@ -753,7 +753,7 @@ export default function Journal({
               ...linkedParts.map((part) => part.value),
               favoritesOnly ? t("favorites.only") : "",
               period.kind === "custom"
-                ? `${period.from} – ${period.to}`
+                ? `${period.from} - ${period.to}`
                 : period.preset !== "all"
                   ? periodPresets.find((p) => p.value === period.preset)?.label
                   : "",
@@ -776,7 +776,7 @@ export default function Journal({
               label={t("common.period")}
               summary={
                 period.kind === "custom"
-                  ? `${period.from} – ${period.to}`
+                  ? `${period.from} - ${period.to}`
                   : periodPresets.find((p) => p.value === period.preset)?.label
               }
               defaultOpen
@@ -1000,7 +1000,7 @@ export default function Journal({
 }
 
 /**
- * Cellule éditable en place — un clic, on tape, Entrée valide.
+ * Cellule éditable en place - un clic, on tape, Entrée valide.
  *
  * POURQUOI PAS LA MODALE. Corriger un R mal saisi ou un risque arrondi est le
  * geste de correction le plus fréquent du journal. L'ouvrir dans le formulaire
@@ -1009,7 +1009,7 @@ export default function Journal({
  *
  * `Échap` annule, la perte de focus valide (personne ne s'attend à perdre sa
  * saisie en cliquant ailleurs), et une valeur inchangée ou illisible n'écrit
- * rien — une écriture inutile ferait clignoter toutes les statistiques.
+ * rien - une écriture inutile ferait clignoter toutes les statistiques.
  */
 function QuickEditCell({
   value,
@@ -1031,7 +1031,7 @@ function QuickEditCell({
   suffix?: string;
   decimals?: number;
   min?: number;
-  /** Valeur jamais saisie : « — », pas « $0 » qui se lirait comme un vrai zéro. */
+  /** Valeur jamais saisie : « - », pas « $0 » qui se lirait comme un vrai zéro. */
   unknown?: boolean;
   disabled?: boolean;
 }) {
@@ -1047,7 +1047,7 @@ function QuickEditCell({
     onCommit(next);
   };
 
-  const shown = unknown ? "—" : `${prefix}${value.toFixed(decimals)}${suffix}`;
+  const shown = unknown ? "-" : `${prefix}${value.toFixed(decimals)}${suffix}`;
 
   if (disabled) {
     return <span className={`tv-num ${className ?? ""}`}>{shown}</span>;
@@ -1082,7 +1082,7 @@ function QuickEditCell({
         setDraft(unknown ? "" : String(value));
         setEditing(true);
       }}
-      /* `h-8` : la cellule éditable était haute de 20px — la hauteur de son
+      /* `h-8` : la cellule éditable était haute de 20px - la hauteur de son
          texte. Ce n'est pas une cible tactile, et il y en a une par ligne,
          donc deux cents sur un journal ordinaire. Le texte garde sa taille,
          c'est la zone qui s'ouvre, et le `-mx-1 -my-1` empêche la colonne de

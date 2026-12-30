@@ -5,7 +5,7 @@ import { routeCompletion } from "./router";
 import { normalizeError } from "./errors";
 
 /**
- * Test ciblé d'un fournisseur — pour la page de diagnostic /dev/ai.
+ * Test ciblé d'un fournisseur - pour la page de diagnostic /dev/ai.
  *
  * Lance un mini appel IA contre le provider demandé et renvoie le résultat ou
  * l'erreur normalisée. Aucune clé, aucun secret, aucun contenu sensible.

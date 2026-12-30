@@ -2,7 +2,7 @@
 
 Dernier passage seulement ; l'historique est dans git.
 
-## 2026-12-29 — refonte TV-026, TV-027, TV-028 et TV-030, sur macOS
+## 2026-12-29 - refonte TV-026, TV-027, TV-028 et TV-030, sur macOS
 
 | Contrôle | Résultat |
 | --- | --- |

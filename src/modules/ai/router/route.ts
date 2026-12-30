@@ -1,5 +1,5 @@
 /**
- * LE ROUTEUR UNIFIÉ DE JARVIS — comprendre la question AVANT de choisir quoi lire.
+ * LE ROUTEUR UNIFIÉ DE JARVIS - comprendre la question AVANT de choisir quoi lire.
  *
  * ── CE QU'IL REMPLACE ──────────────────────────────────────────────────────
  * Jarvis classait la même question à trois endroits, avec trois lexiques qui ne
@@ -22,7 +22,7 @@
  *    modèle (voir `runtime/tiers.ts`) ;
  *  - les ENTITÉS : période résolue depuis la date LOCALE du trader, période de
  *    comparaison, jours de semaine, symboles, sessions ;
- *  - s'il est AMBIGU — seul cas où un petit modèle est consulté.
+ *  - s'il est AMBIGU - seul cas où un petit modèle est consulté.
  *
  * ── CE QU'IL NE FAIT PAS ───────────────────────────────────────────────────
  * Aucun appel réseau, aucun modèle, aucune donnée du trader : module PUR,
@@ -36,7 +36,7 @@ import { detectWhatIf } from "@/modules/probability/intent";
 // ── Taxonomie ────────────────────────────────────────────────────────────────
 
 export type RouteDomain =
-  /** Salutation, remerciement, bavardage — aucune donnée. */
+  /** Salutation, remerciement, bavardage - aucune donnée. */
   | "smalltalk"
   /** Comment fonctionne TradeVault, ses pages, ses prix, ses offres. */
   | "product"
@@ -64,7 +64,7 @@ export type RouteDomain =
   | "rules"
   /** Objectifs, challenge, prop firm. */
   | "goals"
-  /** « Et si… », probabilités — lues du moteur Monte-Carlo. */
+  /** « Et si… », probabilités - lues du moteur Monte-Carlo. */
   | "simulation"
   /** Calendrier économique, news, annonces macro. */
   | "market"
@@ -87,17 +87,17 @@ export type MemoryIntent =
   | "rules"
   | "generic";
 
-/** Le niveau de difficulté — il choisit le modèle (voir `runtime/tiers.ts`). */
+/** Le niveau de difficulté - il choisit le modèle (voir `runtime/tiers.ts`). */
 export type RouteTier = 1 | 2 | 3 | 4;
 
 export interface Period {
   /** Bornes de dates de marché INCLUSES, `YYYY-MM-DD`, dans la date locale du trader. */
   since: string;
   until: string;
-  /** Ce que le trader a dit (« ce mois », « septembre ») — pour la télémétrie et le prompt. */
+  /** Ce que le trader a dit (« ce mois », « septembre ») - pour la télémétrie et le prompt. */
   label: string;
   /** La nature de la période : une JOURNÉE nommée n'est pas « ce mois » réduit à un jour
-   *  (le 1er du mois, « ce mois-ci » ne compte qu'une date — ce n'est pas une journée). */
+   *  (le 1er du mois, « ce mois-ci » ne compte qu'une date - ce n'est pas une journée). */
   granularity: "day" | "week" | "month" | "year" | "range";
 }
 
@@ -129,13 +129,13 @@ export interface QuestionRoute {
   asksWhy: boolean;
   /** La question porte sur les données PERSONNELLES du trader. */
   personal: boolean;
-  /** 0..1 — à quel point le lexique a reconnu la question. */
+  /** 0..1 - à quel point le lexique a reconnu la question. */
   confidence: number;
   /** Rien de reconnu sur une vraie question : un petit modèle peut trancher. */
   ambiguous: boolean;
   uiIntent: UiIntent;
   memoryIntent: MemoryIntent;
-  /** Étiquettes des motifs reconnus — pour la télémétrie, jamais le contenu. */
+  /** Étiquettes des motifs reconnus - pour la télémétrie, jamais le contenu. */
   signals: string[];
 }
 
@@ -204,11 +204,11 @@ const DEEP =
 const PERSONAL =
   /(\bmon\b|\bma\b|\bmes\b|\bje\b|\bj'|\bm'|\bmoi\b|\bmy\b|\bmine\b|\bi\b|\bi'm\b|\bi've\b|\bme\b|\bmyself\b|\bsuis[- ]je\b)/;
 
-/** « C'est quoi… », « what is… » — une définition, pas une mesure. */
+/** « C'est quoi… », « what is… » - une définition, pas une mesure. */
 const DEFINITION =
   /^(c'est quoi|qu'est[- ]ce que|qu'est[- ]ce qu'|que veut dire|que signifie|definition|define|what is|what's|what are|explique[- ]moi|explain|comment (on )?calcule|how (do you|to) calculate|difference entre|difference between)/;
 
-/** Concepts généraux — reconnus pour classer en « knowledge » plutôt qu'en données. */
+/** Concepts généraux - reconnus pour classer en « knowledge » plutôt qu'en données. */
 const CONCEPTS =
   /(drawdown|order block|\bfvg\b|fair value gap|liquidit|\bict\b|\bsmc\b|risk[- ]?reward|\brr\b|expectancy|esperance|sharpe|sortino|profit factor|win ?rate|kelly|scalping|swing|spread|slippage|levier|leverage|\bpips?\b|\bticks?\b|contrats?|prop firm|funded|trailing|vwap|\bema\b|\brsi\b|support|resistance|break of structure|\bbos\b|\bchoch\b|kill ?zone|silver bullet|judas|power of 3|stop loss|take profit|position sizing|money management|gestion du risque|risk management|\bfutures?\b|\bforex\b|\boptions?\b|\bcfd\b|\bmarge\b|\bmargin\b|\bsessions?\b|\blondon\b|\blondres\b|new york|\basia|\basie\b|\bouverture\b|\bopen\b)/;
 
@@ -467,7 +467,7 @@ export function extractPeriods(q: string, today: string): Period[] {
     each(new RegExp(`${re.source}(?:\\s+(\\d{4}))?`), (m) => {
       // Déjà lu comme un jour précis (« le 15 septembre ») : pas le mois entier.
       if (taken(m.index, m[0].length)) return;
-      // Les formes courtes sont aussi des mots (« may » = pouvoir, « dec ») —
+      // Les formes courtes sont aussi des mots (« may » = pouvoir, « dec ») -
       // et « sept » est d'abord le nombre SEPT (« mes sept derniers trades ») :
       // on ne les prend pour un mois que suivies d'une année ou précédées de
       // « en / in / de / du / of / mois de », et jamais devant un nom compté.
@@ -631,7 +631,7 @@ export function isJournalDomain(d: RouteDomain): boolean {
   return JOURNAL_DOMAINS.has(d);
 }
 
-/** Domaines d'analyse COMPORTEMENTALE — ils demandent un vrai raisonnement. */
+/** Domaines d'analyse COMPORTEMENTALE - ils demandent un vrai raisonnement. */
 const BEHAVIOURAL: ReadonlySet<RouteDomain> = new Set<RouteDomain>([
   "mistakes",
   "psychology",
@@ -748,7 +748,7 @@ export function routeQuestion(question: string, opts: RouteOptions = {}): Questi
       .replace(/[^a-z0-9 ]/g, "")
       .split(" ")
       .filter(Boolean).length <= 6;
-  // « Salut, ça va aujourd'hui ? » : le seul mot reconnu est la date — c'est
+  // « Salut, ça va aujourd'hui ? » : le seul mot reconnu est la date - c'est
   // toujours une salutation, pas une lecture de la journée du trader.
   const onlyDateWord = domains.size > 0 && [...domains].every((d) => d === "day");
   if (SMALLTALK.test(q) && short && (domains.size === 0 || (onlyDateWord && !personal))) {
@@ -783,7 +783,7 @@ export function routeQuestion(question: string, opts: RouteOptions = {}): Questi
     domains.add("performance");
   }
   if (sessions.length && personal) domains.add("sessions");
-  // Une date précise posée par le trader sur SON journal = une journée — y
+  // Une date précise posée par le trader sur SON journal = une journée - y
   // compris quand il la croise avec le marché (« les news ont-elles pesé sur
   // mes pertes aujourd'hui ? » demande les trades du jour ET le calendrier).
   const single = periods[0];
@@ -809,7 +809,7 @@ export function routeQuestion(question: string, opts: RouteOptions = {}): Questi
   // Un symbole + une question personnelle : c'est le journal.
   if (symbols.length && personal && domains.size === 0) domains.add("performance");
   // Rien de reconnu : PAS de domaine par défaut. La question est marquée
-  // ambiguë et c'est le petit modèle de routage qui tranche — deviner « c'est
+  // ambiguë et c'est le petit modèle de routage qui tranche - deviner « c'est
   // sûrement le journal » enverrait des données sur « raconte-moi un truc ».
 
   const ordered = DOMAIN_ORDER.filter((d) => domains.has(d));
@@ -887,7 +887,7 @@ export const ROUTE_DOMAINS: readonly RouteDomain[] = DOMAIN_ORDER;
 
 /**
  * Le prompt du petit modèle de routage. Court, en JSON strict : il ne voit que
- * la question — jamais les données du trader.
+ * la question - jamais les données du trader.
  */
 export function ambiguityPrompt(
   question: string,
@@ -925,7 +925,7 @@ export function isUnrecognised(route: QuestionRoute): boolean {
 /**
  * Une question PERSONNELLE restée non reconnue (« Mon RR moyen ? »), quand le
  * petit modèle de routage est coupé ou n'a rien rendu d'exploitable : elle
- * parle du journal du trader, elle reçoit au moins la performance — jamais le
+ * parle du journal du trader, elle reçoit au moins la performance - jamais le
  * repli « knowledge », qui la laissait sans aucune donnée ni outil.
  */
 export function personalFallback(route: QuestionRoute): QuestionRoute {
@@ -1001,7 +1001,7 @@ export function mergeModelRoute(route: QuestionRoute, raw: unknown): QuestionRou
   if (domains.length === 0) return route;
   // Le niveau proposé est PLAFONNÉ à 3 : le niveau 4 (le modèle le plus cher)
   // ne s'ouvre que sur une demande explicite d'analyse complète, reconnue de
-  // façon déterministe — jamais sur l'avis d'un petit modèle.
+  // façon déterministe - jamais sur l'avis d'un petit modèle.
   const proposed = [1, 2, 3, 4].includes(Number(r.tier)) ? Number(r.tier) : route.tier;
   const tier = Math.min(proposed, 3) as RouteTier;
   const set = new Set(domains);

@@ -2,12 +2,12 @@
  * Déclarations de types pour `bun:test` et `import.meta.dir`.
  *
  * POURQUOI CE FICHIER EXISTE. `tsc --noEmit` est l'une des quatre portes de
- * vérification exigées par la charte — et il produisait ~95 erreurs
+ * vérification exigées par la charte - et il produisait ~95 erreurs
  * `Cannot find module 'bun:test'` / `Property 'dir' does not exist on type
  * 'ImportMeta'`, sur les 188 du dépôt. Autrement dit : la porte ne pouvait pas
  * être franchie, elle n'était donc pas dans la CI, et le typecheck ne
  * protégeait rien. C'est ce trou qui a laissé passer l'appel à
- * `.onConflict().ignore()` — une méthode inexistante — jusqu'en production.
+ * `.onConflict().ignore()` - une méthode inexistante - jusqu'en production.
  *
  * La cause est simple : `tsconfig.json` fixe `"types": ["vite/client"]`, ce qui
  * DÉSACTIVE la découverte automatique des types ambiants, et `@types/bun`
@@ -17,7 +17,7 @@
  * un lockfile différent de celui que la CI utilise.
  *
  * Ce fichier déclare donc, à la main, EXACTEMENT la surface utilisée par la
- * suite de tests — rien de plus. Ce ne sont pas des types complaisants : ils
+ * suite de tests - rien de plus. Ce ne sont pas des types complaisants : ils
  * décrivent le comportement réel de `bun:test`, et une utilisation hors de
  * cette surface échouera au typecheck, ce qui est le résultat voulu (il faudra
  * alors étendre ce fichier en connaissance de cause, ou installer
@@ -27,7 +27,7 @@
  * `tsconfig.json` l'ajoute à son tableau `types`.
  */
 
-/** `import.meta.dir` — le répertoire du module courant. Spécifique à Bun ;
+/** `import.meta.dir` - le répertoire du module courant. Spécifique à Bun ;
  *  utilisé par les tests qui lisent des sources du dépôt. */
 interface ImportMeta {
   readonly dir: string;
@@ -53,7 +53,7 @@ declare module "bun:test" {
     toBeLessThanOrEqual(expected: number | bigint): void;
     toBeCloseTo(expected: number, precision?: number): void;
     toThrow(expected?: string | RegExp | Error): void;
-    /** Négation — mêmes matchers, résultat inversé. */
+    /** Négation - mêmes matchers, résultat inversé. */
     readonly not: Matchers<T>;
     /** Pour une promesse : applique le matcher à sa valeur de résolution. */
     readonly resolves: Matchers<unknown>;
@@ -83,7 +83,7 @@ declare module "bun:test" {
   /** Fige l'horloge (`Date.now()`, `new Date()`) ; sans argument, la rend. */
   export function setSystemTime(now?: Date | number): void;
 
-  /** Substitution de module — `mock.module(specifier, factory)`. Le module est
+  /** Substitution de module - `mock.module(specifier, factory)`. Le module est
    *  remplacé pour tous les imports qui suivent dans le même processus. */
   export const mock: {
     module(specifier: string, factory: () => unknown): void;

@@ -6,7 +6,7 @@ import { SCENES, applyScene, type Scene } from "@/app/utils/wallpaper";
 import type { TKey } from "@/app/i18n/translations";
 
 /**
- * L'ENVIRONNEMENT — le sol de toute l'application (D-024).
+ * L'ENVIRONNEMENT - le sol de toute l'application (D-024).
  *
  * Cinq scènes procédurales. Survoler (ou parcourir au clavier) une vignette
  * pose la scène sur TOUTE l'app, en direct, sans rien enregistrer : on juge

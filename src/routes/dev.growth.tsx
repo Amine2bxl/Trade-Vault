@@ -7,12 +7,12 @@ import {
 } from "@/backend/growth.functions";
 
 /**
- * Ce que deviennent les inscrits, semaine par semaine — réservé aux
+ * Ce que deviennent les inscrits, semaine par semaine - réservé aux
  * administrateurs. La server function `activationReport` porte la garde.
  */
 export const Route = createFileRoute("/dev/growth")({
   head: () => ({
-    meta: [{ title: "Activation · LUNEA" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "TradeVault" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: DevGrowthPage,
 });

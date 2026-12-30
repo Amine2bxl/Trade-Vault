@@ -80,20 +80,20 @@ import {
 import "./checklist.css";
 
 /* ════════════════════════════════════════════════════════════════════════
-   LA CHECKLIST — un plan écrit, une séance tenue, un bilan honnête.
+   LA CHECKLIST - un plan écrit, une séance tenue, un bilan honnête.
 
    Trois écrans, un seul à la fois :
 
-   1. PLAN (`PlanCard`) — avant l'ouverture. Le trader relit sa dernière
+   1. PLAN (`PlanCard`) - avant l'ouverture. Le trader relit sa dernière
       leçon, puis ÉCRIT : pourquoi ce biais, scénario A et ses niveaux,
       scénario B facultatif, risque, état. L'application ajoute ce qu'elle
       sait déjà : news rouges, R:R des niveaux, historique « dans le plan /
       hors plan ». Verrouiller fige le plan.
-   2. SÉANCE (`LiveCard`) — l'écran gardé ouvert à côté du graphique. Porte
+   2. SÉANCE (`LiveCard`) - l'écran gardé ouvert à côté du graphique. Porte
       d'entrée aux questions remplies par le plan, encodage d'un trade sans
       détour, passage au B en un clic. Changer de plan sans l'avoir prévu
       demande un motif écrit et quinze secondes.
-   3. BILAN (`ReviewCard`) — chaque trade comparé au plan, une question, une
+   3. BILAN (`ReviewCard`) - chaque trade comparé au plan, une question, une
       leçon. Clos, il s'encode en trade ou en setup manqué, formulaire déjà
       rempli.
 
@@ -106,12 +106,12 @@ interface ChecklistProps {
   onAddTrade: () => void;
   /** Ouvre un trade existant du journal (ajout du bilan à un trade déjà encodé). */
   onEditTrade: (trade: Trade) => void;
-  /** Trades du compte actif — les faits du jour et l'historique en dérivent. */
+  /** Trades du compte actif - les faits du jour et l'historique en dérivent. */
   trades: Trade[];
 }
 
 /**
- * L'heure EN COURS dans le fuseau de la séance — pas celle de l'appareil.
+ * L'heure EN COURS dans le fuseau de la séance - pas celle de l'appareil.
  * Un trader à Paris sur la séance de New York lit « fenêtre 09:49 » : son
  * verrou, sa fin de séance et l'heure de son trade doivent parler la même
  * heure, sinon la frise mélange 15:20 et 09:49.
@@ -140,7 +140,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const CFG_KEY = `tv-chk-config-${uid}`;
   const LAST_KEY = `tv-chk-${uid}-last`;
 
-  /* ══ Horloge — la minute suffit, rien ici ne vit à la seconde ══ */
+  /* ══ Horloge - la minute suffit, rien ici ne vit à la seconde ══ */
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15_000);
@@ -213,7 +213,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     (saved: unknown) => {
       const cfg = saved as ChkConfig | null;
       if (!cfg || !Array.isArray(cfg.items)) return;
-      // Une config d'avant les questions d'entrée est migrée à la lecture —
+      // Une config d'avant les questions d'entrée est migrée à la lecture -
       // puis réenregistrée, puisqu'elle diffère de ce que la base contient.
       const next = migrateConfig({ ...defaultConfigFor(lang), ...cfg, gateV: cfg.gateV }, lang);
       const json = stableStringify(next);
@@ -405,7 +405,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
 
   const facts = useMemo(() => dayFacts(trades, today), [trades, today]);
 
-  /* ══ L'exécution du jour — jugée sur le plan, jamais sur le P&L ══
+  /* ══ L'exécution du jour - jugée sur le plan, jamais sur le P&L ══
      Lue au bilan seulement : intentions (prévu figé) et réflexions des trades
      du jour, en une requête chacune. */
   const reviewing = day.phase === "review" || day.phase === "closed";
@@ -479,7 +479,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     [userId, day.locked],
   );
 
-  /* ══ Le plan en une ligne — pour la base, le formulaire de trade, le setup manqué ══ */
+  /* ══ Le plan en une ligne - pour la base, le formulaire de trade, le setup manqué ══ */
   const planLine = useCallback(
     (d: SessionDay) => {
       const p = activePlan(d);
@@ -495,7 +495,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
 
   /* ══ Séance en base (`trading_sessions`) ══
      Écriture optimiste : l'écran a déjà changé, la base suit. Un échec réseau
-     ne bloque rien — la journée locale reste la vérité de l'écran. */
+     ne bloque rien - la journée locale reste la vérité de l'écran. */
   const pushSession = useCallback(
     async (d: SessionDay, close = false) => {
       if (!userId) return;
@@ -564,7 +564,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     if (next.phase === "closed") void pushSession(next, true);
   };
 
-  /* ══ Vers le journal — le formulaire s'ouvre déjà rempli ══ */
+  /* ══ Vers le journal - le formulaire s'ouvre déjà rempli ══ */
   const encodeTrade = (withReview: boolean) => {
     const d = stRef.current.day;
     handOff(
@@ -776,7 +776,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           phase={day.phase}
           times={{
             plan: day.lockedAt,
-            live: config.endTime ? `${config.startTime}–${config.endTime}` : config.startTime,
+            live: config.endTime ? `${config.startTime}-${config.endTime}` : config.startTime,
             review: day.endedAt,
           }}
         />
@@ -849,7 +849,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           )}
         </div>
 
-        {/* ── LA TAILLE DE POSITION (D-053) — à côté de la checklist, jamais
+        {/* ── LA TAILLE DE POSITION (D-053) - à côté de la checklist, jamais
             repliée : on la calcule juste avant d'entrer. L'ancienne adresse
             `/calculator` mène ici, à cette ancre. */}
         <aside id="sizing" className="chk-workspace-calc" aria-label={t("merged.sizing")}>

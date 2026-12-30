@@ -27,7 +27,7 @@ export const RGB = {
   red: "248 113 113",
 };
 
-/* Geist et Roboto Mono, comme la LP — mais EMBARQUÉES, pas chargées depuis
+/* Geist et Roboto Mono, comme la LP - mais EMBARQUÉES, pas chargées depuis
    Google Fonts : le rendu ne dépend d'aucun réseau et sort identique partout. */
 Object.entries({ 500: geist500, 600: geist600, 700: geist700, 800: geist800 }).forEach(
   ([weight, url]) => loadFont({ family: "Geist", url, weight }),

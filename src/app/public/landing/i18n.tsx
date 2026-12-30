@@ -17,14 +17,14 @@ import {
  * visiteur le choisit EXPLICITEMENT via le sélecteur EN/FR (persisté dans
  * `localStorage`). Pas de détection navigateur : un navigateur en espagnol ou
  * en allemand ne doit pas basculer la page de vente dans une langue non
- * couverte — et un navigateur francophone voit une vitrine anglaise, comme
+ * couverte - et un navigateur francophone voit une vitrine anglaise, comme
  * l'app une fois connectée.
  *
- * `preferredLang()` n'est PLUS appelée pendant le rendu — uniquement depuis
+ * `preferredLang()` n'est PLUS appelée pendant le rendu - uniquement depuis
  * l'effet de mise en page, donc côté navigateur uniquement.
  */
 
-// La langue servie vit dans `shared/lang.ts` — un module sans dépendance, pour
+// La langue servie vit dans `shared/lang.ts` - un module sans dépendance, pour
 // que `__root.tsx` puisse la lire sans traîner tout ce dictionnaire dans le
 // chunk d'entrée de chaque route. Réexportée ici par commodité.
 import { frenchSpaces } from "@/shared/frenchSpaces";
@@ -32,7 +32,7 @@ export { SSR_LANG } from "@/shared/lang";
 import { SSR_LANG, FR_PREFIX } from "@/shared/lang";
 import { lireLePassage, noterLePassage } from "./langSwap";
 
-/** `useLayoutEffect` côté navigateur, `useEffect` côté serveur — où il ne
+/** `useLayoutEffect` côté navigateur, `useEffect` côté serveur - où il ne
  *  s'exécute de toute façon pas, mais où React avertirait à chaque rendu. */
 const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
@@ -43,10 +43,10 @@ const STORAGE_KEY = "tv.landing.lang";
 
 /**
  * La langue voulue par CE visiteur : son choix explicite s'il en a fait un
- * (sélecteur EN/FR, persisté en localStorage), sinon l'anglais — la langue
+ * (sélecteur EN/FR, persisté en localStorage), sinon l'anglais - la langue
  * PAR DÉFAUT de la vitrine. Aucune détection navigateur.
  *
- * N'est PLUS appelée pendant le rendu — uniquement depuis l'effet de mise en
+ * N'est PLUS appelée pendant le rendu - uniquement depuis l'effet de mise en
  * page, donc côté navigateur uniquement.
  */
 function preferredLang(): LandingLang {
@@ -55,7 +55,7 @@ function preferredLang(): LandingLang {
     const stored = window.localStorage.getItem(STORAGE_KEY);
     if (stored === "fr" || stored === "en") return stored;
   } catch {
-    /* storage indisponible — on retombe sur l'anglais */
+    /* storage indisponible - on retombe sur l'anglais */
   }
   return "en";
 }
@@ -82,7 +82,7 @@ function preferredLang(): LandingLang {
 function partirVers(url: string) {
   /* La position part avec le drapeau : le document suivant reprend la
      lecture là où celui-ci la laisse, au lieu de rouvrir en haut. Voir
-     `langSwap.ts` — c'était la plus grosse des trois ruptures, et le fondu
+     `langSwap.ts` - c'était la plus grosse des trois ruptures, et le fondu
      la masquait au lieu de la corriger. */
   noterLePassage();
   const racine = document.querySelector(".landing-root");
@@ -129,13 +129,13 @@ const Ctx = createContext<LandingLangCtx | null>(null);
 const LANDING_PATHS = { en: "/", fr: FR_PREFIX } as const;
 
 /**
- * `pinned` — la langue imposée par l'URL, quand il y en a une.
+ * `pinned` - la langue imposée par l'URL, quand il y en a une.
  *
  * `/fr` sert la vitrine française au SSR (voir `shared/lang.ts`). Sur cette
  * route, l'ADRESSE est la source de vérité, pas la préférence enregistrée : un
  * visiteur qui arrive depuis un résultat de recherche français doit lire du
  * français, même si son localStorage garde « en » d'une visite précédente.
- * Laisser la préférence gagner ferait diverger l'URL de son propre contenu —
+ * Laisser la préférence gagner ferait diverger l'URL de son propre contenu -
  * et un moteur qui recrawle `/fr` y trouverait de l'anglais sous un
  * `hreflang="fr"`.
  *
@@ -152,7 +152,7 @@ export function LandingLangProvider({
   /** L'adresse de CETTE page dans chaque langue ; la vitrine par défaut. */
   paths?: Readonly<Record<LandingLang, string>>;
 }) {
-  // Premier rendu IDENTIQUE des deux côtés — c'est ce qui supprime la
+  // Premier rendu IDENTIQUE des deux côtés - c'est ce qui supprime la
   // divergence d'hydratation.
   const [lang, setLangState] = useState<LandingLang>(pinned ?? SSR_LANG);
 
@@ -182,18 +182,18 @@ export function LandingLangProvider({
         /* best-effort */
       }
 
-      // CHANGER DE LANGUE CHANGE D'ADRESSE — maintenant que les deux langues en
+      // CHANGER DE LANGUE CHANGE D'ADRESSE - maintenant que les deux langues en
       // ont chacune une (`/` en anglais, `/fr` en français).
       //
       // Le sélecteur basculait un état React à URL constante. Le visiteur
       // lisait donc du français à une adresse dont le canonical, l'`og:locale`
-      // et le `<html lang>` annoncent tous l'anglais — et surtout, la page
+      // et le `<html lang>` annoncent tous l'anglais - et surtout, la page
       // qu'il venait de lire n'était PARTAGEABLE dans aucune des deux langues :
       // envoyer le lien à quelqu'un lui servait l'autre.
       //
       // Un rechargement complet plutôt qu'une navigation du routeur : ce qu'il
-      // faut renouveler, c'est le DOCUMENT SERVI — titre, description,
-      // canonical, `hreflang`, `<html lang>` — pas seulement l'arbre React.
+      // faut renouveler, c'est le DOCUMENT SERVI - titre, description,
+      // canonical, `hreflang`, `<html lang>` - pas seulement l'arbre React.
       const routeLang = pinned ?? SSR_LANG;
       if (l !== routeLang && typeof window !== "undefined") {
         partirVers(paths[l]);
@@ -221,7 +221,7 @@ export function useLandingT() {
 /* ─────────────────────────── Dictionary ─────────────────────────── */
 
 /**
- * LES LANGUES DE LA VITRINE — une table, pas une paire de boutons.
+ * LES LANGUES DE LA VITRINE - une table, pas une paire de boutons.
  *
  * Le sélecteur rendait `EN` et `FR` en dur, dans le balisage. Ajouter
  * l'espagnol demandait donc de toucher le composant, le type, le sélecteur et
@@ -233,12 +233,12 @@ export function useLandingT() {
  * reprendre la mise en page le jour venu.
  *
  * Ce qu'il reste à faire pour ajouter une langue : une ligne ici, la route
- * correspondante dans `shared/lang.ts`, et les clés au fil de l'eau — une clé
+ * correspondante dans `shared/lang.ts`, et les clés au fil de l'eau - une clé
  * manquante n'est pas une panne, c'est de l'anglais.
  */
 /* `drapeau` est l'émoji du pavillon, pas une image : une seule source de
    vérité par langue, aucun fichier à déposer, et le rendu suit la police
-   système. Ajouter l'espagnol ou l'arabe reste une ligne — `dir` est déjà là
+   système. Ajouter l'espagnol ou l'arabe reste une ligne - `dir` est déjà là
    pour l'arabe, qui se lira de droite à gauche sans toucher aux composants.
 
    Un drapeau ne désigne pas une langue mais un pays : `short` reste affiché à
@@ -250,7 +250,7 @@ export const LANDING_LANGS = [
 ] as const;
 
 /**
- * `en` et `fr` sont EXIGÉS — ce sont les deux langues servies, et une vitrine
+ * `en` et `fr` sont EXIGÉS - ce sont les deux langues servies, et une vitrine
  * à moitié traduite dans une langue annoncée est pire que pas de traduction.
  * Les suivantes entrent en facultatif : elles se remplissent progressivement
  * sans jamais casser la compilation.
@@ -341,8 +341,8 @@ const M: Record<string, Msg> = {
     fr: "Lien de réinitialisation envoyé. Vérifie ta boîte mail.",
   },
   "auth.info.confirmEmail": {
-    en: "Almost there — confirm your email from the link we just sent, then sign in.",
-    fr: "Presque fini — confirme ton e-mail via le lien qu'on vient d'envoyer, puis connecte-toi.",
+    en: "Almost there - confirm your email from the link we just sent, then sign in.",
+    fr: "Presque fini - confirme ton e-mail via le lien qu'on vient d'envoyer, puis connecte-toi.",
   },
   "auth.info.entering": { en: "Opening your vault…", fr: "Ouverture de ton espace…" },
   "auth.err.missing_fields": {
@@ -362,8 +362,8 @@ const M: Record<string, Msg> = {
     fr: "E-mail ou mot de passe incorrect. Réessaie, ou réinitialise ton mot de passe.",
   },
   "auth.err.email_not_confirmed": {
-    en: "Confirm your email first — the link is in your inbox.",
-    fr: "Confirme d'abord ton e-mail — le lien est dans ta boîte mail.",
+    en: "Confirm your email first - the link is in your inbox.",
+    fr: "Confirme d'abord ton e-mail - le lien est dans ta boîte mail.",
   },
   "auth.err.user_exists": {
     en: "An account already uses this email. Sign in instead.",
@@ -374,8 +374,8 @@ const M: Record<string, Msg> = {
     fr: "Trop de tentatives. Attends une minute, puis réessaie.",
   },
   "auth.err.network": {
-    en: "Can't reach LUNEA. Check your connection and try again.",
-    fr: "Impossible de joindre LUNEA. Vérifie ta connexion et réessaie.",
+    en: "Can't reach TradeVault. Check your connection and try again.",
+    fr: "Impossible de joindre TradeVault. Vérifie ta connexion et réessaie.",
   },
   "auth.err.oauth_failed": {
     en: "Google sign-in didn't go through. Try again, or use your email.",
@@ -410,7 +410,7 @@ const M: Record<string, Msg> = {
     en: "Password updated. Opening your journal…",
     fr: "Mot de passe mis à jour. Ouverture de ton journal…",
   },
-  "reset.back": { en: "Back to LUNEA", fr: "Retour à LUNEA" },
+  "reset.back": { en: "Back to TradeVault", fr: "Retour à TradeVault" },
   "nav.product": { en: "Product", fr: "Produit" },
 
   "nav.problem": { en: "Problem", fr: "Problème" },
@@ -432,19 +432,19 @@ const M: Record<string, Msg> = {
   // ── LE HÉROS ────────────────────────────────────────────────────────────
   //
   // L'accroche nommait un journal (« tes trades contiennent la réponse ») sur
-  // un marché — journal + analytics — déjà saturé et indifférencié. Elle vend
+  // un marché - journal + analytics - déjà saturé et indifférencié. Elle vend
   // maintenant ce que le produit fait RÉELLEMENT de différent, et ce que
   // `docs/PRODUCT.md` désigne comme la douleur centrale de la cible :
   // « je sais trader, je n'arrive pas à être discipliné quand ça compte ».
   //
   // Le contre-temps du titre est la promesse entière : on ne dit pas au trader
-  // qu'il est mauvais, on lui dit qu'il se saborde — ce qu'il sait déjà, et
+  // qu'il est mauvais, on lui dit qu'il se saborde - ce qu'il sait déjà, et
   // que personne ne lui chiffre.
   "hero.h1a": { en: "You know how to trade.", fr: "Tu sais trader." },
 
   "hero.sub": {
-    en: "LUNEA reads your history and puts a number on what indiscipline costs you (size drift after a loss, overtrading, off-plan entries), then hands you one rule to hold tomorrow.",
-    fr: "LUNEA lit ton historique et chiffre ce que l'indiscipline te coûte (taille qui grossit après une perte, overtrading, entrées hors plan), puis te donne une seule règle à tenir demain.",
+    en: "TradeVault reads your history and puts a number on what indiscipline costs you (size drift after a loss, overtrading, off-plan entries), then hands you one rule to hold tomorrow.",
+    fr: "TradeVault lit ton historique et chiffre ce que l'indiscipline te coûte (taille qui grossit après une perte, overtrading, entrées hors plan), puis te donne une seule règle à tenir demain.",
   },
   /* LE TITRE SE LIT EN TROIS TEMPS, ET LE TROISIÈME EST ACCENTUÉ.
      Le second membre restait gris : il énonce le problème, et peindre un
@@ -456,9 +456,9 @@ const M: Record<string, Msg> = {
   /* ── LE SECOND TEMPS PORTE LA VALEUR, PLUS LA DOULEUR ──
      « Tu sais trader. Tu casses tes propres règles quand ça compte. » est
      un bon titre : il nomme une douleur que la cible reconnaît en une
-     seconde. Mais les DEUX temps y disaient la même chose — un constat,
+     seconde. Mais les DEUX temps y disaient la même chose - un constat,
      puis le même constat en plus dur. On sortait du héros en sachant qu'on
-     a un problème, sans savoir ce que LUNEA en fait.
+     a un problème, sans savoir ce que TradeVault en fait.
      Le second temps devient donc la promesse, et c'est le
      différenciateur que personne d'autre ne peut écrire : mettre un
      MONTANT sur une règle cassée. La douleur reste au premier temps, où
@@ -476,7 +476,7 @@ const M: Record<string, Msg> = {
      en troisième rang, en simple lien, derrière l'inscription et les tarifs. */
   "hero.demo": { en: "Watch the demo", fr: "Voir la démo" },
   "hero.demo.len": { en: "20 s", fr: "20 s" },
-  "demo.title": { en: "LUNEA in 20 seconds", fr: "LUNEA en 20 secondes" },
+  "demo.title": { en: "TradeVault in 20 seconds", fr: "TradeVault en 20 secondes" },
   "hero.t1": { en: "No credit card", fr: "Sans carte bancaire" },
   "hero.t2": { en: "Set up in 2 minutes", fr: "Prêt en 2 minutes" },
   /* « Sans abonnement » est devenu faux le jour où le mensuel est revenu.
@@ -496,12 +496,12 @@ const M: Record<string, Msg> = {
   },
 
   /* ═══════════════════════════════════════════════════════════════════════
-     LA VITRINE COURTE — une section, une fonction, jamais deux fois la même.
+     LA VITRINE COURTE - une section, une fonction, jamais deux fois la même.
      ═══════════════════════════════════════════════════════════════════════
 
      L'audit de la version précédente : 12 517 px, 1 619 mots, 17 sections,
      et quatre libellés différents pour un seul bouton. Surtout, la moitié de
-     la hauteur répétait quelque chose de déjà dit — l'argument Jarvis tenait
+     la hauteur répétait quelque chose de déjà dit - l'argument Jarvis tenait
      1 508 px sur deux sections, la comparaison 1 411 px sur deux autres, le
      cadrage du problème 1 028 px sur deux encore.
 
@@ -522,12 +522,12 @@ const M: Record<string, Msg> = {
      deviné.
      La partie surlignée est la PROMESSE CONCRÈTE, pas le nom du produit :
      c'est elle qu'on doit retenir si on ne lit que trois mots. */
-  /* « Il lit ton journal » — « il » ne désignait rien : le titre ne nomme
+  /* « Il lit ton journal » - « il » ne désignait rien : le titre ne nomme
      plus le produit. Le sous-titre le nomme donc une fois, ce qui est la
      seule mention autorisée dans le héros. */
   "v2.hero.sub.a": {
-    en: "LUNEA reads your journal, turns your mistakes into euros, and hands you ",
-    fr: "LUNEA lit ton journal, convertit tes erreurs en euros, et te donne ",
+    en: "TradeVault reads your journal, turns your mistakes into euros, and hands you ",
+    fr: "TradeVault lit ton journal, convertit tes erreurs en euros, et te donne ",
   },
   "v2.hero.sub.b": {
     en: "one thing to fix tomorrow",
@@ -535,7 +535,7 @@ const M: Record<string, Msg> = {
   },
   "v2.hero.sub.c": { en: ".", fr: "." },
 
-  /* ── Le prix du problème — la bascule entre la douleur et sa preuve ──
+  /* ── Le prix du problème - la bascule entre la douleur et sa preuve ──
      Nommer trois symptômes sans les CHIFFRER laisse le visiteur acquiescer
      et passer. La section « problème » annonce donc un montant, et l'écran
      juste dessous le donne. */
@@ -543,8 +543,8 @@ const M: Record<string, Msg> = {
   "cout.title.a": { en: "Every one of them has", fr: "Chacun d'eux a" },
   "cout.title.b": { en: "a price.", fr: "un prix." },
   "cout.sub": {
-    en: "Not a feeling, a figure. LUNEA counts each mistake you tick, prices it against your own risk, and tracks whether it recedes.",
-    fr: "Pas une impression, un chiffre. LUNEA compte chaque erreur que tu coches, la chiffre sur ton propre risque, et suit si elle recule.",
+    en: "Not a feeling, a figure. TradeVault counts each mistake you tick, prices it against your own risk, and tracks whether it recedes.",
+    fr: "Pas une impression, un chiffre. TradeVault compte chaque erreur que tu coches, la chiffre sur ton propre risque, et suit si elle recule.",
   },
 
   "v2.s2.t": {
@@ -602,12 +602,12 @@ const M: Record<string, Msg> = {
   },
   "v2.trust.reviews": { en: "Verified reviews on", fr: "Avis vérifiés sur" },
 
-  /* Captures d'écran du produit — voir `src/assets/product/README.md`.
+  /* Captures d'écran du produit - voir `src/assets/product/README.md`.
      Le texte alternatif décrit L'ÉCRAN, jamais le résultat qu'on y voit :
      une capture montre le compte d'un trader, pas une promesse. */
   "shot.dashboard.alt": {
-    en: "The LUNEA dashboard: equity curve, key stats and the day's trades.",
-    fr: "Le tableau de bord LUNEA : courbe de capital, statistiques et trades du jour.",
+    en: "The TradeVault dashboard: equity curve, key stats and the day's trades.",
+    fr: "Le tableau de bord TradeVault : courbe de capital, statistiques et trades du jour.",
   },
 
   "shot.jarvis.alt": {
@@ -635,7 +635,7 @@ const M: Record<string, Msg> = {
     fr: "La page Analyses : profit factor, ratios, courbe de capital et performance mensuelle.",
   },
 
-  /* platforms — les VRAIES portes d'entrée des trades (aucune prétention de
+  /* platforms - les VRAIES portes d'entrée des trades (aucune prétention de
      synchro broker, il n'y a pas d'API : import CSV, copier-coller, saisie,
      démo). */
   "platforms.label": {
@@ -674,13 +674,13 @@ const M: Record<string, Msg> = {
 
   /* Raccourci de moitié : la comparaison chiffrée juste en dessous dit
      maintenant ce que la première phrase expliquait. Ne reste que ce
-     qu'aucun chiffre ne peut dire — la CAUSE du reset. */
+     qu'aucun chiffre ne peut dire - la CAUSE du reset. */
   "anchor.sub": {
     en: "Most resets are not a strategy failure. They're one rule broken after a loss.",
     fr: "La plupart des resets ne sont pas un échec de stratégie. C'est une règle cassée après une perte.",
   },
   "anchor.a.l": { en: "One challenge reset", fr: "Un reset de challenge" },
-  "anchor.a.v": { en: "€200–600", fr: "200 à 600 €" },
+  "anchor.a.v": { en: "€200-600", fr: "200 à 600 €" },
   "anchor.a.d": {
     en: "Paid again, every time, market price.",
     fr: "Repayé à chaque fois, prix du marché.",
@@ -700,12 +700,12 @@ const M: Record<string, Msg> = {
   },
   "cookie.title": { en: "Cookies and local storage", fr: "Cookies et stockage local" },
   "cookie.body": {
-    en: "LUNEA stores what it needs to keep you signed in and remember your settings. No analytics tag, no advertising pixel, no social widget.",
-    fr: "LUNEA stocke ce qu'il faut pour te garder connecté et retenir tes réglages. Aucune balise de mesure d'audience, aucun pixel publicitaire, aucun widget social.",
+    en: "TradeVault stores what it needs to keep you signed in and remember your settings. No analytics tag, no advertising pixel, no social widget.",
+    fr: "TradeVault stocke ce qu'il faut pour te garder connecté et retenir tes réglages. Aucune balise de mesure d'audience, aucun pixel publicitaire, aucun widget social.",
   },
   "cookie.note": {
-    en: "Stripe and Google set their own cookies on their own pages when you go there to pay or sign in. Never on LUNEA itself.",
-    fr: "Stripe et Google déposent leurs propres cookies sur leurs propres pages, quand tu y vas pour payer ou te connecter. Jamais sur LUNEA même.",
+    en: "Stripe and Google set their own cookies on their own pages when you go there to pay or sign in. Never on TradeVault itself.",
+    fr: "Stripe et Google déposent leurs propres cookies sur leurs propres pages, quand tu y vas pour payer ou te connecter. Jamais sur TradeVault même.",
   },
   "cookie.more": { en: "Read the details", fr: "Lire le détail" },
   "cookie.accept": { en: "Accept", fr: "J'accepte" },
@@ -719,8 +719,8 @@ const M: Record<string, Msg> = {
   "proof.title.a": { en: "Built by a trader,", fr: "Conçu par un trader," },
   "proof.title.b": { en: "for traders.", fr: "pour les traders." },
   "proof.body": {
-    en: "LUNEA isn't another spreadsheet. It's the tool I wanted the year I kept breaking the same rule and calling it bad luck.",
-    fr: "LUNEA n'est pas un tableur de plus. C'est l'outil que je voulais l'année où je cassais la même règle en appelant ça de la malchance.",
+    en: "TradeVault isn't another spreadsheet. It's the tool I wanted the year I kept breaking the same rule and calling it bad luck.",
+    fr: "TradeVault n'est pas un tableur de plus. C'est l'outil que je voulais l'année où je cassais la même règle en appelant ça de la malchance.",
   },
 
   "proof.f1.l": { en: "metrics per trade", fr: "métriques calculées sur chaque trade" },
@@ -729,10 +729,10 @@ const M: Record<string, Msg> = {
 
   "proof.f3.l": { en: "AI coach available", fr: "coach IA disponible" },
   "proof.quote": {
-    en: "I built LUNEA because no journal ever told me why I was losing. It doesn't promise gains: it shows what your data says, names the habit behind it, and leaves the decision to you.",
-    fr: "J'ai construit LUNEA parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains : il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
+    en: "I built TradeVault because no journal ever told me why I was losing. It doesn't promise gains: it shows what your data says, names the habit behind it, and leaves the decision to you.",
+    fr: "J'ai construit TradeVault parce qu'aucun journal ne m'a jamais dit pourquoi je perdais. Il ne promet pas de gains : il montre ce que tes données disent, nomme l'habitude derrière, et te laisse décider.",
   },
-  "proof.author": { en: "LUNEA's creator", fr: "Le créateur de LUNEA" },
+  "proof.author": { en: "TradeVault's creator", fr: "Le créateur de TradeVault" },
   "proof.author.sub": { en: "Trader, and first user", fr: "Trader, et premier utilisateur" },
   "proof.cta.t": { en: "Ready to transform your trading?", fr: "Prêt à transformer ton trading ?" },
   "proof.cta.d": {
@@ -759,15 +759,15 @@ const M: Record<string, Msg> = {
   },
   "trust.t2": { en: "No orders, ever", fr: "Aucun ordre, jamais" },
   /* La synchro courtier n'est pas ouverte : ne pas l'annoncer ici. Vrai dans
-     tous les cas : LUNEA ne passe jamais d'ordre. */
+     tous les cas : TradeVault ne passe jamais d'ordre. */
   "trust.d2": {
-    en: "Read-only, always. LUNEA never places a trade.",
-    fr: "Lecture seule, toujours. LUNEA ne passe jamais un trade.",
+    en: "Read-only, always. TradeVault never places a trade.",
+    fr: "Lecture seule, toujours. TradeVault ne passe jamais un trade.",
   },
   "trust.t3": { en: "Your data is yours", fr: "Tes données t'appartiennent" },
   "trust.d3": { en: "Full export, anytime.", fr: "Export complet, à tout moment." },
 
-  /* ── /pricing — la page dédiée ─────────────────────────────────────────
+  /* ── /pricing - la page dédiée ─────────────────────────────────────────
    *
    * Sa copy est DISTINCTE de la section tarifaire de la vitrine, et c'est
    * délibéré : là-bas on arrive au bout d'un parcours, ici on arrive avec la
@@ -853,15 +853,15 @@ const M: Record<string, Msg> = {
   },
   "price.faq4.q": { en: "How do I pay?", fr: "Comment payer ?" },
   "price.faq4.a": {
-    en: "By card, through Stripe. Your card number never reaches LUNEA.",
-    fr: "Par carte, via Stripe. Ton numéro de carte n'atteint jamais LUNEA.",
+    en: "By card, through Stripe. Your card number never reaches TradeVault.",
+    fr: "Par carte, via Stripe. Ton numéro de carte n'atteint jamais TradeVault.",
   },
 
   /* pricing */
   "pricing.tag": { en: "Pricing", fr: "Tarifs" },
   "pricing.title": {
-    en: "A failed challenge costs more than LUNEA for life",
-    fr: "Un challenge raté coûte plus que LUNEA à vie",
+    en: "A failed challenge costs more than TradeVault for life",
+    fr: "Un challenge raté coûte plus que TradeVault à vie",
   },
 
   "pricing.trust1": { en: "Free plan forever", fr: "Offre gratuite à vie" },
@@ -895,8 +895,8 @@ const M: Record<string, Msg> = {
     fr: "C'est encore un journal de trading ?",
   },
   "faq.a1": {
-    en: "A journal records. LUNEA diagnoses: it checks your own rules on every trade, prices your recurring mistakes, shows the share of trades you took without a mistake and gives you one thing to fix.",
-    fr: "Un journal enregistre. LUNEA diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, montre la part de tes trades pris sans erreur et te donne une seule chose à corriger.",
+    en: "A journal records. TradeVault diagnoses: it checks your own rules on every trade, prices your recurring mistakes, shows the share of trades you took without a mistake and gives you one thing to fix.",
+    fr: "Un journal enregistre. TradeVault diagnostique : il vérifie tes propres règles à chaque trade, chiffre tes erreurs récurrentes, montre la part de tes trades pris sans erreur et te donne une seule chose à corriger.",
   },
   "faq.q2": {
     en: "Does it predict the market or give signals?",
@@ -928,8 +928,8 @@ const M: Record<string, Msg> = {
     fr: "Puis-je importer mon historique existant ?",
   },
   "faq.a6": {
-    en: "Yes. Import a CSV from your broker and LUNEA structures it automatically. Or paste, log by hand, or start with demo trades.",
-    fr: "Oui. Importe un CSV depuis ton courtier et LUNEA structure tout automatiquement. Ou colle, saisis à la main, ou démarre avec des trades de démo.",
+    en: "Yes. Import a CSV from your broker and TradeVault structures it automatically. Or paste, log by hand, or start with demo trades.",
+    fr: "Oui. Importe un CSV depuis ton courtier et TradeVault structure tout automatiquement. Ou colle, saisis à la main, ou démarre avec des trades de démo.",
   },
 
   "cta.note": {
@@ -959,8 +959,8 @@ const M: Record<string, Msg> = {
   "lq.how.title.a": { en: "Four gestures.", fr: "Quatre gestes." },
   "lq.how.title.b": { en: "One habit that sticks.", fr: "Une habitude qui tient." },
   "lq.how.sub": {
-    en: "The loop LUNEA runs with you, session after session.",
-    fr: "La boucle que LUNEA tient avec toi, séance après séance.",
+    en: "The loop TradeVault runs with you, session after session.",
+    fr: "La boucle que TradeVault tient avec toi, séance après séance.",
   },
   "lq.how.1.t": { en: "Log", fr: "Note" },
   "lq.how.1.d": {
@@ -1042,8 +1042,8 @@ const M: Record<string, Msg> = {
   "footer.r3": { en: "FAQ", fr: "FAQ" },
   "footer.r4": { en: "Contact", fr: "Contact" },
   "footer.rights": {
-    en: "© 2026 LUNEA. All rights reserved.",
-    fr: "© 2026 LUNEA. Tous droits réservés.",
+    en: "© 2026 TradeVault. All rights reserved.",
+    fr: "© 2026 TradeVault. Tous droits réservés.",
   },
   "footer.legal": { en: "Legal", fr: "Légal" },
   "footer.privacy": { en: "Privacy", fr: "Confidentialité" },

@@ -1,7 +1,7 @@
 import { useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
@@ -21,7 +21,7 @@ interface MegaNavProps {
   open: (mode: "login" | "signup", plan?: string) => void;
   /** Vrai dès que la page a quitté le haut. */
   collee: boolean;
-  /** La jauge est pilotée hors de React — le défilement écrit son
+  /** La jauge est pilotée hors de React - le défilement écrit son
       `transform` directement, sans reconstruire la barre. */
   jauge: RefObject<HTMLDivElement | null>;
 }
@@ -71,7 +71,7 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
             href="/"
             className="mr-auto flex shrink-0 items-center gap-2.5 lg:mr-0 lg:justify-self-start"
           >
-            <LuneaSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="LUNEA" />
+            <TradeVaultSymbol size={30} className="lp-logo h-[30px] w-[30px]" title="TradeVault" />
             <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
 

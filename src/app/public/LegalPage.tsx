@@ -9,7 +9,7 @@ import { useDocumentTitle } from "@/shared/documentTitle";
 import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import "./landing/landing.css";
 
 /**
@@ -38,7 +38,7 @@ import "./landing/landing.css";
  * s'allume au défilement.
  *
  * On peut donc répondre aux trois questions sans jamais remonter, et le
- * texte est la seule chose qui bouge — ce qui est exactement le
+ * texte est la seule chose qui bouge - ce qui est exactement le
  * comportement qu'on attend d'un document de référence.
  *
  * ── LA LARGEUR ────────────────────────────────────────────────────────────
@@ -93,7 +93,7 @@ export default function LegalPage({
   path,
 }: {
   pick: (lang: Lang) => LegalDoc;
-  /** Le chemin de la route qui rend cette page — pour le fil d'Ariane. */
+  /** Le chemin de la route qui rend cette page - pour le fil d'Ariane. */
   path: string;
 }) {
   const lang = usePublicLang();
@@ -109,7 +109,7 @@ export default function LegalPage({
       className="landing-root relative min-h-dvh overflow-x-clip bg-[var(--tv-bg)] text-slate-300"
     >
       {/* FIL D'ARIANE lisible par une machine. Sans lui, un résultat de
-          recherche affiche l'URL brute au lieu du chemin « LUNEA ›
+          recherche affiche l'URL brute au lieu du chemin « TradeVault ›
           Politique de confidentialité », et le moteur n'a rien qui rattache
           la page à l'accueil. `doc.title` suit la langue affichée : le fil
           nomme donc la page comme elle s'appelle réellement à l'écran. */}
@@ -122,13 +122,13 @@ export default function LegalPage({
           Il défilait hors de l'écran au bout de deux paragraphes : passé ce
           point, plus rien ne disait ni de quel produit ni de quel document
           il s'agissait. Le nom du document y est répété après le logo, comme
-          un fil d'Ariane — c'est la réponse la moins coûteuse à « je suis
+          un fil d'Ariane - c'est la réponse la moins coûteuse à « je suis
           où ? ». */}
       <header className="sticky top-0 z-[var(--tv-z-nav)] border-b border-white/[.06] bg-[#0a0b0d]">
         <div className="lp-container flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <a href="/" className="flex shrink-0 items-center gap-2.5">
-              <LuneaSymbol size={30} className="h-7 w-7" title="LUNEA" />
+              <TradeVaultSymbol size={30} className="h-7 w-7" title="TradeVault" />
               <BrandWord className="text-[15px] text-white" />
             </a>
             <span className="hidden text-slate-700 sm:inline" aria-hidden>

@@ -192,7 +192,7 @@ describe("incertitude de simulation", () => {
   });
 });
 
-describe("lot 3 — modes de tirage, stress et approximation déclarée", () => {
+describe("lot 3 - modes de tirage, stress et approximation déclarée", () => {
   const day = (i: number) => `2026-03-${String(1 + i).padStart(2, "0")}`;
   // 12 séances : chaque journée enchaîne une perte puis un gain (dépendance
   // intra-journalière que le tirage par trades détruit).
@@ -207,7 +207,7 @@ describe("lot 3 — modes de tirage, stress et approximation déclarée", () => 
     expect(hist.sessions![0]).toEqual([-1, 1.5]);
   });
 
-  test("mode C : une séance tirée est jouée en entier — jamais deux pertes d'affilée ici", () => {
+  test("mode C : une séance tirée est jouée en entier - jamais deux pertes d'affilée ici", () => {
     const r = projectStrategy(hist, { ...config, trades: 24, sampling: "session" }, 300);
     expect(r.samplingUnit).toBe("session");
     // L'échantillon effectif est le nombre de séances, pas de trades.

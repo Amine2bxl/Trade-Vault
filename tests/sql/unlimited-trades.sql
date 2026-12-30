@@ -1,4 +1,4 @@
--- Offre gratuite sans plafond de trades — `20261228120000_unlimited_free_trades.sql`.
+-- Offre gratuite sans plafond de trades - `20261228120000_unlimited_free_trades.sql`.
 begin;
 
 insert into auth.users (id, email) values

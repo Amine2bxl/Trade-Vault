@@ -20,11 +20,11 @@ Proposition d'intégration :
 
 ### Concurrents : Alltra, Orbita, Liquid Journal
 2026-12-29 · Claude Mac · À revoir le 2027-03-29
-Question : que font-ils que LUNEA ne fait pas, et où LUNEA est-il devant ?
+Question : que font-ils que TradeVault ne fait pas, et où TradeVault est-il devant ?
 Source : leurs pages publiques seulement (alltra.app, Orbita, Liquid Journal). Aucun compte
 créé, donc rien n'est dit de la qualité réelle des écrans.
 
-| Sujet | Alltra | Orbita | Liquid | LUNEA | Suite |
+| Sujet | Alltra | Orbita | Liquid | TradeVault | Suite |
 | --- | --- | --- | --- | --- | --- |
 | Synchronisation | 15 courtiers et prop firms futures | MT5, gratuite | Tradovate et Rithmic gratuites, d'autres annoncées | Tradovate | Manque : MT5 (TV-018) |
 | Import de fichier | CSV, Excel, PDF | CSV, payant | CSV, payant | CSV, MetaTrader, gratuit | Devant sur le gratuit ; Excel (TV-021) |
@@ -41,7 +41,7 @@ saisie. Les tâches TV-018 à TV-021 en viennent.
 
 ### Bibliothèques d'interface
 2026-12-29 · Claude Mac · À revoir le 2027-06-29
-Question : lesquelles méritent une place dans LUNEA ?
+Question : lesquelles méritent une place dans TradeVault ?
 Vérifié : licence, dernier commit, dépendances déclarées. Pas vérifié : poids réel,
 accessibilité, performance. À mesurer avant toute adoption.
 
@@ -106,12 +106,12 @@ Sources : [aide MT5](https://www.metatrader5.com/ja/terminal/help/trading_advanc
 
 ### React Bits PillNav
 2026-12-30 · Hermes · À revoir le 2027-06-30
-Question : réutiliser l'animation PillNav pour les quatre liens de la vitrine tout en gardant les CTA propres à LUNEA ?
+Question : réutiliser l'animation PillNav pour les quatre liens de la vitrine tout en gardant les CTA propres à TradeVault ?
 Source d'origine : [page officielle Pill Nav](https://www.reactbits.dev/components/pill-nav) ; [composant upstream](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/PillNav).
 Licence, maintenance : l'API GitHub indique `NOASSERTION`; le `LICENSE.md` upstream consulté le 2026-12-30 indique MIT + Commons Clause v1.0, Copyright (c) 2026 David Haz. Usage commercial comme partie d'une application autorisé ; distribution du composant seul, en bundle ou comme port interdite. Avis et permission inclus dans [`src/shared/ui/PillNav.LICENSE.md`](../src/shared/ui/PillNav.LICENSE.md). Le dépôt upstream était actif, dernier `updated_at` API : 2026-12-30.
 Compatibilité, dépendances : adaptation TypeScript/React avec CSS local ; aucun paquet ajouté. `typecheck` et build passent sur la branche intégrée.
 Sécurité, performance : aucun appel réseau ; interaction/focus/clavier et animations côté navigateur. Vérifier mobile et `prefers-reduced-motion` avant tout réemploi hors de la navigation publique.
-Proposition d'intégration : conserver uniquement dans la navigation publique, sans exporter le composant comme paquet autonome ; les CTA restent alignés via les classes LUNEA.
+Proposition d'intégration : conserver uniquement dans la navigation publique, sans exporter le composant comme paquet autonome ; les CTA restent alignés via les classes TradeVault.
 
 Études plus anciennes : [`memory/DECISIONS.md`](memory/DECISIONS.md) et
 [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).

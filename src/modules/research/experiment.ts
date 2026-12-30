@@ -2,7 +2,7 @@ import { seedFrom } from "@/modules/probability/rng";
 import { stopAfterLossesSessions, type ScenarioTrade, type SessionRuleResult } from "./behaviorLab";
 
 /**
- * EXPÉRIENCE DE PROGRESSION — « je teste une pause après N pertes pendant X
+ * EXPÉRIENCE DE PROGRESSION - « je teste une pause après N pertes pendant X
  * séances » (lot 4). Module pur.
  *
  * Le protocole est FIGÉ avant la première séance observée : la règle, N, le
@@ -10,7 +10,7 @@ import { stopAfterLossesSessions, type ScenarioTrade, type SessionRuleResult } f
  *
  *   • le RESPECT, vérifiable séance par séance (`behaviorLab`) : respectée,
  *     enfreinte, non éprouvée (N pertes jamais atteintes) ou inconnue (ordre
- *     non prouvé) — une séance inconnue n'est jamais comptée comme respectée ;
+ *     non prouvé) - une séance inconnue n'est jamais comptée comme respectée ;
  *   • le P&L par séance, DESCRIPTIF, face à une base prudente : les séances
  *     d'avant le début, sur le même nombre de séances au plus.
  *
@@ -24,9 +24,9 @@ export const EXPERIMENT_VERSION = 1;
 export interface ExperimentProtocol {
   rule: "stop_after_losses";
   maxLosses: number;
-  /** Séances observées visées (5–60). */
+  /** Séances observées visées (5-60). */
   targetSessions: number;
-  /** Premier jour d'observation, `AAAA-MM-JJ` — jamais dans le passé. */
+  /** Premier jour d'observation, `AAAA-MM-JJ` - jamais dans le passé. */
   startDay: string;
   version: number;
   seed: number;

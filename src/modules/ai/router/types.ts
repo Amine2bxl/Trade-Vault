@@ -1,5 +1,5 @@
 /**
- * AI Router — decides WHICH agent (and model hint) handles a request, and
+ * AI Router - decides WHICH agent (and model hint) handles a request, and
  * orchestrates the tool-calling / RAG loop around it. It separates "what
  * should answer this" from "how the answer is produced", so intents and
  * agents evolve independently.
@@ -44,7 +44,7 @@ export interface AIRouter {
   route(req: RoutingRequest): Promise<RoutingDecision>;
 }
 
-/** Deterministic mapping for explicit intents — pure configuration. */
+/** Deterministic mapping for explicit intents - pure configuration. */
 export const INTENT_AGENT: Record<AiIntent, AgentId> = {
   chat: "coach",
   analyze_trade: "coach",

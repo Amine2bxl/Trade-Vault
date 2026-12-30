@@ -9,7 +9,7 @@ import {
 } from "../src/shared/richText";
 
 /**
- * LES NOTES MISES EN FORME — stockées en texte simple.
+ * LES NOTES MISES EN FORME - stockées en texte simple.
  *
  * La note reste une chaîne : la recherche du journal, l'export CSV et Jarvis
  * continuent de la lire. Gras, italique et souligné y sont des marques
@@ -93,7 +93,7 @@ describe("écriture", () => {
       run("sortie", { italic: true, underline: true }),
       run(" trop tôt.\nLeçon : "),
       run("attendre", { bold: true, underline: true }),
-      run(" — "),
+      run(" - "),
       run("phrase clé", { highlight: true, bold: true }),
     ];
     expect(parseRichText(serializeRichText(runs))).toEqual(runs);
@@ -195,7 +195,7 @@ describe("lecture de l'éditeur", () => {
   });
 });
 
-describe("lecture de l'éditeur — cas limites", () => {
+describe("lecture de l'éditeur - cas limites", () => {
   test("un style remis à « normal » dans une balise l'emporte", () => {
     const root = el("DIV", [el("B", [txt("a"), el("SPAN", [txt("b")], { fontWeight: "normal" })])]);
     expect(domToRichText(root)).toBe("**a**b");

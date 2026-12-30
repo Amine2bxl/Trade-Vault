@@ -182,9 +182,9 @@ describe("Rapports : un mois sans trade n'affiche pas de résultat", () => {
       ),
     );
 
-  test("novembre, vide : « — » partout, ni 0,0 % ni 0,00 $", () => {
+  test("novembre, vide : « - » partout, ni 0,0 % ni 0,00 $", () => {
     const t = feuille("2026-11", seedTrades);
-    expect(t).toContain("Win rate —");
+    expect(t).toContain("Win rate -");
     expect(t).not.toContain("0.0%");
     expect(t).not.toContain("$0.00");
     expect(t).not.toContain("Positive");
@@ -258,7 +258,7 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
       const hero = texte(html.slice(html.indexOf("sub-hero"), html.indexOf("pw-card")));
       expect(hero).toContain(word);
       expect(hero).toContain(until);
-      expect(hero).toContain("LUNEA");
+      expect(hero).toContain("TradeVault");
       expect(hero).not.toMatch(/€|\/ an|year|Next billing|Prochaine échéance|TradeVault/);
     });
 

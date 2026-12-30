@@ -1,18 +1,18 @@
--- Durcissement facturation + quotas — audit P0/P1.
+-- Durcissement facturation + quotas - audit P0/P1.
 --
 -- Quatre sujets indépendants, une seule migration parce qu'ils partagent la
 -- même exigence : ce que l'application PROMET doit être tenu par la base, pas
 -- par du code React ni par une lecture-puis-écriture qui perd la course.
 --
---   1. `redeem_promo_code`  — la rédemption d'un code promo, ATOMIQUE.
---   2. `ai_rate_limits`     — des compteurs par PORTÉE (horaire ET quotidien).
---   3. `count_trades_in_month` / `enforce_trade_quota` — la limite de trades.
---   4. `enforce_account_quota` — la limite de comptes de trading.
+--   1. `redeem_promo_code`  - la rédemption d'un code promo, ATOMIQUE.
+--   2. `ai_rate_limits`     - des compteurs par PORTÉE (horaire ET quotidien).
+--   3. `count_trades_in_month` / `enforce_trade_quota` - la limite de trades.
+--   4. `enforce_account_quota` - la limite de comptes de trading.
 --
 -- Migration ADDITIVE : aucune table n'est supprimée, aucune donnée réécrite.
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 1. RÉDEMPTION DE CODE PROMO — atomique
+-- 1. RÉDEMPTION DE CODE PROMO - atomique
 -- ════════════════════════════════════════════════════════════════════════════
 --
 -- Le code applicatif faisait : lire `uses_count`, puis écrire `uses_count + 1`.
@@ -25,17 +25,17 @@
 --
 -- L'insertion est idempotente par `(code, user_id)` (la clé primaire de
 -- `promo_redemptions`) : rejouer le même checkout ne consomme pas un second
--- usage, et renvoie `already_redeemed` — ce qui doit laisser passer le
+-- usage, et renvoie `already_redeemed` - ce qui doit laisser passer le
 -- parcours, pas le refuser (une personne qui reprend un checkout abandonné
 -- n'est pas un abus).
 --
 -- Retours possibles :
---   'redeemed'         — usage consommé, `uses_count` incrémenté
---   'already_redeemed' — cette personne avait déjà utilisé ce code
---   'exhausted'        — `max_uses` atteint
---   'inactive'         — code désactivé
---   'expired'          — date de fin dépassée
---   'unknown'          — code absent du catalogue
+--   'redeemed'         - usage consommé, `uses_count` incrémenté
+--   'already_redeemed' - cette personne avait déjà utilisé ce code
+--   'exhausted'        - `max_uses` atteint
+--   'inactive'         - code désactivé
+--   'expired'          - date de fin dépassée
+--   'unknown'          - code absent du catalogue
 create or replace function public.redeem_promo_code(
   p_code    text,
   p_user_id uuid,
@@ -99,7 +99,7 @@ begin
 end;
 $$;
 
--- Rendre une rédemption — le checkout à prix réduit RÉSERVE l'usage avant
+-- Rendre une rédemption - le checkout à prix réduit RÉSERVE l'usage avant
 -- d'ouvrir la session Stripe ; si Stripe échoue, l'usage doit être relâché,
 -- sinon un incident réseau consommerait un code à durée limitée pour rien.
 create or replace function public.release_promo_redemption(
@@ -130,7 +130,7 @@ end;
 $$;
 
 -- Ces deux fonctions n'ont AUCUN appelant client : le checkout tourne avec le
--- rôle de service. On révoque donc tout le monde, explicitement — un `grant`
+-- rôle de service. On révoque donc tout le monde, explicitement - un `grant`
 -- oublié ici serait un distributeur d'abonnements gratuits.
 revoke all on function public.redeem_promo_code(text, uuid, text, text, text) from public, anon, authenticated;
 revoke all on function public.release_promo_redemption(text, uuid) from public, anon, authenticated;
@@ -275,7 +275,7 @@ end;
 $$;
 
 /** Trades CRÉÉS sur le mois calendaire d'une date donnée. Compte sur
- *  `trade_date` — la même définition que l'interface, pour que le chiffre
+ *  `trade_date` - la même définition que l'interface, pour que le chiffre
  *  affiché et le chiffre appliqué soient le même chiffre. */
 create or replace function public.count_trades_in_month(p_user_id uuid, p_month text)
 returns int
@@ -303,7 +303,7 @@ begin
   -- update`) : ce déclencheur `before insert` se déclenche donc AUSSI quand
   -- l'utilisateur MODIFIE un trade existant. Sans cette sortie, un compte
   -- gratuit arrivé à sa limite ne pourrait plus corriger une faute de frappe
-  -- sur un trade déjà saisi — une régression, pas une limite d'offre.
+  -- sur un trade déjà saisi - une régression, pas une limite d'offre.
   -- La limite porte sur les CRÉATIONS, exactement comme `canLogTrade` côté
   -- application (`utils/planLimits.ts`).
   if exists (select 1 from public.trades where id = new.id) then
@@ -381,7 +381,7 @@ create index if not exists subscriptions_period_end_active_idx
   where status = 'active' and current_period_end is not null;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 6. APPLICATION D'UN ÉVÉNEMENT D'ABONNEMENT — idempotente et ordonnée
+-- 6. APPLICATION D'UN ÉVÉNEMENT D'ABONNEMENT - idempotente et ordonnée
 -- ════════════════════════════════════════════════════════════════════════════
 --
 -- Les webhooks écrivaient avec `update … eq(user_id)`. Trois défauts :
@@ -474,7 +474,7 @@ revoke all on function public.apply_subscription_event(
 --
 -- Une recherche indexée sur `auth.users` remplace le balayage. `security
 -- definer` parce que `auth.users` n'est pas lisible par les rôles applicatifs ;
--- révoquée pour tout le monde parce qu'elle répond « ce compte existe » — une
+-- révoquée pour tout le monde parce qu'elle répond « ce compte existe » - une
 -- primitive d'énumération d'adresses si elle était exposée.
 create or replace function public.find_user_id_by_email(p_email text)
 returns uuid
@@ -500,7 +500,7 @@ revoke all on function public.find_user_id_by_email(text) from public, anon, aut
 --
 --  1. PostgREST plafonne les réponses à `db.max_rows` (1 000 par défaut chez
 --     Supabase). Passé quelques centaines de trades sur la fenêtre, le cron ne
---     voyait plus qu'une FRACTION des utilisateurs — sans erreur, sans journal,
+--     voyait plus qu'une FRACTION des utilisateurs - sans erreur, sans journal,
 --     sans que personne ne remarque que les rapports mensuels avaient cessé
 --     d'arriver à la majorité des comptes.
 --  2. Même sans ce plafond, la requête lit une ligne par trade pour n'en
@@ -538,15 +538,15 @@ create index if not exists trades_date_user_idx
 -- ════════════════════════════════════════════════════════════════════════════
 --
 -- `adjustConfidence` lisait `confidence`, calculait la nouvelle valeur en
--- JavaScript, puis l'écrivait. Deux ajustements concurrents — le détecteur de
--- patterns et une conversation, par exemple — lisaient la même valeur et l'un
+-- JavaScript, puis l'écrivait. Deux ajustements concurrents - le détecteur de
+-- patterns et une conversation, par exemple - lisaient la même valeur et l'un
 -- écrasait l'autre : une contradiction pouvait donc être annulée par une
 -- confirmation arrivée en même temps, et le souvenir restait audible alors que
 -- les données le démentaient.
 --
 -- `security invoker` (le défaut) : la RLS de `ai_memory` s'applique telle
 -- quelle, donc personne ne peut ajuster la confiance d'un souvenir qui n'est
--- pas le sien. Le filtre `user_id` est répété malgré tout — une défense de plus
+-- pas le sien. Le filtre `user_id` est répété malgré tout - une défense de plus
 -- ne coûte rien ici.
 create or replace function public.adjust_memory_confidence(
   -- `ai_memory.id` est de type `uuid` : déclarer `text` obligerait à un cast
@@ -570,12 +570,12 @@ revoke all on function public.adjust_memory_confidence(uuid, numeric) from publi
 grant execute on function public.adjust_memory_confidence(uuid, numeric) to authenticated;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 10. ICÔNE DE COMPTE — synchronisée, et non plus locale à un navigateur
+-- 10. ICÔNE DE COMPTE - synchronisée, et non plus locale à un navigateur
 -- ════════════════════════════════════════════════════════════════════════════
 --
 -- L'icône choisie pour un compte de trading vivait UNIQUEMENT dans
 -- `localStorage` (`tv.accountIcon.<id>`). Elle disparaissait donc sur un autre
--- appareil, en navigation privée, et à chaque vidage du cache — alors que tout
+-- appareil, en navigation privée, et à chaque vidage du cache - alors que tout
 -- le reste du compte (nom, type, capital) est en base. Une personnalisation qui
 -- s'évapore d'un appareil à l'autre donne l'impression d'un produit qui oublie.
 alter table public.accounts

@@ -23,11 +23,11 @@ import {
 } from "@/modules/notifications";
 
 /**
- * LES NOTIFICATIONS — deux questions, deux groupes.
+ * LES NOTIFICATIONS - deux questions, deux groupes.
  *
  *   1. DE QUOI veux-tu être averti ? Une rangée par catégorie. Les choix
  *      vivent dans les préférences du COMPTE (`user_preferences`) et le moteur
- *      les applique (`preferences.ts`) — avant, ils dormaient dans le
+ *      les applique (`preferences.ts`) - avant, ils dormaient dans le
  *      navigateur sans que rien ne les lise.
  *   2. SUR CET APPAREIL : le push, et un test.
  */

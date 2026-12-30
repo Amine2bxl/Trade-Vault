@@ -1,4 +1,4 @@
-# TradeVault — couverture de l'audit stratégique du 26 octobre 2026
+# TradeVault - couverture de l'audit stratégique du 26 octobre 2026
 
 **Source de référence :** audit en 15 sections partagé dans la conversation du 27 octobre.
 **Base revue :** `main@079d185f` ; branche de travail `feat/quant-correctness-lot0` ; PR #234.
@@ -11,7 +11,7 @@ La CI et les corrections ponctuelles ne suffisent pas pour déclarer tout le cha
 - **DEFERRED** : report intentionnel motivé, non compté comme DONE.
 - **OWNER** : lot responsable, et non une personne désignée.
 
-## A — Huit anomalies critiques de la section 2
+## A - Huit anomalies critiques de la section 2
 
 | ID | Problème exact de l'audit | Responsable / priorité | Dépendances | État vérifié | Acceptation |
 | --- | --- | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ La CI et les corrections ponctuelles ne suffisent pas pour déclarer tout le cha
 | A7 | Drawdown sans ordre intrajournalier | L0 P0 | Horodatages et fills normalisés | DONE (L0) : tri par clôtures, ambiguïté → null ; séries « après perte »/pertes consécutives sur clôtures prouvées partout (28/10) ; fills → L1 | Référence indépendante avec simultanéité, positions partielles, ordre d'exécution |
 | A8 | FOMC/NFP calendrier présumé | L0 P0 | Cache économique sourcé + TZ NY | PARTIAL : détail trade vérifié via événements réels ; autres consommateurs à auditer | Tous usages du calendrier historisé, aucun jour NFP supposé |
 
-## B — Vérification des règles de trading (section 4)
+## B - Vérification des règles de trading (section 4)
 
 | ID | Tâche | Owner/priorité | Dépendances | État | Acceptation |
 | --- | --- | --- | --- | --- | --- |
@@ -33,7 +33,7 @@ La CI et les corrections ponctuelles ne suffisent pas pour déclarer tout le cha
 | B3 | Vérifier risque au solde réellement disponible à l'entrée | L0 P0 | Historique dépôts/retraits/exécutions | OPEN : absent → UNKNOWN | Preuves de chaque solde, aucun substitut de solde actuel |
 | B4 | Empêcher les notifications/IA de conclure sur une preuve partielle | L0/L4 P0 | Objet Evidence | PARTIAL : notifications non causales, contexte IA nullable, rédacteur des motifs sensible à l'unité (28/10) ; contrat Evidence → L4 | Contrat Evidence avec méthode/source/échantillon/limitations, tests IA |
 
-## C — Destin de chaque fonctionnalité existante (section 6)
+## C - Destin de chaque fonctionnalité existante (section 6)
 
 | Surface | Décision de l'audit | Owner/priorité | État / dépendances | Critère de sortie |
 | --- | --- | --- | --- | --- |
@@ -59,12 +59,12 @@ La CI et les corrections ponctuelles ne suffisent pas pour déclarer tout le cha
 | Settings | Simplification, suppression doublons | L5/L6 P2 | OPEN | Navigation et préférences testées |
 | Subscription | Valeur et parcours réel | L5 P0 | OPEN ; Stripe et contrôle externe | Parcours payants/retour Free/webhook vérifiés |
 
-## D — Moteurs, études et méthodes scientifiques (sections 5, 7, 8, 9, 10)
+## D - Moteurs, études et méthodes scientifiques (sections 5, 7, 8, 9, 10)
 
 | ID | Fonction attendue | Lot / priorité | Précondition | État / acceptation |
 | --- | --- | --- | --- | --- |
-| D1 | DATA ENGINE — provenance, normalisation, score qualité | L1 P0 | L0 | OPEN : raw immutable, anomalies explicites, idempotence |
-| D2 | EDGE ENGINE / EdgeLab — expectancy conditionnelle | L2 P0 | L1 | OPEN : sous-groupes, CIs, échantillons et OOS |
+| D1 | DATA ENGINE - provenance, normalisation, score qualité | L1 P0 | L0 | OPEN : raw immutable, anomalies explicites, idempotence |
+| D2 | EDGE ENGINE / EdgeLab - expectancy conditionnelle | L2 P0 | L1 | OPEN : sous-groupes, CIs, échantillons et OOS |
 | D3 | BEHAVIOR ENGINE / BehaviorLab | L2 P0 | B1-B4 | OPEN : expériences de règles vérifiables et scénarios contrefactuels honnêtes |
 | D4 | RESEARCH ENGINE / Strategy Research Notebook | L2 P0 | D1-D3 | OPEN : hypothèse/protocole/version de données/holdout verrouillé |
 | D5 | RISK ENGINE / PropRisk | L3 P0 | L2 | OPEN : barrières, règles de contrat versionnées, sur-risk, consistance |
@@ -92,15 +92,15 @@ La CI et les corrections ponctuelles ne suffisent pas pour déclarer tout le cha
 | Replay Forensics | DEFERRED | Rejeu sans future leak + données licenciées |
 | Crypto DeFi/memecoins, blockchain, DCF actions, prédicteur NQ | OUT OF SCOPE | Aucun ajout : diluerait la cible futures/prop firms |
 
-## E — Architecture, suppression, qualité et opérations (sections 11–13)
+## E - Architecture, suppression, qualité et opérations (sections 11-13)
 
 | ID | Livrable | Owner/priorité | État et contrôle |
 | --- | --- | --- | --- |
-| E1 | Flux raw → validation → canonical trade → moteurs versionnés → Evidence → surfaces | L1–L4 P0 | OPEN : contrats de provenance et versions |
+| E1 | Flux raw → validation → canonical trade → moteurs versionnés → Evidence → surfaces | L1-L4 P0 | OPEN : contrats de provenance et versions |
 | E2 | Préserver migrations additives et utilisateurs existants | Chaque lot P0 | GATE : aucun schéma destructif, rollback documenté |
 | E3 | Golden datasets indépendants et invariants | L0 puis chaque lot P0 | PARTIAL : ledger fixe + `rEvidenceConsistency` (concordance des consommateurs) + harnais de rendu `scripts/l0-ui-check` ; reste multi-fills, commissions et solde intratrade (lot 1/3) |
 | E4 | Évaluer les tests en production/charge | L5 P0 | OPEN : preuves test/preview/replay |
-| E5 | RLS, confidentialité, accessibilité/zoom | L5 P0 | PARTIAL : fuite entre comptes des fonctions de palier corrigée et appliquée en production (test SQL + vérification en production), zoom rendu ; secteurs Recharts nommés (`pieA11y.test.tsx`) — DONE hors E2E authentifié |
+| E5 | RLS, confidentialité, accessibilité/zoom | L5 P0 | PARTIAL : fuite entre comptes des fonctions de palier corrigée et appliquée en production (test SQL + vérification en production), zoom rendu ; secteurs Recharts nommés (`pieA11y.test.tsx`) - DONE hors E2E authentifié |
 | E6 | Stripe abonnement/annulation/3DS/webhooks | L5 P0 | OPEN : compte test et secrets nécessaires |
 | E7 | Broker OAuth et synchronisation réelle | L1/L5 P0 | OPEN : permissions, déduplication, migrations, vérification réelle |
 | E8 | Traductions, navigation, mauvais composants montés | L5/L6 P1 | DONE pour l'interface : libellés FR/EN en dur passés en clés ; restent bilingues par conception la grille tarifaire partagée avec la vitrine et le contenu pré-rempli |

@@ -1,5 +1,5 @@
 /**
- * Familles d'erreurs — la couche d'interprétation posée SUR les douze erreurs
+ * Familles d'erreurs - la couche d'interprétation posée SUR les douze erreurs
  * existantes.
  *
  * POURQUOI DES FAMILLES. « FOMO entry » et « Chased entry » décrivent le même
@@ -11,7 +11,7 @@
  * CE QUI N'EST PAS FAIT, DÉLIBÉRÉMENT. Aucune ligne de `trades` n'est
  * modifiée : `trades.mistakes` reste un `text[]` des libellés d'origine. Une
  * migration de données ferait perdre ce que le trader a réellement coché, pour
- * un regroupement qui peut se calculer à la lecture — et qui changera d'avis
+ * un regroupement qui peut se calculer à la lecture - et qui changera d'avis
  * plus d'une fois. La correspondance vit ici et en base ; les données brutes ne
  * bougent pas.
  *
@@ -50,7 +50,7 @@ export type Mistake = (typeof MISTAKE_OPTIONS)[number];
 
 /**
  * Une erreur → une famille. `Record<Mistake, …>` : oublier une erreur ne
- * compile pas, ce qui rend le test ci-dessous redondant côté TypeScript — mais
+ * compile pas, ce qui rend le test ci-dessous redondant côté TypeScript - mais
  * le test protège aussi la table SQL, que le compilateur ne voit pas.
  */
 export const MISTAKE_TO_CLUSTER: Record<Mistake, MistakeClusterId> = {
@@ -82,7 +82,7 @@ export function clusterOf(mistake: string): MistakeClusterId | null {
  * Rend TOUJOURS les quatre familles, y compris à zéro : une famille absente du
  * résultat serait lue comme « pas de données » alors qu'elle signifie « aucune
  * erreur de ce type », deux choses différentes. Rend aussi `n`, le nombre de
- * trades observés — aucun affichage ne doit pouvoir montrer une part sans sa
+ * trades observés - aucun affichage ne doit pouvoir montrer une part sans sa
  * taille d'échantillon.
  */
 export function clusterBreakdown(trades: { mistakes?: string[] | null }[]): {

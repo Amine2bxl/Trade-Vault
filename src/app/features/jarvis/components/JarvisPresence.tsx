@@ -24,12 +24,12 @@ const PHASES = [
 ] as const;
 
 /**
- * LA PRÉSENCE DE JARVIS — le cœur, ce qu'il fait, et les phases de préparation.
+ * LA PRÉSENCE DE JARVIS - le cœur, ce qu'il fait, et les phases de préparation.
  *
  * Deux tailles, une seule source :
  *
- *   • `live` — la scène vocale : le cœur occupe l'écran, on PARLE à Jarvis.
- *   • `compact` — la conversation écrite. Le cœur central de 220px et ses
+ *   • `live` - la scène vocale : le cœur occupe l'écran, on PARLE à Jarvis.
+ *   • `compact` - la conversation écrite. Le cœur central de 220px et ses
  *     bulles prenaient environ 300px AU-DESSUS du fil, en permanence : la
  *     discussion se lisait dans ce qui restait. Il vit maintenant dans une
  *     ligne de 44px posée sur le champ de saisie, là où l'œil revient après

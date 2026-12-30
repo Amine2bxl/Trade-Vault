@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /**
- * LA CONVERSATION VOCALE AVEC JARVIS — parler, écouter, enchaîner.
+ * LA CONVERSATION VOCALE AVEC JARVIS - parler, écouter, enchaîner.
  *
  * Le micro du compositeur n'était qu'une DICTÉE : il remplissait le champ, et
  * il fallait encore relire, appuyer sur « envoyer », puis sur « écouter ». On
@@ -16,14 +16,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
  *
  * ── GARDE-FOUS ─────────────────────────────────────────────────────────────
  *   • Le micro n'écoute JAMAIS pendant que Jarvis parle : il s'entendrait.
- *   • Deux silences d'affilée ferment le mode — un micro laissé ouvert dans
+ *   • Deux silences d'affilée ferment le mode - un micro laissé ouvert dans
  *     une poche n'est pas une conversation.
  *   • « Stop », « c'est tout », « merci Jarvis »… ferment le mode sans rien
  *     envoyer (`isEndCommand`).
  *   • Micro refusé : le mode se ferme et le DIT (`error: "denied"`).
  */
 
-// Typage minimal de la Web Speech API — absente de lib.dom.d.ts.
+// Typage minimal de la Web Speech API - absente de lib.dom.d.ts.
 export interface SpeechRecognitionLike extends EventTarget {
   lang: string;
   interimResults: boolean;
@@ -58,7 +58,7 @@ export function speechLangTag(lang: string): string {
   return "en-US";
 }
 
-/** Les phrases qui ferment la conversation — seules, jamais au milieu d'une question. */
+/** Les phrases qui ferment la conversation - seules, jamais au milieu d'une question. */
 const END =
   /^(stop|stoppe?|arrete|arrete[- ]toi|c'est tout|c'est bon|termine|fin|fini|au revoir|bye|bye bye|goodbye|that'?s all|that'?s it|end|end conversation|merci jarvis|thanks jarvis|thank you jarvis|ok merci|ok thanks)( jarvis)?$/;
 
@@ -123,7 +123,7 @@ export function useVoiceConversation(opts: {
   const activeRef = useRef(false);
   const recRef = useRef<SpeechRecognitionLike | null>(null);
   const silencesRef = useRef(0);
-  // La dernière version du rappel — la reconnaissance vit plus longtemps qu'un rendu.
+  // La dernière version du rappel - la reconnaissance vit plus longtemps qu'un rendu.
   const onUtteranceRef = useRef(opts.onUtterance);
   const langRef = useRef(opts.lang);
   useEffect(() => {

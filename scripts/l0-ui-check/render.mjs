@@ -5,7 +5,7 @@ mkdirSync(OUT, { recursive: true });
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " - " + detail : ""}`);
 };
 
 await setAccountLanguage("en");
@@ -37,7 +37,7 @@ async function verify(mobile) {
   check(`${tag} dashboard: courbe nommée P&L cumulé`, t.includes("Cumulative P&L"));
   check(
     `${tag} titre de l'onglet`,
-    (await page.title()) === "Dashboard · LUNEA",
+    (await page.title()) === "Dashboard · TradeVault",
     await page.title(),
   );
   const bells = await page.locator('button[aria-label="Inbox"]:visible').count();

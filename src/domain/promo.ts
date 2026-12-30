@@ -1,15 +1,15 @@
 /**
- * Codes promo gérés par l'application — la lecture et la décision, pures.
+ * Codes promo gérés par l'application - la lecture et la décision, pures.
  *
  * Ce module ne touche ni à la base ni à Stripe : il décide, à partir de la
  * ligne d'un code et de l'adresse de l'appelant, ce que le checkout doit
  * faire. La partie requête/écriture vit dans `backend/promo.server.ts`.
  *
  * Trois issues possibles pour un code valide :
- *   • « owner »     — l'adresse du titulaire : accès PERMANENT, sans paiement.
- *   • « free »      — code sans titulaire ni réduction (invite) : accès
+ *   • « owner »     - l'adresse du titulaire : accès PERMANENT, sans paiement.
+ *   • « free »      - code sans titulaire ni réduction (invite) : accès
  *                     permanent pour le premier venu, dans la limite d'usages.
- *   • « discount »  — tout le monde sauf le titulaire : -N% au checkout Stripe.
+ *   • « discount »  - tout le monde sauf le titulaire : -N% au checkout Stripe.
  */
 
 import type { PaidPlan } from "./plans";
@@ -67,7 +67,7 @@ export function decidePromoCode(
   if (isOwner) return { status: "owner", plan: pc.plan };
 
   // Titulaire + réduction : le titulaire rentre par « owner », sa communauté
-  // par « discount » — un seul code, deux parcours, c'est le partenariat type.
+  // par « discount » - un seul code, deux parcours, c'est le partenariat type.
   if (pc.discountPercent != null) return { status: "discount", percent: pc.discountPercent };
 
   // Code sans titulaire : il ouvre l'accès permanent à n'importe qui.
@@ -81,8 +81,8 @@ export function decidePromoCode(
 export function promoRejectionMessage(status: "invalid" | "owner_mismatch", fr: boolean): string {
   if (status === "owner_mismatch") {
     return fr
-      ? "Ce code est personnel — il n'ouvre l'accès qu'à son titulaire."
-      : "This code is personal — it only unlocks access for its owner.";
+      ? "Ce code est personnel - il n'ouvre l'accès qu'à son titulaire."
+      : "This code is personal - it only unlocks access for its owner.";
   }
   return fr
     ? "Code invalide, expiré ou déjà utilisé au maximum."

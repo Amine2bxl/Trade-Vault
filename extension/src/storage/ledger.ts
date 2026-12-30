@@ -9,7 +9,7 @@ import type { IngestResult, PositionSnapshot } from "../../../src/modules/platfo
 import type { Observation } from "../shared/messages";
 
 /**
- * LE REGISTRE DES POSITIONS — logique PURE, sans IndexedDB ni Chrome.
+ * LE REGISTRE DES POSITIONS - logique PURE, sans IndexedDB ni Chrome.
  *
  * Une entrée par position (séance + identifiant) : le dernier relevé accepté,
  * sa révision, et son état de synchronisation. La file d'envoi n'est pas une
@@ -41,7 +41,7 @@ export const entryKey = (sessionId: string, externalId: string) =>
 
 /**
  * Au-delà de ce nombre d'échecs TRANSITOIRES, le panneau dit « toujours en
- * attente » — mais les essais CONTINUENT (recul plafonné à 30 min) : un trade
+ * attente » - mais les essais CONTINUENT (recul plafonné à 30 min) : un trade
  * capturé ne disparaît jamais parce que TradeVault était injoignable.
  */
 export const MAX_ATTEMPTS = 8;

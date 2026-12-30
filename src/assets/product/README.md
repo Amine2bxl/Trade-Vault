@@ -12,7 +12,7 @@ Le nom du fichier, **sans son extension**, est l'identifiant. Formats acceptés 
 
 | Fichier     | Où il apparaît                          | Écran à capturer                      |
 | ----------- | --------------------------------------- | ------------------------------------- |
-| `dashboard` | Héros — la première image de la page    | Le tableau de bord, rail compris      |
+| `dashboard` | Héros - la première image de la page    | Le tableau de bord, rail compris      |
 | `mistakes`  | Section « le problème », sous les cartes | Journal → Erreurs                     |
 | `journal`   | Bento du produit, grande carte          | Le journal de trades                  |
 | `calendar`  | Bento du produit                        | Journal → Calendrier                  |
@@ -22,7 +22,7 @@ Le nom du fichier, **sans son extension**, est l'identifiant. Formats acceptés 
 
 Le téléphone posé devant le héros est `dashboard-m`.
 
-**Décembre 2026 — captures LUNEA.** Les sept écrans et leurs `-m` sortent de
+**Décembre 2026 - captures TradeVault.** Les sept écrans et leurs `-m` sortent de
 `scripts/capture-product.mjs` : la vraie application, sur le compte de
 démonstration `scripts/fixtures/showcase.json` (trades d'exemple, dates
 ramenées à la semaine en cours). La vitrine le dit sous les captures
@@ -35,7 +35,7 @@ Et une version française, `<nom>-fr` / `<nom>-m-fr` (`LANGUE=fr`), servie sur
 
 Chaque écran a AUSSI une variante `<nom>-m` : le même écran photographié à
 390px de large. La vitrine la sert sous 640px via `<picture>`. Sans elle, le
-téléphone reçoit la capture de bureau réduite à l'échelle 0,26 — illisible.
+téléphone reçoit la capture de bureau réduite à l'échelle 0,26 - illisible.
 
 Une capture absente n'est pas une erreur : la section garde son illustration.
 
@@ -45,14 +45,14 @@ référencé ou non. Un `.png` oublié dans ce dossier est donc un fichier publi
 ## Ce qu'une bonne capture demande
 
 - **Le héros est plein écran, sidebar comprise** : c'est là qu'on montre le
-  produit entier. Les rangées de la visite sont recadrées sur le contenu — le
+  produit entier. Les rangées de la visite sont recadrées sur le contenu - le
   rail de navigation répété cinq fois ne dit rien de plus, et vole la largeur
   dont le texte a besoin pour rester lisible.
 - Largeur d'export ≥ 2400px pour rester net sur un écran Retina.
 - **Un compte réaliste**, avec assez de trades pour que les graphes soient
   pleins. Les chiffres affichés seront lus comme de vrais chiffres : ils
   doivent l'être.
-- **Thème par défaut** du produit (LUNEA, fond Cosmos).
+- **Thème par défaut** du produit (TradeVault, fond Cosmos).
 - **Aucune donnée personnelle** : ni e-mail, ni nom de compte réel, ni identité
   de courtier dans la barre de titre.
 
@@ -60,6 +60,6 @@ référencé ou non. Un `.png` oublié dans ce dossier est donc un fichier publi
 
 Un fichier de `public/` est servi tel quel : son absence ne se voit qu'à
 l'exécution, sous la forme d'une image cassée en haut de la page d'accueil.
-Ici, le bundler sait ce qui existe **avant** de publier — une capture manquante
+Ici, le bundler sait ce qui existe **avant** de publier - une capture manquante
 ne peut donc pas produire un cadre vide, et une capture présente ne peut pas
 être ignorée au profit d'un dessin.

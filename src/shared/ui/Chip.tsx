@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * Chip — the app's one "bubble": a small, tappable pill used for selectable
+ * Chip - the app's one "bubble": a small, tappable pill used for selectable
  * tags (mistakes, confluences), quick values and inline toggles.
  *
  * La géométrie est celle du rail, en petit : une PILULE pleine (`rounded-full`),
@@ -11,7 +11,7 @@ import { cn } from "./cn";
  * produit passent par ici, pour que taille, forme, espacement et états cessent
  * de diverger d'un écran à l'autre.
  *
- * `CHIP_ROW` is the matching container spacing — chips are always laid out in a
+ * `CHIP_ROW` is the matching container spacing - chips are always laid out in a
  * `flex-wrap` row with a 8px gutter.
  */
 

@@ -1,10 +1,10 @@
 /**
- * LES NOMS DE JOURS — une seule fonction pour toute l'application.
+ * LES NOMS DE JOURS - une seule fonction pour toute l'application.
  *
  * Chaque page refaisait sa semaine de référence (« le 2 janvier 2023 est un
  * lundi »). La Saisonnalité partait d'un lundi en comptant comme `getDay()`,
  * qui part du dimanche : les résultats du mardi s'affichaient sous
- * « mercredi ». Ici l'indice est celui de `Date.getDay()` — 0 = dimanche — et
+ * « mercredi ». Ici l'indice est celui de `Date.getDay()` - 0 = dimanche - et
  * le calcul se fait en UTC, donc le fuseau du trader ne peut pas le décaler.
  */
 export type WeekdayStyle = "long" | "short" | "narrow";
@@ -19,7 +19,7 @@ export function weekdayNames(locale: string, style: WeekdayStyle = "short"): str
   return Array.from({ length: 7 }, (_, i) => fmt.format(new Date(REFERENCE_SUNDAY + i * DAY_MS)));
 }
 
-/** Les mêmes noms, du lundi au dimanche — pour une grille de calendrier. */
+/** Les mêmes noms, du lundi au dimanche - pour une grille de calendrier. */
 export function weekdayNamesFromMonday(locale: string, style: WeekdayStyle = "short"): string[] {
   const [sunday, ...rest] = weekdayNames(locale, style);
   return [...rest, sunday];

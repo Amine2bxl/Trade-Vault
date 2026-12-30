@@ -5,7 +5,7 @@ import type { AppNotification } from "@/modules/notifications/types";
 import type { AfterTradeObservation } from "@/modules/coaching";
 
 /**
- * Domain events — the single vocabulary every engine speaks.
+ * Domain events - the single vocabulary every engine speaks.
  *
  * Engines never call each other directly: they emit and subscribe here.
  * Adding a feature = adding an event + a listener, never editing another
