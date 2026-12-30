@@ -527,6 +527,7 @@ const en = {
   "inbox.repeats": "Already reported {n} [time|times] before",
   "inbox.markAllRead": "Mark all read",
   "inbox.filterUnread": "Unread",
+  "inbox.filterAll": "All",
   "inbox.groupToday": "Today",
   "inbox.groupYesterday": "Yesterday",
   "inbox.groupThisWeek": "This week",

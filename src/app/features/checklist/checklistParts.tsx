@@ -16,7 +16,6 @@ import {
   type Scenario,
   type SessionDay,
   type SessionMemory,
-  type MissedReminder,
   type SessionPlan,
 } from "./sessionPlan";
 
@@ -231,22 +230,17 @@ export function HistoryLine({ history }: { history: PlanHistory }) {
 }
 
 /**
- * Ce que les séances passées disent à celle-ci : la dernière leçon du bilan,
- * le « la prochaine fois » du dernier setup manqué, et trois comptes - plan
- * respecté, plan verrouillé avant l'open, écart le plus fréquent. C'est le
- * contenu qui change chaque jour : ce qui empêche le plan de s'écrire par
- * réflexe. Chaque compte porte son dénominateur.
+ * Ce que les séances passées disent à celle-ci : la dernière leçon du bilan
+ * et trois comptes - plan respecté, plan verrouillé avant l'open, écart le
+ * plus fréquent. C'est le contenu qui change chaque jour : ce qui empêche le
+ * plan de s'écrire par réflexe. Chaque compte porte son dénominateur.
+ * Le « la prochaine fois » du dernier setup manqué vit dans le centre de
+ * notifications (dock), plus ici.
  */
-export function MemoryLines({
-  memory,
-  reminder,
-}: {
-  memory: SessionMemory;
-  reminder: MissedReminder | null;
-}) {
+export function MemoryLines({ memory }: { memory: SessionMemory }) {
   const { t, lang } = useT();
   const counts = [memory.respected, memory.early, memory.topBreach].some(Boolean);
-  if (!memory.lastLesson && !reminder && !counts) return null;
+  if (!memory.lastLesson && !counts) return null;
   const day = (iso: string) =>
     new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(lang), {
       day: "numeric",
@@ -269,21 +263,6 @@ export function MemoryLines({
           </p>
           <p className="line-clamp-2 text-sm text-slate-200" title={memory.lastLesson.note}>
             {t("chk.quoted").replace("{text}", memory.lastLesson.note)}
-          </p>
-        </div>
-      )}
-      {reminder && (
-        <div className="space-y-0.5">
-          <p className="tv-label text-slate-400">
-            {t(reminder.kind === "next" ? "chk.missedNext" : "chk.missedLesson").replace(
-              "{date}",
-              day(reminder.date),
-            )}
-          </p>
-          {/* Les notes de setups manqués sont longues : deux lignes, le
-              reste au survol. On relit l'essentiel, on ne relit pas un roman. */}
-          <p className="line-clamp-2 text-sm text-slate-200" title={reminder.text}>
-            {t("chk.quoted").replace("{text}", reminder.text)}
           </p>
         </div>
       )}

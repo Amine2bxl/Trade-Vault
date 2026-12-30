@@ -18,7 +18,6 @@ describe("dock morphant : ordre, îlot dynamique et musique réelle", () => {
 
   test("les réglages rapides vivent dans l'onglet Musique", () => {
     expect(src).toContain('role="switch"');
-    expect(src).toContain('t("dock.doNotDisturb")');
     expect(src).toContain('t("dock.sound")');
     expect(src).toContain("tv-dk-qtiles");
     expect(src).toContain('id: "settings"');

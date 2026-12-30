@@ -1,16 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import {
   ArrowRight,
   AudioLines,
   Bell,
   BellOff,
+  Brain,
+  Calendar,
   Check,
   CheckCheck,
+  ChevronRight,
+  Clock,
   Database,
   Eye,
   EyeOff,
+  Goal,
   History,
+  Lightbulb,
   Loader2,
   Palette,
   Pause,
@@ -20,12 +26,15 @@ import {
   RotateCcw,
   Search,
   Settings,
+  ShieldAlert,
   SlidersHorizontal,
+  TrendingDown,
   User,
   Volume2,
   VolumeX,
   X,
 } from "@/shared/ui/icons";
+import { numericText } from "@/shared/ui/NumericText";
 import { MorphingDock, type MorphingDockItem } from "@/shared/ui/MorphingDock";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "../i18n/LanguageContext";
@@ -50,8 +59,10 @@ import {
   markAllNotificationsRead,
   markNotificationsRead,
 } from "@/modules/notifications";
-import type { AppNotification } from "@/modules/notifications/types";
+import type { AppNotification, NotificationCategory } from "@/modules/notifications/types";
 import { CATEGORY_LABEL, notificationTarget } from "../features/inbox/notificationMeta";
+import { loadMissedOpportunities } from "../store";
+import { missedReminder, type MissedReminder } from "../features/checklist/sessionPlan";
 import { cachedInbox, rememberInbox } from "../features/inbox/inboxCache";
 import { TYPE_LABEL_KEY, getAccountIcon } from "./accountVisuals";
 import type { Page } from "../types";
@@ -146,12 +157,43 @@ const LOCALE_MAP: Record<string, string> = {
   hi: "hi-IN",
 };
 
-const SEVERITY_DOT: Record<AppNotification["severity"], string> = {
-  info: "var(--tv-highlight)",
-  success: "var(--tv-chart-green)",
-  warning: "#f59e0b",
-  error: "var(--tv-chart-red)",
+/** L'icône d'une notification suit sa CATÉGORIE ; la couleur suit sa sévérité. */
+const NOTIF_ICON: Record<NotificationCategory, typeof Bell> = {
+  discipline: ShieldAlert,
+  goals: Goal,
+  risk: TrendingDown,
+  jarvis: Brain,
+  economic: Calendar,
+  activity: Clock,
+  system: Bell,
 };
+
+/** Une ligne du centre de notifications, avec ses répétitions précédentes. */
+type NotifGroup = { n: AppNotification; earlier: AppNotification[] };
+
+/** Les tranches de temps du centre de notifications, dans l'ordre d'affichage. */
+const NOTIF_GROUPS = [
+  { max: 0, label: "inbox.groupToday" },
+  { max: 1, label: "inbox.groupYesterday" },
+  { max: 6, label: "inbox.groupThisWeek" },
+  { max: 29, label: "inbox.groupThisMonth" },
+  { max: Infinity, label: "inbox.groupOlder" },
+] as const satisfies readonly { max: number; label: TKey }[];
+
+function daysAgo(date: Date): number {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  return Math.floor((today.getTime() - target.getTime()) / 86_400_000);
+}
+
+function notifGroupIndex(date: Date): number {
+  const days = daysAgo(date);
+  return Math.max(
+    0,
+    NOTIF_GROUPS.findIndex((g) => days <= g.max),
+  );
+}
 
 /** Le signe Spotify (trois arcs), dessiné localement pour rester dans la DA. */
 function SpotifyMark({ size = 14 }: { size?: number }) {
@@ -577,11 +619,7 @@ export default function TopNavDockTools({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
-          album:
-            track.album ||
-            (track.provider === "spotify"
-              ? "Spotify"
-              : "Apple Music"),
+          album: track.album || (track.provider === "spotify" ? "Spotify" : "Apple Music"),
           artwork: track.artwork
             ? [{ src: track.artwork, sizes: "600x600", type: "image/jpeg" }]
             : [],
@@ -734,7 +772,39 @@ export default function TopNavDockTools({
     return () => window.removeEventListener("tv:notif-updated", handler);
   }, [reloadNotifs]);
   const unreadTotal = useMemo(() => notifs.filter((n) => !n.readAt).length, [notifs]);
-  const notifGroups = useMemo(() => groupRepeats(notifs).slice(0, 14), [notifs]);
+  const notifGroups = useMemo<NotifGroup[]>(() => groupRepeats(notifs).slice(0, 40), [notifs]);
+  // Onglets Toutes / Non lues + sections par jour (Aujourd'hui, Hier…).
+  const [notifTab, setNotifTab] = useState<"all" | "unread">("all");
+  const notifSections = useMemo(() => {
+    const rows = notifGroups.filter(({ n }) => (notifTab === "all" ? true : !n.readAt));
+    const buckets = new Map<number, { label: TKey; rows: NotifGroup[] }>();
+    for (const g of rows) {
+      const index = notifGroupIndex(new Date(g.n.createdAt));
+      const bucket = buckets.get(index);
+      if (bucket) bucket.rows.push(g);
+      else buckets.set(index, { label: NOTIF_GROUPS[index].label, rows: [g] });
+    }
+    return [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([, v]) => v);
+  }, [notifGroups, notifTab]);
+
+  /* Le « la prochaine fois » du dernier setup manqué : relu dans le centre de
+     notifications (il vivait avant sur la page Préparation). */
+  const [reminder, setReminder] = useState<MissedReminder | null>(null);
+  const reloadReminder = useCallback(() => {
+    if (!user?.id) {
+      setReminder(null);
+      return;
+    }
+    void loadMissedOpportunities(user.id)
+      .then((list) => setReminder(missedReminder(list)))
+      .catch(() => {});
+  }, [user?.id]);
+  useEffect(() => {
+    reloadReminder();
+  }, [reloadReminder]);
+  useEffect(() => {
+    if (open === "notifications") reloadReminder();
+  }, [open, reloadReminder]);
   const markRead = useCallback(
     (ids: string[]) => {
       if (!user?.id) return;
@@ -768,6 +838,14 @@ export default function TopNavDockTools({
       return d.toLocaleDateString(LOCALE_MAP[lang] || "en-US", { day: "numeric", month: "short" });
     },
     [lang, t],
+  );
+  const dayLabel = useCallback(
+    (iso: string) =>
+      new Date(`${iso}T12:00:00`).toLocaleDateString(LOCALE_MAP[lang] || "en-US", {
+        day: "numeric",
+        month: "short",
+      }),
+    [lang],
   );
   const openNotification = (n: AppNotification, earlier: AppNotification[]) => {
     const before = earlier.filter((e) => !e.readAt).map((e) => e.id);
@@ -926,23 +1004,76 @@ export default function TopNavDockTools({
       badge: hasUnread ? true : undefined,
       icon: <Bell size={18} />,
       content: (
-        <div className="tv-dk-notifs">
-          <div className="tv-dk-toolbar">
-            <span className="tv-dk-count">
-              {unreadTotal > 0 ? `${unreadTotal} ${t("dock.unread")}` : t("inbox.allRead")}
-            </span>
-            {unreadTotal > 0 && (
-              <button type="button" className="tv-dk-pillbtn" onClick={markAllRead}>
-                <CheckCheck size={13} />
-                {t("inbox.markAllRead")}
+        <div className="tv-dk-inbox">
+          <div className="tv-dk-inbox-bar">
+            <div className="tv-dk-inbox-tabs">
+              <button
+                type="button"
+                className="tv-dk-inbox-tab"
+                aria-pressed={notifTab === "all"}
+                onClick={() => setNotifTab("all")}
+              >
+                {t("inbox.filterAll")}
+                <span className="tv-dk-inbox-tabcount tv-num">{notifs.length}</span>
               </button>
-            )}
+              <button
+                type="button"
+                className="tv-dk-inbox-tab"
+                aria-pressed={notifTab === "unread"}
+                onClick={() => setNotifTab("unread")}
+              >
+                {t("inbox.filterUnread")}
+                <span className="tv-dk-inbox-tabcount tv-num">{unreadTotal}</span>
+              </button>
+            </div>
+            <button
+              type="button"
+              className="tv-dk-iconbtn tv-dk-inbox-readall"
+              onClick={markAllRead}
+              disabled={unreadTotal === 0}
+              aria-label={t("inbox.markAllRead")}
+              title={t("inbox.markAllRead")}
+            >
+              <CheckCheck size={15} />
+            </button>
           </div>
+
+          {reminder && (
+            <button
+              type="button"
+              className="tv-dk-inbox-reminder"
+              onClick={() => {
+                close();
+                onNavigate("missed");
+              }}
+            >
+              <span className="tv-dk-inbox-reminder-icon" aria-hidden>
+                <Lightbulb size={15} />
+              </span>
+              <span className="tv-dk-inbox-reminder-copy">
+                <span className="tv-dk-inbox-reminder-label">
+                  {t(reminder.kind === "next" ? "chk.missedNext" : "chk.missedLesson").replace(
+                    "{date}",
+                    dayLabel(reminder.date),
+                  )}
+                </span>
+                <span className="tv-dk-inbox-reminder-text">
+                  {numericText(t("chk.quoted").replace("{text}", reminder.text))}
+                </span>
+              </span>
+              <ChevronRight size={14} className="tv-dk-inbox-reminder-go" aria-hidden />
+            </button>
+          )}
+
           {notifLoading ? (
-            <p className="tv-dk-empty">
-              <Loader2 size={17} className="tv-dk-spin" />
-              {t("common.loading")}
-            </p>
+            <div className="tv-dk-inbox-skel" aria-hidden>
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="tv-dk-inbox-skrow">
+                  <span className="tv-dk-inbox-skicon" />
+                  <span className="tv-dk-inbox-skline" />
+                </div>
+              ))}
+            </div>
           ) : notifFailed ? (
             <div className="tv-dk-empty">
               <p>{t("inbox.loadError")}</p>
@@ -951,69 +1082,99 @@ export default function TopNavDockTools({
                 {t("error.retry")}
               </button>
             </div>
-          ) : notifGroups.length === 0 ? (
+          ) : notifSections.length === 0 ? (
             <div className="tv-dk-empty">
               <span className="tv-dk-emptyicon">
                 <BellOff size={18} />
               </span>
-              <p>{t("inbox.caughtUpTitle")}</p>
+              <p>
+                {notifTab === "unread" && notifs.length > 0
+                  ? t("inbox.allRead")
+                  : t("inbox.caughtUpTitle")}
+              </p>
             </div>
           ) : (
-            <div className="tv-dk-list">
-              {notifGroups.map(({ n, earlier }) => {
-                const isUnread = !n.readAt;
-                return (
-                  <div key={n.id} className={cn("tv-dk-notif", isUnread && "is-unread")}>
-                    <button
-                      type="button"
-                      className="tv-dk-notif-main"
-                      onClick={() => openNotification(n, earlier)}
-                    >
-                      <span
-                        className="tv-dk-notif-dot"
-                        style={{ background: SEVERITY_DOT[n.severity] ?? SEVERITY_DOT.info }}
-                        aria-hidden
-                      />
-                      <span className="tv-dk-row-main">
-                        <span className="tv-dk-row-title">{n.title}</span>
-                        {n.body && (
-                          <span className="tv-dk-row-meta tv-dk-notif-body">{n.body}</span>
-                        )}
-                        <span className="tv-dk-notif-meta">
-                          {t(CATEGORY_LABEL[n.category])} · {whenLabel(n.createdAt)}
-                          {earlier.length > 0 ? ` · ×${earlier.length + 1}` : ""}
-                        </span>
-                      </span>
-                    </button>
-                    <span className="tv-dk-notif-actions">
-                      {!!n.data?.ctaLabel && (
-                        <button
-                          type="button"
-                          className="tv-dk-iconbtn"
-                          aria-label={String(n.data.ctaLabel)}
-                          title={String(n.data.ctaLabel)}
-                          onClick={() => actNotification(n, earlier)}
+            <div className="tv-dk-inbox-scroll">
+              {notifSections.map((section) => (
+                <section
+                  key={section.label}
+                  className="tv-dk-inbox-section"
+                  aria-label={t(section.label)}
+                >
+                  <h4 className="tv-dk-inbox-group">{t(section.label)}</h4>
+                  <div className="tv-dk-inbox-list">
+                    {section.rows.map(({ n, earlier }, index) => {
+                      const isUnread = !n.readAt;
+                      const Icon = NOTIF_ICON[n.category] ?? Bell;
+                      return (
+                        <div
+                          key={n.id}
+                          className="tv-dk-nrow"
+                          data-unread={isUnread || undefined}
+                          data-severity={n.severity}
+                          style={{ "--d": `${Math.min(index, 8) * 35}ms` } as CSSProperties}
                         >
-                          <ArrowRight size={14} />
-                        </button>
-                      )}
-                      {isUnread && (
-                        <button
-                          type="button"
-                          className="tv-dk-iconbtn"
-                          aria-label={t("inbox.markRead")}
-                          title={t("inbox.markRead")}
-                          onClick={() =>
-                            markRead([n.id, ...earlier.filter((e) => !e.readAt).map((e) => e.id)])
-                          }
-                        >
-                          <Check size={14} />
-                        </button>
-                      )}
-                    </span>
+                          <button
+                            type="button"
+                            className="tv-dk-nrow-main"
+                            onClick={() => openNotification(n, earlier)}
+                          >
+                            <span className="tv-dk-nrow-icon" aria-hidden>
+                              <Icon size={15} />
+                            </span>
+                            <span className="tv-dk-nrow-copy">
+                              <span className="tv-dk-nrow-title">{numericText(n.title)}</span>
+                              {n.body && (
+                                <span className="tv-dk-nrow-body">{numericText(n.body)}</span>
+                              )}
+                              <span className="tv-dk-nrow-meta">
+                                <span>{t(CATEGORY_LABEL[n.category])}</span>
+                                <span aria-hidden>·</span>
+                                <time className="tv-num" dateTime={n.createdAt}>
+                                  {whenLabel(n.createdAt)}
+                                </time>
+                                {earlier.length > 0 && (
+                                  <span className="tv-dk-nrow-repeats">×{earlier.length + 1}</span>
+                                )}
+                              </span>
+                            </span>
+                            {isUnread && <span className="tv-dk-nrow-dot" aria-hidden />}
+                          </button>
+                          <span className="tv-dk-nrow-actions">
+                            {!!n.data?.ctaLabel && (
+                              <button
+                                type="button"
+                                className="tv-dk-nrow-act"
+                                aria-label={String(n.data.ctaLabel)}
+                                title={String(n.data.ctaLabel)}
+                                onClick={() => actNotification(n, earlier)}
+                              >
+                                <ArrowRight size={14} />
+                              </button>
+                            )}
+                            {isUnread && (
+                              <button
+                                type="button"
+                                className="tv-dk-nrow-act"
+                                aria-label={t("inbox.markRead")}
+                                title={t("inbox.markRead")}
+                                onClick={() =>
+                                  markRead([
+                                    n.id,
+                                    ...earlier.filter((e) => !e.readAt).map((e) => e.id),
+                                  ])
+                                }
+                              >
+                                <Check size={14} />
+                              </button>
+                            )}
+                          </span>
+                        </div>
+                      );
+                    })}
                   </div>
-                );
-              })}
+                </section>
+              ))}
             </div>
           )}
         </div>
@@ -1251,9 +1412,7 @@ export default function TopNavDockTools({
               <div className="tv-dk-now-artist">{track ? track.artist : t("dock.musicSource")}</div>
               {audioError && (
                 <span className="tv-dk-warn">
-                  {isSpotifyTrack
-                    ? t("dock.spotifyPlayError")
-                    : t("dock.playError")}
+                  {isSpotifyTrack ? t("dock.spotifyPlayError") : t("dock.playError")}
                 </span>
               )}
               {track?.sourceUrl && isSpotifyTrack && (
@@ -1450,7 +1609,6 @@ export default function TopNavDockTools({
             )}
           </div>
           {spotifyNotice && <p className="tv-dk-warn tv-dk-spotify-note">{spotifyNotice}</p>}
-
 
           <div className="tv-dk-search-field tv-dk-music-search">
             <Search size={15} />

@@ -37,7 +37,6 @@ import {
   type PlanWarning,
   type SessionDay,
   type SessionMemory,
-  type MissedReminder,
   type SessionPlan,
 } from "./sessionPlan";
 
@@ -82,7 +81,6 @@ interface Props {
   news: { id: string; label: string; time: string | null }[];
   history: PlanHistory;
   memory: SessionMemory;
-  reminder: MissedReminder | null;
   /** `risk.minRR` du plan de trading ; `null` sans règle. */
   minRR: number | null;
   /** Le point du jour (`useDailyFocus`), relu avant d'écrire le plan. */
@@ -98,7 +96,6 @@ export default function PlanCard({
   news,
   history,
   memory,
-  reminder,
   minRR,
   focus,
   onSizing,
@@ -165,20 +162,23 @@ export default function PlanCard({
     // collée pendant la saisie. Sur téléphone, la lecture passe d'abord :
     // on relit avant d'écrire. Rien à relire encore : une seule colonne.
     <div
-      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:items-start lg:has-[>aside:empty]:grid-cols-1"
+      className="dash-arrive grid gap-3 md:gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(300px,360px)] lg:has-[>aside:empty]:grid-cols-1"
       style={{ "--d": "0.08s" } as CSSProperties}
     >
-      <aside className="space-y-3 empty:hidden md:space-y-4 lg:sticky lg:top-24 lg:order-2">
+      {/* La colonne du milieu tient toute la hauteur de la feuille : sans le
+          rappel « prochaine fois » (parti dans les notifications), la carte
+          du jour s'étire pour combler l'espace. */}
+      <aside className="flex flex-col gap-3 empty:hidden md:gap-4 lg:order-2">
         {focus && (
-          <Card variant="glass" pad="tight" className="space-y-1">
+          <Card variant="glass" pad="tight" className="flex flex-1 flex-col gap-1">
             <h3 className="tv-label text-slate-500">{t("focus.title")}</h3>
             <p className="text-sm text-slate-200">{numericText(focus.text)}</p>
-            <button type="button" onClick={focus.open} className="dash-link text-xs">
+            <button type="button" onClick={focus.open} className="dash-link mt-auto text-xs">
               {fill(t("focus.see"), { n: focus.n })}
             </button>
           </Card>
         )}
-        <MemoryLines memory={memory} reminder={reminder} />
+        <MemoryLines memory={memory} />
         {ladder && (
           <Card variant="glass" pad="tight" className="hidden space-y-2 lg:block">
             <h3 className="tv-label text-slate-500">{t("chk.ladder")}</h3>

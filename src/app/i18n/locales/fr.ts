@@ -521,6 +521,7 @@ const fr: Dict = {
   "inbox.repeats": "Déjà signalé {n} fois avant",
   "inbox.markAllRead": "Tout marquer comme lu",
   "inbox.filterUnread": "Non lues",
+  "inbox.filterAll": "Toutes",
   "inbox.groupToday": "Aujourd'hui",
   "inbox.groupYesterday": "Hier",
   "inbox.groupThisWeek": "Cette semaine",
