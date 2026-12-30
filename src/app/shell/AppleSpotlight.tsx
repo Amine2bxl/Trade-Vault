@@ -126,12 +126,6 @@ export default function AppleSpotlight({
         run: toggleFigures,
       },
       {
-        id: "inbox",
-        label: t("nav.inbox"),
-        icon: <Bell />,
-        run: () => setPage("inbox"),
-      },
-      {
         id: "calendar",
         label: t("nav.calendar"),
         icon: <CalendarDays />,

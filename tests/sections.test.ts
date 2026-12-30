@@ -68,7 +68,7 @@ test("the bar has five entries, settings excluded", () => {
 
 test("every visible page has a door in the bar", () => {
   const inAccountMenu: readonly Page[] = pagesOfSection("settings");
-  for (const page of PAGES.filter((p) => !HIDDEN_PAGES.includes(p) && p !== "inbox")) {
+  for (const page of PAGES.filter((p) => !HIDDEN_PAGES.includes(p))) {
     const section = sectionForPage(page);
     const inBar = section !== null && DOCK_SECTIONS.includes(section);
     expect(inBar || inAccountMenu.includes(page)).toBe(true);

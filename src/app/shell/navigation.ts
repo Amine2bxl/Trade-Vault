@@ -54,7 +54,6 @@ export interface NavItem {
 /** Libellé + icône de CHAQUE page. `Record<Page, …>` = exhaustif à la compilation. */
 export const PAGE_META: Record<Page, { labelKey: TKey; icon: typeof LayoutDashboard }> = {
   dashboard: { labelKey: "nav.dashboard", icon: LayoutDashboard },
-  inbox: { labelKey: "nav.inbox", icon: Bell },
   journal: { labelKey: "nav.journal", icon: BookOpen },
   checklist: { labelKey: "nav.checklistSizing", icon: ClipboardCheck },
   calendar: { labelKey: "nav.calendar", icon: TvCalendar },
@@ -116,7 +115,7 @@ export function navItem(id: Page): NavItem {
   return { id, ...PAGE_META[id] };
 }
 
-/** La section qui contient cette page — `null` pour `inbox`, qui n'en a pas. */
+/** La section qui contient cette page — `null` pour une page hors section. */
 export function sectionForPage(page: Page): SectionId | null {
   const found = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(page));
   return found ? found.id : null;

@@ -46,7 +46,6 @@ function pageFrom(n: AppNotification): string {
   if (
     [
       "dashboard",
-      "inbox",
       "journal",
       "checklist",
       "calendar",
@@ -72,7 +71,6 @@ function pageFrom(n: AppNotification): string {
   if (url.startsWith("/mistakes")) return "mistakes";
   if (url.startsWith("/checklist")) return "checklist";
   if (url.startsWith("/reports")) return "reports";
-  if (url.startsWith("/inbox")) return "inbox";
   return "dashboard";
 }
 

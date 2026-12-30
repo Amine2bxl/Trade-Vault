@@ -1,8 +1,6 @@
-import { memo, useEffect, useMemo, useState } from "react";
+import { memo, useEffect, useMemo } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
-import { Bell, Eye, EyeOff, Plus } from "@/shared/ui/icons";
-import { ExpandingSearch } from "@/shared/ui/ExpandingSearch";
-import { cn } from "@/shared/ui/cn";
+import { Plus } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/Button";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
 import "@/shared/ui/liquid-glass.css";
@@ -10,24 +8,18 @@ import type { Page } from "../types";
 import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
 import { PAGE_META, SECTION_META } from "./navigation";
 import { preloadPage } from "./pageModules";
-import { useAuth } from "../contexts/AuthContext";
 import { useT } from "../i18n/LanguageContext";
-import { useUnreadCount } from "../features/inbox/useUnreadCount";
-import { badgeLabel } from "@/modules/notifications";
 import {
   currencySymbol,
-  setFiguresHidden,
   setMoneyUnit,
   useCurrency,
-  useFiguresHidden,
   useMoneyUnit,
   type MoneyUnit,
 } from "@/shared/currency";
 import { JarvisMark } from "@/shared/ui/JarvisMark";
 import AccountSwitcher from "./AccountSwitcher";
-import TopAccount from "./TopAccount";
 import TopNavDock from "./TopNavDock";
-import ScenePicker from "./ScenePicker";
+import TopNavDockTools from "./TopNavDockTools";
 import "./TopAccount.css";
 
 interface TopNavProps {
@@ -61,19 +53,9 @@ function swapInstantly(apply: () => void) {
    pages restent à un survol ou un ⌘K. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
-  const { user } = useAuth();
-  const unread = useUnreadCount(user?.id);
   const unit = useMoneyUnit();
   useCurrency();
   const symbol = currencySymbol();
-  const hideFigures = useFiguresHidden();
-  // Loupe ouverte : le dock s'efface en douceur pour laisser le champ seul
-  // (D-050) — plus de texte de navigation sous le champ.
-  const [searchOpen, setSearchOpen] = useState(false);
-
-  useEffect(() => {
-    document.documentElement.dataset.hideFigures = hideFigures ? "true" : "";
-  }, [hideFigures]);
 
   const pick = (p: Page) => {
     preloadPage(p);
@@ -110,15 +92,8 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     swapInstantly(() => setMoneyUnit(next));
   };
 
-  const toggleFigures = () => swapInstantly(() => setFiguresHidden(!hideFigures));
-
   return (
-    <header
-      className={cn(
-        "top-nav relative z-[var(--tv-z-nav)] shrink-0",
-        searchOpen && "top-nav-searching",
-      )}
-    >
+    <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
       <div className="top-nav-wrap tv-frame flex h-[50px] items-center gap-3 md:h-[54px]">
         <div className="top-nav-start">
           <button
@@ -180,47 +155,12 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
                 <JarvisMark className="h-[17px] w-[17px]" />
               </button>
             )}
-            <ExpandingSearch
-              label={t("nav.search")}
-              placeholder={t("nav.search")}
-              anchor="end"
-              expandedWidth={400}
-              suggestions={suggestionItems}
-              suggestionsLabel={t("nav.groupNavigate")}
-              items={searchItems}
-              onExpandedChange={setSearchOpen}
-              onSelect={(item) => pick(item.id as Page)}
+            <TopNavDockTools
+              page={page}
+              onNavigate={pick}
+              searchItems={searchItems}
+              suggestionItems={suggestionItems}
             />
-            <button
-              type="button"
-              className={cn("top-nav-tool top-nav-tool-opt", hideFigures && "top-nav-tool-on")}
-              aria-label={hideFigures ? t("nav.showFigures") : t("nav.hideFigures")}
-              title={hideFigures ? t("nav.showFigures") : t("nav.hideFigures")}
-              aria-pressed={hideFigures}
-              onClick={toggleFigures}
-            >
-              {hideFigures ? (
-                <EyeOff className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
-              ) : (
-                <Eye className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
-              )}
-            </button>
-            <ScenePicker onNavigate={pick} />
-            <button
-              type="button"
-              className={cn("top-nav-tool", page === "inbox" && "top-nav-tool-on")}
-              aria-label={unread > 0 ? `${t("nav.inbox")} (${badgeLabel(unread)})` : t("nav.inbox")}
-              title={t("nav.inbox")}
-              aria-current={page === "inbox" ? "page" : undefined}
-              onClick={() => pick("inbox")}
-            >
-              <Bell className="h-[16px] w-[16px]" strokeWidth={1.9} aria-hidden />
-              {unread > 0 && (
-                <span className="top-nav-badge tv-num" aria-hidden>
-                  {badgeLabel(unread)}
-                </span>
-              )}
-            </button>
           </div>
 
           <Button
@@ -233,14 +173,6 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             <Plus className="h-4 w-4" strokeWidth={2.1} aria-hidden />
             <span className="top-nav-cta-label">{t("common.addTrade")}</span>
           </Button>
-
-          <div className="top-nav-account">
-            <TopAccount
-              onNavigate={(p) => {
-                pick(p);
-              }}
-            />
-          </div>
         </div>
       </div>
     </header>

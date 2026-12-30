@@ -41,7 +41,6 @@ const loadGoals = () => import("../features/goals/Goals");
 const loadTradingPlan = () => import("../features/trading-plan/TradingPlan");
 const loadAppearance = () => import("../features/settings/Appearance");
 const loadSubscription = () => import("../features/billing/Subscription");
-const loadInbox = () => import("../features/inbox/Inbox");
 const loadMonteCarlo = () => import("../features/monte-carlo/MonteCarlo");
 const loadBrokers = () => import("../features/brokers/Brokers");
 
@@ -62,7 +61,6 @@ export const Goals = lazyPage(loadGoals);
 export const TradingPlan = lazyPage(loadTradingPlan);
 export const Appearance = lazyPage(loadAppearance);
 export const Subscription = lazyPage(loadSubscription);
-export const Inbox = lazyPage(loadInbox);
 export const MonteCarlo = lazyPage(loadMonteCarlo);
 export const Brokers = lazyPage(loadBrokers);
 
@@ -85,7 +83,6 @@ const LOADERS: Partial<Record<Page, () => Promise<unknown>>> = {
   tradingplan: loadTradingPlan,
   appearance: loadAppearance,
   subscription: loadSubscription,
-  inbox: loadInbox,
   montecarlo: loadMonteCarlo,
   brokers: loadBrokers,
 };
@@ -115,4 +112,4 @@ export function preloadPage(page: Page): void {
  * précharge PAS tout : cela remettrait au démarrage le coût qu'on vient d'en
  * retirer. Les autres pages restent couvertes par le préchargement au survol.
  */
-export const LIKELY_NEXT_PAGES: Page[] = ["journal", "analytics", "inbox", "mistakes", "calendar"];
+export const LIKELY_NEXT_PAGES: Page[] = ["journal", "analytics", "mistakes", "calendar"];
