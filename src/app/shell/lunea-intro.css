@@ -1,10 +1,14 @@
 /*
- * L'INTRO LUNEA — un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
+ * L'INTRO TRADEVAULT — un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
  *
  * Feuille liée dans le <head> (`__root.tsx`, comme `styles.css`) et non importée
  * par un module : le voile pré-hydratation rend cet écran visible AVANT que le
  * JavaScript n'arrive, il faut donc que ses règles soient là dès la première
- * peinture. Tout ce qui bouge anime `transform` et `opacity` uniquement.
+ * peinture.
+ *
+ * Fluidité (D-061) : le logo, le mot et la barre ne bougent plus en continu.
+ * Seuls des calques composés (transform / opacity) s'animent — aucun filtre ni
+ * ombre portée sur un élément en mouvement, aucun décalage de sous-pixel.
  *
  * Visibilité :
  *   • `<style id="lunea-intro-on">` — posé dans <head> par le script du voile :
@@ -21,6 +25,7 @@
   pointer-events: none;
   contain: strict;
   color: #fff;
+  background: #000;
 }
 html:has(#lunea-intro-on) .lunea-intro,
 .lunea-intro[data-phase="loading"],
@@ -29,26 +34,15 @@ html:has(#lunea-intro-on) .lunea-intro,
   pointer-events: auto;
 }
 
-/* Le fond : noir plein, une lueur blanche très douce derrière le symbole et
-   quelques étoiles fixes — le même ciel que l'app, pour qu'à la sortie on
-   passe d'un noir étoilé à un noir étoilé. */
+/* Le fond : noir plein et une lueur blanche très douce derrière le symbole.
+   Aucun filtre plein écran : les dégradés sont déjà doux, et le calque reste
+   peint une fois pour toutes (la sortie ne joue que transform / opacity). */
 .lunea-intro__sky {
   position: absolute;
   inset: 0;
-  /* Le ciel est flou pendant le chargement ; il se défloute quand TradeVault
-     grandit pour ouvrir l'application (D-048). */
-  filter: blur(26px) saturate(1.15);
-  transform: scale(1.08);
   background:
-    radial-gradient(42vmin 42vmin at 50% 44%, rgb(255 255 255 / 0.07), transparent 70%),
-    radial-gradient(1px 1px at 12% 22%, rgb(255 255 255 / 0.55), transparent 60%),
-    radial-gradient(1px 1px at 78% 14%, rgb(255 255 255 / 0.45), transparent 60%),
-    radial-gradient(1.5px 1.5px at 88% 62%, rgb(255 255 255 / 0.5), transparent 60%),
-    radial-gradient(1px 1px at 22% 78%, rgb(255 255 255 / 0.4), transparent 60%),
-    radial-gradient(1px 1px at 61% 86%, rgb(255 255 255 / 0.35), transparent 60%),
-    radial-gradient(1.2px 1.2px at 40% 9%, rgb(255 255 255 / 0.4), transparent 60%),
-    radial-gradient(1px 1px at 6% 55%, rgb(255 255 255 / 0.3), transparent 60%),
-    radial-gradient(1px 1px at 95% 35%, rgb(255 255 255 / 0.3), transparent 60%), #000;
+    radial-gradient(46vmin 46vmin at 50% 44%, rgb(255 255 255 / 0.085), transparent 70%),
+    radial-gradient(22vmin 22vmin at 50% 44%, rgb(255 255 255 / 0.05), transparent 72%), #000;
 }
 
 .lunea-intro__stage {
@@ -57,43 +51,36 @@ html:has(#lunea-intro-on) .lunea-intro,
   flex-direction: column;
   align-items: center;
   transform-origin: 50% 40%;
-  animation: lunea-stage-drift 18s ease-in-out infinite alternate;
+  will-change: transform, opacity;
 }
 
-/* L'ENTRÉE — le logo reste NET (D-050) : il se pose par un fondu et une très
-   légère mise à l'échelle, sans jamais flouter. C'est le fond qui porte le
-   flou, et qui se défloute pendant que le logo grandit en sortie. */
+/* L'ENTRÉE — le logo reste NET et fixe : un fondu et une légère mise à
+   l'échelle une seule fois, puis plus aucun mouvement. */
 @keyframes lunea-logo-in {
   0% {
     opacity: 0;
-    transform: scale(0.9) translateY(10px);
-  }
-  60% {
-    opacity: 1;
+    transform: scale(0.94);
   }
   100% {
     opacity: 1;
-    transform: none;
+    transform: scale(1);
   }
 }
 
-/* L'entrée liquide du mot : il naît flou, plus grand, puis se pose. */
-@keyframes lunea-liquid-in {
+/* Le mot naît flou, plus grand, puis se pose — une seule fois. */
+@keyframes lunea-word-liquid {
   0% {
     opacity: 0;
-    filter: blur(30px);
-    transform: scale(1.26) translateY(22px);
+    filter: blur(18px);
+    transform: translateY(12px) scale(1.12);
   }
-  36% {
+  40% {
     opacity: 1;
-    filter: blur(11px) saturate(1.12);
+    filter: blur(5px);
   }
-  64% {
-    filter: blur(1.8px);
-    transform: scale(0.972) translateY(-2px);
-  }
-  82% {
-    transform: scale(1.014);
+  70% {
+    filter: blur(0.8px);
+    transform: translateY(-1px) scale(0.99);
   }
   100% {
     opacity: 1;
@@ -101,67 +88,71 @@ html:has(#lunea-intro-on) .lunea-intro,
     transform: none;
   }
 }
+@keyframes lunea-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
 
-/* Astra : un champ d'étoiles qui scintille, pour que l'intro soit un ciel. */
+/* Astra : quelques étoiles qui scintillent par l'opacité seulement (calque
+   composé, aucun flou ni changement d'échelle plein écran). */
 .lunea-intro__astra {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.75;
+  opacity: 0.7;
   animation: lunea-astra-twinkle 6s ease-in-out infinite alternate;
-  mix-blend-mode: screen;
-  filter: blur(2.4px);
+  will-change: opacity;
 }
 @keyframes lunea-astra-twinkle {
   0%,
   100% {
-    opacity: 0.55;
-    transform: scale(1);
+    opacity: 0.5;
   }
   50% {
-    opacity: 0.9;
-    transform: scale(1.02);
-  }
-}
-@keyframes lunea-stage-drift {
-  0% {
-    transform: rotate(-1.5deg) translateY(0);
-  }
-  100% {
-    transform: rotate(1.5deg) translateY(-6px);
+    opacity: 0.85;
   }
 }
 
-/* La marque : l'ancien logo TradeVault (chrome et particules), sans plaque. */
+/* La marque : l'ancien logo TradeVault (chrome et particules), sans plaque.
+   La lueur est un dégradé derrière le symbole, pas un `drop-shadow` : le
+   logo n'est jamais rééchantillonné pendant l'entrée. */
 .lunea-intro__logo {
   position: relative;
   width: clamp(260px, 60vmin, 540px);
   aspect-ratio: 1;
-  animation: lunea-logo-in 1100ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  display: grid;
+  place-items: center;
+  animation: lunea-logo-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, opacity;
 }
-.lunea-intro__poster {
+.lunea-intro__logo::before {
+  content: "";
   position: absolute;
-  inset: 0;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), transparent 72%);
+  pointer-events: none;
+}
+.lunea-intro__poster {
+  position: relative;
   width: 100%;
   height: 100%;
   padding: 4%;
-  filter: drop-shadow(0 0 42px rgb(255 255 255 / 0.22));
-  animation: lunea-mark-breathe 4.8s 1.5s ease-in-out infinite;
-}
-@keyframes lunea-mark-breathe {
-  0%,
-  100% {
-    transform: scale(0.985);
-  }
-  50% {
-    transform: scale(1.01);
-  }
+  display: block;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-/* Le mot : chromé, en Geist, et un reflet qui le traverse lentement. Il entre
-   en dernier, encore flou, puis se pose (lunea-liquid-in). */
+/* Le mot : chromé, en Geist. Fixe une fois posé : seul son dégradé change. */
 .lunea-intro__word {
   margin-top: clamp(-20px, -2vmin, -8px);
   font-family: var(--font-display, Geist), system-ui, sans-serif;
@@ -179,82 +170,46 @@ html:has(#lunea-intro-on) .lunea-intro,
     #e7eaee 75%,
     #9aa1a8 100%
   );
-  background-size: 220% 100%;
+  background-size: 100% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
-  animation:
-    lunea-word-liquid 1100ms 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: lunea-word-liquid 1000ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
   will-change: transform, filter, opacity;
 }
-@keyframes lunea-word-liquid {
-  0% {
-    opacity: 0;
-    filter: blur(20px);
-    transform: translateY(14px) scale(1.16);
-  }
-  40% {
-    opacity: 1;
-    filter: blur(6px);
-  }
-  70% {
-    filter: blur(0.8px);
-    transform: translateY(-1px) scale(0.99);
-  }
-  100% {
-    opacity: 1;
-    filter: blur(0);
-    transform: none;
-  }
-}
-/* Le reflet chromé vit dans le dégradé du texte ; un second calque animé
-   n'est pas nécessaire, on garde une seule animation pour la fluidité. */
-@keyframes lunea-word-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes lunea-sheen {
-  0%,
-  100% {
-    background-position: 100% 0;
-  }
-  50% {
-    background-position: 0% 0;
-  }
-}
 
-/* La barre : fine, blanche, qui avance vite au début puis ralentit sans
-   jamais s'arrêter (courbe asymptotique), et qu'une lueur parcourt. Sa fin
-   (de la valeur courante à 100 %) est jouée par `LuneaIntro` au moment
-   d'entrer : aucune remise à zéro, aucun saut. */
+/* LA BARRE DE CHARGEMENT — sous le mot, nette et lisible.
+   Piste fine (3 px) avec liseré, remplissage blanc pur qui avance vite au
+   début puis ralentit sans jamais s'arrêter (courbe asymptotique), reflet qui
+   la parcourt et pourcentage tabulaire à côté. Sa fin (valeur courante → 100 %)
+   est jouée par `LuneaIntro` : aucune remise à zéro, aucun saut. */
 .lunea-intro__foot {
   position: absolute;
   left: 50%;
-  bottom: clamp(48px, 12vh, 120px);
+  bottom: clamp(44px, 10vh, 104px);
   transform: translateX(-50%);
-  animation: lunea-word-in 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: lunea-rise 700ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .lunea-intro__track {
   position: relative;
-  width: clamp(160px, 22vmin, 220px);
-  height: 2px;
+  width: clamp(220px, 30vmin, 300px);
+  height: 3px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.09);
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
   overflow: hidden;
 }
 .lunea-intro__bar {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgb(255 255 255 / 0.45), #ffffff);
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.5), #ffffff 78%, #ffffff);
   transform-origin: 0 50%;
-  overflow: hidden; /* la lueur ne parcourt que la partie remplie */
+  overflow: hidden; /* le reflet ne parcourt que la partie remplie */
   transform: scaleX(0.02);
   animation: lunea-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards;
   will-change: transform;
@@ -265,9 +220,20 @@ html:has(#lunea-intro-on) .lunea-intro,
   bottom: 0;
   left: 0;
   width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.85), transparent);
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
   transform: translateX(-100%);
-  animation: lunea-shine 1.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: lunea-shine 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.lunea-intro__pct {
+  font-family: var(--font-display, Geist), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.5);
+  min-width: 44px;
+  text-align: center;
 }
 @keyframes lunea-load {
   from {
@@ -287,67 +253,46 @@ html:has(#lunea-intro-on) .lunea-intro,
 }
 
 /* LA SORTIE — on « entre » dans le symbole : il grandit en accélérant et se
-   dissout pendant que le ciel noir s'ouvre sur l'application. */
+   dissout pendant que le fond s'ouvre sur l'application. Transform et opacité
+   seulement : aucune image floue, aucun à-coup. */
 .lunea-intro[data-phase="leaving"] {
   pointer-events: none;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__stage {
-  animation: lunea-enter 920ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
-  will-change: transform, opacity, filter;
+  animation: lunea-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity;
 }
-/* Le ciel se défloute avec la MÊME courbe et la MÊME durée que le logo qui
-   grandit : le flou part exactement au rythme de l'agrandissement. */
 .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
-  animation: lunea-sky-open 920ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  animation: lunea-sky-open 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__astra {
-  animation: lunea-astra-open 760ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lunea-fade-out 500ms ease forwards;
 }
 .lunea-intro[data-phase="leaving"] .lunea-intro__foot {
-  animation: lunea-fade-out 260ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+  animation: lunea-fade-out 240ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
 }
 @keyframes lunea-enter {
   0% {
     transform: scale(1);
-    filter: blur(0);
     opacity: 1;
   }
   62% {
-    filter: blur(0);
     opacity: 1;
   }
   100% {
-    transform: scale(3.1);
-    filter: blur(1.5px);
+    transform: scale(2.8);
     opacity: 0;
   }
 }
-/* Le fond se défloute à mesure que TradeVault grandit, puis s'efface. */
+/* Le fond s'ouvre en s'agrandissant doucement, puis s'efface. */
 @keyframes lunea-sky-open {
   0% {
-    filter: blur(26px) saturate(1.15);
-    transform: scale(1.1);
+    transform: scale(1);
     opacity: 1;
   }
-  70% {
-    filter: blur(0) saturate(1);
-  }
   100% {
-    filter: blur(0) saturate(1);
-    transform: scale(1.22);
-    opacity: 0;
-  }
-}
-@keyframes lunea-astra-open {
-  0% {
-    filter: blur(2.4px);
-    opacity: 0.75;
-  }
-  60% {
-    filter: blur(0);
-  }
-  100% {
-    filter: blur(0);
+    transform: scale(1.14);
     opacity: 0;
   }
 }
@@ -358,28 +303,18 @@ html:has(#lunea-intro-on) .lunea-intro,
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lunea-intro__seed,
   .lunea-intro__shine,
   .lunea-intro__word,
   .lunea-intro__foot,
   .lunea-intro__logo,
-  .lunea-intro__poster {
-    animation: none;
-  }
-  .lunea-intro__sky {
-    filter: none;
-    transform: none;
-  }
   .lunea-intro__astra {
-    filter: blur(0.3px);
+    animation: none;
   }
   .lunea-intro__bar {
     animation: none;
     transform: scaleX(0.6);
   }
-  .lunea-intro[data-phase="leaving"] .lunea-intro__stage {
-    animation: lunea-fade-out 240ms ease forwards;
-  }
+  .lunea-intro[data-phase="leaving"] .lunea-intro__stage,
   .lunea-intro[data-phase="leaving"] .lunea-intro__sky {
     animation: lunea-fade-out 240ms ease forwards;
   }

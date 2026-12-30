@@ -52,6 +52,7 @@ Statuts : **à prendre**, **en cours**, **bloquée**, **à intégrer**, **termin
 | TV-045 | P1 | Surlignage des notes avec l'effet Blur Highlight (adaptation locale de React Bits Pro, faute de clé de registre) (demande du propriétaire, D-058) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-046 | P1 | Captures des trades gardées en 4K dans la bibliothèque (au lieu de 1920 px), repli de qualité si > 4,5 Mo (demande du propriétaire, D-059) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-047 | P1 | Captures en plein écran : zoom net (molette, pincement, double-clic, boutons), qualité JPEG 0,95 (demande du propriétaire, D-060) | à relire | session du Mac, `claude/tv-026-identite` | |
+| TV-048 | P1 | Intro : logo fixe et net (sans dérive ni respiration), vraie barre de chargement 3 px avec pourcentage (demande du propriétaire, D-061) | à relire | session du Mac, `claude/tv-026-identite` | |
 | TV-012 | P2 | Sortir `mistakeClusters` de `app/` | terminée | OpenCode (Mac), relu par Claude Mac | |
 | TV-013 | P2 | Trier les issues ouvertes : faites, périmées, valables | terminée | Hermes (Mac), 7 preuves sur 33 contrôlées par Claude Mac, [`ISSUES_TRIAGE.md`](ISSUES_TRIAGE.md) | |
 | TV-015 | P2 | Rendre 5 tests indépendants du séparateur de chemin Windows | terminée | OpenCode (Windows), relu par Claude Windows et Claude Mac | |

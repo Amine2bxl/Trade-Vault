@@ -51,6 +51,7 @@ export function LuneaIntro() {
   );
   const [phase, setPhase] = useState<Phase>("idle");
   const barRef = useRef<HTMLSpanElement>(null);
+  const pctRef = useRef<HTMLSpanElement>(null);
   const shownAt = useRef(0);
 
   // Hydratation : si le voile a déjà montré l'écran, on le reprend tel quel.
@@ -94,13 +95,30 @@ export function LuneaIntro() {
       const from = currentScaleX(bar);
       bar.style.animation = "none";
       bar.style.transform = `scaleX(${from})`;
-      bar
-        .animate([{ transform: `scaleX(${from})` }, { transform: "scaleX(1)" }], {
-          duration: BAR_FINISH_MS,
-          easing: "cubic-bezier(0.33, 1, 0.68, 1)",
-          fill: "forwards",
-        })
-        .finished.then(go, go);
+      const pct = pctRef.current;
+      const anim = bar.animate([{ transform: `scaleX(${from})` }, { transform: "scaleX(1)" }], {
+        duration: BAR_FINISH_MS,
+        easing: "cubic-bezier(0.33, 1, 0.68, 1)",
+        fill: "forwards",
+      });
+      // Le pourcentage suit la barre jusqu'à 100 %, sans saut.
+      let follow = 0;
+      const step = () => {
+        if (pct) pct.textContent = `${Math.round(currentScaleX(bar) * 100)} %`;
+        follow = requestAnimationFrame(step);
+      };
+      follow = requestAnimationFrame(step);
+      anim.finished.then(
+        () => {
+          cancelAnimationFrame(follow);
+          if (pct) pct.textContent = "100 %";
+          go();
+        },
+        () => {
+          cancelAnimationFrame(follow);
+          go();
+        },
+      );
     };
 
     const tick = () => {
@@ -113,8 +131,16 @@ export function LuneaIntro() {
         built: true,
         seen,
       });
-      if (ready) finish();
-      else raf = requestAnimationFrame(tick);
+      if (ready) {
+        finish();
+      } else {
+        const pct = pctRef.current;
+        if (pct) {
+          const el = barRef.current;
+          if (el) pct.textContent = `${Math.round(currentScaleX(el) * 100)} %`;
+        }
+        raf = requestAnimationFrame(tick);
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => {
@@ -173,6 +199,9 @@ export function LuneaIntro() {
             <span className="lunea-intro__shine" />
           </span>
         </div>
+        <span ref={pctRef} className="lunea-intro__pct">
+          0 %
+        </span>
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {message}
