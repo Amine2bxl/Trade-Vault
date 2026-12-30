@@ -270,10 +270,10 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
   });
 });
 
-describe("le titre de l'onglet nomme la page et LUNEA", () => {
+describe("le titre de l'onglet nomme la page et TradeVault", () => {
   test("en français et en anglais", () => {
-    expect(pageTitle("journal", en)).toBe("Journal · LUNEA");
-    expect(pageTitle("settings", { ...en, ...fr })).toBe("Réglages · LUNEA");
+    expect(pageTitle("journal", en)).toBe("Journal · TradeVault");
+    expect(pageTitle("settings", { ...en, ...fr })).toBe("Réglages · TradeVault");
   });
   test("chaque page a un titre à elle", () => {
     expect(new Set(PAGES.map((p) => pageTitle(p, en))).size).toBe(PAGES.length);

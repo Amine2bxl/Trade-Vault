@@ -104,5 +104,14 @@ Réponse : MetaTrader exporte une page HTML (MT5 aussi en XLSX), jamais de CSV. 
 Sources : [aide MT5](https://www.metatrader5.com/ja/terminal/help/trading_advanced/history_report),
 [article MQL5 5436](https://www.mql5.com/en/articles/5436).
 
+### React Bits PillNav
+2026-12-30 · Hermes · À revoir le 2027-06-30
+Question : réutiliser l'animation PillNav pour les quatre liens de la vitrine tout en gardant les CTA propres à LUNEA ?
+Source d'origine : [page officielle Pill Nav](https://www.reactbits.dev/components/pill-nav) ; [composant upstream](https://github.com/DavidHDev/react-bits/tree/main/src/content/Components/PillNav).
+Licence, maintenance : l'API GitHub indique `NOASSERTION`; le `LICENSE.md` upstream consulté le 2026-12-30 indique MIT + Commons Clause v1.0, Copyright (c) 2026 David Haz. Usage commercial comme partie d'une application autorisé ; distribution du composant seul, en bundle ou comme port interdite. Avis et permission inclus dans [`src/shared/ui/PillNav.LICENSE.md`](../src/shared/ui/PillNav.LICENSE.md). Le dépôt upstream était actif, dernier `updated_at` API : 2026-12-30.
+Compatibilité, dépendances : adaptation TypeScript/React avec CSS local ; aucun paquet ajouté. `typecheck` et build passent sur la branche intégrée.
+Sécurité, performance : aucun appel réseau ; interaction/focus/clavier et animations côté navigateur. Vérifier mobile et `prefers-reduced-motion` avant tout réemploi hors de la navigation publique.
+Proposition d'intégration : conserver uniquement dans la navigation publique, sans exporter le composant comme paquet autonome ; les CTA restent alignés via les classes LUNEA.
+
 Études plus anciennes : [`memory/DECISIONS.md`](memory/DECISIONS.md) et
 [`BACKTEST_SYNC.md`](BACKTEST_SYNC.md).

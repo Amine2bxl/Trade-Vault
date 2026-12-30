@@ -1,14 +1,16 @@
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
-import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
+import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
+import { PILL_NAV_STYLE } from "./pillTheme";
 
 /**
  * L'en-tête des pages publiques secondaires (`/pricing`, pages légales) :
- * la MÊME barre que la vitrine — logo à gauche, capsule de verre au centre,
- * actions à droite — pour que changer de page ne change pas de site.
+ * la MÊME barre que la vitrine — logo à gauche, pilules de liens au centre
+ * (sans fond derrière elles), actions à droite — pour que changer de page ne
+ * change pas de site.
  */
 export function PublicHeader({
   onLogin,
@@ -22,10 +24,10 @@ export function PublicHeader({
 }) {
   const { t } = useLandingT();
 
-  const items: GlassPillItem[] = [
-    { id: "product", label: t("nav.product"), href: "/#product" },
-    { id: "pricing", label: t("pricing.tag"), href: "/pricing", active: current === "pricing" },
-    { id: "faq", label: t("faq.tag"), href: "/#faq" },
+  const items: PillNavItem[] = [
+    { label: t("nav.product"), href: "/#product" },
+    { label: t("pricing.tag"), href: "/pricing" },
+    { label: t("faq.tag"), href: "/#faq" },
   ];
 
   return (
@@ -41,11 +43,21 @@ export function PublicHeader({
             <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
 
-          <GlassPillNav
-            items={items}
-            ariaLabel={t("nav.groupNavigate")}
-            className="hidden lg:inline-flex"
-          />
+          <div className="hidden lg:flex">
+            <PillNav
+              items={items}
+              activeHref={current === "pricing" ? "/pricing" : ""}
+              theme="dark"
+              size="md"
+              surface="none"
+              itemStyle="pill"
+              hoverEffect="fill"
+              indicator="dot"
+              collapse="never"
+              ariaLabel={t("nav.groupNavigate")}
+              style={PILL_NAV_STYLE}
+            />
+          </div>
 
           <div className="ml-auto flex items-center gap-1 justify-self-end md:gap-1.5">
             <div className="hidden sm:block">

@@ -1,17 +1,18 @@
-import { useState, type RefObject } from "react";
+import { useState, type MouseEvent as ReactMouseEvent, type RefObject } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
 import { LiquidCta } from "@/shared/ui/LiquidCta";
 import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
-import { GlassPillNav, type GlassPillItem } from "@/shared/ui/GlassPillNav";
+import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import { useLandingT } from "./i18n";
 import { LangMenu } from "./LangMenu";
 import { LIENS_NAV as LINKS } from "./nav";
+import { PILL_NAV_STYLE } from "./pillTheme";
 
 /**
- * La barre de navigation de la vitrine — la même que celle de l'application :
- * petite, posée en haut, le logo à gauche, les liens dans une capsule de verre
- * au centre, les actions à droite. Elle ne change jamais de forme au
- * défilement : seule sa densité augmente.
+ * La barre de navigation de la vitrine : petite, posée en haut, le logo à
+ * gauche, les quatre pilules de liens au centre (sans fond derrière elles),
+ * les actions à droite. Elle ne change jamais de forme au défilement : seule
+ * sa densité augmente.
  */
 
 interface MegaNavProps {
@@ -34,13 +35,25 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
     go(id);
   };
 
-  const items: GlassPillItem[] = LINKS.map((l) => ({
-    id: l.id,
+  const items: PillNavItem[] = LINKS.map((l) => ({
     label: t(l.key),
-    href: l.href,
-    active: activeSec === l.id,
-    onSelect: l.href ? undefined : () => go(l.id),
+    href: l.href ?? `#${l.id}`,
   }));
+
+  // La section lue par le scrollspy peut être une ancre (`#faq`) ou une vraie
+  // route (`/pricing`) : on retrouve l'entrée par son `id` pour que la pilule
+  // « Tarifs » s'allume aussi quand sa section défile.
+  const sectionActive = LINKS.find((l) => l.id === activeSec);
+  const activeHref = sectionActive ? (sectionActive.href ?? `#${sectionActive.id}`) : "";
+
+  // Les liens de section défilent en douceur (PillNav pose un `href="#id"` pour
+  // suivre l'élément actif) ; « Tarifs » est une vraie route, on la laisse filer.
+  const onItemClick = (_item: PillNavItem, index: number, event: ReactMouseEvent<HTMLElement>) => {
+    const l = LINKS[index];
+    if (!l || l.href) return;
+    event.preventDefault();
+    goTo(l.id);
+  };
 
   return (
     <header
@@ -62,11 +75,22 @@ export default function MegaNav({ activeSec, go, open, collee, jauge }: MegaNavP
             <BrandWord className="text-[15px] text-white hidden sm:block" />
           </a>
 
-          <GlassPillNav
-            items={items}
-            ariaLabel={t("nav.groupNavigate")}
-            className="hidden lg:inline-flex"
-          />
+          <div className="hidden lg:flex">
+            <PillNav
+              items={items}
+              activeHref={activeHref}
+              onItemClick={onItemClick}
+              theme="dark"
+              size="md"
+              surface="none"
+              itemStyle="pill"
+              hoverEffect="fill"
+              indicator="dot"
+              collapse="never"
+              ariaLabel={t("nav.groupNavigate")}
+              style={PILL_NAV_STYLE}
+            />
+          </div>
 
           <div className="ml-auto flex items-center gap-1 justify-self-end md:gap-1.5">
             <div className="hidden sm:block">

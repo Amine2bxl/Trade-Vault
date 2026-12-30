@@ -400,25 +400,30 @@
 
 .top-nav-cta {
   display: inline-flex;
-  height: 32px;
+  height: 30px;
   flex-shrink: 0;
   align-items: center;
-  gap: 7px;
-  padding: 0 14px 0 10px;
-  border: 1px solid rgb(255 255 255 / 0.17);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #212429 0%, #0d0e10 100%);
-  font-size: 11.5px;
+  gap: 6px;
+  padding: 0 11px 0 9px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
-  color: #ffffff;
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
     background-color 150ms var(--tv-ease),
-    border-color 150ms var(--tv-ease);
+    border-color 150ms var(--tv-ease),
+    translate 200ms var(--tv-ease);
 }
 .top-nav-cta:hover {
-  border-color: rgb(255 255 255 / 0.3);
-  background: linear-gradient(180deg, #2a2d33 0%, #121316 100%);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  translate: 0 -1px;
 }
 @media (max-width: 639px) {
   .top-nav-cta {

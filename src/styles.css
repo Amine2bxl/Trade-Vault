@@ -1479,23 +1479,29 @@ body {
     transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
 }
 .err-cta {
-  background: var(--tv-accent);
-  color: #0a0a0b;
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
 }
 .err-cta:hover {
-  background: #fff;
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
   transform: translateY(-1px);
 }
 .err-cta:active {
   transform: none;
 }
 .err-cta-2 {
-  border-color: rgb(255 255 255 / 0.14);
-  color: var(--tv-text-secondary);
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #1b1d21 0%, #111214 100%);
+  color: #e4e4e7;
 }
 .err-cta-2:hover {
-  border-color: rgb(var(--tv-accent-rgb) / 0.45);
-  background: rgb(var(--tv-accent-rgb) / 0.06);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #24262b 0%, #16181b 100%);
   color: #fff;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2270,12 +2276,13 @@ input[type="range"]:focus-visible::-webkit-slider-thumb {
   height: 48px;
   width: 48px;
   place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 9999px;
-  background: var(--tv-cta);
-  color: #fff;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.22),
-    inset 0 -1px 0 rgb(0 0 0 / 0.18);
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
     background-color var(--tv-dur-1) var(--tv-ease),
     transform var(--tv-dur-1) var(--tv-ease);
@@ -2548,73 +2555,9 @@ svg.lucide {
   stroke-linejoin: round;
 }
 
-/* ══ LA CAPSULE DE NAVIGATION — le verre d'Orbita ══
- * Une face floutée, une pastille claire qui glisse sous le lien survolé.
- * Partagée par la vitrine et la barre du haut de l'application : une seule
- * matière, donc la même sensation partout. */
-.glass-pill {
-  position: relative;
-  isolation: isolate;
-  align-items: center;
-  gap: 2px;
-  padding: 6px;
-  border-radius: 999px;
-}
-.glass-pill-face {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  border-radius: inherit;
-  background: #0e0f11;
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.16),
-    inset 0 0 0 1px rgb(255 255 255 / 0.08),
-    0 12px 32px -14px rgb(0 0 0 / 0.8);
-  transition: background-color 300ms var(--tv-ease);
-}
-.glass-pill-drop {
-  position: absolute;
-  top: 6px;
-  bottom: 6px;
-  left: 0;
-  z-index: -1;
-  width: 0;
-  border-radius: 999px;
-  pointer-events: none;
-  background: linear-gradient(rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.05));
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.32),
-    inset 0 0 0 1px rgb(255 255 255 / 0.1),
-    0 6px 16px -6px rgb(0 0 0 / 0.7);
-  opacity: 0;
-  transition:
-    transform 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
-    width 420ms cubic-bezier(0.3, 1.2, 0.5, 1),
-    opacity 200ms;
-}
-.glass-pill-item {
-  position: relative;
-  z-index: 10;
-  display: inline-flex;
-  align-items: center;
-  height: 40px;
-  padding: 0 14px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  color: var(--tv-text-secondary);
-  white-space: nowrap;
-  transition: color 250ms var(--tv-ease);
-}
-.glass-pill-item:hover,
-.glass-pill-item-on {
-  color: #ffffff;
-}
-
 /* ══ LA BARRE DU HAUT DE L'APPLICATION ══
- * Petite, collée en haut, la même matière que la vitrine : logo à gauche,
- * capsule de verre au centre, actions à droite. */
+ * Petite, collée en haut, les mêmes pilules que la vitrine : logo à gauche,
+ * navigation au centre, actions à droite. */
 .top-nav {
   border-bottom: 1px solid var(--tv-border);
   background: var(--tv-bg);
@@ -2633,11 +2576,6 @@ svg.lucide {
   .top-nav-wrap > :last-child {
     justify-self: end;
   }
-}
-.top-nav-pill .glass-pill-item {
-  height: 36px;
-  padding: 0 11px;
-  font-size: 12.5px;
 }
 .top-nav .tv-account-pill {
   max-width: 150px;
@@ -2957,16 +2895,15 @@ svg.lucide {
   height: 22px;
 }
 .tv-action-primary .tv-action-disc {
-  /* CTA noir, texte blanc, liseré clair. */
+  /* Même tuile graphite que les CTA. */
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(160deg, #1c1e22 0%, #0b0c0e 100%);
-  border-color: rgb(255 255 255 / 0.18);
-  color: #fff;
+    linear-gradient(112deg, #fff0 34%, rgb(255 255 255 / 0.05) 46%, #fff0 66%),
+    linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  border-color: rgb(255 255 255 / 0.08);
+  color: #f4f4f5;
   box-shadow:
-    inset 0 1px rgb(255 255 255 / 0.22),
-    inset 0 -1px rgb(0 0 0 / 0.6),
-    0 8px 18px -10px rgb(0 0 0 / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
 }
 .tv-action-primary .tv-action-disc > svg {
   filter: drop-shadow(0 1px 1px rgb(4 18 11 / 0.45));
@@ -2984,9 +2921,9 @@ svg.lucide {
   }
   .tv-action-primary:hover .tv-action-disc {
     background:
-      linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-      linear-gradient(160deg, #26292e 0%, #111214 100%);
-    border-color: rgb(255 255 255 / 0.28);
+      linear-gradient(112deg, #fff0 34%, rgb(255 255 255 / 0.07) 46%, #fff0 66%),
+      linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    border-color: rgb(255 255 255 / 0.14);
     scale: 1.035;
   }
   .tv-action:hover .tv-action-label {
@@ -5737,26 +5674,33 @@ thead .plan-cmp-col.is-pro {
   font-weight: 700;
 }
 .plan-cmp-cta {
-  border: 1px solid rgb(255 255 255 / 0.14);
-  background: rgb(255 255 255 / 0.04);
-  color: var(--tv-text-primary);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #1b1d21 0%, #111214 100%);
+  color: #e4e4e7;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
   transition:
     background-color 0.15s ease,
+    border-color 0.15s ease,
     box-shadow 0.15s ease,
     transform 0.15s ease;
 }
 .plan-cmp-cta:hover {
-  background: rgb(255 255 255 / 0.08);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #24262b 0%, #16181b 100%);
 }
 .plan-cmp-cta-hot {
-  border-color: transparent;
-  background: var(--tv-accent);
-  color: var(--tv-on-accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  border-color: rgb(255 255 255 / 0.1);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
 }
 .plan-cmp-cta-hot:hover {
-  background: var(--tv-accent);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.4);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 8px 18px -8px rgb(0 0 0 / 0.8);
   transform: translateY(-1px);
 }
 .plan-cmp-current {
@@ -7077,12 +7021,12 @@ html.tv-wallpaper-on.tv-wallpaper-stars body::after {
 }
 .pw-cta {
   width: 100%;
-  min-height: 52px;
+  min-height: 44px;
   margin-top: 18px;
   gap: 6px;
-  border-radius: var(--radius-xl);
-  font-size: 15px;
-  font-weight: 700;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
 }
 .pw-trust {
   margin-top: 10px;
@@ -7613,7 +7557,16 @@ body.tv-app-type .offer-point-icon {
   border-color: var(--tv-range, var(--tv-text-secondary));
 }
 .tv-trade-modal footer button {
-  border-radius: var(--radius-xl);
+  height: 32px;
+  min-height: 32px;
+  border-radius: 10px;
+}
+@media (pointer: coarse) {
+  .tv-trade-modal footer button {
+    height: 44px;
+    min-height: 44px;
+    border-radius: 10px;
+  }
 }
 
 /* Saisie d'un trade : une commande rectangulaire, brève, identifiable. */
@@ -7621,11 +7574,11 @@ body.tv-app-type .offer-point-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 36px;
-  border-radius: var(--radius-lg);
-  padding: 0 14px;
-  font-size: var(--tv-t-body-sm);
+  gap: 6px;
+  min-height: 32px;
+  border-radius: 10px;
+  padding: 0 12px 0 10px;
+  font-size: 12px;
   font-weight: 600;
   box-shadow: none;
 }
@@ -8925,40 +8878,53 @@ body.tv-app-type .offer-point-icon {
    survol et appui à 0.97 en 90 ms. Le quart de tour du « + » reste, avec le
    ressort de la flèche LiquidJournal. */
 .btn-primary.tv-dashboard-add {
-  min-height: 38px;
-  height: 38px;
-  padding: 0 18px 0 12px;
+  min-height: 32px;
+  height: 32px;
+  padding: 0 12px 0 10px;
   gap: 6px;
-  border-radius: 999px;
+  border-radius: 10px;
   font-weight: 600;
   text-shadow: none;
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%);
-  border: 1px solid rgb(255 255 255 / 0.18);
+    linear-gradient(
+      112deg,
+      #fff0 34%,
+      rgb(255 255 255 / 0.05) 46%,
+      rgb(255 255 255 / 0.012) 54%,
+      #fff0 66%
+    ),
+    linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  border: 1px solid rgb(255 255 255 / 0.08);
   box-shadow:
-    inset 0 1px rgb(255 255 255 / 0.18),
-    inset 0 -1px rgb(0 0 0 / 0.6),
-    0 14px 26px -12px rgb(0 0 0 / 0.85);
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
-    scale 0.24s var(--tv-ease),
+    translate 0.22s var(--tv-ease),
+    scale 0.22s var(--tv-ease),
     opacity 0.15s ease,
-    box-shadow 0.24s var(--tv-ease);
+    box-shadow 0.22s var(--tv-ease);
 }
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
   background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%),
-    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%);
-  border-color: rgb(255 255 255 / 0.28);
-  scale: 1.035;
+    linear-gradient(
+      112deg,
+      #fff0 34%,
+      rgb(255 255 255 / 0.07) 46%,
+      rgb(255 255 255 / 0.012) 54%,
+      #fff0 66%
+    ),
+    linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  border-color: rgb(255 255 255 / 0.14);
+  translate: 0 -1px;
+  scale: 1;
   opacity: 1;
   box-shadow:
-    inset 0 1px rgb(255 255 255 / 0.22),
-    inset 0 -1px rgb(0 0 0 / 0.55),
-    0 18px 34px -14px rgb(0 0 0 / 0.9);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 8px 18px -8px rgb(0 0 0 / 0.8);
 }
 .btn-primary.tv-dashboard-add:not(:disabled):active {
-  scale: 0.97;
+  translate: 0 1px;
+  scale: 0.985;
   transition-duration: 90ms;
 }
 .btn-primary.tv-dashboard-add:disabled {
@@ -10258,95 +10224,57 @@ html.tv-app .tv-set-label {
   gap: 0.375rem;
   font-size: 0.75rem;
 }
-/* Le CTA « Ajouter un trade » : la matière « Liquid » de la vitrine —
-   dégradé d'accent, reflet diagonal, liseré clair, relief interne et lueur
-   portée — dans le format fin de l'application (32 px, rayon 10). C'est
-   L'action principale de l'écran ; Jarvis reste du chrome. */
+/* Le CTA « Ajouter un trade » : la même tuile graphite fine que le reste des
+   actions (32 px, rayon 10). Les gestes (halo, remplissage) vivent dans
+   `button-liquid.css`. */
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add {
   position: relative;
   overflow: hidden;
   min-height: 32px;
   height: 32px;
-  padding: 0 12px;
+  padding: 0 12px 0 10px;
   gap: 6px;
-  border: 1px solid transparent;
+  border: 1px solid rgb(255 255 255 / 0.08);
   border-radius: 10px;
-  background:
-    linear-gradient(112deg, #fff0 28%, #ffffff1f 44%, #ffffff0a 52%, #fff0 62%) padding-box,
-    linear-gradient(160deg, #23262b 0%, #121316 46%, #0a0b0d 100%) padding-box,
-    linear-gradient(155deg, #ffffff45 0%, #ffffff16 34%, #ffffff0d 58%, #ffffff26 100%) border-box;
-  color: #ffffff;
-  font-size: 12.5px;
-  font-weight: 700;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  font-size: 12px;
+  font-weight: 600;
   text-shadow: none;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.2),
-    inset 0 -1px 0 rgb(0 0 0 / 0.5),
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 8px 20px -10px rgb(0 0 0 / 0.7);
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
-    translate 0.24s var(--tv-ease),
-    scale 0.24s var(--tv-ease),
-    box-shadow 0.26s ease,
+    translate 0.22s var(--tv-ease),
+    scale 0.22s var(--tv-ease),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
     opacity 0.15s ease;
 }
 .btn-primary.tv-entry-button > svg,
 .btn-primary.tv-dashboard-add > svg {
-  width: 16px;
-  height: 16px;
-}
-/* Le balayage de lumière au survol, comme la pilule de la vitrine. */
-.btn-primary.tv-entry-button::before,
-.btn-primary.tv-dashboard-add::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(
-      100deg,
-      #0000 38%,
-      #ffffff0d 44%,
-      #ffffff4d 49%,
-      #ffffff0d 53%,
-      #0000 60%
-    )
-    130% 0 / 240% 100% no-repeat;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-.btn-primary.tv-entry-button:not(:disabled):hover::before,
-.btn-primary.tv-dashboard-add:not(:disabled):hover::before {
-  opacity: 1;
-  background-position: -30% 0;
-  transition:
-    background-position 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.2s ease;
+  width: 15px;
+  height: 15px;
 }
 .btn-primary.tv-entry-button:not(:disabled):hover,
 .btn-primary.tv-dashboard-add:not(:disabled):hover {
-  background:
-    linear-gradient(112deg, #fff0 28%, #ffffff29 44%, #ffffff0a 52%, #fff0 62%) padding-box,
-    linear-gradient(160deg, #2b2f35 0%, #17191c 46%, #0e0f11 100%) padding-box,
-    linear-gradient(155deg, #ffffff5c 0%, #ffffff1f 34%, #ffffff0d 58%, #ffffff2e 100%) border-box;
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
   translate: 0 -1px;
-  scale: 1.02;
+  scale: 1;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.24),
-    inset 0 -1px 0 rgb(0 0 0 / 0.5),
-    0 1px 2px rgb(0 0 0 / 0.3),
-    0 12px 26px -10px rgb(0 0 0 / 0.8);
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 8px 18px -8px rgb(0 0 0 / 0.8);
 }
 .btn-primary.tv-entry-button:not(:disabled):active,
 .btn-primary.tv-dashboard-add:not(:disabled):active {
   translate: 0 1px;
-  scale: 0.97;
+  scale: 0.985;
   transform: none;
   box-shadow:
-    inset 0 3px 7px rgb(0 0 0 / 0.45),
-    inset 0 -1px 0 rgb(255 255 255 / 0.08),
-    0 1px 2px rgb(0 0 0 / 0.3);
+    inset 0 2px 5px rgb(0 0 0 / 0.5),
+    inset 0 -1px 0 rgb(255 255 255 / 0.05);
 }
 @media (pointer: coarse) {
   .btn-primary.tv-entry-button,
@@ -10934,9 +10862,6 @@ html.tv-app .tv-set-label {
   }
   .btn-ghost,
   .btn-fill {
-    transition: none;
-  }
-  .glass-pill-drop {
     transition: none;
   }
   .rail-toggle:hover .rail-toggle-icon,
