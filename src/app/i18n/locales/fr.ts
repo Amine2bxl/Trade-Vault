@@ -47,6 +47,19 @@ const fr: Dict = {
   "dock.spotifyNotConfigured":
     "Spotify n'est pas encore configuré. Ajoutez VITE_SPOTIFY_CLIENT_ID.",
   "dock.spotifyAuthError": "La connexion Spotify a échoué. Réessayez.",
+  "dock.notifications": "Notifications",
+  "dock.spotifyClientId": "Client ID Spotify",
+  "dock.spotifySaveConnect": "Enregistrer et connecter",
+  "dock.spotifySetupHelp":
+    "Créez une application gratuite dans le tableau de bord Spotify Developer, ajoutez exactement cette URL de redirection, puis collez son Client ID :",
+  "dock.spotifyDashboard": "Ouvrir le tableau de bord Spotify",
+  "dock.spotifyClientMissing": "Collez d'abord un Client ID Spotify.",
+  "dock.soundcloudPaste": "Collez un lien SoundCloud…",
+  "dock.soundcloudPlay": "Lire sur SoundCloud",
+  "dock.soundcloudBrowse": "Parcourir SoundCloud",
+  "dock.soundcloudInvalid": "Collez un lien soundcloud.com valide.",
+  "dock.soundcloudOpen": "Ouvrir dans SoundCloud",
+  "dock.soundcloudPlayError": "SoundCloud n'a pas pu lire ici. Ouvrez dans SoundCloud.",
   "dock.musicError": "Impossible de charger les titres. Réessaie.",
   "dock.playError": "Impossible de lire ce titre.",
   "dock.searchMusic": "Chercher un titre, un artiste…",
@@ -2085,7 +2098,8 @@ const fr: Dict = {
     "Là où s'écrivent les trades de backtest synchronisés. Seuls les comptes de backtest sont proposés.",
   "platforms.createAccount": "Créer un compte de backtest",
   "platforms.install": "Installer l'extension",
-  "platforms.installHint": "Ajoute « TradeVault Backtest Sync » à Chrome, puis recharge cette page.",
+  "platforms.installHint":
+    "Ajoute « TradeVault Backtest Sync » à Chrome, puis recharge cette page.",
   "platforms.linkedTo": "Reliée à {account}",
   "platforms.tokenHint":
     "L'accès de l'extension se prolonge à chaque synchro et expire le {date} s'il n'est pas utilisé.",

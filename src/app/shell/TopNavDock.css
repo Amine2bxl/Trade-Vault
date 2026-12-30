@@ -1226,6 +1226,112 @@
   padding: 0 8px;
   font-size: 10px;
 }
+.tv-dk-spotify.is-setup {
+  height: auto;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 5px 6px 6px 8px;
+}
+.tv-dk-spotify-setup {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px;
+  margin-top: 4px;
+}
+.tv-dk-spotify-input {
+  height: 26px;
+  min-width: 0;
+  padding: 0 7px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.04);
+  color: #eef0f2;
+  font-size: 10.5px;
+  outline: none;
+}
+.tv-dk-spotify-input:focus {
+  border-color: rgb(255 255 255 / 0.2);
+}
+.tv-dk-spotify-setup .tv-dk-spotify-btn {
+  height: 26px;
+  margin-left: 0;
+}
+.tv-dk-spotify-redirect {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  padding: 2px 5px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.035);
+  color: #9aa1aa;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: all;
+}
+.tv-dk-spotify-help {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #8e959f;
+  font-size: 9.5px;
+  line-height: 1.35;
+}
+.tv-dk-spotify-dash {
+  color: #c9ced5;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.tv-dk-sc {
+  display: flex;
+  height: 32px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 0 4px 0 8px;
+  border: 1px solid rgb(255 255 255 / 0.05);
+  border-radius: 9px;
+  background: rgb(255 255 255 / 0.025);
+}
+.tv-dk-sc-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: #c9ced5;
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.tv-dk-sc-input {
+  min-width: 0;
+  flex: 1;
+  height: 24px;
+  border: 0;
+  background: transparent;
+  color: #eef0f2;
+  font-size: 10.5px;
+  outline: none;
+}
+.tv-dk-sc-input::placeholder {
+  color: #7f868f;
+}
+.tv-dk-sc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 2px;
+}
+.tv-dk-sc-foot .tv-dk-spotify-link {
+  margin-top: 0;
+}
+.tv-dk-sc-embed iframe {
+  display: block;
+  width: 100%;
+  height: 166px;
+  border: 0;
+  border-radius: 10px;
+}
 .tv-dk-spotify-note {
   display: block;
   margin-top: 4px;

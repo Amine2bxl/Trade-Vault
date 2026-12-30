@@ -17,7 +17,8 @@ import type { DockTrack } from "./dockMusic";
  * SDK Premium. L'historique local du dock reste alimenté par les écoutes.
  */
 
-const CLIENT_ID = String(import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? "").trim();
+const ENV_CLIENT_ID = String(import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? "").trim();
+const CLIENT_ID_KEY = "tv:spotify-client-id";
 const AUTH_KEY = "tv:spotify-auth";
 const VERIFIER_KEY = "tv:spotify-verifier";
 const STATE_KEY = "tv:spotify-state";
@@ -30,8 +31,32 @@ const SCOPES = [
   "playlist-read-private",
 ].join(" ");
 
+/** Client ID Spotify : saisi dans le dock (localStorage) ou fourni au build. */
+export function getSpotifyClientId(): string {
+  if (typeof window !== "undefined") {
+    try {
+      const stored = window.localStorage.getItem(CLIENT_ID_KEY);
+      if (stored && stored.trim()) return stored.trim();
+    } catch {
+      /* privé */
+    }
+  }
+  return ENV_CLIENT_ID;
+}
+
+export function setSpotifyClientId(id: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const clean = id.trim();
+    if (clean) window.localStorage.setItem(CLIENT_ID_KEY, clean);
+    else window.localStorage.removeItem(CLIENT_ID_KEY);
+  } catch {
+    /* privé */
+  }
+}
+
 export function spotifyConfigured(): boolean {
-  return CLIENT_ID.length > 0;
+  return getSpotifyClientId().length > 0;
 }
 
 export function spotifyRedirectUri(): string {
@@ -138,7 +163,8 @@ async function sha256Challenge(verifier: string): Promise<string> {
 
 /** Redirige vers l'écran d'autorisation Spotify (PKCE). Renvoie false si non configuré. */
 export async function beginSpotifyConnect(): Promise<boolean> {
-  if (!spotifyConfigured()) return false;
+  const clientId = getSpotifyClientId();
+  if (!clientId) return false;
   const verifier = randomString(64);
   const state = randomString(24);
   try {
@@ -149,7 +175,7 @@ export async function beginSpotifyConnect(): Promise<boolean> {
   }
   const challenge = await sha256Challenge(verifier);
   const params = new URLSearchParams({
-    client_id: CLIENT_ID,
+    client_id: clientId,
     response_type: "code",
     redirect_uri: spotifyRedirectUri(),
     code_challenge_method: "S256",
@@ -208,7 +234,7 @@ export async function completeSpotifyAuth(): Promise<string | null> {
     /* privé */
   }
   const body = new URLSearchParams({
-    client_id: CLIENT_ID,
+    client_id: getSpotifyClientId(),
     grant_type: "authorization_code",
     code,
     redirect_uri: spotifyRedirectUri(),
@@ -243,10 +269,11 @@ export async function completeSpotifyAuth(): Promise<string | null> {
 }
 
 async function refreshAccessToken(): Promise<string> {
-  if (!spotifyConfigured()) throw new Error("spotify_not_configured");
+  const clientId = getSpotifyClientId();
+  if (!clientId) throw new Error("spotify_not_configured");
   if (!auth?.refreshToken) throw new Error("spotify_not_connected");
   const body = new URLSearchParams({
-    client_id: CLIENT_ID,
+    client_id: clientId,
     grant_type: "refresh_token",
     refresh_token: auth.refreshToken,
   });

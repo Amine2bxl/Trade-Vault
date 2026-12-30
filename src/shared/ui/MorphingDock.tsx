@@ -38,6 +38,8 @@ export interface MorphingDockProps {
   buttonSize?: number;
   gap?: number;
   radius?: number;
+  /** Rayon de la coque fermée (9 = même forme que le CTA « Add trade »). */
+  restRadius?: number;
   stiffness?: number;
   damping?: number;
   blur?: number;
@@ -70,6 +72,7 @@ export function MorphingDock({
   buttonSize = 24,
   gap = 2,
   radius = 18,
+  restRadius = 15,
   stiffness = 380,
   damping = 34,
   blur = 7,
@@ -208,7 +211,7 @@ export function MorphingDock({
         animate={{
           width: frameW,
           height: toolbarH + measuredH + (active ? PANEL_INSET : 0),
-          borderRadius: active ? radiusClamped : Math.min(toolbarH / 2, radiusClamped),
+          borderRadius: active ? radiusClamped : restRadius,
           y: dropY,
         }}
         transition={spring}

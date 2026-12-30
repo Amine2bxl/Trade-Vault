@@ -15,7 +15,7 @@
 export interface DockTrack {
   id: string;
   /** Source de lecture : extrait iTunes (audio) ou lecteur Spotify intégré. */
-  provider?: "itunes" | "spotify";
+  provider?: "itunes" | "spotify" | "soundcloud";
   /** URI Spotify (`spotify:track:…`) quand `provider === "spotify"`. */
   spotifyUri?: string;
   title: string;

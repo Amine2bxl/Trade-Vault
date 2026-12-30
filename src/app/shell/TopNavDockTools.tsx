@@ -7,6 +7,7 @@ import {
   BellOff,
   Check,
   CheckCheck,
+  Database,
   Eye,
   EyeOff,
   History,
@@ -18,6 +19,8 @@ import {
   Repeat2,
   RotateCcw,
   Search,
+  Settings,
+  SlidersHorizontal,
   User,
   Volume2,
   VolumeX,
@@ -72,13 +75,23 @@ import {
   disconnectSpotify,
   fetchSpotifyForYou,
   fetchSpotifyProfile,
+  getSpotifyClientId,
   loadSpotifyEmbedApi,
   searchSpotifyTracks,
+  setSpotifyClientId,
   spotifyConfigured,
+  spotifyRedirectUri,
   useSpotifyAuth,
   type SpotifyEmbedController,
   type SpotifyProfile,
 } from "./spotify";
+import {
+  loadSoundCloudApi,
+  normalizeSoundCloudUrl,
+  soundCloudBrowseUrl,
+  soundCloudTitle,
+  type SoundCloudWidget,
+} from "./soundcloud";
 import "./TopNavDock.css";
 
 export interface DockSearchItem {
@@ -147,6 +160,15 @@ const SEVERITY_DOT: Record<AppNotification["severity"], string> = {
   error: "var(--tv-chart-red)",
 };
 
+/** Le signe SoundCloud (nuage + ondes), dessiné localement. */
+function SoundCloudMark({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M1.5 15.6c0-1.1.6-2 1.5-2.4.2-.1.4.1.4.3-.1.4-.1.8 0 1.2.1.2.4.1.4-.1.1-1.6 1.4-2.9 3-2.9.4 0 .8.1 1.1.2.2.1.4.3.3.5-.1.4-.1.8 0 1.2.1.2.4.2.5 0 .2-1.4 1.4-2.4 2.8-2.4.3 0 .5.1.7.2.2.1.3.3.3.5.2-.2.5-.3.8-.3 1.7 0 3.1 1.3 3.3 3h.4c1.8 0 3.3 1.3 3.5 3 .1.7-.1 1.3-.6 1.8-.4.4-1 .6-1.6.6H4.2c-1.5-.1-2.7-1.3-2.7-2.8v-.5Z" />
+    </svg>
+  );
+}
+
 /** Le signe Spotify (trois arcs), dessiné localement pour rester dans la DA. */
 function SpotifyMark({ size = 14 }: { size?: number }) {
   return (
@@ -176,6 +198,22 @@ export default function TopNavDockTools({
 
   const [open, setOpen] = useState<string | null>(null);
   const close = useCallback(() => setOpen(null), []);
+  const openSettings = useCallback(
+    (pane: string) => {
+      if (page === "settings") {
+        if (pane) document.getElementById(`settings-${pane}`)?.scrollIntoView({ block: "start" });
+        close();
+        return;
+      }
+      const url = new URL(window.location.href);
+      if (pane) url.searchParams.set("pane", pane);
+      else url.searchParams.delete("pane");
+      window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}`);
+      onNavigate("settings");
+      close();
+    },
+    [page, onNavigate, close],
+  );
 
   /* ── Réglages rapides (dans l'onglet Musique) : DND, répétition, sons ── */
   const [dnd, setDnd] = useState(false);
@@ -211,10 +249,16 @@ export default function TopNavDockTools({
   const [spotifyProfile, setSpotifyProfile] = useState<SpotifyProfile | null>(null);
   const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
   const [spotifyBusy, setSpotifyBusy] = useState(false);
+  const [spotifySetupOpen, setSpotifySetupOpen] = useState(false);
+  const [spotifyClientInput, setSpotifyClientInput] = useState("");
+  const [scInput, setScInput] = useState("");
+  const [scNotice, setScNotice] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const spotifyEmbedHostRef = useRef<HTMLDivElement>(null);
   const spotifyCtrlRef = useRef<SpotifyEmbedController | null>(null);
+  const soundcloudHostRef = useRef<HTMLDivElement>(null);
+  const soundcloudWidgetRef = useRef<SoundCloudWidget | null>(null);
   const spotifyWasPlayingRef = useRef(false);
   const shouldPlayRef = useRef(false);
   const [track, setTrack] = useState<DockTrack | null>(null);
@@ -224,6 +268,8 @@ export default function TopNavDockTools({
   const [volume, setVolume] = useState(0.8);
   const [audioError, setAudioError] = useState(false);
   const isSpotifyTrack = track?.provider === "spotify";
+  const isSoundCloudTrack = track?.provider === "soundcloud";
+  const isEmbedTrack = isSpotifyTrack || isSoundCloudTrack;
 
   const [feedMood, setFeedMood] = useState<string>(MUSIC_MOODS[0].id);
   const [tracks, setTracks] = useState<DockTrack[]>([]);
@@ -422,13 +468,23 @@ export default function TopNavDockTools({
     setAudioError(false);
     setTime(0);
     setDuration(next.duration || 0);
-    if (next.provider === "spotify") audioRef.current?.pause();
+    if (next.provider !== "itunes") audioRef.current?.pause();
     setTrack(next);
     saveCurrentTrack(next);
   }, []);
 
   const togglePlay = useCallback(() => {
     if (!track) return;
+    if (track.provider === "soundcloud") {
+      const widget = soundcloudWidgetRef.current;
+      if (!widget) {
+        shouldPlayRef.current = true;
+        return;
+      }
+      if (playing) widget.pause();
+      else widget.play();
+      return;
+    }
     if (track.provider === "spotify") {
       const ctrl = spotifyCtrlRef.current;
       if (!ctrl) {
@@ -454,7 +510,7 @@ export default function TopNavDockTools({
   // Changement de piste iTunes : charge la source puis démarre si demandé.
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !track || track.provider === "spotify") return;
+    if (!audio || !track || track.provider !== "itunes") return;
     audio.volume = volume;
     audio.loop = repeat;
     if (shouldPlayRef.current) {
@@ -545,6 +601,74 @@ export default function TopNavDockTools({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track?.id, track?.provider]);
 
+  // Piste SoundCloud : lecteur officiel intégré (iframe + API Widget).
+  useEffect(() => {
+    if (track?.provider !== "soundcloud" || !track.sourceUrl) return;
+    const host = soundcloudHostRef.current;
+    if (!host) return;
+    let disposed = false;
+    let widget: SoundCloudWidget | null = null;
+    host.innerHTML = "";
+    const iframe = document.createElement("iframe");
+    iframe.title = "SoundCloud";
+    iframe.setAttribute("scrolling", "no");
+    iframe.setAttribute("frameborder", "no");
+    iframe.setAttribute("allow", "autoplay");
+    iframe.height = "166";
+    iframe.src = `https://w.soundcloud.com/player/?url=${encodeURIComponent(
+      track.sourceUrl,
+    )}&color=%23c8cdd4&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false`;
+    host.appendChild(iframe);
+    loadSoundCloudApi()
+      .then((SC) => {
+        if (disposed) return;
+        const w = new SC.Widget(iframe);
+        widget = w;
+        soundcloudWidgetRef.current = w;
+        w.bind(SC.Widget.Events.READY, () => {
+          w.getDuration((ms) => {
+            if (!disposed && Number.isFinite(ms) && ms > 0) setDuration(ms / 1000);
+          });
+          if (shouldPlayRef.current) {
+            shouldPlayRef.current = false;
+            w.play();
+          }
+        });
+        w.bind(SC.Widget.Events.PLAY, () => {
+          if (disposed) return;
+          setPlaying(true);
+          setAudioError(false);
+          setHistory((prev) => pushMusicHistory(track, prev));
+          saveCurrentTrack(track);
+        });
+        w.bind(SC.Widget.Events.PAUSE, () => {
+          if (!disposed) setPlaying(false);
+        });
+        w.bind(SC.Widget.Events.FINISH, () => {
+          if (!disposed) setPlaying(false);
+        });
+        w.bind(SC.Widget.Events.PLAY_PROGRESS, (data) => {
+          if (disposed) return;
+          const pos = (data as { currentPosition?: number } | undefined)?.currentPosition;
+          if (typeof pos === "number") setTime(pos / 1000);
+        });
+      })
+      .catch(() => {
+        /* API Widget indisponible : le lecteur intégré reste utilisable */
+      });
+    return () => {
+      disposed = true;
+      try {
+        widget?.destroy?.();
+      } catch {
+        /* déjà retiré */
+      }
+      soundcloudWidgetRef.current = null;
+      host.innerHTML = "";
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track?.id, track?.provider]);
+
   // Métadonnées système (Dynamic Island / centre de contrôle du téléphone).
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !track) return;
@@ -553,7 +677,13 @@ export default function TopNavDockTools({
         navigator.mediaSession.metadata = new MediaMetadata({
           title: track.title,
           artist: track.artist,
-          album: track.album || (track.provider === "spotify" ? "Spotify" : "Apple Music"),
+          album:
+            track.album ||
+            (track.provider === "spotify"
+              ? "Spotify"
+              : track.provider === "soundcloud"
+                ? "SoundCloud"
+                : "Apple Music"),
           artwork: track.artwork
             ? [{ src: track.artwork, sizes: "600x600", type: "image/jpeg" }]
             : [],
@@ -567,7 +697,8 @@ export default function TopNavDockTools({
   const handleSpotifyConnect = async () => {
     setSpotifyNotice(null);
     if (!spotifyConfigured()) {
-      setSpotifyNotice(t("dock.spotifyNotConfigured"));
+      setSpotifyClientInput(getSpotifyClientId());
+      setSpotifySetupOpen(true);
       return;
     }
     setSpotifyBusy(true);
@@ -575,12 +706,57 @@ export default function TopNavDockTools({
       const started = await beginSpotifyConnect();
       if (!started) {
         setSpotifyBusy(false);
-        setSpotifyNotice(t("dock.spotifyNotConfigured"));
+        setSpotifySetupOpen(true);
       }
     } catch {
       setSpotifyBusy(false);
       setSpotifyNotice(t("dock.spotifyAuthError"));
     }
+  };
+
+  const submitSpotifySetup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const id = spotifyClientInput.trim();
+    if (!id) {
+      setSpotifyNotice(t("dock.spotifyClientMissing"));
+      return;
+    }
+    setSpotifyNotice(null);
+    setSpotifyClientId(id);
+    setSpotifyBusy(true);
+    try {
+      const started = await beginSpotifyConnect();
+      if (!started) {
+        setSpotifyBusy(false);
+        setSpotifyNotice(t("dock.spotifyClientMissing"));
+      }
+    } catch {
+      setSpotifyBusy(false);
+      setSpotifyNotice(t("dock.spotifyAuthError"));
+    }
+  };
+
+  const playSoundCloud = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = normalizeSoundCloudUrl(scInput);
+    if (!url) {
+      setScNotice(t("dock.soundcloudInvalid"));
+      return;
+    }
+    setScNotice(null);
+    const title = soundCloudTitle(url);
+    playTrack({
+      id: `sc:${url}`,
+      provider: "soundcloud",
+      title,
+      artist: "SoundCloud",
+      album: "",
+      artwork: "",
+      previewUrl: "",
+      duration: 0,
+      genre: "",
+      sourceUrl: url,
+    });
   };
 
   const handleSpotifyDisconnect = () => {
@@ -605,6 +781,14 @@ export default function TopNavDockTools({
     const next = list[(idx + dir + list.length) % list.length];
     if (!next) return;
     if (next.id === track?.id) {
+      if (track?.provider === "soundcloud") {
+        const widget = soundcloudWidgetRef.current;
+        if (widget) {
+          widget.seekTo(0);
+          widget.play();
+        }
+        return;
+      }
       if (track?.provider === "spotify") {
         const ctrl = spotifyCtrlRef.current;
         if (ctrl) {
@@ -624,6 +808,14 @@ export default function TopNavDockTools({
   };
 
   const seekBy = (delta: number) => {
+    if (track?.provider === "soundcloud") {
+      const widget = soundcloudWidgetRef.current;
+      if (!widget) return;
+      const next = Math.max(0, Math.min(duration || 0, time + delta));
+      widget.seekTo(next * 1000);
+      setTime(next);
+      return;
+    }
     if (track?.provider === "spotify") {
       const ctrl = spotifyCtrlRef.current;
       if (!ctrl) return;
@@ -1134,6 +1326,38 @@ export default function TopNavDockTools({
       ),
     },
     {
+      id: "settings",
+      label: t("nav.settings"),
+      width: 300,
+      icon: <Settings size={18} />,
+      content: (
+        <div className="tv-dk-list" role="menu" aria-label={t("nav.settings")}>
+          {(
+            [
+              { pane: "", label: t("settings.preferences"), icon: <SlidersHorizontal size={15} /> },
+              { pane: "account", label: t("settings.paneAccount"), icon: <User size={15} /> },
+              { pane: "notifications", label: t("dock.notifications"), icon: <Bell size={15} /> },
+              { pane: "data", label: t("settings.data"), icon: <Database size={15} /> },
+            ] as const
+          ).map((row) => (
+            <button
+              key={row.pane || "general"}
+              type="button"
+              role="menuitem"
+              className="tv-dk-row"
+              onClick={() => openSettings(row.pane)}
+            >
+              <span className="tv-dk-row-icon">{row.icon}</span>
+              <span className="tv-dk-row-main">
+                <span className="tv-dk-row-title">{row.label}</span>
+              </span>
+              <ArrowRight size={14} className="tv-dk-check" aria-hidden />
+            </button>
+          ))}
+        </div>
+      ),
+    },
+    {
       id: "music",
       label: t("dock.music"),
       width: 360,
@@ -1168,25 +1392,32 @@ export default function TopNavDockTools({
               <div className="tv-dk-now-artist">{track ? track.artist : t("dock.musicSource")}</div>
               {audioError && (
                 <span className="tv-dk-warn">
-                  {isSpotifyTrack ? t("dock.spotifyPlayError") : t("dock.playError")}
+                  {isSpotifyTrack
+                    ? t("dock.spotifyPlayError")
+                    : isSoundCloudTrack
+                      ? t("dock.soundcloudPlayError")
+                      : t("dock.playError")}
                 </span>
               )}
-              {isSpotifyTrack && track?.sourceUrl && (
+              {track?.sourceUrl && (isSpotifyTrack || isSoundCloudTrack) && (
                 <a
                   className="tv-dk-spotify-link"
                   href={track.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                 >
-                  {t("dock.spotifyOpen")}
+                  {isSoundCloudTrack ? t("dock.soundcloudOpen") : t("dock.spotifyOpen")}
                 </a>
               )}
             </div>
           </div>
 
           {isSpotifyTrack && <div className="tv-dk-spotify-embed" ref={spotifyEmbedHostRef} />}
+          {isSoundCloudTrack && (
+            <div className="tv-dk-spotify-embed tv-dk-sc-embed" ref={soundcloudHostRef} />
+          )}
 
-          {!isSpotifyTrack && (
+          {!isEmbedTrack && (
             <>
               <div className="tv-dk-progress">
                 <span className="tv-num">{fmtTime(time)}</span>
@@ -1313,7 +1544,13 @@ export default function TopNavDockTools({
             </div>
           </div>
 
-          <div className={cn("tv-dk-spotify", spotifyConnected && "is-connected")}>
+          <div
+            className={cn(
+              "tv-dk-spotify",
+              spotifyConnected && "is-connected",
+              spotifySetupOpen && !spotifyConnected && "is-setup",
+            )}
+          >
             <span className="tv-dk-spotify-brand">
               <SpotifyMark size={14} />
               Spotify
@@ -1327,6 +1564,39 @@ export default function TopNavDockTools({
                   {t("dock.spotifyDisconnect")}
                 </button>
               </>
+            ) : spotifySetupOpen ? (
+              <form className="tv-dk-spotify-setup" onSubmit={(e) => void submitSpotifySetup(e)}>
+                <input
+                  className="tv-dk-spotify-input"
+                  value={spotifyClientInput}
+                  onChange={(e) => setSpotifyClientInput(e.target.value)}
+                  placeholder={t("dock.spotifyClientId")}
+                  aria-label={t("dock.spotifyClientId")}
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <button
+                  type="submit"
+                  className="tv-dk-pillbtn tv-dk-spotify-btn"
+                  disabled={spotifyBusy}
+                >
+                  {t("dock.spotifySaveConnect")}
+                </button>
+                <code className="tv-dk-spotify-redirect" title={spotifyRedirectUri()}>
+                  {spotifyRedirectUri()}
+                </code>
+                <p className="tv-dk-spotify-help">
+                  {t("dock.spotifySetupHelp")}{" "}
+                  <a
+                    href="https://developer.spotify.com/dashboard"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="tv-dk-spotify-dash"
+                  >
+                    {t("dock.spotifyDashboard")}
+                  </a>
+                </p>
+              </form>
             ) : (
               <button
                 type="button"
@@ -1339,6 +1609,45 @@ export default function TopNavDockTools({
             )}
           </div>
           {spotifyNotice && <p className="tv-dk-warn tv-dk-spotify-note">{spotifyNotice}</p>}
+
+          <form className="tv-dk-sc" onSubmit={playSoundCloud}>
+            <span className="tv-dk-sc-brand">
+              <SoundCloudMark size={14} />
+              SoundCloud
+            </span>
+            <input
+              className="tv-dk-sc-input"
+              value={scInput}
+              onChange={(e) => {
+                setScInput(e.target.value);
+                if (scNotice) setScNotice(null);
+              }}
+              placeholder={t("dock.soundcloudPaste")}
+              aria-label={t("dock.soundcloudPaste")}
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <button
+              type="submit"
+              className="tv-dk-iconbtn"
+              aria-label={t("dock.soundcloudPlay")}
+              title={t("dock.soundcloudPlay")}
+              disabled={!scInput.trim()}
+            >
+              <Play size={13} />
+            </button>
+          </form>
+          <div className="tv-dk-sc-foot">
+            <a
+              className="tv-dk-spotify-link"
+              href={soundCloudBrowseUrl(musicQuery)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t("dock.soundcloudBrowse")}
+            </a>
+            {scNotice && <span className="tv-dk-warn">{scNotice}</span>}
+          </div>
 
           <div className="tv-dk-search-field tv-dk-music-search">
             <Search size={15} />
@@ -1555,7 +1864,8 @@ export default function TopNavDockTools({
         gap={2}
         panelWidth={360}
         maxPanelHeight={420}
-        radius={18}
+        radius={13}
+        restRadius={9}
       />
     </>
   );

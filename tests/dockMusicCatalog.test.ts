@@ -2,18 +2,18 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync, existsSync } from "node:fs";
 
 /**
- * Dock « îlot dynamique » (D-067) : cinq entrées dans l'ordre demandé
- * (recherche, boîte de réception, apparence, compte, musique), réglages
+ * Dock « îlot dynamique » (D-067, D-069) : six entrées dans l'ordre demandé
+ * (recherche, boîte de réception, apparence, compte, réglages, musique), réglages
  * rapides dans l'onglet Musique, et vrais titres via le catalogue public -
  * plus aucune boucle audio locale.
  */
 describe("dock morphant : ordre, îlot dynamique et musique réelle", () => {
   const src = readFileSync("src/app/shell/TopNavDockTools.tsx", "utf8");
-  test("ordre des entrées : recherche, inbox, apparence, compte, musique", () => {
+  test("ordre des entrées : recherche, inbox, apparence, compte, réglages, musique", () => {
     const ids = [
-      ...src.matchAll(/^\s+id: "(search|notifications|appearance|account|music)",$/gm),
+      ...src.matchAll(/^\s+id: "(search|notifications|appearance|account|settings|music)",$/gm),
     ].map((m) => m[1]);
-    expect(ids).toEqual(["search", "notifications", "appearance", "account", "music"]);
+    expect(ids).toEqual(["search", "notifications", "appearance", "account", "settings", "music"]);
   });
 
   test("les réglages rapides vivent dans l'onglet Musique", () => {
@@ -21,7 +21,8 @@ describe("dock morphant : ordre, îlot dynamique et musique réelle", () => {
     expect(src).toContain('t("dock.doNotDisturb")');
     expect(src).toContain('t("dock.sound")');
     expect(src).toContain("tv-dk-qtiles");
-    expect(src).not.toContain('id: "settings"');
+    expect(src).toContain('id: "settings"');
+    expect(existsSync("src/app/shell/soundcloud.ts")).toBe(true);
   });
 
   test("plus de fausses pistes locales : catalogue public, historique persistant", () => {
