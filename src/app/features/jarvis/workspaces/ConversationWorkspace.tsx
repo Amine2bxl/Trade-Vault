@@ -1483,9 +1483,9 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
                     }
                   : undefined
               }
-              background="#0b0f16"
-              color="#eef6ff"
-              menuBackground="#0a1018"
+              background="var(--tv-plate-0)"
+              color="#f4f5f6"
+              menuBackground="var(--tv-plate-1)"
               sparkColor="#d7dde5"
               sparkBoost={1}
               width={860}
