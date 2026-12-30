@@ -199,9 +199,9 @@ export function LuneaIntro() {
             <span className="lunea-intro__shine" />
           </span>
         </div>
-        <span ref={pctRef} className="lunea-intro__pct">
-          0 %
-        </span>
+        {/* Vide au rendu serveur : le premier pourcentage écrit par React est
+            déjà la valeur réelle de la barre (pas de faux 0 % avant l'hydratation). */}
+        <span ref={pctRef} className="lunea-intro__pct" />
       </div>
       <p className="sr-only" role="status" aria-live="polite">
         {message}
