@@ -308,7 +308,6 @@ describe("les e-mails", () => {
       expect(build({ ...base, language: "de" }, "https://x.test")).toEqual(en);
       for (const { html } of [fr, en]) {
         expect(html).toContain("TradeVault");
-        expect(html).not.toContain("TradeVault");
         expect(html).not.toContain("undefined");
       }
     });

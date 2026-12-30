@@ -14,16 +14,17 @@ describe("marque des écrans de chargement - intro TradeVault unique", () => {
     expect(screen).not.toContain("tv-accent-fill");
   });
 
-  test("l'intro montre l'ancien logo TradeVault en chrome, le mot et une barre", () => {
+  test("l'intro montre le logo Liquid Chrome, le mot et une barre", () => {
     const intro = read("src/app/shell/TradeVaultIntro.tsx");
     expect(intro).toContain("<BrandWord");
-    expect(intro).toContain('src="/branding/tradevault-mark.svg"');
+    expect(intro).toContain('src="/branding/tradevault-mark.webp"');
+    expect(intro).toContain("TradeVaultChromeScene");
     expect(intro).toContain("tradevault-intro__bar");
-    // La marque est blanche et chromée, sans vert néon.
-    const mark = read("public/branding/tradevault-mark.svg");
-    expect(mark).toContain("chrome");
-    expect(mark).not.toMatch(/31d68a|34d399|10b981|2dd4bf/i);
-    // Le mot de la marque est revenu à TradeVault.
+    // Le logo 2048 px existe (webp, qualite 94) et la scene WebGL aussi.
+    const mark = readFileSync(join(ROOT, "public/branding/tradevault-mark.webp"));
+    expect(mark.length).toBeGreaterThan(10_000);
+    expect(read("src/app/shell/TradeVaultChromeScene.tsx")).toContain("uReveal");
+    // Le mot de la marque est TradeVault.
     expect(read("src/shared/ui/Brand.tsx")).toContain("TradeVault");
   });
 

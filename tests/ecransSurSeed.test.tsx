@@ -259,7 +259,7 @@ describe("Abonnement : un accès offert n'a pas de prix", () => {
       expect(hero).toContain(word);
       expect(hero).toContain(until);
       expect(hero).toContain("TradeVault");
-      expect(hero).not.toMatch(/€|\/ an|year|Next billing|Prochaine échéance|TradeVault/);
+      expect(hero).not.toMatch(/€|\/ an|year|Next billing|Prochaine échéance/);
     });
 
   test("un abonné mensuel par carte garde son prix et son échéance", () => {
