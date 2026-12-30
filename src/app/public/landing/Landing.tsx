@@ -104,7 +104,7 @@ function Logo() {
       className="tv-logo flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tv-accent)] rounded-sm"
     >
       <span className={`tv-logo__mark h-8 w-8${spin ? " tv-spin" : ""}`}>
-        <TradeVaultSymbol size={30} className="h-8 w-8" title="TradeVault" />
+        <TradeVaultSymbol size={32} className="h-8 w-8" title="TradeVault" />
         <span className="tv-logo__ring" aria-hidden="true" />
       </span>
       <BrandWord className="text-[15px] text-white hidden sm:block" />

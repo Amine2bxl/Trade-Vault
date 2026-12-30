@@ -37,7 +37,7 @@ export async function createShareCanvas(): Promise<ShareCanvas> {
   // Le sigle chrome, puis le nom : la marque de toutes les images partagees.
   try {
     const mark = new Image();
-    mark.src = "/branding/tradevault-mark.png";
+    mark.src = "/branding/tradevault-mark.webp";
     await mark.decode();
     if (mark.naturalWidth > 0) c.drawImage(mark, 52, 34, 72, 72);
   } catch {

@@ -118,7 +118,7 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
   <body>
     <div class="grille"></div><div class="nappe"></div><div class="nappe2"></div>
     <div class="card">
-      <div class="brand"><img src="/branding/tradevault-mark.png" width="30" height="30" alt="" /><span>TradeVault</span></div>
+      <div class="brand"><img src="/branding/tradevault-mark.webp" width="30" height="30" alt="" /><span>TradeVault</span></div>
       <div class="code">Error ${code}</div>
       <svg class="spark" viewBox="0 0 200 44" fill="none" aria-hidden="true">
         <path d="M2 34 L28 30 L46 36 L70 14 L96 22 L120 8 L150 26 L176 12 L198 20"

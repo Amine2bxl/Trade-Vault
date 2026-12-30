@@ -1,4 +1,4 @@
-import markSrc from "@/assets/tradevault-logo.png";
+import markSrc from "@/assets/tradevault-logo.webp";
 import { cn } from "./cn";
 
 /**

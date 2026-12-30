@@ -146,10 +146,12 @@ html:has(#tradevault-intro-on) .tradevault-intro,
   height: 100%;
   padding: 4%;
   display: block;
-  transform: translateZ(0);
+  image-rendering: auto;
   backface-visibility: hidden;
   user-select: none;
   -webkit-user-drag: none;
+  /* Repli sans WebGL : flottement chrome doux, sans filtre (nettete 4K). */
+  animation: tradevault-chrome-float 5.2s ease-in-out infinite;
 }
 
 /* Le mot : chromé, en Geist. Fixe une fois posé : seul son dégradé change. */
@@ -307,7 +309,10 @@ html:has(#tradevault-intro-on) .tradevault-intro,
   .tradevault-intro__word,
   .tradevault-intro__foot,
   .tradevault-intro__logo,
-  .tradevault-intro__astra {
+  .tradevault-intro__poster,
+  .tradevault-intro__astra,
+  .tradevault-intro__bead,
+  .tradevault-intro__halo {
     animation: none;
   }
   .tradevault-intro__bar {
@@ -319,24 +324,167 @@ html:has(#tradevault-intro-on) .tradevault-intro,
     animation: tradevault-fade-out 240ms ease forwards;
   }
 }
+/* ======================================================================
+ * LIQUID CHROME 4K - la matiere du logo et la barre de progression
+ * Le logo est rendu par WebGL (`TradeVaultChromeScene`) a la resolution
+ * physique de l'ecran ; la barre est un tube de mercure chrome avec sa
+ * perle lumineuse qui suit la progression.
+ * ====================================================================== */
 
-/* - LIQUID CHROME - flottement 3D du sigle pendant le chargement ------- */
 @keyframes tradevault-chrome-float {
   0%,
   100% {
-    transform: perspective(1200px) rotateY(-9deg) rotateX(3deg) translateY(0);
+    transform: perspective(1200px) rotateY(-8deg) rotateX(3deg) translateY(0);
   }
   50% {
-    transform: perspective(1200px) rotateY(9deg) rotateX(-2deg) translateY(-12px);
+    transform: perspective(1200px) rotateY(8deg) rotateX(-2deg) translateY(-12px);
   }
 }
-.tradevault-intro__poster {
-  animation: tradevault-chrome-float 4.6s ease-in-out infinite;
-  filter: drop-shadow(0 14px 34px rgb(255 255 255 / 0.12));
+
+/* La scene WebGL : superposee a l'image fixe, revelee en douceur. */
+.tradevault-intro__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+  image-rendering: auto;
 }
-@media (prefers-reduced-motion: reduce) {
-  .tradevault-intro__poster {
-    animation: none;
-    transform: none;
+.tradevault-intro__gl.is-ready {
+  opacity: 1;
+}
+
+/* Le mot : chrome poli qui respire (degrade qui glisse, pas de flou). */
+.tradevault-intro__word {
+  background: linear-gradient(
+    105deg,
+    #7f8a99 0%,
+    #eef3f9 22%,
+    #ffffff 36%,
+    #9aa8ba 50%,
+    #f6f9fd 64%,
+    #c2cedd 80%,
+    #8e9bad 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    tradevault-word-liquid 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    tradevault-word-sheen 5.5s 1s linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes tradevault-word-sheen {
+  from {
+    background-position: 0% 50%;
   }
+  to {
+    background-position: 220% 50%;
+  }
+}
+
+/* La barre : un rail de metal sombre, rempli de mercure chrome. */
+.tradevault-intro__foot {
+  gap: 14px;
+}
+.tradevault-intro__rail {
+  position: relative;
+  width: clamp(240px, 34vmin, 340px);
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+.tradevault-intro__track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #232a34, #0c1016 55%, #1a212b);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.85),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.10),
+    0 6px 18px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+}
+.tradevault-intro__bar {
+  background: linear-gradient(
+    90deg,
+    #57657a 0%,
+    #b9c8da 14%,
+    #ffffff 28%,
+    #93a4bb 42%,
+    #e9f1fb 56%,
+    #ffffff 68%,
+    #a5b5ca 82%,
+    #e6eef8 100%
+  );
+  background-size: 200% 100%;
+  animation:
+    tradevault-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards,
+    tradevault-bar-flow 2.4s linear infinite;
+  box-shadow: 0 0 12px rgb(200 222 250 / 0.55);
+}
+@keyframes tradevault-bar-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+.tradevault-intro__shine {
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95), transparent);
+  mix-blend-mode: screen;
+}
+/* La perle de mercure : tete de la barre, chrome et halo. */
+.tradevault-intro__bead {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tv-progress, 0.03) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, #ffffff 0%, #dfe9f5 26%, #8fa1b8 58%, #3c4859 82%, #1a212b 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 14px rgb(190 220 255 / 0.85),
+    0 0 28px rgb(140 180 230 / 0.45);
+  pointer-events: none;
+  will-change: left;
+}
+.tradevault-intro__halo {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tv-progress, 0.03) * 100%);
+  width: 54px;
+  height: 22px;
+  margin: -11px 0 0 -27px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(200 225 255 / 0.35), transparent 72%);
+  pointer-events: none;
+  will-change: left;
+}
+
+/* Le pourcentage : chrome grave sur le metal. */
+.tradevault-intro__pct {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #c9d6e6 45%, #7d8ea4 55%, #eaf2fb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* La sortie : la matiere chrome se dissout pendant que le ciel s'ouvre. */
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__poster {
+  animation: none;
 }
