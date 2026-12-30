@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import {
+  ArrowRight,
   AudioLines,
   Bell,
   BellOff,
@@ -8,20 +9,21 @@ import {
   CheckCheck,
   Eye,
   EyeOff,
+  History,
+  Loader2,
   Palette,
   Pause,
   Play,
+  RefreshCw,
   Repeat2,
   RotateCcw,
-  RotateCw,
   Search,
-  SlidersHorizontal,
   User,
   Volume2,
   VolumeX,
-  ArrowRight,
+  X,
 } from "@/shared/ui/icons";
-import { MorphingDock } from "@/shared/ui/MorphingDock";
+import { MorphingDock, type MorphingDockItem } from "@/shared/ui/MorphingDock";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "../i18n/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
@@ -39,7 +41,6 @@ import { SCENES, applyScene, type Scene } from "../utils/wallpaper";
 import { setSoundEnabled, soundEnabled } from "../features/onboarding/onboardingSound";
 import { useUnreadCount } from "../features/inbox/useUnreadCount";
 import { useLiveTable } from "../hooks/useLiveTable";
-import { badgeLabel } from "@/modules/notifications";
 import {
   groupRepeats,
   loadNotifications,
@@ -52,6 +53,19 @@ import { cachedInbox, rememberInbox } from "../features/inbox/inboxCache";
 import { TYPE_LABEL_KEY, getAccountIcon } from "./accountVisuals";
 import type { Page } from "../types";
 import type { TKey } from "../i18n/translations";
+import {
+  MUSIC_MOODS,
+  clearMusicHistory,
+  loadCurrentTrack,
+  loadMoodTracks,
+  loadMusicHistory,
+  pushMusicHistory,
+  saveCurrentTrack,
+  searchDockTracks,
+  type DockHistoryEntry,
+  type DockTrack,
+  type MusicMood,
+} from "./dockMusic";
 import "./TopNavDock.css";
 
 export interface DockSearchItem {
@@ -76,25 +90,6 @@ const SCENE_LABEL: Record<Scene, TKey> = {
   mercury: "appearance.scene.mercury",
   eclipse: "appearance.scene.eclipse",
 };
-
-type Track = { id: string; title: string; artist: string; src: string; cover: string };
-
-const TRACKS: Track[] = [
-  {
-    id: "focus",
-    title: "Focus Loop",
-    artist: "TradeVault",
-    src: "/audio/focus-loop.wav",
-    cover: "linear-gradient(135deg, #1f2937 0%, #0f172a 45%, #0b3b2e 100%)",
-  },
-  {
-    id: "night",
-    title: "Night Tape",
-    artist: "TradeVault",
-    src: "/audio/night-tape.wav",
-    cover: "linear-gradient(135deg, #2a1e3f 0%, #141024 50%, #3b1f2b 100%)",
-  },
-];
 
 const fmtTime = (s: number) =>
   Number.isFinite(s)
@@ -160,7 +155,7 @@ export default function TopNavDockTools({
   const [open, setOpen] = useState<string | null>(null);
   const close = useCallback(() => setOpen(null), []);
 
-  /* ── Réglages rapides : son des effets, répétition, ne pas déranger ── */
+  /* ── Réglages rapides (dans l'onglet Musique) : DND, répétition, sons ── */
   const [dnd, setDnd] = useState(false);
   const [repeat, setRepeat] = useState(false);
   const [sfx, setSfx] = useState(true);
@@ -188,13 +183,32 @@ export default function TopNavDockTools({
     });
   };
 
-  /* ── Le lecteur de musique (local, en attendant Spotify) ── */
+  /* ── Le lecteur de musique : vrais titres (catalogue public iTunes) ── */
   const audioRef = useRef<HTMLAudioElement>(null);
-  const [trackIndex, setTrackIndex] = useState(0);
+  const shouldPlayRef = useRef(false);
+  const [track, setTrack] = useState<DockTrack | null>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(0.8);
+  const [audioError, setAudioError] = useState(false);
+
+  const [feedMood, setFeedMood] = useState<string>(MUSIC_MOODS[0].id);
+  const [tracks, setTracks] = useState<DockTrack[]>([]);
+  const [feedLoading, setFeedLoading] = useState(false);
+  const [feedError, setFeedError] = useState(false);
+  const feedSeq = useRef(0);
+
+  const [musicQuery, setMusicQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<DockTrack[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchError, setSearchError] = useState(false);
+  const searchSeq = useRef(0);
+
+  const [musicTab, setMusicTab] = useState<"discover" | "history">("discover");
+  const [history, setHistory] = useState<DockHistoryEntry[]>([]);
+
+  // Préférences, dernière piste et historique : relus au montage.
   useEffect(() => {
     try {
       const raw = localStorage.getItem("tv:music-volume");
@@ -203,10 +217,13 @@ export default function TopNavDockTools({
     } catch {
       /* privé */
     }
+    setHistory(loadMusicHistory());
+    setTrack(loadCurrentTrack());
   }, []);
-  const track = TRACKS[trackIndex];
+
   useEffect(() => {
-    if (audioRef.current) audioRef.current.volume = volume;
+    const audio = audioRef.current;
+    if (audio) audio.volume = volume;
     const id = window.setTimeout(() => {
       try {
         localStorage.setItem("tv:music-volume", String(volume));
@@ -216,28 +233,168 @@ export default function TopNavDockTools({
     }, 150);
     return () => window.clearTimeout(id);
   }, [volume]);
+
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio) return;
-    audio.loop = repeat;
-  }, [repeat, trackIndex]);
-  const togglePlay = () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) void audio.play().catch(() => {});
-    else audio.pause();
-  };
-  const selectTrack = (index: number, play = true) => {
-    setTrackIndex(index);
+    if (audio) audio.loop = repeat;
+  }, [repeat]);
+
+  const loadMood = useCallback((mood: MusicMood) => {
+    const seq = ++feedSeq.current;
+    setFeedMood(mood.id);
+    setFeedLoading(true);
+    setFeedError(false);
+    loadMoodTracks(mood, 12)
+      .then((list) => {
+        if (seq !== feedSeq.current) return;
+        setTracks(list);
+        if (!list.length) setFeedError(true);
+      })
+      .catch(() => {
+        if (seq !== feedSeq.current) return;
+        setTracks([]);
+        setFeedError(true);
+      })
+      .finally(() => {
+        if (seq === feedSeq.current) setFeedLoading(false);
+      });
+  }, []);
+
+  // La liste « Pour vous » est chargée en direct à la première ouverture.
+  useEffect(() => {
+    if (open !== "music") return;
+    if (tracks.length === 0 && !feedLoading && !feedError) loadMood(MUSIC_MOODS[0]);
+  }, [open, tracks.length, feedLoading, feedError, loadMood]);
+
+  useEffect(() => {
+    if (!track && tracks.length) setTrack(tracks[0]);
+  }, [track, tracks]);
+
+  // Recherche live, avec un petit délai de frappe et un garde-fou de séquence.
+  useEffect(() => {
+    const q = musicQuery.trim();
+    if (!q) {
+      searchSeq.current++;
+      setSearchResults([]);
+      setSearchLoading(false);
+      setSearchError(false);
+      return;
+    }
+    setSearchLoading(true);
+    setSearchError(false);
+    const seq = ++searchSeq.current;
+    const id = window.setTimeout(() => {
+      searchDockTracks(q, 12)
+        .then((list) => {
+          if (seq !== searchSeq.current) return;
+          setSearchResults(list);
+        })
+        .catch(() => {
+          if (seq !== searchSeq.current) return;
+          setSearchResults([]);
+          setSearchError(true);
+        })
+        .finally(() => {
+          if (seq === searchSeq.current) setSearchLoading(false);
+        });
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [musicQuery]);
+
+  // La file de lecture suit ce qui est affiché : résultats de recherche,
+  // historique ou sélection de l'ambiance.
+  const historyTracks = useMemo(() => history.map((h) => h.track), [history]);
+  const queueTracks = useMemo(() => {
+    if (musicQuery.trim()) return searchResults;
+    return musicTab === "history" ? historyTracks : tracks;
+  }, [musicQuery, searchResults, musicTab, historyTracks, tracks]);
+
+  const playTrack = useCallback((next: DockTrack) => {
+    shouldPlayRef.current = true;
+    setAudioError(false);
     setTime(0);
     setDuration(0);
-    window.setTimeout(() => {
-      if (play) void audioRef.current?.play().catch(() => {});
-    }, 30);
+    setTrack(next);
+    saveCurrentTrack(next);
+  }, []);
+
+  const togglePlay = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio || !track) return;
+    if (audio.paused) {
+      void audio.play().catch(() => {
+        setPlaying(false);
+        setAudioError(true);
+      });
+    } else {
+      audio.pause();
+    }
+  }, [track]);
+
+  // Changement de piste : charge la source puis démarre si demandé.
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !track) return;
+    audio.volume = volume;
+    audio.loop = repeat;
+    if (shouldPlayRef.current) {
+      shouldPlayRef.current = false;
+      void audio
+        .play()
+        .then(() => setAudioError(false))
+        .catch(() => {
+          setPlaying(false);
+          setAudioError(true);
+        });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [track?.id]);
+
+  // Métadonnées système (Dynamic Island / centre de contrôle du téléphone).
+  useEffect(() => {
+    if (typeof navigator === "undefined" || !("mediaSession" in navigator) || !track) return;
+    try {
+      if (typeof MediaMetadata !== "undefined") {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist,
+          album: track.album || "Apple Music",
+          artwork: track.artwork
+            ? [{ src: track.artwork, sizes: "600x600", type: "image/jpeg" }]
+            : [],
+        });
+      }
+    } catch {
+      /* API absente : sans effet */
+    }
+  }, [track]);
+
+  const selectTrack = (next: DockTrack) => {
+    if (next.id === track?.id) {
+      togglePlay();
+      return;
+    }
+    playTrack(next);
   };
+
   const stepTrack = (dir: 1 | -1) => {
-    selectTrack((trackIndex + dir + TRACKS.length) % TRACKS.length);
+    let list = queueTracks;
+    if (!list.length || !list.some((x) => x.id === track?.id)) list = tracks;
+    if (!list.length) return;
+    const idx = list.findIndex((x) => x.id === track?.id);
+    const next = list[(idx + dir + list.length) % list.length];
+    if (!next) return;
+    if (next.id === track?.id) {
+      const audio = audioRef.current;
+      if (audio) {
+        audio.currentTime = 0;
+        void audio.play().catch(() => setAudioError(true));
+      }
+      return;
+    }
+    playTrack(next);
   };
+
   const seekBy = (delta: number) => {
     const audio = audioRef.current;
     if (!audio) return;
@@ -246,6 +403,12 @@ export default function TopNavDockTools({
       Math.max(0, audio.currentTime + delta),
     );
     setTime(audio.currentTime);
+  };
+
+  const clearHistory = () => {
+    setHistory([]);
+    clearMusicHistory();
+    if (musicTab === "history" && !musicQuery.trim()) setMusicTab("discover");
   };
 
   /* ── Le centre de notifications ── */
@@ -343,7 +506,7 @@ export default function TopNavDockTools({
     return () => window.clearTimeout(id);
   }, [open]);
   const trimmed = query.trim();
-  const searchResults = useMemo(() => {
+  const searchResultsPages = useMemo(() => {
     if (!trimmed) return suggestionItems;
     const q = trimmed.toLocaleLowerCase();
     return searchItems
@@ -379,17 +542,25 @@ export default function TopNavDockTools({
   };
 
   const hasUnread = unread > 0 && !dnd;
+  const mood = MUSIC_MOODS.find((m) => m.id === feedMood) ?? MUSIC_MOODS[0];
+  const listTracks = musicQuery.trim()
+    ? searchResults
+    : musicTab === "history"
+      ? historyTracks
+      : tracks;
+  const listLoading = musicQuery.trim() ? searchLoading : feedLoading && musicTab === "discover";
+  const listError = musicQuery.trim() ? searchError : feedError && musicTab === "discover";
 
-  const items = [
+  const items: MorphingDockItem[] = [
     {
       id: "search",
       label: t("dock.search"),
-      width: 404,
-      icon: <Search size={20} />,
+      width: 392,
+      icon: <Search size={18} />,
       content: (
         <div className="tv-dk-search">
           <div className="tv-dk-search-field">
-            <Search size={16} />
+            <Search size={15} />
             <input
               ref={searchInputRef}
               value={query}
@@ -402,17 +573,17 @@ export default function TopNavDockTools({
                 if (e.key === "ArrowDown") {
                   e.preventDefault();
                   setSearchActive((i) =>
-                    searchResults.length ? (i + 1) % searchResults.length : 0,
+                    searchResultsPages.length ? (i + 1) % searchResultsPages.length : 0,
                   );
                 } else if (e.key === "ArrowUp") {
                   e.preventDefault();
                   setSearchActive((i) =>
-                    searchResults.length
-                      ? (i - 1 + searchResults.length) % searchResults.length
+                    searchResultsPages.length
+                      ? (i - 1 + searchResultsPages.length) % searchResultsPages.length
                       : 0,
                   );
                 } else if (e.key === "Enter") {
-                  const item = searchResults[searchActive] ?? searchResults[0];
+                  const item = searchResultsPages[searchActive] ?? searchResultsPages[0];
                   if (item) {
                     e.preventDefault();
                     chooseSearch(item);
@@ -420,16 +591,24 @@ export default function TopNavDockTools({
                 }
               }}
             />
+            {query && (
+              <button
+                type="button"
+                className="tv-dk-fieldclear"
+                aria-label={t("common.clear")}
+                onClick={() => setQuery("")}
+              >
+                <X size={12} />
+              </button>
+            )}
           </div>
-          {trimmed && !searchResults.length ? (
+          {trimmed && !searchResultsPages.length ? (
             <p className="tv-dk-empty">{t("dock.noResults")}</p>
           ) : (
             <div role="listbox" aria-label={t("nav.search")}>
-              <div className="tv-dk-group">
-                {trimmed ? t("nav.groupNavigate") : t("nav.groupNavigate")}
-              </div>
+              <div className="tv-dk-group">{t("nav.groupNavigate")}</div>
               <div className="tv-dk-list">
-                {searchResults.map((item, i) => (
+                {searchResultsPages.map((item, i) => (
                   <button
                     key={item.id}
                     type="button"
@@ -456,9 +635,9 @@ export default function TopNavDockTools({
     {
       id: "notifications",
       label: t("nav.inbox"),
-      width: 380,
+      width: 364,
       badge: hasUnread ? true : undefined,
-      icon: <Bell size={20} />,
+      icon: <Bell size={18} />,
       content: (
         <div className="tv-dk-notifs">
           <div className="tv-dk-toolbar">
@@ -466,24 +645,30 @@ export default function TopNavDockTools({
               {unreadTotal > 0 ? `${unreadTotal} ${t("dock.unread")}` : t("inbox.allRead")}
             </span>
             {unreadTotal > 0 && (
-              <button type="button" className="tv-dk-ghost" onClick={markAllRead}>
-                <CheckCheck size={14} />
+              <button type="button" className="tv-dk-pillbtn" onClick={markAllRead}>
+                <CheckCheck size={13} />
                 {t("inbox.markAllRead")}
               </button>
             )}
           </div>
           {notifLoading ? (
-            <p className="tv-dk-empty">{t("common.loading")}</p>
+            <p className="tv-dk-empty">
+              <Loader2 size={17} className="tv-dk-spin" />
+              {t("common.loading")}
+            </p>
           ) : notifFailed ? (
             <div className="tv-dk-empty">
               <p>{t("inbox.loadError")}</p>
-              <button type="button" className="tv-dk-ghost" onClick={reloadNotifs}>
+              <button type="button" className="tv-dk-pillbtn" onClick={reloadNotifs}>
+                <RefreshCw size={13} />
                 {t("error.retry")}
               </button>
             </div>
           ) : notifGroups.length === 0 ? (
             <div className="tv-dk-empty">
-              <BellOff size={22} />
+              <span className="tv-dk-emptyicon">
+                <BellOff size={18} />
+              </span>
               <p>{t("inbox.caughtUpTitle")}</p>
             </div>
           ) : (
@@ -548,10 +733,92 @@ export default function TopNavDockTools({
       ),
     },
     {
+      id: "appearance",
+      label: t("dock.appearance"),
+      width: 360,
+      icon: <Palette size={18} />,
+      content: (
+        <div className="tv-dk-appearance">
+          <button
+            type="button"
+            className="tv-dk-switchrow"
+            onClick={toggleFigures}
+            aria-pressed={hideFigures}
+          >
+            <span className="tv-dk-switchrow-label">
+              {hideFigures ? <EyeOff size={16} /> : <Eye size={16} />}
+              {t("dock.hideFigures")}
+            </span>
+            <span className={cn("tv-dk-switch", hideFigures && "is-on")} aria-hidden>
+              <span className="tv-dk-knob" />
+            </span>
+          </button>
+          <div className="tv-dk-group">{t("dock.scenes")}</div>
+          <div className="tv-dk-scenes">
+            {SCENES.map((id) => (
+              <button
+                key={id}
+                type="button"
+                className="tv-dk-scene"
+                title={t(SCENE_LABEL[id])}
+                aria-label={t(SCENE_LABEL[id])}
+                aria-pressed={false}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") applyScene(id);
+                }}
+                onPointerLeave={() => applyScene(id)}
+                onFocus={() => applyScene(id)}
+                onClick={() => {
+                  applyScene(id);
+                  setWallpaper({ scene: id });
+                }}
+              >
+                <span data-scene={id} className="lu-scene-thumb" aria-hidden />
+              </button>
+            ))}
+          </div>
+          <div className="tv-dk-group">{t("dock.themes")}</div>
+          <div className="tv-dk-themes">
+            {themes.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                className={cn("tv-dk-theme", theme.id === activeId && "is-active")}
+                aria-pressed={theme.id === activeId}
+                onClick={() => setActive(theme.id)}
+              >
+                <span
+                  className="tv-dk-theme-dot"
+                  style={{
+                    background: `conic-gradient(${theme.primary} 0 33%, ${theme.secondary} 0 66%, ${theme.highlight} 0)`,
+                  }}
+                  aria-hidden
+                />
+                <span className="tv-dk-theme-name">{theme.name}</span>
+                {theme.id === activeId && <Check size={13} className="tv-dk-check" />}
+              </button>
+            ))}
+          </div>
+          <div className="tv-dk-foot">
+            <button
+              type="button"
+              className="tv-dk-more"
+              onClick={() => {
+                onNavigate("appearance");
+                close();
+              }}
+            >
+              {t("nav.appearanceAll")}
+            </button>
+          </div>
+        </div>
+      ),
+    },
+    {
       id: "account",
       label: t("account.title"),
-      width: 336,
-      icon: <User size={20} />,
+      width: 332,
+      icon: <User size={18} />,
       content: (
         <div className="tv-dk-account">
           {activeAccount && (
@@ -631,105 +898,42 @@ export default function TopNavDockTools({
       ),
     },
     {
-      id: "appearance",
-      label: t("dock.appearance"),
-      width: 372,
-      icon: <Palette size={20} />,
-      content: (
-        <div className="tv-dk-appearance">
-          <button
-            type="button"
-            className="tv-dk-switchrow"
-            onClick={toggleFigures}
-            aria-pressed={hideFigures}
-          >
-            <span className="tv-dk-switchrow-label">
-              {hideFigures ? <EyeOff size={17} /> : <Eye size={17} />}
-              {t("dock.hideFigures")}
-            </span>
-            <span className={cn("tv-dk-switch", hideFigures && "is-on")} aria-hidden>
-              <span className="tv-dk-knob" />
-            </span>
-          </button>
-          <div className="tv-dk-group">{t("dock.scenes")}</div>
-          <div className="tv-dk-scenes">
-            {SCENES.map((id) => (
-              <button
-                key={id}
-                type="button"
-                className="tv-dk-scene"
-                title={t(SCENE_LABEL[id])}
-                aria-label={t(SCENE_LABEL[id])}
-                aria-pressed={false}
-                onPointerEnter={(e) => {
-                  if (e.pointerType === "mouse") applyScene(id);
-                }}
-                onPointerLeave={() => applyScene(id)}
-                onFocus={() => applyScene(id)}
-                onClick={() => {
-                  applyScene(id);
-                  setWallpaper({ scene: id });
-                }}
-              >
-                <span data-scene={id} className="lu-scene-thumb" aria-hidden />
-              </button>
-            ))}
-          </div>
-          <div className="tv-dk-group">{t("dock.themes")}</div>
-          <div className="tv-dk-themes">
-            {themes.map((theme) => (
-              <button
-                key={theme.id}
-                type="button"
-                className={cn("tv-dk-theme", theme.id === activeId && "is-active")}
-                aria-pressed={theme.id === activeId}
-                onClick={() => setActive(theme.id)}
-              >
-                <span
-                  className="tv-dk-theme-dot"
-                  style={{
-                    background: `conic-gradient(${theme.primary} 0 33%, ${theme.secondary} 0 66%, ${theme.highlight} 0)`,
-                  }}
-                  aria-hidden
-                />
-                <span className="tv-dk-theme-name">{theme.name}</span>
-                {theme.id === activeId && <Check size={13} className="tv-dk-check" />}
-              </button>
-            ))}
-          </div>
-          <div className="tv-dk-foot">
-            <button
-              type="button"
-              className="tv-dk-more"
-              onClick={() => {
-                onNavigate("appearance");
-                close();
-              }}
-            >
-              {t("nav.appearanceAll")}
-            </button>
-          </div>
-        </div>
-      ),
-    },
-    {
       id: "music",
       label: t("dock.music"),
       width: 360,
-      icon: <AudioLines size={20} />,
+      icon: (
+        <span className={cn("tv-dk-musicicon", playing && "is-playing")}>
+          <AudioLines size={18} />
+        </span>
+      ),
+      buttonClassName: playing ? "is-playing" : undefined,
       content: (
         <div className="tv-dk-music">
-          <div className="tv-dk-cover" style={{ background: track.cover }}>
-            <div className={cn("tv-dk-bars", playing && "is-playing")} aria-hidden>
-              {Array.from({ length: 22 }, (_, i) => (
-                <span key={i} style={{ animationDelay: `${(i % 7) * 0.11}s` }} />
-              ))}
+          <div className="tv-dk-now">
+            <div className={cn("tv-dk-art", playing && "is-playing")}>
+              {track?.artwork ? (
+                <img src={track.artwork} alt="" loading="lazy" draggable={false} />
+              ) : (
+                <AudioLines size={24} aria-hidden />
+              )}
             </div>
-            <div className="tv-dk-cover-meta">
-              <div className="tv-dk-track-title">{track.title}</div>
-              <div className="tv-dk-track-artist">{track.artist}</div>
+            <div className="tv-dk-now-meta">
+              <span className="tv-dk-eyebrow">
+                {playing ? (
+                  <>
+                    <span className="tv-dk-live" aria-hidden />
+                    {t("dock.nowPlaying")}
+                  </>
+                ) : (
+                  t("dock.music")
+                )}
+              </span>
+              <div className="tv-dk-now-title">{track?.title ?? t("dock.pickTrack")}</div>
+              <div className="tv-dk-now-artist">{track ? track.artist : t("dock.musicSource")}</div>
+              {audioError && <span className="tv-dk-warn">{t("dock.playError")}</span>}
             </div>
           </div>
+
           <div className="tv-dk-progress">
             <span className="tv-num">{fmtTime(time)}</span>
             <input
@@ -739,6 +943,7 @@ export default function TopNavDockTools({
               step={0.1}
               value={Math.min(time, duration || 0)}
               aria-label={t("dock.progress")}
+              disabled={!track}
               onChange={(e) => {
                 const audio = audioRef.current;
                 const next = Number(e.target.value);
@@ -748,6 +953,7 @@ export default function TopNavDockTools({
             />
             <span className="tv-num">{fmtTime(duration)}</span>
           </div>
+
           <div className="tv-dk-controls">
             <button
               type="button"
@@ -756,7 +962,7 @@ export default function TopNavDockTools({
               title={t("dock.back10")}
               onClick={() => seekBy(-10)}
             >
-              <RotateCcw size={17} />
+              <RotateCcw size={15} />
             </button>
             <button
               type="button"
@@ -773,8 +979,9 @@ export default function TopNavDockTools({
               aria-label={playing ? t("dock.pause") : t("dock.play")}
               title={playing ? t("dock.pause") : t("dock.play")}
               onClick={togglePlay}
+              disabled={!track}
             >
-              {playing ? <Pause size={20} /> : <Play size={20} />}
+              {playing ? <Pause size={18} /> : <Play size={18} />}
             </button>
             <button
               type="button"
@@ -793,9 +1000,10 @@ export default function TopNavDockTools({
               aria-pressed={repeat}
               onClick={toggleRepeat}
             >
-              <Repeat2 size={17} />
+              <Repeat2 size={15} />
             </button>
           </div>
+
           <div className="tv-dk-volume">
             <button
               type="button"
@@ -803,7 +1011,7 @@ export default function TopNavDockTools({
               aria-label={volume === 0 ? t("dock.unmute") : t("dock.mute")}
               onClick={() => setVolume(volume === 0 ? 0.8 : 0)}
             >
-              {volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}
+              {volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
             <input
               type="range"
@@ -816,106 +1024,188 @@ export default function TopNavDockTools({
             />
             <span className="tv-dk-vol-pct tv-num">{Math.round(volume * 100)}%</span>
           </div>
-          <div className="tv-dk-group">{t("dock.playlist")}</div>
-          <div className="tv-dk-list">
-            {TRACKS.map((tr, i) => (
-              <button
-                key={tr.id}
-                type="button"
-                className={cn("tv-dk-row", i === trackIndex && "is-active")}
-                onClick={() => selectTrack(i)}
-              >
-                <span className="tv-dk-row-icon">
-                  {i === trackIndex && playing ? <AudioLines size={15} /> : <Play size={14} />}
-                </span>
-                <span className="tv-dk-row-main">
-                  <span className="tv-dk-row-title">{tr.title}</span>
-                  <span className="tv-dk-row-meta">{tr.artist}</span>
-                </span>
-                {i === trackIndex && <Check size={14} className="tv-dk-check" />}
-              </button>
-            ))}
-          </div>
-        </div>
-      ),
-    },
-    {
-      id: "settings",
-      label: t("dock.quickSettings"),
-      width: 344,
-      icon: <SlidersHorizontal size={20} />,
-      content: (
-        <div className="tv-dk-quick">
-          <div className="tv-dk-volume tv-dk-volume-box">
-            <Volume2 size={18} />
+
+          <div className="tv-dk-search-field tv-dk-music-search">
+            <Search size={15} />
             <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={volume}
-              aria-label={t("dock.volume")}
-              onChange={(e) => setVolume(Number(e.target.value))}
+              value={musicQuery}
+              onChange={(e) => setMusicQuery(e.target.value)}
+              placeholder={t("dock.searchMusic")}
+              aria-label={t("dock.searchMusic")}
+              autoComplete="off"
+              spellCheck={false}
             />
-            <Volume2 size={18} />
+            {musicQuery && (
+              <button
+                type="button"
+                className="tv-dk-fieldclear"
+                aria-label={t("common.clear")}
+                onClick={() => setMusicQuery("")}
+              >
+                <X size={12} />
+              </button>
+            )}
           </div>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={dnd}
-            className="tv-dk-switchrow"
-            onClick={toggleDnd}
-          >
-            <span className="tv-dk-switchrow-label">
-              <BellOff size={18} />
-              {t("dock.doNotDisturb")}
-            </span>
-            <span className={cn("tv-dk-switch", dnd && "is-on")} aria-hidden>
-              <span className="tv-dk-knob" />
-            </span>
-          </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={repeat}
-            className="tv-dk-switchrow"
-            onClick={toggleRepeat}
-          >
-            <span className="tv-dk-switchrow-label">
-              <Repeat2 size={18} />
-              {t("dock.repeatTrack")}
-            </span>
-            <span className={cn("tv-dk-switch", repeat && "is-on")} aria-hidden>
-              <span className="tv-dk-knob" />
-            </span>
-          </button>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={sfx}
-            className="tv-dk-switchrow"
-            onClick={toggleSfx}
-          >
-            <span className="tv-dk-switchrow-label">
-              <Volume2 size={18} />
-              {t("dock.sound")}
-            </span>
-            <span className={cn("tv-dk-switch", sfx && "is-on")} aria-hidden>
-              <span className="tv-dk-knob" />
-            </span>
-          </button>
-          <div className="tv-dk-foot">
+
+          {!musicQuery.trim() && (
+            <>
+              <div className="tv-dk-moods" role="tablist" aria-label={t("dock.moodLabel")}>
+                {MUSIC_MOODS.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={feedMood === m.id && musicTab === "discover"}
+                    className={cn(
+                      "tv-dk-mood",
+                      feedMood === m.id && musicTab === "discover" && "is-active",
+                    )}
+                    onClick={() => {
+                      setMusicTab("discover");
+                      if (m.id !== feedMood || feedError || !tracks.length) loadMood(m);
+                    }}
+                  >
+                    {t(m.labelKey)}
+                  </button>
+                ))}
+              </div>
+              <div className="tv-dk-seg">
+                <button
+                  type="button"
+                  className={cn("tv-dk-segbtn", musicTab === "discover" && "is-active")}
+                  onClick={() => setMusicTab("discover")}
+                >
+                  {t("dock.discover")}
+                </button>
+                <button
+                  type="button"
+                  className={cn("tv-dk-segbtn", musicTab === "history" && "is-active")}
+                  onClick={() => setMusicTab("history")}
+                >
+                  <History size={12} />
+                  {t("dock.history")}
+                  {history.length > 0 && <span className="tv-dk-segcount">{history.length}</span>}
+                </button>
+              </div>
+            </>
+          )}
+
+          {listLoading ? (
+            <p className="tv-dk-empty">
+              <Loader2 size={16} className="tv-dk-spin" />
+              {t("dock.loadingMusic")}
+            </p>
+          ) : listError ? (
+            <div className="tv-dk-empty">
+              <p>{t("dock.musicError")}</p>
+              <button
+                type="button"
+                className="tv-dk-pillbtn"
+                onClick={() => {
+                  if (musicQuery.trim()) {
+                    // Relance la même recherche en repassant par l'effet.
+                    setMusicQuery((q) => q + " ");
+                    window.setTimeout(() => setMusicQuery((q) => q.trim()), 0);
+                  } else loadMood(mood);
+                }}
+              >
+                <RefreshCw size={13} />
+                {t("error.retry")}
+              </button>
+            </div>
+          ) : listTracks.length === 0 ? (
+            <div className="tv-dk-empty">
+              <span className="tv-dk-emptyicon">
+                <AudioLines size={18} />
+              </span>
+              <p>
+                {musicQuery.trim()
+                  ? t("dock.noTracks")
+                  : musicTab === "history"
+                    ? t("dock.noHistory")
+                    : t("dock.noTracks")}
+              </p>
+            </div>
+          ) : (
+            <div className="tv-dk-tracks">
+              {listTracks.map((tr) => {
+                const current = tr.id === track?.id;
+                return (
+                  <button
+                    key={tr.id}
+                    type="button"
+                    className={cn("tv-dk-track", current && "is-active")}
+                    onClick={() => selectTrack(tr)}
+                    aria-label={`${tr.title} — ${tr.artist}`}
+                  >
+                    <span className="tv-dk-track-art">
+                      {tr.artwork ? (
+                        <img src={tr.artwork} alt="" loading="lazy" draggable={false} />
+                      ) : (
+                        <AudioLines size={15} aria-hidden />
+                      )}
+                      {current && (
+                        <span
+                          className={cn("tv-dk-track-veil", playing && "is-playing")}
+                          aria-hidden
+                        >
+                          {playing ? <AudioLines size={14} /> : <Play size={13} />}
+                        </span>
+                      )}
+                    </span>
+                    <span className="tv-dk-row-main">
+                      <span className="tv-dk-row-title">{tr.title}</span>
+                      <span className="tv-dk-row-meta">
+                        {tr.artist}
+                        {tr.album ? ` · ${tr.album}` : ""}
+                      </span>
+                    </span>
+                    <span className="tv-dk-track-time tv-num">{fmtTime(tr.duration)}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {musicTab === "history" && !musicQuery.trim() && history.length > 0 && (
+            <div className="tv-dk-historyfoot">
+              <button type="button" className="tv-dk-more" onClick={clearHistory}>
+                {t("dock.clearHistory")}
+              </button>
+            </div>
+          )}
+
+          <div className="tv-dk-group">{t("dock.quickSettings")}</div>
+          <div className="tv-dk-qtiles">
             <button
               type="button"
-              className="tv-dk-more"
-              onClick={() => {
-                onNavigate("settings");
-                close();
-              }}
+              role="switch"
+              aria-checked={dnd}
+              className={cn("tv-dk-qtile", dnd && "is-on")}
+              onClick={toggleDnd}
             >
-              {t("dock.allSettings")}
+              <BellOff size={14} />
+              <span className="tv-dk-qtile-label">{t("dock.doNotDisturb")}</span>
+              <span className={cn("tv-dk-switch tv-dk-switch-sm", dnd && "is-on")} aria-hidden>
+                <span className="tv-dk-knob" />
+              </span>
+            </button>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={sfx}
+              className={cn("tv-dk-qtile", sfx && "is-on")}
+              onClick={toggleSfx}
+            >
+              <Volume2 size={14} />
+              <span className="tv-dk-qtile-label">{t("dock.sound")}</span>
+              <span className={cn("tv-dk-switch tv-dk-switch-sm", sfx && "is-on")} aria-hidden>
+                <span className="tv-dk-knob" />
+              </span>
             </button>
           </div>
+
+          <div className="tv-dk-source">{t("dock.musicSource")}</div>
         </div>
       ),
     },
@@ -925,17 +1215,28 @@ export default function TopNavDockTools({
     <>
       <audio
         ref={audioRef}
-        src={track.src}
+        src={track?.previewUrl}
         preload="metadata"
-        onPlay={() => setPlaying(true)}
+        onPlay={() => {
+          setPlaying(true);
+          setAudioError(false);
+          if (track) {
+            setHistory((prev) => pushMusicHistory(track, prev));
+            saveCurrentTrack(track);
+          }
+        }}
         onPause={() => setPlaying(false)}
         onEnded={() => {
-          if (!repeat) selectTrack((trackIndex + 1) % TRACKS.length);
+          if (!repeat) stepTrack(1);
         }}
         onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => {
           setDuration(e.currentTarget.duration || 0);
           e.currentTarget.volume = volume;
+        }}
+        onError={() => {
+          setPlaying(false);
+          if (track) setAudioError(true);
         }}
       />
       <MorphingDock
@@ -944,11 +1245,11 @@ export default function TopNavDockTools({
         onValueChange={setOpen}
         defaultValue={null}
         ariaLabel={t("dock.aria")}
-        buttonSize={28}
-        gap={4}
-        panelWidth={372}
-        maxPanelHeight={520}
-        radius={22}
+        buttonSize={24}
+        gap={2}
+        panelWidth={360}
+        maxPanelHeight={420}
+        radius={18}
       />
     </>
   );
