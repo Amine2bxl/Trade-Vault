@@ -1563,19 +1563,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   letter-spacing: -0.01em;
-  /* TOUS LES CHIFFRES, MÊME DESSIN QUE LE CHIFFRE HÉROS DU DASHBOARD (2026-12-21).
-     Le chiffre héros du Dashboard (`.tv-figure.dash-hero-figure`) est en Lexend
-     tabulaire (`tnum`). Les chiffres mêlés au texte - dates, compteurs,
-     mentions, libellés - n'avaient pas ces réglages et prenaient les chiffres
-     proportionnels d'Inter : deux dessins de chiffres sur le même écran.
-     `tabular-nums` est héréditaire : posé ici, tout chiffre de l'écosystème
-     (app, vitrine, pages publiques) suit le même dessin, sans changer la
-     graisse ni la taille de son rôle. */
-  font-variant-numeric: tabular-nums;
   /* Inter : glyphes alternatifs de désambiguïsation (1 vs l, etc.) déjà
-     activés dans l'ancienne pile Inter - on les conserve ; `tnum` en plus pour
-     les chiffres tabulaires. */
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+     activés dans l'ancienne pile Inter - on les conserve. */
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
 /* Full-height app shell that respects the notch/status bar and the home
@@ -1647,9 +1637,7 @@ body {
  * vitrine. Approche à 0 : à 13-14 px sur fond noir, Inter serré colle. */
 body.tv-app-type {
   font-family: var(--font-lucid);
-  /* `tnum` seul : le dessin tabulaire du chiffre héros du Dashboard s'applique
-     à tous les chiffres de l'app, y compris ceux du texte courant. */
-  font-feature-settings: "tnum";
+  font-feature-settings: normal;
   letter-spacing: 0;
 }
 body.tv-app-type :is(h1, h2, h3, h4, h5, h6, .font-display) {
