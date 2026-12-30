@@ -1,7 +1,7 @@
 import type { SpeechSegment } from "./types";
 
 /**
- * Prosody shaping — the difference between "a browser reading a string" and
+ * Prosody shaping - the difference between "a browser reading a string" and
  * "a coach talking to you".
  *
  * A single `SpeechSynthesisUtterance` renders a whole paragraph at one flat
@@ -9,14 +9,14 @@ import type { SpeechSegment } from "./types";
  * into clauses and inserting deliberate silences buys most of the perceived
  * quality gap to a hosted neural voice, for zero bytes and zero dependency.
  *
- * Pure and deterministic — the same line always gets the same cadence.
+ * Pure and deterministic - the same line always gets the same cadence.
  */
 
 /** Pause after a full stop: the sentence has landed, let it. */
 const PAUSE_SENTENCE = 340;
 /** Pause after a comma / clause break: a breath, not a stop. */
 const PAUSE_CLAUSE = 160;
-/** A colon or dash announces something — the beat before it does the work. */
+/** A colon or dash announces something - the beat before it does the work. */
 const PAUSE_ANNOUNCE = 260;
 
 /**
@@ -54,7 +54,7 @@ export function toSpeechSegments(text: string): SpeechSegment[] {
 
   const segments: SpeechSegment[] = [];
   // Keep the delimiter so we know which pause to apply after each piece.
-  const parts = clean.split(/([.!?]+\s+|[,;]\s+|\s+[—–-]\s+|:\s+)/);
+  const parts = clean.split(/([.!?]+\s+|[,;]\s+|\s+[---]\s+|:\s+)/);
 
   let buffer = "";
   for (let i = 0; i < parts.length; i += 2) {
@@ -63,12 +63,12 @@ export function toSpeechSegments(text: string): SpeechSegment[] {
     if (!chunk) continue;
 
     buffer = buffer ? `${buffer} ${chunk}` : chunk;
-    // Too short to stand alone — carry it into the next chunk.
+    // Too short to stand alone - carry it into the next chunk.
     if (buffer.length < 12 && i + 2 < parts.length) continue;
 
     const pauseMs = /[.!?]/.test(delimiter)
       ? PAUSE_SENTENCE
-      : /:/.test(delimiter) || /[—–-]/.test(delimiter)
+      : /:/.test(delimiter) || /[---]/.test(delimiter)
         ? PAUSE_ANNOUNCE
         : delimiter
           ? PAUSE_CLAUSE

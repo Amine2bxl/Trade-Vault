@@ -1,5 +1,5 @@
 /**
- * SESSION DE VÉRIFICATION — connexion à la doublure et attente de l'intro,
+ * SESSION DE VÉRIFICATION - connexion à la doublure et attente de l'intro,
  * partagées par `render.mjs`, `flow.mjs` et `pages.mjs`.
  *
  * On ouvre le formulaire par son adresse (`/?auth=login`) plutôt que par le
@@ -49,13 +49,13 @@ export async function setAccountLanguage(lang) {
   });
 }
 
-/** Attend la fin de l'intro LUNEA : sans cela, on capture un écran noir. */
+/** Attend la fin de l'intro TradeVault : sans cela, on capture un écran noir. */
 export async function introDone(page) {
   await page
     .waitForFunction(
       () => {
-        const el = document.querySelector(".lunea-intro");
-        const veil = document.getElementById("lunea-intro-on");
+        const el = document.querySelector(".tradevault-intro");
+        const veil = document.getElementById("tradevault-intro-on");
         return !veil && (!el || getComputedStyle(el).display === "none");
       },
       undefined,

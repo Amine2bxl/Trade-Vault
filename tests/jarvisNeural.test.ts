@@ -15,7 +15,7 @@ import { en } from "../src/app/i18n/translations";
 import fr from "../src/app/i18n/locales/fr";
 
 /**
- * LE CŒUR NEURONAL — huit modes, un budget qui ne fait jamais ramer, et un
+ * LE CŒUR NEURONAL - huit modes, un budget qui ne fait jamais ramer, et un
  * mode toujours juste par rapport à ce que fait Jarvis.
  */
 
@@ -50,7 +50,7 @@ describe("les modes", () => {
   });
 });
 
-describe("le budget — jamais assez pour ramer", () => {
+describe("le budget - jamais assez pour ramer", () => {
   test("la densité suit la surface affichée", () => {
     expect(particleBudget(36, desktop)).toBe(400);
     expect(particleBudget(200, desktop)).toBeGreaterThan(3_000);

@@ -17,7 +17,7 @@ import { Bold, Highlighter, Italic, Underline } from "./icons";
 import { BlurHighlight } from "./BlurHighlight";
 
 /**
- * LES NOTES MISES EN FORME — un vrai espace d'écriture, sans changer la forme.
+ * LES NOTES MISES EN FORME - un vrai espace d'écriture, sans changer la forme.
  *
  * `RichTextarea` remplace une `Textarea` à l'identique : même peau de champ,
  * même interligne, même hauteur minimale, même croissance avec le contenu.
@@ -27,11 +27,11 @@ import { BlurHighlight } from "./BlurHighlight";
  * doigt, pour laisser la place au menu natif du téléphone).
  *
  * La note reste du TEXTE (voir `shared/richText.ts`) : l'éditeur ne fait que
- * traduire le DOM en marques à chaque frappe. Aucun HTML collé n'entre — le
+ * traduire le DOM en marques à chaque frappe. Aucun HTML collé n'entre - le
  * collage et le glisser-déposer passent en texte brut.
  */
 
-// SSR : `useLayoutEffect` avertit côté serveur — on retombe sur `useEffect`.
+// SSR : `useLayoutEffect` avertit côté serveur - on retombe sur `useEffect`.
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 type Command = "bold" | "italic" | "underline" | "highlight";
@@ -39,7 +39,7 @@ const COMMANDS: readonly Command[] = ["bold", "italic", "underline", "highlight"
 const SHORTCUT: Record<string, Command> = { b: "bold", i: "italic", u: "underline" };
 const ICON = { bold: Bold, italic: Italic, underline: Underline, highlight: Highlighter } as const;
 
-/** Taille de la mini-barre — pour la garder dans l'écran. Au doigt, chaque
+/** Taille de la mini-barre - pour la garder dans l'écran. Au doigt, chaque
  *  bouton garde sa cible de 44 px. */
 const BAR = { fine: { w: 160, h: 44 }, coarse: { w: 196, h: 52 } } as const;
 const GAP = 10;
@@ -157,7 +157,7 @@ export function RichTextarea({
 }: RichTextareaProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   // Le dernier texte émis par l'éditeur : quand il revient par `value`, le
-  // DOM est déjà à jour — le réécrire ferait sauter le curseur.
+  // DOM est déjà à jour - le réécrire ferait sauter le curseur.
   const emitted = useRef<string | null>(null);
   const saved = useRef<Range | null>(null);
   const [bar, setBar] = useState<Bar | null>(null);
@@ -186,7 +186,7 @@ export function RichTextarea({
     onChange(next);
   }, [onChange]);
 
-  // La mini-barre suit la sélection — et seulement celle de CE champ.
+  // La mini-barre suit la sélection - et seulement celle de CE champ.
   useEffect(() => {
     const update = () => {
       const el = ref.current;

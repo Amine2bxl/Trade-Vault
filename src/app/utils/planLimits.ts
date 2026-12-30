@@ -35,7 +35,7 @@ export function isPlanLimitError(e: unknown): e is PlanLimitError {
  * check constraint » à la place de l'offre : un mur technique au moment précis
  * où le produit a quelque chose à vendre.
  *
- * Rend `null` si l'erreur n'est pas une limite d'offre — l'appelant doit alors
+ * Rend `null` si l'erreur n'est pas une limite d'offre - l'appelant doit alors
  * la relancer telle quelle, jamais l'avaler.
  */
 export function planLimitFromDbError(e: unknown): PlanLimitError | null {

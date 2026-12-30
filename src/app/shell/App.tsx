@@ -25,7 +25,7 @@ import TopNav from "./TopNav";
 import ChartDefs from "../trading/ChartDefs";
 import MobileNav from "./MobileNav";
 import PageHead from "./PageHead";
-// Dashboard is the landing page — keep it in the main chunk. Every other page
+// Dashboard is the landing page - keep it in the main chunk. Every other page
 // (and its heavy deps: recharts, react-markdown) loads on demand.
 import Dashboard from "../features/dashboard/Dashboard";
 // Les pages différées et leur préchargement vivent dans `pageModules` : un
@@ -172,7 +172,7 @@ import { ToastProvider, useToast } from "../contexts/ToastContext";
 import { ConfirmProvider, useConfirm } from "../contexts/ConfirmContext";
 import { ThemeProvider } from "../contexts/ThemeContext";
 
-/** Clé locale « ce trader a terminé l'onboarding » — voir la garde plus bas. */
+/** Clé locale « ce trader a terminé l'onboarding » - voir la garde plus bas. */
 const onboardedKey = (userId: string) => `tv.onboarded.${userId}`;
 function readOnboarded(userId: string): boolean {
   try {
@@ -213,7 +213,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // convertit les lignes une fois en base, pas une lentille appliquée à
   // chaque lecture (voir `app/trading/accountCalibration.ts`).
   const { trades, tradesLoading } = useTrades(user?.id, activeId, accountsReady);
-  /* LA DEVISE DU TRADER — chargée du profil à la connexion, oubliée à la
+  /* LA DEVISE DU TRADER - chargée du profil à la connexion, oubliée à la
      déconnexion. La page est remontée quand elle change : chaque montant,
      y compris ceux calculés une fois dans un `useMemo`, se réécrit. */
   const currency = useCurrency();
@@ -253,7 +253,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   useRealtimeTrades(user?.id, activeId);
   const { can: canUse, loading: subLoading, checkout } = useSubscription();
   // Synchro broker : le journal se remplit seul pendant que l'app est ouverte.
-  // Palier Pro uniquement — hors Pro, aucun appel ne part.
+  // Palier Pro uniquement - hors Pro, aucun appel ne part.
   useBrokerSync({
     userId: user?.id,
     activeAccountId: activeId,
@@ -270,7 +270,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       });
       // Un trade importé est un trade NOUVEAU pour les moteurs : la discipline
       // (règles du plan), les notifications et l'analyse le voient arriver
-      // comme s'il avait été saisi — sans attendre que le trader le relise.
+      // comme s'il avait été saisi - sans attendre que le trader le relise.
       if (user) void runImportedThroughAutomation(user.id, imported);
     },
     onOtherAccount: (n) => toast(fill(t("brokers.importedElsewhere"), { n }), "info"),
@@ -283,7 +283,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       ),
   });
   // Shim preserving the exact `setTrades` signature the optimistic write
-  // handlers already use — updates the cache in place instead of local state,
+  // handlers already use - updates the cache in place instead of local state,
   // so none of the save/delete/import logic below had to change.
   const setTrades = useCallback(
     (updater: Trade[] | ((prev: Trade[]) => Trade[])) => {
@@ -293,7 +293,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     },
     [queryClient, user?.id, activeId],
   );
-  // L'URL est la SOURCE DE VÉRITÉ de la page courante — plus `sessionStorage`.
+  // L'URL est la SOURCE DE VÉRITÉ de la page courante - plus `sessionStorage`.
   // Deux emplacements auraient divergé au premier retour arrière, et c'est
   // l'URL qui rend la page partageable, mesurable et navigable au bouton
   // retour (voir `utils/pageUrl.ts` pour le raisonnement complet).
@@ -351,7 +351,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
    * plutôt que dans un effet qui réagit après coup, on évite l'écart d'une
    * frame entre ce qui est affiché et ce que dit la barre d'adresse.
    *
-   * `pushState` — et non `replaceState` — parce que c'est précisément l'entrée
+   * `pushState` - et non `replaceState` - parce que c'est précisément l'entrée
    * d'historique qui fait fonctionner le bouton retour ; sans elle, « retour »
    * quitte l'application sur Android.
    */
@@ -401,7 +401,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // Remplace un effet qui appelait `import(mod)` sur une variable de chaîne.
   // Vite ne peut pas analyser un spécificateur dynamique : ces chemins
   // n'existent pas à l'exécution dans le navigateur, l'import échouait, et le
-  // `.catch()` avalait l'échec. Ce préchargement n'a donc JAMAIS fonctionné —
+  // `.catch()` avalait l'échec. Ce préchargement n'a donc JAMAIS fonctionné -
   // ce qui explique une bonne part de la lenteur ressentie au premier clic sur
   // chaque page. Les loaders de `pageModules` sont, eux, des imports statiques
   // que le bundler résout à la compilation.
@@ -415,7 +415,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       // La boîte de réception s'ouvre en un temps : sa liste est déjà là.
       if (user?.id) void prefetchInbox(user.id);
       // Même raisonnement que pour les pages : le coût est retiré du démarrage,
-      // pas déplacé sur le clic. Silencieux — un préchargement qui échoue ne
+      // pas déplacé sur le clic. Silencieux - un préchargement qui échoue ne
       // doit jamais remonter d'erreur, le chargement au clic réessaiera.
       void import("../features/journal/TradeModal").catch(() => {});
       void import("../features/journal/TradeDetailModal").catch(() => {});
@@ -452,13 +452,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const [paletteOpen, setPaletteOpen] = useState(false);
   // Page verrouillée : elle est rendue avec un historique de DÉMONSTRATION, pas
   // avec le compte réel. Sans ça, l'aperçu d'un compte vide ne montrerait
-  // aucun graphique — on ne s'abonne pas à un écran gris (voir `PreviewWall`).
+  // aucun graphique - on ne s'abonne pas à un écran gris (voir `PreviewWall`).
   //
   // `gateResolved` conditionne le RENDU de la zone de contenu (plus bas) : tant
   // qu'on ne sait pas si la page est verrouillée, on peint le squelette. Sans
   // lui, un compte gratuit ouvrant Analytics voyait ses VRAIS chiffres, puis
   // les voyait remplacés par des données de démonstration une fois l'abonnement
-  // résolu — ses propres nombres, changés sous ses yeux.
+  // résolu - ses propres nombres, changés sous ses yeux.
   const { locked: pageLocked, resolved: gateResolved } = usePageLockState(page);
   // Assez de trades : l'aperçu montre SA page, avec SES chiffres (demande du
   // propriétaire, 2026-11-15) ; sinon l'historique d'exemple. Les pages qui
@@ -480,7 +480,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
 
   /* L'OFFRE CHOISIE SUR LA VITRINE OU `/pricing` MÈNE À SON PAIEMENT.
      Retenue avant l'inscription (`checkoutIntent`), elle est consommée UNE
-     fois dès qu'une session existe — avant l'onboarding, qui reprend au
+     fois dès qu'une session existe - avant l'onboarding, qui reprend au
      retour de Stripe. En cas d'échec, l'erreur traduite et la fenêtre
      d'achat : le trader n'est jamais laissé sans suite. */
   const intentionTraitee = useRef(false);
@@ -516,7 +516,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // Actions d'en-tête de la page courante, remontées dans la barre d'onglets.
   const [pageActions, setPageActions] = useState<React.ReactNode | null>(null);
   /* Le résumé d'en-tête, posé par la page dans l'emplacement GAUCHE de la
-     barre — celui que les onglets occupent quand la section en a. */
+     barre - celui que les onglets occupent quand la section en a. */
   const [pageLead, setPageLead] = useState<React.ReactNode | null>(null);
   const setHeaderSlot = useCallback((slot: "actions" | "lead", node: React.ReactNode | null) => {
     if (slot === "lead") setPageLead(node);
@@ -586,7 +586,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     if (m && /^\d{4}-\d{2}$/.test(m)) setPage("reports");
   }, [setPage]);
 
-  // Global navigation event — CTA de Jarvis (Premium, notifications) navigue
+  // Global navigation event - CTA de Jarvis (Premium, notifications) navigue
   // vers une page sans coupler les modales au composant racine.
   useEffect(() => {
     const onNavigate = (e: Event) => {
@@ -598,7 +598,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       if (!isPage(detail?.page)) return;
       setPage(detail.page);
       // Deep-link : le filtre (`?f=`) accompagne la navigation. On le pose dans
-      // l'URL puis on notifie les pages déjà montées (`tv:filter`) — le hook
+      // l'URL puis on notifie les pages déjà montées (`tv:filter`) - le hook
       // `useTradeFilter` s'y synchronise.
       if (detail.filter) {
         const url = new URL(window.location.href);
@@ -614,7 +614,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     return () => window.removeEventListener("tv:navigate", onNavigate);
   }, [setPage]);
 
-  // L'import CSV s'ouvre depuis n'importe quelle page — Brokers le propose
+  // L'import CSV s'ouvre depuis n'importe quelle page - Brokers le propose
   // quand la connexion broker n'est pas (encore) possible.
   useEffect(() => {
     const onOpenImport = () => setImportOpen(true);
@@ -675,7 +675,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         if (active) setOnboarding(o.onboardedAt ? "done" : "needed");
       })
       .catch(() => {
-        // If the check fails, don't block the app — fall through to it.
+        // If the check fails, don't block the app - fall through to it.
         if (active) setOnboarding("done");
       })
       .finally(() => window.clearTimeout(slow));
@@ -685,7 +685,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
   }, [userId]);
 
-  // Stats are derived from the trade list — memoized so they recompute only
+  // Stats are derived from the trade list - memoized so they recompute only
   // when trades actually change, not on every render of the shell.
   const stats = useTradeStats(trades);
   const usedSymbols = useMemo(() => trades.map((tr) => tr.symbol), [trades]);
@@ -697,7 +697,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   const sendPush = useServerFn(sendPushToSelf);
   const rulesRef = useRef<TradingRule[]>([]);
   /* Les catégories de notifications choisies dans les Réglages (préférences
-     du compte), et les marchés déclarés à l'onboarding — repli du filtre de
+     du compte), et les marchés déclarés à l'onboarding - repli du filtre de
      devises tant que le journal est vide. */
   const notifPrefsRef = useRef<NotifPrefs>(DEFAULT_NOTIF_PREFS);
   const [declaredMarkets, setDeclaredMarkets] = useState<string[]>([]);
@@ -734,7 +734,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   });
 
   // Bootstrap the Notification Engine with this runtime's delivery adapters.
-  // Engines never import React contexts or server fns — they get them here.
+  // Engines never import React contexts or server fns - they get them here.
   useEffect(() => {
     NotificationEngine.configure(user?.id ?? null, {
       toast: (message, type) => toast(message, type),
@@ -774,7 +774,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // Avant, il n'était enregistré qu'à l'opt-in push. En l'enregistrant dès le
   // chargement, le site est INSTALLABLE (Chrome/iOS le traitent comme une app)
   // et le shell hors-ligne fonctionne : le raccourci mobile s'ouvre sans la
-  // chrome du navigateur. Idempotent — le push réutilise la même registration.
+  // chrome du navigateur. Idempotent - le push réutilise la même registration.
   useEffect(() => {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     navigator.serviceWorker.register("/sw-push.js", { scope: "/" }).catch(() => {});
@@ -785,7 +785,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // pertes, fuite, inactivité, revue hebdo) et livre les notifications une
   // fois par jour via l'engine (persist → inbox). Dédupliqué côté runner.
   /* La semaine courante, figée pour la durée du montage. Recalculée en ligne,
-     `startOfWeek(new Date())` rendrait une NOUVELLE Date à chaque rendu — donc
+     `startOfWeek(new Date())` rendrait une NOUVELLE Date à chaque rendu - donc
      une nouvelle clé de requête, donc un rechargement en boucle. */
   const semaineCourante = useMemo(() => startOfWeek(new Date()), []);
 
@@ -797,7 +797,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
      donc aucun état « en pause » à gérer ici. */
   const { events: economicEvents } = useEconomicCalendar(semaineCourante);
 
-  /* L'ENTRETIEN DE LA BOÎTE — une fois par jour et par appareil : les non
+  /* L'ENTRETIEN DE LA BOÎTE - une fois par jour et par appareil : les non
      lues expirées et les doublons sont archivés, l'historique lu de plus de
      90 jours est purgé. Voir `modules/notifications/policy.ts`. */
   useEffect(() => {
@@ -867,7 +867,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
             declaredMarkets,
           ),
           // Alimenté par les moteurs déterministes : Jarvis peut désormais
-          // signaler un progrès chiffré ou une règle qui échappe — sans appel
+          // signaler un progrès chiffré ou une règle qui échappe - sans appel
           // IA, donc sans coût et sans risque d'invention.
           mistakeTrends: computeBehavioral(trades)
             .rows.filter((r) => r.trend)
@@ -911,7 +911,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
        fait quinze minutes, donc aucun rappel ne peut être manqué, et une
        réévaluation ne coûte qu'un parcours de tableaux déjà en mémoire.
        Le journal de déduplication du jour garantit qu'un même rappel ne part
-       qu'une fois — voir `dispatchCodedNotifications`. */
+       qu'une fois - voir `dispatchCodedNotifications`. */
     const id = window.setInterval(() => void evaluer().catch(() => {}), 5 * 60_000);
     return () => window.clearInterval(id);
   }, [user?.id, accountsReady, tradesLoading, trades, stats, economicEvents, declaredMarkets]);
@@ -979,7 +979,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         ),
       );
 
-      // Intention & réflexion (Phase 0b) — écriture AU MIEUX, jamais bloquante.
+      // Intention & réflexion (Phase 0b) - écriture AU MIEUX, jamais bloquante.
       // Le trade est déjà enregistré : une capture qui échoue laisse un trade
       // parfaitement valide. On ne reécrit que ce que le trader a rempli.
       if (meta?.intent) {
@@ -989,14 +989,14 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         void saveTradeReflection(user.id, trade.id, meta.reflection).catch(() => {});
       }
 
-      // Rattachement à la séance du jour — AU MIEUX, et surtout après coup.
+      // Rattachement à la séance du jour - AU MIEUX, et surtout après coup.
       // Le trade est déjà enregistré à ce stade : s'il n'y a pas de séance
       // ouverte, ou si l'écriture échoue, il reste un trade parfaitement
       // valide. Le journal ne dépend jamais de la mécanique qui l'observe.
       void attachTradeToSession(user.id, trade.id, trade.date).catch(() => {});
 
       // All post-save side effects (analysis, discipline, notifications, AI
-      // hooks) run through the Automation Engine — no business logic here.
+      // hooks) run through the Automation Engine - no business logic here.
       const isNew = !snapshot.some((tr) => tr.id === trade.id);
       void (async () => {
         const balance =
@@ -1112,7 +1112,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // BACKTEST SYNCHRONISÉ PAR L'EXTENSION : dès que le trade clos arrive (temps
   // réel), le journal bascule sur son compte de backtest et son formulaire
   // s'ouvre, déjà rempli. 8 s d'attente : la capture de SORTIE arrive juste
-  // après la ligne — ouvrir avant la ferait perdre à l'enregistrement.
+  // après la ligne - ouvrir avant la ferait perdre à l'enregistrement.
   useEffect(
     () =>
       onTable("trades", (c) => {
@@ -1162,7 +1162,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     setEditingTrade(trade);
     setModalOpen(true);
   }, [linked, trades, modalOpen]);
-  // Stable — évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
+  // Stable - évite un nouveau nœud à chaque rendu (boucle `usePageActions`).
 
   /** Trois trades d'exemple : proposés à l'accueil et sur un tableau vide. */
   const loadExamples = useCallback(async () => {
@@ -1274,7 +1274,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         setTrades((prev) => [...saved, ...prev]);
         // Backfill: a multi-month CSV history should come with its monthly
         // reports. Generate every past month that has trades but no report
-        // yet — in-app only, never emailed. Fire-and-forget so the import
+        // yet - in-app only, never emailed. Fire-and-forget so the import
         // modal closes instantly.
         // Les rapports sont dans l'accès complet : le serveur les refuse en gratuit.
         if (canReports)
@@ -1310,7 +1310,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   );
 
   // Le réglage typographique de l'app CONNECTÉE (Inter à approche nulle,
-  // densité), modales comprises — d'où une classe sur `body`, retirée dès
+  // densité), modales comprises - d'où une classe sur `body`, retirée dès
   // qu'on retombe sur la vitrine. Voir `body.tv-app-type` dans `styles.css`.
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -1319,7 +1319,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     // règle la taille de base du document, que seule la racine porte.
     document.documentElement.classList.add("tv-app");
     // Les champs de l'app sont dessinés à la densité mobile (13,5 px). iOS
-    // zoome sur tout champ sous 16 px au moment de la saisie — un saut de
+    // zoome sur tout champ sous 16 px au moment de la saisie - un saut de
     // page en plein journal. `maximum-scale=1` coupe ce zoom automatique
     // (iOS laisse toujours le pincement à l'utilisateur) ; posé ici, il ne
     // touche que l'app connectée, jamais la vitrine.
@@ -1349,7 +1349,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
    *   • Sur `/`, la racine fournit la vitrine déjà chargée (`publicPage`) :
    *     plus de suspension, donc plus de trou. Ailleurs, le squelette public
    *     reste affiché le temps qu'elle arrive (`publicFallback`).
-   *   • Avec une session, l'écran d'attente reste — c'est un trader qui
+   *   • Avec une session, l'écran d'attente reste - c'est un trader qui
    *     arrive, et la vitrine serait le mauvais écran à lui montrer. */
   const showPublic = !isAuthenticated && (!loading || !hasLikelySession());
   // Le voile ne couvre que le rendu SERVEUR, jusqu'à ce que l'application
@@ -1384,7 +1384,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   }
 
   // First-time users get the onboarding; everyone else goes straight into the
-  // shell (no intermediate loading screen — the dashboard is visible as soon
+  // shell (no intermediate loading screen - the dashboard is visible as soon
   // as auth resolves; data streams in behind the already-painted frame).
   if (onboarding === "needed" && user) {
     return (
@@ -1402,7 +1402,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // squelette contextuel jusqu'à ce que les comptes soient prêts.
 
   return (
-    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — the
+    // h-dvh + overflow-hidden: the shell is exactly one viewport tall - the
     // barre du haut reste en place, le contenu défile dans <main>.
     <div
       className={cn(
@@ -1558,13 +1558,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
             </PageErrorBoundary>
           ) : (
             /* Comptes OU abonnement en chargement : le shell est peint, la
-               page attend sans squelette — et surtout aucune donnée peinte
+               page attend sans squelette - et surtout aucune donnée peinte
                avant de savoir LESQUELLES peindre (réelles ou démonstration). */
             <PageLoader key={page} />
           )}
         </PageActionsProvider>
       </main>
-      {/* Discreet review nudge — self-gating, never during an active flow */}
+      {/* Discreet review nudge - self-gating, never during an active flow */}
       <PageErrorBoundary label="trustpilot_prompt" resetKey={page}>
         <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
       </PageErrorBoundary>
@@ -1572,7 +1572,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
       <PageErrorBoundary label="live_status" resetKey={page}>
         <LiveStatus />
       </PageErrorBoundary>
-      {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
+      {/* Mobile : plus de bulle des sous-comptes en bas d'écran - le compte se
           choisit dans l'en-tête (`TopNav`), à côté de Jarvis. Les deux
           bulles réservaient 140 px sous chaque page. */}
       <PageErrorBoundary label="mobile_nav" resetKey={page}>
@@ -1583,7 +1583,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
           <AiAssistant trades={trades} page={page} />
         </Suspense>
       </PageErrorBoundary>
-      {/* Modales : la clé suit l'ouverture, la panne ferme la modale — la
+      {/* Modales : la clé suit l'ouverture, la panne ferme la modale - la
           rouvrir repart d'un état sain. */}
       <PageErrorBoundary
         label="trade_modal"
@@ -1676,7 +1676,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         </PageErrorBoundary>
       </Suspense>
 
-      {/* Passer Pro — la modale ouverte par chaque « Go Pro » (mur d'aperçu,
+      {/* Passer Pro - la modale ouverte par chaque « Go Pro » (mur d'aperçu,
           quota Jarvis, cadenas multi-comptes…). */}
       <PageErrorBoundary
         label="upgrade_modal"
@@ -1686,7 +1686,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
       </PageErrorBoundary>
 
-      {/* Confirmation d'abonnement — confettis + carte à l'arrivée. */}
+      {/* Confirmation d'abonnement - confettis + carte à l'arrivée. */}
       <PageErrorBoundary
         label="upgrade_success_overlay"
         resetKey={`upgrade-success-${showUpgradeSuccess}`}
@@ -1711,7 +1711,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
  *
  * L'onboarding est le premier écran d'un compte, et il était le seul monté
  * SANS frontière d'erreur : une panne de rendu y remontait jusqu'à la racine
- * — l'écran 500, à la seconde où le trader vient de s'inscrire. En cas de
+ * - l'écran 500, à la seconde où le trader vient de s'inscrire. En cas de
  * panne, on le signale et on laisse entrer dans l'application : réglages et
  * personnalisation restent accessibles depuis le profil, l'inscription n'est
  * jamais perdue.

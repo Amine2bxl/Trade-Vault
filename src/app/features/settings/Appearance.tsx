@@ -76,7 +76,7 @@ export default function Appearance() {
         </div>
       </ScrollArea>
       {/* `draft` : ouvert depuis « créer un thème », donc annulable pour de
-          vrai — la fenêtre supprime le thème si le trader renonce. */}
+          vrai - la fenêtre supprime le thème si le trader renonce. */}
       {studioId && <ThemeStudioModal themeId={studioId} draft onClose={() => setStudioId(null)} />}
     </PageContainer>
   );

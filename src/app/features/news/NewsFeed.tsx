@@ -55,7 +55,7 @@ export function ImpactBars({ impact, label }: { impact: EventImpact; label: stri
 }
 
 /**
- * LE FIL — une publication par ligne, groupées par jour.
+ * LE FIL - une publication par ligne, groupées par jour.
  *
  * L'heure, le titre, la devise et l'impact se lisent d'un coup d'œil ; les
  * valeurs (réel, prévu, précédent) suivent en petit dès qu'elles existent.

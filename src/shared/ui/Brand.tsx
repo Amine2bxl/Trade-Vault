@@ -1,11 +1,11 @@
 import { cn } from "./cn";
 
 /**
- * Le MOT de la marque — « TradeVault » écrit.
+ * Le MOT de la marque - « TradeVault » écrit.
  *
- * Le sigle est `LuneaSymbol` (l'ancien logo TradeVault, en chrome et
- * particules). Ici, seule la composition du nom : un seul mot, une seule
- * graisse.
+ * Le sigle est `TradeVaultSymbol` (le logo Liquid Chrome : T, V et barres
+ * en chrome brillant). Ici, seule la composition du nom : un seul mot, une
+ * seule graisse.
  */
 export function BrandWord({ className }: { className?: string }) {
   return (

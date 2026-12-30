@@ -20,7 +20,7 @@ import { CAUSAL_PHRASES } from "../src/modules/patterns/language";
 import type { Lang } from "../src/app/i18n/translations";
 
 /**
- * LA MISTAKE MAP — seuils et honnêteté.
+ * LA MISTAKE MAP - seuils et honnêteté.
  *
  * Les métriques viennent de `computeBehavioral` ; ce module vérifie que la
  * carte ne publie pas de chiffre dérivé sous `MIN_BUCKET_SAMPLE`, que le

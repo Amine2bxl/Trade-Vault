@@ -16,7 +16,7 @@ const LABEL: Record<Scene, TKey> = {
 };
 
 /**
- * LA PALETTE DE LA BARRE — les cinq environnements à un clic (D-027).
+ * LA PALETTE DE LA BARRE - les cinq environnements à un clic (D-027).
  *
  * Même geste que dans Apparence : survoler une vignette pose la scène sur
  * toute l'app sans rien enregistrer, la quitter rend la scène retenue,

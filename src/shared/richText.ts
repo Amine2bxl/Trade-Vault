@@ -1,5 +1,5 @@
 /**
- * NOTES MISES EN FORME — du texte simple qui sait porter du gras.
+ * NOTES MISES EN FORME - du texte simple qui sait porter du gras.
  *
  * Une note reste une chaîne : la recherche du journal, l'export CSV, l'import
  * et Jarvis la lisent sans rien savoir de la mise en forme. Le gras,
@@ -11,7 +11,7 @@
  *
  * Règles qui protègent les notes existantes et ce que le trader tape :
  *   • une marque ne s'ouvre que si elle se ferme sur la même ligne, avec du
- *     texte entre les deux — sinon c'est du texte (`R ++2`, `* puce`) ;
+ *     texte entre les deux - sinon c'est du texte (`R ++2`, `* puce`) ;
  *   • une marque tapée littéralement est échappée à l'écriture (`\*\*`) ;
  *   • `\` n'échappe que `\ * _ + =` : `C:\dossier` reste lisible.
  *

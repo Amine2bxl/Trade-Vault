@@ -44,7 +44,7 @@ interface TradeRow {
   external_id?: string | null;
   broker_account?: string | null;
   // Colonnes de la migration `data_integrity_provenance` (lot 1) : absentes
-  // tant qu'elle n'a pas tourné — `rowToTrade` les lit alors comme inconnues.
+  // tant qu'elle n'a pas tourné - `rowToTrade` les lit alors comme inconnues.
   source?: string | null;
   risk_source?: string | null;
   source_timezone?: string | null;
@@ -127,7 +127,7 @@ function tradeToRow(t: Trade, userId: string): TradeRow {
  * Faux dès qu'une écriture a prouvé que la base n'a pas encore les colonnes de
  * provenance (lot 1). Même prudence que les colonnes d'exécution : une
  * écriture qui nomme une colonne inexistante est refusée en entier ;
- * `writeTradeRows` retire alors ces colonnes et réessaie — le trade est
+ * `writeTradeRows` retire alors ces colonnes et réessaie - le trade est
  * enregistré, sa provenance simplement non persistée, jamais inventée plus
  * tard (`domain/tradeProvenance`).
  */
@@ -187,10 +187,10 @@ async function writeTradeRows(
  *
  * Une saisie manuelle n'en a aucune : ne pas les nommer du tout garde
  * l'écriture valable sur une base où la migration `broker_sync` n'a pas
- * encore tourné (PostgREST refuse une colonne inconnue — et l'application est
+ * encore tourné (PostgREST refuse une colonne inconnue - et l'application est
  * déployée AVANT ses migrations). Exception : `review_pending`, nommée dès que
  * l'état de relecture est connu (import broker ou CSV, enregistrement depuis
- * le formulaire) — la migration `broker_sync` est appliquée en production
+ * le formulaire) - la migration `broker_sync` est appliquée en production
  * (colonnes relevées en lecture seule le 28/10/2026), et l'omettre faisait
  * perdre l'état « à relire » des imports CSV.
  */
@@ -198,7 +198,7 @@ function executionColumns(t: Trade): Partial<TradeRow> {
   const row: Partial<TradeRow> = {};
   if (t.broker) {
     // Trade importé : son exécution est éditable dans le formulaire, et un
-    // champ VIDÉ doit s'écrire vide — omettre la colonne laissait l'upsert
+    // champ VIDÉ doit s'écrire vide - omettre la colonne laissait l'upsert
     // conserver l'ancienne valeur du broker.
     row.quantity = t.quantity ?? null;
     row.entry_price = t.entryPrice ?? null;
@@ -217,7 +217,7 @@ function executionColumns(t: Trade): Partial<TradeRow> {
   }
   // L'état « à relire » s'écrit pour TOUT import, pas seulement broker : un CSV
   // importé (`reviewPending: true`) repartait sans la colonne, donc relu à la
-  // relecture suivante de la base — sa qualité et sa confiance par défaut, son
+  // relecture suivante de la base - sa qualité et sa confiance par défaut, son
   // risque et ses heures non vérifiés redevenaient des observations. Un trade
   // enregistré depuis le formulaire porte `false` explicite : c'est l'avoir relu.
   if (t.broker || t.reviewPending !== undefined) row.review_pending = !!t.reviewPending;
@@ -241,7 +241,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
     // Écrire `getActiveAccountId()` sans condition était un bug de données :
     // à chaque MODIFICATION, le trade était réaffecté au compte sélectionné à
     // cet instant. Modifier une note sur un trade du compte « Prop » depuis le
-    // compte « Perso » le faisait disparaître du premier — et la migration des
+    // compte « Perso » le faisait disparaître du premier - et la migration des
     // captures d'écran, qui réécrit chaque trade concerné, pouvait déplacer un
     // lot entier d'un coup.
     account_id: t.accountId ?? getActiveAccountId() ?? null,
@@ -271,7 +271,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
 // ── Trades ──
 
 /**
- * `*` et NON une liste de colonnes — la leçon déjà apprise sur `accounts`
+ * `*` et NON une liste de colonnes - la leçon déjà apprise sur `accounts`
  * (voir `loadAccounts`) : nommer une colonne qui n'existe pas encore fait
  * échouer la requête ENTIÈRE, et le journal se vide. Les colonnes d'exécution
  * (`quantity`, `broker`…) arrivent par une migration qui tourne APRÈS le
@@ -283,7 +283,7 @@ const TRADE_COLS = "*";
 /**
  * Taille d'une page de lecture.
  *
- * PostgREST plafonne toute réponse à `db.max_rows` — 1 000 chez Supabase. On
+ * PostgREST plafonne toute réponse à `db.max_rows` - 1 000 chez Supabase. On
  * demande donc explicitement des pages de 1 000 et on les enchaîne, au lieu de
  * demander « tout » et de recevoir silencieusement les mille premiers.
  */
@@ -305,14 +305,14 @@ const READ_HARD_CAP = 50_000;
  * La requête n'avait aucune borne, et `limit`/`offset` n'étaient passés par
  * aucun appelant. Or une requête PostgREST sans borne n'est pas « sans
  * limite » : elle est tronquée à `db.max_rows` (1 000). Un trader avec plus de
- * mille trades voyait donc, SANS AUCUN SIGNAL, un historique amputé — et tout
+ * mille trades voyait donc, SANS AUCUN SIGNAL, un historique amputé - et tout
  * ce que le produit calcule dessus (win rate, expectancy, drawdown, edge par
  * session, Monte-Carlo) était faux, silencieusement, pour ses meilleurs
  * clients. Les pages s'enchaînent maintenant jusqu'à épuisement.
  *
  * Le produit a BESOIN de l'historique complet : chaque moteur statistique
  * raisonne sur l'ensemble. Paginer vers l'interface changerait les chiffres,
- * ce n'est donc pas ce qui est fait ici — on garantit seulement que « tout »
+ * ce n'est donc pas ce qui est fait ici - on garantit seulement que « tout »
  * veut bien dire tout.
  *
  * `accountId` est passé EXPLICITEMENT et non lu depuis l'état de module : voir
@@ -386,7 +386,7 @@ export async function importTrades(
   let failed = 0;
   // Vrai dès qu'une ligne a été refusée par la limite mensuelle de l'offre.
   // À distinguer d'un échec technique : ce n'est pas une panne, c'est le
-  // produit qui dit non — et l'interface doit proposer l'offre supérieure au
+  // produit qui dit non - et l'interface doit proposer l'offre supérieure au
   // lieu d'afficher « 490 trades ont échoué ».
   let planLimitReached = false;
   // La limite gratuite se compte PAR MOIS de trade : un mois plein n'empêche
@@ -464,7 +464,7 @@ export async function deleteAllTrades(userId: string): Promise<void> {
 
   // PAGINÉ, pour la même raison que la lecture de l'historique : sans
   // `.range()`, PostgREST s'arrête à `db.max_rows` (mille) SANS erreur. Les
-  // lignes, elles, étaient toutes supprimées ensuite — les captures d'écran
+  // lignes, elles, étaient toutes supprimées ensuite - les captures d'écran
   // des trades au-delà du millième restaient donc dans le bucket, orphelines,
   // définitivement. Ce n'est pas seulement de l'espace perdu : ce sont les
   // images d'un journal que le trader vient d'effacer.

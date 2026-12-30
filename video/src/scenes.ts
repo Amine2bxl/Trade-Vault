@@ -1,6 +1,6 @@
 /* ★ LE FICHIER DE MONTAGE ★
    Tout ce qui se change sans toucher à l'animation est ici : l'ordre des plans,
-   leur temps de départ et leur durée (en TEMPS — 1 temps = 0,5 s à 120 BPM),
+   leur temps de départ et leur durée (en TEMPS - 1 temps = 0,5 s à 120 BPM),
    la capture, le cadrage, le texte, les surlignages. La musique et les SFX
    (scripts/audio.ts) et TIMECODES.md se recalculent depuis ce fichier. */
 import type { Flash, Scene } from "./types";
@@ -14,7 +14,7 @@ const rows = (from: number, step: number) => {
 
 export const SCENES: Scene[] = [
   {
-    // L'ACCROCHE — le produit est là dès la frame 1, mais éteint : c'est le problème.
+    // L'ACCROCHE - le produit est là dès la frame 1, mais éteint : c'est le problème.
     id: "hook",
     beat: 0,
     len: 4,
@@ -33,7 +33,7 @@ export const SCENES: Scene[] = [
     ],
   },
   {
-    // LA RÉPONSE — l'écran s'allume sur le temps 4, puis recule en composition de héros LP.
+    // LA RÉPONSE - l'écran s'allume sur le temps 4, puis recule en composition de héros LP.
     id: "dashboard",
     beat: 4,
     len: 4,
@@ -148,7 +148,7 @@ export const SCENES: Scene[] = [
   },
 ];
 
-/** LE MONTAGE — un écran par double-croche, du temps 32 jusqu'au silence. */
+/** LE MONTAGE - un écran par double-croche, du temps 32 jusqu'au silence. */
 export const MONTAGE = {
   beat: 32,
   step: 0.25,

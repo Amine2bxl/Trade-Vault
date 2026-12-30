@@ -2,28 +2,28 @@ import { useEffect, useRef, useState } from "react";
 import MarkdownAnswer from "@/app/components/MarkdownAnswer";
 
 /**
- * TypedAnswer — la réponse de Jarvis S'ÉCRIT sous les yeux du trader.
+ * TypedAnswer - la réponse de Jarvis S'ÉCRIT sous les yeux du trader.
  *
  * Le serveur rend la réponse d'un bloc, une fois la réflexion terminée. La
  * poser d'un coup donnait un échange « question → pavé » : un formulaire, pas
  * une conversation. Ici le texte se dévoile mot à mot, au rythme d'une
  * écriture rapide, et le Markdown se met en forme au fil de l'eau.
  *
- * L'ÉCRITURE CODÉE : les derniers mots arrivés se « décodent » — leurs
+ * L'ÉCRITURE CODÉE : les derniers mots arrivés se « décodent » - leurs
  * lettres et leurs chiffres défilent un instant en glyphes au hasard, puis
  * se posent, sous un curseur de terminal. Seuls les lettres et les chiffres
  * changent : la ponctuation et le Markdown restent intacts, la mise en forme
  * ne saute pas.
  *
  * Trois garde-fous :
- *  • la durée est BORNÉE (≈ 0,5 s à 2,6 s selon la longueur) — un long rapport
+ *  • la durée est BORNÉE (≈ 0,5 s à 2,6 s selon la longueur) - un long rapport
  *    ne doit pas faire attendre dix secondes ce qui est déjà là ;
  *  • le bouton fixe sous le fil l'affiche en entier, tout de suite ;
  *  • `prefers-reduced-motion` : aucune animation, le texte arrive entier.
  */
 
 /** 20 avancées par seconde : l'œil lit une écriture fluide, et chaque avancée
- *  re-analyse le Markdown — à 30 par seconde, c'était du temps de rendu perdu. */
+ *  re-analyse le Markdown - à 30 par seconde, c'était du temps de rendu perdu. */
 const TICK_MS = 50;
 /** Rythme d'une écriture rapide qu'on voit se décoder, borné des deux côtés :
  *  une phrase ne passe pas en un éclair, un rapport n'attend pas trois
@@ -93,7 +93,7 @@ export default function TypedAnswer({
   onDone,
 }: {
   content: string;
-  /** Appelé à chaque avancée — sert à garder le fil collé en bas. */
+  /** Appelé à chaque avancée - sert à garder le fil collé en bas. */
   onProgress?: () => void;
   onDone?: () => void;
 }) {

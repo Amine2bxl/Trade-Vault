@@ -21,7 +21,7 @@ import {
  * Tout le contexte de Jarvis vient du client : le serveur ne relit pas les
  * trades. La validation Zod est donc le SEUL endroit qui décide combien un
  * compte authentifié peut faire dépenser en une requête. Ces tests exécutent
- * les schémas réels — ce sont des fonctions pures, il n'y a rien à simuler.
+ * les schémas réels - ce sont des fonctions pures, il n'y a rien à simuler.
  */
 
 const trade = (over: Partial<z.input<typeof TradeSummarySchema>> = {}) => ({
@@ -37,7 +37,7 @@ const trade = (over: Partial<z.input<typeof TradeSummarySchema>> = {}) => ({
   ...over,
 });
 
-describe("notes de trade — le champ qui portait tout le risque", () => {
+describe("notes de trade - le champ qui portait tout le risque", () => {
   test("une note de taille normale passe", () => {
     expect(
       TradeSummarySchema.safeParse(trade({ notes: "Entrée sur retest, sortie au TP." })).success,
@@ -56,7 +56,7 @@ describe("notes de trade — le champ qui portait tout le risque", () => {
 
   test("l'ancien plafond de 10 000 caractères ne passe plus", () => {
     // 500 trades × 10 000 caractères, c'était cinq mégaoctets de texte pour une
-    // seule question — de l'ordre du million de tokens d'entrée, soixante fois
+    // seule question - de l'ordre du million de tokens d'entrée, soixante fois
     // par heure et par compte.
     expect(TradeSummarySchema.safeParse(trade({ notes: "x".repeat(10_000) })).success).toBe(false);
   });
@@ -79,7 +79,7 @@ describe("notes de trade — le champ qui portait tout le risque", () => {
 });
 
 describe("profondeur d'historique", () => {
-  test("cinq cents trades restent acceptés — c'est une décision produit", () => {
+  test("cinq cents trades restent acceptés - c'est une décision produit", () => {
     // Réduire ce nombre changerait ce sur quoi le coach raisonne. Le coût est
     // réglé par la taille des notes et le plafond global, pas en amputant
     // l'historique.
@@ -139,7 +139,7 @@ describe("plafond GLOBAL d'octets", () => {
 
   test("un contexte trop gros est REFUSÉ, pas tronqué en silence", () => {
     // Tronquer ferait raisonner le coach sur des données amputées sans que
-    // personne ne le sache — un coach qui affirme « tu n'as jamais tradé le
+    // personne ne le sache - un coach qui affirme « tu n'as jamais tradé le
     // lundi » parce que les lundis ont été coupés est pire qu'une erreur.
     const payload = {
       trades: Array.from({ length: AI_LIMITS.trades }, () =>
@@ -171,7 +171,7 @@ describe("plafond GLOBAL d'octets", () => {
 
   test("la taille est mesurée en OCTETS UTF-8, pas en caractères", () => {
     // « é » compte pour deux octets. Mesurer avec `.length` sous-estimerait le
-    // coût réel d'un contexte en français — la langue par défaut du produit.
+    // coût réel d'un contexte en français - la langue par défaut du produit.
     const accented = { trades: [trade({ notes: "é".repeat(1000) })] };
     const ascii = { trades: [trade({ notes: "e".repeat(1000) })] };
     expect(contextByteSize(accented)).toBeGreaterThan(contextByteSize(ascii));

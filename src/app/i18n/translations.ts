@@ -112,7 +112,7 @@ const en = {
   // Profile
   "profile.language": "Language",
   "settings.currency": "Currency",
-  "settings.currencyHint": "Every amount is shown in this currency — labelled, not converted.",
+  "settings.currencyHint": "Every amount is shown in this currency - labelled, not converted.",
   "settings.monthlyTarget": "Monthly target",
   "settings.monthlyTargetHint":
     "Return you aim for each month, in % of the account. Tracked by the copilot.",
@@ -152,13 +152,13 @@ const en = {
   "billing.accessUntil": "Access until",
   "billing.perMonth": "/ month",
   "billing.perYear": "/ year",
-  "billing.err.alreadyLifetime": "You already own the lifetime license — nothing to pay.",
+  "billing.err.alreadyLifetime": "You already own the lifetime license - nothing to pay.",
   "billing.err.alreadySubscribed": "Your monthly plan is already active.",
   "billing.err.unavailable":
     "Payment is unavailable for a moment. Please try again in a few minutes.",
   "billing.err.invalidPromo": "This promo code isn't valid.",
   "billing.err.signedOut": "Your session has expired. Sign in again to continue.",
-  "billing.err.noCustomer": "No payment account yet — your first purchase creates it.",
+  "billing.err.noCustomer": "No payment account yet - your first purchase creates it.",
   "billing.err.generic": "Payment couldn't start. Please try again.",
   "subpage.included": "Everything is included",
   "subpage.trust": "Secure payment by Stripe · Your data stays exportable",
@@ -199,7 +199,7 @@ const en = {
   "sub.renewStopped": "Stopped",
   "sub.renewManual": "Manual",
   "sub.renewAuto": "Automatic",
-  // Plan cards — the landing's offer, rendered inside the app
+  // Plan cards - the landing's offer, rendered inside the app
   "profile.redoOnboarding": "Redo onboarding tutorial",
   "profile.deleteAllTrades": "Delete all trades",
 
@@ -379,7 +379,7 @@ const en = {
   "inbox.loadError": "Could not load notifications.",
   "screenshot.unavailable": "Screenshot unavailable",
   "liveStatus.offline":
-    "You're offline — changes from your other devices will show up when you reconnect.",
+    "You're offline - changes from your other devices will show up when you reconnect.",
   "liveStatus.connecting": "Reconnecting live sync…",
   "studio.newTheme": "Create a theme",
   "studio.editTheme": "Edit theme",
@@ -417,7 +417,7 @@ const en = {
   "studio.lowContrast":
     "Low contrast: text may be hard to read on this background. Try a lighter text or a darker background.",
   "studio.pnlNote":
-    "Profit and loss keep their green and red whatever the theme — a gain never takes the accent colour.",
+    "Profit and loss keep their green and red whatever the theme - a gain never takes the accent colour.",
   "studio.previewKpi": "Profit factor",
   "studio.previewButton": "New trade",
   "studio.previewBody": "Your journal, your analytics and Jarvis will use these colours.",
@@ -474,7 +474,7 @@ const en = {
   "inbox.later": "Later",
   "inbox.ctaDefault": "Open",
   "inbox.planDefault":
-    "Keep logging your trades — Jarvis reviews every session and flags what matters.",
+    "Keep logging your trades - Jarvis reviews every session and flags what matters.",
   "appearance.presets": "Presets",
   "appearance.yours": "Your themes",
   "appearance.new": "New theme",
@@ -543,7 +543,7 @@ const en = {
   "missed.seeLeak": "See these setups",
   "missed.reason.other": "Not specified",
 
-  // Jarvis — the single AI (coaching page)
+  // Jarvis - the single AI (coaching page)
 
   // Jarvis coaching center
   "jarvis.conversation": "Conversation",
@@ -579,12 +579,12 @@ const en = {
   "jarvis.voice.listening": "Listening",
   "jarvis.voice.thinking": "Jarvis is thinking",
   "jarvis.voice.speaking": "Jarvis is speaking",
-  "jarvis.voice.hint": "Speak naturally — say “stop” to end.",
+  "jarvis.voice.hint": "Speak naturally - say “stop” to end.",
   "jarvis.voice.end": "End",
   "jarvis.voice.orbSend": "Send now",
   "jarvis.voice.orbInterrupt": "Interrupt Jarvis",
   "jarvis.voice.denied":
-    "Microphone access was refused — allow it in your browser to talk to Jarvis.",
+    "Microphone access was refused - allow it in your browser to talk to Jarvis.",
   "assistant.empty": "Ask me anything.",
   "assistant.open": "Open Jarvis",
   "assistant.clear": "Clear conversation",
@@ -616,10 +616,10 @@ const en = {
   "credits.plan.elite": "License",
   "credits.left": "{n}/{max} today",
   "credits.reset": "Resets at midnight",
-  "credits.freePitch": "Full access — monthly or lifetime — unlocks every Jarvis feature.",
-  "credits.exhaustedPro": "Today's 20 analyses are used — back at midnight.",
+  "credits.freePitch": "Full access - monthly or lifetime - unlocks every Jarvis feature.",
+  "credits.exhaustedPro": "Today's 20 analyses are used - back at midnight.",
   "credits.upgradePro": "See what's included",
-  "credits.upgrade": "Unlock LUNEA",
+  "credits.upgrade": "Unlock TradeVault",
   "credits.exhausted": "No analyses left today",
   "credits.exhaustedBody": "Each message is one analysis. Your count resets at midnight.",
 
@@ -665,7 +665,7 @@ const en = {
   "dashboard.periodAria": "Cumulative P&L period",
   "dashboard.pLongAll": "All time",
   "dashboard.periodTrades": "{n} [trade|trades]",
-  // Dashboard Liquid (maquette v1) — périodes calendaires et widgets.
+  // Dashboard Liquid (maquette v1) - périodes calendaires et widgets.
   "dashboard.pDay": "Day",
   "dashboard.pWeek": "Week",
   "dashboard.pMonth": "Month",
@@ -730,14 +730,14 @@ const en = {
   "sort.bestPnl": "Best P&L",
   "sort.worstPnl": "Worst P&L",
   "sort.highestR": "Highest R",
-  "sort.symbol": "Symbol A–Z",
+  "sort.symbol": "Symbol A-Z",
   "chart.breakEven": "Start",
   "dashboard.bestTrade": "Best trade",
   "dashboard.recentTrades": "Recent trades",
   "dashboard.riskSuffix": "risk",
   "dashboard.avgRR": "Avg realized R",
 
-  // Dashboard — Copilot block (Edge Score, rule of the day, objective)
+  // Dashboard - Copilot block (Edge Score, rule of the day, objective)
   "copilot.objTitle": "Monthly objective",
   "copilot.objNone": "Set my monthly target",
 
@@ -772,7 +772,7 @@ const en = {
   "calendar.weekPnl": "Week P&L",
   "calendar.weekTrades": "Trades",
   "calendar.outsideMonth": "outside this month",
-  "calendar.outsideMonthNote": "Neighbouring month — shown for context, not counted in this month.",
+  "calendar.outsideMonthNote": "Neighbouring month - shown for context, not counted in this month.",
 
   // Analytics
   "analytics.noTrades": "Add trades to see analytics",
@@ -806,7 +806,7 @@ const en = {
   "mistakes.noMistakesGreat": "No mistakes flagged in this period.",
   "mistakes.defaultTip": "Focus on reducing this mistake.",
 
-  // Mistakes — the correction plan. Three lanes, taken from what a trader
+  // Mistakes - the correction plan. Three lanes, taken from what a trader
   // actually needs from this page: what to stop dead, what to work on, and
   // what they have already dropped.
   "mistakes.planTitle": "Correction plan",
@@ -832,7 +832,7 @@ const en = {
   "mistakes.families": "Where it comes from",
   "mistakes.afterLoss": "Right after a loss",
   "mistakes.afterLossBody":
-    "{a}% of the trades that follow a loss carry a mistake — against {b}% of the others.",
+    "{a}% of the trades that follow a loss carry a mistake - against {b}% of the others.",
   "mistakes.afterLossFlat": "Trades that follow a loss carry no more mistakes than the others.",
   "mistakes.observed": "Observed over {n} [trade|trades]. An association, not a cause.",
   "mistakes.rankingSub": "Each mistake you ticked, with its count and the P&L of those trades.",
@@ -917,7 +917,7 @@ const en = {
   "tradeDetail.noChart": "No chart saved for this trade",
   "tradeDetail.tradeCountSuffix": "trade",
   "tradeDetail.tradesCountSuffix": "trades",
-  // TradeDetail — intent / reflection / résultat (Phase 0b Step 6I)
+  // TradeDetail - intent / reflection / résultat (Phase 0b Step 6I)
   "tradeDetail.intentFlow": "Intent → execution → result",
   "tradeDetail.intent": "BEFORE",
   "tradeDetail.reflection": "AFTER",
@@ -945,7 +945,7 @@ const en = {
   "push.enabled": "Push notifications enabled",
   "push.disabled": "Push notifications disabled",
   "push.sendTest": "Send test notification",
-  "push.testTitle": "LUNEA test 🔔",
+  "push.testTitle": "TradeVault test 🔔",
   "push.testBody": "Push notifications are working perfectly.",
   "push.testSent": "Test notification sent!",
   "push.testNoSub": "No active subscription on this device.",
@@ -963,13 +963,13 @@ const en = {
   "push.catGoalsHint": "Goal reached, milestone, streak.",
   "push.catJarvisHint": "Weekly review, progress and patterns Jarvis measured.",
   "push.deviceTitle": "On this device",
-  "push.eliteTitle": "Push alerts — lifetime license",
+  "push.eliteTitle": "Push alerts - lifetime license",
   "push.eliteBody": "Alerts on your phone, even with the app closed.",
   "push.hint": "You can disable notifications anytime from this screen or your system settings.",
   "push.iosInstallTitle": "Install the app first",
   "push.iosStep1": "Tap the Share button in Safari",
   "push.iosStep2": 'Scroll down and tap "Add to Home Screen"',
-  "push.iosStep3": "Open LUNEA from your home screen",
+  "push.iosStep3": "Open TradeVault from your home screen",
 
   // Dashboard v2
   "dashboard.noTradesInPeriod": "No trades in this period",
@@ -1200,7 +1200,7 @@ const en = {
   "import.confirmSafe": "Nothing already in your journal is modified or deleted.",
   "import.confirmBtn": "Confirm import",
   "import.failedRows":
-    "{n} [trade|trades] could not be saved. Your existing journal is untouched — you can retry with the same file, duplicates will be skipped.",
+    "{n} [trade|trades] could not be saved. Your existing journal is untouched - you can retry with the same file, duplicates will be skipped.",
   "import.errTooLarge": "This file is too large (max 10 MB). Split your export into several files.",
   "import.errNotCsv":
     "This file is neither a CSV nor a MetaTrader HTML report. Export your history in one of these formats.",
@@ -1208,11 +1208,11 @@ const en = {
     "No closed trade found on this page. Choose the HTML report of your MetaTrader account history.",
   "import.errEmpty": "This file is empty.",
   "import.errNoHeaders":
-    "No readable data found — the file needs a header row and at least one trade.",
+    "No readable data found - the file needs a header row and at least one trade.",
   "import.errUnreadable":
     "This file could not be read. It may be corrupted or use an unsupported encoding.",
 
-  // Mistakes — behavioral analytics
+  // Mistakes - behavioral analytics
   "mistakes.weeklySlope": "Weekly occurrences (last 8 weeks)",
   "mistakes.trendWindow": "vs previous 30 days",
   "mistakes.adherence": "Rule adherence",
@@ -1221,7 +1221,7 @@ const en = {
   "mistakes.weeklyTrend": "Weekly trend",
   "mistakes.incidents": "Incidents",
 
-  // Nav v2 — grouped sidebar + new pages
+  // Nav v2 - grouped sidebar + new pages
   "nav.news": "Economic calendar",
   "nav.seasonality": "Seasonality",
   "nav.calculator": "Lot size calculator",
@@ -1255,7 +1255,7 @@ const en = {
   "seasonality.mineVsSeason": "Your P&L by month vs the season",
   "seasonality.mineAligned": "With the season {n}/{total} [month|months]",
   "seasonality.assetDisclaimer":
-    "Historical seasonal averages (multi-year) — an indicative bias, not a live feed or a forecast. Not investment advice.",
+    "Historical seasonal averages (multi-year) - an indicative bias, not a live feed or a forecast. Not investment advice.",
   "seasonality.thisMonth": "This month",
   "seasonality.win": "win",
   "seasonality.annualBias": "Annual bias",
@@ -1310,7 +1310,7 @@ const en = {
   "settings.deleteAccountSub": "Permanently erase your account and all its data",
   "settings.deleteAccountTitle": "Delete your account?",
   "settings.deleteAccountBody":
-    "This erases your account, every trade, screenshot and setting — forever. It cannot be undone.",
+    "This erases your account, every trade, screenshot and setting - forever. It cannot be undone.",
   "settings.deleteAccountConfirm": "Type DELETE to confirm",
   "settings.deleteAccountCta": "Delete my account forever",
   "settings.deleting": "Deleting…",
@@ -1359,11 +1359,11 @@ const en = {
   "chk.lockedAt": "Locked at {time}",
   "chk.changed": "changed {n}×",
   "chk.trades": "Trades",
-  "chk.readyLine": "Window open — wait for your zone.",
-  "chk.blockObservation": "Observation day — no entry.",
-  "chk.blockMax": "Max trades reached — session over.",
-  "chk.blockLosses": "Loss limit reached ({n}) — session over.",
-  "chk.blockWindow": "Window closed — opens at {time}.",
+  "chk.readyLine": "Window open - wait for your zone.",
+  "chk.blockObservation": "Observation day - no entry.",
+  "chk.blockMax": "Max trades reached - session over.",
+  "chk.blockLosses": "Loss limit reached ({n}) - session over.",
+  "chk.blockWindow": "Window closed - opens at {time}.",
   "chk.wantEntry": "I want to enter",
   "chk.yes": "Yes",
   "chk.no": "No",
@@ -1427,11 +1427,11 @@ const en = {
   "chk.memTopBreach": "Most frequent slip: {breach}",
   "chk.winLeft": "Window open · {left} left (until {time})",
   "chk.winEnded": "Window over · {time}",
-  "chk.blockWindowEnded": "Window over at {time} — session over.",
+  "chk.blockWindowEnded": "Window over at {time} - session over.",
   "chk.leadBefore": "{min} min before the open",
   "chk.leadAfter": "after the open",
   "chk.setEnd": "End",
-  "chk.setNoEnd": "No end — open until midnight",
+  "chk.setNoEnd": "No end - open until midnight",
   "chk.offScale": "off scale",
   "chk.ladder": "Plan map",
   "chk.fNarrative": "why",
@@ -1521,7 +1521,7 @@ const en = {
   "news.impactMedium": "Medium",
   "news.impactLow": "Low",
   "news.notice":
-    "Times shown in your local timezone. Events tagged “approx.” follow a recurring schedule — confirm exact dates with the official source.",
+    "Times shown in your local timezone. Events tagged “approx.” follow a recurring schedule - confirm exact dates with the official source.",
   "news.today": "Today",
   /* Ces quatre libelles etaient ECRITS EN DUR EN FRANCAIS dans
      `EconomicNews.tsx`, au milieu d'une interface dont la langue par defaut
@@ -1549,9 +1549,9 @@ const en = {
   "news.timezone": "Times in {zone}",
   "news.updated": "Updated {value}",
   "news.updatedNever": "Awaiting first sync",
-  "news.staleWarning": "The source hasn't answered for a while — showing data last synced {value}.",
+  "news.staleWarning": "The source hasn't answered for a while - showing data last synced {value}.",
   "news.fallbackWarning":
-    "Live calendar unavailable — showing the built-in recurring schedule, times are indicative.",
+    "Live calendar unavailable - showing the built-in recurring schedule, times are indicative.",
   "news.justNow": "just now",
   "news.minutesAgo": "{value} min ago",
   "news.hoursAgo": "{value} h ago",
@@ -1567,7 +1567,7 @@ const en = {
   "account.deleteWarn1":
     "All trades, stats and history of this account will be permanently deleted. This cannot be undone.",
   "account.deleteWarn2":
-    "Last chance — this permanently erases the account and everything in it. Are you absolutely sure?",
+    "Last chance - this permanently erases the account and everything in it. Are you absolutely sure?",
   "account.deleteStep1Cta": "I understand, continue",
   "account.deleteStep2Cta": "Delete permanently",
   "account.new": "New account",
@@ -1598,7 +1598,7 @@ const en = {
   "mistakes.tipPrematureExit":
     "Trust your plan. Move your stop to breakeven instead of closing. Let the trade work.",
   "mistakes.tipHolding":
-    "Set clear profit targets before entering. When price hits your target — exit.",
+    "Set clear profit targets before entering. When price hits your target - exit.",
   "mistakes.tipSize": "Risk no more than 1-2% per trade. If you're sweating, your size is too big.",
   "mistakes.tipIgnoredPlan": "Write your plan before the market opens. Follow it mechanically.",
   "mistakes.tipChased": "Wait for pullbacks. If price already moved 2R without you, let it go.",
@@ -1608,7 +1608,7 @@ const en = {
 
   // Public landing page
 
-  // Public landing v2 — hero and CTA sections
+  // Public landing v2 - hero and CTA sections
 
   // Monthly reports
   "reports.empty": "No reports yet",
@@ -1711,7 +1711,7 @@ const en = {
   "edge.holdout.not_confirmed": "not confirmed",
   "edge.holdout.insufficient_holdout": "too few trades",
   "edge.oos":
-    "Selected on the earliest 60% of sessions — validation: {validation}; holdout: {holdout} (n={n})",
+    "Selected on the earliest 60% of sessions - validation: {validation}; holdout: {holdout} (n={n})",
   "edge.empty": "No trade has a known value for this dimension.",
   "ledger.title": "Cash flows & balances",
   "ledger.intro":
@@ -1758,7 +1758,7 @@ const en = {
   "reports.final": "Final report",
   "reports.progressDays": "Day {d} of {n} · data through {date}",
   "reports.provisionalNote":
-    "Month in progress — these figures are provisional and will keep changing until the month closes.",
+    "Month in progress - these figures are provisional and will keep changing until the month closes.",
   "reports.pickMonth": "Choose a month",
   "reports.coverAccount": "Account",
   "reports.coverPeriod": "Period",
@@ -1810,11 +1810,11 @@ const en = {
   "recal.rowRiskPct": "Risk %",
   "recal.safeTitle": "Your original data is preserved",
   "recal.safeBody":
-    "Only the trades encoded BEFORE this moment are converted, once. Everything you add or edit afterwards is untouched — the journal works exactly as before. Each converted trade keeps the factor applied, so going back is exact.",
+    "Only the trades encoded BEFORE this moment are converted, once. Everything you add or edit afterwards is untouched - the journal works exactly as before. Each converted trade keeps the factor applied, so going back is exact.",
   "recal.safeBehaviour":
     "Ratios (R multiple, risk %) and behaviour (mistakes, rule adherence, checklists) are never altered: only the monetary amounts change.",
   "recal.goalsNote":
-    "Goals expressed as an amount (capital target) are not converted — they belong to your plan, not to one account. Check yours after recalibrating.",
+    "Goals expressed as an amount (capital target) are not converted - they belong to your plan, not to one account. Check yours after recalibrating.",
   "recal.confirm": "Recalibrate",
   "recal.reset": "Back to original",
   "recal.done": "{n} [trade|trades] converted to the new scale.",
@@ -1823,9 +1823,9 @@ const en = {
   "settings.reports": "Monthly reports",
 
   // Trustpilot review prompt
-  "trustpilot.title": "Enjoying LUNEA?",
+  "trustpilot.title": "Enjoying TradeVault?",
   "trustpilot.body":
-    "A quick Trustpilot review helps other traders find us — and keeps everything free.",
+    "A quick Trustpilot review helps other traders find us - and keeps everything free.",
   "trustpilot.cta": "Leave a review",
   "trustpilot.never": "No thanks",
 
@@ -1837,7 +1837,7 @@ const en = {
   // Demo / example trades
   "journal.exampleBadge": "Example",
   "journal.exampleNote":
-    "Example trade inserted by the demo — edit or delete it whenever you like.",
+    "Example trade inserted by the demo - edit or delete it whenever you like.",
   "cluster.fomo": "Impatience",
   "cluster.planViolation": "Plan not followed",
   "cluster.risk": "Risk management",
@@ -1924,7 +1924,7 @@ const en = {
   "transfer.loading": "Loading trades…",
   "transfer.alreadyCopied": "All trades in this period have already been copied to this account.",
   "transfer.preparing": "Preparing the transfer…",
-  "transfer.failed": "Transfer failed — nothing was lost, try again.",
+  "transfer.failed": "Transfer failed - nothing was lost, try again.",
   "transfer.proCta": "Transfer with the license",
   "transfer.proNote": "Transfers between accounts are part of the lifetime license.",
   "recal.short": "Recalibrate",
@@ -1948,7 +1948,7 @@ const en = {
   "brokers.envLive": "Live",
   "brokers.envDemo": "Demo",
   "brokers.envHint":
-    "LUNEA keeps the environment that holds your accounts (prop firm accounts usually run on Demo). Change it only if you know you need to.",
+    "TradeVault keeps the environment that holds your accounts (prop firm accounts usually run on Demo). Change it only if you know you need to.",
   "brokers.journalInto": "Journal into",
   "brokers.chooseAccount": "Choose an account…",
   "brokers.defaultRisk": "Default risk per trade",
@@ -1958,48 +1958,48 @@ const en = {
   "brokers.never": "never",
   "brokers.syncNow": "Sync now",
   "brokers.syncedNew": "{n} new [trade|trades] imported",
-  "brokers.syncedNothing": "Up to date — no new closed trade.",
+  "brokers.syncedNothing": "Up to date - no new closed trade.",
   "brokers.pause": "Pause sync",
   "brokers.resume": "Resume sync",
   "brokers.disconnect": "Disconnect",
   "brokers.disconnectConfirm": "Disconnect this Tradovate login?",
   "brokers.disconnectDetail":
-    "LUNEA's access token is deleted. Trades already imported stay in your journal. You can also revoke access from your Tradovate account.",
+    "TradeVault's access token is deleted. Trades already imported stay in your journal. You can also revoke access from your Tradovate account.",
   "brokers.statusActive": "Active",
   "brokers.statusPaused": "Paused",
   "brokers.statusError": "Action needed",
   "brokers.accountsTitle": "Accounts on this login",
-  "brokers.accountsEmpty": "No account found yet — sync to load them.",
+  "brokers.accountsEmpty": "No account found yet - sync to load them.",
   "brokers.syncThis": "Sync",
   "brokers.unmappedHint":
-    "Choose a LUNEA account for each broker account — nothing is imported until you do.",
+    "Choose a TradeVault account for each broker account - nothing is imported until you do.",
   "brokers.importedElsewhere": "{n} [trade|trades] imported into another account.",
   "brokers.err.crypto": "Broker sync is not configured on the server (encryption key missing).",
-  "brokers.err.oauth": "Tradovate sign-in isn't open on LUNEA yet. Nothing to set up on your side.",
+  "brokers.err.oauth": "Tradovate sign-in isn't open on TradeVault yet. Nothing to set up on your side.",
   "brokers.err.rateLimited":
-    "Tradovate is limiting connection attempts — wait a minute and try again.",
+    "Tradovate is limiting connection attempts - wait a minute and try again.",
   "brokers.err.unreachable": "Tradovate didn't answer. We'll retry automatically.",
   "brokers.err.state": "This sign-in link expired. Start the connection again.",
   "brokers.err.reauth":
     "Your Tradovate session expired. Reconnect in one click: you sign in at Tradovate again, and your accounts and settings are kept.",
   "brokers.err.planLimit":
-    "Your plan's monthly trade limit is reached — new trades will import once you upgrade or next month.",
+    "Your plan's monthly trade limit is reached - new trades will import once you upgrade or next month.",
   "brokers.err.unknown": "Something went wrong. Try again.",
   "brokers.err.denied": "Tradovate didn't grant access. Try again.",
   "brokers.heroTitle": "Your trades, journaled on their own.",
-  "brokers.redirectNote": "You sign in on Tradovate's own page. LUNEA never sees your password.",
+  "brokers.redirectNote": "You sign in on Tradovate's own page. TradeVault never sees your password.",
   "brokers.options": "Options",
   "brokers.step1Title": "Sign in at Tradovate",
   "brokers.step2Title": "Approve read-only access",
   "brokers.step3Title": "Back here, synced",
   "brokers.trustTitle": "Read-only access",
   "brokers.trustLevel": "Lowest access level",
-  "brokers.canTitle": "LUNEA reads",
+  "brokers.canTitle": "TradeVault reads",
   "brokers.can1": "The names of your accounts",
   "brokers.can2": "Your fills and orders (to find your stop)",
   "brokers.can3": "Your positions",
   "brokers.can4": "Contract specs (point value)",
-  "brokers.cantTitle": "LUNEA never",
+  "brokers.cantTitle": "TradeVault never",
   "brokers.cant1": "Places, changes or cancels an order",
   "brokers.cant2": "Sees your password",
   "brokers.cant3": "Reads your email or personal details",
@@ -2017,7 +2017,7 @@ const en = {
   "brokers.reconnect": "Reconnect",
   "brokers.proTitle": "Broker sync is part of the lifetime license",
   "brokers.proBody": "Connect Tradovate and stop typing your trades by hand.",
-  "brokers.proCta": "Unlock LUNEA",
+  "brokers.proCta": "Unlock TradeVault",
   "brokers.proPaused":
     "Your connections are kept. Sync resumes as soon as the license is active again.",
   "brokers.syncingTitle": "Syncing with Tradovate…",
@@ -2038,7 +2038,7 @@ const en = {
   "brokers.connectedTitle": "Tradovate connected.",
   "brokers.stepTradesLater": "Trades not read yet",
   "brokers.firstSyncLater":
-    "Tradovate didn't answer in time for the first sync. LUNEA retries on its own within a minute; nothing to redo on your side.",
+    "Tradovate didn't answer in time for the first sync. TradeVault retries on its own within a minute; nothing to redo on your side.",
   "trade.rDerivedHint": "Edit the P&L or the risk",
   "trade.brokerPnl": "Net P&L (broker)",
   "trade.importedPnl": "Net P&L (imported)",
@@ -2055,9 +2055,9 @@ const en = {
   "shareTrade.failed": "The image couldn't be created or shared. Try again.",
   "tradeDetail.stopLoss": "Stop loss",
   "tradeDetail.takeProfit": "Take profit",
-  "platforms.heroTitle": "LUNEA Backtest Sync",
+  "platforms.heroTitle": "TradeVault Backtest Sync",
   "platforms.heroSub":
-    "Your backtest trades are logged automatically, with entry and exit screenshots, in a dedicated backtest account — never mixed with your real performance.",
+    "Your backtest trades are logged automatically, with entry and exit screenshots, in a dedicated backtest account - never mixed with your real performance.",
   "platforms.sites": "Backtest sites",
   "platforms.sitesNone": "None enabled yet",
   "platforms.howItWorks":
@@ -2082,7 +2082,7 @@ const en = {
     "Where synced backtest trades are written. Only backtest accounts can be used.",
   "platforms.createAccount": "Create a backtest account",
   "platforms.install": "Install the extension",
-  "platforms.installHint": "Add “LUNEA Backtest Sync” to Chrome, then reload this page.",
+  "platforms.installHint": "Add “TradeVault Backtest Sync” to Chrome, then reload this page.",
   "platforms.linkedTo": "Linked to {account}",
   "platforms.tokenHint":
     "The extension's access renews with each sync and expires on {date} if unused.",
@@ -2105,21 +2105,21 @@ const en = {
   "platforms.errPairing": "The code expired or was already used. Try again.",
   "platforms.errTimeout":
     "The extension did not answer. Check it is enabled, then reload this page.",
-  "platforms.errNetwork": "The extension could not reach LUNEA. Check your connection.",
+  "platforms.errNetwork": "The extension could not reach TradeVault. Check your connection.",
   "platforms.errGeneric": "Something went wrong. Try again.",
   "platforms.never": "Never",
   "platforms.justNow": "Just now",
   "platforms.minutesAgo": "{n} min ago",
-  "trade.reviewHint": "Structure is filled in — add your setup, mistakes, notes and screenshots.",
+  "trade.reviewHint": "Structure is filled in - add your setup, mistakes, notes and screenshots.",
   "trade.reviewHintRisk":
-    "Structure is filled in — confirm your risk to get the R, then add your setup, notes and screenshots.",
+    "Structure is filled in - confirm your risk to get the R, then add your setup, notes and screenshots.",
   "journal.reviewPending": "{n} imported [trade|trades] to review",
   "journal.reviewNow": "Review",
   "brokers.err.schema":
     "Broker sync isn't installed on this database yet. Your trades can still be imported from a CSV export.",
-  "brokers.err.server": "LUNEA couldn't save the connection. Try again in a moment.",
+  "brokers.err.server": "TradeVault couldn't save the connection. Try again in a moment.",
   "brokers.err.exchange":
-    "Tradovate didn't complete the sign-in. Start again — if it keeps failing, LUNEA's registration at Tradovate needs checking.",
+    "Tradovate didn't complete the sign-in. Start again - if it keeps failing, TradeVault's registration at Tradovate needs checking.",
   "brokers.err.permission":
     "This Tradovate login doesn't allow reading its trades. Check API access with your broker or prop firm, then reconnect.",
   "brokers.err.insert": "Some trades couldn't be saved. They'll be retried at the next sync.",
@@ -2128,7 +2128,7 @@ const en = {
   "brokers.importCsv": "Import a CSV instead",
   "brokers.toastReauth": "Tradovate: reconnection needed. Open Brokers to sign in again.",
   "brokers.toastPermission": "Tradovate: this login doesn't allow reading its trades. See Brokers.",
-  "brokers.setupTitle": "Setup — visible to admins only",
+  "brokers.setupTitle": "Setup - visible to admins only",
   "brokers.setupReady": "Ready",
   "brokers.setupMissing": "Still to set in Vercel (Production and Preview), then redeploy:",
   "brokers.setupRedirect": "Redirect URI to register at Tradovate, exactly as written:",
@@ -2144,7 +2144,7 @@ const en = {
   "trade.execEntry": "Entry price",
   "trade.execExit": "Exit price",
   "trade.execFees": "Fees",
-  // Facturation, checklist, objectifs — chaînes extraites des ternaires FR/EN (lot 5).
+  // Facturation, checklist, objectifs - chaînes extraites des ternaires FR/EN (lot 5).
   "promo.accessRevoked": "Access revoked",
   "promo.invalidCode": "Invalid code",
   "promo.createFailed": "Create failed",
@@ -2174,7 +2174,7 @@ const en = {
   "comp.invalidEmailAddress": "Invalid email address",
   "comp.grantFailed": "Grant failed",
   "comp.accessGrantedImmediately": "Access granted immediately",
-  "comp.savedAppliesWhenThey": "Saved — applies when they sign up",
+  "comp.savedAppliesWhenThey": "Saved - applies when they sign up",
   "comp.complimentaryAccess": "Complimentary access",
   "comp.convertHint":
     "Turn every active subscriber into a lifetime license and switch off their renewal.",
@@ -2193,10 +2193,10 @@ const en = {
   "comp.revokeAccess": "Revoke access",
   "gate.thisPageWithYour": "This page, with your trades.",
   "gate.month": "/month",
-  "gate.previewOwnData": "Preview — your trades",
-  "gate.previewSampleData": "Preview — sample data",
+  "gate.previewOwnData": "Preview - your trades",
+  "gate.previewSampleData": "Preview - sample data",
   "upgradeOk.close": "Close",
-  "upgradeOk.welcomeToPro": "LUNEA is yours, for life",
+  "upgradeOk.welcomeToPro": "TradeVault is yours, for life",
   "upgradeOk.everythingIsUnlockedYour":
     "Everything is unlocked: your mistakes priced, Monte Carlo, seasonality.",
   "upgradeOk.seeMyAnalytics": "See my analytics",
@@ -2205,7 +2205,7 @@ const en = {
   "tplan.complete": "Plan filled in",
   "tplan.applyStarter": "Apply recommended plan",
   "tplan.starterMission": "Follow one plan, one setup at a time. I protect my capital first.",
-  "tplan.starterSession": "09:30 – 11:30 (NY open)",
+  "tplan.starterSession": "09:30 - 11:30 (NY open)",
   "tplan.starterPre": "Checklist, key levels, red news.",
   "tplan.starterPost": "Journal, screenshots, grade out of 10.",
   "tplan.starterWeekly": "Trade review, stats, one lesson.",
@@ -2219,19 +2219,19 @@ const en = {
   "tplan.marketsTraded": "Markets traded",
   "tplan.nqEurusdEnter": "NQ, EURUSD… + Enter",
   "tplan.tradingWindow": "Trading window",
-  "tplan.eG930": "E.g.: 9:30 – 11:30 (NY open)",
+  "tplan.eG930": "E.g.: 9:30 - 11:30 (NY open)",
   "tplan.maxRiskTrade": "Max risk / trade",
   "tplan.maxDailyLoss": "Max daily loss",
   "tplan.maxWeeklyLoss": "Max weekly loss",
   "tplan.minimumRR": "Minimum R:R",
   "tplan.monthlyTarget": "Monthly target",
   "tplan.mySetups": "My setups",
-  "tplan.noSetupDefinedYet": "No setup yet — name it, write its conditions and invalidation.",
+  "tplan.noSetupDefinedYet": "No setup yet - name it, write its conditions and invalidation.",
   "tplan.addASetup": "Add a setup",
   "tplan.maxTradesDay": "Max trades / day",
   "tplan.stopAfterXLosses": "Stop after X losses",
   "tplan.noTradingDuringHigh": "No trading during high-impact news",
-  "tplan.noRevengeTradingEver": "No revenge trading — ever",
+  "tplan.noRevengeTradingEver": "No revenge trading - ever",
   "tplan.preMarket": "Pre-market",
   "tplan.checklistKeyLevelsNews": "Checklist, key levels, news…",
   "tplan.postMarket": "Post-market",
@@ -2243,7 +2243,7 @@ const en = {
   "tplan.setupNameEG": "Setup name (e.g.: FVG London)",
   "tplan.deleteSetup": "Delete setup",
   "tplan.entryConditionsConfluences": "Entry conditions / confluences…",
-  "tplan.invalidationWhenNotTo": "Invalidation — when NOT to take it…",
+  "tplan.invalidationWhenNotTo": "Invalidation - when NOT to take it…",
   "subscription.goProToPrice": "Log for free. The full diagnosis unlocks just below.",
   "subscription.yourTrialIsRunning": "Your trial is running.",
   "subscription.manageSubscription": "Manage subscription",
@@ -2255,10 +2255,10 @@ const en = {
     "The last charge didn't go through. Update your card to keep your access.",
   "subscription.updateMyCard": "Update my card",
   "subscription.yourProAccessHas":
-    "Your Pro access has ended. Come back whenever — your whole history is waiting.",
+    "Your Pro access has ended. Come back whenever - your whole history is waiting.",
   "subscription.restartMySubscription": "Restart my subscription",
   "subscription.allOfTradevaultIs":
-    "All of LUNEA is open to you, with no end date and nothing to renew.",
+    "All of TradeVault is open to you, with no end date and nothing to renew.",
   "subscription.ended": "Ended",
   "subscription.complimentary": "Lifetime",
   "goals.loadFailed": "Your goals could not be loaded.",
@@ -2266,7 +2266,7 @@ const en = {
   "goals.openThere": "Open",
   "goals.pickYourGoals": "Pick your goals",
   "goals.selectAsManyAs":
-    "Select as many as you want — the plan combines them into 6 monthly steps.",
+    "Select as many as you want - the plan combines them into 6 monthly steps.",
   "goals.current": "current",
   "goals.nameEGBacktest": "Name (e.g.: Backtest hours)",
   "goals.unitHTrades": "Unit (h, trades…)",
@@ -2285,13 +2285,13 @@ const en = {
   "goals.deletePlan": "Delete plan",
   "goals.since": "since",
   "goals.current2": "current",
-  "goals.actionPlanGenerated6": "Action plan generated — 6 months, let's go!",
+  "goals.actionPlanGenerated6": "Action plan generated - 6 months, let's go!",
   "goals.yourActionPlanIs": "Your action plan is ready 🎯",
   "goals.deleteThisPlanAnd": "Delete this plan and start over? Task progress will be lost.",
   "goals.monthComplete": "Month complete 🔥",
   "subscription.yourTrialRunsUntil": "Your trial runs until {a}.",
   "subscription.youKeepFullAccess":
-    "You keep full access until {a}. After that you move back to the free plan — your journal and data stay intact.",
+    "You keep full access until {a}. After that you move back to the free plan - your journal and data stay intact.",
   "goals.generateMyActionPlan2": "Generate my action plan ({a} goals)",
   "goals.aChanceAtYour": "{a}% chance at your current pace",
   "goals.aDIfIt": "~{a}d if it lands",
@@ -2327,7 +2327,7 @@ const en = {
   "trade.riskFromPrices": "Implied risk",
   "trade.useValue": "Use",
   "trade.pricesHint":
-    "Optional. With an entry and a stop, R and risk are calculated — nothing replaces your input without a click.",
+    "Optional. With an entry and a stop, R and risk are calculated - nothing replaces your input without a click.",
   "exec.title": "Execution",
   "exec.good": "Good execution",
   "exec.bad": "Bad execution",
@@ -2337,7 +2337,7 @@ const en = {
   "exec.markGood": "Good",
   "exec.markBad": "Bad",
   "exec.unknownHint": "Not enough data to judge.",
-  "exec.overrideFailed": "Correction not saved — try again.",
+  "exec.overrideFailed": "Correction not saved - try again.",
   "exec.dev.direction": "Against the direction of the written plan",
   "exec.dev.extra": "Beyond the session's maximum trades",
   "exec.dev.observation": "Trade on a day declared without trades",
@@ -2347,7 +2347,7 @@ const en = {
   "exec.dev.mistake": "Mistake ticked: {v}",
   "exec.dev.planNotRespected": "You answered: plan not respected",
   "exec.dev.reflectionReason": "Reason given: {v}",
-  "exec.dev.earlyExit": "Exit at {v}, before both stop and target — was it planned?",
+  "exec.dev.earlyExit": "Exit at {v}, before both stop and target - was it planned?",
   "exec.session": "Session",
   "trade.intensity": "Emotional intensity after the trade",
   "trade.reentryUrge": "Urge to take another trade right away?",
@@ -2359,7 +2359,7 @@ const en = {
   "chk.override": "Override this limit",
   "chk.overrideTitle": "Override: {limit}",
   "chk.overrideHint":
-    "The limit stays in your log. Write why you are crossing it — you will read it again at the review.",
+    "The limit stays in your log. Write why you are crossing it - you will read it again at the review.",
   "chk.overrideReasonPh": "Why, in one sentence",
   "chk.overridden": "Crossed by override: {list}",
   "chk.overridesTitle": "Limits crossed by override",
@@ -2384,7 +2384,7 @@ const en = {
   "chk.state.paused": "Paused",
   "chk.state.completed": "Completed",
   "chk.state.locked": "Locked",
-  "term.title": "LUNEA · Session terminal",
+  "term.title": "TradeVault · Session terminal",
   "term.open": "Open the session terminal (full screen, voice)",
   "term.openShort": "Terminal",
   "term.exit": "Exit the terminal (Esc)",
@@ -2404,7 +2404,7 @@ const en = {
   "term.writePlan": "Write the plan",
   "term.openReview": "Open the review",
   "missed.countedOf":
-    "{n} of {total} [setup|setups] counted — only valid ones with a known outcome",
+    "{n} of {total} [setup|setups] counted - only valid ones with a known outcome",
   "missed.secWhy": "Why not taken",
   "missed.field.direction": "Direction",
   "missed.field.entry": "Entry",
@@ -2462,7 +2462,7 @@ const en = {
   "links.related": "Related",
 };
 
-// The English dict above is the source of truth and the runtime fallback —
+// The English dict above is the source of truth and the runtime fallback -
 // it stays in the main bundle. Every other language lives in ./locales/*.ts
 // and is loaded on demand by LanguageContext, keeping ~140 KB of strings out
 // of the critical path.

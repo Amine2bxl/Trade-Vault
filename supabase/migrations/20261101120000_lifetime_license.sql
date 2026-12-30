@@ -1,5 +1,5 @@
 -- ════════════════════════════════════════════════════════════════════════════
--- LICENCE À VIE — une offre unique, 20 € payés une fois.
+-- LICENCE À VIE - une offre unique, 20 € payés une fois.
 --
 -- Additif : on AJOUTE le plan `lifetime` aux listes autorisées, on apprend à
 -- `effective_tier` qu'il ouvre le palier le plus haut, et on interdit à

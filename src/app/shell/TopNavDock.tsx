@@ -14,7 +14,7 @@ import { useT } from "../i18n/LanguageContext";
 const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 /**
- * LE DOCK DE LA BARRE DU HAUT — cinq entrées, chacune avec son nom (D-036).
+ * LE DOCK DE LA BARRE DU HAUT - cinq entrées, chacune avec son nom (D-036).
  *
  * Accueil, Préparation, Journal, Analyse, Jarvis. L'entrée ouvre la première
  * page de son espace ; les autres sont une rangée de pilules sous le titre

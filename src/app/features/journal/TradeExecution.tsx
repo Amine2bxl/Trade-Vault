@@ -16,7 +16,7 @@ import { VERDICT_KEYS } from "./executionLabels";
 import { formatMoney } from "@/shared/currency";
 
 /**
- * L'EXÉCUTION, À CÔTÉ DU RÉSULTAT — jamais mélangée avec lui.
+ * L'EXÉCUTION, À CÔTÉ DU RÉSULTAT - jamais mélangée avec lui.
  *
  * Le verdict vient du moteur (`modules/discipline/execution`) ; chaque écart
  * dit d'où il vient (observé, déclaré, à confirmer). Le trader peut corriger

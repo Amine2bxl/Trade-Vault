@@ -25,7 +25,7 @@ const en = {
     noHeaders: "No column names or rows found in this file.",
     unreadable: "This file can't be read as text. Export it again as CSV.",
     orders:
-      "This is an order list, not closed trades. Export the list of trades, or import it in LUNEA, which rebuilds trades from orders.",
+      "This is an order list, not closed trades. Export the list of trades, or import it in TradeVault, which rebuilds trades from orders.",
   } satisfies Record<FileRejection | "unreadable" | "orders" | "notReport", string>,
   previewTitle: "Check what was read",
   exampleBadge: "Example file, invented data",
@@ -120,7 +120,7 @@ const en = {
   imageFailed: "The image could not be created in this browser.",
   ctaTitle: "Next, find out why.",
   ctaBody:
-    "In LUNEA you note what the file can't hold: your plan, your setup, your mistakes. Importing your history is free and unlimited.",
+    "In TradeVault you note what the file can't hold: your plan, your setup, your mistakes. Importing your history is free and unlimited.",
   cta: "Create my free journal",
   faqHow: "Which files work?",
   faqHowBody:
@@ -149,7 +149,7 @@ const fr: ToolCopy = {
     noHeaders: "Aucun nom de colonne ni aucune ligne dans ce fichier.",
     unreadable: "Ce fichier ne se lit pas comme du texte. Exporte-le à nouveau en CSV.",
     orders:
-      "C'est une liste d'ordres, pas de trades clos. Exporte la liste des trades, ou importe-la dans LUNEA, qui reconstitue les trades depuis les ordres.",
+      "C'est une liste d'ordres, pas de trades clos. Exporte la liste des trades, ou importe-la dans TradeVault, qui reconstitue les trades depuis les ordres.",
   },
   previewTitle: "Vérifie ce qui a été lu",
   exampleBadge: "Fichier d'exemple, données inventées",
@@ -246,7 +246,7 @@ const fr: ToolCopy = {
   imageFailed: "L'image n'a pas pu être créée dans ce navigateur.",
   ctaTitle: "Maintenant, trouve pourquoi.",
   ctaBody:
-    "Dans LUNEA, tu notes ce que le fichier ne peut pas contenir : ton plan, ton setup, tes erreurs. L'import de ton historique est gratuit et illimité.",
+    "Dans TradeVault, tu notes ce que le fichier ne peut pas contenir : ton plan, ton setup, tes erreurs. L'import de ton historique est gratuit et illimité.",
   cta: "Créer mon journal gratuit",
   faqHow: "Quels fichiers marchent ?",
   faqHowBody:

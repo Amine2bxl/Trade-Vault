@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * PARTICLE GLOBE — la Terre en poudre blanche, avec des arcs néon entre villes.
+ * PARTICLE GLOBE - la Terre en poudre blanche, avec des arcs néon entre villes.
  *
  * Même grammaire que `ParticleAgent` : un seul nuage `gl.POINTS`, un fragment
  * shader en disques doux prémultipliés, aucun bloom, aucun post-traitement.
@@ -14,7 +14,7 @@
  * une comète dont la vitesse, l'altitude et l'éclat suivent `value` (le
  * critère métier).
  *
- * FOCUS DE ZONE — `focus` amène une région géographique au premier plan :
+ * FOCUS DE ZONE - `focus` amène une région géographique au premier plan :
  * la caméra pivote (chemin le plus court) et zoome en douceur, la zone
  * s'allume, des ondes concentriques et une onde de choc en partent, et une
  * balise 3D (colonne de lumière, anneaux orbitaux, satellite) se déploie
@@ -72,7 +72,7 @@ export interface ParticleGlobeLink {
 }
 
 /**
- * Zone géographique mise au premier plan — un pays, une place financière, la
+ * Zone géographique mise au premier plan - un pays, une place financière, la
  * zone d'une publication économique. `null` rend la main à la rotation libre.
  */
 export interface ParticleGlobeFocus {
@@ -281,7 +281,7 @@ void main() {
     }
     light *= visible * (1.0 + zone * 0.55);
   } else if (isArc > 0.5) {
-    // ARCS — un grand cercle soulevé, parcouru par une comète.
+    // ARCS - un grand cercle soulevé, parcouru par une comète.
     vec3 a = normalize(turn(normalize(aFrom), vec2(uSpin, uTilt)));
     vec3 b = normalize(turn(normalize(aTo), vec2(uSpin, uTilt)));
     float t = aPos.x;
@@ -328,7 +328,7 @@ void main() {
     float occl = step(p.z, 0.0) * smoothstep(1.03, 0.93, length(p.xy));
     light *= 1.0 - 0.90 * occl;
   } else {
-    // BALISE DE ZONE — colonne de lumière, anneaux orbitaux, cœur et satellite
+    // BALISE DE ZONE - colonne de lumière, anneaux orbitaux, cœur et satellite
     // autour de uFocusDir. Purement procédurale : aucun VBO à reconstruire.
     vec3 f = normalize(uFocusDir);
     vec3 helper = abs(f.y) > 0.95 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
@@ -548,7 +548,7 @@ function buildGlobeGeometry(
     arc.push(a[0], a[1], a[2], a[3]);
   };
 
-  // 1. LA TERRE — Fibonacci sur TOUTE la sphère, filtré par le masque des
+  // 1. LA TERRE - Fibonacci sur TOUTE la sphère, filtré par le masque des
   //    terres. Les terres couvrent ~29 % de la surface : on surechantillonne
   //    sans arrêt anticipé, sinon le quota serait atteint dans l'hémisphère
   //    nord (plus dense en terres) avant d'atteindre l'Australie ou
@@ -576,7 +576,7 @@ function buildGlobeGeometry(
     add(KIND.land, [x, y, z], [rand(), rand(), rand()], Z3, Z3, [coast, 0, 0, 0]);
   }
 
-  // 2. LA GRILLE — méridiens et parallèles en pointillés très discrets, puis
+  // 2. LA GRILLE - méridiens et parallèles en pointillés très discrets, puis
   //    l'atmosphère : une coque de grains du limbe (altitude dans aArc.x).
   if (withAtmosphere) {
     const step = small ? 5 : 2.5;
@@ -605,7 +605,7 @@ function buildGlobeGeometry(
     }
   }
 
-  // 3. LES VILLES — un nœud dense, un halo, une onde qui s'élargit.
+  // 3. LES VILLES - un nœud dense, un halo, une onde qui s'élargit.
   const vecById = new Map<string, [number, number, number]>();
   const validCities = cities
     .filter((c) => Number.isFinite(c.lat) && Number.isFinite(c.lon))
@@ -811,7 +811,7 @@ function createGlobeEngine(
     g.drawArrays(g.POINTS, 0, geometry.count);
 
     // La balise de zone : un petit second tirage de points, même programme,
-    // même matière — seulement quand une zone est présente.
+    // même matière - seulement quand une zone est présente.
     if (focusAmt > 0.004) {
       for (const [name, size] of BEACON_ATTRS) {
         const loc = program.attributes[name];

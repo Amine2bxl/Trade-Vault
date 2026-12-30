@@ -7,7 +7,7 @@ const tab = (active: string | null, place: "inside" | "above" | "behind" = "insi
 const shiftTab = (active: string | null, place: "inside" | "above" | "behind" = "inside") =>
   loopTarget(items, active, place, true);
 
-describe("focusLoop — Tab ne sort pas d'une fenêtre ouverte", () => {
+describe("focusLoop - Tab ne sort pas d'une fenêtre ouverte", () => {
   it("revient au début après le dernier, à la fin avant le premier", () => {
     expect(tab("enregistrer")).toBe("fermer");
     expect(shiftTab("fermer")).toBe("enregistrer");

@@ -3,7 +3,7 @@ import { fill } from "@/shared/plural";
 import type { Lang } from "@/app/i18n/translations";
 
 /**
- * LES TEXTES DE LA MISTAKE MAP — doublés dans les 12 langues de l'app.
+ * LES TEXTES DE LA MISTAKE MAP - doublés dans les 12 langues de l'app.
  *
  * Pourquoi un dictionnaire dédié plutôt que des clés ajoutées à
  * `translations.ts` ? Ce fichier évite de gonfler le dictionnaire principal
@@ -59,7 +59,7 @@ export const en = {
   reasonRisk: "Risk management",
   reasonOther: "Other",
   tip: "Practical lead",
-  hypotheses: "AI hypotheses — Jarvis",
+  hypotheses: "AI hypotheses - Jarvis",
   hypothesesNote: "A hypothesis is a lead to check, not a fact.",
   askJarvis: "Ask Jarvis",
   jarvisPrompt:
@@ -131,7 +131,7 @@ const fr: MapStrings = {
   reasonRisk: "Gestion du risque",
   reasonOther: "Autre",
   tip: "Piste pratique",
-  hypotheses: "Hypothèses IA — Jarvis",
+  hypotheses: "Hypothèses IA - Jarvis",
   hypothesesNote: "Une hypothèse est une piste à vérifier, pas un fait.",
   askJarvis: "Demander à Jarvis",
   jarvisPrompt:
@@ -195,7 +195,7 @@ const es: MapStrings = {
   reasonRisk: "Gestión del riesgo",
   reasonOther: "Otro",
   tip: "Pista práctica",
-  hypotheses: "Hipótesis de IA — Jarvis",
+  hypotheses: "Hipótesis de IA - Jarvis",
   hypothesesNote: "Una hipótesis es una pista que comprobar, no un hecho.",
   askJarvis: "Preguntar a Jarvis",
   jarvisPrompt:
@@ -259,7 +259,7 @@ const pt: MapStrings = {
   reasonRisk: "Gestão do risco",
   reasonOther: "Outro",
   tip: "Pista prática",
-  hypotheses: "Hipóteses de IA — Jarvis",
+  hypotheses: "Hipóteses de IA - Jarvis",
   hypothesesNote: "Uma hipótese é uma pista a verificar, não um facto.",
   askJarvis: "Perguntar ao Jarvis",
   jarvisPrompt:
@@ -323,7 +323,7 @@ const de: MapStrings = {
   reasonRisk: "Risikomanagement",
   reasonOther: "Sonstiges",
   tip: "Praktischer Hinweis",
-  hypotheses: "KI-Hypothesen — Jarvis",
+  hypotheses: "KI-Hypothesen - Jarvis",
   hypothesesNote: "Eine Hypothese ist ein Prüfhinweis, keine Tatsache.",
   askJarvis: "Jarvis fragen",
   jarvisPrompt:
@@ -387,7 +387,7 @@ const it: MapStrings = {
   reasonRisk: "Gestione del rischio",
   reasonOther: "Altro",
   tip: "Spunto pratico",
-  hypotheses: "Ipotesi IA — Jarvis",
+  hypotheses: "Ipotesi IA - Jarvis",
   hypothesesNote: "Un'ipotesi è uno spunto da verificare, non un fatto.",
   askJarvis: "Chiedi a Jarvis",
   jarvisPrompt:

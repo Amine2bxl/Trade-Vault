@@ -26,8 +26,8 @@ Vérifiés le 2026-12-29, depuis le Mac.
 | OpenCode Go | OpenCode | clé présente, non testée | facturation inconnue | `opencode stats --cost` |
 | ChatGPT / Codex | site dans Chrome, application | Codex : limite atteinte ; ChatGPT (site) : une question répondue le 2026-12-29 | retour annoncé le 2027-01-25 | message de limite seulement |
 | Gemini (Google) | site dans Chrome, application | connecté sur le site, une question répondue le 2026-12-29 | non vérifié | inconnue |
-| Perplexity | aucun | non connecté | — | — |
-| Grok | aucun | non connecté | — | — |
+| Perplexity | aucun | non connecté | - | - |
+| Grok | aucun | non connecté | - | - |
 
 Sous Windows, OpenCode répond avec `deepseek-v4.1-flash-free` par défaut
 (vérifié par Claude Windows le 2026-12-29) : un modèle nommé gratuit, dont les

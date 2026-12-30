@@ -22,7 +22,7 @@ import {
 // Le regroupement en sections est une couche de PRÉSENTATION au-dessus de
 // `PAGES`. Rien ne l'oblige, à l'exécution, à rester complet : ajouter une page
 // à `PAGES` sans l'assigner produirait une page vivante mais inatteignable
-// depuis la navigation — exactement le défaut silencieux que le commentaire de
+// depuis la navigation - exactement le défaut silencieux que le commentaire de
 // `types.ts` décrit déjà pour la recopie manuelle. D'où ces tests.
 
 test("every page belongs to exactly one section", () => {
@@ -61,7 +61,7 @@ test("every page and every section has a label and an icon", () => {
   }
 });
 
-// D-036 — cinq entrées nommées ; chaque page est derrière l'une d'elles.
+// D-036 - cinq entrées nommées ; chaque page est derrière l'une d'elles.
 test("the bar has five entries, settings excluded", () => {
   expect([...DOCK_SECTIONS]).toEqual(["dashboard", "preparation", "journal", "analysis", "jarvis"]);
 });

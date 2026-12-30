@@ -1,5 +1,5 @@
 /**
- * Chargement différé des pages — et PRÉCHARGEMENT à l'intention.
+ * Chargement différé des pages - et PRÉCHARGEMENT à l'intention.
  *
  * POURQUOI CE MODULE. Chaque page est un chunk séparé (recharts et
  * react-markdown pèsent lourd, les charger toutes au démarrage retarderait le
@@ -10,8 +10,8 @@
  *
  * La solution n'est pas de retirer le squelette, c'est de faire en sorte
  * qu'il n'ait plus lieu d'être : on démarre le téléchargement dès que
- * l'intention est visible — survol à la souris, focus au clavier, premier
- * contact du doigt — soit typiquement 100 à 300 ms avant le clic. Au clic, le
+ * l'intention est visible - survol à la souris, focus au clavier, premier
+ * contact du doigt - soit typiquement 100 à 300 ms avant le clic. Au clic, le
  * module est déjà là et le rendu est immédiat.
  *
  * Chaque chemin de module n'est écrit QU'UNE FOIS ici : les composants
@@ -97,7 +97,7 @@ const started = new Set<Page>();
  *
  * Sans effet de bord visible et volontairement silencieux : un préchargement
  * qui échoue (hors ligne, chunk périmé après déploiement) ne doit surtout pas
- * remonter d'erreur — le chargement normal au clic réessaiera et affichera,
+ * remonter d'erreur - le chargement normal au clic réessaiera et affichera,
  * lui, un vrai message.
  */
 export function preloadPage(page: Page): void {

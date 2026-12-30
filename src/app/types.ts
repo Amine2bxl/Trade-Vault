@@ -1,10 +1,10 @@
 /**
- * Les pages de l'application — SOURCE UNIQUE.
+ * Les pages de l'application - SOURCE UNIQUE.
  *
  * Le tableau porte la vérité et le type en dérive, pas l'inverse : une union TS
  * s'efface à la compilation, donc toute validation à l'exécution devait
  * recopier la liste à la main. Cette recopie existait à deux endroits dans
- * `App.tsx` et ne demandait qu'à diverger — ajouter une page à l'union sans
+ * `App.tsx` et ne demandait qu'à diverger - ajouter une page à l'union sans
  * l'ajouter au tableau produisait une page silencieusement non restaurable.
  */
 export const PAGES = [
@@ -35,14 +35,14 @@ export const PAGES = [
 export type Page = (typeof PAGES)[number];
 
 /**
- * Les SECTIONS — regroupement de présentation, au-dessus de `PAGES`.
+ * Les SECTIONS - regroupement de présentation, au-dessus de `PAGES`.
  *
  * Vingt-et-une entrées de navigation à plat ne tiennent ni dans une barre
  * latérale lisible ni dans une barre mobile ; six sections, oui. Le
  * regroupement est PUREMENT une affaire d'affichage : chaque page garde son
  * URL, le routage ne bouge pas, les liens profonds continuent de fonctionner.
  *
- * La page par défaut d'une section est `pages[0]` — délibérément pas un champ
+ * La page par défaut d'une section est `pages[0]` - délibérément pas un champ
  * `default` séparé, qui ferait deux sources pour un même fait (`docs/PRODUCT.md`
  * §2).
  *
@@ -53,12 +53,12 @@ export type Page = (typeof PAGES)[number];
    portes, chacune avec son nom ; dans chaque espace, ses pages sont une rangée
    de pilules sous le titre (`PageHead`).
    Les vues suivent la journée du trader :
-     • Préparation — avant l'ouverture : checklist, plan, objectifs, le
+     • Préparation - avant l'ouverture : checklist, plan, objectifs, le
        calendrier économique, la taille de position ;
-     • Journal — ce qui s'est passé : trades, calendrier, captures, setups manqués ;
-     • Analyse — ce qu'on en apprend : statistiques, erreurs (avec la courbe
+     • Journal - ce qui s'est passé : trades, calendrier, captures, setups manqués ;
+     • Analyse - ce qu'on en apprend : statistiques, erreurs (avec la courbe
        d'equity), rapports, Monte-Carlo ;
-     • Jarvis — le coach, à part entière.
+     • Jarvis - le coach, à part entière.
    Les réglages vivent dans le compte (barre du haut), pas dans le dock. */
 export const SECTIONS = [
   { id: "dashboard", pages: ["dashboard"] },
@@ -92,13 +92,13 @@ export const UNSECTIONED_PAGES: readonly Page[] = [
 export const HIDDEN_PAGES: readonly Page[] = ["brokers", "calculator", "goals", "seasonality"];
 
 /**
- * LES PAGES FUSIONNÉES (D-027) — moins de pages, une seule barre.
+ * LES PAGES FUSIONNÉES (D-027) - moins de pages, une seule barre.
  *
  * La taille de position vit sous la checklist (on la calcule juste avant
  * d'entrer), les objectifs sous le plan (les règles et les cibles se lisent
  * ensemble), la saisonnalité sous « Timing » (quand on gagne se lit au même
- * endroit : heures, jours, mois). Leur adresse reste valable — liens partagés, notifications,
- * raccourcis — mais mène à la page hôte, à l'ancre de leur bloc.
+ * endroit : heures, jours, mois). Leur adresse reste valable - liens partagés, notifications,
+ * raccourcis - mais mène à la page hôte, à l'ancre de leur bloc.
  */
 export const MERGED_PAGES = {
   calculator: { host: "checklist", anchor: "sizing" },
@@ -112,7 +112,7 @@ export function canonicalPage(page: Page): { page: Page; anchor: string | null }
   return merged ? { page: merged.host, anchor: merged.anchor } : { page, anchor: null };
 }
 
-/** Garde d'exécution — la seule façon sûre de valider une valeur stockée. */
+/** Garde d'exécution - la seule façon sûre de valider une valeur stockée. */
 export function isPage(value: unknown): value is Page {
   return typeof value === "string" && (PAGES as readonly string[]).includes(value);
 }

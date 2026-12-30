@@ -15,12 +15,12 @@ import { readSource, stripComments } from "./helpers/source";
  * Rien ne reliait ce nom à la migration qui crée la fonction. Une faute de
  * frappe, ou un renommage côté base, ne casse ni le typecheck, ni le lint, ni
  * le build, ni aucun test : le client Supabase se contente de renvoyer une
- * erreur à l'exécution — c'est-à-dire, pour `redeem_promo_code`, au moment où
+ * erreur à l'exécution - c'est-à-dire, pour `redeem_promo_code`, au moment où
  * un client saisit son code promo.
  *
  * C'est la MÊME famille de défaut que `.onConflict().ignore()` : une méthode
  * qui n'existait pas, invisible à toutes les portes, découverte en production.
- * Une mutation l'a confirmé — renommer l'appel RPC laissait la suite verte.
+ * Une mutation l'a confirmé - renommer l'appel RPC laissait la suite verte.
  */
 
 const SRC = resolve(import.meta.dir, "..", "src");
@@ -106,16 +106,16 @@ describe("les déclencheurs de quota sont bien posés, pas seulement écrits", (
       .toLowerCase();
 
     // On teste des BOOLÉENS, pas `toContain` sur le SQL entier : un `toContain`
-    // qui échoue imprime les migrations complètes — cent cinquante kilo-octets
+    // qui échoue imprime les migrations complètes - cent cinquante kilo-octets
     // dans lesquels l'échec devient illisible.
     for (const fn of ["enforce_trade_quota", "enforce_account_quota"]) {
       const definedHere = new RegExp(`create (or replace )?function (public\\.)?${fn}\\(`).test(
         all,
       );
-      // Le préfixe de schéma est optionnel — il est présent aujourd'hui.
+      // Le préfixe de schéma est optionnel - il est présent aujourd'hui.
       const wired = new RegExp(`execute function (public\\.)?${fn}\\(\\)`).test(all);
-      expect(definedHere, `${fn} — fonction définie`).toBe(true);
-      expect(wired, `${fn} — déclencheur posé`).toBe(true);
+      expect(definedHere, `${fn} - fonction définie`).toBe(true);
+      expect(wired, `${fn} - déclencheur posé`).toBe(true);
     }
   });
 

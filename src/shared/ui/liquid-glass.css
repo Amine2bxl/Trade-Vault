@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
- * LUNEA — COUCHE MONOCHROME (noir / blanc / argent)
+ * TradeVault - COUCHE MONOCHROME (noir / blanc / argent)
  *
  * Chargée après `styles.css`, `argent.css` et `button-liquid.css`.
  * Aucune surface translucide, aucun flou d'arrière-plan : les cartes sont des
@@ -67,7 +67,7 @@
  * %/$, le dock, les outils, le CTA) : des cadres dans un cadre. La barre
  * devient une bande noire posée sur un filet ; seul le dock garde une piste,
  * parce que c'est lui qu'on lit. L'état actif est une pastille BLANCHE à
- * texte noir — le même geste que la bascule %/$ : noir et blanc, rien d'autre. */
+ * texte noir - le même geste que la bascule %/$ : noir et blanc, rien d'autre. */
 .top-nav {
   padding: 0;
   border-bottom: 1px solid rgb(255 255 255 / 0.06);

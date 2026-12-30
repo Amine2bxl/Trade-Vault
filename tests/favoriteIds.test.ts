@@ -12,7 +12,7 @@ import {
 } from "../src/app/features/favorites/favoriteIds";
 import { readSource, stripComments } from "./helpers/source";
 
-describe("favorites by id — pure store", () => {
+describe("favorites by id - pure store", () => {
   test("preference keys are stable and distinct per element type", () => {
     expect(TRADE_FAVORITES_PREF).toBe("journal.favorites.v1");
     expect(MISSED_FAVORITES_PREF).toBe("missed.favorites.v1");
@@ -70,7 +70,7 @@ describe("favorites by id — pure store", () => {
   });
 });
 
-describe("favorites by id — wiring", () => {
+describe("favorites by id - wiring", () => {
   test("the shared hook persists per user with live sync", () => {
     const hook = stripComments(
       readSource(import.meta.dir, "../src/app/features/favorites/useFavoriteIds.ts"),

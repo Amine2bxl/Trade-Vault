@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { JarvisMessage } from "./blocks";
 
 /**
- * Conversations Jarvis — couche de données (Phase UX).
+ * Conversations Jarvis - couche de données (Phase UX).
  *
  * Chaque conversation : id, title, createdAt, updatedAt, messages[].
  * `user_plan` et `retention_policy` (FREE limité / PREMIUM complet) sont prévus
@@ -11,11 +11,11 @@ import type { JarvisMessage } from "./blocks";
  * Stockage : `localStorage`, derrière une interface `ConversationStore` (une
  * future synchronisation Supabase se fera sans toucher aux workspaces).
  *
- * POURQUOI PAS `sessionStorage` — c'était le choix initial, et c'était un vrai
+ * POURQUOI PAS `sessionStorage` - c'était le choix initial, et c'était un vrai
  * défaut produit. `sessionStorage` est détruit à la fermeture de l'onglet : un
  * trader qui revenait le lendemain retrouvait Jarvis amnésique, alors que la
  * promesse du produit est précisément l'inverse. On peut construire la
- * meilleure mémoire long terme du marché — si l'historique visible s'efface
+ * meilleure mémoire long terme du marché - si l'historique visible s'efface
  * chaque soir, le trader ne croira jamais que Jarvis se souvient de lui.
  *
  * Limite assumée : le stockage reste LOCAL à l'appareil. Changer de machine ne
@@ -84,12 +84,12 @@ function read<T>(key: string, fallback: T): T {
  * plafonne autour de cinq mégaoctets par origine, et rien ici n'a jamais borné
  * la taille de l'historique : passé le plafond, CHAQUE écriture échouait en
  * silence. Jarvis continuait de répondre, l'interface affichait la
- * conversation, et rien n'était conservé — le trader ne l'apprenait qu'au
+ * conversation, et rien n'était conservé - le trader ne l'apprenait qu'au
  * rechargement suivant.
  *
  * Pire, `saveMessages` écrivait le corps PUIS l'index. Le corps échouait, pas
  * l'index (quelques centaines d'octets, souvent encore admis) : l'historique
- * datait alors la conversation d'un enregistrement qui n'avait pas eu lieu —
+ * datait alors la conversation d'un enregistrement qui n'avait pas eu lieu -
  * « dernière activité à l'instant » pour des messages jamais écrits.
  */
 function write(key: string, value: unknown): boolean {
@@ -140,7 +140,7 @@ function sortList(list: ConversationMeta[]): ConversationMeta[] {
 }
 
 /**
- * LECTURES SYNCHRONES — pour peindre la conversation dès la première image.
+ * LECTURES SYNCHRONES - pour peindre la conversation dès la première image.
  *
  * L'interface du magasin est asynchrone (elle doit pouvoir passer sur le
  * réseau un jour), mais le support d'aujourd'hui est `localStorage`, lisible
@@ -226,7 +226,7 @@ export class JarvisConversationStore implements ConversationStore {
    * Retire la plus ancienne conversation évinçable et libère sa place.
    *
    * Évinçable = ni épinglée, ni celle qu'on est en train d'enregistrer. Rend
-   * l'index amputé, ou `null` quand il n'y a plus rien à libérer — auquel cas
+   * l'index amputé, ou `null` quand il n'y a plus rien à libérer - auquel cas
    * l'appelant doit renoncer plutôt que de boucler.
    */
   private evictOldest(list: ConversationMeta[], keepId: string): ConversationMeta[] | null {
@@ -261,7 +261,7 @@ export class JarvisConversationStore implements ConversationStore {
       const pruned = this.evictOldest(list, id);
       if (!pruned) {
         // Plus rien à évincer : même seule, cette conversation ne tient pas.
-        // On renonce SANS toucher à l'index — il continue de décrire
+        // On renonce SANS toucher à l'index - il continue de décrire
         // exactement ce qui est sur le disque, ce qui vaut mieux qu'une entrée
         // pointant vers des messages inexistants.
         notify();

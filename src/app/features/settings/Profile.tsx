@@ -16,25 +16,25 @@ interface ProfileProps {
 }
 
 /**
- * PROFIL — qui est le trader, et rien d'autre.
+ * PROFIL - qui est le trader, et rien d'autre.
  *
  * DEUX CHOSES ONT ÉTÉ RETIRÉES, ET C'EST L'ESSENTIEL DE LA PAGE.
  *
  *   • LA LISTE DE NAVIGATION. La page portait quatre grandes lignes cliquables
- *     — Abonnement, Réglages, Apparence, Plan de trading — présentées comme le
+ *     - Abonnement, Réglages, Apparence, Plan de trading - présentées comme le
  *     « hub du compte ». Or la barre d'onglets de la section Réglages, posée
  *     TRENTE PIXELS AU-DESSUS, contient déjà les trois premières, et le rail
  *     porte la quatrième. Quatre boutons pour aller là où deux rangées de
  *     navigation mènent déjà : le doublon coûtait un tiers de la hauteur de la
  *     page.
- *   • LA TUILE DE MÉTRIQUE `Metric`. Elle est faite pour un tableau de bord —
+ *   • LA TUILE DE MÉTRIQUE `Metric`. Elle est faite pour un tableau de bord -
  *     un cadre, une jauge, un pied de tuile. Ici les trois chiffres ne sont pas
  *     le sujet, ils sont la CARTE D'IDENTITÉ : ils tiennent sur la même ligne
  *     que le nom, séparés par un filet.
  *
  * Ce qui reste tient sur UN ÉCRAN : la carte héros commune aux pages de
- * réglages (`SettingsHero` — l'identité, et son bilan à droite), puis deux
- * listes groupées — contact, compte — sur l'anatomie commune
+ * réglages (`SettingsHero` - l'identité, et son bilan à droite), puis deux
+ * listes groupées - contact, compte - sur l'anatomie commune
  * (`SettingsGroup`).
  */
 export default function Profile({ trades }: ProfileProps) {
@@ -49,7 +49,7 @@ export default function Profile({ trades }: ProfileProps) {
 
   return (
     <PageContainer measure="settings" className="space-y-6">
-      {/* ── L'IDENTITÉ, ET LE BILAN QUI VA AVEC — la carte héros commune ── */}
+      {/* ── L'IDENTITÉ, ET LE BILAN QUI VA AVEC - la carte héros commune ── */}
       <SettingsHero
         media={user.name.charAt(0).toUpperCase()}
         mediaTone="accent"
@@ -77,17 +77,17 @@ export default function Profile({ trades }: ProfileProps) {
         <SettingsAction
           icon={<MessageSquare className="h-4 w-4" />}
           label={t("profile.support")}
-          href={mail("LUNEA — Support request")}
+          href={mail("TradeVault - Support request")}
         />
         <SettingsAction
           icon={<Handshake className="h-4 w-4" />}
           label={t("profile.collab")}
-          href={mail("LUNEA — Collab inquiry")}
+          href={mail("TradeVault - Collab inquiry")}
         />
         <SettingsAction
           icon={<Lightbulb className="h-4 w-4" />}
           label={t("profile.improvements")}
-          href={mail("LUNEA — Improvement idea")}
+          href={mail("TradeVault - Improvement idea")}
         />
       </SettingsGroup>
 

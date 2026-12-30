@@ -2,7 +2,7 @@ import { planWithRules, rulesAfterPlanEdit } from "@/domain/planRules";
 import type { TradingRule } from "@/domain/ruleCheck";
 import { loadProfileRow, updateProfile, type ProfileRow } from "../store/profileRow";
 
-// Written trading plan — the trader's own constitution: mission, markets,
+// Written trading plan - the trader's own constitution: mission, markets,
 // risk management, setups, limits, routine. Stored as one jsonb blob on the
 // profile (profiles.trading_plan), autosaved from features/trading-plan/TradingPlan.tsx.
 
@@ -11,16 +11,16 @@ export interface PlanSetup {
   name: string;
   /** Entry conditions / confluences, in the trader's words. */
   rules: string;
-  /** Invalidation — when NOT to take it. */
+  /** Invalidation - when NOT to take it. */
   invalidation: string;
 }
 
 export interface TradingPlanData {
-  /** Why I trade — the mission statement shown back on tilt days. */
+  /** Why I trade - the mission statement shown back on tilt days. */
   mission: string;
   /** Instruments traded (chips). */
   markets: string[];
-  /** Trading window, e.g. "09:30–11:30 NY". */
+  /** Trading window, e.g. "09:30-11:30 NY". */
   sessions: string;
   risk: {
     maxRiskPerTradePct: string;
@@ -110,7 +110,7 @@ export async function saveTradingPlan(
   }
 }
 
-/** 0..1 — how much of the plan is filled in (drives the completion ring). */
+/** 0..1 - how much of the plan is filled in (drives the completion ring). */
 export function planCompletion(p: TradingPlanData): number {
   const checks = [
     p.mission.trim().length > 0,
@@ -129,12 +129,12 @@ export function planCompletion(p: TradingPlanData): number {
 }
 
 /**
- * L'état de chaque PARTIE du plan — `[rempli, total]` par section.
+ * L'état de chaque PARTIE du plan - `[rempli, total]` par section.
  *
  * `planCompletion` répond « où en est le plan ? » d'un seul chiffre : c'est ce
  * qu'il faut pour la jauge d'en-tête, et c'est trop peu pour la navigation.
  * Depuis que les parties sont des onglets, le trader doit voir CE QUI RESTE À
- * REMPLIR avant de cliquer — sinon il ouvre les six pour trouver les deux
+ * REMPLIR avant de cliquer - sinon il ouvre les six pour trouver les deux
  * vides. Les mêmes contrôles que ci-dessus, rangés par partie : les deux
  * lectures ne peuvent donc pas se contredire.
  */
@@ -158,7 +158,7 @@ export function planSectionCompletion(p: TradingPlanData): Record<PlanSectionId,
   };
 }
 
-/** Les textes du plan de départ — fournis par la page dans la langue du trader. */
+/** Les textes du plan de départ - fournis par la page dans la langue du trader. */
 export interface StarterPlanTexts {
   mission: string;
   session: string;
@@ -168,12 +168,12 @@ export interface StarterPlanTexts {
 }
 
 /**
- * LE PLAN DE DÉPART (2026-12-21) — « le travail déjà pré-mâché ».
+ * LE PLAN DE DÉPART (2026-12-21) - « le travail déjà pré-mâché ».
  *
  * La page Plan ne doit pas demander au trader d'écrire sa constitution depuis
  * une page blanche : il doit trouver un plan déjà écrit, à appliquer, puis à
- * ajuster. Cette fonction ne remplit QUE ce qui est encore vide — jamais une
- * réponse déjà écrite par le trader — avec des valeurs prudentes (1 % par
+ * ajuster. Cette fonction ne remplit QUE ce qui est encore vide - jamais une
+ * réponse déjà écrite par le trader - avec des valeurs prudentes (1 % par
  * trade, 3 % par jour, 6 % par semaine, R:R 2, 3 trades au plus, arrêt après
  * 2 pertes, pas de trade sur news rouge ni de revanche). Les marchés viennent
  * de ses trades réels quand il en a. Les deux règles non chiffrées (news,

@@ -9,7 +9,7 @@ import {
 } from "../store/screenshotUrls";
 
 /**
- * UNE CAPTURE, TOUJOURS VISIBLE — ou dite indisponible, jamais cassée.
+ * UNE CAPTURE, TOUJOURS VISIBLE - ou dite indisponible, jamais cassée.
  *
  * Trois états, et aucun n'est l'icône cassée du navigateur :
  *   • lien pas encore prêt (signature, nouvelle tentative) : un indicateur ;

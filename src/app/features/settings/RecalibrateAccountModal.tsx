@@ -32,13 +32,13 @@ import { AccountScaleBridge } from "@/app/trading/AccountScaleBridge";
 import { formatMoney } from "@/shared/currency";
 
 /**
- * Recalibrage d'échelle — l'écran de décision.
+ * Recalibrage d'échelle - l'écran de décision.
  *
  * L'opération n'est pas intuitive : le trader doit comprendre AVANT de
  * confirmer que ses trades ne seront pas réécrits, que son comportement ne
  * sera pas retouché, et que ses ratios ne bougeront pas. La preuve la plus
  * convaincante n'est pas un paragraphe, c'est son PROPRE trade montré avant /
- * après — avec le R multiple et le risque en % affichés côte à côte,
+ * après - avec le R multiple et le risque en % affichés côte à côte,
  * identiques.
  *
  * ── DEUX COLONNES ──
@@ -213,7 +213,7 @@ export default function RecalibrateAccountModal({
               </div>
             )}
 
-            {/* Échelle actuelle — répond à « à quelle échelle mon historique
+            {/* Échelle actuelle - répond à « à quelle échelle mon historique
                 est-il représenté ? », qui doit toujours avoir une réponse. */}
             <div className="space-y-1.5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-4 py-3">
               <Line label={t("recal.original")} value={formatMoney(original, { whole: true })} />

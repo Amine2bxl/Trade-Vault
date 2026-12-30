@@ -1,5 +1,5 @@
 /**
- * Préférences de Jarvis (Phase UX) — langue de réponse.
+ * Préférences de Jarvis (Phase UX) - langue de réponse.
  *
  * `auto` → suit la langue de l'app · `fr`/`en` → force la langue des réponses.
  * Stockage localStorage : une préférence de langue qui se réinitialise à

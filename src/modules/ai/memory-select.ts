@@ -1,11 +1,11 @@
 /**
- * Sélection de souvenirs — le cœur de la mémoire de Jarvis (V1).
+ * Sélection de souvenirs - le cœur de la mémoire de Jarvis (V1).
  *
  * LE PROBLÈME QU'IL RÉSOUT
  * ------------------------
  * L'ancien chemin (mort, supprimé) chargeait 40 souvenirs × 2 000 caractères et
  * les injectait tels quels : jusqu'à ~20 000 tokens à CHAQUE question. Une
- * mémoire non bornée ne rend pas un coach plus pertinent — elle le noie, elle
+ * mémoire non bornée ne rend pas un coach plus pertinent - elle le noie, elle
  * le ralentit et elle coûte cher. Le modèle doit relire toute la vie du trader
  * pour répondre « pourquoi je perds le vendredi ? ».
  *
@@ -19,7 +19,7 @@
  * dure, jamais une cible : mieux vaut trois souvenirs utiles que quinze tièdes.
  *
  * Ce module est PUR : aucun réseau, aucun accès au stockage, aucune dépendance
- * React. Il est donc testable exhaustivement — ce qui compte, parce que c'est
+ * React. Il est donc testable exhaustivement - ce qui compte, parce que c'est
  * lui qui décide de ce que Jarvis « sait » à chaque réponse.
  */
 import { routeQuestion, type MemoryIntent } from "./router/route";
@@ -32,16 +32,16 @@ export interface MemoryLike {
   kind: MemoryKind;
   content: string;
   createdAt?: string;
-  /** 1–5. Optionnel : les lignes écrites avant la V2 n'en ont pas. */
+  /** 1-5. Optionnel : les lignes écrites avant la V2 n'en ont pas. */
   importance?: number;
-  /** 0–1. Une croyance contestée pèse moins qu'un fait confirmé. */
+  /** 0-1. Une croyance contestée pèse moins qu'un fait confirmé. */
   confidence?: number;
 }
 
 /**
  * Intentions de mémoire : on classe ici ce qu'il faut SAVOIR pour répondre à
  * la question, pas ce qu'il faut afficher. Le type et la classification
- * viennent du routeur unifié (`router/route.ts`) — une seule lecture de la
+ * viennent du routeur unifié (`router/route.ts`) - une seule lecture de la
  * question dans tout Jarvis.
  */
 export type { MemoryIntent };
@@ -64,7 +64,7 @@ export const MAX_MEMORY_CHARS = 240;
  *
  * Pourquoi un plafond EN PLUS du budget : la mesure a montré qu'un corpus
  * réaliste (10 souvenirs ≈ 170 tokens) tient entièrement dans le budget, donc
- * le budget seul n'écarte RIEN — il ne fait qu'ordonner. Or un coach qui reçoit
+ * le budget seul n'écarte RIEN - il ne fait qu'ordonner. Or un coach qui reçoit
  * tout ce qu'il sait n'est pas plus pertinent : il est plus dilué. Huit
  * souvenirs, c'est ce qu'un humain garde en tête sur quelqu'un qu'il connaît
  * bien.
@@ -74,9 +74,9 @@ export const MAX_MEMORIES = 8;
 /**
  * Score minimal pour qu'un souvenir mérite d'être envoyé.
  *
- * Le score vaut affinité (1–4) + recoupement (0–6) + récence (0–1). Un plancher
+ * Le score vaut affinité (1-4) + recoupement (0-6) + récence (0-1). Un plancher
  * à 2 écarte donc ce qui n'a NI catégorie pertinente pour cette question NI
- * mot en commun avec elle — typiquement une vieille ligne de `conversation`.
+ * mot en commun avec elle - typiquement une vieille ligne de `conversation`.
  * C'est ce qui transforme « tout ce qui rentre » en « ce qui sert vraiment ».
  */
 export const MIN_RELEVANCE = 2;
@@ -103,7 +103,7 @@ export function detectMemoryIntent(question: string): MemoryIntent {
  *
  * `profile` est fort partout : savoir qui est le trader sert à toute réponse.
  * `lesson` domine sur la discipline et les règles : ce sont les engagements
- * passés. `conversation` est volontairement faible — c'est du contexte de
+ * passés. `conversation` est volontairement faible - c'est du contexte de
  * repli, pas un fait durable.
  */
 const AFFINITY: Record<MemoryIntent, Record<MemoryKind, number>> = {
@@ -199,7 +199,7 @@ function terms(text: string): Set<string> {
 
 export interface ScoredMemory {
   memory: MemoryLike;
-  /** Score final pondéré — sert au CLASSEMENT. */
+  /** Score final pondéré - sert au CLASSEMENT. */
   score: number;
   /**
    * Pertinence brute (affinité + recoupement + récence), AVANT pondération.
@@ -215,7 +215,7 @@ export interface ScoredMemory {
 /**
  * Score un souvenir face à une question.
  *
- * Trois composantes, additives et volontairement simples — un score que
+ * Trois composantes, additives et volontairement simples - un score que
  * personne ne peut expliquer est un score que personne ne peut corriger :
  *  - AFFINITÉ  : la catégorie sert-elle ce type de question ?
  *  - RECOUPEMENT : le souvenir parle-t-il des mêmes choses que la question ?
@@ -266,7 +266,7 @@ export interface SelectionResult {
   intent: MemoryIntent;
   /** Tokens réellement consommés par le bloc retenu. */
   tokens: number;
-  /** Tokens qu'aurait coûtés l'envoi intégral — pour mesurer l'économie. */
+  /** Tokens qu'aurait coûtés l'envoi intégral - pour mesurer l'économie. */
   tokensIfUnbounded: number;
   /** Trace de scoring complète, ordonnée. Sert aux tests et au diagnostic. */
   scored: ScoredMemory[];
@@ -276,7 +276,7 @@ export interface SelectionResult {
  * Sélectionne les souvenirs utiles à UNE question, sous budget strict.
  *
  * Garantie forte : le résultat ne dépasse JAMAIS `budget` tokens. Un souvenir
- * qui ne rentre pas est ignoré, mais on continue d'examiner les suivants —
+ * qui ne rentre pas est ignoré, mais on continue d'examiner les suivants -
  * un fait court et pertinent ne doit pas être écarté parce qu'un long l'a
  * précédé.
  */
@@ -304,7 +304,7 @@ export function selectMemories(
     if (selected.length >= maxItems) break;
     // Plancher de PERTINENCE : un souvenir sans lien avec la question n'est pas
     // envoyé, même s'il reste de la place. Le budget protège du volume ; ce
-    // filtre protège de la dilution — ce sont deux problèmes différents.
+    // filtre protège de la dilution - ce sont deux problèmes différents.
     if (s.relevance < minRelevance) continue;
     const content =
       s.memory.content.length > MAX_MEMORY_CHARS

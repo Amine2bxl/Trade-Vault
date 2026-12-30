@@ -1,5 +1,5 @@
 /**
- * VÉRIFICATION DE RENDU DU LOT 0 — doublure Supabase EN MÉMOIRE.
+ * VÉRIFICATION DE RENDU DU LOT 0 - doublure Supabase EN MÉMOIRE.
  *
  * USAGE (depuis la racine du dépôt)
  *   node scripts/l0-ui-check/seed.mjs /tmp/l0-seed.json
@@ -16,7 +16,7 @@
  * fonctions serveur, écritures REST) rend les bons états sur des données dont
  * les chiffres sont calculés à la main dans `seed.mjs`.
  * Ce qu'il NE PROUVE PAS : le comportement contre la vraie base (RLS, triggers,
- * auth réelle). C'est un contrôle de rendu, pas un E2E authentifié — ce
+ * auth réelle). C'est un contrôle de rendu, pas un E2E authentifié - ce
  * dernier exige un accès réseau à Supabase depuis le poste qui l'exécute.
  *
  * N'est PAS un E2E authentifié : aucune requête ne quitte la machine.

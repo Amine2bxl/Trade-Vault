@@ -1,5 +1,5 @@
 /**
- * L'OBJECTIF DU MOIS — en argent, à partir d'un pourcentage.
+ * L'OBJECTIF DU MOIS - en argent, à partir d'un pourcentage.
  *
  * Le profil enregistre un pourcentage ENTIER (« 5 » pour 5 %). Le tableau de
  * bord le multipliait tel quel par le capital : l'objectif de 5 % sur

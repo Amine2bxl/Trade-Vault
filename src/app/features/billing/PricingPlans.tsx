@@ -28,7 +28,7 @@ import {
 import { eur } from "@/app/utils/pricing";
 
 /**
- * LA GRILLE TARIFAIRE — deux cartes, six résultats, une ligne pour le gratuit.
+ * LA GRILLE TARIFAIRE - deux cartes, six résultats, une ligne pour le gratuit.
  *
  * ── CE QUI A CHANGÉ (2026-11-15, retour du propriétaire) ──────────────────
  *
@@ -36,12 +36,12 @@ import { eur } from "@/app/utils/pricing";
  * trois colonnes puis une quatrième carte de dix fonctionnalités nommées.
  * Elle pose maintenant :
  *
- *   1. les DEUX offres payantes côte à côte — prix, rythme, une phrase, un
+ *   1. les DEUX offres payantes côte à côte - prix, rythme, une phrase, un
  *      bouton ;
  *   2. ce qu'elles ouvrent, en six RÉSULTATS (`FULL_ACCESS_POINTS`), sans
  *      cadre : une grille d'icônes, pas une carte de plus ;
  *   3. le gratuit sur UNE ligne, quand il est utile de le rappeler
- *      (`/pricing`) — dans l'app, l'état du compte le dit déjà.
+ *      (`/pricing`) - dans l'app, l'état du compte le dit déjà.
  *
  * Le même composant sert `/pricing` et la page Abonnement : un trader
  * retrouve exactement l'offre qui l'a convaincu.
@@ -52,9 +52,9 @@ export interface PricingPlansProps {
   currentPlan?: Plan | null;
   /** Clé de l'action en cours (désactive les boutons). */
   busy?: string | null;
-  /** Achat — checkout carte (mensuel ou licence). */
+  /** Achat - checkout carte (mensuel ou licence). */
   onChoose: (plan: PaidPlan) => void;
-  /** Portail Stripe — pour un mensuel en cours. */
+  /** Portail Stripe - pour un mensuel en cours. */
   onManage?: () => void;
   /** Action de la ligne gratuite. */
   onFree?: () => void;
@@ -69,7 +69,7 @@ export interface PricingPlansProps {
   className?: string;
 }
 
-/** L'icône de chaque résultat — même ordre que `FULL_ACCESS_POINTS`. */
+/** L'icône de chaque résultat - même ordre que `FULL_ACCESS_POINTS`. */
 const ICONES: ComponentType<{ className?: string }>[] = [
   InfinityIcon,
   TriangleAlert,
@@ -173,7 +173,7 @@ export default function PricingPlans({
           <p className="flex min-w-0 flex-wrap items-baseline gap-x-2 text-[13px] leading-snug text-slate-400">
             <span className="font-semibold text-white">{free.name[lang]}</span>
             <PrixAnime valeur={eur(0, lang)} className="tv-figure font-semibold text-white" />
-            <span>— {free.tagline[lang]}</span>
+            <span>- {free.tagline[lang]}</span>
           </p>
           {onFreePlan ? (
             <span className="shrink-0 text-[12px] font-semibold text-slate-500">

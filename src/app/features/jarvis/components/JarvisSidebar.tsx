@@ -6,11 +6,11 @@ import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import type { ConversationMeta } from "../conversations";
 
 /**
- * JarvisSidebar — LA COLONNE DES CONVERSATIONS, et rien d'autre.
+ * JarvisSidebar - LA COLONNE DES CONVERSATIONS, et rien d'autre.
  *
  * Elle portait aussi « Accueil ». Depuis que la fenêtre a une navigation
  * nommée dans sa bande de tête (Accueil · Conversation · Réglages), cette
- * entrée était le même geste offert à deux endroits — et deux chemins vers un
+ * entrée était le même geste offert à deux endroits - et deux chemins vers un
  * même écran font douter qu'ils y mènent tous les deux. La colonne garde ce
  * qui lui appartient en propre : ouvrir une NOUVELLE conversation, et
  * retrouver les anciennes (épinglées en tête, avec renommer / épingler /
@@ -52,7 +52,7 @@ export default function JarvisSidebar({
   return (
     <div className="flex h-full min-h-0 w-full min-w-0 flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 py-2.5">
-        {/* L'action de la colonne — la seule, donc elle se lit comme un bouton
+        {/* L'action de la colonne - la seule, donc elle se lit comme un bouton
             et non comme une ligne de menu parmi d'autres. */}
         <button
           type="button"
@@ -63,7 +63,7 @@ export default function JarvisSidebar({
           <span className="truncate">{t("jarvisSide.new")}</span>
         </button>
 
-        {/* Les conversations, épinglées en tête — sans intertitre ni phrase
+        {/* Les conversations, épinglées en tête - sans intertitre ni phrase
             d'explication : la liste se comprend d'elle-même. */}
         <div className="mt-3 space-y-px">
           {conversations.slice(0, 12).map((c) => {
@@ -161,7 +161,7 @@ export default function JarvisSidebar({
         </div>
       </div>
 
-      {/* Compte actif — même hauteur que la barre du quota, à droite. */}
+      {/* Compte actif - même hauteur que la barre du quota, à droite. */}
       <div className="tv-jarvis-side-foot">
         <AccountSwitcher variant="card" />
       </div>

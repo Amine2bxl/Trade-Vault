@@ -1,5 +1,5 @@
 /**
- * Remplissage depuis l'origine du pointeur — pour TOUS les boutons
+ * Remplissage depuis l'origine du pointeur - pour TOUS les boutons
  * (`.btn-primary`, `.btn-ghost`, `.btn-fill`).
  *
  * Un seul écouteur délégué sur `document` sert tous les boutons : boutons

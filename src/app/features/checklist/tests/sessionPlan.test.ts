@@ -215,7 +215,7 @@ describe("le scénario B : prévu, donc immédiat", () => {
     expect(reduceDay(b, { type: "switchScenario", at: "10:05" })).toBe(b);
   });
 
-  test("le plan en vigueur prend le sens, la cible — et la zone A si B n'en a pas", () => {
+  test("le plan en vigueur prend le sens, la cible - et la zone A si B n'en a pas", () => {
     const b = reduceDay(liveDay(WITH_B), { type: "switchScenario", at: "10:01" });
     const p = activePlan(b);
     expect(p.bias).toBe("long");
@@ -366,7 +366,7 @@ describe("l'avance du verrou sur l'ouverture", () => {
     expect(normalizeDay(JSON.parse(JSON.stringify(d)), DEF).lockLead).toBe(29);
   });
 
-  test("inconnue, elle reste inconnue — pas zéro", () => {
+  test("inconnue, elle reste inconnue - pas zéro", () => {
     expect(reduceDay(readyDay(), { type: "lock", at: "09:20" }).lockLead).toBeNull();
   });
 });
@@ -536,7 +536,7 @@ describe("la porte d'entrée", () => {
     for (const lang of ["fr", "en"])
       for (const x of planQuestions(lang)) {
         const text = fillGate(x.title, vide, blanks);
-        expect(text).not.toMatch(/[—{}]|:\s*\?/);
+        expect(text).not.toMatch(/[-{}]|:\s*\?/);
         expect(text).toMatch(/^[A-Z].*\?$/);
       }
   });

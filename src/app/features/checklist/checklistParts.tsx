@@ -23,7 +23,7 @@ import {
 /* ══ Les morceaux communs aux trois écrans de la checklist ══ */
 
 /**
- * La journée en frise : trois étapes, chacune avec son heure — verrou du plan,
+ * La journée en frise : trois étapes, chacune avec son heure - verrou du plan,
  * fenêtre de séance, fin. On voit d'un coup d'œil où l'on en est ET si le plan
  * a été écrit avant la séance.
  */
@@ -100,7 +100,7 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Le R:R que promettent les niveaux écrits — rouge sous le minimum du plan. */
+/** Le R:R que promettent les niveaux écrits - rouge sous le minimum du plan. */
 export function RRBadge({ rr, low }: { rr: number | null; low: boolean }) {
   const { t } = useT();
   const fmt = useRFormat();
@@ -162,7 +162,7 @@ export function TradeLines({
         return (
           <li key={tr.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
             <span className="tv-figure tv-figure-secondary w-10 shrink-0 text-slate-400">
-              {tr.entryTime || "—"}
+              {tr.entryTime || "-"}
             </span>
             <span className="w-12 shrink-0 font-semibold uppercase text-slate-300">
               {t(DIRECTION_KEYS[tr.direction])}
@@ -173,7 +173,7 @@ export function TradeLines({
                 r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
               )}
             >
-              {r === null ? "—" : `${fmt.format(r)}R`}
+              {r === null ? "-" : `${fmt.format(r)}R`}
             </span>
             <span
               className={cn(
@@ -232,7 +232,7 @@ export function HistoryLine({ history }: { history: PlanHistory }) {
 
 /**
  * Ce que les séances passées disent à celle-ci : la dernière leçon du bilan,
- * le « la prochaine fois » du dernier setup manqué, et trois comptes — plan
+ * le « la prochaine fois » du dernier setup manqué, et trois comptes - plan
  * respecté, plan verrouillé avant l'open, écart le plus fréquent. C'est le
  * contenu qui change chaque jour : ce qui empêche le plan de s'écrire par
  * réflexe. Chaque compte porte son dénominateur.

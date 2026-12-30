@@ -8,7 +8,7 @@ import { preloadPage } from "./pageModules";
 import { useT } from "../i18n/LanguageContext";
 
 /**
- * L'EN-TÊTE DE PAGE — le nom de la page, ses actions, et les pages de son
+ * L'EN-TÊTE DE PAGE - le nom de la page, ses actions, et les pages de son
  * espace (D-036).
  *
  * La barre du haut ouvre un espace ; cette rangée passe d'une de ses pages à
@@ -38,7 +38,7 @@ export default function PageHead({
     <>
       {/* Le champ d'ambiance est un frère de l'en-tête, donc un enfant direct
           de <main> (contexte d'empilement z-0) : il se peint derrière tout le
-          contenu — poussière d'argent et lumière. */}
+          contenu - poussière d'argent et lumière. */}
       <AmbientField />
       <div className={cn("app-page-head w-full pt-3 md:pt-5", PAGE_WIDTH)}>
         <div className="app-page-titlebar">

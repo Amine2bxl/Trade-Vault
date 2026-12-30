@@ -1,5 +1,5 @@
 -- ============================================================================
--- Plateformes de backtest (Alltra Optimizer) — migration ADDITIVE, rejouable.
+-- Plateformes de backtest (Alltra Optimizer) - migration ADDITIVE, rejouable.
 --
 -- 1. `trades` : provenance `backtest`, risque `platform_stop`, colonne
 --    `platform`, niveaux stop / objectif initiaux et courants. Aucune ligne
@@ -347,7 +347,7 @@ end;
 $$;
 
 -- Une capture rattachée à sa position et, si elle existe, à sa ligne de
--- journal — sans doublon, dans la limite des trois captures du formulaire.
+-- journal - sans doublon, dans la limite des trois captures du formulaire.
 create or replace function public.platform_attach_screenshot(
   p_user        uuid,
   p_platform    text,

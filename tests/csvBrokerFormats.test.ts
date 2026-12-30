@@ -14,18 +14,18 @@ import { readStrategyCsv } from "../src/app/features/monte-carlo/strategyCsv";
  * ── CE QUI A ÉTÉ MESURÉ ─────────────────────────────────────────────────────
  *
  * Cinq exports de courtiers réalistes passés dans la chaîne exacte de la page
- * Monte-Carlo. QUATRE sur cinq rendaient ZÉRO trade — et l'écran n'affichait
+ * Monte-Carlo. QUATRE sur cinq rendaient ZÉRO trade - et l'écran n'affichait
  * qu'un « trop peu de trades (0) » qui ne dit ni quelle colonne manque ni
  * pourquoi.
  *
  * Trois causes distinctes, chacune vérifiée ici :
  *
- *   1. LE SYMBOLE ÉTAIT OBLIGATOIRE. `REQUIRED` vaut date + symbole + P&L —
+ *   1. LE SYMBOLE ÉTAIT OBLIGATOIRE. `REQUIRED` vaut date + symbole + P&L -
  *      juste pour le JOURNAL, où un trade sans instrument n'a pas de sens.
  *      Monte-Carlo, lui, rejoue des gains et des pertes : le symbole ne lui
  *      sert à rien, et l'exiger rejetait tout export « date + résultat », le
  *      plus courant des exports simples.
- *   2. DES EN-TÊTES DE DATE TRÈS RÉPANDUS N'ÉTAIENT PAS RECONNUS —
+ *   2. DES EN-TÊTES DE DATE TRÈS RÉPANDUS N'ÉTAIENT PAS RECONNUS -
  *      « Heure » (MT5 français), « Timestamp » (Tradovate), « Trade Date ».
  *      Sans colonne date, chaque ligne était rejetée.
  *   3. LE FORMAT DE DATE MT4/MT5 `2026.01.05 09:12` n'était lu par aucune des
@@ -102,7 +102,7 @@ function lireCommeMonteCarlo(csv: string) {
 
 describe("les formats de date des courtiers", () => {
   test("MetaTrader écrit ses dates avec des POINTS", () => {
-    // `2026.01.05 09:12` — ni l'ISO ni le format US ne l'attrapaient, donc
+    // `2026.01.05 09:12` - ni l'ISO ni le format US ne l'attrapaient, donc
     // chaque ligne d'un export MT4/MT5 était rejetée pour date illisible.
     expect(parseDateTime("2026.01.05 09:12")).toEqual({ date: "2026-01-05", time: "09:12" });
     expect(parseDateTime("2026.01.05")).toEqual({ date: "2026-01-05", time: "" });
@@ -140,7 +140,7 @@ describe("les en-têtes que les courtiers utilisent vraiment", () => {
 
   test("une colonne d'heure NE VOLE PAS la colonne de date", () => {
     // « Time » vient d'entrer dans les synonymes de `date`. Sur un fichier qui
-    // porte les DEUX, la vraie date doit gagner — sinon on aurait réparé un
+    // porte les DEUX, la vraie date doit gagner - sinon on aurait réparé un
     // format en cassant tous les autres.
     const map = guessMapping(["Date", "Time", "Symbol", "P&L"]);
     expect(map.date).toBe(0);
@@ -148,7 +148,7 @@ describe("les en-têtes que les courtiers utilisent vraiment", () => {
 });
 
 describe("ce que Monte-Carlo exige d'un fichier", () => {
-  test("le symbole n'est PAS exigé — Monte-Carlo rejoue des résultats", () => {
+  test("le symbole n'est PAS exigé - Monte-Carlo rejoue des résultats", () => {
     // La cause n°1 : `REQUIRED` (date + symbole + P&L) sert le JOURNAL, où un
     // trade sans instrument n'a pas de sens. Ici, exiger un symbole rejetait
     // l'export le plus simple qui soit.

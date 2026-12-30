@@ -53,7 +53,7 @@ const MISTAKE_TIP_KEYS: Record<string, string> = {
 };
 
 /**
- * ERREURS — trois questions, dans l'ordre où un trader se les pose :
+ * ERREURS - trois questions, dans l'ordre où un trader se les pose :
  *
  *   1. QUELLE erreur me coûte le plus ? → le classement (tri par fréquence ou
  *      par P&L), avec la consigne et le lien vers les trades concernés.
@@ -104,7 +104,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
     [t],
   );
 
-  /* ── LE CLASSEMENT — une erreur, son nombre, son taux, son P&L ────────── */
+  /* ── LE CLASSEMENT - une erreur, son nombre, son taux, son P&L ────────── */
   const [sortBy, setSortBy] = useState<"count" | "cost">("count");
   const [openMistake, setOpenMistake] = useState<string | null>(null);
 
@@ -195,7 +195,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
           />
           <Kpi
             label={t("mistakes.ratePerTrade")}
-            value={rate.recent ? (rate.recent.incidents / rate.recent.trades).toFixed(2) : "—"}
+            value={rate.recent ? (rate.recent.incidents / rate.recent.trades).toFixed(2) : "-"}
             hint={
               rate.deltaPct === null
                 ? t("mistakes.rateNoBase")
@@ -288,7 +288,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
                           {row.count}×
                         </span>
                         <span className="tv-num hidden w-14 shrink-0 text-right text-[11px] text-slate-400 sm:block">
-                          {row.winRate === null ? "—" : formatPct(row.winRate)}
+                          {row.winRate === null ? "-" : formatPct(row.winRate)}
                         </span>
                         <span
                           className={cn(
@@ -521,7 +521,7 @@ export default function Mistakes({ trades, embedded = false }: MistakesProps) {
                               : "text-[var(--tv-chart-red)]",
                       )}
                     >
-                      {a.ratePct === null ? "—" : `${a.kept}/${a.applicable}`}
+                      {a.ratePct === null ? "-" : `${a.kept}/${a.applicable}`}
                     </span>
                     {a.unknown > 0 && (
                       <span className="text-[10px] text-slate-500">

@@ -31,7 +31,7 @@ const MIN_MAX_ZOOM = 3;
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v));
 
 /**
- * LA CAPTURE EN PLEIN ÉCRAN — nette à tous les zooms.
+ * LA CAPTURE EN PLEIN ÉCRAN - nette à tous les zooms.
  *
  * L'image est dimensionnée explicitement à partir de sa résolution réelle
  * (`naturalWidth × naturalHeight`) : à chaque cran, le navigateur rééchantillonne
@@ -422,7 +422,7 @@ export default function Lightbox({ paths, index, onClose, onIndexChange }: Light
           aria-live="polite"
           aria-label={t("common.zoomLevel")}
         >
-          {natural ? `${percent} %` : "—"}
+          {natural ? `${percent} %` : "-"}
         </span>
         <button
           type="button"

@@ -87,11 +87,11 @@ function Match({ text, query }: { text: string; query: string }) {
 }
 
 /**
- * LA RECHERCHE QUI SE DÉPLOIE — reprise du composant « Expanding search » de
+ * LA RECHERCHE QUI SE DÉPLOIE - reprise du composant « Expanding search » de
  * uiarc.dev (D-049).
  *
  * Une icône de loupe qui devient un champ, avec les résultats qui se déplient
- * dessous. La matière est celle de TradeVault : noir, blanc, argent — aucun
+ * dessous. La matière est celle de TradeVault : noir, blanc, argent - aucun
  * bleu. Clavier : Entrée/Espace ouvre, ↑/↓ parcourt, Entrée choisit, Échap
  * replie. Mouvement réduit : fondu sans déplacement.
  *

@@ -1,4 +1,4 @@
--- Droits, propriété des comptes, quota — `20261223090000_access_hardening.sql`.
+-- Droits, propriété des comptes, quota - `20261223090000_access_hardening.sql`.
 begin;
 
 insert into auth.users (id, email) values

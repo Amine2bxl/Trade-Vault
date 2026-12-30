@@ -62,7 +62,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded, plan }: LotSiz
   const persisted = useMemo(readPersisted, []);
 
   // Capital = le capital du compte sélectionné. PRÉREMPLI et VERROUILLÉ : on ne
-  // saisit pas son capital ici, on le lit — il vit dans le compte et il suit la
+  // saisit pas son capital ici, on le lit - il vit dans le compte et il suit la
   // sélection (le calcul se re-dimensionne dès qu'on change de compte).
   const balance = activeAccount?.startingBalance ?? 0;
 
@@ -78,7 +78,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded, plan }: LotSiz
      `localStorage` rend la configuration instantanément au montage ; le
      COMPTE (`user_preferences`) en est la source durable : il suit le trader
      d'un appareil à l'autre et survit à la déconnexion, qui purge volontairement
-     le stockage local. À l'ouverture, la version du compte remplace le cache —
+     le stockage local. À l'ouverture, la version du compte remplace le cache -
      sauf si le trader a déjà touché un réglage entre-temps. */
   const touched = useRef(false);
   const applyPersisted = (p: Partial<PersistedState>) => {
@@ -125,7 +125,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded, plan }: LotSiz
     try {
       localStorage.setItem(PERSIST_KEY, JSON.stringify(next));
     } catch {
-      // stockage indisponible (navigation privée) — le compte garde la trace
+      // stockage indisponible (navigation privée) - le compte garde la trace
     }
     if (user?.id) saveUserPref(user.id, "lotCalc", next);
   };
@@ -194,7 +194,7 @@ export default function LotSizeCalculator({ onAddTrade, embedded, plan }: LotSiz
       setCopied(true);
       setTimeout(() => setCopied(false), 1400);
     } catch {
-      // clipboard permission denied — button simply doesn't flash "copied"
+      // clipboard permission denied - button simply doesn't flash "copied"
     }
   };
 

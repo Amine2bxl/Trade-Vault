@@ -11,7 +11,7 @@ import {
   ChevronDown,
   Clock3,
 } from "@/shared/ui/icons";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { SITE_URL } from "@/shared/site";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useToast } from "@/app/contexts/ToastContext";
@@ -72,26 +72,26 @@ function monthLabel(month: string, locale: string): string {
 }
 
 /**
- * LA PAGE RAPPORTS — un DOCUMENT, plus une pile d'accordéons.
+ * LA PAGE RAPPORTS - un DOCUMENT, plus une pile d'accordéons.
  *
  * L'ancienne page empilait tous les mois repliés : on ouvrait une ligne, on
- * lisait un montant, on refermait. Le rapport n'existait jamais comme objet —
+ * lisait un montant, on refermait. Le rapport n'existait jamais comme objet -
  * d'où la sensation de « juste le profit du mois ».
  *
  * Ici la page a deux étages, et un seul rapport à la fois :
  *
- *   • L'ANNÉE — douze mois : ouvrir un rapport, ou générer celui qui manque.
- *   • LA FEUILLE — le rapport, toujours déplié : résultat et constats, chiffres
+ *   • L'ANNÉE - douze mois : ouvrir un rapport, ou générer celui qui manque.
+ *   • LA FEUILLE - le rapport, toujours déplié : résultat et constats, chiffres
  *     de tête, courbe, jours et semaines, setups, erreurs, composition,
  *     comparaison, débrief.
  *
  * Et parce que c'est une feuille, elle S'IMPRIME : `window.print()` plus la
  * feuille de style d'impression (`@media print` dans styles.css) donnent un
  * PDF A4 sur fond blanc via « Enregistrer au format PDF » du navigateur.
- * Zéro dépendance ajoutée, et le PDF contient le vrai texte — pas une image.
+ * Zéro dépendance ajoutée, et le PDF contient le vrai texte - pas une image.
  */
 /**
- * LE MOIS EN COURS — construit à la volée, jamais archivé.
+ * LE MOIS EN COURS - construit à la volée, jamais archivé.
  *
  * Les rapports stockés ne couvrent que des mois TERMINÉS (règle de
  * `reportMonths`). Le mois courant est calculé ici, depuis les trades du
@@ -133,7 +133,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   });
 
   const refresh = useCallback(async () => {
-    // Sans compte (déconnexion, banc d'essai) : rien à lire — on sort de
+    // Sans compte (déconnexion, banc d'essai) : rien à lire - on sort de
     // l'attente au lieu de laisser le squelette tourner pour toujours.
     if (!user) {
       setLoading(false);
@@ -157,7 +157,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
 
   // Les mois générables viennent des TRADES, plus du seul « mois dernier ».
   // Un historique de six mois saisi à la main ou importé donne donc bien six
-  // rapports — c'est exactement ce que le backfill CSV fait déjà, via la même
+  // rapports - c'est exactement ce que le backfill CSV fait déjà, via la même
   // fonction pure (`missingReportMonths`) pour éviter deux définitions.
   const missing = useMemo(
     () =>
@@ -168,7 +168,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
     [trades, rows],
   );
 
-  /** Nombre de trades par mois — sert à montrer ce que le rapport contiendra. */
+  /** Nombre de trades par mois - sert à montrer ce que le rapport contiendra. */
   const tradesByMonth = useMemo(() => {
     const map = new Map<string, number>();
     for (const tr of trades) {
@@ -220,7 +220,7 @@ export default function Reports({ trades }: { trades: Trade[] }) {
   );
 
   // Le mois affiché : celui qu'on a choisi s'il existe encore, sinon le plus
-  // récent QUI A DES TRADES (un mois à peine entamé n'a rien à raconter). Un seul rapport est monté à la fois — c'est ce qui permet à
+  // récent QUI A DES TRADES (un mois à peine entamé n'a rien à raconter). Un seul rapport est monté à la fois - c'est ce qui permet à
   // l'impression de n'avoir qu'une feuille à sortir.
   const current = useMemo(
     () =>
@@ -434,7 +434,7 @@ export function ReportSheet({
     fill(t("count.losses"), { n: r.losses }),
     ...(r.breakEven ? [fill(t("count.flat"), { n: r.breakEven })] : []),
   ].join(" · ");
-  // Un mois sans trade n'a ni résultat, ni taux, ni moyenne : « — », pas « 0 ».
+  // Un mois sans trade n'a ni résultat, ni taux, ni moyenne : « - », pas « 0 ».
   const empty = r.trades === 0;
 
   /* OÙ EN EST LE MOIS. Pour le mois en cours : le jour atteint sur le nombre de
@@ -451,16 +451,16 @@ export function ReportSheet({
     return { day, daysInMonth, through };
   }, [inProgress, row.month, locale]);
 
-  /** La période couverte, en toutes lettres — pour la couverture du PDF. */
+  /** La période couverte, en toutes lettres - pour la couverture du PDF. */
   const period = useMemo(() => {
     const [y, m] = row.month.split("-").map(Number);
     const fmt = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
     const start = fmt.format(new Date(y, m - 1, 1, 12));
     const endDate = inProgress ? new Date(`${todayLocalDate()}T12:00:00`) : new Date(y, m, 0, 12);
-    return `${start} – ${fmt.format(endDate)}`;
+    return `${start} - ${fmt.format(endDate)}`;
   }, [row.month, locale, inProgress]);
 
-  /* LES SESSIONS DU MOIS — seulement celles qui ont assez de trades pour dire
+  /* LES SESSIONS DU MOIS - seulement celles qui ont assez de trades pour dire
      quelque chose (même plancher que les setups). */
   const sessions = useMemo(() => {
     const monthTrades = trades.filter((tr) => tr.date.slice(0, 7) === row.month);
@@ -471,7 +471,7 @@ export function ReportSheet({
       .sort((a, b) => b.pnl - a.pnl);
   }, [trades, row.month]);
 
-  /* LES CONSTATS — tirés des chiffres du rapport, jamais inventés. Une ligne
+  /* LES CONSTATS - tirés des chiffres du rapport, jamais inventés. Une ligne
      n'apparaît que si la donnée qui la fonde existe. */
   const takeaways = useMemo(() => {
     const out: string[] = [];
@@ -547,20 +547,20 @@ export function ReportSheet({
       className="tv-print-sheet rs-sheet glass animate-fade-in-up overflow-hidden rounded-3xl"
       data-printing={printing || undefined}
     >
-      {/* LE BANDEAU DE TÊTE DU PDF — invisible à l'écran (la page a déjà son
+      {/* LE BANDEAU DE TÊTE DU PDF - invisible à l'écran (la page a déjà son
           titre et son sélecteur).
 
           Il remplace une COUVERTURE pleine page : un logo, un titre et quatre
           métadonnées sur une feuille A4 entière, soit un tiers du document pour
           ne rien dire que ces quatre lignes ne disent pas. Le rapport visait
           trois ou quatre pages ; il en vise désormais une, deux au plus, et
-          tout ce que la couverture annonçait — marque, nature du document,
-          statut, compte, période, devise, date — tient ici sur deux lignes. */}
+          tout ce que la couverture annonçait - marque, nature du document,
+          statut, compte, période, devise, date - tient ici sur deux lignes. */}
       <div className="rp-print-only rp-masthead">
         <div className="rp-mast-row">
           <span className="rp-paper-brand">
-            <LuneaSymbol size={22} />
-            LUNEA
+            <TradeVaultSymbol size={22} />
+            TradeVault
           </span>
           <span className="rp-mast-doc">{t("reports.docLabel")}</span>
           <span className={cn("rp-cover-status", inProgress && "rp-cover-status-live")}>
@@ -601,7 +601,7 @@ export function ReportSheet({
           {empty ? (
             <p className="tv-pnl rs-pnl">
               <span className="tv-label">{t("stats.totalPnl")}</span>
-              <span className="tv-figure ins-figure tv-pnl-value is-empty">—</span>
+              <span className="tv-figure ins-figure tv-pnl-value is-empty">-</span>
             </p>
           ) : (
             <PnlFigure
@@ -664,10 +664,10 @@ export function ReportSheet({
         <Kpi
           inset
           label={t("quant.expectancy")}
-          value={empty ? "—" : formatPnl(r.expectancy)}
+          value={empty ? "-" : formatPnl(r.expectancy)}
           hint={
             empty || r.expectancyR === null
-              ? "—"
+              ? "-"
               : `${r.expectancyR >= 0 ? "+" : ""}${r.expectancyR.toFixed(2)}R ${t("reports.perTrade")}`
           }
           tone={empty || r.expectancy === 0 ? "neutral" : r.expectancy > 0 ? "pos" : "neg"}
@@ -675,13 +675,13 @@ export function ReportSheet({
         <Kpi
           inset
           label={t("reports.profitFactor")}
-          value={r.profitFactor === null ? "—" : r.profitFactor.toFixed(2)}
-          hint={`Sharpe ${r.sharpe ?? "—"} · Sortino ${r.sortino ?? "—"}`}
+          value={r.profitFactor === null ? "-" : r.profitFactor.toFixed(2)}
+          hint={`Sharpe ${r.sharpe ?? "-"} · Sortino ${r.sortino ?? "-"}`}
         />
         <Kpi
           inset
           label={t("reports.maxDrawdown")}
-          value={empty || r.maxDrawdown === null ? "—" : formatPnl(-r.maxDrawdown)}
+          value={empty || r.maxDrawdown === null ? "-" : formatPnl(-r.maxDrawdown)}
           hint={t("dashboard.peakToTrough")}
         />
       </div>
@@ -790,12 +790,12 @@ export function ReportSheet({
                   <tbody className="tv-figure">
                     <tr>
                       <th scope="row">{t("stats.totalPnl")}</th>
-                      <td>{r.prev.trades === 0 ? "—" : formatPnl(r.prev.totalPnl)}</td>
-                      <td>{empty ? "—" : formatPnl(r.totalPnl)}</td>
+                      <td>{r.prev.trades === 0 ? "-" : formatPnl(r.prev.totalPnl)}</td>
+                      <td>{empty ? "-" : formatPnl(r.totalPnl)}</td>
                     </tr>
                     <tr>
                       <th scope="row">{t("stats.winRate")}</th>
-                      <td>{r.prev.trades === 0 ? "—" : formatPct(r.prev.winRate)}</td>
+                      <td>{r.prev.trades === 0 ? "-" : formatPct(r.prev.winRate)}</td>
                       <td>{formatWinRate(r)}</td>
                     </tr>
                     <tr>
@@ -838,12 +838,12 @@ export function ReportSheet({
         </section>
       )}
 
-      {/* LE PIED — le domaine d'abord : c'est l'adresse où l'on retrouve le
+      {/* LE PIED - le domaine d'abord : c'est l'adresse où l'on retrouve le
           produit quand le PDF circule hors de l'application. */}
       <div className="rp-print-only rp-paper-foot">
         <span className="rp-paper-domain">{SITE_HOST}</span>
         <span>
-          LUNEA · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
+          TradeVault · <span className="tv-num capitalize">{monthLabel(row.month, locale)}</span> ·{" "}
           {inProgress ? t("reports.inProgress") : printedOn}
         </span>
       </div>
@@ -865,7 +865,7 @@ function SectionTitle({ children, aside }: { children: React.ReactNode; aside?: 
 }
 
 /**
- * LA COMPOSITION DU MOIS — une seule barre segmentée.
+ * LA COMPOSITION DU MOIS - une seule barre segmentée.
  *
  * Trois nombres (gagnants, perdants, neutres) et leur proportion, lus d'un
  * coup d'œil. Un camembert aurait demandé une légende pour trois valeurs.

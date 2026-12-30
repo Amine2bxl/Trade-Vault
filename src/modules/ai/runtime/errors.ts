@@ -1,5 +1,5 @@
 /**
- * Erreurs runtime IA — normalisées.
+ * Erreurs runtime IA - normalisées.
  *
  * Chaque échec est ramené à un type connu, avec un message utilisateur calme
  * (jamais technique) et un message technique pour les logs/diagnostics.
@@ -20,9 +20,9 @@ export type RuntimeErrorType =
 export interface RuntimeError {
   type: RuntimeErrorType;
   provider: string;
-  /** Message utilisateur — calme, non technique, localisable plus tard. */
+  /** Message utilisateur - calme, non technique, localisable plus tard. */
   userMessage: string;
-  /** Message technique — logs et page de diagnostic uniquement. */
+  /** Message technique - logs et page de diagnostic uniquement. */
   technicalMessage: string;
   /** Pour un quota : délai demandé par le fournisseur avant de réessayer. */
   retryAfterMs?: number;
@@ -41,7 +41,7 @@ export function redactSecrets(text: string): string {
   return text.replace(SECRET_RE, "[redacted]");
 }
 
-/** Message d'une erreur quelconque — y compris des valeurs non-Error (objets). */
+/** Message d'une erreur quelconque - y compris des valeurs non-Error (objets). */
 function errorMessage(err: unknown): string {
   if (err instanceof Error) return err.message;
   if (typeof err === "string") return err;
@@ -65,7 +65,7 @@ export function normalizeError(err: unknown, provider: string): RuntimeError {
       return {
         type: "quota",
         provider,
-        userMessage: "Quota atteint — réessaie dans un instant.",
+        userMessage: "Quota atteint - réessaie dans un instant.",
         technicalMessage: technical(`HTTP 429: ${msg}`),
         ...(typeof retryAfterMs === "number" ? { retryAfterMs } : {}),
       };
@@ -90,7 +90,7 @@ export function normalizeError(err: unknown, provider: string): RuntimeError {
       return {
         type: "auth",
         provider,
-        userMessage: "Session ou clé invalide — reconnecte-toi.",
+        userMessage: "Session ou clé invalide - reconnecte-toi.",
         technicalMessage: technical(`HTTP ${status}: ${msg}`),
       };
     if (status >= 500)
@@ -104,7 +104,7 @@ export function normalizeError(err: unknown, provider: string): RuntimeError {
       return {
         type: "invalid_payload",
         provider,
-        userMessage: "Requête invalide — reformule.",
+        userMessage: "Requête invalide - reformule.",
         technicalMessage: technical(`HTTP ${status}: ${msg}`),
       };
   }
@@ -128,7 +128,7 @@ export function normalizeError(err: unknown, provider: string): RuntimeError {
     return {
       type: "network",
       provider,
-      userMessage: "Réseau indisponible — vérifie ta connexion.",
+      userMessage: "Réseau indisponible - vérifie ta connexion.",
       technicalMessage: technical(`network: ${msg}`),
     };
   if (
@@ -140,14 +140,14 @@ export function normalizeError(err: unknown, provider: string): RuntimeError {
     return {
       type: "quota",
       provider,
-      userMessage: "Quota atteint — réessaie dans un instant.",
+      userMessage: "Quota atteint - réessaie dans un instant.",
       technicalMessage: technical(`quota: ${msg}`),
     };
   if (low.includes("unauthorized") || low.includes("401") || low.includes("invalid api key"))
     return {
       type: "auth",
       provider,
-      userMessage: "Session ou clé invalide — reconnecte-toi.",
+      userMessage: "Session ou clé invalide - reconnecte-toi.",
       technicalMessage: technical(`auth: ${msg}`),
     };
   if (low.includes("not configured") || low.includes("no provider") || low.includes("model"))

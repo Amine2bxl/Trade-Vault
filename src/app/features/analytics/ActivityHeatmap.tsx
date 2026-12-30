@@ -9,7 +9,7 @@ import { ChevronLeft, ChevronRight } from "@/shared/ui/icons";
 import { weekdayNamesFromMonday } from "@/shared/weekday";
 
 /**
- * LA HEATMAP D'ACTIVITÉ — le P&L de chaque jour, façon calendrier de
+ * LA HEATMAP D'ACTIVITÉ - le P&L de chaque jour, façon calendrier de
  * contributions.
  *
  * Deux vues, une seule composante : l'ANNÉE (une colonne par semaine, comme
@@ -103,7 +103,7 @@ export function ActivityHeatmap({
   );
   const weekdayShort = useMemo(() => weekdayNamesFromMonday(locale), [locale]);
 
-  /* ── L'ANNÉE — une colonne par semaine, lundi en haut ─────────────────── */
+  /* ── L'ANNÉE - une colonne par semaine, lundi en haut ─────────────────── */
   const yearWeeks = useMemo(() => {
     const weeks: (DayCell | null)[][] = [];
     let cur: (DayCell | null)[] = Array(7).fill(null);
@@ -148,7 +148,7 @@ export function ActivityHeatmap({
     return { pnl, days };
   }, [byDate, year]);
 
-  /* ── LE MOIS — un calendrier de sept colonnes ─────────────────────────── */
+  /* ── LE MOIS - un calendrier de sept colonnes ─────────────────────────── */
   const monthWeeks = useMemo(() => {
     const weeks: (DayCell | null)[][] = [];
     const first = new Date(year, month, 1);

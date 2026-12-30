@@ -70,7 +70,7 @@ const HOOKS: Record<Hook, Record<Lang, VLine[]>> = {
 
 export const vScenes = (hook: Hook): VScene[] => [
   {
-    // L'ACCROCHE — le produit est là, mais éteint : c'est le problème.
+    // L'ACCROCHE - le produit est là, mais éteint : c'est le problème.
     id: "hook",
     beat: 0,
     len: 4,
@@ -93,7 +93,7 @@ export const vScenes = (hook: Hook): VScene[] => [
       { fx: 0.5, fy: 0.2, z: 1.42, ay: 0.6 },
       { fx: 0.5, fy: 0.42, z: 0.94, ay: 0.66, rx: 10, ry: -12 },
     ],
-    label: { fr: "LUNEA", en: "LUNEA" },
+    label: { fr: "TradeVault", en: "TradeVault" },
     copy: {
       fr: [{ at: 0.5, text: "Il te montre *pourquoi.*" }],
       en: [{ at: 0.5, text: "It shows you *why.*" }],
@@ -232,7 +232,7 @@ export const V_MONTAGE = {
 
 export const V_SILENCE = { beat: 33.8, len: 0.2 };
 
-/** L'écran de fin — la promesse, le CTA et son lever de risque. */
+/** L'écran de fin - la promesse, le CTA et son lever de risque. */
 export const V_CTA = {
   beat: 34,
   steps: [0, 0.5, 1.25, 2, 2.5],

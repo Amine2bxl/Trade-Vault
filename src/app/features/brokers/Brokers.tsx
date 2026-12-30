@@ -63,7 +63,7 @@ import tradovateLogo from "@/assets/brands/tradovate.png";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * BROKERS — brancher ses comptes une fois, ne plus jamais saisir un trade.
+ * BROKERS - brancher ses comptes une fois, ne plus jamais saisir un trade.
  *
  * ── UN SEUL PARCOURS : CHEZ LE BROKER ──
  * « Se connecter avec Tradovate » REDIRIGE vers la page de connexion de
@@ -75,12 +75,12 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  *
  * ── CE QUE LA PAGE DOIT FAIRE SENTIR ──
  * La confiance d'abord : ce que TradeVault lit, ce qu'il ne fait jamais,
- * écrit en clair à côté du bouton — pas dans une FAQ. Puis, au retour, la
+ * écrit en clair à côté du bouton - pas dans une FAQ. Puis, au retour, la
  * preuve : les comptes trouvés et les trades importés (`SyncCelebration`).
  *
  * Palier Pro : sans lui, la page reste lisible (c'est elle qui vend la
  * fonctionnalité), le bouton devient « Débloquer avec Pro », et les connexions
- * existantes restent affichées et SUPPRIMABLES — jamais retenues en otage.
+ * existantes restent affichées et SUPPRIMABLES - jamais retenues en otage.
  */
 
 type Env = "live" | "demo";
@@ -103,7 +103,7 @@ const ERROR_KEYS: Record<string, TKey> = {
 };
 
 /** Les échecs qu'un nouvel essai peut réparer (le trader a refusé, le lien a
- *  expiré, Tradovate n'a pas répondu) — les autres attendent la configuration
+ *  expiré, Tradovate n'a pas répondu) - les autres attendent la configuration
  *  du serveur, et « Réessayer » mentirait. */
 const RETRYABLE = new Set([
   "denied",
@@ -115,11 +115,11 @@ const RETRYABLE = new Set([
 ]);
 
 /**
- * La tentative en cours — QUOI on connectait, jamais le `state` OAuth.
+ * La tentative en cours - QUOI on connectait, jamais le `state` OAuth.
  *
  * La page TradeVault est remplacée par celle de Tradovate : au retour, tout
  * l'état du composant est perdu. « Réessayer » doit pourtant rejouer la MÊME
- * tentative — reconnecter le login existant, avec ses comptes rattachés, et
+ * tentative - reconnecter le login existant, avec ses comptes rattachés, et
  * non en créer un second. Le `state`, lui, n'est JAMAIS gardé ni substitué :
  * seul celui que Tradovate renvoie dans l'URL prouve que le code vient de
  * cet aller-retour (sinon un code obtenu par un tiers sur SON compte
@@ -496,7 +496,7 @@ export default function Brokers() {
       : t("brokers.never");
 
   // Le serveur ne sait pas (encore) connecter : on le dit honnêtement, à
-  // TOUS — abonné ou non. Vendre Pro pour un bouton qui échouerait après la
+  // TOUS - abonné ou non. Vendre Pro pour un bouton qui échouerait après la
   // redirection serait une promesse fausse.
   const blockedKey: TKey | null =
     caps === null
@@ -785,7 +785,7 @@ export default function Brokers() {
 type T = (k: TKey) => string;
 
 /**
- * Ce qui manque pour que « Se connecter avec Tradovate » mène quelque part —
+ * Ce qui manque pour que « Se connecter avec Tradovate » mène quelque part -
  * montré au SEUL administrateur (`ADMIN_EMAILS`, vérifié côté serveur). Des
  * NOMS de variables, jamais leur valeur ; et l'adresse de retour exacte à
  * déclarer chez Tradovate, puisqu'elle doit correspondre au caractère près.
@@ -910,7 +910,7 @@ function TrustPanel({ t, className, wide }: { t: T; className?: string; wide?: b
           <span className="h-4 w-1.5 rounded-sm bg-white/[0.1]" />
         </div>
       </div>
-      {/* Téléphone : les deux listes se déplient à la demande — le niveau
+      {/* Téléphone : les deux listes se déplient à la demande - le niveau
           d'accès (« lecture seule ») reste, lui, toujours écrit au-dessus. */}
       <button
         type="button"

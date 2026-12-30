@@ -1,7 +1,7 @@
 import type { TKey } from "@/app/i18n/translations";
 import type { ExecutionVerdict } from "@/modules/discipline";
 
-/** Libellés et teintes du verdict d'exécution — partagés par le détail d'un trade et le bilan. */
+/** Libellés et teintes du verdict d'exécution - partagés par le détail d'un trade et le bilan. */
 export const VERDICT_KEYS: Record<ExecutionVerdict, TKey> = {
   good_execution: "exec.good",
   bad_execution: "exec.bad",

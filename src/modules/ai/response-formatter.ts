@@ -1,11 +1,11 @@
 /**
- * Response Formatter — turns a raw provider `AIResponse` into the shape a
+ * Response Formatter - turns a raw provider `AIResponse` into the shape a
  * feature wants: clean text, validated JSON, or a custom format registered by
  * name. Keeps parsing/validation in ONE place instead of every caller doing
  * its own `JSON.parse` and hoping.
  *
  * Extensible: `registerFormatter(name, fn)` adds an output format without
- * touching this file. Business-agnostic — it knows nothing about trades.
+ * touching this file. Business-agnostic - it knows nothing about trades.
  */
 import type { ZodType } from "zod";
 import type { AIResponse, ProviderToolCall } from "@/modules/ai-provider";
@@ -29,7 +29,7 @@ export function stripCodeFence(text: string): string {
 export type JsonParse<T> = { ok: true; value: T } | { ok: false; error: string };
 
 /** Parse the model's text as JSON, optionally validating with a Zod schema.
- *  Never throws — returns a discriminated result the caller can branch on. */
+ *  Never throws - returns a discriminated result the caller can branch on. */
 export function tryParseJson<T = unknown>(res: AIResponse, schema?: ZodType<T>): JsonParse<T> {
   let parsed: unknown;
   try {

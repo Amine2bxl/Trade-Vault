@@ -1,12 +1,12 @@
 /**
- * LE BUDGET DE L'APPAREIL — une seule réponse pour toutes les scènes vivantes
+ * LE BUDGET DE L'APPAREIL - une seule réponse pour toutes les scènes vivantes
  * (poussière d'ambiance, Jarvis, globe, courbe en particules).
  *
  * Chaque module décidait seul de sa densité (16 000 points sur un téléphone,
  * 32 000 ailleurs, DPR 2 partout). Un ordinateur à deux cœurs ou un téléphone
  * en économie de données payait la même facture qu'un poste de bureau. On lit
- * ici ce que le navigateur dit de la machine — cœurs, mémoire, économie de
- * données, écran étroit — et on rend un multiplicateur de densité et un
+ * ici ce que le navigateur dit de la machine - cœurs, mémoire, économie de
+ * données, écran étroit - et on rend un multiplicateur de densité et un
  * plafond de DPR. Lu une fois, mis en cache : aucun coût par image.
  */
 

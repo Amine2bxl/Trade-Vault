@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { buildBust } from "./shapes";
 
 /**
- * REPLI STATIQUE du mannequin — utilisé avant le chargement du chunk WebGL
+ * REPLI STATIQUE du mannequin - utilisé avant le chargement du chunk WebGL
  * et quand WebGL est absent (ou préféré sans mouvement).
  *
  * Même géométrie de buste que le rendu animé, en points SVG : aucune image,

@@ -1,4 +1,4 @@
-# SEO — surface publique
+# SEO - surface publique
 
 Domaine canonique : `SITE_URL` (`src/shared/site.ts`, `https://tradevault.be`).
 Toutes les URL absolues en dérivent ; les métadonnées passent par `pageSeo()`
@@ -36,7 +36,7 @@ fonction. `public/llms.txt` résume le produit pour les agents ;
 4. La rendre atteignable par un lien (pied de page de la landing par défaut).
 5. Un mot-clé principal par page ; ne pas en voler un déjà attribué.
 
-## Données structurées — interdits
+## Données structurées - interdits
 
 Une donnée structurée n'affirme que ce que la page montre à un humain. Jamais :
 `aggregateRating` / `ratingValue` / `reviewCount`, `Review`,

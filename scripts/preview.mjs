@@ -1,9 +1,9 @@
 // Local production preview.
 //
 // The deploy build uses nitro's "vercel" preset (.vercel/output/), which has
-// no local runner — `vite preview` can't serve it. This script builds a
+// no local runner - `vite preview` can't serve it. This script builds a
 // node-server bundle instead (same app, runnable) and boots it on :4173.
-// Cross-platform on purpose (no VAR=x prefix — Windows cmd chokes on it).
+// Cross-platform on purpose (no VAR=x prefix - Windows cmd chokes on it).
 import { spawnSync, spawn } from "node:child_process";
 
 const PORT = process.env.PORT || "4173";

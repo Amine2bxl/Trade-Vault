@@ -141,7 +141,7 @@ const PERIOD_DAYS: Record<AnalyticsPeriod, number | null> = {
   "1y": 365,
 };
 
-/** Le jour d'un trade — midi local : `new Date("YYYY-MM-DD")` est minuit UTC,
+/** Le jour d'un trade - midi local : `new Date("YYYY-MM-DD")` est minuit UTC,
  *  donc LA VEILLE à New York. Le lundi d'un trader de Chicago tombait dimanche. */
 const weekdayOf = (date: string) => new Date(`${date}T12:00:00`).getDay();
 
@@ -177,20 +177,20 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const daysKey = nsKey(user?.id, "analytics.days");
   const period = usePersistedValue<RangeValue<AnalyticsPeriod>>(periodKey, ALL_PERIOD);
   const setPeriod = (v: RangeValue<AnalyticsPeriod>) => writeJSON(periodKey, v);
-  /* LE JOUR DE LA SEMAINE — la deuxième moitié de la question.
+  /* LE JOUR DE LA SEMAINE - la deuxième moitié de la question.
      La page ne savait filtrer qu'une DURÉE : « les trente derniers jours ».
      Or la question qu'un trader se pose sur ses statistiques est presque
-     toujours croisée — « mes lundis sur trente jours », « mes vendredis sur
-     l'année » —, et c'est exactement ce qu'il faut pour décider d'arrêter de
+     toujours croisée - « mes lundis sur trente jours », « mes vendredis sur
+     l'année » -, et c'est exactement ce qu'il faut pour décider d'arrêter de
      trader un jour donné. Le filtre s'applique EN AMONT de tous les calculs de
      la page : chaque chiffre, chaque graphe répond alors à la question posée,
      et pas seulement l'un d'entre eux. */
-  /** Jours retenus (1 = lundi … 5 = vendredi) — vide : tous. */
+  /** Jours retenus (1 = lundi … 5 = vendredi) - vide : tous. */
   const days = usePersistedValue<string[]>(daysKey, NO_DAYS);
   const setDays = (v: string[]) => writeJSON(daysKey, v);
   const [startingBalance, setStartingBalance] = useState(0);
 
-  /** Premier axe : la PÉRIODE — un raccourci, ou des bornes choisies. Les
+  /** Premier axe : la PÉRIODE - un raccourci, ou des bornes choisies. Les
    *  bornes sont des dates CIVILES comparées en chaînes : aucun décalage de
    *  fuseau ne fait entrer ou sortir un jour. */
   const dureeTrades = useMemo(() => {
@@ -199,8 +199,8 @@ export default function Analytics({ trades }: AnalyticsProps) {
     return trades.filter((t) => t.date >= bounds.from && t.date <= bounds.to);
   }, [trades, period]);
 
-  /* Second axe : les JOURS — un, plusieurs, ou tous. Le croisement porte le
-     nom `cutoffTrades` — celui que toute la page consomme déjà —, donc chaque
+  /* Second axe : les JOURS - un, plusieurs, ou tous. Le croisement porte le
+     nom `cutoffTrades` - celui que toute la page consomme déjà -, donc chaque
      chiffre et chaque graphe (profit factor compris) répond à la question
      posée, et pas seulement l'un d'entre eux. */
   const cutoffTrades = useMemo(
@@ -211,7 +211,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     [dureeTrades, days],
   );
 
-  /** Combien de trades chaque jour porte DANS LA PÉRIODE — le compteur des
+  /** Combien de trades chaque jour porte DANS LA PÉRIODE - le compteur des
    *  options de jour. */
   const periodDayCount = useMemo(() => {
     const acc: Record<number, number> = {};
@@ -222,7 +222,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     return acc;
   }, [dureeTrades]);
 
-  /** Les noms de jours dans la langue de l'app — jamais une liste écrite ici. */
+  /** Les noms de jours dans la langue de l'app - jamais une liste écrite ici. */
   const jours = useMemo(() => weekdayNames(locale), [locale]);
   // Solde de départ modifié sur un autre appareil (profil ou compte) : relu.
   const [liveRev, bumpLive] = useReducer((n: number) => n + 1, 0);
@@ -287,7 +287,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     [stats.pnlByStrategy],
   );
   const winLossData = useMemo<DonutSegment[]>(() => {
-    // Donut LUNEA en noir, blanc et gris : le canvas ne lit pas les variables
+    // Donut TradeVault en noir, blanc et gris : le canvas ne lit pas les variables
     // CSS, on pose directement les valeurs (gagnant clair, perdant gris,
     // neutre gris foncé). Aucun vert hors des montants de P&L.
     const arr: DonutSegment[] = [
@@ -301,7 +301,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const pnlDistribution = useMemo(() => {
     const m = (v: number) => formatMoney(v, { whole: true });
     // Une seule grammaire de couleurs : rouge pour les pertes, gris pour le
-    // neutre, vert pour les gains — les mêmes remplissages que les barres P&L.
+    // neutre, vert pour les gains - les mêmes remplissages que les barres P&L.
     const b = [
       { range: `< ${m(-500)}`, count: 0, fill: BAR_FILL_RED },
       { range: `${m(-500)} → ${m(-200)}`, count: 0, fill: BAR_FILL_RED },
@@ -325,7 +325,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const symbolData = useMemo(() => {
     const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
     for (const t of cutoffTrades) {
-      const m = (map[marketOf(t.symbol) ?? "—"] ??= { pnl: 0, count: 0, wins: 0, be: 0 });
+      const m = (map[marketOf(t.symbol) ?? "-"] ??= { pnl: 0, count: 0, wins: 0, be: 0 });
       m.pnl += t.pnl;
       m.count++;
       if (isBreakEven(t)) m.be++;
@@ -377,7 +377,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     [cutoffTrades, startingBalance],
   );
   /* Semaines et « ce qui marche » : calculés par `domain/analyticsInsights`
-     (pur, testé) — la page ne fait que mettre en forme. */
+     (pur, testé) - la page ne fait que mettre en forme. */
   const insights = useMemo(() => analyticsInsights(cutoffTrades), [cutoffTrades]);
   const insightTiles = useMemo(() => {
     const dayName = (k: string) => isoDayName(locale, k);
@@ -385,12 +385,12 @@ export default function Analytics({ trades }: AnalyticsProps) {
     const same = (k: string) => k;
     const tile = (label: string, b: InsightBucket | null, name: (k: string) => string) => ({
       label,
-      value: b ? name(b.key) : "—",
+      value: b ? name(b.key) : "-",
       hint: b
         ? fill(t("analytics.s.tileHint"), {
             pnl: formatMoney(b.pnl, { signed: true }),
             n: b.count,
-            wr: b.winRate === null ? "—" : formatPct(b.winRate),
+            wr: b.winRate === null ? "-" : formatPct(b.winRate),
           })
         : t("analytics.s.needN").replace("{n}", String(MIN_BUCKET_SAMPLE)),
       // La valeur est un NOM (setup, jour, heure) : encre blanche ; son P&L
@@ -497,7 +497,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
           label={t("common.filters")}
           summary={[
             period.kind === "custom"
-              ? `${period.from} – ${period.to}`
+              ? `${period.from} - ${period.to}`
               : period.preset !== "all"
                 ? t(`common.${period.preset}`)
                 : "",
@@ -518,7 +518,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
             label={t("common.period")}
             summary={
               period.kind === "custom"
-                ? `${period.from} – ${period.to}`
+                ? `${period.from} - ${period.to}`
                 : t(`common.${period.preset}`)
             }
             defaultOpen
@@ -591,7 +591,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const mainKpis: KpiItem[] = [
     {
       label: t("dashboard.avgRR"),
-      value: stats.avgRR === null ? "—" : `${stats.avgRR.toFixed(2)}R`,
+      value: stats.avgRR === null ? "-" : `${stats.avgRR.toFixed(2)}R`,
       // Le n du R moyen n'est pas celui de la période : seuls les
       // trades au risque initial connu le portent.
       sub: fill(t("quant.rSample"), { n: stats.rSampleSize, total: stats.totalTrades }),
@@ -600,7 +600,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     },
     {
       label: t("analytics.ob.avgWin"),
-      value: stats.wins > 0 ? formatPnl(stats.avgWin) : "—",
+      value: stats.wins > 0 ? formatPnl(stats.avgWin) : "-",
       sub:
         stats.avgWinR !== null
           ? `+${stats.avgWinR.toFixed(2)}R`
@@ -610,7 +610,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     },
     {
       label: t("analytics.ob.avgLoss"),
-      value: stats.losses > 0 ? formatPnl(stats.avgLoss) : "—",
+      value: stats.losses > 0 ? formatPnl(stats.avgLoss) : "-",
       sub:
         stats.avgLossR !== null
           ? `${stats.avgLossR.toFixed(2)}R`
@@ -629,7 +629,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   const moreKpis: KpiItem[] = [
     {
       label: t("quant.payoff"),
-      value: stats.payoffRatio === null ? "—" : stats.payoffRatio.toFixed(2),
+      value: stats.payoffRatio === null ? "-" : stats.payoffRatio.toFixed(2),
       sub: t("analytics.s.winLossSizeSub"),
       tone:
         stats.payoffRatio !== null && stats.payoffRatio < 1
@@ -639,11 +639,11 @@ export default function Analytics({ trades }: AnalyticsProps) {
     },
     {
       label: t("quant.consistency"),
-      value: quant.consistencyScore !== null ? `${quant.consistencyScore.toFixed(0)}/100` : "—",
+      value: quant.consistencyScore !== null ? `${quant.consistencyScore.toFixed(0)}/100` : "-",
       sub:
         quant.bestDayShare !== null
           ? `${t("quant.bestDay")} ${(quant.bestDayShare * 100).toFixed(0)}%`
-          : "—",
+          : "-",
       tone:
         quant.consistencyScore === null || quant.consistencyScore >= 60
           ? ("neutral" as const)
@@ -654,7 +654,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
       label: t("quant.recovery"),
       value:
         quant.recoveryDays === null
-          ? "—"
+          ? "-"
           : quant.recoveryDays === -1
             ? t("quant.inDrawdown")
             : `${quant.recoveryDays} ${t("quant.daysShort")}`,
@@ -664,7 +664,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
     },
     {
       label: "Kelly",
-      value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "—",
+      value: quant.kelly !== null ? `${(quant.kelly * 100).toFixed(1)}%` : "-",
       sub: t("quant.kellyHint"),
       tone: quant.kelly !== null && quant.kelly <= 0 ? ("warn" as const) : ("neutral" as const),
       info: t("quant.infoKelly"),
@@ -674,7 +674,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
   return (
     <PageContainer>
       <div className="tv-col space-y-3 md:space-y-4">
-        {/* LE BANDEAU DES RÉSULTATS — quatre chiffres qui répondent d'un coup d'œil :
+        {/* LE BANDEAU DES RÉSULTATS - quatre chiffres qui répondent d'un coup d'œil :
             combien, avec quel taux, pour quel facteur, par trade. */}
         <Card className="animate-fade-in-up stagger-1 p-4 md:p-5">
           <div className="grid gap-4 md:grid-cols-[1.25fr_1fr_1fr_1fr] md:gap-5">
@@ -701,7 +701,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               <span className="tv-label text-slate-500">{t("analytics.profitFactor")}</span>
               <div className="mt-1 flex flex-wrap items-baseline gap-2">
                 <span className="tv-figure text-2xl leading-none text-white md:text-3xl">
-                  {stats.profitFactor === null ? "—" : stats.profitFactor.toFixed(2)}
+                  {stats.profitFactor === null ? "-" : stats.profitFactor.toFixed(2)}
                 </span>
                 {stats.profitFactor !== null && (
                   <span
@@ -925,7 +925,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
               </ChartCard>
             </div>
 
-            {/* CE QUI MARCHE — meilleur et pire setup, marché, jour, heure de
+            {/* CE QUI MARCHE - meilleur et pire setup, marché, jour, heure de
                   New York ; au moins cinq trades par case, avec leur n. */}
             <Card className="p-3 md:p-4 animate-fade-in-up stagger-5">
               <h3 className="tv-title mb-3">{t("analytics.s.whatWorks")}</h3>
@@ -1019,7 +1019,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                               row.winRate === null ? "text-slate-500" : "text-slate-200",
                             )}
                           >
-                            {row.winRate === null ? "—" : formatPct(row.winRate)}
+                            {row.winRate === null ? "-" : formatPct(row.winRate)}
                           </span>
                         </td>
                         <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
@@ -1028,13 +1028,13 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           </span>
                         </td>
                         <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right text-slate-300 sm:table-cell">
-                          {/* « — » sous l'échantillon minimum : ne rien affirmer vaut
+                          {/* « - » sous l'échantillon minimum : ne rien affirmer vaut
                             mieux qu'affirmer sur trois trades. */}
-                          {row.profitFactor === null ? "—" : row.profitFactor.toFixed(2)}
+                          {row.profitFactor === null ? "-" : row.profitFactor.toFixed(2)}
                         </td>
                         <td className="tv-figure tv-figure-secondary hidden px-4 py-2.5 text-xs text-right sm:table-cell">
                           {row.avgR === null ? (
-                            <span className="text-slate-600">—</span>
+                            <span className="text-slate-600">-</span>
                           ) : (
                             <span className="font-semibold text-slate-200">
                               {row.avgR >= 0 ? "+" : ""}
@@ -1169,7 +1169,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
                           />
                         </div>
                         <span className="tv-num w-9 shrink-0 text-right text-[11px] text-slate-500">
-                          {s.winRate === null ? "—" : formatPct(s.winRate)}
+                          {s.winRate === null ? "-" : formatPct(s.winRate)}
                         </span>
                         <span className="tv-num w-7 shrink-0 text-right text-[11px] text-slate-600">
                           {s.trades}

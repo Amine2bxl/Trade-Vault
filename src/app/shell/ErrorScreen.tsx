@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Home, RotateCw } from "@/shared/ui/iconsPublic";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 
 /**
  * L'IDENTITÉ D'ERREUR, PARTAGÉE PAR LES FRONTIÈRES 404 ET 500.
@@ -9,13 +9,13 @@ import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
  * Volontairement pauvre en dépendances (ni i18n, ni contexte, ni primitive
  * de formulaire) : elle doit rendre alors même que l'arbre applicatif est
  * cassé. C'est la jumelle de `src/shared/error-page.ts`, qui fait la même
- * chose en HTML nu quand le SSR lui-même échoue — les deux doivent se
+ * chose en HTML nu quand le SSR lui-même échoue - les deux doivent se
  * ressembler, sinon la même panne n'a pas le même visage selon l'endroit où
  * elle survient.
  *
  * ── CE QUI A CHANGÉ ───────────────────────────────────────────────────────
  *
- * Le « 500 » faisait 9rem — la moitié de l'écran pour une information qui
+ * Le « 500 » faisait 9rem - la moitié de l'écran pour une information qui
  * n'aide personne. Ce qu'on veut lire quand une page casse, c'est ce qui
  * s'est passé et quoi faire ; le code n'est utile que pour le rapporter. Il
  * devient une étiquette en émeraude au-dessus du titre, et la place rendue
@@ -31,20 +31,20 @@ const COPY = {
   en: {
     label: "Error",
     "404": ["This page doesn't exist", "The link may be old, or the address mistyped."],
-    "500": ["Something went wrong", "Your data is safe. Try again, or go back to LUNEA."],
+    "500": ["Something went wrong", "Your data is safe. Try again, or go back to TradeVault."],
     offlineLabel: "Offline",
     offline: ["You are offline", "Your data is safe. This page reloads as soon as you are back."],
     retry: "Try again",
-    home: "Back to LUNEA",
+    home: "Back to TradeVault",
   },
   fr: {
     label: "Erreur",
     "404": ["Cette page n'existe pas", "Le lien est peut-être ancien, ou l'adresse mal tapée."],
-    "500": ["Un problème est survenu", "Tes données sont intactes. Réessaie, ou reviens à LUNEA."],
+    "500": ["Un problème est survenu", "Tes données sont intactes. Réessaie, ou reviens à TradeVault."],
     offlineLabel: "Hors ligne",
     offline: ["Tu es hors ligne", "Tes données sont intactes. La page se recharge dès ton retour."],
     retry: "Réessayer",
-    home: "Revenir à LUNEA",
+    home: "Revenir à TradeVault",
   },
 } as const;
 
@@ -72,7 +72,7 @@ export default function ErrorScreen({
   const [lang, setLang] = useState<keyof typeof COPY>("en");
   useEffect(() => setLang(visitorLang()), []);
   // Sans réseau, une page jamais ouverte sur cet appareil ne peut pas se
-  // charger : ce n'est pas une panne de LUNEA, et l'écran ne doit pas le dire.
+  // charger : ce n'est pas une panne de TradeVault, et l'écran ne doit pas le dire.
   const [offline, setOffline] = useState(false);
   useEffect(() => {
     if (code !== "500" || navigator.onLine !== false) return;
@@ -86,7 +86,7 @@ export default function ErrorScreen({
   return (
     <div className="err-ecran">
       {/* Le fond de la vitrine : une grille fine, une nappe d'accent en haut à
-          droite, une autre en bas à gauche. Fixe — rien ne dérive derrière un
+          droite, une autre en bas à gauche. Fixe - rien ne dérive derrière un
           message d'échec. */}
       <div className="err-grille" aria-hidden />
       <div className="err-nappe" aria-hidden />
@@ -94,8 +94,8 @@ export default function ErrorScreen({
 
       <div className="err-bloc">
         <div className="mb-9 flex items-center justify-center gap-2.5">
-          <LuneaSymbol size={32} />
-          <span className="text-[1rem] font-bold tracking-tight text-white">LUNEA</span>
+          <TradeVaultSymbol size={32} />
+          <span className="text-[1rem] font-bold tracking-tight text-white">TradeVault</span>
         </div>
 
         <div className="err-carte">

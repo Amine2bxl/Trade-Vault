@@ -45,7 +45,7 @@ function donnees() {
 }
 
 if (process.argv[2] === "--stub") {
-  const f = join(mkdtempSync(join(tmpdir(), "lunea-")), "seed.json");
+  const f = join(mkdtempSync(join(tmpdir(), "tradevault-")), "seed.json");
   writeFileSync(f, JSON.stringify(donnees()));
   process.env.STUB_PORT ??= "5299";
   process.argv[2] = f;
@@ -246,7 +246,7 @@ async function photographier(sortie) {
       }
       // L'intro rejoue sur une page lente : on attend l'application, pas une durée.
       await p.waitForFunction(() => {
-        const i = document.querySelector(".lunea-intro");
+        const i = document.querySelector(".tradevault-intro");
         return (
           !i ||
           getComputedStyle(i).visibility === "hidden" ||

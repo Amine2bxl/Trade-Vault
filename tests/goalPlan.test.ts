@@ -30,7 +30,7 @@ test("the shared task targets the trader's real #1 recurring mistake", () => {
   expect(shared!.desc).toContain("5");
 });
 
-test("the leak campaign is progressive — a different action every month", () => {
+test("the leak campaign is progressive - a different action every month", () => {
   const titles = Array.from(
     { length: 6 },
     (_, i) =>
@@ -56,7 +56,7 @@ test("falls back to the generic task when there is no logged mistake", () => {
   const sharedA = a.find((t) => t.key === "0:generic:0")!;
   const sharedB = b.find((t) => t.key === "0:generic:0")!;
   expect(sharedA.title).toBe(sharedB.title);
-  // A positive-PnL "mistake" is not a leak — no campaign.
+  // A positive-PnL "mistake" is not a leak - no campaign.
   const c = tasksForMonth(plan, 0, "en", {
     topMistake: { name: "won anyway", totalPnl: 120, count: 2 },
   });

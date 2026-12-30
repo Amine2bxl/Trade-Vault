@@ -1,5 +1,5 @@
 /**
- * Client HTTP Tradovate — serveur uniquement, LECTURE SEULE.
+ * Client HTTP Tradovate - serveur uniquement, LECTURE SEULE.
  *
  * ── AUCUN MOT DE PASSE ──────────────────────────────────────────────────────
  * Le trader se connecte CHEZ Tradovate, sur leur page (OAuth « Se connecter
@@ -14,7 +14,7 @@
  * ── LECTURE SEULE, PAR CONSTRUCTION ─────────────────────────────────────────
  * Deux garde-fous indépendants :
  *   1. côté Tradovate, l'application est déclarée en permissions « Read Only »
- *      (comptes, ordres, positions, bibliothèque de contrats) — réglage du
+ *      (comptes, ordres, positions, bibliothèque de contrats) - réglage du
  *      propriétaire, voir `docs/BACKEND.md` §9 ;
  *   2. ICI, aucun appel de données ne part hors de `READ_ONLY_ENDPOINTS` :
  *      uniquement des `GET` sur des listes et des fiches. Passer un ordre,
@@ -27,7 +27,7 @@
  * ── HÔTES DYNAMIQUES (NinjaTrader, octobre 2026) ────────────────────────────
  * Une prop firm peut avoir son hôte d'API dédié, renvoyé dans `apiHosts` par
  * l'échange, le renouvellement et le refresh. Un appel vers l'hôte partagé
- * reçoit alors une redirection 307 — et `fetch` retire l'en-tête
+ * reçoit alors une redirection 307 - et `fetch` retire l'en-tête
  * `Authorization` en changeant d'origine : la requête suivie arrive anonyme
  * et échoue en 401. Les redirections sont donc suivies À LA MAIN, le jeton
  * n'étant renvoyé qu'à un hôte de confiance, et le nouvel hôte est retenu
@@ -68,7 +68,7 @@ function oauthTokenUrl(): string {
 /**
  * LES SEULS CHEMINS DE DONNÉES QUE TRADEVAULT APPELLE CHEZ TRADOVATE.
  *
- * Des LECTURES de données de trading — comptes, exécutions, ordres et leurs
+ * Des LECTURES de données de trading - comptes, exécutions, ordres et leurs
  * versions (pour retrouver le stop initial), positions, frais, fiches de
  * contrat. Rien d'autre : ni écriture, ni profil utilisateur. Ajouter une
  * entrée ici doit rester une lecture.
@@ -94,7 +94,7 @@ export class TradovateError extends Error {
   }
 }
 
-/** Refuse tout chemin hors de la liste blanche — avant le moindre réseau. */
+/** Refuse tout chemin hors de la liste blanche - avant le moindre réseau. */
 export function assertReadOnly(path: string): void {
   if (!READ_ONLY_ENDPOINTS.some((re) => re.test(path))) {
     throw new TradovateError(`blocked: ${path} is not a read-only endpoint`, 0);

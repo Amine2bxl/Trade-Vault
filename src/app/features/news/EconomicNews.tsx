@@ -56,7 +56,7 @@ function useNow(fast: boolean): number {
  * `j` est l'abreviation FRANCAISE de « jour ». Elle etait ecrite en dur dans
  * une interface dont la langue par defaut est l'anglais : un anglophone
  * lisait « 1j 17h ». Les trois autres unites (h, m, s) sont identiques dans
- * les deux langues, ce qui explique que le defaut soit passe inapercu — seul
+ * les deux langues, ce qui explique que le defaut soit passe inapercu - seul
  * le premier palier, celui qui ne s'affiche qu'au-dela de 24 heures, trahit
  * la langue.
  *
@@ -125,7 +125,7 @@ function readSaved(raw: unknown): SavedFilters | null {
 }
 
 /**
- * LE CALENDRIER ÉCONOMIQUE — la Terre à gauche, le fil à droite.
+ * LE CALENDRIER ÉCONOMIQUE - la Terre à gauche, le fil à droite.
  *
  * Trois filtres, pas un de plus : l'importance, les devises, la date. Le
  * globe et le fil lisent les mêmes publications filtrées ; survoler une ligne
@@ -149,7 +149,7 @@ export default function EconomicNews() {
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [pinnedId, setPinnedId] = useState<string | null>(null);
 
-  /* Relecture des filtres enregistrés — au montage, puis quand ils changent
+  /* Relecture des filtres enregistrés - au montage, puis quand ils changent
      sur un autre appareil. */
   useEffect(() => {
     if (!user?.id) {
@@ -340,7 +340,7 @@ export default function EconomicNews() {
             ? undefined
             : isFallback
               ? `${t("news.fallbackWarning")} ${t("news.notice")}`
-              : t("news.staleWarning").replace("{value}", freshness ?? "—")
+              : t("news.staleWarning").replace("{value}", freshness ?? "-")
         }
       >
         {verified ? (

@@ -95,8 +95,8 @@ describe("Monte-Carlo : ce que le graphe montre est calculé", () => {
   });
 });
 
-describe("Lot 0 — intégrité du profit factor (moteur canonique)", () => {
-  test("sans perte observée, le profit factor est inconnu — pas 99", () => {
+describe("Lot 0 - intégrité du profit factor (moteur canonique)", () => {
+  test("sans perte observée, le profit factor est inconnu - pas 99", () => {
     const m = historicalModel([
       { pnl: 200, rMultiple: 2 },
       { pnl: 100, rMultiple: 1 },

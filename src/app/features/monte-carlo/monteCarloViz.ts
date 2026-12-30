@@ -32,7 +32,7 @@ export interface Slice {
 /**
  * L'axe des montants, à paliers ronds. `top` et `bottom` sont les valeurs en
  * haut et en bas du cadre : un repli se lit vers le bas, donc zéro est en haut.
- * Le cadre suit P5–P95 ; les trajectoires extrêmes sont rognées, pas les calculs.
+ * Le cadre suit P5-P95 ; les trajectoires extrêmes sont rognées, pas les calculs.
  */
 export function fanScale(
   values: number[],

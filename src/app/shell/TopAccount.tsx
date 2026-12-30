@@ -23,7 +23,7 @@ function initialsOf(name: string): string {
 }
 
 /**
- * LE COMPTE DE LA BARRE DU HAUT — avatar rond façon Orbita. Le menu donne le
+ * LE COMPTE DE LA BARRE DU HAUT - avatar rond façon Orbita. Le menu donne le
  * compte actif et les sous-comptes (le principal en tête, avec leur solde),
  * puis Réglages, Profil, Apparence et Abonnement. Le capital du compte actif
  * est publié pour la bascule `% / $` de la barre.
@@ -77,7 +77,7 @@ export default function TopAccount({ onNavigate }: { onNavigate: (page: Page) =>
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`${activeAccount.name} — ${balance} — ${t("account.switch")}`}
+        aria-label={`${activeAccount.name} - ${balance} - ${t("account.switch")}`}
         title={activeAccount.name}
       >
         {initialsOf(activeAccount.name)}

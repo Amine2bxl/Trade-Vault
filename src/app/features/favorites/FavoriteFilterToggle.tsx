@@ -3,7 +3,7 @@ import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 
 /**
- * LE FILTRE « FAVORIS SEULEMENT » — posé à côté de la recherche, visible sans
+ * LE FILTRE « FAVORIS SEULEMENT » - posé à côté de la recherche, visible sans
  * ouvrir la feuille de filtres : marquer une étoile ne sert que si on peut
  * retrouver ses éléments marqués d'un geste.
  */

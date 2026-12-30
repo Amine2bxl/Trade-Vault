@@ -1,11 +1,11 @@
-/* Voice lines (JARVIS) — le catalogue de la checklist d'origine (juillet 2026),
+/* Voice lines (JARVIS) - le catalogue de la checklist d'origine (juillet 2026),
    rendu au Mode Terminal (`TerminalMode.tsx`) le 2026-11-22.
    Plusieurs variantes par situation pour que Jarvis ne se répète pas, écrites
    pour un coach posé, sec et sûr de lui. Les répliques anglaises sont
    pré-rendues avec la voix clonée (`scripts/voices/generate.ts` lit CE
    fichier) ; les françaises passent par la voix hébergée multilingue, ou la
    voix française de l'appareil. Une réplique ajoutée ici sans relancer le
-   générateur est dite par ces voix de secours — jamais en silence. */
+   générateur est dite par ces voix de secours - jamais en silence. */
 
 export type Tone = "calm" | "firm" | "alert";
 // Deeper, more measured delivery = a more premium, composed JARVIS.
@@ -19,7 +19,7 @@ export const LINES: Record<string, { tone: Tone; fr: string[]; en: string[] }> =
     tone: "calm",
     fr: [
       "%G. Systèmes en ligne. Tous les protocoles sont nominaux.",
-      "%G. LUNEA est armé. On passe au drill.",
+      "%G. TradeVault est armé. On passe au drill.",
       "Mise sous tension terminée. Je surveille chaque mouvement.",
       "%G. Mes yeux sont sur le marché. À toi la checklist.",
       "Systèmes au vert. J'attends tes consignes.",
@@ -191,14 +191,14 @@ export const LINES: Record<string, { tone: Tone; fr: string[]; en: string[] }> =
     fr: [
       "FOMO détecté. C'est l'ennemi de ton compte.",
       "Peur de manquer. L'émotion la plus coûteuse en trading.",
-      "Cette envie d'entrer maintenant — c'est le piège.",
+      "Cette envie d'entrer maintenant - c'est le piège.",
       "Rater un mouvement est plus sûr que de se faire piéger.",
       "Tiens la ligne. Le FOMO n'a jamais clôturé un trade gagnant.",
     ],
     en: [
       "FOMO detected. That's your account's enemy.",
       "Fear of missing out. The costliest emotion in trading.",
-      "That urge to jump in now — it's the trap.",
+      "That urge to jump in now - it's the trap.",
       "Missing out is safer than getting trapped.",
       "Hold the line. FOMO has never closed a winning trade.",
     ],
@@ -246,14 +246,14 @@ export const LINES: Record<string, { tone: Tone; fr: string[]; en: string[] }> =
       "La fenêtre est ouverte. Setup d'abord, exécution ensuite.",
       "Le marché est vivant. La patience paie à partir d'ici.",
       "Fenêtre de trading ouverte. Laisse le plan trouver le trade.",
-      "C'est l'heure — mais seulement pour ton edge.",
+      "C'est l'heure - mais seulement pour ton edge.",
       "Fenêtre ouverte. Attends ton setup, rien d'autre.",
     ],
     en: [
       "The window is open. Setup first, then execution.",
       "Market's live. Patience pays from here.",
       "Trading window open. Let the plan find the trade.",
-      "It's go time — but only for your edge.",
+      "It's go time - but only for your edge.",
       "Window open. Wait for your setup, nothing else.",
     ],
   },

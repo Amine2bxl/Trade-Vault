@@ -1,10 +1,10 @@
 /**
- * Générateur aléatoire SEEDABLE — module pur.
+ * Générateur aléatoire SEEDABLE - module pur.
  *
  * POURQUOI PAS `Math.random()`. Une simulation Monte Carlo est une
  * fonctionnalité dont on doit pouvoir prouver le comportement. Avec
  * `Math.random()`, un test qui vérifie « le taux de réussite est de 82 % »
- * échoue une fois sur vingt sans qu'aucun code n'ait changé — et l'équipe
+ * échoue une fois sur vingt sans qu'aucun code n'ait changé - et l'équipe
  * apprend à ignorer les échecs de tests, ce qui coûte bien plus cher que le
  * bug qu'ils auraient dû attraper.
  *
@@ -15,7 +15,7 @@
  *     plus tard (voir `engineVersion` dans les résultats persistés) ;
  *   - un utilisateur qui relance la même configuration retrouve les mêmes
  *     chiffres, au lieu de voir sa « probabilité de réussite » osciller de
- *     deux points à chaque clic — ce qui détruirait sa confiance.
+ *     deux points à chaque clic - ce qui détruirait sa confiance.
  *
  * ALGORITHME. `mulberry32` : 32 bits d'état, période 2^32, distribution
  * uniforme de bonne qualité, quelques opérations entières par tirage. Le
@@ -68,7 +68,7 @@ export function randomIndex(rng: Rng, n: number): number {
  * (identifiant de scénario, de compte…).
  *
  * Permet à une même configuration de rendre le même résultat sans que
- * l'appelant ait à inventer un nombre — tout en restant reproductible, ce
+ * l'appelant ait à inventer un nombre - tout en restant reproductible, ce
  * qu'un `Date.now()` ne serait pas.
  */
 export function seedFrom(text: string): number {

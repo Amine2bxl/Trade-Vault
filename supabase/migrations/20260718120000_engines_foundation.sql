@@ -67,7 +67,7 @@ create policy "ai_reports_insert_own" on public.ai_reports for insert with check
 create policy "ai_reports_update_own" on public.ai_reports for update using (auth.uid() = user_id);
 create policy "ai_reports_delete_own" on public.ai_reports for delete using (auth.uid() = user_id);
 
--- ── User preferences (one JSONB row per user — future-proof settings) ──────
+-- ── User preferences (one JSONB row per user - future-proof settings) ──────
 create table if not exists public.user_preferences (
   user_id    uuid primary key references auth.users(id) on delete cascade,
   prefs      jsonb not null default '{}'::jsonb,

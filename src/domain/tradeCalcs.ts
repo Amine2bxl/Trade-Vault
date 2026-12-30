@@ -222,15 +222,15 @@ export function formatPct(value: number): string {
 }
 
 /**
- * Le taux de réussite À L'ÉCRAN : « — » tant qu'aucun trade n'est gagnant ou
+ * Le taux de réussite À L'ÉCRAN : « - » tant qu'aucun trade n'est gagnant ou
  * perdant. Sans trade décidé, `winRate` vaut 0 par convention de calcul ;
  * afficher « 0.0% » dirait au trader qu'il a tout perdu.
  */
 export function formatWinRate(s: { winRate: number; wins: number; losses: number }): string {
-  return s.wins + s.losses > 0 ? formatPct(s.winRate) : "—";
+  return s.wins + s.losses > 0 ? formatPct(s.winRate) : "-";
 }
 
-// Shared shape sent to the AI coach (Insights page + floating AI Assistant) —
+// Shared shape sent to the AI coach (Insights page + floating AI Assistant) -
 // caps volume and trims fields so both callers stay in sync with the backend schema.
 /**
  * La copie d'un trade envoyée à l'IA, bornée aux limites du schéma serveur
@@ -287,7 +287,7 @@ export function formatShortDate(dateStr: string, lang: string, now: Date = new D
 }
 
 export function getDuration(entryTime: string, exitTime: string): string {
-  if (!entryTime || !exitTime) return "—";
+  if (!entryTime || !exitTime) return "-";
   const [eh, em] = entryTime.split(":").map(Number);
   const [xh, xm] = exitTime.split(":").map(Number);
   let diffMin = xh * 60 + xm - (eh * 60 + em);

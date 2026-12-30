@@ -1,5 +1,5 @@
 /**
- * Le plan de séance — moteur PUR de la checklist.
+ * Le plan de séance - moteur PUR de la checklist.
  *
  * POURQUOI CE MODULE REMPLACE LES CASES À COCHER
  * ----------------------------------------------
@@ -35,7 +35,7 @@ export type Direction = "long" | "short";
 
 /**
  * Le scénario B : écrit AVANT l'open, avec la condition qui le déclenche.
- * C'est ce qui distingue une adaptation prévue d'un retournement impulsif —
+ * C'est ce qui distingue une adaptation prévue d'un retournement impulsif -
  * « si le prix clôture au-dessus de 21 600, je vise les EQH » n'est pas un
  * changement de plan, c'est le plan.
  */
@@ -51,7 +51,7 @@ export interface SessionPlan {
   /** `none` = journée d'observation : décider de ne pas trader EST un plan. */
   bias: Bias | null;
   /**
-   * POURQUOI ce biais — narratif HTF, contexte, PDA. Demandé parce qu'un biais
+   * POURQUOI ce biais - narratif HTF, contexte, PDA. Demandé parce qu'un biais
    * sans raison écrite se retourne au premier mouvement contraire.
    */
   narrative: string;
@@ -78,7 +78,7 @@ export type Phase = "plan" | "live" | "review" | "closed";
 
 export type Scenario = "A" | "B";
 
-/** Pourquoi la séance s'est arrêtée — trois sorties, toutes volontaires. */
+/** Pourquoi la séance s'est arrêtée - trois sorties, toutes volontaires. */
 export type EndReason = "missed" | "invalidated" | "done";
 
 /** Écarts déclarés au bilan. Vocabulaire fermé : il doit se compter. */
@@ -100,7 +100,7 @@ export interface SessionReview {
   note: string;
 }
 
-/** Une réouverture du plan en séance : quand, et pourquoi — le motif est obligatoire. */
+/** Une réouverture du plan en séance : quand, et pourquoi - le motif est obligatoire. */
 export interface PlanChange {
   at: string;
   reason: string;
@@ -130,7 +130,7 @@ export interface SessionDay {
    * quand l'heure n'était pas connue.
    */
   lockLead: number | null;
-  /** Les réouvertures du plan EN SÉANCE — la trace des changements de biais. */
+  /** Les réouvertures du plan EN SÉANCE - la trace des changements de biais. */
   planChanges: PlanChange[];
   /** Les limites franchies en séance, avec leur motif. */
   overrides: Override[];
@@ -143,7 +143,7 @@ export interface SessionDay {
   endedAt: string | null;
   review: SessionReview;
   /**
-   * CONTRAT DE LECTURE — ne pas renommer. La série (`checklistStreak`), l'Edge
+   * CONTRAT DE LECTURE - ne pas renommer. La série (`checklistStreak`), l'Edge
    * Score (`useEdgeScore`) et le tableau de bord lisent `locked` et `checked`
    * sous `tv-chk-{uid}-{date}`. `locked` = le plan a été verrouillé ce jour-là ;
    * `checked` = l'avancement du plan, élément par élément.
@@ -176,7 +176,7 @@ export const MAX_TRADES_CHOICES = [1, 2, 3] as const;
 /**
  * Longueur minimale du motif d'un changement de plan en séance. Assez pour
  * obliger une phrase (« le prix a clôturé au-dessus de l'invalidation »), trop
- * court pour devenir un pensum — le but est la pause, pas la punition.
+ * court pour devenir un pensum - le but est la pause, pas la punition.
  */
 export const MIN_CHANGE_REASON = 12;
 
@@ -230,7 +230,7 @@ export function emptyDay(defaults: DayDefaults): SessionDay {
 
 /**
  * Un montant saisi à la main : « 250 », « 1 000 », « 250,5 ». `null` si ce
- * n'est pas un nombre strictement positif — un risque nul n'est pas un risque
+ * n'est pas un nombre strictement positif - un risque nul n'est pas un risque
  * défini.
  */
 export function parseAmount(raw: string): number | null {
@@ -270,7 +270,7 @@ export const altComplete = (alt: AltScenario) =>
 export function missingFields(plan: SessionPlan, mood: EmotionalState | null): PlanField[] {
   const out: PlanField[] = [];
   if (plan.bias === null) out.push("bias");
-  // Journée d'observation : ni cible, ni zone, ni risque — il n'y aura pas
+  // Journée d'observation : ni cible, ni zone, ni risque - il n'y aura pas
   // d'entrée. Seul l'état reste demandé : c'est aussi un fait de la journée.
   if (plan.bias === "long" || plan.bias === "short") {
     if (!filled(plan.narrative)) out.push("narrative");
@@ -294,7 +294,7 @@ export const canLock = (plan: SessionPlan, mood: EmotionalState | null) =>
   missingFields(plan, mood).length === 0;
 
 /**
- * L'avancement, élément par élément — la valeur écrite dans `checked`.
+ * L'avancement, élément par élément - la valeur écrite dans `checked`.
  * Une journée d'observation n'a que deux éléments : le choix et l'état.
  */
 export function planSteps(plan: SessionPlan, mood: EmotionalState | null): boolean[] {
@@ -348,7 +348,7 @@ export function planSizing(day: SessionDay): { risk: number | null; stop: number
 }
 
 /**
- * Ce qui cloche dans les niveaux — signalé, jamais bloquant :
+ * Ce qui cloche dans les niveaux - signalé, jamais bloquant :
  * - `targetSide` / `invSide` : cible ou invalidation du mauvais côté de
  *   l'entrée pour le sens choisi (souvent une faute de frappe, parfois un plan
  *   qui n'en est pas un) ;
@@ -407,7 +407,7 @@ const withSteps = (d: SessionDay): SessionDay => ({ ...d, checked: planSteps(d.p
  * Le réducteur de la journée. Toute écriture de l'écran passe par lui.
  *
  * LA RÈGLE QUI COMPTE : hors de la phase « plan », le plan et l'état sont
- * GELÉS — `setPlan`, `setAlt` et `setMood` ne font rien. En séance, deux
+ * GELÉS - `setPlan`, `setAlt` et `setMood` ne font rien. En séance, deux
  * chemins seulement :
  *
  * - `switchScenario` : passer au B écrit le matin. Immédiat, car prévu.
@@ -567,8 +567,8 @@ function readReview(raw: unknown): SessionReview {
 }
 
 /**
- * Relit une journée stockée. Tout ce qui n'est pas une journée v2 — l'ancien
- * format à motivations et états FOMO, une entrée corrompue — repart d'une
+ * Relit une journée stockée. Tout ce qui n'est pas une journée v2 - l'ancien
+ * format à motivations et états FOMO, une entrée corrompue - repart d'une
  * journée vide : un plan ne se reconstruit pas à partir de cases cochées.
  */
 export function normalizeDay(raw: unknown, defaults: DayDefaults): SessionDay {
@@ -653,7 +653,7 @@ export function sessionFromSnapshot(date: string, snapshot: unknown): PastSessio
   };
 }
 
-/* ══ Faits du jour — lus, jamais demandés ══ */
+/* ══ Faits du jour - lus, jamais demandés ══ */
 
 export interface DayFacts {
   /** Trades du jour, dans l'ordre d'entrée. Les exemples d'onboarding sont exclus. */
@@ -767,7 +767,7 @@ export function tradeBreaches(
 export interface PlanBucket {
   /** Trades au R mesurable dans ce groupe. */
   n: number;
-  /** R moyen — `null` sous l'échantillon minimum : on n'affiche pas de chiffre sur 3 trades. */
+  /** R moyen - `null` sous l'échantillon minimum : on n'affiche pas de chiffre sur 3 trades. */
   avgR: number | null;
 }
 
@@ -810,7 +810,7 @@ export function planHistory(
 /* ══ Mémoire : ce que les séances passées ont à dire à celle-ci ══ */
 
 export interface SessionMemory {
-  /** La leçon écrite au dernier bilan clos — relue avant d'écrire le plan suivant. */
+  /** La leçon écrite au dernier bilan clos - relue avant d'écrire le plan suivant. */
   lastLesson: { date: string; note: string } | null;
   /**
    * L'écart le plus souvent déclaré, sur les bilans clos. Un COMPTE, pas une
@@ -837,7 +837,7 @@ export interface MissedNote {
 
 /**
  * Le rappel tiré du dernier setup manqué annoté : son « la prochaine fois »
- * d'abord, sa leçon à défaut. Ce sont les mots du trader, écrits à froid —
+ * d'abord, sa leçon à défaut. Ce sont les mots du trader, écrits à froid -
  * exactement ce qu'il a besoin de relire avant d'écrire le plan suivant.
  */
 export interface MissedReminder {
@@ -906,7 +906,7 @@ export function sessionMemory(past: readonly PastSession[]): SessionMemory {
  * Les variables qu'une question d'entrée peut citer. Elles sont remplacées par
  * les valeurs du plan EN VIGUEUR : « Prix dans ta zone : {entry} ? » devient
  * « Prix dans ta zone : FVG 21 520 ? ». C'est ce qui empêche la question de
- * devenir machinale — on compare le prix à un chiffre, on ne répond pas « oui »
+ * devenir machinale - on compare le prix à un chiffre, on ne répond pas « oui »
  * par réflexe.
  */
 export const GATE_TOKENS = ["bias", "target", "entry", "inv", "risk"] as const;
@@ -914,7 +914,7 @@ export type GateToken = (typeof GATE_TOKENS)[number];
 
 /**
  * Tant qu'un champ du plan est vide, la question reste une phrase complète :
- * « Prix dans ta zone ? », jamais « Prix dans ta zone : — ? ». Un « : » qui
+ * « Prix dans ta zone ? », jamais « Prix dans ta zone : - ? ». Un « : » qui
  * n'introduisait que la valeur part avec elle ; ailleurs, `blanks` dit la
  * chose en mots (« Taille = le risque de ton plan, pas plus ? »).
  */

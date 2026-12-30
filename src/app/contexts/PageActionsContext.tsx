@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useLayoutEffect, type ReactNode }
  * AVANT LA PEINTURE, pas après.
  *
  * Les deux emplacements étaient remplis par un `useEffect` : la page se
- * peignait sous une barre de tête VIDE, puis la barre se garnissait — elle
+ * peignait sous une barre de tête VIDE, puis la barre se garnissait - elle
  * changeait de hauteur et tout le contenu glissait d'autant. Les pages plein
  * écran le payaient deux fois (voir `useAvailableHeight`). En effet de mise
  * en page, la barre est remplie dans le même passage que la page : la
@@ -18,8 +18,8 @@ const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffec
  * supplémentaire entre la barre et le contenu.
  *
  * DEUX EMPLACEMENTS, parce que la barre en a deux :
- *   • `actions` — à DROITE. Les boutons de la page.
- *   • `lead` — à GAUCHE, à la place des onglets. Il ne sert que dans les
+ *   • `actions` - à DROITE. Les boutons de la page.
+ *   • `lead` - à GAUCHE, à la place des onglets. Il ne sert que dans les
  *     sections qui n'ont qu'une vue : là, la moitié gauche de la barre est
  *     vide, et une page qui a un résumé d'une ligne à donner peut l'y poser
  *     plutôt que de laisser la bande nue.

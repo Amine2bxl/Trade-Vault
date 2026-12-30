@@ -24,11 +24,11 @@ import {
 } from "@/modules/patterns/persist";
 
 /**
- * Le passage de détection nocturne — `docs/AI.md` §4.
+ * Le passage de détection nocturne - `docs/AI.md` §4.
  *
  * Ce fichier ne contient AUCUNE règle statistique. Les seuils, les planchers
  * d'effet, la règle d'oubli, le tri : tout est dans `src/modules/patterns/`,
- * testé sans base. Ici il n'y a que des entrées/sorties — lire, appeler, écrire.
+ * testé sans base. Ici il n'y a que des entrées/sorties - lire, appeler, écrire.
  * C'est délibéré : un handler qui porte des règles est un handler dans lequel
  * on finit par « ajuster un seuil pour voir ».
  *
@@ -36,7 +36,7 @@ import {
  * Les motifs sont écrits sans lui. Ensuite, et seulement si `deriveAction` a
  * produit une action, un modèle est appelé pour écrire DEUX CHAÎNES : le
  * libellé de l'objet et sa justification. Il ne choisit ni le motif, ni
- * l'action, ni le seuil — ceux-là sont déjà fixés quand on l'appelle.
+ * l'action, ni le seuil - ceux-là sont déjà fixés quand on l'appelle.
  * `parseWriterOutput` refuse sa sortie au moindre écart, et un refus est un
  * silence : aucun gabarit ne vient rattraper une phrase rejetée.
  *
@@ -81,7 +81,7 @@ async function scanPass(request: Request, dry: boolean): Promise<CronResult> {
   });
 
   // Budget épuisé : on relance la suite. Sans ce chaînage, tout ce qui suivait
-  // la coupure attendait le lendemain — et l'attendait encore, puisque le
+  // la coupure attendait le lendemain - et l'attendait encore, puisque le
   // balayage repartait chaque jour du début.
   let chained = false;
   if (batch.hasMore && batch.lastUserId) {
@@ -147,7 +147,7 @@ async function scanUser(
   for (const write of planWrites(output.patterns, knownRows)) {
     if (write.id) {
       // Une ligne par motif : le passage de cette nuit remplace les preuves de
-      // la veille. `first_seen` n'est PAS touché — depuis quand le motif tient
+      // la veille. `first_seen` n'est PAS touché - depuis quand le motif tient
       // fait partie de ce qu'on montre.
       const { error: upErr } = await sb
         .from("detected_patterns")
@@ -185,7 +185,7 @@ async function scanUser(
  * Le budget (3 en attente, 1 par jour) est porté par la base ; ce plafond-ci est
  * l'autre moitié de la même idée : même si la base l'autorisait, proposer trois
  * choses le même soir revient à demander au trader de trancher trois fois. Un
- * refus du trigger n'est donc PAS une erreur — c'est le budget qui fonctionne.
+ * refus du trigger n'est donc PAS une erreur - c'est le budget qui fonctionne.
  *
  * Tout échec est silencieux et local : pas de proposition ce soir, les motifs
  * sont écrits quand même. Une panne de fournisseur ne doit pas coûter le scan.

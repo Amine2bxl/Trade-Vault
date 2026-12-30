@@ -316,7 +316,7 @@ function AccountCalendarPage({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [year, month, dailyData]);
 
-  // Totaux de semaine : le mois affiché seulement — les jours voisins sont
+  // Totaux de semaine : le mois affiché seulement - les jours voisins sont
   // visibles dans la grille, jamais additionnés (voir `weekTotals`).
   const weekTotals = useMemo(
     () => calendarRows.map((row) => weekTotalsOf(row, dailyData)),
@@ -351,7 +351,7 @@ function AccountCalendarPage({
         ? "text-[var(--tv-chart-red)]"
         : "text-slate-200";
 
-  /* UNE CASE DU MOIS — partagée par la grille de bureau et celle du
+  /* UNE CASE DU MOIS - partagée par la grille de bureau et celle du
      téléphone : le même jour se dessine de la même façon partout. */
   const renderDay = (cell: GridDay, colIdx: number) => {
     const dateStr = cell.date;
@@ -545,7 +545,7 @@ function AccountCalendarPage({
           )}
         </section>
 
-        {/* LA GRILLE — le mois affiché, ses commandes, ses semaines. */}
+        {/* LA GRILLE - le mois affiché, ses commandes, ses semaines. */}
         <section className="glass cal-board overflow-hidden dash-arrive">
           <div className="flex flex-wrap items-center justify-between gap-2 px-2 pt-3 md:px-4 md:pt-4">
             {/* Navigation : mois précédent, mois et année, mois suivant. */}
@@ -632,7 +632,7 @@ function AccountCalendarPage({
             <div className="cal-dow cal-dow-week">{t("calendar.week")}</div>
           </div>
 
-          {/* LA GRILLE DE BUREAU — 7 jours + le total de la semaine. */}
+          {/* LA GRILLE DE BUREAU - 7 jours + le total de la semaine. */}
           <div
             className="hidden flex-col gap-1.5 p-2 md:flex md:gap-2 md:p-4"
             style={{ "--cal-rows": calendarRows.length } as CSSProperties}
@@ -641,7 +641,7 @@ function AccountCalendarPage({
               const week = weekTotals[rowIdx];
               const weekHasTrades = week.trades + week.outsideTrades > 0;
               const weekLabel = `${t("calendar.week")} ${rowIdx + 1}`;
-              const weekValue = week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true });
+              const weekValue = week.trades === 0 ? "-" : formatMoney(week.pnl, { signed: true });
               const weekTone =
                 week.trades === 0
                   ? "text-slate-600"
@@ -661,7 +661,7 @@ function AccountCalendarPage({
                 >
                   {row.map((cell, colIdx) => renderDay(cell, colIdx))}
 
-                  {/* LA SEMAINE — une case qui s'ouvre sur ses trades. */}
+                  {/* LA SEMAINE - une case qui s'ouvre sur ses trades. */}
                   <button
                     type="button"
                     onClick={() => weekHasTrades && setOpenWeek(rowIdx)}
@@ -739,7 +739,7 @@ function AccountCalendarPage({
                       onClick={() =>
                         weDays.length === 1 ? setSelectedDate(weDays[0].date) : setOpenWeek(rowIdx)
                       }
-                      aria-label={`${t("calendar.weekendShort")} ${sat.day}–${sun.day}`}
+                      aria-label={`${t("calendar.weekendShort")} ${sat.day}-${sun.day}`}
                       className={cn(
                         "cal-cell cal-tile flex min-h-[3.75rem] min-w-0 flex-col justify-between border p-1.5 text-left",
                         weDays.length === 0 && "opacity-60",
@@ -769,7 +769,7 @@ function AccountCalendarPage({
                     onClick={() => weekHasTrades && setOpenWeek(rowIdx)}
                     disabled={!weekHasTrades}
                     aria-label={`${t("calendar.week")} ${rowIdx + 1} · ${
-                      week.trades === 0 ? "—" : formatMoney(week.pnl, { signed: true })
+                      week.trades === 0 ? "-" : formatMoney(week.pnl, { signed: true })
                     }`}
                     className={cn(
                       "cal-week cal-week-tile flex min-h-[3.75rem] min-w-0 flex-col justify-center gap-1 border pl-1.5 text-left",
@@ -792,7 +792,7 @@ function AccountCalendarPage({
                       )}
                     >
                       {week.trades === 0
-                        ? "—"
+                        ? "-"
                         : formatMoney(week.pnl, {
                             signed: true,
                             compact: Math.abs(week.pnl) >= 1000,
@@ -841,13 +841,13 @@ function AccountCalendarPage({
                 },
                 {
                   label: t("dashboard.avgRR"),
-                  value: monthlySummary.avgRR === null ? "—" : monthlySummary.avgRR.toFixed(2),
+                  value: monthlySummary.avgRR === null ? "-" : monthlySummary.avgRR.toFixed(2),
                   tone: "neutral",
                 },
                 {
                   label: t("calendar.totalRR"),
                   value:
-                    monthlySummary.totalRR === null ? "—" : `${monthlySummary.totalRR.toFixed(2)}R`,
+                    monthlySummary.totalRR === null ? "-" : `${monthlySummary.totalRR.toFixed(2)}R`,
                   tone:
                     monthlySummary.tradingDays === 0
                       ? "neutral"

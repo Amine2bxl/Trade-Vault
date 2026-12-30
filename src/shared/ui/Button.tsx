@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "./cn";
 
 /**
- * Button — the single button contract. `primary` and `ghost` map to the
+ * Button - the single button contract. `primary` and `ghost` map to the
  * existing `.btn-primary` / `.btn-ghost` CSS (defined in styles.css) so they
  * render pixel-identically to today's buttons; `subtle` and `danger` compose
  * the ad-hoc Tailwind patterns already used across the app into named variants.
@@ -14,11 +14,11 @@ export type ButtonVariant = "primary" | "ghost" | "subtle" | "danger" | "accent"
 export type ButtonSize = "md" | "sm";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  // Reuse the existing global classes verbatim — identical output.
+  // Reuse the existing global classes verbatim - identical output.
   primary: "btn-primary",
   entry: "btn-primary tv-entry-button",
   ghost: "btn-ghost",
-  // Named versions of the recurring inline styles — désormais des boutons
+  // Named versions of the recurring inline styles - désormais des boutons
   // PLEINS : fond opaque et remplissage au pointeur (`.btn-fill`).
   subtle:
     "btn-fill btn-subtle inline-flex items-center justify-center gap-1.5 rounded-[10px] " +
@@ -30,7 +30,7 @@ const VARIANT: Record<ButtonVariant, string> = {
      blanc), il manquait la marche : un bouton qui se lit comme l'action
      principale de SA page sans être le bloc vert du produit. `accent` la tenait
      déjà par la couleur, mais avec un fond transparent il ressemblait à un
-     contour posé à côté de vrais boutons — il se fondait trop.
+     contour posé à côté de vrais boutons - il se fondait trop.
      Il a maintenant un fond, faible mais présent : la même forme et le même
      poids que `subtle`, la teinte de l'accent en plus. Un écran peut donc
      porter un seul vert plein (l'action du produit) et plusieurs actions de

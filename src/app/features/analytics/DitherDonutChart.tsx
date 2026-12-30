@@ -1,5 +1,5 @@
 /**
- * DONUT EN DITHERING — adapté de DitherDonutChart (21st.dev).
+ * DONUT EN DITHERING - adapté de DitherDonutChart (21st.dev).
  *
  * Remplace le camembert Recharts de « Win / Loss » dans Analyse : les parts
  * réelles (gains, pertes, neutres) sont dessinées en points sur un canvas,
@@ -13,13 +13,13 @@ import { useReducedMotion } from "motion/react";
 export interface DonutSegment {
   name: string;
   value: number;
-  /** Couleur pleine (hex) — les couleurs de donnée P&L sont fixes. */
+  /** Couleur pleine (hex) - les couleurs de donnée P&L sont fixes. */
   color: string;
 }
 
 interface DitherDonutChartProps {
   segments: DonutSegment[];
-  /** Ce qui s'affiche au centre au repos (« 39.2% » ou « — »). */
+  /** Ce qui s'affiche au centre au repos (« 39.2% » ou « - »). */
   centerValue: string;
   centerLabel: string;
 }

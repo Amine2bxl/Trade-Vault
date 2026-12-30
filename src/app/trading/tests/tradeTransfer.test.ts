@@ -53,7 +53,7 @@ const base: TransferOptions = {
 let n = 0;
 const newId = () => `new-${++n}`;
 
-describe("le facteur par défaut — le rapport des capitaux", () => {
+describe("le facteur par défaut - le rapport des capitaux", () => {
   it("25k vers 50k double, 50k vers 25k divise par deux", () => {
     expect(defaultTransferFactor(25_000, 50_000)).toBe(2);
     expect(defaultTransferFactor(50_000, 25_000)).toBe(0.5);
@@ -66,7 +66,7 @@ describe("le facteur par défaut — le rapport des capitaux", () => {
   });
 });
 
-describe("la période — bornes incluses", () => {
+describe("la période - bornes incluses", () => {
   const list = [
     trade({ id: "a", date: "2026-03-01" }),
     trade({ id: "b", date: "2026-03-15" }),

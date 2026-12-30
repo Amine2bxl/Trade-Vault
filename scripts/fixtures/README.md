@@ -15,7 +15,7 @@ ne sait PAS régénérer.
 Les trades, eux, se recalculent : le générateur qui a peuplé le compte vitrine
 est déterministe (hash md5 de l'index du jour), il se rejoue en JS au centime
 près, et le harnais vérifie l'égalité avec la base au démarrage. Les fichiers
-ci-dessous n'ont pas cette propriété — leur contenu est du texte écrit à la
+ci-dessous n'ont pas cette propriété - leur contenu est du texte écrit à la
 main, ou des données de marché. Ils sont donc **exportés de la base**, et c'est
 ce qui garde les captures honnêtes : ce qu'elles montrent existe réellement.
 
@@ -31,7 +31,7 @@ locale. Elle existe parce que le calendrier est la SEULE donnée de l'app lue
 par une fonction **serveur** : une interception côté navigateur ne la voit
 jamais. Plutôt que de réécrire la réponse du framework (sérialisée par seroval,
 donc un format interne qui changera), on donne au serveur une base qu'il peut
-lire — et le code applicatif s'exécute en entier, inchangé.
+lire - et le code applicatif s'exécute en entier, inchangé.
 
 ## Réexporter
 

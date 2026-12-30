@@ -11,7 +11,7 @@ import {
 } from "../src/app/features/calendar/favoriteDays";
 import { readSource, stripComments } from "./helpers/source";
 
-describe("calendar favorites — pure store", () => {
+describe("calendar favorites - pure store", () => {
   test("valid civil dates only", () => {
     expect(isFavoriteDay("2026-12-16")).toBe(true);
     expect(isFavoriteDay("2024-02-29")).toBe(true);
@@ -65,7 +65,7 @@ describe("calendar favorites — pure store", () => {
   });
 });
 
-describe("calendar favorites — wiring", () => {
+describe("calendar favorites - wiring", () => {
   test("favorites persist in user preferences under their own key", () => {
     expect(CALENDAR_FAVORITES_PREF).toBe("calendar.favorites.v1");
     const page = stripComments(

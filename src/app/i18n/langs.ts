@@ -37,7 +37,7 @@ const COMPLETE_LANGS: readonly Lang[] = ["en", "fr"];
 
 /**
  * Les langues proposées : les complètes, plus celle déjà choisie par le trader
- * — son réglage n'est jamais changé à sa place.
+ * - son réglage n'est jamais changé à sa place.
  */
 export function offeredLanguages(current: Lang): { value: Lang; label: string }[] {
   return (Object.keys(LANG_NAMES) as Lang[])

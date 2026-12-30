@@ -9,7 +9,7 @@ const ParticleGlobe = lazyPage(() =>
   import("@/shared/ui/particle/ParticleGlobe").then((m) => ({ default: m.ParticleGlobe })),
 );
 
-/** L'argent de LUNEA : aucun vert hors d'un montant de P&L. */
+/** L'argent de TradeVault : aucun vert hors d'un montant de P&L. */
 const GLOBE_ACCENT = "#dfe3e7";
 
 /**
@@ -40,7 +40,7 @@ interface NewsGlobeProps {
 }
 
 /**
- * LA TERRE, LIBRE — sans carte, sans liseré, sans cadre.
+ * LA TERRE, LIBRE - sans carte, sans liseré, sans cadre.
  *
  * Elle flotte sur le fond de la page, se tourne à la main et revient seule
  * sur la région de la publication visée : une news USD l'envoie sur New York.

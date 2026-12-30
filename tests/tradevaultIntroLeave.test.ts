@@ -3,9 +3,9 @@ import {
   INTRO_MAX_WAIT_FOR_BUILD_MS,
   INTRO_MIN_VISIBLE_MS,
   introCanLeave,
-} from "../src/app/shell/luneaIntroStore";
+} from "../src/app/shell/tradevaultIntroStore";
 
-// L'intro LUNEA : la première entrée de l'onglet garde sa mise en scène,
+// L'intro TradeVault : la première entrée de l'onglet garde sa mise en scène,
 // les suivantes partent dès que l'application est prête (D-028).
 describe("introCanLeave", () => {
   test("ne part jamais tant qu'une porte de chargement la retient", () => {

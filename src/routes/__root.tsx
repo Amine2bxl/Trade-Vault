@@ -23,15 +23,15 @@ import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../sha
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
 import { installOriginFill } from "@/shared/ui/originFill";
-import introCss from "../app/shell/lunea-intro.css?url";
-import { LuneaIntro } from "../app/shell/LuneaIntro";
+import introCss from "../app/shell/tradevault-intro.css?url";
+import { TradeVaultIntro } from "../app/shell/TradeVaultIntro";
 import PageErrorBoundary from "../app/shell/PageErrorBoundary";
 
-/** Site-wide title and description — the marketing promise, in the language
+/** Site-wide title and description - the marketing promise, in the language
  *  the landing page is written in. Public routes override both. */
-const ROOT_TITLE = "LUNEA — AI Trading Journal and Coach";
+const ROOT_TITLE = "TradeVault";
 const ROOT_DESCRIPTION =
-  "LUNEA reads every trade you log, prices the mistakes that cost you most and helps you keep to your own rules. Journal, performance analytics and pre-market checklist.";
+  "TradeVault reads every trade you log, prices the mistakes that cost you most and helps you keep to your own rules. Journal, performance analytics and pre-market checklist.";
 
 /** La police de tout le produit (D-023), préchargée : c'est le seul fichier
  *  dont le premier écran a besoin (`shared/fonts.css` décrit les autres). */
@@ -42,14 +42,14 @@ import { pageFromPath } from "@/app/utils/pageUrl";
 import { hasLikelySession } from "@/app/utils/sessionHint";
 
 /**
- * L'APPLICATION EST MONTÉE UNE FOIS, ICI — PAS PAR CHAQUE ROUTE.
+ * L'APPLICATION EST MONTÉE UNE FOIS, ICI - PAS PAR CHAQUE ROUTE.
  *
  * `/` (le tableau de bord) et `/$page` (tout le reste) sont deux routes, et
  * chacune montait SA copie de `App`. L'application change de page par
  * `history.pushState` ; le routeur l'intercepte, passe de l'une à l'autre…
  * et React, voyant deux composants différents, démontait toute l'application
  * pour la remonter : session revérifiée, comptes et abonnement rechargés,
- * moteurs relancés, écran « Vérification du compte… » — à CHAQUE aller-retour
+ * moteurs relancés, écran « Vérification du compte… » - à CHAQUE aller-retour
  * vers le tableau de bord. C'était le « mini freeze » à l'arrivée sur une page.
  *
  * La racine, elle, ne se démonte jamais : elle héberge l'instance unique.
@@ -63,7 +63,7 @@ const isAppPath = (pathname: string) => pageFromPath(pathname) !== null;
 /**
  * SUR `/`, UN VISITEUR ANONYME N'A PAS BESOIN DE L'APPLICATION.
  *
- * Sans session ni retour d'OAuth, `App` ne savait rendre que la vitrine — déjà
+ * Sans session ni retour d'OAuth, `App` ne savait rendre que la vitrine - déjà
  * là, rendue par le serveur. Elle coûtait pourtant 300 Ko de code, le client
  * Supabase et un deuxième montage de toute la page. Elle se charge donc dès
  * qu'une session existe : à l'arrivée, ou ouverte dans un autre onglet. La
@@ -71,7 +71,7 @@ const isAppPath = (pathname: string) => pageFromPath(pathname) !== null;
  */
 const needsApp = (pathname: string) => pathname !== "/" || hasLikelySession();
 // Le code de l'application part dès l'évaluation de ce module, en parallèle de
-// l'hydratation — pas après elle.
+// l'hydratation - pas après elle.
 // Son échec éventuel est rattrapé ici : `lazyPage` le reprend au rendu (le
 // rejet restait sinon « Uncaught (in promise) » dans la console).
 if (
@@ -112,16 +112,16 @@ function AppHost({ pathname }: { pathname: string }) {
 }
 
 /**
- * LE VOILE DU TRADER CONNECTÉ — posé avant la première peinture.
+ * LE VOILE DU TRADER CONNECTÉ - posé avant la première peinture.
  *
  * La session vit dans `localStorage` : le serveur ne peut pas la voir, et il
  * sert donc la vitrine (`/`) ou son squelette public (`/journal`…) à tout le
- * monde. Un trader connecté qui rouvrait LUNEA voyait ainsi la page de
+ * monde. Un trader connecté qui rouvrait TradeVault voyait ainsi la page de
  * vente une fraction de seconde, puis son application la remplaçait.
  *
  * Ce script lit la présence d'une session (sans réseau) et, sur les seules
  * adresses où l'application va monter, masque la vitrine jusqu'à ce que
- * `App` prenne la main — il retire lui-même le voile s'il finit par afficher
+ * `App` prenne la main - il retire lui-même le voile s'il finit par afficher
  * la vitrine (session expirée). Filet : le voile tombe seul après 10 s, pour
  * qu'une panne de JavaScript ne laisse jamais un écran vide.
  */
@@ -132,15 +132,15 @@ const APP_PATHS = JSON.stringify(["/", ...PAGES.map((p) => `/${p}`)]);
  *
  * Cookies bloqués, navigateur intégré d'Instagram ou de TikTok, politique
  * d'entreprise : `window.localStorage` y LÈVE une `SecurityError` dès qu'on le
- * lit — et `typeof localStorage`, la garde utilisée à une vingtaine
+ * lit - et `typeof localStorage`, la garde utilisée à une vingtaine
  * d'endroits du code, le lit. Le thème, la langue, le client Supabase
  * levaient pendant le premier rendu : écran 500 au lancement, avant même la
  * vitrine.
  *
  * Ce script s'exécute AVANT tout module : si un stockage est inaccessible, il
  * est remplacé par un stockage en mémoire du même contrat. Rien n'est
- * persisté d'une visite à l'autre — exactement ce que le visiteur a demandé
- * à son navigateur — mais tout fonctionne.
+ * persisté d'une visite à l'autre - exactement ce que le visiteur a demandé
+ * à son navigateur - mais tout fonctionne.
  */
 const STORAGE_FALLBACK_SCRIPT =
   "(function(){function mk(){var d={};return{get length(){return Object.keys(d).length}," +
@@ -156,12 +156,12 @@ const SESSION_VEIL_SCRIPT =
   "for(var i=0;!s&&i<localStorage.length;i++){var k=localStorage.key(i);if(k&&/^sb-.+-auth-token$/.test(k))s=true}" +
   "if(!s)return;var st=document.createElement('style');st.id='tv-session-veil';" +
   "st.textContent='.landing-root,.public-shell{visibility:hidden!important}';" +
-  // L'intro LUNEA (rendue cachée par le serveur, `LuneaIntro`) se montre dès
+  // L'intro TradeVault (rendue cachée par le serveur, `TradeVaultIntro`) se montre dès
   // la première peinture : graine de lumière, mot, barre déjà en mouvement.
-  // React reprend ensuite le MÊME nœud — aucun relais d'un écran à l'autre.
+  // React reprend ensuite le MÊME nœud - aucun relais d'un écran à l'autre.
   // Marqueur dans <head> plutôt qu'une classe sur <html> : React rend <html>,
   // une classe ajoutée avant lui serait une divergence d'hydratation.
-  "var m=document.createElement('style');m.id='lunea-intro-on';" +
+  "var m=document.createElement('style');m.id='tradevault-intro-on';" +
   "document.head.appendChild(st);document.head.appendChild(m);" +
   "setTimeout(function(){st.remove();m.remove()},10000)}catch(e){}})()";
 
@@ -195,7 +195,7 @@ import { SSR_LANG, langForPath } from "@/shared/lang";
 function NotFoundComponent() {
   /* LE 404 PORTE LE MÊME COUPLE DE BOUTONS QUE LE 500.
      Il n'en avait qu'un, bordé : l'écran n'offrait donc aucune action
-     principale, et son seul objet coloré était l'étiquette du code — qu'on
+     principale, et son seul objet coloré était l'étiquette du code - qu'on
      prenait pour un bouton rond puisque rien d'autre n'en avait l'air.
      « Actualiser » a un vrai usage ici : une adresse juste qui tombe en 404
      le temps qu'un déploiement se propage est le cas le plus fréquent, et
@@ -250,12 +250,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
-      { name: "apple-mobile-web-app-title", content: "LUNEA" },
-      // Exact product name for OS/browser surfaces — must match the OAuth
+      { name: "apple-mobile-web-app-title", content: "TradeVault" },
+      // Exact product name for OS/browser surfaces - must match the OAuth
       // consent screen name character for character.
       { name: "application-name", content: SITE_NAME },
       // Site-wide defaults. Public routes override them via `pageSeo()`;
-      // the authenticated app inherits these. Absolute URLs are mandatory —
+      // the authenticated app inherits these. Absolute URLs are mandatory -
       // Open Graph scrapers have no base to resolve a relative path against.
       { title: ROOT_TITLE },
       { name: "description", content: ROOT_DESCRIPTION },
@@ -321,7 +321,7 @@ function RootShell({ children }: { children: ReactNode }) {
   //
   // Elle était figée sur `SSR_LANG`. C'était exact tant qu'une seule langue
   // avait une adresse ; depuis que `/fr` existe (`routes/fr.tsx`), une page
-  // française serait servie sous `<html lang="en">` — le document se
+  // française serait servie sous `<html lang="en">` - le document se
   // contredirait sur sa propre langue, ce que `SSR_LANG` avait justement été
   // créé pour empêcher.
   //
@@ -338,7 +338,7 @@ function RootShell({ children }: { children: ReactNode }) {
     // La langue du HTML SERVI. Elle doit rester alignée sur `SSR_LANG`
     // (`shared/lang.ts`), sur la langue des métadonnées (`routes/index.tsx`) et
     // sur `og:locale` : c'est ce quatuor que voit un
-    // moteur de recherche, et il était incohérent — `lang="fr"` et un titre
+    // moteur de recherche, et il était incohérent - `lang="fr"` et un titre
     // français pour un corps rendu en anglais.
     //
     // Après hydratation, `LandingLangProvider` remplace cet attribut par la
@@ -366,9 +366,9 @@ function RootComponent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   /* Plus d'interception de Ctrl+R : l'ancienne intro retardait le
      rechargement de 2,8 s puis en rejouait une seconde après. Le
-     rechargement est natif, et c'est le voile qui ouvre l'intro LUNEA. */
+     rechargement est natif, et c'est le voile qui ouvre l'intro TradeVault. */
 
-  // GA4 — injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
+  // GA4 - injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
     initAnalytics();
   }, []);
@@ -384,9 +384,22 @@ function RootComponent() {
   // Remplissage depuis le pointeur sur tous les boutons pleins de l'app.
   useEffect(() => installOriginFill(), []);
 
+  // Clin d'œil Liquid Chrome - un petit bonjour pour qui ouvre la console.
+  useEffect(() => {
+    const w = window as unknown as { __tvChromeWink?: boolean };
+    if (w.__tvChromeWink) return;
+    w.__tvChromeWink = true;
+    console.log(
+      "%cTradeVault%c  Liquid Chrome\n%cAstuce : clique 5 fois sur le logo de la page d'accueil…",
+      "font:800 20px Sora,system-ui,sans-serif;padding:5px 9px;border-radius:7px 0 0 7px;background:linear-gradient(110deg,#ffffff,#9fb1c9,#f5f8ff);color:#05080f",
+      "font:600 13px system-ui,sans-serif;color:#c3cedd",
+      "font:400 11px system-ui,sans-serif;color:#8b9bb1",
+    );
+  }, []);
+
   // Stale lazy-chunk guard. Pages are code-split; after a new deploy the old
   // build's chunk hashes 404, so anyone who had the app open across a release
-  // gets "Failed to fetch dynamically imported module" when they open a page —
+  // gets "Failed to fetch dynamically imported module" when they open a page -
   // which surfaces as the 500 error screen. Vite dispatches `vite:preloadError`
   // for exactly this; we swallow it and reload once (rate-limited so a genuinely
   // missing chunk can't loop) to pull the fresh manifest instead of crashing.
@@ -397,7 +410,7 @@ function RootComponent() {
       if (reloadForStaleChunk()) {
         e.preventDefault();
       } else {
-        // Reloading didn't fix it — let the error boundary show, don't loop.
+        // Reloading didn't fix it - let the error boundary show, don't loop.
         reportAppError(e, { boundary: "vite_preload_error_persistent" });
       }
     };
@@ -417,10 +430,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {isAppPath(pathname) ? <AppHost pathname={pathname} /> : <Outlet />}
-      {/* Une seule intro pour toute l'application (voir `LuneaIntro`). */}
+      {/* Une seule intro pour toute l'application (voir `TradeVaultIntro`). */}
       {isAppPath(pathname) && (
-        <PageErrorBoundary label="lunea_intro" resetKey="lunea-intro">
-          <LuneaIntro />
+        <PageErrorBoundary label="tradevault_intro" resetKey="tradevault-intro">
+          <TradeVaultIntro />
         </PageErrorBoundary>
       )}
     </QueryClientProvider>

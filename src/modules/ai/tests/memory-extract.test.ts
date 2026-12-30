@@ -15,7 +15,7 @@ import {
  *
  * Un faux souvenir n'est pas un bug ponctuel : il est renvoyé dans CHAQUE
  * prompt suivant, indéfiniment. La majorité des cas ci-dessous vérifient donc
- * qu'un candidat est REFUSÉ — c'est le comportement qui protège le trader.
+ * qu'un candidat est REFUSÉ - c'est le comportement qui protège le trader.
  */
 
 const ok = (over: Partial<RawCandidate> = {}): RawCandidate => ({
@@ -24,7 +24,7 @@ const ok = (over: Partial<RawCandidate> = {}): RawCandidate => ({
   ...over,
 });
 
-describe("garde-fous — ce qui NE DOIT PAS entrer en mémoire", () => {
+describe("garde-fous - ce qui NE DOIT PAS entrer en mémoire", () => {
   it("refuse toute catégorie hors decision/preference", () => {
     // `fact` et `lesson` seraient le vecteur d'entrée des hallucinations :
     // rien dans le texte ne permet de les vérifier.
@@ -35,10 +35,10 @@ describe("garde-fous — ce qui NE DOIT PAS entrer en mémoire", () => {
     }
   });
 
-  it("refuse TOUT chiffre de performance — la règle la plus importante", () => {
+  it("refuse TOUT chiffre de performance - la règle la plus importante", () => {
     // Ces valeurs ont une source de vérité calculée depuis les trades. Les
     // figer en mémoire créerait un second chiffre qui ne bougerait plus et
-    // divergerait — exactement la contradiction que le produit élimine.
+    // divergerait - exactement la contradiction que le produit élimine.
     const figures = [
       "Son win rate est de 62 % sur les setups de continuation.",
       "A gagné 1500 € ce mois-ci sur les indices.",
@@ -76,7 +76,7 @@ describe("garde-fous — ce qui NE DOIT PAS entrer en mémoire", () => {
 
   it("IGNORE la clé proposée par le modèle et la re-dérive du contenu", () => {
     // Sinon le modèle pourrait écraser n'importe quel souvenir existant en
-    // renvoyant simplement sa clé — le pire scénario de cette fonctionnalité.
+    // renvoyant simplement sa clé - le pire scénario de cette fonctionnalité.
     const r = validateCandidates([ok({ key: "trader_profile" })]);
     expect(r.accepted[0].key).not.toBe("trader_profile");
     expect(r.accepted[0].key.startsWith("decision:")).toBe(true);
@@ -96,7 +96,7 @@ describe("autorité d'un souvenir extrait", () => {
     expect(validateCandidates([ok({ importance: 5 })]).accepted[0].importance).toBe(4);
   });
 
-  it("marque la source comme `conversation` — la moins fiable, donc purgeable", () => {
+  it("marque la source comme `conversation` - la moins fiable, donc purgeable", () => {
     expect(validateCandidates([ok()]).accepted[0].source).toBe("conversation");
   });
 });
@@ -153,8 +153,8 @@ describe("dé-doublonnage", () => {
   });
 });
 
-describe("pré-filtre de coût — quand payer un appel d'extraction", () => {
-  it("NE déclenche PAS sur une simple question — le cas majoritaire", () => {
+describe("pré-filtre de coût - quand payer un appel d'extraction", () => {
+  it("NE déclenche PAS sur une simple question - le cas majoritaire", () => {
     // C'est tout l'enjeu : extraire après chaque échange doublerait la facture
     // IA alors que la plupart des tours ne contiennent rien de mémorisable.
     for (const q of [
@@ -188,7 +188,7 @@ describe("pré-filtre de coût — quand payer un appel d'extraction", () => {
   });
 });
 
-describe("parsing — tolérant à la forme, jamais bloquant", () => {
+describe("parsing - tolérant à la forme, jamais bloquant", () => {
   it("récupère un tableau JSON encadré de texte et de balises", () => {
     const out =
       'Voici ce que je retiens :\n```json\n[{"kind":"decision","content":"x"}]\n```\nVoilà.';

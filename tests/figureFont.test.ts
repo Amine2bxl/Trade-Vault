@@ -5,7 +5,7 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("typeface — Geist for text and numbers (D-023), Inter as fallback", () => {
+describe("typeface - Geist for text and numbers (D-023), Inter as fallback", () => {
   test("text, display and figure tokens are Geist with Inter as immediate fallback", () => {
     const styles = read("src/styles.css");
     expect(styles).toMatch(/--font-figure:\s*\n?\s*"Geist",\s*"Inter"/);
@@ -21,7 +21,7 @@ describe("typeface — Geist for text and numbers (D-023), Inter as fallback", (
     expect(styles).toMatch(/\.tv-label\s*\{[^}]*font-family:\s*var\(--font-lucid\)/s);
   });
 
-  test("fonts are served by LUNEA, never by a third party", () => {
+  test("fonts are served by TradeVault, never by a third party", () => {
     const root = read("src/routes/__root.tsx");
     const fonts = read("src/shared/fonts.css");
     expect(root).toContain('"/fonts/geist-v5-latin.woff2"');

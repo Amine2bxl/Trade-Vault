@@ -1,16 +1,16 @@
-# TRADEVAULT — DOCUMENT MAÎTRE DE PASSATION À CLAUDE CODE
-## Programme validé de transformation en Trading Intelligence System — Lots 0 à 6
+# TRADEVAULT - DOCUMENT MAÎTRE DE PASSATION À CLAUDE CODE
+## Programme validé de transformation en Trading Intelligence System - Lots 0 à 6
 
-**Version du dossier :** 27 octobre 2026 — point de reprise après la PR #234  
+**Version du dossier :** 27 octobre 2026 - point de reprise après la PR #234  
 **Destinataire :** Claude Code / autre agent de développement disposant des accès autorisés GitHub, Vercel et Supabase  
-**Statut :** spécification + état factuel. **CE DOCUMENT N'EST PAS une attestation de livraison des lots 0–6.**  
+**Statut :** spécification + état factuel. **CE DOCUMENT N'EST PAS une attestation de livraison des lots 0-6.**  
 **Portée :** préserver le produit existant, renforcer la vérité de ses données, de ses calculs, de ses simulations et des conclusions de Jarvis.
 
 > IMPORTANT : le programme a **sept étapes numérotées de 0 à 6** : le lot préliminaire 0, puis les **six lots 1 à 6**. Respecter exactement cet ordre. Une partie des tests du lot 0 passe, mais le lot 0 n'est pas déclaré terminé.
 
 ### Entrée rapide pour Claude
 
-1. Lire ce fichier ENTIER, puis `docs/QUANT_AUDIT_COVERAGE.md` (matrice complète A1–A8, B1–B4, C, D1–D15, E1–E13), `docs/QUANT_CORRECTNESS_PROGRESS.md` (journal des réalisations) et `docs/DATA_INTEGRITY_LOT1_DESIGN.md`.
+1. Lire ce fichier ENTIER, puis `docs/QUANT_AUDIT_COVERAGE.md` (matrice complète A1-A8, B1-B4, C, D1-D15, E1-E13), `docs/QUANT_CORRECTNESS_PROGRESS.md` (journal des réalisations) et `docs/DATA_INTEGRITY_LOT1_DESIGN.md`.
 2. Lire `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/FEATURES.md`, `docs/AI.md`, `docs/ROADMAP.md` et le code effectivement présent. **Le registre peut contenir d'anciennes cases non mises à jour ; vérifier, ne pas supposer.**
 3. Relever le statut réel de la PR #234, son HEAD, sa CI et le SHA de `main`. Actualiser ce document si GitHub a changé depuis la date indiquée.
 4. Ne PAS commencer le lot 1 avant d'avoir satisfait, documenté et fait valider toutes les gates techniques vérifiables du lot 0, en appliquant les dépendances ajustées ci-dessous. Ne jamais fabriquer une preuve absente.
@@ -52,11 +52,11 @@ TradeVault n'est pas un prototype vide. Il contient déjà une application React
 
 ## 1.3 Trois ajustements de dépendances définitivement approuvés
 
-**Ajustement 1 — Lot 0 vérifie la vérité des calculs, PAS l'existence magique des historiques.** On vérifie les méthodes à partir de données indépendantes et on rend `UNKNOWN` / `null` / couverture explicite si données réelles insuffisantes. Les soldes à l'entrée, fills complets et timestamps vérifiés viennent du lot 1. Leur absence ne doit pas bloquer indéfiniment la correction mathématique du lot 0, mais les surfaces ne doivent pas prétendre disposer de la preuve.
+**Ajustement 1 - Lot 0 vérifie la vérité des calculs, PAS l'existence magique des historiques.** On vérifie les méthodes à partir de données indépendantes et on rend `UNKNOWN` / `null` / couverture explicite si données réelles insuffisantes. Les soldes à l'entrée, fills complets et timestamps vérifiés viennent du lot 1. Leur absence ne doit pas bloquer indéfiniment la correction mathématique du lot 0, mais les surfaces ne doivent pas prétendre disposer de la preuve.
 
-**Ajustement 2 — Lot 1 fournit les historiques/provenances et rend possible la vérification réelle.** Les règles historiquement dépendantes du solde avant chaque trade, du stop initial, des fills, des dépôts/retraits et du fuseau source ne deviennent vérifiées qu'après ingestion/reconstruction et contrôle. Ne rétro-remplir aucune colonne avec de fausses observations.
+**Ajustement 2 - Lot 1 fournit les historiques/provenances et rend possible la vérification réelle.** Les règles historiquement dépendantes du solde avant chaque trade, du stop initial, des fills, des dépôts/retraits et du fuseau source ne deviennent vérifiées qu'après ingestion/reconstruction et contrôle. Ne rétro-remplir aucune colonne avec de fausses observations.
 
-**Ajustement 3 — Dépendances externes sous contrôle.** Une saisonnalité par actif ou un replay forensique fondé sur OHLC/ticks demande des données fiables et une licence d'usage adaptée. En absence de licence, **masquer/report explicite** et conserver les fonctions de journal personnel vérifiables ; ne pas inventer des séries. Stripe et Tradovate nécessitent des parcours d'acceptation réels dans des environnements autorisés. Distinguer implémentation technique de validation partenaire/commerciale.
+**Ajustement 3 - Dépendances externes sous contrôle.** Une saisonnalité par actif ou un replay forensique fondé sur OHLC/ticks demande des données fiables et une licence d'usage adaptée. En absence de licence, **masquer/report explicite** et conserver les fonctions de journal personnel vérifiables ; ne pas inventer des séries. Stripe et Tradovate nécessitent des parcours d'acceptation réels dans des environnements autorisés. Distinguer implémentation technique de validation partenaire/commerciale.
 
 Ces trois décisions prévalent sur une checklist antérieure ambiguë du registre.
 
@@ -68,13 +68,13 @@ Ces trois décisions prévalent sur une checklist antérieure ambiguë du regist
 |---|---|
 | Dépôt | `Amine2bxl/Trade-Vault` |
 | `main` | Pile des lots 0 à 6 **fusionnée le 31 octobre 2026** (commits de fusion, sans réécriture d'historique, sans conflit) ; tête après le lot 6 : `598f4c9c545cfbd9e84a3518cff21d57771fe84f` |
-| Lot 0 | **Fusionné** (#234, `774cd11`) — P0.5 parcours authentifié réel `BLOCKED_EXTERNAL` |
-| Lot 1 | **Fusionné** (#236, `9ca42a7`) ; migration appliquée en production — voir ADDENDUM 3 |
-| Lot 2 | **Fusionné** (#237, `13ea173`) ; migration appliquée en production — voir ADDENDUM 4 |
-| Lot 3 | **Fusionné** (#238, `61fc2c6`) — voir ADDENDUM 5 |
-| Lot 4 | **Fusionné** (#239, `8264b8e`) ; migration appliquée en production ; anti-injection non mesurée contre un vrai modèle — voir ADDENDUM 6 |
-| Lot 5 | **Fusionné** (#240, `5dbcec6`) ; migration de sécurité appliquée en production ; Stripe et OAuth Tradovate écartés par le propriétaire (non validés) ; E2E authentifié `BLOCKED_EXTERNAL` — voir ADDENDUM 7 |
-| Lot 6 | **Fusionné** (#241, `598f4c9`) : ancien moteur Monte Carlo retiré avec preuve d'usage — voir ADDENDUM 8 |
+| Lot 0 | **Fusionné** (#234, `774cd11`) - P0.5 parcours authentifié réel `BLOCKED_EXTERNAL` |
+| Lot 1 | **Fusionné** (#236, `9ca42a7`) ; migration appliquée en production - voir ADDENDUM 3 |
+| Lot 2 | **Fusionné** (#237, `13ea173`) ; migration appliquée en production - voir ADDENDUM 4 |
+| Lot 3 | **Fusionné** (#238, `61fc2c6`) - voir ADDENDUM 5 |
+| Lot 4 | **Fusionné** (#239, `8264b8e`) ; migration appliquée en production ; anti-injection non mesurée contre un vrai modèle - voir ADDENDUM 6 |
+| Lot 5 | **Fusionné** (#240, `5dbcec6`) ; migration de sécurité appliquée en production ; Stripe et OAuth Tradovate écartés par le propriétaire (non validés) ; E2E authentifié `BLOCKED_EXTERNAL` - voir ADDENDUM 7 |
+| Lot 6 | **Fusionné** (#241, `598f4c9`) : ancien moteur Monte Carlo retiré avec preuve d'usage - voir ADDENDUM 8 |
 | CI `main` | Workflow CI vert sur chaque commit de fusion des lots 0 à 6 |
 | Supabase | Projet TradeVault ; inspection de schéma en lecture seule dans la reprise ; migrations des lots appliquées en production : `restrict_cross_tenant_functions` (lot 5, 30 octobre) puis, le 31 octobre sur décision du propriétaire, `data_integrity_provenance` (lot 1), `research_notebook` (lot 2), `progress_experiments` (lot 4) et `trigger_functions_search_path` (lot 6). Vérifiées : 1 471 trades intacts, aucune valeur rétro-écrite, RLS et politiques présentes |
 | Preview | Une preview Vercel READY a été observée sur la branche ; ne pas confondre ce constat avec un E2E authentifié |
@@ -100,7 +100,7 @@ Preuves : [PR #234](https://github.com/Amine2bxl/Trade-Vault/pull/234) · [CI HE
 
 ## 2.2 Blocages résiduels concrets du lot 0
 
-**P0 — à résoudre ou à prouver explicitement :**
+**P0 - à résoudre ou à prouver explicitement :**
 
 1. Audit du code réellement **monté/exécuté** : Dashboard, Analytics, Journal, Calendar, Goals, Reports, Mistakes, Jarvis, exports, notifications, calculateur de position et Monte Carlo. Le même champ doit garder la même définition et la même indétermination partout.
 2. Revue du chemin « un compte avec anciens rapports JSON → consultation/recalcul → données cohérentes », avec migrations déjà actives et contrats de compatibilité. Ne jamais écraser automatiquement une synthèse archivée.
@@ -174,7 +174,7 @@ Preuves : [PR #234](https://github.com/Amine2bxl/Trade-Vault/pull/234) · [CI HE
 
 ---
 
-# 4. LOT 0 — QUANTITATIVE CORRECTNESS
+# 4. LOT 0 - QUANTITATIVE CORRECTNESS
 
 **Priorité : P0 ; état : IN PROGRESS ; branche/PR existantes.**
 
@@ -216,7 +216,7 @@ Faire de tous les calculs existants un système mathématiquement correct, cohé
 
 ---
 
-# 5. LOT 1 — DATA INTEGRITY / BROKER FORENSICS
+# 5. LOT 1 - DATA INTEGRITY / BROKER FORENSICS
 
 **Dépendance : clôture de L0. État : NOT STARTED (spec `DATA_INTEGRITY_LOT1_DESIGN.md` disponible).**
 
@@ -226,38 +226,38 @@ Créer une chaîne de provenance immuable, imports CSV et broker reproductibles,
 
 ## Sous-lots recommandés
 
-**L1.1 — Audit et stratégie de migration.**
+**L1.1 - Audit et stratégie de migration.**
 - Inspecter le schéma réel `trades`, `accounts`, `broker_connections`, `broker_accounts`, `monthly_reports` et leurs RLS/contraintes. Comparer migrations versionnées, base test/preview et types générés.
 - Identifier les identités de comptes, devises, calibrages, snapshots existants, conflits externes, champs optionnels ; aucun « copy » intercomptes ne doit convertir une source en fait broker authentique.
 - Établir contrat de compatibilité des écrans actuels avant tout DDL.
 
-**L1.2 — Données brutes immuables.**
+**L1.2 - Données brutes immuables.**
 - Table d'événements d'import bruts, source/connexion/environnement/compte, type d'événement, identifiant stable, hash, horodatage réception, version de schéma, éventuelle erreur/diagnostic de parsing.
 - Garantir unicité qualifiée et replay idempotent. Même ID, autre hash → conflit explicite en quarantaine, pas d'écrasement.
 - Séparer logs opérationnels et payload sensibles ; accès minimal et RLS owner-only, service_role serveur encadré.
 
-**L1.3 — Fills normalisés et Trade Projection.**
+**L1.3 - Fills normalisés et Trade Projection.**
 - Fills individuels avec side, quantity, price, fee, devise, symbole/échéance, timestamps complets, clé externe qualifiée et référence brute.
 - Machine à états déterministe : ouverture, ajout, réduction partielle, flatten, renversement, netting selon règles courtier ; tick/pointValue connus ; arrondis décimaux ; reconcilier le P&L net.
 - Ne pas fabriquer des fills à partir du P&L agrégé ni assurer des pics latents sans source de prix.
 
-**L1.4 — Cash ledger et balances à l'entrée.**
+**L1.4 - Cash ledger et balances à l'entrée.**
 - Dépôts, retraits, frais hors-trade, ajustements, funding, resets de comptes, snapshots broker ; devises et dates vérifiées.
 - État `VERIFIED / PARTIAL / UNKNOWN` pour le solde avant chaque trade. Snapshot ancien + TOUS les flux et P&L nécessaires présents, sinon solde inconnu.
 - Cas accounts calibrés et multi-devises : historique original conservé, aucune conversion implicite.
 
-**L1.5 — CSV universel mais vérifiable.**
+**L1.5 - CSV universel mais vérifiable.**
 - Prévisualiser la correspondance de colonnes avec exemples et niveaux de confiance ; paramètres de locale/devise explicités ; rejeter un `1,234` ambigu sans locale source.
 - Direction absente = refus/relecture requise pour Journal ; notes subjectives nullables, pas de « qualité 3 » ni « confiance 50 » perçues comme observation.
 - Empreinte de fichier + ligne brute, imports relançables, rapport lignes acceptées/refusées/doublons/conflits ; préférer IDs broker réels quand présents.
 
-**L1.6 — Broker Tradovate et multi-comptes.**
+**L1.6 - Broker Tradovate et multi-comptes.**
 - Conserver la connexion OAuth lecture seule (liste blanche serveur), chiffrement des jetons, refresh et permissions selon configuration partenaire.
 - IDs externes qualifiés **par broker + environnement + connexion + compte + fill** ; même ID sur deux comptes = deux faits indépendants.
 - Polling/curseur et reprise après panne, déduplication cross-run, stabilité après correction/annulation ; contrôle d'accès RLS et absence d'insertion sur un compte TradeVault non choisi.
 - Réconcilier les totaux avec un relevé broker vérifié. Aucun environnement live ni ordre de trading requis pour tester l'ingestion en lecture seule.
 
-**L1.7 — Data Quality.**
+**L1.7 - Data Quality.**
 - Indices de couverture par source/champ/période ; anomalies explicites : temps inconnu, risque absent, devise incertaine, contrat inconnu, doublon, mismatch de frais.
 - Blocage systématique des métriques qui nécessitent la donnée manquante. Outil de revue des anomalies, décision manuelle traçable (ne pas réécrire le raw).
 
@@ -280,11 +280,11 @@ Créer une chaîne de provenance immuable, imports CSV et broker reproductibles,
 
 ---
 
-# 6. LOT 2 — EDGELAB + BEHAVIORLAB + RESEARCH ENGINE
+# 6. LOT 2 - EDGELAB + BEHAVIORLAB + RESEARCH ENGINE
 
 **Dépendance : données normalisées L1. État : NOT STARTED.**
 
-## 6.1 EdgeLab — analyse des conditions de performance
+## 6.1 EdgeLab - analyse des conditions de performance
 
 - Dimensions : setup, instrument, session, heure NY prouvée, jour, période, environnement macro réel, coût de transaction, compte, qualité de données.
 - Afficher **n, séances, coverage, expectancy nette, dispersion et incertitude**, jamais « meilleur setup » sans qualification.
@@ -294,7 +294,7 @@ Créer une chaîne de provenance immuable, imports CSV et broker reproductibles,
 - Stress de données : frais +X, sous-échantillons, outliers, trades sans R, sessions inconnues, régimes si sources disponibles.
 - Conclusions : « écart observé » ≠ « avantage durable prouvé ». Afficher les hypothèses qui invalident l'analyse.
 
-## 6.2 BehaviorLab — preuves et expériences
+## 6.2 BehaviorLab - preuves et expériences
 
 - Chaque règle dispose d'une définition, version, période de validité, champs nécessaires, verdict trivalent et coverage.
 - Analyser overtrading, stop-after-loss, risk-limit, heures, trades après perte, FOMO **auto-déclaré**, discipline mesurable, sans fuite d'information future.
@@ -303,7 +303,7 @@ Créer une chaîne de provenance immuable, imports CSV et broker reproductibles,
 - Mesurer discipline et résultat financier séparément : respecter une règle ne prouve pas à lui seul son effet causal.
 - Taxonomie unifiée d'erreurs, déduplication des incidents et liens vers Journal/Reports.
 
-## 6.3 Research Notebook — protocole reproductible
+## 6.3 Research Notebook - protocole reproductible
 
 - Hypothèse, définition du setup, cohorte, filtres, période, snapshot de données, version de méthode, random seed, tests multiples, holdout fixé et rapport.
 - Mettre les résultats en lien avec EdgeLab et BehaviorLab ; stocker comparaisons, scénarios et révisions sans altérer rétroactivement l'hypothèse initiale.
@@ -328,7 +328,7 @@ Execution Forensics après fills fiables ; RegimeX avec OHLC licenciés ; EventQ
 
 ---
 
-# 7. LOT 3 — RISK ENGINE V2 + PROPRISK / MONTE CARLO
+# 7. LOT 3 - RISK ENGINE V2 + PROPRISK / MONTE CARLO
 
 **Dépendance : L2 et source L1 ; état NOT STARTED.**
 
@@ -338,11 +338,11 @@ Unifier le Monte Carlo visible, les moteurs dans `src/modules/probability/` et l
 
 ## 7.1 Trois modèles strictement distingués
 
-**Mode A — Historical Bootstrap.** Rééchantillonnage de résultats réellement observés, hypothèse de stationnarité explicite, frais et taille ajustables ; avertir sur le manque de régimes/séquences.
+**Mode A - Historical Bootstrap.** Rééchantillonnage de résultats réellement observés, hypothèse de stationnarité explicite, frais et taille ajustables ; avertir sur le manque de régimes/séquences.
 
-**Mode B — Stress Scenarios.** Chocs déclarés : frais/slippage, série de pertes, queue de distribution, performance réduite, erreurs d'exécution ; ce sont des hypothèses utilisateur, pas des « prévisions ».
+**Mode B - Stress Scenarios.** Chocs déclarés : frais/slippage, série de pertes, queue de distribution, performance réduite, erreurs d'exécution ; ce sont des hypothèses utilisateur, pas des « prévisions ».
 
-**Mode C — Session Blocks / Dependence / Regimes.** Rééchantillonnage par blocs/journées et, quand données suffisantes, modèles de dépendance/régime ; afficher réduction d'échantillon effectif et robustesse.
+**Mode C - Session Blocks / Dependence / Regimes.** Rééchantillonnage par blocs/journées et, quand données suffisantes, modèles de dépendance/régime ; afficher réduction d'échantillon effectif et robustesse.
 
 Pour tous : seed, nombre de trajectoires, méthode, version, période, échantillon, unité, normalisation et incertitudes. Les 10 000 trajectoires existantes restent possibles, mais **n'inventent pas plus d'observations**.
 
@@ -372,9 +372,9 @@ Une page Monte Carlo/Risk Lab principale : paramètres au même endroit, compara
 
 ---
 
-# 8. LOT 4 — JARVIS INTELLIGENCE / PROGRESSION MESURABLE
+# 8. LOT 4 - JARVIS INTELLIGENCE / PROGRESSION MESURABLE
 
-**Dépendance : preuves et moteurs L0–L3 ; état NOT STARTED.**
+**Dépendance : preuves et moteurs L0-L3 ; état NOT STARTED.**
 
 ## Mission
 
@@ -412,9 +412,9 @@ Conserver l'identité visuelle existante. Réduire les panneaux imbriqués, rela
 
 ---
 
-# 9. LOT 5 — PRODUCT & PRODUCTION HARDENING
+# 9. LOT 5 - PRODUCT & PRODUCTION HARDENING
 
-**Dépendance : cœur produit stabilisé L0–L4 ; état NOT STARTED.**
+**Dépendance : cœur produit stabilisé L0-L4 ; état NOT STARTED.**
 
 ## Mission
 
@@ -453,9 +453,9 @@ E2E anonymes + authentifiés, tests de sécurité multi-tenant, charge, accessib
 
 ---
 
-# 10. LOT 6 — CONSOLIDATION, RESTRUCTURATION ET VALIDATION FINALE
+# 10. LOT 6 - CONSOLIDATION, RESTRUCTURATION ET VALIDATION FINALE
 
-**Dépendance : L0–L5 validés ; état NOT STARTED.**
+**Dépendance : L0-L5 validés ; état NOT STARTED.**
 
 ## Mission
 
@@ -486,7 +486,7 @@ Réduire la dette et les moteurs concurrents APRÈS stabilisation, sans casser d
 
 # 11. MATRICE DE TRAÇABILITÉ DE L'AUDIT ORIGINAL
 
-## 11.1 Les huit anomalies critiques A1–A8
+## 11.1 Les huit anomalies critiques A1-A8
 
 | ID | Origine du défaut | Lot propriétaire | État actuel et règle de livraison |
 |---|---|---|---|
@@ -499,7 +499,7 @@ Réduire la dette et les moteurs concurrents APRÈS stabilisation, sans casser d
 | A7 | Drawdown à simple date, chronologie fausse | 0 puis 1/3 | Algorithme corrigé avec ambiguïté ; faits intratrade en L1 |
 | A8 | FOMC/NFP supposés | 0/2 | Événements réels selon couverture ; contrôler surfaces et histoire |
 
-## 11.2 Règles de trading B1–B4
+## 11.2 Règles de trading B1-B4
 
 - B1 états PASS/FAIL/UNKNOWN ; L0 mathématique, L1 provenance.
 - B2 ordre temporel strict, aucune donnée future ; L0, tests L1 sur UTC/fills.
@@ -532,17 +532,17 @@ Réduire la dette et les moteurs concurrents APRÈS stabilisation, sans casser d
 | Settings | Simplifier sans perte de fonctions | L5/L6 |
 | Subscription | Entitlements et paiement test réel | L5 |
 
-## 11.4 Moteurs/tests à couvrir D1–D15
+## 11.4 Moteurs/tests à couvrir D1-D15
 
 - D1 Data Engine → L1 ; D2 EdgeLab → L2 ; D3 BehaviorLab → L2 ; D4 Research Engine → L2 ; D5 PropRisk → L3 ; D6 Evidence Store → L4.
 - D7 bootstrap séances, D8 intervalles/power, D9 OOS, D10 correction tests multiples → L2.
 - D11 frais/outliers/sensibilité → L2/L3 ; D12 Monte Carlo historique/stress/blocs → L3 ; D13 trailing latent → L3 avec source appropriée ; D14 unification simulateurs → L3 ; D15 expériences de progression → L2/L4.
 
-## 11.5 Architecture/production E1–E13
+## 11.5 Architecture/production E1-E13
 
-- E1 pipeline raw→canonical→Evidence L1–4 ; E2 migrations additives tout lot ; E3 golden invariants tout lot.
+- E1 pipeline raw→canonical→Evidence L1-4 ; E2 migrations additives tout lot ; E3 golden invariants tout lot.
 - E4 charge L5 ; E5 RLS/accessibilité L5 ; E6 Stripe réel L5 ; E7 OAuth réel L1/L5.
-- E8 i18n/routes L5–6 ; E9 moteur IA redondant L6 ; E10 documentation publique L5–6.
+- E8 i18n/routes L5-6 ; E9 moteur IA redondant L6 ; E10 documentation publique L5-6.
 - E11 protection main/revue chaque lot ; E12 structure/doc L6 ; E13 validation transversale L6.
 
 **Source de suivi détaillée :** `docs/QUANT_AUDIT_COVERAGE.md`. Chaque ID doit recevoir un statut et un lien de preuve dans la PR concernée ; cette section résume les obligations, elle ne remplace pas la matrice complète.
@@ -661,10 +661,10 @@ Branches et noms sont des **suggestions de traçabilité**, non des branches que
 - [x] Branche, PR, main et CI HEAD vérifiés au 27/10/2026.
 - [x] L0 corrections/test coverage et blocages réels distingués.
 - [x] L1 architecture approfondie présente et référencée.
-- [x] L2–L6 objectifs, sous-tâches, fichiers, tests et exits définis.
+- [x] L2-L6 objectifs, sous-tâches, fichiers, tests et exits définis.
 - [x] Décisions par page, moteurs avancés, out-of-scope et qualité/sécurité inclus.
 - [ ] Revue authentifiée finalisée / accord de clôture L0.
-- [ ] Développement et acceptation L1–L6.
+- [ ] Développement et acceptation L1-L6.
 - [ ] Statut exact de protection `main` vérifié avec privilèges adaptés.
 - [ ] Migrations, broker OAuth, Stripe, données licenciées et E2E réel validés quand autorisés.
 
@@ -672,57 +672,57 @@ Branches et noms sont des **suggestions de traçabilité**, non des branches que
 
 ---
 
-# ADDENDUM — Derniers correctifs quantitatifs du lot 0
+# ADDENDUM - Derniers correctifs quantitatifs du lot 0
 
 Les éléments suivants sont **postérieurs** à l'état du HEAD `1c680115` mentionné plus haut. Pour tout travail ultérieur, consulter **la HEAD actuelle** de `feat/quant-correctness-lot0`, puis `docs/QUANT_CORRECTNESS_PROGRESS.md`, et ne pas prendre les SHA historiques de ce document pour l'état le plus récent.
 
 - `src/app/features/monte-carlo/monteCarloEngine.ts` : `SampleStatistics.profitFactor` et le calcul de PF d'un scénario retournent désormais `null` lorsque le dénominateur n'existe pas ; les PF réels supérieurs à 99 sont préservés.
 - `tests/monteCarloViz.test.ts` : goldens supplémentaires pour 500/300, PF 120, PF 198 et échantillon sans perte.
-- `src/app/features/calendar/CalendarPage.tsx` : retrait du `Math.abs(rMultiple)` dans le R moyen mensuel ; total et R moyen affichés « — » si la provenance d'un seul trade du mois ne suffit pas à prouver le R ; état neutre ; break-even déterminé sur P&L net.
+- `src/app/features/calendar/CalendarPage.tsx` : retrait du `Math.abs(rMultiple)` dans le R moyen mensuel ; total et R moyen affichés « - » si la provenance d'un seul trade du mois ne suffit pas à prouver le R ; état neutre ; break-even déterminé sur P&L net.
 - Typecheck et tests ciblés Monte Carlo/calendrier/news exécutés en sandbox : **34 tests réussis** sur les trois suites ciblées ; CI complète du dernier SHA à confirmer via GitHub Actions.
 
 **Statut de passage de relais :** les correctifs mathématiques du lot 0 progressent, mais la validation authentifiée des parcours applicatifs avec des données représentatives et la revue exhaustive des historiques persistés n'ont toujours pas de preuve d'acceptation. Ne pas marquer `L0 DONE` ou démarrer les migrations L1 seulement sur la base de ces contrôles techniques. Les préconditions de données L1 et les validations partenaires restent séparées comme approuvé.
 
 ---
 
-# ADDENDUM 2 — Reprise Claude Code du 28 octobre 2026
+# ADDENDUM 2 - Reprise Claude Code du 28 octobre 2026
 
 - Point de départ vérifié : PR #234 HEAD `b7b1f87`, CI verte, `main@079d185` inchangée.
-- Lot 0 : onze défauts supplémentaires trouvés dans les consommateurs réellement montés (dont deux altérations de données : P&L importé réécrit à 0 $ à la relecture, état « à relire » d'un CSV non persisté) et corrigés avec tests reproduits sur l'ancien code. Détail, preuves, inventaire de production et statut de chaque gate : `docs/QUANT_CORRECTNESS_PROGRESS.md`, section « Reprise Claude Code — 28 octobre 2026 ».
-- Gate P0.5 (parcours authentifié réel) : **BLOCKED_EXTERNAL** — l'hôte Supabase est refusé par la politique réseau du conteneur ; une vérification de rendu sur doublure (`scripts/l0-ui-check`, 30/30) a été faite et ne s'y substitue pas.
+- Lot 0 : onze défauts supplémentaires trouvés dans les consommateurs réellement montés (dont deux altérations de données : P&L importé réécrit à 0 $ à la relecture, état « à relire » d'un CSV non persisté) et corrigés avec tests reproduits sur l'ancien code. Détail, preuves, inventaire de production et statut de chaque gate : `docs/QUANT_CORRECTNESS_PROGRESS.md`, section « Reprise Claude Code - 28 octobre 2026 ».
+- Gate P0.5 (parcours authentifié réel) : **BLOCKED_EXTERNAL** - l'hôte Supabase est refusé par la politique réseau du conteneur ; une vérification de rendu sur doublure (`scripts/l0-ui-check`, 30/30) a été faite et ne s'y substitue pas.
 - Lot 1 : branche `feat/data-integrity-lot1`, empilée sur `feat/quant-correctness-lot0` (aucune fusion sur `main`).
 
-# ADDENDUM 3 — Lot 1 (30 octobre 2026)
+# ADDENDUM 3 - Lot 1 (30 octobre 2026)
 
 - Branche `feat/data-integrity-lot1`, PR #236 (brouillon, base `feat/quant-correctness-lot0`). Migration appliquée en production le 31 octobre 2026.
 - Réalisé, écarts et reste : `docs/DATA_INTEGRITY_LOT1_DESIGN.md` § Réalisation ; preuves et statut des gates : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 1.
 - Entrées disponibles pour le lot 2 : `measuredR` tenant compte de `risk_source`, instants UTC prouvés (`entry_at`/`exit_at`) et minute Eastern déduite, ordre de clôture vérifié, frais inconnus distingués de zéro, soldes avant entrée avec niveau de preuve, rapport de qualité (`domain/dataQuality`).
 
-# ADDENDUM 4 — Lot 2 (30 octobre 2026)
+# ADDENDUM 4 - Lot 2 (30 octobre 2026)
 
 - Branche `feat/research-edge-behavior-lot2`, empilée sur le lot 1. Livré, critères et restes : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 2 ; indicateurs : `docs/FEATURES.md`.
-- Entrées pour le lot 3 : bootstrap par séances reproductible (`modules/research/bootstrap`), séances NY prouvées, R mesuré, ordre de clôture vérifié ; pour le lot 4 : verdicts EdgeLab avec méthode, n, intervalle, q et version — la matière du contrat de preuve de Jarvis.
+- Entrées pour le lot 3 : bootstrap par séances reproductible (`modules/research/bootstrap`), séances NY prouvées, R mesuré, ordre de clôture vérifié ; pour le lot 4 : verdicts EdgeLab avec méthode, n, intervalle, q et version - la matière du contrat de preuve de Jarvis.
 
-# ADDENDUM 5 — Lot 3 (30 octobre 2026)
+# ADDENDUM 5 - Lot 3 (30 octobre 2026)
 
 - Branche `feat/prop-risk-engine-lot3`, empilée sur le lot 2. Défauts, ajouts, critères et restes : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 3.
 - `main` a reçu d720f78 (saisie signée +/−) pendant les lots ; elle est fusionnée dans les lots 0 à 3 par des commits de fusion, sans réécriture d'historique.
 
-# ADDENDUM 6 — Lot 4 (30 octobre 2026)
+# ADDENDUM 6 - Lot 4 (30 octobre 2026)
 
 - Branche `feat/jarvis-evidence-lot4`, empilée sur le lot 3. Défauts, ajouts et critères : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 4 ; outils : `docs/AI.md`.
 
-# ADDENDUM 7 — Lot 5 (30 octobre 2026)
+# ADDENDUM 7 - Lot 5 (30 octobre 2026)
 
 - Branche `chore/product-hardening-lot5`, empilée sur le lot 4. Défauts, mesures, critères et blocages : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 5.
 - Fuite active en production : `effective_tier` / `count_trades_in_month` lisibles par `anon` pour n'importe quel utilisateur. Correctif : migration `20261030220000_restrict_cross_tenant_functions.sql`, **appliquée en production le 30 octobre 2026 sur autorisation du propriétaire** et vérifiée (droits, garde, advisor).
 - Tests Stripe sandbox et OAuth Tradovate : écartés par le propriétaire le 30 octobre 2026 ; ils restent **non validés**.
 
-# ADDENDUM 8 — Lot 6, cartographie (30 octobre 2026)
+# ADDENDUM 8 - Lot 6, cartographie (30 octobre 2026)
 
 - Porte §10 levée par la décision du propriétaire du 31 octobre 2026 (terminer les lots et fusionner sur `main`). `monteCarloEngine` retiré, `monteCarloViz` réduit à `histogram`, `Simulator` gardé. Carte d'usage et critères : `docs/QUANT_CORRECTNESS_PROGRESS.md` § Lot 6.
 
-# ADDENDUM 9 — Clôture et fusion (31 octobre 2026)
+# ADDENDUM 9 - Clôture et fusion (31 octobre 2026)
 
 - Sur décision du propriétaire (« terminer le travail de toutes les PR, fusionner sur `main` sans conflit »), la pile #234 → #241 est fusionnée dans l'ordre, chaque PR re-ciblée sur `main` avant sa fusion, CI verte sur chaque tête et sur chaque commit de fusion.
 - Restent **non validés** (aucune preuve, rien n'est présenté comme validé) : parcours authentifié réel (réseau de la session), Stripe sandbox et OAuth Tradovate (écartés par le propriétaire), anti-injection mesurée contre un vrai modèle, protection de branche de `main`.

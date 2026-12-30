@@ -112,7 +112,7 @@ export const Cta: React.FC = () => {
             }}
           >
             <span style={{ fontWeight: 600, letterSpacing: "0.2em", marginRight: "-0.2em" }}>
-              LUNEA
+              TradeVault
             </span>
           </div>
         </div>

@@ -5,7 +5,7 @@ import { en } from "../src/app/i18n/translations";
 import fr from "../src/app/i18n/locales/fr";
 
 /**
- * LE RÉSULTAT, JAMAIS LE PROCESSUS — règle universelle du 2026-11-25
+ * LE RÉSULTAT, JAMAIS LE PROCESSUS - règle universelle du 2026-11-25
  * (docs/PRODUCT.md).
  *
  * Le trader voit la valeur, son unité, son `n` et ce qu'il doit faire ; jamais

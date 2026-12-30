@@ -2,7 +2,7 @@ import { shot } from "./shots";
 import { useLandingT, type LandingKey } from "./i18n";
 
 /**
- * LA VISITE DU PRODUIT — en bento, à la DA de l'app (Liquid, novembre 2026).
+ * LA VISITE DU PRODUIT - en bento, à la DA de l'app (Liquid, novembre 2026).
  *
  * ── CE QUI A CHANGÉ, ET POURQUOI ────────────────────────────────────────────
  *
@@ -14,14 +14,14 @@ import { useLandingT, type LandingKey } from "./i18n";
  *
  * Le bento parle la langue de l'app : chaque écran est une CARTE de contenu
  * (plaque `--tv-plate-1`, rayon 28), titre et phrase en tête, la capture
- * réelle qui affleure par le bas — on voit le vrai écran, recadré comme une
+ * réelle qui affleure par le bas - on voit le vrai écran, recadré comme une
  * fenêtre, pas une vignette réduite à l'illisible.
  *
  * ── LES RÈGLES QUI TIENNENT ─────────────────────────────────────────────────
  *
  *  • Une capture absente ne montre rien (`shot()` rend `null`) : la carte
  *    garde son texte, aucun dessin ne prend la place.
- *  • Les chiffres visibles sont ceux du compte de démonstration — la mention
+ *  • Les chiffres visibles sont ceux du compte de démonstration - la mention
  *    est portée sous la grille, une fois (`lq.shot.demo`).
  *  • Aucune animation propre : l'apparition au défilement (`.reveal`) est
  *    celle de toute la vitrine, et rien ne boucle.

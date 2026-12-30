@@ -5,7 +5,7 @@ mkdirSync(OUT, { recursive: true });
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " - " + detail : ""}`);
 };
 const state = async () => (await fetch(`${STUB}/__state`)).json();
 /** Relit la doublure jusqu'à l'état attendu ; rend le dernier état lu, atteint ou non. */

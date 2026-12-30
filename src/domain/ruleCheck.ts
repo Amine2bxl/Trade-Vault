@@ -1,11 +1,11 @@
 import type { Trade } from "./trade";
 
 /**
- * Vérification des règles du trader — logique PURE.
+ * Vérification des règles du trader - logique PURE.
  *
  * Séparée de `tradingRules.ts` (qui parle à Supabase) pour une raison
  * concrète : ce vérificateur définit ce que « violer une règle » veut dire
- * dans tout le produit — temps réel ET bilan d'adhérence. Tant qu'il était
+ * dans tout le produit - temps réel ET bilan d'adhérence. Tant qu'il était
  * mêlé aux accès base, il était impossible de le tester sans client Supabase,
  * donc impossible de garantir la règle la plus importante du coach.
  *
@@ -13,8 +13,8 @@ import type { Trade } from "./trade";
  */
 
 export type RuleKind =
-  | "no_trade_after" // value = "HH:MM" — no entries at/after this local time
-  | "no_trade_before" // value = "HH:MM" — no entries before this local time
+  | "no_trade_after" // value = "HH:MM" - no entries at/after this local time
+  | "no_trade_before" // value = "HH:MM" - no entries before this local time
   | "max_risk_pct" // value = % of account balance risked per trade
   | "max_trades_day" // value = max trades in one day
   | "stop_after_losses" // value = stop after N losing trades in the day
@@ -62,8 +62,8 @@ function fr(): boolean {
 /** Builds the kind-but-firm coaching message for one violated rule. */
 function violationMessage(rule: TradingRule, detail: string, stat: string): string {
   return fr()
-    ? `${detail} Ta règle, écrite par toi : « ${rule.text} ». ${stat} Ce trade est loggé — la prochaine session repart propre, avec ta règle en tête. 💙`
-    : `${detail} Your rule, in your own words: "${rule.text}". ${stat} This trade is logged — next session starts clean, with your rule in mind. 💙`;
+    ? `${detail} Ta règle, écrite par toi : « ${rule.text} ». ${stat} Ce trade est loggé - la prochaine session repart propre, avec ta règle en tête. 💙`
+    : `${detail} Your rule, in your own words: "${rule.text}". ${stat} This trade is logged - next session starts clean, with your rule in mind. 💙`;
 }
 
 export function checkTradeAgainstRules(
@@ -131,8 +131,8 @@ export function checkTradeAgainstRules(
               message: violationMessage(
                 rule,
                 isFr
-                  ? `Risque de ${pct.toFixed(1)}% sur ce trade — au-dessus de ta limite de ${maxPct}%.`
-                  : `${pct.toFixed(1)}% risked on this trade — above your ${maxPct}% cap.`,
+                  ? `Risque de ${pct.toFixed(1)}% sur ce trade - au-dessus de ta limite de ${maxPct}%.`
+                  : `${pct.toFixed(1)}% risked on this trade - above your ${maxPct}% cap.`,
                 isFr
                   ? `Le montant de risque renseigné dépasse la limite que tu as définie.`
                   : `The entered risk amount exceeds the limit you defined.`,
@@ -151,8 +151,8 @@ export function checkTradeAgainstRules(
             message: violationMessage(
               rule,
               isFr
-                ? `${count}e trade de la journée — ta limite est de ${max}.`
-                : `Trade #${count} of the day — your limit is ${max}.`,
+                ? `${count}e trade de la journée - ta limite est de ${max}.`
+                : `Trade #${count} of the day - your limit is ${max}.`,
               isFr
                 ? "Cette position dépasse le nombre maximal de trades que tu as défini."
                 : "This position exceeds the maximum number of trades you defined.",
@@ -171,8 +171,8 @@ export function checkTradeAgainstRules(
               message: violationMessage(
                 rule,
                 isFr
-                  ? `Trade pris après ${losses} pertes aujourd'hui — ta règle disait stop à ${maxLosses}.`
-                  : `Trade taken after ${losses} losses today — your rule said stop at ${maxLosses}.`,
+                  ? `Trade pris après ${losses} pertes aujourd'hui - ta règle disait stop à ${maxLosses}.`
+                  : `Trade taken after ${losses} losses today - your rule said stop at ${maxLosses}.`,
                 isFr
                   ? "Cette entrée ne respecte pas ta règle d'arrêt après les pertes clôturées."
                   : "This entry violates your stop-after-closed-losses rule.",

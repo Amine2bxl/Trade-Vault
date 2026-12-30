@@ -8,7 +8,7 @@ import { useDocumentTitle } from "@/shared/documentTitle";
 import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
 
 /**
- * /contact — the public support surface.
+ * /contact - the public support surface.
  *
  * Shares the exact visual chrome of the legal routes (ambient mesh, glass
  * panels, back link) so the three public pages read as one site. Like them, it
@@ -46,9 +46,9 @@ export default function ContactPage() {
       />
       <div className="pointer-events-none absolute inset-0 overflow-hidden"></div>
 
-      {/* Fil d'Ariane — même raison que sur les pages légales : sans lui, le
+      {/* Fil d'Ariane - même raison que sur les pages légales : sans lui, le
           résultat de recherche affiche `tradevault.be/contact` au lieu de
-          « LUNEA › Contact ». */}
+          « TradeVault › Contact ». */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: breadcrumbJsonLd(doc.title, "/contact") }}
@@ -69,7 +69,7 @@ export default function ContactPage() {
           </p>
         </header>
 
-        {/* Primary action — one address, impossible to miss. */}
+        {/* Primary action - one address, impossible to miss. */}
         <div className="glass-strong rounded-2xl p-5 md:p-6 mb-4">
           <a
             href={mailto()}

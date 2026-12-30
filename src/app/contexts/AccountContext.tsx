@@ -40,7 +40,7 @@ interface Ctx {
   accounts: Account[];
   activeId: string | null;
   activeAccount: Account | null;
-  /** True once accounts + active id are resolved — gate data loads on this. */
+  /** True once accounts + active id are resolved - gate data loads on this. */
   ready: boolean;
   switchAccount: (id: string) => void;
   addAccount: (input: {
@@ -57,7 +57,7 @@ interface Ctx {
   /** Recalibre un compte. Convertit les trades déjà encodés, une seule fois,
    *  puis rend leur nombre. */
   recalibrate: (id: string, targetBalance: number) => Promise<number>;
-  /** Le compte PRINCIPAL — la référence, « le chef » : celui qui porte
+  /** Le compte PRINCIPAL - la référence, « le chef » : celui qui porte
    *  `is_default`, ou à défaut le plus ancien. */
   mainAccount: Account | null;
   /** Désigne le compte principal. */
@@ -121,7 +121,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // tout le reste du compte est en base. Elle a maintenant sa colonne.
       //
       // Tant que la colonne est vide pour un compte, on relit la valeur locale
-      // — et on la REMONTE en base, une fois, pour que la personne ne perde
+      // - et on la REMONTE en base, une fois, pour que la personne ne perde
       // pas la personnalisation qu'elle avait déjà faite.
       for (const a of list) {
         if (a.icon) continue;
@@ -134,7 +134,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
                local si la remontée échoue. */
           });
         } catch {
-          /* localStorage indisponible (navigation privée, quota) — l'icône
+          /* localStorage indisponible (navigation privée, quota) - l'icône
              est un confort, jamais un prérequis. */
         }
       }
@@ -166,7 +166,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
 
   /* Comptes créés, renommés, recalibrés ou supprimés sur un autre appareil :
      la liste suit. Si le compte affiché ici a disparu, on bascule sur le
-     principal — sans jamais suivre le compte ACTIF d'un autre appareil. */
+     principal - sans jamais suivre le compte ACTIF d'un autre appareil. */
   const activeIdRef = useRef(activeId);
   activeIdRef.current = activeId;
   useLiveTable("accounts", () => {
@@ -193,7 +193,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
   const addAccount = useCallback(
     async (input: { name: string; type: AccountType; icon?: string; startingBalance: number }) => {
       if (!user) throw new Error("not authenticated");
-      // Limite de comptes du palier — contrôle d'INTERFACE.
+      // Limite de comptes du palier - contrôle d'INTERFACE.
       //
       // La vraie barrière est en base (déclencheur `enforce_account_quota`) :
       // le navigateur parle directement à PostgREST avec son propre jeton, donc
@@ -203,7 +203,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // Il n'est appliqué QUE lorsque le palier est connu : pendant le
       // chargement de l'abonnement, `tier` vaut `free`, et un abonné Pro se
       // voyait refuser un second compte auquel il a droit. En cas de doute, on
-      // laisse passer — la base tranchera, elle, en connaissance de cause.
+      // laisse passer - la base tranchera, elle, en connaissance de cause.
       if (!subLoading && accounts.length >= ACCOUNT_LIMIT[tier]) {
         throw new PlanLimitError("accounts");
       }
@@ -293,7 +293,7 @@ export function AccountProvider({ children }: { children: ReactNode }) {
       // Le recalibrage réécrit des dizaines de lignes côté serveur : la copie
       // que l'application tient en mémoire est devenue fausse d'un coup. Sans
       // ces deux lignes, le Journal continue d'afficher les anciens montants
-      // jusqu'à un rechargement complet — et le trader conclut, à raison, que
+      // jusqu'à un rechargement complet - et le trader conclut, à raison, que
       // « le recalibrage ne fait rien ».
       //
       // Le miroir sessionStorage doit être purgé AVANT l'invalidation : il sert

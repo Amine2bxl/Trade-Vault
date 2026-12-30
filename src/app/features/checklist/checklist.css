@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Pre-Market Checklist — voice waveform + accusés de réception.
+   Pre-Market Checklist - voice waveform + accusés de réception.
    Intentionally tiny and fully scoped (tvchk-*). The page is otherwise pure
    design-system; this only adds the checklist's own subtle signature.
    ========================================================================== */
@@ -61,7 +61,7 @@
 
    Les trois commandes de la page (voix, édition, réglages) et les quatre
    puces numérotées du rituel réécrivaient chacune leur plaque, leur liseré et
-   leur état actif en utilitaires — sept déclarations pour deux formes. Deux
+   leur état actif en utilitaires - sept déclarations pour deux formes. Deux
    classes, et l'état actif du produit (une plaque plus claire, l'accent en
    texte) s'applique aux deux de la même façon. */
 .tv-chk-tool {
@@ -113,7 +113,7 @@
    LA FRISE DES TROIS ÉTAPES (2026-12-21)
    ══════════════════════════════════════════════════════════════════════════
 
-   Plan — Séance — Bilan : trois pastilles reliées par un trait qui se remplit
+   Plan - Séance - Bilan : trois pastilles reliées par un trait qui se remplit
    à mesure. L'étape en cours respire (opacité seule), l'étape passée porte
    une coche. C'est le seul mouvement continu de la page, et il dit où l'on
    en est de la journée. */
@@ -215,9 +215,9 @@
 }
 
 /* ==========================================================================
-   MODE TERMINAL — la checklist d'origine, rendue (exception documentée :
+   MODE TERMINAL - la checklist d'origine, rendue (exception documentée :
    docs/DESIGN_SYSTEM.md §4). Une surface OPAQUE plein écran, sans verre ni
-   ombre : rien ne rayonne. Son papier peint est fixe — la grille du terminal
+   ombre : rien ne rayonne. Son papier peint est fixe - la grille du terminal
    de juillet 2026, à 3,5 % de l'accent, posée sur le ciel de points de
    l'app. Aucune keyframe ajoutée : l'entrée est celle des dialogues, coupée
    sous `prefers-reduced-motion` par la règle commune.
@@ -451,7 +451,7 @@
   }
 }
 
-/* ══ PRÉPARATION — CHECKLIST ET TAILLE DE POSITION CÔTE À CÔTE (D-053) ═══
+/* ══ PRÉPARATION - CHECKLIST ET TAILLE DE POSITION CÔTE À CÔTE (D-053) ═══
    Une seule page aérée : la checklist à gauche, le calcul de taille à droite,
    toujours visible et collé pendant qu'on lit la checklist. Sous 1100 px,
    les deux s'empilent sans cadre superflu. Tout est léger, sans ombre dure :

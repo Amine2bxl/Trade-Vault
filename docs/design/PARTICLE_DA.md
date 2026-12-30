@@ -1,4 +1,4 @@
-# DA « Poussière » — le langage visuel de `ParticleAgent`
+# DA « Poussière » - le langage visuel de `ParticleAgent`
 
 > Document de référence portable. Il décrit **exactement** ce qui produit
 > l'effet « nuage de particules blanches 3D » du composant `ParticleAgent`,
@@ -12,8 +12,8 @@
 
 **De la poussière blanche sur du noir pur** : des milliers de points d'environ
 1 px, doux, prémultipliés, dessinés en un seul `gl.POINTS`, dont les
-superpositions composent des solides noirs et brillants — sombres de face,
-incandescents sur le limbe — sans aucun bloom ni post-traitement. La donnée ne
+superpositions composent des solides noirs et brillants - sombres de face,
+incandescents sur le limbe - sans aucun bloom ni post-traitement. La donnée ne
 change jamais la matière : elle change la **lumière**, la **vitesse** et la
 **géométrie** de la poussière.
 
@@ -45,7 +45,7 @@ Les sept signatures à ne jamais casser :
 | Perte | `--tv-chart-red` `#f87171` | drawdown, barres négatives |
 | Highlight courbe | `--tv-highlight` `#61f8ab` | courbe d'equity positive |
 | Main chaude | `vec3(1.0, 0.72, 0.44)` | teinte ambre de la main de l'agent |
-| Nouvelle couleur de marque | `#9CE1FF` (Icy Cyan) | modules equity/analytics et UI de marque (marque LUNEA) |
+| Nouvelle couleur de marque | `#9CE1FF` (Icy Cyan) | modules equity/analytics et UI de marque (marque TradeVault) |
 
 Règle : le blanc est la matière ; **la couleur n'est jamais décorative**, elle
 est sémantique (accent = donnée active / positif, rouge = perte / négatif).
@@ -54,7 +54,7 @@ l'Icy Cyan `#9CE1FF` ; le vert `#31d68a` n'y est plus utilisé.
 Dans un autre produit, remplacer l'accent par le jeton de marque local.
 
 ```ts
-// runtime.ts — conversions
+// runtime.ts - conversions
 hexToRgb("#31d68a")            // → [r, g, b] dans 0..1
 lighten(rgb, 0.55)             // → éclaircit vers le blanc (cœur du néon)
 ```
@@ -245,7 +245,7 @@ light += near * 0.45;                                 // 0..0.4 selon module
 
 ## 6. Recette universelle : n'importe quelle donnée → poussière blanche 3D
 
-### Étape 1 — Choisir la forme
+### Étape 1 - Choisir la forme
 
 | Forme | Comment échantillonner |
 | --- | --- |
@@ -258,16 +258,16 @@ light += near * 0.45;                                 // 0..0.4 selon module
 Règle : **toujours normer la forme dans un espace de ~2 unités**, centrée sur
 l'origine, `y` vers le haut, `z` vers la caméra.
 
-### Étape 2 — Distribuer la matière en classes (`aKind`)
+### Étape 2 - Distribuer la matière en classes (`aKind`)
 
 | Classe | Rôle | Part des grains (ordre de grandeur) |
 | --- | --- | --- |
-| `core` / surface | le solide, épais de 1 à 2 σ | 50–70 % |
-| `glow` / halo | gros grains doux, peu lumineux chacun, autour de l'arête | 15–25 % |
-| `fill` | remplissage qui s'éteint en s'éloignant (courbe, aire) | 20–35 % |
-| `spine` / arête | trait net qui porte la lecture | 3–8 % |
-| `head` / nœud | amas dense au point actif + halo + ondes | 2–4 % |
-| `grid` / repère | pointillés très discrets (grille, ligne de base) | 1–3 % |
+| `core` / surface | le solide, épais de 1 à 2 σ | 50-70 % |
+| `glow` / halo | gros grains doux, peu lumineux chacun, autour de l'arête | 15-25 % |
+| `fill` | remplissage qui s'éteint en s'éloignant (courbe, aire) | 20-35 % |
+| `spine` / arête | trait net qui porte la lecture | 3-8 % |
+| `head` / nœud | amas dense au point actif + halo + ondes | 2-4 % |
+| `grid` / repère | pointillés très discrets (grille, ligne de base) | 1-3 % |
 
 Comptes de référence (desktop / mobile `< 640 px`) : buste 70 000 / 30 000
 (+ 2 400 yeux, 18 000 anneaux, 17 200 bras) ; globe 54 000 terres / 20 000
@@ -277,7 +277,7 @@ grains de balise de zone) ; courbe ~20 500 / ~10 000 (dont 3 600 halo,
 grille) ; barres 26 000 réparties (minimum 900 par barre) / 12 000 (minimum
 420).
 
-### Étape 3 — Éclairer avec la formule du §4
+### Étape 3 - Éclairer avec la formule du §4
 
 - Surface/normal → `glossyLight(n, p, CAMERA)`.
 - Sphère → variante analytique.
@@ -286,18 +286,18 @@ grille) ; barres 26 000 réparties (minimum 900 par barre) / 12 000 (minimum
 - Couleur : blanc ; `mix(..., uAccent, ...)` seulement pour un sens métier,
   `uLoss` pour une perte, jamais de dégradé arc-en-ciel.
 
-### Étape 4 — Donner du rythme
+### Étape 4 - Donner du rythme
 
 - Un **mouvement lent permanent** (respiration ±0,02 sur la rotation ou
   l'échelle, balayage périodique, scintillement).
 - Un **événement** par changement de donnée : secousse des ressorts + onde
   `uPulse` + pulsation des nœuds.
 - Un **point focal** par module : la tête/le nœud actif (courbe), la barre
-  `highlight` (analytics), les comètes et villes (globe) — et sur le globe,
+  `highlight` (analytics), les comètes et villes (globe) - et sur le globe,
   `focus` (zone géographique) pilote vol de caméra, éclairage de zone, ondes
   et balise 3D : le point d'accroche des news économiques et rapports en direct.
 
-### Étape 5 — Faire piloter la géométrie par la donnée
+### Étape 5 - Faire piloter la géométrie par la donnée
 
 La donnée ne teinte pas le nuage : elle décide **où** est la matière et
 **combien** elle brille :
@@ -311,7 +311,7 @@ La donnée ne teinte pas le nuage : elle décide **où** est la matière et
 | index `highlight` | teinte accent + anneaux pulsés + plume d'étincelles |
 | niveau micro `level` | amplitude des ondes d'écoute / d'ouverture de bouche |
 
-### Étape 6 — Vérifier
+### Étape 6 - Vérifier
 
 - [ ] Aucun `box-shadow`, `blur`, `filter`, `backdrop` ni canvas 2D : tout est
       dans le shader.
@@ -326,7 +326,7 @@ La donnée ne teinte pas le nuage : elle décide **où** est la matière et
 
 ## 7. Les modules adaptés (dans `src/shared/ui/particle/`)
 
-### 7.1 `ParticleGlobe` — Terre 3D, arcs néon et focus de zone
+### 7.1 `ParticleGlobe` - Terre 3D, arcs néon et focus de zone
 
 ```ts
 interface ParticleGlobeCity { id: string; lat: number; lon: number; weight?: number }
@@ -353,16 +353,16 @@ interface ParticleGlobeFocus {
     porte `coast` (un voisin à 1,0° hors terre) : lumière
     `× (1 + 0.9·coast)` et côtes éclaircies vers le blanc ;
   - grille : parallèles −60..60 tous les 30°, méridiens tous les 30°, pas
-    2,5° (5° mobile) — très discrète ;
+    2,5° (5° mobile) - très discrète ;
   - atmosphère : 3 600 grains desktop / 1 500 mobile sur une coque
     `r = 1.007 + pow(rand(), 1.7)·0.05` ; liseré `rim = pow(1−|facing|, 2.6)` ;
   - villes : 90 grains noyau / 300 halo / 220 ondes (44 / 130 / 90 mobile),
-    `weight` borné 0.2..1 ; noyau `pow(rr,1.5)·(5 + 9w)/2` px, halo 4–19 px,
+    `weight` borné 0.2..1 ; noyau `pow(rr,1.5)·(5 + 9w)/2` px, halo 4-19 px,
     ondes `fract(0.30t + phase)` → rayon 4→34 px, alpha `pow(1−rt,2.2)` ;
     masqués derrière le globe (`smoothstep(−0.10, 0.06, p.z)`) ;
   - arcs : tri par `value` décroissant, 28 max, `slerp` le long du grand
     cercle, altitude `0.06 + 0.16·value + 0.065·(ω/π)`, grains stratifiés
-    `(i + rand()) / grains` (≈ 590–1 280 desktop, 260–540 mobile), 28 % en
+    `(i + rand()) / grains` (≈ 590-1 280 desktop, 260-540 mobile), 28 % en
     halo large (`aSeed.z > 0.67`), écart radial écran `1.8+2.2·value` px
     (noyau) à `7+20·value` px (halo).
 - **Shader des arcs** : comète
@@ -372,7 +372,7 @@ interface ParticleGlobeFocus {
   changement de critères) ; extrémités fondues ; couleur accent → accent
   clair → blanc au cœur ; occlusion derrière le disque
   (`step(p.z, 0) · smoothstep(1.03, 0.93, length(p.xy))`).
-- **FOCUS DE ZONE** (`ParticleGlobeFocus` — prépare les news économiques,
+- **FOCUS DE ZONE** (`ParticleGlobeFocus` - prépare les news économiques,
   rapports et activités en direct : on passe la géographie de l'événement) :
   - **Caméra** : `ease = min(1, dt·2.4)` → vol ~1 s vers `spin = −lon`,
     `tilt = lat`, `zoom` et `span` cibles ; `focusAmt` monte à `dt·2.6`.
@@ -392,7 +392,7 @@ interface ParticleGlobeFocus {
     mobile (VBO statiques, même shader et même matière, dessiné seulement si
     `focusAmt > 0.004`) : colonne de lumière montant de la surface
     (`r = 1.004 + 0.46·rise`, `rise = fract(par + 0.16t)`, écartement
-    0.025–0.08 rad), deux anneaux orbitaux à 0.115 et 0.2 rad (sens opposés,
+    0.025-0.08 rad), deux anneaux orbitaux à 0.115 et 0.2 rad (sens opposés,
     vitesses −1.15 / +0.85), cœur dense sur la surface (`r ≤ 0.07` rad,
     battement `sin(2.6t)`), satellite en orbite à 0.26 rad avec traînée par
     graine. Occlusion par le disque et atténuation à l'arrière comme les arcs.
@@ -405,7 +405,7 @@ interface ParticleGlobeFocus {
   (au repos le pôle Sud est légèrement offert à la caméra, l'Antarctique
   reste lisible), effacés à 75 % par `focusAmt` ; `uDensity = clamp((unitPx/150)^0.9, 0.16, 1)`.
 
-### 7.2 `ParticleEquityCurve` — courbe d'equity en grains
+### 7.2 `ParticleEquityCurve` - courbe d'equity en grains
 
 ```ts
 <ParticleEquityCurve values={number[]} accent="#61f8ab" loss="#f87171" grid className ariaLabel />
@@ -432,7 +432,7 @@ interface ParticleGlobeFocus {
   nuage local, sans flash ni balayage. L'onde reste réservée aux changements
   de données. Première frame lisible vers ~1 s, posée vers ~2,5 s.
 
-### 7.3 `ParticleAnalytics` — colonnes en solides de poussière
+### 7.3 `ParticleAnalytics` - colonnes en solides de poussière
 
 ```ts
 <ParticleAnalytics values={number[]} highlight={index} accent="#31d68a" loss="#f87171" className ariaLabel />

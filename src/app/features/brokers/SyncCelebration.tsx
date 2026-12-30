@@ -9,8 +9,8 @@ import { Button, Modal, cn } from "@/shared/ui";
  *
  * Le trader vient de quitter TradeVault pour se connecter chez son broker :
  * au retour, il doit VOIR que tout a marché, pas deviner à partir d'un toast.
- * Trois étapes qui se cochent l'une après l'autre — connecté, comptes trouvés,
- * trades importés — puis l'anneau qui se referme (le geste `.tv-fete` de la
+ * Trois étapes qui se cochent l'une après l'autre - connecté, comptes trouvés,
+ * trades importés - puis l'anneau qui se referme (le geste `.tv-fete` de la
  * validation du mois : la même famille, pas un effet de plus).
  *
  * Les chiffres affichés sont ceux que le serveur a RÉELLEMENT trouvés

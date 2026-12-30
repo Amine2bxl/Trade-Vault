@@ -13,7 +13,7 @@ import { cn } from "./cn";
 import "./download-button.css";
 
 /**
- * LE BOUTON DE TÉLÉCHARGEMENT — le bouton entier sert de barre de progression.
+ * LE BOUTON DE TÉLÉCHARGEMENT - le bouton entier sert de barre de progression.
  *
  * Pendant le téléchargement, la couleur balaie la pilule de gauche à droite
  * avec un bord avant lumineux et des rayures qui défilent. Le libellé et

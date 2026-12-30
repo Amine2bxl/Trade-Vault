@@ -30,7 +30,7 @@ const input = {
 };
 
 describe("protocole", () => {
-  test("le holdout commence APRÈS la dernière séance connue — jamais dans le passé", () => {
+  test("le holdout commence APRÈS la dernière séance connue - jamais dans le passé", () => {
     const p = draftProtocol(history, input, "2026-01-10");
     expect(p.holdoutStart).toBe(day(40));
     expect(p.dataSnapshot.trainTrades).toBe(40);
@@ -56,7 +56,7 @@ describe("protocole", () => {
     expect(evaluateProtocol(p, [...history, ...bad]).verdict).toBe("contradicted");
   });
 
-  test("un trade ajouté ou modifié dans l'apprentissage invalide la comparaison — et le dit", () => {
+  test("un trade ajouté ou modifié dans l'apprentissage invalide la comparaison - et le dit", () => {
     const p = draftProtocol(history, input, "2026-01-10");
     const edited = history.map((t, i) => (i === 3 ? { ...t, pnl: t.pnl + 1 } : t));
     expect(evaluateProtocol(p, edited).trainingChanged).toBe(true);

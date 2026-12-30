@@ -1,5 +1,5 @@
 /**
- * Scénario — ce qui relie l'historique du trader à une configuration de
+ * Scénario - ce qui relie l'historique du trader à une configuration de
  * simulation. Module PUR.
  *
  * Le moteur (`engine.ts`) prend une configuration déjà décidée. Ce module
@@ -18,7 +18,7 @@
  * Elle est DÉRIVÉE du scénario, pas tirée au hasard. Deux conséquences
  * voulues : rouvrir la même simulation redonne exactement les mêmes chiffres
  * (un trader qui voit 62 % puis 59 % sans rien changer cesse d'y croire), et
- * changer une seule variable change bien la séquence tirée — ce que
+ * changer une seule variable change bien la séquence tirée - ce que
  * l'analyse de sensibilité neutralise ensuite en réutilisant explicitement la
  * graine du scénario de base.
  */
@@ -36,7 +36,7 @@ export type Horizon = { unit: "days"; value: number } | { unit: "trades"; value:
 export interface ScenarioInput {
   rules: AccountRules;
   horizon: Horizon;
-  /** Nombre de trajectoires. Plus il est grand, plus le chiffre est stable —
+  /** Nombre de trajectoires. Plus il est grand, plus le chiffre est stable -
    *  sans devenir plus vrai pour autant (voir `sample.ts`). */
   runs?: number;
   riskMultiplier?: number;

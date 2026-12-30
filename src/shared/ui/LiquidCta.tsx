@@ -14,7 +14,7 @@ import { ArrowRight } from "./iconsPublic";
 import { cn } from "./cn";
 
 /**
- * LiquidCta — le CTA « Liquid » repris de LiquidJournal (voir
+ * LiquidCta - le CTA « Liquid » repris de LiquidJournal (voir
  * `liquid-cta.css` pour la matière et les gestes).
  *
  * Un seul composant, deux formes : un `<button>` par défaut, un `<a>` dès que

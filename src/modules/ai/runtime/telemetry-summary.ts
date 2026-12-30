@@ -1,5 +1,5 @@
 /**
- * Agrégation de la télémétrie IA — module PUR.
+ * Agrégation de la télémétrie IA - module PUR.
  *
  * Séparé de la lecture base pour être testable : ce sont ces chiffres qui
  * serviront à trancher des arbitrages (quel modèle, quel budget de tokens,
@@ -20,7 +20,7 @@ export interface AgentRunRow {
 export interface ModelSummary {
   model: string;
   runs: number;
-  /** Latence médiane — plus honnête que la moyenne, qu'un seul timeout fausse. */
+  /** Latence médiane - plus honnête que la moyenne, qu'un seul timeout fausse. */
   medianMs: number;
   /** 95e centile : ce que vit le trader le plus mal servi, pas le cas moyen. */
   p95Ms: number;
@@ -32,7 +32,7 @@ export interface TelemetrySummary {
   total: number;
   ok: number;
   errors: number;
-  /** Réponses déterministes servies — l'indicateur de santé le plus parlant. */
+  /** Réponses déterministes servies - l'indicateur de santé le plus parlant. */
   fallbacks: number;
   /** % d'appels n'ayant PAS abouti à une réponse du modèle. */
   degradedPct: number;
@@ -63,7 +63,7 @@ function avg(values: number[]): number {
  *
  * - **Médiane et p95 plutôt que moyenne.** Un seul timeout à 10 s fausse une
  *   moyenne sur 20 appels et fait croire à une régression générale. Le p95 dit
- *   ce que vit le trader le plus mal servi — c'est lui qui abandonne.
+ *   ce que vit le trader le plus mal servi - c'est lui qui abandonne.
  * - **Les latences nulles ou absentes sont EXCLUES** du calcul. Un appel dont
  *   la latence n'a pas été capturée (repli immédiat, aucun provider configuré)
  *   n'a pas mis 0 ms : le compter tirerait la médiane vers le bas et

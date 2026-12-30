@@ -6,7 +6,7 @@
 # importantes sont portées par du SQL : un verrou de ligne, un `on conflict …
 # where`, un déclencheur `before insert`. Les vérifier depuis TypeScript avec un
 # client simulé ne prouverait que la forme des appels, pas leur comportement
-# sous concurrence — donc rien de ce qui compte.
+# sous concurrence - donc rien de ce qui compte.
 #
 # Deux modes :
 #   • une base existante        : PGHOST/PGPORT/PGUSER/PGDATABASE (ou DATABASE_URL)
@@ -96,7 +96,7 @@ if [ -z "${DATABASE_URL:-}" ] && [ -z "${PGDATABASE:-}" ]; then
 fi
 
 # Deux façons de désigner la base : une URL complète, ou les variables PG*.
-# `psql` lit les PG* tout seul, donc le cas courant ne demande aucun argument —
+# `psql` lit les PG* tout seul, donc le cas courant ne demande aucun argument -
 # et c'est ce chemin que prend la CI, avec son conteneur de service.
 CONN="${DATABASE_URL:-}"
 psql_run() {
@@ -219,7 +219,7 @@ psql_run -f tests/sql/tenant-functions.sql
 echo "→ migration supabase/migrations/20261101120000_lifetime_license.sql"
 psql_run -f supabase/migrations/20261101120000_lifetime_license.sql
 psql_run -f tests/sql/lifetime.sql
-echo "LIFETIME OK — licence à vie posée, jamais rétrogradée, conversion des abonnés"
+echo "LIFETIME OK - licence à vie posée, jamais rétrogradée, conversion des abonnés"
 PLATFORM_MIGRATION="supabase/migrations/20261129120000_backtest_platforms.sql"
 echo "→ migration $PLATFORM_MIGRATION (appliquée deux fois)"
 for passe in 1 2; do

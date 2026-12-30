@@ -19,12 +19,12 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 interface AiAssistantProps {
   trades: Trade[];
-  /** Page TradeVault courante — enrichit le contexte agrégé de Jarvis. */
+  /** Page TradeVault courante - enrichit le contexte agrégé de Jarvis. */
   page?: Page;
 }
 
 /**
- * AiAssistant — l'ouvreur de Jarvis (dock + gate profil).
+ * AiAssistant - l'ouvreur de Jarvis (dock + gate profil).
  *
  * Jarvis est une PLATEFORME : ce composant ne contient AUCUNE logique de chat.
  * Il fournit au JarvisShell le contexte agrégé (trades, profil, prompt externe)
@@ -35,7 +35,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | undefined>(undefined);
-  // Le workspace actif : la Conversation, toujours — l'Accueil a été retiré.
+  // Le workspace actif : la Conversation, toujours - l'Accueil a été retiré.
   const [activeWorkspace, setActiveWorkspace] = useState<JarvisWorkspaceId>("conversation");
 
   // Conversations (couche de données dédiée, multi-sessions).
@@ -101,7 +101,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
   //
   // ET OUVRE LA FENÊTRE (bug B12). Le prompt était mis en attente sans que le
   // panneau s'ouvre : `JarvisShell` n'est monté que si `open`, donc la question
-  // restait dans le vide jusqu'à ce que le trader clique le dock — et partait
+  // restait dans le vide jusqu'à ce que le trader clique le dock - et partait
   // alors sans qu'il l'ait vue venir. Les boutons « Demander à Jarvis » de la
   // Checklist ne faisaient, à l'écran, rien du tout.
   const askJarvis = useCallback(
@@ -179,7 +179,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
     return () => window.removeEventListener(JARVIS_PROFILE_EVENT, onProfile);
   }, []);
 
-  // La page Jarvis (nav) ouvre le MÊME overlay — conversation et historique
+  // La page Jarvis (nav) ouvre le MÊME overlay - conversation et historique
   // partagés partout. Un seul Jarvis, deux points d'entrée.
   useEffect(() => {
     const onOpen = () => {
@@ -191,7 +191,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
   }, []);
 
   // Other pages (e.g. the pre-market Checklist) can open Jarvis with a
-  // ready-made prompt via a window event — keeps pages decoupled.
+  // ready-made prompt via a window event - keeps pages decoupled.
   useEffect(() => {
     const onAsk = (e: Event) => {
       const prompt = (e as CustomEvent<{ prompt?: string }>).detail?.prompt;
@@ -233,8 +233,8 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
 
           Ce qu'il portait et qui est parti : un halo cyan flou derrière la
           marque, un point qui clignotait en boucle pour annoncer « coach en
-          ligne » — une information qui ne change jamais et qui n'appelle donc
-          aucune attention — et une seconde ligne de texte sous le nom. Trois
+          ligne » - une information qui ne change jamais et qui n'appelle donc
+          aucune attention - et une seconde ligne de texte sous le nom. Trois
           effets pour un bouton, sur un système dont la règle est que rien ne
           rayonne et que la couleur est rare.
 
@@ -253,7 +253,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
              ne se lit pas comme « discret » mais comme « désactivé » : discret,
              c'est petit et sans effet ; désactivé, c'est sans contraste. Le
              sigle passe en texte primaire, et sa plaque garde un filet d'accent
-             en creux — un liseré, pas une lueur.
+             en creux - un liseré, pas une lueur.
 
           L'À-PLAT D'ACCENT RESTE À L'ÉTAT OUVERT, et à lui seul : sur
           téléphone, le « + » de la barre basse est déjà le seul aplat saturé de

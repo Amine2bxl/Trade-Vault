@@ -1,24 +1,24 @@
 /**
- * L'ORCHESTRATION DE JARVIS — Question → intention → données → calcul → réponse vérifiée.
+ * L'ORCHESTRATION DE JARVIS - Question → intention → données → calcul → réponse vérifiée.
  *
  * C'est le chemin unique d'une question posée à Jarvis (`backend/coach.functions.ts`).
  * Il n'ajoute aucune seconde architecture : il enchaîne les briques existantes
  * dans l'ordre où un analyste travaillerait.
  *
- *   1. COMPRENDRE  — `router/route.ts` : domaines, niveau, période, symboles.
+ *   1. COMPRENDRE  - `router/route.ts` : domaines, niveau, période, symboles.
  *                    Un petit modèle n'est consulté QUE si la question est
  *                    ambiguë (`runtime/tiers.ts`, emplacement « router »).
- *   2. CHOISIR     — `context-engine.ts` : les blocs utiles, les lectures à
+ *   2. CHOISIR     - `context-engine.ts` : les blocs utiles, les lectures à
  *                    préparer, les outils à offrir, la profondeur d'historique.
- *   3. LIRE        — les lectures préparées partent EN PARALLÈLE, sous
+ *   3. LIRE        - les lectures préparées partent EN PARALLÈLE, sous
  *                    l'identité ET le compte actif de la requête : le modèle
  *                    n'a plus à deviner ce que TradeVault sait déjà.
- *   4. RAISONNER   — `runCoach` avec le modèle du NIVEAU (rapide, équilibré,
+ *   4. RAISONNER   - `runCoach` avec le modèle du NIVEAU (rapide, équilibré,
  *                    puissant, profond) et, au besoin, ses outils natifs.
- *   5. VÉRIFIER    — `validation.ts` : chaque chiffre de la réponse doit se
+ *   5. VÉRIFIER    - `validation.ts` : chaque chiffre de la réponse doit se
  *                    retrouver dans les données reçues ; sinon UNE réparation,
  *                    puis, s'il reste un doute, une mention honnête.
- *   6. MESURER     — une trace sans contenu (domaines, niveau, outils, tokens,
+ *   6. MESURER     - une trace sans contenu (domaines, niveau, outils, tokens,
  *                    coût estimé, validation) pour `ai_agent_runs`.
  *
  * Jamais de chaîne de pensée exposée ou journalisée : la trace ne contient que
@@ -67,7 +67,7 @@ import {
   type JarvisChannel,
 } from "./jarvis-nq";
 
-/** La trace d'une question — UNIQUEMENT des métadonnées, jamais de contenu. */
+/** La trace d'une question - UNIQUEMENT des métadonnées, jamais de contenu. */
 export interface JarvisTrace {
   /** Le profil qui a répondu (`jarvis_nq`). */
   profile: string;
@@ -78,7 +78,7 @@ export interface JarvisTrace {
   slot: ModelSlot;
   ambiguous: boolean;
   modelRouted: boolean;
-  /** Étiquettes du routeur (lexique reconnu) — pas le texte de la question. */
+  /** Étiquettes du routeur (lexique reconnu) - pas le texte de la question. */
   signals: string[];
   /** Fournisseur et modèle qui ont servi la réponse finale. */
   provider: string;
@@ -107,7 +107,7 @@ export interface JarvisTrace {
 }
 
 export interface OrchestrateOptions {
-  /** L'utilisateur authentifié — sans lui, aucune lecture serveur. */
+  /** L'utilisateur authentifié - sans lui, aucune lecture serveur. */
   userId?: string;
   /** Le compte que le trader regarde : toutes les lectures y sont cloisonnées. */
   accountId?: string | null;
@@ -127,7 +127,7 @@ export interface OrchestrateOptions {
  * LE TEMPS D'UNE QUESTION, TOUT COMPRIS : routage, lectures, boucle d'outils,
  * repli, réparation. La fonction serveur est coupée à 300 s par la plateforme
  * (`vite.config.ts`) ; une question coupée ne rend ni réponse honnête ni
- * télémétrie. Chaque appel modèle reçoit le temps qui RESTE, jamais plus — la
+ * télémétrie. Chaque appel modèle reçoit le temps qui RESTE, jamais plus - la
  * marge couvre la réponse HTTP et l'écriture de `ai_agent_runs`.
  */
 export const QUESTION_BUDGET_MS = 240_000;
@@ -198,13 +198,13 @@ export function routeGuidance(
   if (e.symbols.length) lines.push(`SYMBOLS MENTIONED: ${e.symbols.join(", ")}.`);
   if (e.sessions.length) lines.push(`SESSIONS MENTIONED: ${e.sessions.join(", ")}.`);
   // La forme vient du profil jarvis_nq : des budgets en mots, par niveau et
-  // par canal — « court » laissé à l'appréciation du modèle donnait des rapports.
+  // par canal - « court » laissé à l'appréciation du modèle donnait des rapports.
   lines.push(answerShape(route.tier, channel));
   lines.push(...plan.notices);
   return lines.join("\n");
 }
 
-/** Consulter un petit modèle pour une question ambiguë — borné, jamais bloquant. */
+/** Consulter un petit modèle pour une question ambiguë - borné, jamais bloquant. */
 async function resolveAmbiguity(
   route: QuestionRoute,
   question: string,
@@ -266,7 +266,7 @@ function evidenceCorpus(
   ].join("\n");
 }
 
-/** Ce qu'il faut pour écrire la trace — y compris d'une question qui a échoué. */
+/** Ce qu'il faut pour écrire la trace - y compris d'une question qui a échoué. */
 interface TraceParts {
   route: QuestionRoute;
   slot: ModelSlot;
@@ -324,7 +324,7 @@ function buildTrace(p: TraceParts): JarvisTrace {
 /**
  * La trace partielle d'une question qui a ÉCHOUÉ, attachée à l'erreur. Les
  * appels déjà payés (routage, tours d'outils réussis) restaient sinon hors de
- * `ai_agent_runs` — précisément pour les questions qu'on cherche à comprendre.
+ * `ai_agent_runs` - précisément pour les questions qu'on cherche à comprendre.
  * Propriété non énumérable : l'erreur garde sa forme (`type`, message…).
  */
 function withTrace(err: unknown, trace: JarvisTrace): unknown {
@@ -359,7 +359,7 @@ export async function orchestrateCoach(
     usage.push(e);
   };
 
-  // 1. COMPRENDRE — une relance (« pourquoi ? ») se comprend avec la question
+  // 1. COMPRENDRE - une relance (« pourquoi ? ») se comprend avec la question
   // précédente du trader (jamais avec une réponse de Jarvis).
   const previous = [...(input.conversation ?? [])]
     .reverse()
@@ -402,7 +402,7 @@ export async function orchestrateCoach(
     blocksKept = plan.blocks;
     const selected = selectInputForPlan(input, plan);
 
-    // 3. LIRE — en parallèle, sous l'identité et le compte de la requête.
+    // 3. LIRE - en parallèle, sous l'identité et le compte de la requête.
     const toolContext = opts.userId
       ? { userId: opts.userId, accountId: opts.accountId ?? null }
       : undefined;
@@ -412,7 +412,7 @@ export async function orchestrateCoach(
         : [];
     const prefetched = prefetchBlocks(prefetchResults);
 
-    // 4. RAISONNER — le modèle du niveau, relevé par jarvis_nq, et seulement
+    // 4. RAISONNER - le modèle du niveau, relevé par jarvis_nq, et seulement
     // les outils utiles.
     slot = jarvisNqSlot(route, channel);
     const policy = SLOT_POLICY[slot];
@@ -471,10 +471,10 @@ export async function orchestrateCoach(
       const timeForRepair = deadline - Date.now() > policy.timeoutMs / 2;
       if (!first.ok && timeForRepair) {
         // UNE réparation : le brouillon, la liste des chiffres sans appui, les
-        // mêmes données (sorties d'outils comprises) — sans outils, au même niveau.
+        // mêmes données (sorties d'outils comprises) - sans outils, au même niveau.
         const toolBlock = toolResults
           .filter((t) => !t.result.error)
-          .map((t) => `MEASURED — tool ${t.result.name}:\n${JSON.stringify(t.result.output)}`)
+          .map((t) => `MEASURED - tool ${t.result.name}:\n${JSON.stringify(t.result.output)}`)
           .join("\n\n");
         try {
           const messages = buildCoachMessages(selected, {
@@ -495,7 +495,7 @@ export async function orchestrateCoach(
             { providers, onUsage, deadline },
           );
           // Une réécriture COUPÉE (plafond atteint) ou refusée a mécaniquement
-          // moins de chiffres que le brouillon : elle ne le remplace jamais —
+          // moins de chiffres que le brouillon : elle ne le remplace jamais -
           // le trader recevrait une réponse qui s'arrête au milieu d'une phrase.
           const complete =
             repaired.finishReason !== "length" && repaired.finishReason !== "content_filter";
@@ -539,7 +539,7 @@ export async function orchestrateCoach(
       }),
     };
   } catch (err) {
-    // Le fournisseur et le modèle du DERNIER appel tenté — réussi ou non.
+    // Le fournisseur et le modèle du DERNIER appel tenté - réussi ou non.
     const last = usage[usage.length - 1];
     throw withTrace(
       err,

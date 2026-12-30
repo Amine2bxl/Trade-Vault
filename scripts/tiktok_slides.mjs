@@ -1,4 +1,4 @@
-// Générateur de slides TikTok TradeVault — design PR #205.
+// Générateur de slides TikTok TradeVault - design PR #205.
 // fond #0a0b0d · accent émeraude #10b981 · texte #e6e8ea · chiffres tabulaires.
 import { chromium } from "playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -31,7 +31,7 @@ function shell(inner, { cta } = {}) {
       ${logo}
       <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:40px 0" id="mid">${inner}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid ${BORDER};padding-top:28px">
-        <span style="font-size:24px;color:${MUT}">${cta ?? "TradeVault — le coach IA qui montre pourquoi tu perds"}</span>
+        <span style="font-size:24px;color:${MUT}">${cta ?? "TradeVault - le coach IA qui montre pourquoi tu perds"}</span>
         <span style="font-size:22px;font-weight:700;color:${E}">→</span>
       </div>
     </div>
@@ -166,7 +166,7 @@ const POSTS = [
   {
     id: "p04_positionnement",
     caption:
-      "Ton problème n'est pas ta stratégie. C'est ton comportement. TradeVault est le coach IA qui te montre pourquoi tu perds — et te refait la discipline, semaine après semaine. #trading #journaldetrading #tradevault",
+      "Ton problème n'est pas ta stratégie. C'est ton comportement. TradeVault est le coach IA qui te montre pourquoi tu perds - et te refait la discipline, semaine après semaine. #trading #journaldetrading #tradevault",
     slides: [
       {
         layout: "cover",
@@ -178,7 +178,7 @@ const POSTS = [
         layout: "cover",
         head: "TRADEVAULT.",
         headTone: "emerald",
-        sub: "Le coach IA qui te montre pourquoi tu perds — et te refait la discipline, semaine après semaine.",
+        sub: "Le coach IA qui te montre pourquoi tu perds - et te refait la discipline, semaine après semaine.",
       },
     ],
   },
@@ -213,7 +213,7 @@ const POSTS = [
         layout: "cover",
         head: "SIMULE TON CHALLENGE.",
         headTone: "emerald",
-        sub: "TradeVault simule ton plan de rules sur ton historique — avant que ça ne coûte.",
+        sub: "TradeVault simule ton plan de rules sur ton historique - avant que ça ne coûte.",
       },
     ],
   },
@@ -266,7 +266,7 @@ const POSTS = [
     slides: [
       {
         layout: "cover",
-        eyebrow: "Jarvis — coach IA TradeVault",
+        eyebrow: "Jarvis - coach IA TradeVault",
         head: "« TU N'AS PAS BESOIN D'UN COURS.",
         headTone: "normal",
         sub: "Tu as besoin de quelqu'un qui te dise, chiffres à l'appui, d'arrêter de te saborder. »",
@@ -298,13 +298,13 @@ const POSTS = [
   {
     id: "p10_cout",
     caption:
-      "Un challenge raté coûte 200–600$. Un mois de Pro coûte moins qu'un challenge que tu échoues en te sabordant. Essaie le journal gratuit — 30 trades. Jarvis te dira déjà où tu fuis. #propfirm #trader #tradevault",
+      "Un challenge raté coûte 200-600$. Un mois de Pro coûte moins qu'un challenge que tu échoues en te sabordant. Essaie le journal gratuit - 30 trades. Jarvis te dira déjà où tu fuis. #propfirm #trader #tradevault",
     slides: [
       {
         layout: "compare",
         eyebrow: "C'est une question de coût",
         cards: [
-          { label: "Challenge raté", value: "200–600$", tone: RED },
+          { label: "Challenge raté", value: "200-600$", tone: RED },
           {
             label: "TradeVault Pro",
             value: "≈ 1 moindre coût",

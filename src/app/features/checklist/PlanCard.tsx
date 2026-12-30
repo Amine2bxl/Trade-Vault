@@ -42,7 +42,7 @@ import {
 } from "./sessionPlan";
 
 /**
- * PLAN — l'écran d'avant l'open. Cinq blocs, dans l'ordre où l'on prépare une
+ * PLAN - l'écran d'avant l'open. Cinq blocs, dans l'ordre où l'on prépare une
  * séance : ce que les séances passées ont appris, le contexte (news, biais et
  * POURQUOI), le scénario A avec ses niveaux, le scénario B facultatif, puis
  * le risque et l'état. Ce que l'app sait déjà (news, R:R, historique) est
@@ -154,14 +154,14 @@ export default function PlanCard({
         return t("chk.wInvSide").replace("{bias}", bias);
       case "rrLow":
         return t("chk.wRrLow")
-          .replace("{rr}", rr === null ? "—" : fmt.format(rr))
-          .replace("{min}", minRR === null ? "—" : fmt.format(minRR));
+          .replace("{rr}", rr === null ? "-" : fmt.format(rr))
+          .replace("{min}", minRR === null ? "-" : fmt.format(minRR));
     }
   };
 
   return (
     // Deux colonnes sur grand écran : on ÉCRIT à gauche, on RELIT à droite
-    // (mémoire, carte du plan, historique) — la colonne de lecture reste
+    // (mémoire, carte du plan, historique) - la colonne de lecture reste
     // collée pendant la saisie. Sur téléphone, la lecture passe d'abord :
     // on relit avant d'écrire. Rien à relire encore : une seule colonne.
     <div

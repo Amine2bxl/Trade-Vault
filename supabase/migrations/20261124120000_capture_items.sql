@@ -1,15 +1,15 @@
--- CAPTURE — la file d'analyse des captures, des notes et des dictées.
+-- CAPTURE - la file d'analyse des captures, des notes et des dictées.
 --
 -- Une ligne = un élément déposé par le trader (une ou plusieurs captures d'un
 -- même trade, une note, une dictée) et ce que le moteur de capture en a tiré.
 -- Elle sert à la fois :
 --   • de CACHE : une capture inchangée (même empreinte `content_hash`) n'est
---     jamais réanalysée — la contrainte unique le garantit ;
+--     jamais réanalysée - la contrainte unique le garantit ;
 --   • de FILE « À traiter » (Inbox) : pending → processing → completed |
 --     failed, puis applied (distribuée à un trade ou un setup manqué) ou
 --     dismissed ;
 --   • d'HISTORIQUE : `original_extraction` est figée à la première analyse,
---     les corrections du trader vivent à part (`corrections`) — la valeur
+--     les corrections du trader vivent à part (`corrections`) - la valeur
 --     d'origine n'est jamais réécrite.
 --
 -- Les fichiers restent dans le bucket existant `trade-screenshots` (aucun

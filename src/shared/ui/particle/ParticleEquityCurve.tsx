@@ -1,10 +1,10 @@
 "use client";
 
 /**
- * PARTICLE EQUITY CURVE — une courbe d'equity en poussière blanche.
+ * PARTICLE EQUITY CURVE - une courbe d'equity en poussière blanche.
  *
  * La DA de `ParticleAgent` transposée à une série temporelle :
- *   • la courbe est un SOLIDE DE GRAINS — une arête dense, un halo de poudre
+ *   • la courbe est un SOLIDE DE GRAINS - une arête dense, un halo de poudre
  *     plus large, et un remplissage en dégradé qui s'éteint vers la ligne de
  *     base (le « hem » du buste) ;
  *   • les zones sous le plus haut courant (drawdown) teintent leur poussière
@@ -138,7 +138,7 @@ void main() {
     color = mix(mix(vec3(1.0), uAccent, 0.32), uLoss, smoothstep(0.12, 0.55, dd) * 0.8);
     sizeMix = 0.15;
   } else {
-    // TÊTE ET ANNEAUX — centrés sur la position courante de la tête.
+    // TÊTE ET ANNEAUX - centrés sur la position courante de la tête.
     screen = pos;
     vec2 dir = vec2(cos(aSeed.y * TAU), sin(aSeed.y * TAU));
     if (isHead > 0.5) {
@@ -265,7 +265,7 @@ function buildCurveGeometry(
     kinds.push(kind);
   };
 
-  // 4. LA GRILLE — pointillés horizontaux et repères verticaux.
+  // 4. LA GRILLE - pointillés horizontaux et repères verticaux.
   if (withGrid) {
     const levels = 4;
     for (let l = 0; l <= levels; l++) {
@@ -293,7 +293,7 @@ function buildCurveGeometry(
 
   const scale = small ? 0.5 : 1;
 
-  // 2. LE HALO — large, peu lumineux, teinté par le drawdown.
+  // 2. LE HALO - large, peu lumineux, teinté par le drawdown.
   const glowCount = Math.round(3600 * scale);
   for (let i = 0; i < glowCount; i++) {
     const tx = rand();
@@ -302,7 +302,7 @@ function buildCurveGeometry(
     add(KIND.glow, X_MIN + tx * (X_MAX - X_MIN), y, tx, sampler.ddAt(tx), 0);
   }
 
-  // 3. LE REMPLISSAGE — dense contre la courbe, éteint vers la base.
+  // 3. LE REMPLISSAGE - dense contre la courbe, éteint vers la base.
   const fillCount = Math.round(9000 * scale);
   for (let i = 0; i < fillCount; i++) {
     const tx = rand();
@@ -312,7 +312,7 @@ function buildCurveGeometry(
     add(KIND.fill, X_MIN + tx * (X_MAX - X_MIN), y, tx, sampler.ddAt(tx), depth);
   }
 
-  // 1. LE CŒUR — la matière de la courbe, épaisseur gaussienne.
+  // 1. LE CŒUR - la matière de la courbe, épaisseur gaussienne.
   const coreCount = Math.round(5400 * scale);
   for (let i = 0; i < coreCount; i++) {
     const tx = rand();
@@ -321,7 +321,7 @@ function buildCurveGeometry(
     add(KIND.core, X_MIN + tx * (X_MAX - X_MIN), y, tx, sampler.ddAt(tx), 0);
   }
 
-  // 0. L'ARÊTE — le trait net qui porte la lecture.
+  // 0. L'ARÊTE - le trait net qui porte la lecture.
   const spineCount = Math.round(1700 * scale);
   for (let i = 0; i < spineCount; i++) {
     const tx = (i + rand()) / spineCount;
@@ -329,13 +329,13 @@ function buildCurveGeometry(
     add(KIND.spine, X_MIN + tx * (X_MAX - X_MIN), y, tx, 0, 0);
   }
 
-  // 5. LA TÊTE — un nœud dense sur le dernier point.
+  // 5. LA TÊTE - un nœud dense sur le dernier point.
   const headCount = Math.round(240 * scale);
   for (let i = 0; i < headCount; i++) {
     add(KIND.head, headX, headY, 1, 0, 0);
   }
 
-  // 6. LES ANNEAUX — un halo fixe et une onde qui s'élargit. Toutes les
+  // 6. LES ANNEAUX - un halo fixe et une onde qui s'élargit. Toutes les
   // ondes partagent la même phase (graine z = 0) pour former un seul cercle.
   const ringCount = Math.round(560 * scale);
   for (let i = 0; i < ringCount; i++) {

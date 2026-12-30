@@ -3,11 +3,11 @@ import { CheckCircle2, Sparkles, X } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
 
 /**
- * Confirmation d'abonnement — une arrivée digne d'un trade gagné.
+ * Confirmation d'abonnement - une arrivée digne d'un trade gagné.
  *
  * Affiché à l'ARRIVÉE sur le dashboard après un checkout Stripe ou l'octroi
  * d'un code 100 % (`/?billing=success`). Deux couches : une pluie de
- * confettis (DOM, 100% transform/opacity — le GPU, zéro canvas) et une carte
+ * confettis (DOM, 100% transform/opacity - le GPU, zéro canvas) et une carte
  * « Pro activé » qui se pose au centre. L'URL est nettoyée après coup pour ne
  * rejouer qu'une fois.
  */
@@ -49,7 +49,7 @@ export default function UpgradeSuccessOverlay({
 
   return (
     <div className="fixed inset-0 z-[var(--tv-z-overlay)] flex items-center justify-center p-4">
-      {/* Pluie de confettis — pointer-events none, ne gêne jamais le geste. */}
+      {/* Pluie de confettis - pointer-events none, ne gêne jamais le geste. */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
         {pieces.map((p, i) => (
           <span

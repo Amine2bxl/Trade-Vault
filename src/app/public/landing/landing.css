@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   LANDING PAGE — le visage marketing de TradeVault
+   LANDING PAGE - le visage marketing de TradeVault
    La MÊME matière que l'application connectée, pas une vitrine à part :
    fond `--tv-bg`, surfaces `--tv-plate-1/2`, liserés `--tv-border`,
    et UN accent rare (l'émeraude du produit) pour les actions, le focus
@@ -71,14 +71,14 @@
   }
 }
 
-/* L'estampille au-dessus d'un titre — supprimée. Le titre porte seul.
+/* L'estampille au-dessus d'un titre - supprimée. Le titre porte seul.
    Cette règle ne reste que pour neutraliser un élément qui la porte encore. */
 
 /* ── L'APPARITION AU DÉFILEMENT ──
  * Elle n'est plus ici. C'est GSAP qui la joue, depuis `landing/motion.tsx` :
  * même déclencheur (`.reveal`), mais en cascade au sein d'un même bloc, ce
  * qu'une transition CSS ne sait pas faire sans un délai codé par élément.
- * Le contenu reste visible par défaut — aucune règle ne le masque, donc rien
+ * Le contenu reste visible par défaut - aucune règle ne le masque, donc rien
  * ne disparaît si le script ne tourne pas. `.reveal-visible` est toujours
  * posée : c'est elle qui déclenche le tracé de `.tv-draw-path`. */
 
@@ -87,12 +87,12 @@
  * `section-divider` était posée sur TREIZE sections et définie NULLE PART :
  * une classe morte, donc treize sections qui se touchaient sans rien pour dire
  * où l'une finissait. Sur un fond quasi noir, deux blocs de texte séparés par
- * du vide se lisent comme un seul bloc mal aéré — c'est précisément ce que la
+ * du vide se lisent comme un seul bloc mal aéré - c'est précisément ce que la
  * charte règle par un liseré plutôt que par une ombre : « la profondeur vient
  * de la VALEUR et du LISERÉ ».
  *
  * Un trait d'un pixel, qui ne va pas jusqu'aux bords : il s'éteint sur les
- * côtés, donc il ponctue sans encadrer. Le dégradé n'est pas décoratif — un
+ * côtés, donc il ponctue sans encadrer. Le dégradé n'est pas décoratif - un
  * trait plein bord à bord aurait donné à la page un air de facture. */
 .section-divider {
   position: relative;
@@ -175,14 +175,14 @@
  *
  * Deux ombres portées empilées, pas une : un NOYAU serré (6px) qui décolle
  * le sigle du fond, et un HALO large (18px) à peine perceptible qui lui
- * donne son rayonnement. Une seule ombre oblige à choisir entre les deux —
+ * donne son rayonnement. Une seule ombre oblige à choisir entre les deux -
  * serrée elle fait un liseré, large elle fait une tache.
  *
  * `drop-shadow` suit l'ALPHA de l'image, contrairement à `box-shadow` qui
  * suivrait le carré de 32px : la lueur épouse donc le sigle lui-même, ce
  * qui est tout l'intérêt sur un logo détouré.
  *
- * C'est un état, pas une animation : rien ne pulse, rien ne boucle — la
+ * C'est un état, pas une animation : rien ne pulse, rien ne boucle - la
  * loi de la maison interdit le `glow` animé, et un logo qui respire dans
  * une barre fixe est la définition du bruit. Seul le survol densifie, sur
  * la durée des micro-interactions. */
@@ -207,7 +207,7 @@
  * trait droit posé sur une courbe commence dans le vide et finit dedans :
  * on voyait une ligne verte flotter au-dessus de la barre, sans comprendre
  * à quoi elle appartenait. Et comme rien ne marquait le trajet restant,
- * elle ne se lisait pas non plus comme une jauge — juste comme un trait de
+ * elle ne se lisait pas non plus comme une jauge - juste comme un trait de
  * longueur variable.
  *
  * Elle descend donc sur le bord BAS, rentrée de la valeur du rayon pour ne
@@ -216,7 +216,7 @@
  * se confond avec le liseré bas de la barre, qui se remplit à mesure qu'on
  * descend : elle appartient enfin à quelque chose.
  *
- * Elle n'apparaît qu'une fois la page décollée — le même signal
+ * Elle n'apparaît qu'une fois la page décollée - le même signal
  * `data-collee` qui densifie la barre. À zéro pour cent, une piste vide
  * sous une barre qu'on n'a pas encore fait bouger n'informe de rien. */
 .landing-root .lp-jauge {
@@ -301,7 +301,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   REFONTE — LA PROFONDEUR, LE CADRE, LA FORME DES ACTIONS
+   REFONTE - LA PROFONDEUR, LE CADRE, LA FORME DES ACTIONS
    ═══════════════════════════════════════════════════════════════════════════
 
    ── LA RÈGLE QUI CHANGE, ET SON PÉRIMÈTRE EXACT ───────────────────────────
@@ -312,7 +312,7 @@
    illisible au bout de trois écrans.
 
    La VITRINE n'a pas ce métier. Elle est vue une fois, en défilant, par
-   quelqu'un qui ne sait pas encore ce qu'est le produit — et son travail est
+   quelqu'un qui ne sait pas encore ce qu'est le produit - et son travail est
    de donner envie d'ouvrir la porte. Une capture posée à plat sur du noir
    ressemble à une pièce jointe ; la même capture posée dans la lumière
    ressemble à un écran allumé. C'est la différence entre montrer une image du
@@ -325,7 +325,7 @@
 
    Ajouter un violet ou un bleu de marque aurait donné de la profondeur au prix
    de l'accent : deux couleurs qui se disputent, et le vert qui cesse de dire
-   « ceci agit ». La profondeur vient donc de la LUMIÈRE — des nappes radiales
+   « ceci agit ». La profondeur vient donc de la LUMIÈRE - des nappes radiales
    très sourdes, dont une froide (indigo) qui n'existe que pour empêcher le
    noir d'être plat, et une chaude (la menthe du produit) qui n'éclaire que ce
    qu'on veut faire regarder. Aucune des deux n'est jamais un aplat, jamais un
@@ -336,7 +336,7 @@
  *
  * Posée sur `.landing-root` plutôt que sur une section : le dégradé doit
  * traverser les coutures, sinon chaque section redevient une boîte. `fixed`
- * pour que la lumière ne défile pas avec le contenu — c'est une pièce qu'on
+ * pour que la lumière ne défile pas avec le contenu - c'est une pièce qu'on
  * éclaire, pas un motif imprimé sur le papier. */
 .landing-root {
   position: relative;
@@ -403,12 +403,12 @@
     0 32px 80px -24px rgb(0 0 0 / 0.85),
     /* La lueur, dans l'accent, très diffuse et très faible. */ 0 0 120px -30px
       rgb(var(--tv-accent-rgb) / 0.3),
-    /* L'arête intérieure haute — la ligne qui fait l'épaisseur. */ inset 0 1px 0
+    /* L'arête intérieure haute - la ligne qui fait l'épaisseur. */ inset 0 1px 0
       rgb(255 255 255 / 0.07);
 }
 /* ══ LA LUEUR A CHANGÉ DE PORTEUR, PARCE QU'ELLE N'EXISTAIT PAS ══
  *
- * Elle était posée sur `.shot-frame::before`, en `inset: -18% -10%` — donc
+ * Elle était posée sur `.shot-frame::before`, en `inset: -18% -10%` - donc
  * DÉBORDANTE. Or `.shot-frame` a reçu plus tard `overflow: hidden`, pour
  * régler les triangles noirs dans les coins. Ce `hidden` découpait la lueur
  * exactement à la limite du cadre : elle était calculée, composée, et
@@ -428,7 +428,7 @@
  * comme une image posée devant une lampe.
  *
  * Les opacités restent sous 0,14 et le flou monte à 56px : au-delà on ne voit
- * plus une profondeur, on voit un halo — et un halo attire l'œil sur le vide
+ * plus une profondeur, on voit un halo - et un halo attire l'œil sur le vide
  * autour de la capture plutôt que sur la capture. */
 .landing-root .shot-halo {
   position: relative;
@@ -477,7 +477,7 @@
  *
  * Le décalage (`--flot-retard`) est passé depuis le JSX, un par rangée. Sans
  * lui les six captures montent et descendent ENSEMBLE, et six objets
- * synchronisés se lisent comme une seule surface qui tangue — exactement
+ * synchronisés se lisent comme une seule surface qui tangue - exactement
  * l'effet spectaculaire qu'on ne veut pas. Désynchronisées, chacune vit sa
  * vie.
  *
@@ -504,7 +504,7 @@
  * 1,4° et pas davantage : au-delà, le texte de la capture devient illisible et
  * l'image cesse d'être une preuve pour devenir une décoration. La perspective
  * suffit à dire « objet dans l'espace » sans rien coûter à la lecture.
- * Elle se redresse au survol — le geste dit que l'écran est vivant. */
+ * Elle se redresse au survol - le geste dit que l'écran est vivant. */
 @media (min-width: 1024px) {
   .landing-root .shot-hero {
     transform: perspective(2200px) rotateY(-1.4deg) rotateX(0.7deg);
@@ -531,7 +531,7 @@
  *
  * Pourquoi la pilule tombe ICI : sur un rail de navigation, elle épouse la
  * forme des entrées voisines et c'est juste. Sur une page de vente, elle fait
- * « pilule d'application mobile » à côté de captures à angles droits — deux
+ * « pilule d'application mobile » à côté de captures à angles droits - deux
  * langages de forme sur le même écran. Un rectangle à coin franc (10px) se
  * range avec les cartes et les captures, et pèse davantage. */
 .landing-root .btn-primary {
@@ -616,7 +616,7 @@
  * Les cartes de la page étaient `bg-white/[.02]` + un liseré à 6 % : sur un
  * fond quasi noir, ça donne un rectangle gris un peu plus clair que le fond,
  * et rien d'autre. Douze rectangles gris à la suite, c'est la définition d'une
- * page plate — et c'est ce que la page renvoyait.
+ * page plate - et c'est ce que la page renvoyait.
  *
  * Trois couches, aucune nouvelle couleur :
  *
@@ -624,7 +624,7 @@
  *     plaque cesse d'être un aplat : elle prend la lumière par le haut, comme
  *     un objet posé sous un plafonnier.
  *  2. L'ARÊTE. Un trait blanc à 6 % sur le bord supérieur INTÉRIEUR. C'est lui
- *     qui donne l'épaisseur — le même trait que les panneaux du produit.
+ *     qui donne l'épaisseur - le même trait que les panneaux du produit.
  *  3. L'OMBRE. Basse, large, très sombre. Elle ne « brille » pas : elle
  *     enfonce le fond sous la carte, donc elle fait exister le fond.
  *
@@ -674,12 +674,12 @@
  * L'alternance inverse le GABARIT en même temps que l'ordre. C'est le point
  * qui manquait : déplacer la capture en colonne 2 sans toucher au gabarit la
  * faisait atterrir dans la piste étroite, et sa taille changeait d'une rangée
- * à l'autre — une irrégularité qu'on lit comme un défaut de mise en page.
+ * à l'autre - une irrégularité qu'on lit comme un défaut de mise en page.
  *
  * Sous 1024px, tout s'empile et le TEXTE PASSE DEVANT : sur un téléphone, on
  * lit ce qu'on va regarder, puis on le regarde. L'alternance n'a aucun sens
  * sur une colonne unique, elle disparaît d'elle-même. */
-/* ── L'ORBE DU CURSEUR — voir `.cursor-orb` dans styles.css (partagée avec
+/* ── L'ORBE DU CURSEUR - voir `.cursor-orb` dans styles.css (partagée avec
    le produit). ── */
 
 /* ══ LE PLANCHER DE LISIBILITÉ SUR TÉLÉPHONE ══
@@ -689,9 +689,9 @@
  * mot qu'il survole. La vitrine est lue par quelqu'un qui découvre, souvent à
  * bout de bras, sur 390px de large.
  *
- * L'audit mobile comptait dix textes sous 13px, dont « Illustration — not a
+ * L'audit mobile comptait dix textes sous 13px, dont « Illustration - not a
  * client result » : la mention d'honnêteté qui étiquette les chiffres des
- * maquettes. Une mention légale illisible ne protège personne — c'est le seul
+ * maquettes. Une mention légale illisible ne protège personne - c'est le seul
  * texte de la page qu'on n'a pas le droit de rendre difficile à lire.
  *
  * On ne touche pas au token global : il est redéfini SOUS `.landing-root`, et
@@ -715,14 +715,14 @@
  *
  * Une capture de bureau de 1300px rendue dans une colonne de 336px est à
  * l'échelle 0,26 : le texte du produit, 13px à l'écran, arrive à 3,4px sur le
- * téléphone. Ce n'est pas « petit », c'est illisible — l'image cesse d'être
+ * téléphone. Ce n'est pas « petit », c'est illisible - l'image cesse d'être
  * une preuve pour devenir une texture grise entre deux paragraphes. Le brief
  * l'interdit nommément.
  *
  * ── CE QU'ON A ESSAYÉ D'ABORD, ET POURQUOI ÇA NE SUFFISAIT PAS ────────────
  *
  * Recadrer : montrer un tiers de l'écran, agrandi. Ça marche pour un tableau
- * ou une carte — le plan de correction était parfaitement lisible. Ça ne
+ * ou une carte - le plan de correction était parfaitement lisible. Ça ne
  * marche PAS pour Jarvis, dont toute la valeur est une PHRASE (« Chased
  * entry, −$305.09 sur 8 trades, PF 1.69 ») : recadrée, elle est coupée en
  * plein milieu. C'était exactement le défaut qu'on venait de corriger sur les
@@ -740,7 +740,7 @@
  *
  * 780×1800 affichée sur 336px de large ferait 775px de haut, cinq fois : près
  * de 4 000px rien qu'en captures. On borne donc le cadre et on ancre l'image
- * EN HAUT (`object-position: top`) — on montre le début de l'écran, qui est
+ * EN HAUT (`object-position: top`) - on montre le début de l'écran, qui est
  * précisément là où ces pages posent leur argument. Couper le bas d'une
  * capture de téléphone se lit comme un écran qu'on n'a pas fini de faire
  * défiler : c'est vrai, et ça n'induit personne en erreur. */
@@ -800,7 +800,7 @@
  * L'application garde la première (c'est un outil de travail, le blanc sur
  * couleur y est la grammaire de l'action, et rien ne change côté produit).
  * La vitrine prend la seconde : l'émeraude plein avec du texte quasi noir,
- * mesuré à ~11:1 — largement au-dessus du seuil, et c'est CE contraste-là qui
+ * mesuré à ~11:1 - largement au-dessus du seuil, et c'est CE contraste-là qui
  * fait qu'un bouton clair sur fond noir se voit de l'autre bout de la page.
  *
  * On ne réintroduit aucune constante : le fond EST `--tv-accent`, le survol
@@ -819,7 +819,7 @@
  * `--tv-accent` pour contourner une rampe d'action trop sombre sur fond
  * noir. Le contournement a été remplacé par sa cause : `styles.css` pose
  * maintenant `--tv-cta: #22e08a` sur `.landing-root`, donc le bouton de base
- * arrive déjà à la bonne couleur — et tout ce qui est plein sur cette
+ * arrive déjà à la bonne couleur - et tout ce qui est plein sur cette
  * surface arrive avec lui. Il ne reste ici que ce qui est propre à la
  * vitrine : la graisse et l'ombre du texte. */
 .landing-root .btn-primary {
@@ -846,7 +846,7 @@
  *
  * `overflow: hidden` sur le cadre découpe pour de bon, et l'image reprend
  * exactement le rayon intérieur (rayon du cadre moins l'épaisseur du
- * rembourrage) — c'est la règle des rayons concentriques : sans elle, deux
+ * rembourrage) - c'est la règle des rayons concentriques : sans elle, deux
  * arrondis de rayons différents laissent toujours une lunule. */
 .landing-root .shot-frame {
   overflow: hidden;
@@ -915,7 +915,7 @@
  * `backdrop-filter` est posé en permanence, pas ajouté au défilement :
  * l'activer en cours de route recompose la couche et produit un
  * scintillement d'une image sur la plupart des navigateurs. */
-/* ══ LA BARRE DU HAUT — petite, comme celle d'Orbita ══
+/* ══ LA BARRE DU HAUT - petite, comme celle d'Orbita ══
  * Pas de cadre autour de toute la barre : seule la capsule des liens porte
  * le verre. Un voile dégradé apparaît derrière elle dès qu'on défile, pour
  * que le texte de la page ne traverse jamais les liens. */
@@ -1139,7 +1139,7 @@
  * Voir `landing/CookieConsent.tsx` pour la logique. Ici, deux choses.
  *
  * LA PASTILLE SE REPLIE SANS ANIMER DE LARGEUR. Le libellé vit dans une
- * grille d'une colonne qu'on referme à `0fr` — le tour que `.faq-body`
+ * grille d'une colonne qu'on referme à `0fr` - le tour que `.faq-body`
  * emploie déjà pour les hauteurs. L'écart entre l'icône et le mot est porté
  * par le mot lui-même, sinon il resterait après le repli et la pastille
  * « acceptée » garderait six pixels de vide à droite de sa coche.
@@ -1243,7 +1243,7 @@
  *
  * LES DOCUMENTS portent chacun une phrase : on choisit lequel ouvrir sans
  * avoir à deviner ce que « CGU » recouvre. Celui qu'on lit porte un rail
- * émeraude — le même vocabulaire d'état actif que le rail de navigation de
+ * émeraude - le même vocabulaire d'état actif que le rail de navigation de
  * l'application, pas un aplat de couleur.
  *
  * LE SOMMAIRE est un filet vertical dont l'entrée courante s'éclaire. Le
@@ -1338,7 +1338,7 @@
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
-   LIQUID — LA VITRINE À LA DA DE L'APP (novembre 2026)
+   LIQUID - LA VITRINE À LA DA DE L'APP (novembre 2026)
    ───────────────────────────────────────────────────────────────────────────
    Dernier lot du langage Liquid (spec 2026-10-31, lot L9) : la vitrine parle
    comme l'app. Le verre reste à la navigation (barre en capsule) ; tout ce
@@ -1348,7 +1348,7 @@
 
    Ce bloc vient EN DERNIER : à spécificité égale, il gagne sur les règles
    d'avant, et il neutralise ce que Liquid interdit et que la vitrine portait
-   encore — la lueur d'accent derrière les captures, l'ombre colorée des
+   encore - la lueur d'accent derrière les captures, l'ombre colorée des
    boutons, la trame de grille, la capture qui flotte en boucle. Rien ne
    rayonne, rien ne boucle ; la seule lumière est le papier peint fixe.
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -1577,7 +1577,7 @@
   color: #ffffff;
 }
 
-/* ── LE HÉROS — centré, comme l'accueil de l'app ── */
+/* ── LE HÉROS - centré, comme l'accueil de l'app ── */
 .landing-root .lq-hero {
   position: relative;
   padding-top: 112px;
@@ -1619,7 +1619,7 @@
     object-position: top;
   }
 }
-/* Le téléphone posé devant l'écran — bureau seulement : en dessous, la
+/* Le téléphone posé devant l'écran - bureau seulement : en dessous, la
    capture mobile occupe déjà toute la scène. */
 .landing-root .lq-phone {
   display: none;
@@ -1658,7 +1658,7 @@
   padding: 28px;
 }
 
-/* ── LA BOUCLE EN QUATRE GESTES — la rangée d'actions de l'app ── */
+/* ── LA BOUCLE EN QUATRE GESTES - la rangée d'actions de l'app ── */
 .landing-root .lq-steps {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

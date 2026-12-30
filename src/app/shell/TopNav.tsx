@@ -4,7 +4,7 @@ import { Bell, Eye, EyeOff, Plus } from "@/shared/ui/icons";
 import { ExpandingSearch } from "@/shared/ui/ExpandingSearch";
 import { cn } from "@/shared/ui/cn";
 import { Button } from "@/shared/ui/Button";
-import { LuneaSymbol } from "@/shared/ui/LuneaSymbol";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
 import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
@@ -44,14 +44,14 @@ function swapInstantly(apply: () => void) {
   window.setTimeout(() => root.classList.remove("tv-swap"), 420);
 }
 
-/* LA BARRE DU HAUT — dépouillée.
+/* LA BARRE DU HAUT - dépouillée.
    Gauche : la marque et la bascule % / devise. Centre : le dock de toutes
    les pages (D-030). Droite :
    recherche, chiffres masqués, boîte de réception, l'action unique et le
    compte (qui porte Réglages, Apparence et Profil).
 
    Téléphone : la même barre, et la SEULE. Le compte actif prend la place du
-   mot LUNEA et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
+   mot TradeVault et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
    et Profil sont dans le menu de l'avatar. Deux barres se superposaient,
    chacune avec sa cloche.
 
@@ -68,7 +68,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const symbol = currencySymbol();
   const hideFigures = useFiguresHidden();
   // Loupe ouverte : le dock s'efface en douceur pour laisser le champ seul
-  // (D-050) — plus de texte de navigation sous le champ.
+  // (D-050) - plus de texte de navigation sous le champ.
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
@@ -104,7 +104,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   );
 
   // Tous les écrans lisent `formatMoney` : la page est remontée sur la
-  // nouvelle unité (ou le masque) d'un seul geste — plus de rechargement.
+  // nouvelle unité (ou le masque) d'un seul geste - plus de rechargement.
   const changeUnit = (next: MoneyUnit) => {
     if (next === unit) return;
     swapInstantly(() => setMoneyUnit(next));
@@ -127,7 +127,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             aria-label="TradeVault"
             className="top-nav-brand"
           >
-            <LuneaSymbol className="h-[30px] w-[30px]" />
+            <TradeVaultSymbol className="h-[30px] w-[30px]" />
             <span className="top-nav-wordmark">TradeVault</span>
           </button>
           <div className="top-nav-phone-account">

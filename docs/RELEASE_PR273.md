@@ -24,17 +24,17 @@ brew install libpq
 ```
 
 ```bash
-mkdir -p ~/Sauvegardes-LUNEA && chmod 700 ~/Sauvegardes-LUNEA
+mkdir -p ~/Sauvegardes-TradeVault && chmod 700 ~/Sauvegardes-TradeVault
 ```
 
 ```bash
-/opt/homebrew/opt/libpq/bin/pg_dump "ADRESSE_SESSION_POOLER" -W -Fc -n public -n auth -n storage -f ~/Sauvegardes-LUNEA/avant-pr273.dump
+/opt/homebrew/opt/libpq/bin/pg_dump "ADRESSE_SESSION_POOLER" -W -Fc -n public -n auth -n storage -f ~/Sauvegardes-TradeVault/avant-pr273.dump
 ```
 
 Contrôle, qui doit lister des lignes `TABLE DATA public trades` et `TABLE DATA auth users` :
 
 ```bash
-/opt/homebrew/opt/libpq/bin/pg_restore --list ~/Sauvegardes-LUNEA/avant-pr273.dump | grep "TABLE DATA"
+/opt/homebrew/opt/libpq/bin/pg_restore --list ~/Sauvegardes-TradeVault/avant-pr273.dump | grep "TABLE DATA"
 ```
 
 Le fichier contient les données des utilisateurs et les empreintes de leurs mots de passe : hors du dépôt, jamais envoyé, effacé quand il ne sert plus. Les images des captures n'y sont pas ; aucune migration n'y touche.

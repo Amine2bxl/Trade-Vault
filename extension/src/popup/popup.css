@@ -1,4 +1,4 @@
-/* Panneau de l'extension — langage Liquid de TradeVault (thème lucid). Les
+/* Panneau de l'extension - langage Liquid de TradeVault (thème lucid). Les
    valeurs reprennent les jetons de `src/styles.css` (le panneau vit hors de
    l'application). Plaques opaques, liseré d'un pixel, un seul accent. */
 :root {
@@ -736,7 +736,7 @@ textarea {
   cursor: pointer;
 }
 
-/* Textes vus sur la page mais non reconnus — diagnostic, replié. */
+/* Textes vus sur la page mais non reconnus - diagnostic, replié. */
 .tv-samples {
   grid-column: 1 / -1;
   font-size: 11.5px;

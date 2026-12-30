@@ -12,7 +12,7 @@ import { JarvisMark } from "./JarvisMark";
  * « un journal de trading ».
  *
  * Même grille que Phosphor « regular » pour vivre à côté d'elle : 24 × 24,
- * trait 1,5, extrémités et jonctions arrondies, `currentColor` seulement — la
+ * trait 1,5, extrémités et jonctions arrondies, `currentColor` seulement - la
  * couleur vient de la surface, jamais du dessin.
  */
 

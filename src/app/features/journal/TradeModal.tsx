@@ -235,7 +235,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   // Un trade EN COURS D'ÉDITION a son propre brouillon, distinct de celui du
   // formulaire vierge : corriger la note d'un trade existant, cliquer à côté
   // par accident et tout reperdre était exactement le même drame que pour une
-  // nouvelle saisie — la seule différence était qu'on ne protégeait que l'une
+  // nouvelle saisie - la seule différence était qu'on ne protégeait que l'une
   // des deux.
   const [draftRestored, setDraftRestored] = useState(false);
   const [form, setForm] = useState(() => {
@@ -345,7 +345,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /* LES DÉFAUTS DU COMPTE ACTIF — un nouveau trade part du symbole, du setup
+  /* LES DÉFAUTS DU COMPTE ACTIF - un nouveau trade part du symbole, du setup
      et du risque du dernier trade encodé sur CE compte. Seulement dans un
      formulaire vierge (ni brouillon, ni trade existant), seulement les
      champs vides : le relais de la séance garde le dernier mot. */
@@ -417,7 +417,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
   // écrivait un P&L nul quand le fichier n'avait pas de risque (R à 0), et
   // arrondissait le P&L réel au R près sinon.
   // Backtest d'une plateforme : son P&L est celui de la plateforme, qui fait
-  // foi sur l'exécution — même règle qu'un trade broker.
+  // foi sur l'exécution - même règle qu'un trade broker.
   const pnlLocked = !!trade?.broker || !!trade?.platform || !!trade?.reviewPending;
   const pnlLabelKey = trade?.broker ? "trade.brokerPnl" : "trade.importedPnl";
   const brokerPnl = pnlLocked ? parseFloat(form.brokerPnl) || 0 : null;
@@ -567,7 +567,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
 
   const confirm = useConfirm();
   /* SUPPRIMER UN BROUILLON SE CONFIRME. Un clic sur le badge effaçait tout ce
-     qui avait été saisi, sans retour possible — et le badge est posé à côté du
+     qui avait été saisi, sans retour possible - et le badge est posé à côté du
      titre, là où le pouce passe. */
   const discardDraft = async () => {
     const ok = await confirm(t("trade.discardDraftConfirm"), {
@@ -626,7 +626,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
     setForm((f) => ({ ...f, screenshots: f.screenshots.filter((_, i) => i !== idx) }));
   };
 
-  /* FICHIERS JOINTS (D-051) — PDF, CSV, texte, Word, Excel ou image, dans le
+  /* FICHIERS JOINTS (D-051) - PDF, CSV, texte, Word, Excel ou image, dans le
      même bucket privé que les captures. Le trade ne garde que le chemin et
      la fiche du fichier ; le brouillon les reprend comme les captures. */
   const handleFileUpload = async (files: FileList | File[] | null) => {
@@ -770,11 +770,11 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
           mae: form.mae === "" ? null : parseFloat(form.mae) || 0,
           mfe: form.mfe === "" ? null : parseFloat(form.mfe) || 0,
           slippage: form.slippage === "" ? null : parseFloat(form.slippage) || 0,
-          // Any save through the form makes the trade "real" — demo badge drops.
+          // Any save through the form makes the trade "real" - demo badge drops.
           isExample: false,
           // Le compte du trade VOYAGE avec lui : le formulaire ne l'édite pas, il
           // ne doit pas non plus le perdre (sans `accountId`, un trade modifié
-          // depuis un autre compte actif y était réaffecté — voir `tradeToRow`).
+          // depuis un autre compte actif y était réaffecté - voir `tradeToRow`).
           accountId: trade?.accountId,
           // L'exécution est éditable pour tous les trades (le formulaire part
           // des valeurs enregistrées) ; les frais d'un trade manuel restent ceux
@@ -958,7 +958,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
           className="tv-trade-form min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
         >
           <div className="tv-trade-cols">
-            {/* COLONNE GAUCHE — LES IMAGES ET LES FICHIERS (D-051) */}
+            {/* COLONNE GAUCHE - LES IMAGES ET LES FICHIERS (D-051) */}
             <aside className="tv-trade-media" aria-label={t("trade.media")}>
               <div className="tv-trade-media-panel">
                 <div>
@@ -1061,7 +1061,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </div>
                 </div>
 
-                {/* FICHIERS — PDF, CSV, texte, Word, Excel, image. */}
+                {/* FICHIERS - PDF, CSV, texte, Word, Excel, image. */}
                 <div className="tv-trade-files">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="tv-label">{t("trade.files")}</span>
@@ -1141,9 +1141,9 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
               </div>
             </aside>
 
-            {/* COLONNE DROITE — LE TEXTE ET LES CHAMPS */}
+            {/* COLONNE DROITE - LE TEXTE ET LES CHAMPS */}
             <div className="tv-trade-fields">
-              {/* TRADE IMPORTÉ — ce que le broker a exécuté, prérempli et
+              {/* TRADE IMPORTÉ - ce que le broker a exécuté, prérempli et
               corrigeable. Il ne reste au trader que son jugement. */}
               {(trade?.broker || trade?.platform) && (
                 <div className="tv-trade-imported mb-3">
@@ -1180,7 +1180,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                           inputMode="decimal"
                           value={form[key]}
                           onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                          placeholder="—"
+                          placeholder="-"
                           className="tv-figure"
                         />
                       </label>
@@ -1195,7 +1195,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
               )}
 
               <div className="space-y-6">
-                {/* 1 — LE TRADE */}
+                {/* 1 - LE TRADE */}
                 <FormSection n={1} title={t("trade.secTrade")} done={tradeDone}>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     <div className="block min-w-0">
@@ -1271,7 +1271,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   />
                 </FormSection>
 
-                {/* 2 — RISQUE ET RÉSULTAT */}
+                {/* 2 - RISQUE ET RÉSULTAT */}
                 <FormSection n={2} title={t("trade.secResult")} done={resultDone}>
                   <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
                     <div className="min-w-0">
@@ -1313,7 +1313,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                           signToggleLabel={t("trade.toggleSign")}
                           onBlur={() => setRDraft(null)}
                           disabled={!(riskDollar > 0)}
-                          placeholder="—"
+                          placeholder="-"
                           className="tv-figure"
                         />
                       ) : (
@@ -1386,7 +1386,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   )}
                 </FormSection>
 
-                {/* 3 — HORAIRES ET SETUP */}
+                {/* 3 - HORAIRES ET SETUP */}
                 <FormSection
                   n={3}
                   title={t("trade.secTiming")}
@@ -1458,7 +1458,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </div>
                 </FormSection>
 
-                {/* 4 — QUALITÉ D'EXÉCUTION */}
+                {/* 4 - QUALITÉ D'EXÉCUTION */}
                 <FormSection n={4} title={t("trade.secQuality")}>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div className="min-w-0">
@@ -1525,7 +1525,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </div>
                 </FormSection>
 
-                {/* 5 — CONFLUENCES ET ERREURS (restructuré, D-054) */}
+                {/* 5 - CONFLUENCES ET ERREURS (restructuré, D-054) */}
                 <FormSection n={5} title={t("trade.secContext")}>
                   <div className="tv-trade-chipblock">
                     <div className="tv-trade-chipblock-head">
@@ -1611,7 +1611,7 @@ export default function TradeModal({ trade, usedSymbols, onClose, onSave }: Trad
                   </div>
                 </FormSection>
 
-                {/* 6 — NOTES */}
+                {/* 6 - NOTES */}
                 <FormSection n={6} title={t("trade.secNotes")}>
                   <div
                     className="tv-trade-stylebar"
@@ -1749,7 +1749,7 @@ function TradeNewsLine({
     <p
       className="tv-trade-news"
       title={news.items
-        .map((i) => `${i.time ?? "—"} ${i.event.currency} ${i.event.title}`)
+        .map((i) => `${i.time ?? "-"} ${i.event.currency} ${i.event.title}`)
         .join("\n")}
     >
       <Newspaper className="h-3 w-3 shrink-0" aria-hidden />

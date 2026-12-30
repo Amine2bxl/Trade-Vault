@@ -85,16 +85,16 @@ function Column({
         <dl className="mt-2 space-y-1.5">
           <Row
             k={t("analytics.winRateLabel")}
-            v={b.winRate === null ? "—" : `${Math.round(b.winRate * 100)}%`}
+            v={b.winRate === null ? "-" : `${Math.round(b.winRate * 100)}%`}
           />
           <Row
             k={t("analytics.newsDaysAvgPnl")}
-            v={b.avgPnl === null ? "—" : formatMoney(b.avgPnl, { signed: true })}
+            v={b.avgPnl === null ? "-" : formatMoney(b.avgPnl, { signed: true })}
             tone={pnlTone(b.avgPnl)}
           />
           <Row
             k={t("analytics.newsDaysAvgR")}
-            v={b.avgR === null ? "—" : `${b.avgR >= 0 ? "+" : ""}${b.avgR.toFixed(2)}R`}
+            v={b.avgR === null ? "-" : `${b.avgR >= 0 ? "+" : ""}${b.avgR.toFixed(2)}R`}
             tone={pnlTone(b.avgR)}
           />
         </dl>

@@ -6,13 +6,13 @@ import { isTopOverlay, pushOverlay } from "./overlayStack";
 import { acquireBodyScrollLock } from "./scrollLock";
 
 /**
- * Modal — the single dialog primitive. Replaces the hand-rolled
+ * Modal - the single dialog primitive. Replaces the hand-rolled
  * `fixed inset-0` avec un z-index deviné overlays scattered across the app, each of which
  * re-implemented (or skipped) the accessibility plumbing.
  *
  * UN SEUL LANGAGE DE DIALOGUE (`.tv-dialog*` dans styles.css) : la même
- * carte centrée sur mobile comme sur bureau — plus de feuille qui surgit du
- * bas —, le même rayon, la même marge d'écran (safe areas comprises), le même
+ * carte centrée sur mobile comme sur bureau - plus de feuille qui surgit du
+ * bas -, le même rayon, la même marge d'écran (safe areas comprises), le même
  * voile, la même entrée (fondu + léger glissement, 200 ms). Les appelants ne
  * passent que ce qui les distingue (largeur, hauteur, mise en page).
  *
@@ -118,7 +118,7 @@ export function Modal({
 
   // Render via portal so a `fixed` overlay is never trapped inside a parent
   // with `backdrop-filter`/`transform` (which creates a containing block for
-  // fixed descendants — the sidebar's `backdrop-blur` trapped sub-account
+  // fixed descendants - the sidebar's `backdrop-blur` trapped sub-account
   // modals on the left side of the screen). SSR returns null (client-only).
   if (typeof document === "undefined") return null;
 

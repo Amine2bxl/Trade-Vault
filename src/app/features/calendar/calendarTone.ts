@@ -2,7 +2,7 @@ import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 
 /**
- * LA TEINTE D'UNE JOURNÉE DU CALENDRIER — calculée sur les VRAIS résultats.
+ * LA TEINTE D'UNE JOURNÉE DU CALENDRIER - calculée sur les VRAIS résultats.
  *
  * Le calendrier est une carte de performance : la couleur dit la journée, sans
  * chiffre dans la case. Une journée à +2R puis −1R n'est ni « verte » ni
@@ -24,7 +24,7 @@ export interface DayTone {
   /** Part NEUTRE (trades à l'équilibre), de 0 à 1 : une bande grise entre le
    *  vert et le rouge, pour qu'un break-even se VOIE sans chiffre. */
   neutralShare: number;
-  /** Somme des |contributions| — sert à l'intensité relative dans le mois. */
+  /** Somme des |contributions| - sert à l'intensité relative dans le mois. */
   magnitude: number;
   /** Le résultat net dans l'unité retenue. */
   net: number;
@@ -77,7 +77,7 @@ export function dayTone(trades: Trade[]): DayTone {
 }
 
 /**
- * LE FOND D'UNE CASE — une teinte SOLIDE, jamais un dégradé.
+ * LE FOND D'UNE CASE - une teinte SOLIDE, jamais un dégradé.
  *
  * Le dégradé vert → gris → rouge, qui composait la journée dans la case, se
  * lisait comme un bonbon : trop de couleur, trop de mouvement pour une grille
@@ -97,7 +97,7 @@ export function dayToneFill(tone: DayTone, intensity: number): string {
 }
 
 /**
- * LA COMPOSITION D'UNE JOURNÉE MIXTE — un filet de deux pixels, en aplats.
+ * LA COMPOSITION D'UNE JOURNÉE MIXTE - un filet de deux pixels, en aplats.
  * Gains, break-even, pertes, chacun à sa part. `null` pour une journée pure :
  * sa teinte dit déjà tout.
  */
@@ -113,7 +113,7 @@ export function dayToneSegments(tone: DayTone): { color: string; share: number }
 }
 
 /**
- * LE LISERÉ DE LA CASE — la couleur du résultat NET, en filet d'un pixel.
+ * LE LISERÉ DE LA CASE - la couleur du résultat NET, en filet d'un pixel.
  * La référence visuelle du calendrier sépare les jours par ce liseré : on lit
  * « gagnant / perdant / neutre » avant même de lire le montant. Une journée
  * mixte prend la couleur de son résultat net ; son fond, lui, garde la
@@ -127,11 +127,11 @@ export function dayToneBorder(tone: DayTone): string {
 }
 
 /**
- * LA PLAQUE D'UNE CASE — la version « calendrier de performance » : plus
+ * LA PLAQUE D'UNE CASE - la version « calendrier de performance » : plus
  * lisible d'un balayage de page, comme la référence du propriétaire (cases
  * pleines, vert ou rouge francs). L'intensité suit toujours l'ampleur du jour
  * dans le mois, mais la courbe est adoucie (racine) pour que les journées
- * moyennes se voient aussi, et le liseré reste discret — c'est le fond qui
+ * moyennes se voient aussi, et le liseré reste discret - c'est le fond qui
  * porte la couleur. `dayToneFill` / `dayToneBorder` restent inchangés pour
  * les autres surfaces qui les lisent.
  */

@@ -1,5 +1,5 @@
 /**
- * AI telemetry — audit trail of every agent invocation (ai_agent_runs).
+ * AI telemetry - audit trail of every agent invocation (ai_agent_runs).
  *
  * Why a first-class record: an AI OS spends money and makes claims about a
  * user's trading, so every run must be observable (latency, tokens, cost),
@@ -30,22 +30,22 @@ export interface AgentRun {
   inputTokens?: number;
   outputTokens?: number;
   latencyMs: number;
-  /** Short, non-sensitive summaries — never the full prompt/answer. */
+  /** Short, non-sensitive summaries - never the full prompt/answer. */
   inputSummary?: string;
   outputSummary?: string;
   error?: string;
   createdAt: string;
   /**
-   * OBSERVABILITÉ D'UNE QUESTION (LOT 2) — des métadonnées, jamais de contenu.
+   * OBSERVABILITÉ D'UNE QUESTION (LOT 2) - des métadonnées, jamais de contenu.
    * Tous optionnels : un appelant historique (extraction de mémoire) ne les
    * renseigne pas.
    */
-  /** Niveau de difficulté 1–4 et emplacement de modèle choisi. */
+  /** Niveau de difficulté 1-4 et emplacement de modèle choisi. */
   tier?: number;
   slot?: string;
   /** Domaines routés, ambiguïté, routage par modèle, étiquettes du lexique. */
   route?: {
-    /** Profil de modèle (`jarvis_nq`) et canal (écrit / vocal) — dans le JSON
+    /** Profil de modèle (`jarvis_nq`) et canal (écrit / vocal) - dans le JSON
      *  de `route` : aucune migration pour deux étiquettes. */
     profile?: string;
     channel?: string;

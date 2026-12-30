@@ -18,7 +18,7 @@ function typing(target: EventTarget | null): boolean {
 }
 
 /**
- * LES RACCOURCIS « G PUIS UNE LETTRE » — G J ouvre le journal, G A les
+ * LES RACCOURCIS « G PUIS UNE LETTRE » - G J ouvre le journal, G A les
  * statistiques… (`PAGE_KEYS`). Ignorés dans un champ, avec une touche de
  * modification, ou quand une fenêtre modale est ouverte.
  */

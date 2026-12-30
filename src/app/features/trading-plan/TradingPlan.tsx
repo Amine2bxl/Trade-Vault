@@ -26,11 +26,11 @@ import { usePageActions } from "@/app/contexts/PageActionsContext";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import { createAutosaveGuard } from "@/app/utils/autosaveGuard";
 
-// Trading Plan — the trader's written constitution. Every field autosaves
+// Trading Plan - the trader's written constitution. Every field autosaves
 // (debounced) to profiles.trading_plan; the completion ring fills as the
 // plan takes shape. Copy is inline fr/en like Goals.tsx.
 
-/** Les six parties du plan — l'ordre des onglets. */
+/** Les six parties du plan - l'ordre des onglets. */
 const PARTIES = ["mission", "risk", "setups", "limits", "routine", "rules"] as const;
 type PartieId = (typeof PARTIES)[number];
 
@@ -94,7 +94,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
     [planGuard, lang],
   );
 
-  // Debounced autosave — only after the initial load, never for it.
+  // Debounced autosave - only after the initial load, never for it.
   const update = useCallback(
     (patch: Partial<TradingPlanData> | ((p: TradingPlanData) => TradingPlanData)) => {
       setPlan((prev) => {
@@ -151,7 +151,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
 
   /* Plan ou objectif changés sur un autre appareil : appliqués ici, sauf si une
      modification locale attend encore son enregistrement. Celle qui avait
-     échoué (hors réseau) est renvoyée à cette occasion — c'est aussi ce qui
+     échoué (hors réseau) est renvoyée à cette occasion - c'est aussi ce qui
      arrive au rattrapage, quand le réseau revient. */
   useLiveTable("profiles", () => {
     if (!user) return;
@@ -234,22 +234,22 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
   const essentiel: { label: TKey; value: string; partie: PartieId }[] = [
     {
       label: "tplan.maxRiskTrade",
-      value: plan.risk.maxRiskPerTradePct ? `${plan.risk.maxRiskPerTradePct}%` : "—",
+      value: plan.risk.maxRiskPerTradePct ? `${plan.risk.maxRiskPerTradePct}%` : "-",
       partie: "risk",
     },
     {
       label: "tplan.maxDailyLoss",
-      value: plan.risk.maxDailyLossPct ? `${plan.risk.maxDailyLossPct}%` : "—",
+      value: plan.risk.maxDailyLossPct ? `${plan.risk.maxDailyLossPct}%` : "-",
       partie: "risk",
     },
     {
       label: "tplan.minimumRR",
-      value: plan.risk.minRR ? `${plan.risk.minRR}R` : "—",
+      value: plan.risk.minRR ? `${plan.risk.minRR}R` : "-",
       partie: "risk",
     },
     {
       label: "tplan.maxTradesDay",
-      value: plan.limits.maxTradesPerDay || "—",
+      value: plan.limits.maxTradesPerDay || "-",
       partie: "limits",
     },
     {
@@ -274,7 +274,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
   }, [trades]);
 
   /* Le bouton du plan vierge : tout ce qui est vide se remplit d'un coup.
-     Sans setup écrit, on ouvre la partie Setups — c'est le seul champ qui
+     Sans setup écrit, on ouvre la partie Setups - c'est le seul champ qui
      reste à nommer.
    */
   const applyStarter = () => {
@@ -346,7 +346,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
               className="tvplan-glancen"
             >
               <span className="tvplan-glancelabel">{t(item.label)}</span>
-              <span className={cn("tvplan-glanceval tv-figure", item.value === "—" && "is-empty")}>
+              <span className={cn("tvplan-glanceval tv-figure", item.value === "-" && "is-empty")}>
                 {item.value}
               </span>
             </button>
@@ -596,7 +596,7 @@ export default function TradingPlan({ trades }: { trades: Trade[] }) {
 }
 
 /**
- * L'ÉTAT D'ENREGISTREMENT — dans la barre, à droite, à hauteur constante.
+ * L'ÉTAT D'ENREGISTREMENT - dans la barre, à droite, à hauteur constante.
  */
 function EtatSauvegarde({ etat }: { etat: "idle" | "saving" | "saved" }) {
   const { t } = useT();
@@ -655,7 +655,7 @@ function PlanChapter({
 }
 
 /**
- * L'ÉCHELLE DU RISQUE — trois limites (trade, jour, semaine) sur la même
+ * L'ÉCHELLE DU RISQUE - trois limites (trade, jour, semaine) sur la même
  * échelle : d'un coup d'œil on voit que la perte du jour pèse trois fois le
  * risque d'un trade, et la semaine deux fois le jour.
  */
@@ -802,7 +802,7 @@ function MarketChips({
   );
 }
 
-/** UN SETUP — numéroté, à même le document, sans carte autour. */
+/** UN SETUP - numéroté, à même le document, sans carte autour. */
 function SetupEditor({
   setup,
   index,
@@ -859,7 +859,7 @@ function SetupEditor({
 }
 
 /**
- * LA JAUGE DE COMPLÉTION — une ligne fine dans la barre de la page.
+ * LA JAUGE DE COMPLÉTION - une ligne fine dans la barre de la page.
  */
 function CompletionRing({ value, label }: { value: number; label: string }) {
   const pct = Math.round(value * 100);

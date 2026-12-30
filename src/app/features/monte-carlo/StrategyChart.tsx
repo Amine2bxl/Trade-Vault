@@ -238,7 +238,7 @@ export function StrategyChart({
           aria-valuemin={0}
           aria-valuemax={c.trades}
           aria-valuenow={point.step}
-          aria-valuetext={`${point.step}: ${formatMoney(point.p5)} — ${formatMoney(point.p50)} — ${formatMoney(point.p95)}`}
+          aria-valuetext={`${point.step}: ${formatMoney(point.p5)} - ${formatMoney(point.p50)} - ${formatMoney(point.p95)}`}
           onPointerMove={(e) => selectAt(e.clientX)}
           onPointerDown={(e) => selectAt(e.clientX)}
           onPointerLeave={() => setAt(null)}

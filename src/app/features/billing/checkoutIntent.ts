@@ -1,7 +1,7 @@
 import { isSalePlan, type SalePlan } from "@/domain/plans";
 
 /**
- * L'OFFRE CHOISIE AVANT D'AVOIR UN COMPTE — retenue jusqu'au paiement.
+ * L'OFFRE CHOISIE AVANT D'AVOIR UN COMPTE - retenue jusqu'au paiement.
  *
  * Retour du propriétaire (2026-11-15) : « tous les CTA doivent rediriger vers
  * le Stripe choisi ». Sur la vitrine et `/pricing`, choisir le mensuel ou la

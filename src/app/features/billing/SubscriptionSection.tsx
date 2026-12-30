@@ -35,7 +35,7 @@ import { checkoutErrorKey, etatAbonnement, offerMode } from "./subscriptionState
 import type { Trade } from "@/app/types";
 
 /**
- * LA CARTE D'ACHAT — un seul objet, une seule décision.
+ * LA CARTE D'ACHAT - un seul objet, une seule décision.
  *
  * ── POURQUOI ELLE A ÉTÉ REFAITE (2026-11-15, retour du propriétaire) ──────
  *
@@ -46,7 +46,7 @@ import type { Trade } from "@/app/types";
  * lignes, UN bouton dont le prix suit le choix.
  *
  *   1. La promesse, en une phrase, et SES chiffres : le P&L net de ses
- *      trades marqués d'une erreur, avec leur nombre — un total réel, jamais
+ *      trades marqués d'une erreur, avec leur nombre - un total réel, jamais
  *      présenté comme une cause (`computeBehavioral().totalCost`).
  *   2. Le choix : deux lignes sélectionnables (des vrais boutons radio),
  *      la licence choisie par défaut. Pour qui paie déjà au mois : la
@@ -62,7 +62,7 @@ import type { Trade } from "@/app/types";
  * paiement ne part de là.
  */
 
-/** L'icône de chaque résultat — même ordre que `FULL_ACCESS_POINTS`. */
+/** L'icône de chaque résultat - même ordre que `FULL_ACCESS_POINTS`. */
 const ICONES: ComponentType<{ className?: string }>[] = [
   InfinityIcon,
   TriangleAlert,
@@ -78,7 +78,7 @@ export default function SubscriptionSection({
   compact = false,
   aside,
 }: {
-  /** Les trades du compte — pour LES chiffres de la promesse. */
+  /** Les trades du compte - pour LES chiffres de la promesse. */
   trades?: Trade[];
   preview?: Subscription | null;
   /** Dans une fenêtre : pas d'accroche, la fenêtre porte déjà son titre. */
@@ -163,7 +163,7 @@ export default function SubscriptionSection({
       },
     ];
 
-  /* LE CHOIX ET L'ACHAT — colonne de droite sur ordinateur. */
+  /* LE CHOIX ET L'ACHAT - colonne de droite sur ordinateur. */
   const achat = (
     <div className="pw-buy">
       <fieldset className="pw-options">
@@ -278,7 +278,7 @@ export default function SubscriptionSection({
     </div>
   );
 
-  /* LA PROMESSE ET CE QU'ELLE CONTIENT — colonne de gauche sur ordinateur. */
+  /* LA PROMESSE ET CE QU'ELLE CONTIENT - colonne de gauche sur ordinateur. */
   const promesse = (
     <div className="pw-pitch">
       {!compact && (
@@ -289,7 +289,7 @@ export default function SubscriptionSection({
         </header>
       )}
 
-      {/* SES CHIFFRES. Un total réel, avec son nombre de trades — rien
+      {/* SES CHIFFRES. Un total réel, avec son nombre de trades - rien
           d'inventé, rien de causal. Absent tant qu'aucun trade n'est marqué. */}
       {!upgrade && erreurs.tradesWithMistakes > 0 && (
         <p className={cn("pw-teaser", compact && "mt-0")}>
@@ -305,7 +305,7 @@ export default function SubscriptionSection({
         </p>
       )}
 
-      {/* LES SIX RÉSULTATS — pour les deux formules. */}
+      {/* LES SIX RÉSULTATS - pour les deux formules. */}
       <ul className="pw-points">
         {FULL_ACCESS_POINTS.map((p, i) => {
           const Ico = ICONES[i] ?? Check;
@@ -322,7 +322,7 @@ export default function SubscriptionSection({
     </div>
   );
 
-  /* SUR ORDINATEUR, DEUX COLONNES : tout tient dans l'écran, sans défiler —
+  /* SUR ORDINATEUR, DEUX COLONNES : tout tient dans l'écran, sans défiler -
      la promesse à gauche, le choix et le bouton à droite. Dans une fenêtre
      ou sur téléphone, une seule colonne, le choix d'abord. */
   return (

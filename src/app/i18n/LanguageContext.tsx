@@ -27,10 +27,10 @@ const STORAGE_KEY = "tv.lang";
 function readInitialLang(): Lang {
   // Always default to English. Language only changes when the user explicitly
   // picks one in Settings (persisted to localStorage / their profile). We do NOT
-  // auto-detect the browser locale — that caused unwanted Spanish/other defaults.
+  // auto-detect the browser locale - that caused unwanted Spanish/other defaults.
   if (typeof window === "undefined") return "en";
   // Stockage refusé (navigation privée stricte, cookies bloqués) : la lecture
-  // LÈVE, et elle le faisait dans l'initialiseur d'état — écran 500 au
+  // LÈVE, et elle le faisait dans l'initialiseur d'état - écran 500 au
   // lancement. On retombe sur l'anglais par défaut.
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -98,7 +98,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, l);
       } catch {
-        // storage unavailable (private mode) — non-fatal
+        // storage unavailable (private mode) - non-fatal
       }
       if (user) saveLanguage(user.id, l).catch(() => {});
     },
@@ -115,7 +115,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, l);
       } catch {
-        // storage unavailable (private mode) — non-fatal
+        // storage unavailable (private mode) - non-fatal
       }
     }
   }, []);

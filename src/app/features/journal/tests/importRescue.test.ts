@@ -115,7 +115,7 @@ describe("reconstruction prudente d'un historique TradingView", () => {
     // Trois allers-retours SUCCESSIFS (achat à 10:i0, vente à 10:i5). Les
     // horaires précédents (achats à 10:0i, ventes à 11:0i) empilaient les trois
     // achats avant les ventes : la position montait à 40 et le scénario décrit
-    // — une position antérieure, puis des allers-retours — n'existait pas.
+    // - une position antérieure, puis des allers-retours - n'existait pas.
     for (let i = 0; i < 3; i++) {
       rows.push(row("CAPITALCOM:US100", "Buy", 10, 100, "2026-10-01 10:" + i + "0:00", "B" + i));
       rows.push(row("CAPITALCOM:US100", "Sell", 10, 105, "2026-10-01 10:" + i + "5:00", "S" + i));

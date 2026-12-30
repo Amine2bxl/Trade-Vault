@@ -1,5 +1,5 @@
 /**
- * LIRE LE FICHIER DU VISITEUR — module PUR, sans réseau.
+ * LIRE LE FICHIER DU VISITEUR - module PUR, sans réseau.
  *
  * Réutilise le lecteur CSV de l'application (mêmes synonymes de colonnes, mêmes
  * montants refusés plutôt que devinés) et y ajoute l'ordre des dates.

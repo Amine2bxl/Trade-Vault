@@ -4,14 +4,14 @@ import { cronStatus, type CronRunView, type CronStatus } from "@/backend/cron-st
 import type { CronEffect, CronMode, CronTaskId } from "@/backend/cron-tasks";
 
 /**
- * L'état des tâches planifiées — réservé aux administrateurs.
+ * L'état des tâches planifiées - réservé aux administrateurs.
  *
  * La page ne protège rien : la server function `cronStatus` exige une adresse
  * de `ADMIN_EMAILS`. Ici, on ne fait qu'afficher ce refus proprement.
  */
 export const Route = createFileRoute("/dev/crons")({
   head: () => ({
-    meta: [{ title: "Crons · LUNEA" }, { name: "robots", content: "noindex,nofollow" }],
+    meta: [{ title: "TradeVault" }, { name: "robots", content: "noindex,nofollow" }],
   }),
   component: DevCronsPage,
 });

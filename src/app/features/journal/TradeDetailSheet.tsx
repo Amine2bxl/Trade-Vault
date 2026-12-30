@@ -33,7 +33,7 @@ import {
 } from "./TradeDetailParts";
 
 /**
- * L'APERÇU D'UN TRADE SUR TÉLÉPHONE — une feuille plein écran, simple.
+ * L'APERÇU D'UN TRADE SUR TÉLÉPHONE - une feuille plein écran, simple.
  *
  * La modale du bureau, posée telle quelle sur un téléphone, montrait tout à la
  * fois : cinq tuiles de mesures, le risque, la confiance, les étiquettes, les
@@ -46,7 +46,7 @@ import {
  *   2. un résumé : symbole, sens, P&L, R, heures ;
  *   3. les captures en carrousel pleine largeur (toucher = plein écran) ;
  *   4. les notes ;
- *   5. le reste — avant/après, erreurs, détails — dans des sections repliées.
+ *   5. le reste - avant/après, erreurs, détails - dans des sections repliées.
  *
  * Les blocs d'information sont ceux de la modale (`TradeDetailParts`) : les
  * deux formes ne peuvent pas diverger. Le bureau ne change pas.
@@ -416,7 +416,7 @@ function SheetTrade({
   const session = getSessionForTrade(trade);
   const times =
     trade.entryTime || trade.exitTime
-      ? `${trade.entryTime || "—"} → ${trade.exitTime || "—"} · ${getDuration(trade.entryTime, trade.exitTime)}`
+      ? `${trade.entryTime || "-"} → ${trade.exitTime || "-"} · ${getDuration(trade.entryTime, trade.exitTime)}`
       : "";
 
   const context = [trade.strategy, session ? t(`session.${session}` as never) : "", times].filter(
@@ -460,7 +460,7 @@ function SheetTrade({
                     r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
                   )}
                 >
-                  {r === null ? "—" : `${r.toFixed(2)}R`}
+                  {r === null ? "-" : `${r.toFixed(2)}R`}
                 </div>
               );
             })()}

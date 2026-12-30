@@ -57,7 +57,7 @@ const SOURCE_VIEWS = ["market", "journal"] as const;
 const SOURCE_NAME = { yahoo: "Yahoo Finance", stooq: "Stooq", fred: "FRED" } as const;
 
 /**
- * Les marchés synchronisés (voir `backend/market-history.functions.ts`) —
+ * Les marchés synchronisés (voir `backend/market-history.functions.ts`) -
  * seuls les actifs dont CHAQUE mois porte au moins cinq années mesurées : la
  * page n'affiche jamais une moyenne bâtie sur trois Septembre.
  */
@@ -97,7 +97,7 @@ function useMarketAssets(): SeasonalAsset[] | null {
 }
 
 /**
- * LA SAISONNALITÉ, sous « Timing » (Statistiques) — mois du trader et mois des
+ * LA SAISONNALITÉ, sous « Timing » (Statistiques) - mois du trader et mois des
  * marchés. Les jours et les heures n'y sont plus répétés : Timing les montre
  * déjà, sur la même sélection de trades.
  */
@@ -301,7 +301,7 @@ function AssetSeasonality({
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="tv-title mb-0.5">
-              {asset.name} — {t("seasonality.monthlyBias")}
+              {asset.name} - {t("seasonality.monthlyBias")}
             </h2>
           </div>
           {/* La provenance, toujours : qui a servi la série, et qui l'a
@@ -398,7 +398,7 @@ function AssetSeasonality({
         <div className="flex items-center gap-2 mb-4">
           <Layers className="w-4 h-4 text-white/70" />
           <h2 className="tv-title">
-            {CATEGORY_LABELS[category]} — {t("seasonality.heatmapAll")}
+            {CATEGORY_LABELS[category]} - {t("seasonality.heatmapAll")}
           </h2>
         </div>
         <div className="space-y-3">
@@ -435,7 +435,7 @@ function AssetSeasonality({
         </div>
       </div>
 
-      {/* Disclaimer — moved to the bottom, out of the way of the data. */}
+      {/* Disclaimer - moved to the bottom, out of the way of the data. */}
       <Card className="px-4 py-3 mt-4 flex items-start gap-2.5 border border-white/[0.06]">
         <Info className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
         <p className="text-[11px] leading-relaxed text-slate-400">
@@ -448,9 +448,9 @@ function AssetSeasonality({
 
 /**
  * LES MOIS PAR RANGÉE. Douze colonnes tiennent sur une tablette ; sur un
- * téléphone elles imposaient une largeur minimale de 560–620px et faisaient
+ * téléphone elles imposaient une largeur minimale de 560-620px et faisaient
  * glisser la page de côté. Sous 640px, l'année se lit en deux semestres de
- * six colonnes, l'un sous l'autre — toutes les cases restent lisibles.
+ * six colonnes, l'un sous l'autre - toutes les cases restent lisibles.
  */
 const ALL_MONTHS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 function useMonthRows(): number[][] {
@@ -510,7 +510,7 @@ function AssetHeatRow({
 }
 
 /* ============================================================
- * Personal seasonality — patterns from the user's own journal
+ * Personal seasonality - patterns from the user's own journal
  * ============================================================ */
 
 const MONTH_KEYS = [
@@ -579,7 +579,7 @@ export function JournalSeasonality({
 
     // COURONNER un bucket est une INFÉRENCE, pas une lecture.
     //
-    // Le P&L d'un mois est vrai quel que soit le nombre de trades — une somme
+    // Le P&L d'un mois est vrai quel que soit le nombre de trades - une somme
     // ne ment pas. Mais déclarer ce mois « ton meilleur » sur UN trade est
     // exactement le sur-apprentissage corrigé sur Analytics, en plus insidieux :
     // ici le chiffre est irréprochable, c'est le classement qui ne veut rien
@@ -617,14 +617,14 @@ export function JournalSeasonality({
         <HighlightCard
           icon={<TrendingUp className="w-4 h-4" />}
           label={t("seasonality.bestMonth")}
-          value={best ? best.name : "—"}
+          value={best ? best.name : "-"}
           sub={best ? formatPnl(best.pnl) : ""}
           positive={!!best && best.pnl >= 0}
         />
         <HighlightCard
           icon={<TrendingDown className="w-4 h-4" />}
           label={t("seasonality.worstMonth")}
-          value={worst ? worst.name : "—"}
+          value={worst ? worst.name : "-"}
           sub={worst ? formatPnl(worst.pnl) : ""}
           positive={!!worst && worst.pnl >= 0}
         />
@@ -742,7 +742,7 @@ function YearRow({
         return (
           <div
             key={i}
-            title={v === 0 ? "—" : formatMoney(v)}
+            title={v === 0 ? "-" : formatMoney(v)}
             className="tv-figure tv-figure-secondary h-9 rounded-lg flex items-center justify-center text-[11px] max-sm:text-[10px] cursor-default"
             style={{ background: bg, color: v === 0 ? "#475569" : "#f1f5f9" }}
           >
@@ -769,7 +769,7 @@ function HighlightCard({
 }) {
   /* UNE CARTE QUI NE RÉPOND À RIEN NE S'ÉCLAIRE PAS AU SURVOL.
      Elle portait `hover` : la carte s'éclaircissait sous le curseur, ce qui
-     dans ce produit annonce « je réponds au clic ». Elle ne répond à rien —
+     dans ce produit annonce « je réponds au clic ». Elle ne répond à rien -
      c'est un mois et son résultat. Le survol était donc une promesse fausse,
      et le rembourrage de carte pleine (~92px) celui d'une surface qui
      n'affiche que trois lignes de texte.
@@ -781,7 +781,7 @@ function HighlightCard({
     <Kpi
       label={label}
       value={value}
-      /* Le chiffre garde son SIGNE — c'est lui qui porte la couleur, pas le
+      /* Le chiffre garde son SIGNE - c'est lui qui porte la couleur, pas le
          nom du mois au-dessus. */
       hint={sub ? <span className={positive ? "rp-pos" : "rp-neg"}>{sub}</span> : undefined}
       adornment={

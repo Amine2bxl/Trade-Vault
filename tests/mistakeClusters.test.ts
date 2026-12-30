@@ -32,7 +32,7 @@ test("every cluster id used by the mapping exists in MISTAKE_CLUSTERS", () => {
 test("the SQL seed and the TypeScript mapping cannot drift apart", () => {
   // Le compilateur voit la table TypeScript ; il ne voit pas la table SQL.
   // Sans cette comparaison, la base et l'application pourraient classer la même
-  // erreur dans deux familles — et personne ne le remarquerait avant qu'un
+  // erreur dans deux familles - et personne ne le remarquerait avant qu'un
   // chiffre affiché contredise un autre chiffre affiché.
   const sql = readFileSync(MIGRATION, "utf8");
   const rows = [...sql.matchAll(/\(\s*'([^']+)',\s*'(fomo|plan_violation|risk|exit)'\)/g)];

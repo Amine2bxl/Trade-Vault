@@ -4,7 +4,7 @@ import { cn } from "./cn";
 import "./blur-highlight.css";
 
 /**
- * BLUR HIGHLIGHT — adaptation locale du composant React Bits Pro.
+ * BLUR HIGHLIGHT - adaptation locale du composant React Bits Pro.
  *
  * Le composant d'origine fait entrer un paragraphe du flou vers le net, puis
  * surligne les phrases clés. Ici il porte un passage surligné d'une note :

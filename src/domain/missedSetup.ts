@@ -1,10 +1,10 @@
 /**
- * SETUPS MANQUÉS — ce qu'un setup non pris coûte VRAIMENT, et seulement lui.
+ * SETUPS MANQUÉS - ce qu'un setup non pris coûte VRAIMENT, et seulement lui.
  *
  * Tout mouvement de marché raté n'est pas de l'argent perdu. Un setup ne compte
  * dans « R laissé sur la table » que s'il était VALIDE (ou manqué par
  * hésitation) ET que son issue est CONNUE : cible touchée (+R visé) ou stop
- * touché (−1 R — ne pas l'avoir pris a alors épargné un risque). Un setup
+ * touché (−1 R - ne pas l'avoir pris a alors épargné un risque). Un setup
  * invalide ou écarté volontairement ne compte jamais ; une issue inconnue
  * non plus. Les anciennes lignes, sans classe, gardent le R que le trader
  * avait déclaré (on ne réécrit pas l'histoire).
@@ -81,11 +81,11 @@ export function reasonFromText(text: string | null | undefined): MissedReason | 
 }
 
 /**
- * La classe que la raison suggère — une SUGGESTION, le trader la change :
+ * La classe que la raison suggère - une SUGGESTION, le trader la change :
  * hésiter ou avoir peur devant un setup valide, c'est le manquer par
  * hésitation ; ne pas l'avoir reconnu, c'est le manquer tout court ; une
  * confirmation absente le rend invalide ; une règle (fenêtre, risque, limite
- * du jour) ou un choix l'écarte volontairement — c'est de la discipline.
+ * du jour) ou un choix l'écarte volontairement - c'est de la discipline.
  */
 export function suggestedClass(reason: MissedReason): MissedClass {
   switch (reason) {

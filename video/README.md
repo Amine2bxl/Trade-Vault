@@ -1,4 +1,4 @@
-# Pub LUNEA — 20 s, 1920×1080, 60 fps
+# Pub TradeVault - 20 s, 1920×1080, 60 fps
 
 Motion design codé avec [Remotion](https://www.remotion.dev) : de vraies captures de l'app (le plan Monte Carlo est devenu celui du calendrier quand sa capture a quitté `src/assets/product/`), les jetons de la landing (noir `#010102`, argent et blanc, Geist), une grille à 120 BPM que l'image et le son partagent.
 

@@ -30,7 +30,7 @@ import { formatMoney } from "@/shared/currency";
 type EquityPoint = { date: string; equity: number };
 
 /**
- * La courbe d'equity — calquée sur les tableaux de bord de prop firm.
+ * La courbe d'equity - calquée sur les tableaux de bord de prop firm.
  *
  * Ce qui fait le style, et qui n'est pas décoratif :
  *
@@ -70,7 +70,7 @@ function EquityChart({
 }) {
   const { t, lang } = useT();
 
-  // LE ZÉRO — toujours zéro, jamais la valeur du premier jour.
+  // LE ZÉRO - toujours zéro, jamais la valeur du premier jour.
   //
   // La courbe trace un CUMUL de P&L qui part de zéro. Le repère était posé sur
   // `data[0].equity`, c'est-à-dire sur le cumul du PREMIER JOUR TRADÉ : si ce
@@ -110,7 +110,7 @@ function EquityChart({
     () => niceEquityScale([0, ...data.map((p) => p.equity)]),
     [data],
   );
-  // Sur téléphone, les montants passent en COMPACT — « $15k », pas « $15,000 ».
+  // Sur téléphone, les montants passent en COMPACT - « $15k », pas « $15,000 ».
   // Un axe de 78px sur une carte de 350 mange 22 % de la largeur : la courbe,
   // qui est le sujet, se retrouve comprimée pour que l'axe respire. Sur
   // desktop les montants restent entiers, comme la référence l'exige.
@@ -127,8 +127,8 @@ function EquityChart({
 
   // Deux identifiants SVG par INSTANCE. Ils étaient constants (`eqGrad`), et
   // deux `<defs>` portant le même id dans un document, c'est le second qui est
-  // ignoré : la seconde courbe de la page reprenait le dégradé — et désormais
-  // le masque — de la première.
+  // ignoré : la seconde courbe de la page reprenait le dégradé - et désormais
+  // le masque - de la première.
   const uid = useId().replace(/:/g, "");
   const gradId = `eqGrad-${uid}`;
   const clipId = `eqDraw-${uid}`;
@@ -141,7 +141,7 @@ function EquityChart({
   //
   // Une animation CSS ne rejoue pas parce qu'un attribut change : il faut que
   // l'élément soit REMONTÉ. En la posant en `key`, un changement de période
-  // (ou de compte) détruit le masque et le recrée — le trait se redessine.
+  // (ou de compte) détruit le masque et le recrée - le trait se redessine.
   // Sans elle, la courbe changerait de forme sous nos yeux : exactement le
   // morphing qu'on ne veut pas.
   const drawKey = useMemo(() => {
@@ -149,7 +149,7 @@ function EquityChart({
     // Longueur + premier jour + dernier jour + DERNIÈRE VALEUR. Les trois
     // premiers ne suffisent pas : changer de sous-compte, ou saisir un trade
     // dans la période affichée, garde la même fenêtre de dates et la même
-    // longueur — la clé n'aurait pas bougé, et la nouvelle courbe serait
+    // longueur - la clé n'aurait pas bougé, et la nouvelle courbe serait
     // apparue d'un coup, sans être tracée.
     return `${data.length}|${data[0]?.date ?? ""}|${last?.date ?? ""}|${last?.equity ?? ""}`;
   }, [data]);
@@ -187,7 +187,7 @@ function EquityChart({
               {/* LE MASQUE DE TRACÉ. Un rectangle plein largeur, écrasé à zéro,
                   qui se déploie de gauche à droite. Le trait et sa masse
                   apparaissent donc DANS L'ORDRE DE LA COURBE, en suivant
-                  réellement son tracé — un stylo qui avance, pas une forme qui
+                  réellement son tracé - un stylo qui avance, pas une forme qui
                   se transforme. C'est un `scaleX` : le compositeur le prend en
                   charge, rien n'est recalculé à chaque frame. */}
               <linearGradient id={strokeId} x1="0" y1="0" x2="1" y2="0">
@@ -276,7 +276,7 @@ function EquityChart({
               fill={`url(#${gradId})`}
               /* Le masque porte l'animation ; recharts n'anime plus rien. Sa
                  propre animation interpole les VALEURS, donc la courbe se
-                 déforme d'une forme à l'autre — le morphing. Ici la géométrie
+                 déforme d'une forme à l'autre - le morphing. Ici la géométrie
                  finale est posée d'emblée et seule sa révélation bouge. */
               clipPath={`url(#${clipId})`}
               isAnimationActive={false}

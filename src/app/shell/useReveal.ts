@@ -1,7 +1,7 @@
 import { useEffect, type RefObject } from "react";
 
 /**
- * L'APPARITION AU DÉFILEMENT (D-024) — le geste d'Orbita, sur la cascade
+ * L'APPARITION AU DÉFILEMENT (D-024) - le geste d'Orbita, sur la cascade
  * existante.
  *
  * Chaque bloc de l'app entre déjà avec `lu-rise` (`.animate-fade-in-up`),

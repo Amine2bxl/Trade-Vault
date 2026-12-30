@@ -9,7 +9,7 @@ import { readSource, stripComments } from "./helpers/source";
  * Ce fichier est la seule liste qu'un opérateur lit avant un déploiement. Il
  * avait dérivé dans les DEUX sens :
  *
- *   • trois variables déclarées qui n'étaient lues nulle part — deux
+ *   • trois variables déclarées qui n'étaient lues nulle part - deux
  *     `*_PROJECT_ID` et `VITE_TRUSTPILOT_BUSINESS_UNIT_ID`, dont le lien
  *     d'avis est en réalité une constante du code. Une variable qui ne
  *     configure rien ne coûte pas rien : elle rend impossible de savoir
@@ -20,7 +20,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * C'est la même famille de défaut que `ADMIN_EMAILS` manquante : le produit
  * lisait une variable dont personne ne savait qu'il fallait la poser, et se
- * comportait donc en production autrement qu'en local — sans erreur.
+ * comportait donc en production autrement qu'en local - sans erreur.
  */
 
 const SRC = resolve(import.meta.dir, "..", "src");
@@ -38,7 +38,7 @@ function declared(): Set<string> {
 
 /**
  * Les familles construites à l'exécution, que rien ne peut trouver par
- * inspection statique — c'est justement pour ça qu'elles sont listées ici.
+ * inspection statique - c'est justement pour ça qu'elles sont listées ici.
  */
 const DYNAMIC: Record<string, string> = {
   STRIPE_PRICE_PRO_MONTHLY:
