@@ -18,7 +18,7 @@ import { useT } from "../i18n/LanguageContext";
  */
 
 /** Pages dont le titre reste réservé aux lecteurs d'écran. */
-const QUIET_TITLE = new Set<Page>(["dashboard"]);
+const QUIET_TITLE = new Set<Page>(["dashboard", "insights"]);
 export default function PageHead({
   page,
   setPage,
