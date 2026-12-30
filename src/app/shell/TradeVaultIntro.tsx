@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { BrandWord } from "@/shared/ui/Brand";
+import { TradeVaultChromeScene } from "./TradeVaultChromeScene";
 import {
   getTradeVaultIntroServerSnapshot,
   getTradeVaultIntroSnapshot,
@@ -52,7 +53,16 @@ export function TradeVaultIntro() {
   const [phase, setPhase] = useState<Phase>("idle");
   const barRef = useRef<HTMLSpanElement>(null);
   const pctRef = useRef<HTMLSpanElement>(null);
+  const footRef = useRef<HTMLDivElement>(null);
   const shownAt = useRef(0);
+
+  // La perle de mercure suit la tete de la barre (variable CSS lue par le CSS).
+  const syncProgress = () => {
+    const el = barRef.current;
+    if (!el) return;
+    const v = currentScaleX(el);
+    footRef.current?.style.setProperty("--tv-progress", v.toFixed(4));
+  };
 
   // Hydratation : si le voile a déjà montré l'écran, on le reprend tel quel.
   // L'horloge part du début de la navigation - le temps passé avant React
@@ -105,6 +115,7 @@ export function TradeVaultIntro() {
       let follow = 0;
       const step = () => {
         if (pct) pct.textContent = `${Math.round(currentScaleX(bar) * 100)} %`;
+        footRef.current?.style.setProperty("--tv-progress", currentScaleX(bar).toFixed(4));
         follow = requestAnimationFrame(step);
       };
       follow = requestAnimationFrame(step);
@@ -139,6 +150,7 @@ export function TradeVaultIntro() {
           const el = barRef.current;
           if (el) pct.textContent = `${Math.round(currentScaleX(el) * 100)} %`;
         }
+        syncProgress();
         raf = requestAnimationFrame(tick);
       }
     };
@@ -189,15 +201,26 @@ export function TradeVaultIntro() {
       </svg>
       <div className="tradevault-intro__stage" aria-hidden>
         <div className="tradevault-intro__logo">
-          <img className="tradevault-intro__poster" src="/branding/tradevault-mark.png" alt="" draggable={false} />
+          <img
+            className="tradevault-intro__poster"
+            src="/branding/tradevault-mark.webp"
+            alt=""
+            draggable={false}
+            decoding="async"
+          />
+          <TradeVaultChromeScene />
         </div>
         <BrandWord className="tradevault-intro__word" />
       </div>
-      <div className="tradevault-intro__foot" aria-hidden>
-        <div className="tradevault-intro__track">
-          <span ref={barRef} className="tradevault-intro__bar">
-            <span className="tradevault-intro__shine" />
-          </span>
+      <div ref={footRef} className="tradevault-intro__foot" aria-hidden>
+        <div className="tradevault-intro__rail">
+          <div className="tradevault-intro__track">
+            <span ref={barRef} className="tradevault-intro__bar">
+              <span className="tradevault-intro__shine" />
+            </span>
+          </div>
+          <span className="tradevault-intro__bead" />
+          <span className="tradevault-intro__halo" />
         </div>
         {/* Vide au rendu serveur : le premier pourcentage écrit par React est
             déjà la valeur réelle de la barre (pas de faux 0 % avant l'hydratation). */}

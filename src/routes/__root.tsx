@@ -303,6 +303,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
       {
         rel: "preload",
+        as: "image",
+        href: "/branding/tradevault-mark.webp",
+        type: "image/webp",
+      },
+      {
+        rel: "preload",
         as: "font",
         type: "font/woff2",
         href: MAIN_FONT_URL,

@@ -1444,11 +1444,11 @@ html .app-main .tv-toolbar {
  * Le sigle chrome (3D au survol, flip au clin d'oeil), le mot metallique.
  * ====================================================================== */
 .tv-chrome-mark {
-  filter: drop-shadow(0 2px 10px rgb(200 220 245 / 0.32))
-    drop-shadow(0 0 20px rgb(170 195 230 / 0.18));
-  transition:
-    transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1),
-    filter 0.5s ease;
+  /* Aucun filtre au repos : un `drop-shadow` reechantillonne l'image en basse
+     resolution sur Windows et rend le logo flou. La nettete vient de la source
+     2048 px et du rendu natif. */
+  filter: none;
+  transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.25, 1);
 }
 .tv-logo {
   position: relative;
@@ -1470,8 +1470,7 @@ html .app-main .tv-toolbar {
     transform: rotateY(-18deg) rotateX(8deg) translateZ(10px) scale(1.06);
   }
   .tv-logo:hover .tv-chrome-mark {
-    filter: drop-shadow(0 6px 16px rgb(200 220 245 / 0.55))
-      drop-shadow(0 0 26px rgb(180 205 235 / 0.35));
+    filter: brightness(1.06);
   }
 }
 .tv-logo__mark.tv-spin {
@@ -1539,4 +1538,26 @@ html .app-main .tv-toolbar {
     animation: none;
     transition: none;
   }
+}
+
+/* ======================================================================
+ * NETTETE 4K / WINDOWS - pixels nets sur tous les ecrans et toutes les densites
+ * ====================================================================== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+}
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img.tv-chrome-mark,
+img[src*="tradevault"],
+img[src*="branding/"] {
+  image-rendering: auto;
+  image-orientation: from-image;
+  max-width: none;
+}
+img[src*="product/"] {
+  image-rendering: -webkit-optimize-contrast;
 }
