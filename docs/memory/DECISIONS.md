@@ -523,3 +523,10 @@ jamais effacée. `ENV-…` : environnement de travail ; `D-…` : produit.
 - Éditeur : bouton « Surligner » dans la mini-barre (`RichTextarea`, `RichTextLabels.highlight`) et dans la barre de style des notes du formulaire de trade (`TradeModal`) ; raccourci ⌘/Ctrl + Maj + H. Le texte sélectionné est enveloppé dans un `<mark>` (puis retiré au second clic), sans casser l'annulation native ; la barre s'élargit pour quatre boutons.
 - Rendu : `src/shared/ui/BlurHighlight.tsx` + `blur-highlight.css`. Le paragraphe entre du flou vers le net (`tv-blurhl-para`), puis chaque passage surligné peint son fond de gauche à droite (`tv-blurhl`, `background-size` animé, décalage de 0,12 s par phrase, déclenché une seule fois à l'entrée dans l'écran). En mouvement réduit : net et surligné immédiatement. Dans l'éditeur, le surlignage est visible tout de suite (`mark`).
 - Notes de style : les couleurs viennent des variables du thème (`--tv-accent-rgb`), aucun cyan en dur.
+
+## D-059 — Captures en 4K dans la bibliothèque des trades
+- Date : 2026-12-30 · Statut : acceptée (demande du propriétaire du 2026-12-30), tâche TV-046
+- Contexte : le propriétaire veut que les images de la bibliothèque des trades restent en 4K, en haute définition.
+- Décision : `src/app/utils/image.ts` garde le grand côté jusqu'à 3840 px (4K UHD) au lieu de 1920 px, qualité JPEG 0,92. Les captures déjà envoyées ne sont pas réencodées ; les nouvelles gardent leur résolution 4K.
+- Limite de taille : le bucket `trade-screenshots` plafonne encore à 5 Mo tant que la migration des pièces jointes n'est pas appliquée. Si le JPEG 4K dépasse 4,5 Mo, il est réencodé par paliers (0,82 → 0,72 → 0,62) pour que l'envoi n'échoue pas.
+- Vérification visuelle de TV-045 : l'animation Blur Highlight se déclenche bien dans la feuille mobile (paragraphe flou à 80 ms, net à 380 ms, surlignage peint de 0 à 100 % entre 380 et 640 ms), à la première ouverture comme à la réouverture.
