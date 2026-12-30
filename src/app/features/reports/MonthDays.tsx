@@ -2,6 +2,7 @@ import { useMemo, useState, type CSSProperties } from "react";
 import { cn } from "@/shared/ui/cn";
 import { fill } from "@/shared/plural";
 import { formatPnl } from "@/domain/tradeCalcs";
+import { useMoneyDisplay } from "@/shared/currency";
 import { useT } from "@/app/i18n/LanguageContext";
 import { dayScale, type DayCell, type WeekCell } from "./reportModel";
 
@@ -20,6 +21,7 @@ export function MonthDays({
   locale: string;
 }) {
   const { t } = useT();
+  const moneyDisplay = useMoneyDisplay();
   const [day, setDay] = useState<DayCell | null>(null);
   const { zero, perCent } = useMemo(() => dayScale(weeks), [weeks]);
   const label = useMemo(() => {
@@ -30,7 +32,7 @@ export function MonthDays({
     });
     return (d: DayCell) =>
       `${format.format(new Date(`${d.date}T12:00:00`))} · ${formatPnl(d.pnl)} · ${fill(t("count.trades"), { n: d.trades })}`;
-  }, [locale, t]);
+  }, [locale, t, moneyDisplay]);
 
   return (
     <>

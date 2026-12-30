@@ -15,6 +15,7 @@ import {
   useCurrency,
   useMoneyUnit,
   type MoneyUnit,
+  flashMoneySwap,
 } from "@/shared/currency";
 import { JarvisMark } from "@/shared/ui/JarvisMark";
 import AccountSwitcher from "./AccountSwitcher";
@@ -27,13 +28,10 @@ interface TopNavProps {
   setPage: (p: Page) => void;
 }
 
-/** Bascule SANS rechargement : la page se redessine d'un coup (l'App la
- *  remonte sur la nouvelle clé), sans rejouer ses entrées animées. */
+/** Bascule SANS rechargement ni remontage : seuls les montants se réécrivent. */
 function swapInstantly(apply: () => void) {
-  const root = document.documentElement;
-  root.classList.add("tv-swap");
+  flashMoneySwap();
   apply();
-  window.setTimeout(() => root.classList.remove("tv-swap"), 420);
 }
 
 /* LA BARRE DU HAUT — dépouillée.
@@ -85,8 +83,8 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     [searchItems],
   );
 
-  // Tous les écrans lisent `formatMoney` : la page est remontée sur la
-  // nouvelle unité (ou le masque) d'un seul geste — plus de rechargement.
+  // Tous les écrans lisent `formatMoney` : changer l'unité réécrit les
+  // montants sur place, la page garde son état (filtres, ligne ouverte…).
   const changeUnit = (next: MoneyUnit) => {
     if (next === unit) return;
     swapInstantly(() => setMoneyUnit(next));

@@ -72,3 +72,4 @@ Priorité mesurée : l'activation. Beaucoup d'inscrits, peu de premier trade, pr
 - D-063 : setups manqués à plat (fiche deux colonnes égales, ligne dépliée, éditeur), formulaire de trade ouvert sans panneaux ni filets (médias, confluences, import, notes) et visualisation des captures sans cadre.
 - D-064 : dock morphant en haut à droite (recherche, notifications, comptes, apparence, musique locale, réglages rapides) ; la page Boîte de réception est supprimée au profit du panneau de notifications.
 - D-065 : page Setups manqués sans colonne vide ni liste qui défile — synthèse en bandeau ouvert (total, mois, fuite, repères), filtres à plat, cartes par mois séparées par l'espace, ligne repliée allégée.
+- D-066 : % / $ et œil sans remontage ni perte d'état — `useMoneyDisplay()` réécrit les montants sur place, bascules œil lisent l'état courant, un seul minuteur `tv-swap`.

@@ -27,7 +27,14 @@ import { useT } from "../i18n/LanguageContext";
 import { useAuth } from "../contexts/AuthContext";
 import { useAccounts } from "../contexts/AccountContext";
 import { useTheme } from "../contexts/ThemeContext";
-import { formatMoney, setFiguresHidden, useCurrency, useFiguresHidden } from "@/shared/currency";
+import {
+  flashMoneySwap,
+  formatMoney,
+  getFiguresHidden,
+  setFiguresHidden,
+  useCurrency,
+  useFiguresHidden,
+} from "@/shared/currency";
 import { SCENES, applyScene, type Scene } from "../utils/wallpaper";
 import { setSoundEnabled, soundEnabled } from "../features/onboarding/onboardingSound";
 import { useUnreadCount } from "../features/inbox/useUnreadCount";
@@ -354,11 +361,11 @@ export default function TopNavDockTools({
     close();
   };
 
+  // Lit l'état COURANT du module, pas la valeur capturée au rendu : des clics
+  // rapides ne perdent aucun basculement.
   const toggleFigures = () => {
-    const root = document.documentElement;
-    root.classList.add("tv-swap");
-    setFiguresHidden(!hideFigures);
-    window.setTimeout(() => root.classList.remove("tv-swap"), 420);
+    flashMoneySwap();
+    setFiguresHidden(!getFiguresHidden());
   };
 
   const orderedAccounts = mainAccount

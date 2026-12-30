@@ -3,7 +3,7 @@ import type { Trade } from "@/app/types";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { openTrades } from "@/app/utils/navigate";
-import { formatMoney } from "@/shared/currency";
+import { formatMoney, useMoneyDisplay } from "@/shared/currency";
 import { fill } from "@/shared/plural";
 import { weekdayNames } from "@/shared/weekday";
 import { contextQuestions, dailyFocus, type ContextQuestion, type DailyFocus } from "./dailyFocus";
@@ -31,11 +31,12 @@ function focusText(f: DailyFocus, t: T): string {
 /** Le point du jour, écrit dans la langue de l'app, et l'accès à ses trades. */
 export function useDailyFocus(trades: readonly Trade[]) {
   const { t } = useT();
+  const moneyDisplay = useMoneyDisplay();
   return useMemo(() => {
     const focus = dailyFocus(trades);
     if (!focus) return null;
     return { text: focusText(focus, t), n: focus.n, open: () => openTrades(focus.filter) };
-  }, [trades, t]);
+  }, [trades, t, moneyDisplay]);
 }
 
 function questionText(q: ContextQuestion, t: T, locale: string): string {

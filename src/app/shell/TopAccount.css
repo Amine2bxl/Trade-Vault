@@ -618,8 +618,9 @@ html[data-hide-figures="true"] .tv-figure {
   user-select: none;
 }
 
-/* Bascule % / $ ou œil : la page est remontée d'un coup, sans rejouer ses
-   entrées animées ni ses transitions (classe posée ~0,4 s par la barre). */
+/* Bascule % / $ ou œil : les montants se réécrivent sur place, sans
+   transition ni animation (classe posée ~0,4 s par la barre, un seul
+   minuteur). La page n'est plus remontée : son état reste intact. */
 html.tv-swap .app-main *,
 html.tv-swap .app-main *::before,
 html.tv-swap .app-main *::after {

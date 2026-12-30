@@ -73,7 +73,7 @@ import {
 } from "@/app/trading/chartTheme";
 import { usePageActions } from "@/app/contexts/PageActionsContext";
 import StatsEquityChart from "./StatsEquityChart";
-import { formatMoney } from "@/shared/currency";
+import { formatMoney, useMoneyDisplay } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 const SeasonalitySection = lazyPage(() =>
@@ -167,6 +167,7 @@ function RangeTick({ x, y, payload }: { x?: number; y?: number; payload?: { valu
 
 export default function Analytics({ trades }: AnalyticsProps) {
   const chartAnimation = useChartAnimation();
+  const moneyDisplay = useMoneyDisplay();
   const { t, lang } = useT();
   const { user } = useAuth();
   const { activeId } = useAccounts();
@@ -321,7 +322,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
       else b[6].count++;
     }
     return b;
-  }, [cutoffTrades, t]);
+  }, [cutoffTrades, t, moneyDisplay]);
   const symbolData = useMemo(() => {
     const map: Record<string, { pnl: number; count: number; wins: number; be: number }> = {};
     for (const t of cutoffTrades) {
@@ -417,7 +418,7 @@ export default function Analytics({ trades }: AnalyticsProps) {
         tone: "neutral" as const,
       },
     ];
-  }, [insights, locale, t, cutoffTrades.length]);
+  }, [insights, locale, t, cutoffTrades.length, moneyDisplay]);
 
   // Per-setup table: WR / expectancy / PF / avg R for every strategy used
   const setupTable = useMemo(() => {

@@ -146,13 +146,7 @@ import { useVerifiedBalances } from "../trading/useBalanceLedger";
 import type { MorphOrigin, OnboardingAction } from "../features/onboarding/Onboarding";
 import { AuthProvider, useAuth } from "../contexts/AuthContext";
 import { hasLikelySession } from "../utils/sessionHint";
-import {
-  clearCurrencyCache,
-  setCurrency,
-  useCurrency,
-  useFiguresHidden,
-  useMoneyUnit,
-} from "@/shared/currency";
+import { clearCurrencyCache, setCurrency, useMoneyDisplay } from "@/shared/currency";
 import { AccountProvider, useAccounts } from "../contexts/AccountContext";
 import { PageActionsProvider } from "../contexts/PageActionsContext";
 const Landing = lazyPage(() => import("../public/landing/Landing"));
@@ -212,14 +206,12 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // convertit les lignes une fois en base, pas une lentille appliquée à
   // chaque lecture (voir `app/trading/accountCalibration.ts`).
   const { trades, tradesLoading } = useTrades(user?.id, activeId, accountsReady);
-  /* LA DEVISE DU TRADER — chargée du profil à la connexion, oubliée à la
-     déconnexion. La page est remontée quand elle change : chaque montant,
-     y compris ceux calculés une fois dans un `useMemo`, se réécrit. */
-  const currency = useCurrency();
-  // La devise, l'unité (% / $) et le masque des montants remontent la page
-  // sur une nouvelle clé : tous les montants passent par `formatMoney`.
-  const moneyUnit = useMoneyUnit();
-  const figuresHidden = useFiguresHidden();
+  /* LA DEVISE, L'UNITÉ ET L'ŒIL — un seul abonnement : changer l'un des trois
+     réécrit les montants à l'écran sans JAMAIS remonter la page. L'état de la
+     page (filtres, ligne dépliée, formulaire, défilement) reste intact, même
+     si l'on clique vite plusieurs fois. Le `data-` sur <main> ne sert qu'à
+     garder la valeur lue et à rendre l'état visible aux vérifications. */
+  const moneyDisplay = useMoneyDisplay();
   useEffect(() => {
     if (!user?.id) {
       clearCurrencyCache();
@@ -1444,6 +1436,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
           haut, sans marge latérale. */}
       <main
         ref={mainRef}
+        data-money-display={moneyDisplay}
         className="app-main app-frame relative z-0 min-h-0 flex-1 overflow-y-auto overflow-x-hidden"
       >
         <PageErrorBoundary label="page_head" resetKey={page}>
@@ -1451,10 +1444,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
         </PageErrorBoundary>
         <PageActionsProvider setActions={setHeaderSlot}>
           {accountsReady && gateResolved ? (
-            <PageErrorBoundary
-              key={`${currency}:${moneyUnit}:${figuresHidden ? 1 : 0}`}
-              resetKey={page}
-            >
+            <PageErrorBoundary resetKey={page}>
               {/* PLUS DE SQUELETTE (2026-11-15) : rien pendant 320 ms, la place
               réservée ; au-delà, un seul anneau (`PageLoader`). Le morceau est
               presque toujours déjà là (préchargement au survol +

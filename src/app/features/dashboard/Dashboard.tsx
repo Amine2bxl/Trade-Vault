@@ -53,7 +53,7 @@ import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { newestFirst } from "@/app/trading/tradeOrder";
-import { formatMoney } from "@/shared/currency";
+import { formatMoney, useMoneyDisplay } from "@/shared/currency";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import { monthlyObjective } from "@/domain/monthlyObjective";
@@ -165,6 +165,7 @@ export default function Dashboard({
   onOpenJournal,
 }: DashboardProps) {
   const { t, lang } = useT();
+  const moneyDisplay = useMoneyDisplay();
   const { toast } = useToast();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
@@ -371,7 +372,7 @@ export default function Dashboard({
         icon: ShieldCheck,
       },
     ];
-  }, [filtered, stats, t]);
+  }, [filtered, stats, t, moneyDisplay]);
   /* Le libellé de la période : « octobre » pour le mois en cours (le nom du
      mois dans la langue de l'app), sinon la période en toutes lettres. */
   const periodLabel =
@@ -447,7 +448,7 @@ export default function Dashboard({
         )}
       </p>
     ),
-    [dateLongue, jour.n, jour.pnl, t],
+    [dateLongue, jour.n, jour.pnl, t, moneyDisplay],
   );
   usePageLead(lead);
 

@@ -26,7 +26,7 @@ import {
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { localMonthOf, todayLocalDate } from "@/shared/calendar-date";
 import { statsBySession, MIN_BUCKET_SAMPLE } from "@/domain/quantStats";
-import { currencySymbol, formatMoney, useCurrency } from "@/shared/currency";
+import { currencySymbol, formatMoney, useCurrency, useMoneyDisplay } from "@/shared/currency";
 import { missingReportMonths } from "./reportMonths";
 import { matchesReport, monthWeeks } from "./reportModel";
 import { MonthDays } from "./MonthDays";
@@ -427,6 +427,7 @@ export function ReportSheet({
 }) {
   const { t } = useT();
   const currency = useCurrency();
+  const moneyDisplay = useMoneyDisplay();
   const r = row.report;
   /** « 13 gagnants · 7 perdants » : l'issue des trades, dans la langue du compte. */
   const outcome = [
@@ -506,9 +507,9 @@ export function ReportSheet({
         ),
       );
     return out;
-    // `currency` : les montants des constats se réécrivent avec la devise.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [r, t, currency]);
+    // Devise, unité et œil : les montants des constats se réécrivent, sans
+    // remonter la page.
+  }, [r, t, currency, moneyDisplay]);
 
   /* LE DÉTAIL DU MOIS vient des trades du compte affiché. Il n'est montré que
      s'il retombe sur le total du rapport : un rapport archivé porte sur tous

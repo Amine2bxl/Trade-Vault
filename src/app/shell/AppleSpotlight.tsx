@@ -38,7 +38,13 @@ import { exportTradesCSV } from "../features/journal/exportCsv";
 import { stripRichText } from "@/shared/richText";
 import { useT } from "../i18n/LanguageContext";
 import { SymbolLogo } from "../trading/SymbolLogo";
-import { setFiguresHidden, useFiguresHidden } from "@/shared/currency";
+import {
+  flashMoneySwap,
+  getFiguresHidden,
+  setFiguresHidden,
+  useFiguresHidden,
+  useMoneyDisplay,
+} from "@/shared/currency";
 import "./apple-spotlight.css";
 
 export interface AppleSpotlightProps {
@@ -86,6 +92,7 @@ export default function AppleSpotlight({
   const { t, lang } = useT();
   const reduce = useReducedMotion() ?? false;
   const hideFigures = useFiguresHidden();
+  const moneyDisplay = useMoneyDisplay();
   const inputRef = useRef<HTMLInputElement>(null);
   const titleId = `asp-title-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const listId = `asp-list-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
@@ -109,12 +116,10 @@ export default function AppleSpotlight({
     setHoveredItem(null);
   }, [open]);
 
-  /* Même bascule que la barre du haut : la page se redessine d'un geste. */
+  /* Même bascule : seuls les chiffres changent, la page reste en place. */
   const toggleFigures = () => {
-    const root = document.documentElement;
-    root.classList.add("tv-swap");
-    setFiguresHidden(!hideFigures);
-    window.setTimeout(() => root.classList.remove("tv-swap"), 420);
+    flashMoneySwap();
+    setFiguresHidden(!getFiguresHidden());
   };
 
   const shortcuts: Shortcut[] = useMemo(
@@ -215,7 +220,7 @@ export default function AppleSpotlight({
       { id: "actions", title: t("palette.actions"), items: actions },
       { id: "pages", title: t("palette.goTo"), items: pages },
     ].filter((g) => g.items.length > 0);
-  }, [query, trades, t, lang, onAddTrade, onOpenImport, onViewTrade, setPage]);
+  }, [query, trades, t, lang, onAddTrade, onOpenImport, onViewTrade, setPage, moneyDisplay]);
 
   // Liste plate pour le clavier (flèches + Entrée).
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);

@@ -25,7 +25,7 @@ import {
 import { formatShortDate } from "@/domain/tradeCalcs";
 import { useIsNarrow } from "../hooks/useIsNarrow";
 import { useT } from "../i18n/LanguageContext";
-import { formatMoney } from "@/shared/currency";
+import { formatMoney, useMoneyDisplay } from "@/shared/currency";
 
 /* La courbe d'avant la refonte (D-044) : le repère du zéro reste en tirets
    rouges et les montants de l'axe gardent leur graisse d'origine. Ces deux
@@ -66,6 +66,9 @@ type EquityPoint = { date: string; equity: number };
    tableau de bord) pour rendre toute la hauteur au tracé. */
 function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: boolean }) {
   const { t, lang } = useT();
+  // Abonné à devise / unité / œil : le graphe (axe, infobulles) se réécrit
+  // sans remonter la page.
+  const moneyDisplay = useMoneyDisplay();
 
   // LE ZÉRO — toujours zéro, jamais la valeur du premier jour.
   //
@@ -111,7 +114,7 @@ function EquityChart({ data, legend = true }: { data: EquityPoint[]; legend?: bo
       ? 12 + longest * 7
       : 22 + `${Math.round(widest).toLocaleString("en-US")}`.length * 8;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ticks, narrow]);
+  }, [ticks, narrow, moneyDisplay]);
 
   // Deux identifiants SVG par INSTANCE. Ils étaient constants (`eqGrad`), et
   // deux `<defs>` portant le même id dans un document, c'est le second qui est

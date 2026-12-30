@@ -293,3 +293,36 @@ export function useMoneyUnit(): MoneyUnit {
 export function useFiguresHidden(): boolean {
   return useSyncExternalStore(subscribe, getFiguresHidden, () => false);
 }
+
+let swapTimer: number | undefined;
+
+/**
+ * Bascule instantanée : coupe les transitions le temps que les chiffres se
+ * réécrivent (aucune animation d'entrée rejouée). Un seul minuteur : cliquer
+ * plusieurs fois de suite ne laisse pas un ancien minuteur retirer la classe
+ * trop tôt.
+ */
+export function flashMoneySwap(ms = 420): void {
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const root = document.documentElement;
+  root.classList.add("tv-swap");
+  if (swapTimer !== undefined) window.clearTimeout(swapTimer);
+  swapTimer = window.setTimeout(() => {
+    root.classList.remove("tv-swap");
+    swapTimer = undefined;
+  }, ms);
+}
+
+/**
+ * Clé d'affichage réunissant devise, unité (% / $) et masque des montants.
+ * Un composant qui formate des montants dans un `useMemo` la lit et la met
+ * dans ses dépendances : changer l'œil ou l'unité ne fait que RÉÉCRIRE les
+ * chiffres, sans remonter la page ni perdre son état (filtres, ligne ouverte,
+ * formulaire en cours, défilement). Voir App.tsx : plus de `key` de remontage.
+ */
+export function useMoneyDisplay(): string {
+  const currency = useCurrency();
+  const unit = useMoneyUnit();
+  const hidden = useFiguresHidden();
+  return `${currency}:${unit}:${hidden ? 1 : 0}`;
+}

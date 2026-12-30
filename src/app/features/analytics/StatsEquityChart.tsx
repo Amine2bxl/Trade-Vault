@@ -24,7 +24,7 @@ import {
 import { formatShortDate } from "@/domain/tradeCalcs";
 import { useIsNarrow } from "@/app/hooks/useIsNarrow";
 import { useT } from "@/app/i18n/LanguageContext";
-import { formatMoney } from "@/shared/currency";
+import { formatMoney, useMoneyDisplay } from "@/shared/currency";
 
 type EquityPoint = { date: string; equity: number };
 
@@ -40,6 +40,9 @@ const EQUITY_FLOOR = { ...SHARED_FLOOR, stroke: "var(--tv-chart-red)", strokeWid
  */
 function StatsEquityChart({ data }: { data: EquityPoint[] }) {
   const { t, lang } = useT();
+  // Abonné à devise / unité / œil : le graphe (axe, infobulles) se réécrit
+  // sans remonter la page.
+  const moneyDisplay = useMoneyDisplay();
 
   // LE ZÉRO — toujours zéro, jamais la valeur du premier jour.
   //
@@ -85,7 +88,7 @@ function StatsEquityChart({ data }: { data: EquityPoint[] }) {
       ? 12 + longest * 7
       : 22 + `${Math.round(widest).toLocaleString("en-US")}`.length * 8;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ticks, narrow]);
+  }, [ticks, narrow, moneyDisplay]);
 
   // Deux identifiants SVG par INSTANCE. Ils étaient constants (`eqGrad`), et
   // deux `<defs>` portant le même id dans un document, c'est le second qui est
