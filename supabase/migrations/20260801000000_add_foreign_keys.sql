@@ -4,7 +4,7 @@
 --
 -- IDEMPOTENT : `add constraint` n'accepte pas `if not exists`, et une preview
 -- rejoue TOUTE la chaîne depuis zéro. Sans ce garde, la migration échoue dès
--- que la contrainte existe déjà — c'est exactement ce qui a mis la branche en
+-- que la contrainte existe déjà - c'est exactement ce qui a mis la branche en
 -- MIGRATIONS_FAILED et rendu les previews indisponibles.
 
 alter table public.trades drop constraint if exists trades_user_id_fkey;

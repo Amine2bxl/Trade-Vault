@@ -2,7 +2,7 @@ import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * ActionButton — l'action ronde de Revolut : un disque de 52 px et son libellé
+ * ActionButton - l'action ronde de Revolut : un disque de 52 px et son libellé
  * dessous. Sert aux rangées d'actions rapides (ajouter un trade, importer,
  * checklist, Jarvis…). Une rangée porte au plus UN disque `primary` (plein,
  * accent) ; les autres sont des plaques. Styles : `.tv-action*` (styles.css).

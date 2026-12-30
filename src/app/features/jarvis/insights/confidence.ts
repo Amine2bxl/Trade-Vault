@@ -13,10 +13,10 @@ export const MIN_CONFIDENCE = 0.55;
 
 export const round2 = (n: number): number => Math.round(n * 100) / 100;
 
-/** 0..1 — contribution de la taille d'échantillon (asymptotique vers 1 à 30). */
+/** 0..1 - contribution de la taille d'échantillon (asymptotique vers 1 à 30). */
 export const sampleScore = (n: number): number => Math.min(1, n / 30);
 
-/** 0..1 — clamp d'un facteur d'effet quelconque. */
+/** 0..1 - clamp d'un facteur d'effet quelconque. */
 export const effectFactor = (x: number): number => Math.min(1, Math.max(0, x));
 
 /**

@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 /**
  * La suppression de compte est une fonction Deno (`Deno.serve`, `Deno.env`) :
  * elle ne s'exécute pas sous `bun test`. Ce qui est vérifié ici, ce sont ses
- * INVARIANTS DE SOURCE — ceux dont la violation ne casserait aucun autre test,
+ * INVARIANTS DE SOURCE - ceux dont la violation ne casserait aucun autre test,
  * ne serait signalée par aucun typecheck, et coûterait de l'argent réel à des
  * gens qui ont demandé à partir.
  *
@@ -23,7 +23,7 @@ const at = (needle: string): number => {
   return i;
 };
 
-describe("suppression de compte — la facturation d'abord", () => {
+describe("suppression de compte - la facturation d'abord", () => {
   test("l'abonnement Stripe est RÉSILIÉ, pas seulement oublié", () => {
     // Le défaut d'origine : la ligne `subscriptions` était supprimée et
     // l'abonnement continuait de vivre chez Stripe. La personne était prélevée
@@ -78,7 +78,7 @@ describe("suppression de compte — la facturation d'abord", () => {
   });
 });
 
-describe("suppression de compte — effacement complet", () => {
+describe("suppression de compte - effacement complet", () => {
   test("le listage du stockage est PAGINÉ", () => {
     // `list()` plafonne à 1000. La version d'origine demandait 1000 et
     // s'arrêtait là : au-delà, des captures d'écran survivaient à une demande
@@ -138,7 +138,7 @@ describe("suppression de compte — effacement complet", () => {
   });
 });
 
-describe("suppression de compte — surface d'attaque", () => {
+describe("suppression de compte - surface d'attaque", () => {
   test("l'appelant est identifié par son propre jeton", () => {
     expect(SOURCE).toContain("userClient.auth.getUser(token)");
     expect(SOURCE).toContain("const uid = user.id;");

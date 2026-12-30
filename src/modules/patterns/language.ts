@@ -1,5 +1,5 @@
 /**
- * L'interdiction de la causalité — UNE seule liste, deux gardes.
+ * L'interdiction de la causalité - UNE seule liste, deux gardes.
  *
  * POURQUOI CE FICHIER. `tests/noCausalLanguage.test.ts` protège les fichiers de
  * traduction : il lit des chaînes écrites à l'avance, en CI. Mais en Phase 4,

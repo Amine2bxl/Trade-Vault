@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { researchNotesKey } from "./useResearchNotes";
@@ -12,7 +13,7 @@ import { evaluateProtocol, type ProtocolEvaluation } from "@/modules/research";
 import { Badge, Button, cn } from "@/shared/ui";
 
 /**
- * HYPOTHÈSES SUIVIES — Research Notebook (lot 2), sous EdgeLab.
+ * HYPOTHÈSES SUIVIES - Research Notebook (lot 2), sous EdgeLab.
  *
  * Chaque note est réévaluée sur l'historique COMPLET du compte (un filtre de
  * période fausserait l'empreinte d'apprentissage) ; une évaluation qui change
@@ -42,7 +43,7 @@ export function ResearchNotes({
     [notes, allTrades],
   );
 
-  // Une évaluation nouvelle s'ajoute à l'historique de la note — une fois.
+  // Une évaluation nouvelle s'ajoute à l'historique de la note - une fois.
   // Chaque évaluation n'est TENTÉE qu'une fois par session : un ajout refusé
   // (table absente, réseau) ne relance pas une boucle d'écritures.
   const attempted = useRef(new Set<string>());
@@ -94,7 +95,7 @@ export function ResearchNotes({
           <li key={note.id} className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-slate-200">
-                <span className="font-bold">{cellLabel(note)}</span> — {note.protocol.hypothesis}
+                <span className="font-bold">{cellLabel(note)}</span> - {note.protocol.hypothesis}
               </p>
               <p className="tv-prose mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-slate-400">
                 <Badge variant={badgeOf(e)}>{t(`research.verdict.${e.verdict}`)}</Badge>
@@ -105,9 +106,7 @@ export function ResearchNotes({
                   )}
                 </span>
                 <span className="tv-figure">
-                  {t("research.progress")
-                    .replace("{n}", String(e.holdoutN))
-                    .replace("{sessions}", String(e.holdoutSessions))}
+                  {fill(t("research.progress"), { n: e.holdoutN, sessions: e.holdoutSessions })}
                 </span>
                 {e.holdoutExpectancy !== null && (
                   <span
@@ -122,9 +121,10 @@ export function ResearchNotes({
               </p>
               {e.verdict === "insufficient" && (
                 <p className="tv-hint">
-                  {t("research.missing")
-                    .replace("{trades}", String(e.missingTrades))
-                    .replace("{sessions}", String(e.missingSessions))}
+                  {fill(t("research.missing"), {
+                    trades: e.missingTrades,
+                    sessions: e.missingSessions,
+                  })}
                 </p>
               )}
               {(e.trainingChanged || e.methodChanged) && (

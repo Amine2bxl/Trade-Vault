@@ -1,5 +1,5 @@
 /**
- * L'HEURE DE NEW YORK D'UN INSTANT PROUVÉ — module pur.
+ * L'HEURE DE NEW YORK D'UN INSTANT PROUVÉ - module pur.
  *
  * Les sessions du produit (Asie, Londres, New York) et les tranches horaires
  * sont exprimées en heure Eastern (convention des futures NQ/ES). Une saisie
@@ -35,7 +35,7 @@ const WEEKDAY: Record<string, number> = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4
 export interface EasternClock {
   /** Date civile à New York, `AAAA-MM-JJ`. */
   date: string;
-  /** Minute de la journée à New York, 0–1439. */
+  /** Minute de la journée à New York, 0-1439. */
   minute: number;
   /** Jour de la semaine à New York, 0 = dimanche. */
   weekday: number;

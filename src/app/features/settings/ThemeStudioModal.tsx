@@ -25,20 +25,20 @@ import {
 import { cn } from "@/shared/ui/cn";
 
 /**
- * LE CRÉATEUR DE THÈME — trois étapes, aucun réglage de développeur.
+ * LE CRÉATEUR DE THÈME - trois étapes, aucun réglage de développeur.
  *
  * L'ancien studio posait cinq sélecteurs natifs à plat (« principale »,
  * « secondaire », « éclat », fond, texte), chacun avec son code HEX : on
  * configurait des variables CSS plus qu'on ne choisissait une ambiance. Le
  * parcours suit maintenant ce qu'on fait vraiment :
  *
- *   1. NOM — et, si on veut, un point de départ parmi les thèmes intégrés ;
- *   2. PERSONNALISER — UNE couleur principale ; les deux tons qui
+ *   1. NOM - et, si on veut, un point de départ parmi les thèmes intégrés ;
+ *   2. PERSONNALISER - UNE couleur principale ; les deux tons qui
  *      l'accompagnent en sont dérivés (le secondaire plus profond, l'éclat
  *      plus clair, la règle des thèmes intégrés) et restent réglables à part.
  *      Fond et texte vivent dans leur propre section, avec des palettes
  *      pensées pour eux (des noirs teintés, des blancs de lecture) ;
- *   3. APERÇU — une maquette qui assemble les couleurs, un contrôle de
+ *   3. APERÇU - une maquette qui assemble les couleurs, un contrôle de
  *      lisibilité du texte, puis « Enregistrer ».
  *
  * L'APERÇU RESTE AUSSI L'APPLICATION ELLE-MÊME : chaque changement est écrit
@@ -398,7 +398,9 @@ export default function ThemeStudioModal({
               className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold text-slate-400 transition-colors hover:bg-white/[0.05] hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{t("studio.restore")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("studio.restore")}
+              </span>
             </button>
           )}
         </div>
@@ -438,7 +440,7 @@ export default function ThemeStudioModal({
 }
 
 /**
- * L'APERÇU COMPOSÉ — un morceau d'application peint avec le thème : onglet
+ * L'APERÇU COMPOSÉ - un morceau d'application peint avec le thème : onglet
  * actif, bouton, chiffre clé, courbe. Le P&L y garde son vert : il ne suit
  * jamais l'accent.
  */

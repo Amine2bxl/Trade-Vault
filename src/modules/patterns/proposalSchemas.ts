@@ -6,7 +6,7 @@ import { checkCausalLanguage } from "./language";
  *
  * POURQUOI UN SCHÉMA PAR ACTION. `payload` est un `jsonb` : la base accepte
  * n'importe quoi. Ce fichier est l'endroit où l'on refuse. Un objet de forme
- * libre produit par un modèle n'est pas une donnée de confiance — il a la forme
+ * libre produit par un modèle n'est pas une donnée de confiance - il a la forme
  * que le modèle a bien voulu lui donner ce jour-là, et il finira par contenir
  * une clé qu'on n'attendait pas, une chaîne de 40 000 caractères, ou un nombre
  * là où on lisait un identifiant.
@@ -21,7 +21,7 @@ const longText = z.string().trim().min(3).max(600);
 
 const createRule = z.object({
   text: shortText,
-  /** Règle mesurable ou simple rappel — le moteur ne fabrique que du mesurable. */
+  /** Règle mesurable ou simple rappel - le moteur ne fabrique que du mesurable. */
   metric: z.enum(["max_risk_pct", "max_trades_per_day", "max_consecutive_losses", "none"]),
   threshold: z.number().finite().nonnegative().max(1000).optional(),
 });
@@ -76,7 +76,7 @@ export interface ValidationResult {
   ok: boolean;
   /** Motif du refus, journalisable tel quel. */
   reason: string | null;
-  /** Le payload nettoyé par zod — jamais l'objet brut du modèle. */
+  /** Le payload nettoyé par zod - jamais l'objet brut du modèle. */
   value: unknown;
 }
 
@@ -86,7 +86,7 @@ export interface ValidationResult {
  * La justification passe par `checkCausalLanguage` ICI, sur le chemin
  * d'écriture. Le prompt réduit la fréquence des formulations causales ; ce
  * contrôle est ce qui les arrête. Une justification qui promet une cause part
- * chez l'utilisateur quelle que soit la couleur de la CI — c'est le seul
+ * chez l'utilisateur quelle que soit la couleur de la CI - c'est le seul
  * endroit où elle peut encore être refusée.
  */
 export function validateProposal(input: {

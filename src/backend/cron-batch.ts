@@ -1,8 +1,8 @@
 /**
  * LES BALAYAGES QUI SURVIVENT AU TIMEOUT.
  *
- * Les crons « une opération par utilisateur » — rapport mensuel, scan de
- * patterns — étaient écrits comme une boucle séquentielle dans UNE SEULE
+ * Les crons « une opération par utilisateur » - rapport mensuel, scan de
+ * patterns - étaient écrits comme une boucle séquentielle dans UNE SEULE
  * invocation :
  *
  *     const { data } = await sb.from("trades").select("user_id").gte(…)
@@ -13,7 +13,7 @@
  *  1. Le `select` n'avait aucune limite, donc PostgREST le tronquait à
  *     `db.max_rows` (1 000 chez Supabase). Au-delà de quelques centaines de
  *     trades sur la fenêtre, la majorité des comptes disparaissait du balayage
- *     — sans erreur, sans journal.
+ *     - sans erreur, sans journal.
  *  2. La boucle appelait un modèle par utilisateur, en série, dans une fonction
  *     serverless bornée en durée. À ~3 s par compte, le plafond était atteint
  *     entre vingt et cent utilisateurs. Passé ce point, le cron mourait au
@@ -25,6 +25,8 @@
  * s'arrête avant que la plateforme ne coupe, et un CHAÎNAGE qui relance
  * l'invocation suivante là où la précédente s'est arrêtée.
  */
+
+import { safeError } from "./safe-error";
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyClient = any;
@@ -50,13 +52,13 @@ export const CRON_PAGE_SIZE = 200;
  *
  * Deux, pas dix : chaque unité de travail fait plusieurs requêtes Supabase et,
  * pour les rapports, un appel modèle. Paralléliser trop transforme un cron en
- * pic de charge sur la base et en rafale de quota chez le fournisseur d'IA —
+ * pic de charge sur la base et en rafale de quota chez le fournisseur d'IA -
  * on gagnerait du temps mural en échangeant contre des échecs.
  */
 const CONCURRENCY = 2;
 
 export interface BatchOptions {
-  /** Début de la fenêtre — `YYYY-MM-DD`. */
+  /** Début de la fenêtre - `YYYY-MM-DD`. */
   since: string;
   /** Reprise : dernier `user_id` traité par l'invocation précédente. */
   after?: string | null;
@@ -67,7 +69,7 @@ export interface BatchOptions {
    *
    * Injectable plutôt que constant : les deux crons n'ont pas le même coût par
    * utilisateur (un appel modèle pour un rapport, quatre requêtes pour un scan),
-   * et surtout un budget non injectable n'est pas testable — on ne peut pas
+   * et surtout un budget non injectable n'est pas testable - on ne peut pas
    * laisser un test attendre quatre minutes pour observer l'arrêt.
    */
   budgetMs?: number;
@@ -76,7 +78,7 @@ export interface BatchOptions {
 export interface BatchResult {
   /** Utilisateurs réellement traités par CETTE invocation. */
   processed: number;
-  /** Échecs individuels — un compte qui échoue n'emporte jamais les autres. */
+  /** Échecs individuels - un compte qui échoue n'emporte jamais les autres. */
   failed: number;
   /** Dernier utilisateur traité. `null` quand il n'y en avait aucun. */
   lastUserId: string | null;
@@ -89,7 +91,7 @@ export interface BatchResult {
  *
  * Passe par la fonction SQL `users_with_trades_since` : elle rend des
  * identifiants DISTINCTS et TRIÉS, donc la pagination par curseur ne peut ni
- * dupliquer ni sauter quelqu'un — ce qu'un `select user_id` brut, dédoublonné
+ * dupliquer ni sauter quelqu'un - ce qu'un `select user_id` brut, dédoublonné
  * en mémoire après troncature, ne pouvait pas garantir.
  *
  * Replie sur la requête directe si la fonction n'est pas encore déployée : le
@@ -119,7 +121,7 @@ export async function pageOfActiveUsers(
     .order("user_id", { ascending: true })
     // Le repli lit des lignes de trades, pas des utilisateurs : on demande
     // large pour espérer couvrir `limit` personnes distinctes, et on borne
-    // quand même — c'est l'absence de borne qui faisait la troncature muette.
+    // quand même - c'est l'absence de borne qui faisait la troncature muette.
     .limit(limit * 20);
   if (after) query = query.gt("user_id", after);
   const { data: rows, error: fallbackError } = await query;
@@ -137,7 +139,7 @@ export async function pageOfActiveUsers(
  *
  * S'arrête pour deux raisons seulement : plus personne à traiter, ou budget
  * épuisé. Dans le second cas, `hasMore` est vrai et `lastUserId` dit où
- * reprendre — c'est à l'appelant de chaîner (`chainNextInvocation`).
+ * reprendre - c'est à l'appelant de chaîner (`chainNextInvocation`).
  */
 export async function runUserBatch(
   sb: AnyClient,
@@ -170,7 +172,7 @@ export async function runUserBatch(
         else {
           failed++;
           // Un compte qui échoue ne doit pas emporter le passage des autres.
-          console.error("[cron] user failed", group[k], r.reason);
+          console.error("[cron] un compte a échoué", safeError(r.reason));
         }
         lastUserId = group[k];
       });
@@ -190,7 +192,7 @@ export async function runUserBatch(
  * POURQUOI ON N'ATTEND PAS LA RÉPONSE. Le maillon suivant fait le même travail
  * que celui-ci : l'attendre ferait tenir toute la chaîne dans la durée d'une
  * seule invocation, ce qui est exactement le problème qu'on résout. On attend
- * seulement que la requête soit PARTIE — au-delà, l'invocation distante vit sa
+ * seulement que la requête soit PARTIE - au-delà, l'invocation distante vit sa
  * vie, indépendante de notre socket.
  *
  * Le secret de cron est retransmis : le maillon suivant passe la même

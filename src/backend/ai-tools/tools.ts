@@ -4,6 +4,7 @@ import { serviceClient } from "@/backend/billing.server";
 import { loadTradeNotes, loadTradesWithMeta, type AnyClient } from "./trades";
 import {
   compactTradingPlan,
+  enforcedPlan,
   loadGoalPlanFor,
   loadRulesAndPlan,
   loadStartingBalanceFor,
@@ -27,7 +28,7 @@ import {
 import { MIN_SESSIONS, MIN_TRADES } from "@/modules/patterns/thresholds";
 
 /**
- * LES OUTILS DE JARVIS — ce qui le sépare d'un texte pré-rempli.
+ * LES OUTILS DE JARVIS - ce qui le sépare d'un texte pré-rempli.
  *
  * ── CE QUI CHANGE ──────────────────────────────────────────────────────────
  * Jusqu'ici, le client CALCULAIT le contexte et le POUSSAIT dans la requête :
@@ -35,7 +36,7 @@ import { MIN_SESSIONS, MIN_TRADES } from "@/modules/patterns/thresholds";
  * la question. Conséquence directe, et c'est exactement ce que le trader
  * reprochait à Jarvis : il ne pouvait répondre qu'aux questions dont la réponse
  * se trouvait déjà dans le paquet. « Combien j'ai perdu sur l'or en mars ? »
- * n'avait aucune chance — mars n'était pas dans les vingt derniers trades.
+ * n'avait aucune chance - mars n'était pas dans les vingt derniers trades.
  *
  * Un outil inverse le sens de la flèche : le modèle DEMANDE. Il choisit la
  * fenêtre, le symbole, la profondeur, et il peut demander deux fois si la
@@ -51,19 +52,19 @@ import { MIN_SESSIONS, MIN_TRADES } from "@/modules/patterns/thresholds";
  *
  * 2. CLOISONNEMENT PAR `ctx.userId`, TOUJOURS. Le client de service contourne
  *    la RLS : c'est donc le code qui porte l'isolation. Aucun outil n'accepte
- *    d'identifiant d'utilisateur en argument — le modèle ne peut pas en
+ *    d'identifiant d'utilisateur en argument - le modèle ne peut pas en
  *    inventer un, puisqu'il n'a pas de champ pour l'écrire. C'est la seule
  *    défense qui résiste à une injection dans la question du trader.
  *
  * 3. AUCUN CALCUL ICI. Les chiffres viennent des moteurs déterministes déjà
  *    testés (`tradeCalcs`, `quantStats`, `behavioral`, `edgeScore`). Un outil
  *    qui recalculerait une moyenne « à sa façon » créerait un deuxième chiffre
- *    divergent — la faute que ce projet interdit en premier.
+ *    divergent - la faute que ce projet interdit en premier.
  *
  * 4. DES SORTIES BORNÉES. Chaque outil plafonne ce qu'il rend, parce que sa
  *    sortie retourne dans le prompt : un outil qui rend mille trades fait
  *    exploser le coût et noie la question. Le plafond est dans le code, pas
- *    dans la description — le modèle ne peut pas le relever.
+ *    dans la description - le modèle ne peut pas le relever.
  */
 
 /** Plafonds de sortie. Le modèle peut demander moins, jamais plus. */
@@ -76,7 +77,7 @@ const LIMITES = {
   memory: 12,
   /** Fenêtre par défaut, en jours, quand la question n'en nomme aucune. */
   joursDefaut: 90,
-  /** Fenêtre maximale — 5 ans couvre tout historique réel. */
+  /** Fenêtre maximale - 5 ans couvre tout historique réel. */
   joursMax: 1825,
   /** Caractères d'une note rendue (trade, séance, occasion manquée). */
   note: 600,
@@ -108,7 +109,7 @@ function texte(v: unknown, max = 60): string | undefined {
   return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : undefined;
 }
 
-/** Le début d'une fenêtre de N jours, en date locale — jamais en découpant un
+/** Le début d'une fenêtre de N jours, en date locale - jamais en découpant un
  *  `toISOString()`, qui décale la journée d'un fuseau à l'autre. */
 function depuis(jours: number): string {
   const d = new Date();
@@ -117,7 +118,7 @@ function depuis(jours: number): string {
 }
 
 const arrondi = (n: number) => Math.round(n * 100) / 100;
-/** Le R que le modèle peut citer : mesuré (`measuredR`), sinon `null` — jamais
+/** Le R que le modèle peut citer : mesuré (`measuredR`), sinon `null` - jamais
  *  le 0 de compatibilité stocké pour un trade sans risque connu. */
 const rMesure = (t: Trade): number | null => {
   const r = measuredR(t);
@@ -151,7 +152,7 @@ async function tradesDe(
   return truncated ? Object.assign(trades, { truncated }) : trades;
 }
 
-/** Les notes des trades RENDUS (bornées) — voir `loadTradeNotes`. */
+/** Les notes des trades RENDUS (bornées) - voir `loadTradeNotes`. */
 async function notesDe(ctx: ToolContext, trades: readonly Trade[]): Promise<Map<string, string>> {
   return loadTradeNotes(
     client(),
@@ -168,7 +169,7 @@ async function notesDe(ctx: ToolContext, trades: readonly Trade[]): Promise<Map<
  * C'est l'outil qui débloque les questions que le trader posait déjà et
  * auxquelles Jarvis ne pouvait pas répondre : un symbole, un mois, une erreur
  * précise. Les filtres sont appliqués APRÈS lecture pour `symbol`, `outcome` et
- * `mistake` — ces trois-là portent sur des colonnes que la base stocke sans
+ * `mistake` - ces trois-là portent sur des colonnes que la base stocke sans
  * normalisation (casse libre, tableau d'erreurs), et un filtre SQL approximatif
  * rendrait « aucun trade sur XAUUSD » à un trader qui a tout saisi en « xauusd ».
  */
@@ -176,7 +177,7 @@ export const getTrades: ToolDefinition = {
   name: "get_trades",
   description:
     "Read the trader's own logged trades, most recent first. Use it whenever a question " +
-    "concerns specific trades, a symbol, a period or a mistake — do not guess from the " +
+    "concerns specific trades, a symbol, a period or a mistake - do not guess from the " +
     "summary blocks. A trade flagged backtest:true is a simulated replay trade, never live " +
     "performance. Filters: since/until (YYYY-MM-DD market dates), symbol, outcome " +
     "(win/loss/be), mistake (exact mistake label). Returns at most 50 trades.",
@@ -188,7 +189,7 @@ export const getTrades: ToolDefinition = {
       symbol: { type: "string", description: "Instrument, case-insensitive (e.g. XAUUSD)." },
       outcome: { type: "string", enum: ["win", "loss", "be"] },
       mistake: { type: "string", description: "Exact mistake label, e.g. 'Revenge trade'." },
-      limit: { type: "number", description: "1–50, default 20." },
+      limit: { type: "number", description: "1-50, default 20." },
     },
     additionalProperties: false,
   },
@@ -239,7 +240,7 @@ export const getTrades: ToolDefinition = {
         setupQuality: t.reviewPending ? null : t.setupQuality,
         entryTime: t.entryTime || null,
         // Les notes du trader : sans elles, « qu'est-ce que j'avais écrit sur ce
-        // trade ? » restait sans réponse. Tronquées — la sortie revient au prompt.
+        // trade ? » restait sans réponse. Tronquées - la sortie revient au prompt.
         notes: notes.get(t.id)?.slice(0, LIMITES.note) ?? null,
         // Un backtest rejoué n'est pas une performance réelle : le modèle doit
         // pouvoir le dire (seul le compte de backtest en contient).
@@ -323,7 +324,7 @@ export const getStats: ToolDefinition = {
       sortino: q.sortino === null ? null : arrondi(q.sortino),
       maxDrawdownPct: q.maxDrawdownPct === null ? null : arrondi(q.maxDrawdownPct),
       consistencyScore: q.consistencyScore === null ? null : arrondi(q.consistencyScore),
-      /** Part des trades SANS erreur cochée — PAS l'adhérence aux règles. */
+      /** Part des trades SANS erreur cochée - PAS l'adhérence aux règles. */
       cleanTradesPct: arrondi(q.cleanTrades * 100),
       bySession: Object.fromEntries(
         Object.entries(sessions).map(([k, b]) => [
@@ -346,7 +347,7 @@ export const getStats: ToolDefinition = {
 /**
  * Le rapport comportemental, avec LA PENTE.
  *
- * `weekly` est la série semaine par semaine de chaque erreur — la même que la
+ * `weekly` est la série semaine par semaine de chaque erreur - la même que la
  * page Erreurs affiche. C'est ce qui permet à Jarvis de dire « elle recule » au
  * lieu de « tu la fais encore », et de le PROUVER par la série. Sans elle, il ne
  * pourrait que constater un total, ce qui décourage un trader qui progresse.
@@ -358,10 +359,10 @@ export const getMistakes: ToolDefinition = {
     "severity, trend vs the previous window, and the week-by-week series (oldest→newest) " +
     "that shows whether each mistake is receding. Also returns win rate with vs without " +
     "mistakes. SIGN MATTERS: netPnl < 0 means the trades carrying that mistake LOST money " +
-    "(a cost); netPnl > 0 means they were net PROFITABLE — never call a positive netPnl a " +
+    "(a cost); netPnl > 0 means they were net PROFITABLE - never call a positive netPnl a " +
     "cost. `costliestByNetPnl` is the mistake that cost the most; `mistakes` is ordered by " +
     "severity × magnitude, NOT by cost. Args: days (default 90), or explicit since/until " +
-    "market dates — call it once per period to compare two periods.",
+    "market dates - call it once per period to compare two periods.",
   inputSchema: {
     type: "object",
     properties: {
@@ -400,7 +401,7 @@ export const getMistakes: ToolDefinition = {
       cleanTrades: b.cleanTrades,
       cleanWinRatePct: b.cleanWinRate === null ? null : arrondi(b.cleanWinRate * 100),
       mistakeWinRatePct: b.mistakeWinRate === null ? null : arrondi(b.mistakeWinRate * 100),
-      /** Score de journalisation propre — ce n'est PAS un score de discipline. */
+      /** Score de journalisation propre - ce n'est PAS un score de discipline. */
       cleanJournalScore: b.cleanJournalScore,
       weeks: b.weeklyTrend.map((w) => w.week),
       /* LE SIGNE, DIT EN TOUTES LETTRES. Les lignes sont rangées par gravité ×
@@ -436,7 +437,7 @@ export const getMistakes: ToolDefinition = {
 // ── get_edge_score ───────────────────────────────────────────────────────────
 
 /**
- * L'Edge Score, tel que le produit l'affiche — jamais recalculé autrement.
+ * L'Edge Score, tel que le produit l'affiche - jamais recalculé autrement.
  *
  * Le trader voit ce chiffre sur son tableau de bord. S'il demande « pourquoi
  * 62 ? », Jarvis doit lire LE 62, avec ses quatre composantes et leur
@@ -449,10 +450,10 @@ export const getEdgeScore: ToolDefinition = {
     `components are GRADED: clean trades ${Math.round(EDGE_SCORE_WEIGHTS.cleanTrades * 100)}% ` +
     `and risk ${Math.round(EDGE_SCORE_WEIGHTS.risk * 100)}%; clean days and routine are shown ` +
     "but never graded. The score is null unless every trade of the window has independent " +
-    "evidence — explain what is missing, never estimate a grade. The plan's max risk and the account starting balance are read " +
+    "evidence - explain what is missing, never estimate a grade. The plan's max risk and the account starting balance are read " +
     "automatically, exactly like the dashboard. The `routine` component comes from the " +
     "pre-market checklist stored on the trader's device: it is unavailable here, so this " +
-    "score can differ from the one shown in the app when the trader uses the checklist — " +
+    "score can differ from the one shown in the app when the trader uses the checklist - " +
     "prefer the EDGE SCORE block when it is present. Args (optional overrides): maxRiskPct, " +
     "startingBalance.",
   inputSchema: {
@@ -515,7 +516,7 @@ interface MemoryRow {
   created_at: string;
 }
 
-/** Sous ce seuil, un souvenir est une croyance contestée — même règle que
+/** Sous ce seuil, un souvenir est une croyance contestée - même règle que
  *  `modules/ai/memory.ts`, dont ce module ne peut pas hériter (client). */
 const MIN_CONFIANCE = 0.3;
 
@@ -524,7 +525,7 @@ const MIN_CONFIANCE = 0.3;
  *
  * Les engagements pris, les leçons acceptées, le profil déclaré. Le client en
  * pousse déjà une sélection à chaque question ; cet outil permet au modèle
- * d'aller chercher CE souvenir-là quand la question le nomme — « qu'est-ce que
+ * d'aller chercher CE souvenir-là quand la question le nomme - « qu'est-ce que
  * je t'avais promis sur la taille de position ? ».
  */
 export const searchMemory: ToolDefinition = {
@@ -533,7 +534,7 @@ export const searchMemory: ToolDefinition = {
     "Search what you already know about this trader (their declared profile, durable " +
     "facts, lessons they accepted, commitments they made, preferences). Use it when the " +
     "question refers to something said before, or to a commitment. Args: query (substring), " +
-    "kind, limit (max 12). These are beliefs, not measurements — never quote one as a number.",
+    "kind, limit (max 12). These are beliefs, not measurements - never quote one as a number.",
   inputSchema: {
     type: "object",
     properties: {
@@ -542,7 +543,7 @@ export const searchMemory: ToolDefinition = {
         type: "string",
         enum: ["profile", "fact", "lesson", "decision", "preference", "conversation"],
       },
-      limit: { type: "number", description: "1–12, default 8." },
+      limit: { type: "number", description: "1-12, default 8." },
     },
     additionalProperties: false,
   },
@@ -584,7 +585,7 @@ export const searchMemory: ToolDefinition = {
 // ── get_profile ──────────────────────────────────────────────────────────────
 
 /**
- * QUI est le trader — la question la plus simple, et celle à laquelle Jarvis
+ * QUI est le trader - la question la plus simple, et celle à laquelle Jarvis
  * ne savait pas répondre. « C'est quoi mon nom ? » partait dans le vide : le
  * prénom, les marchés, le style, l'objectif déclarés à l'onboarding vivaient
  * dans `profiles`, qu'aucun outil ne lisait. Idem pour les comptes, les
@@ -599,7 +600,7 @@ export const getProfile: ToolDefinition = {
     "experience, ICT/SMC), their declared goal and biggest pain point, monthly target, " +
     "written trading rules and trading plan (risk limits, setups, daily limits, routine), " +
     "their trading accounts (name, type, starting balance, which one is active), the goal " +
-    "plan of the active account (targets only — measured progress is in the GOALS block " +
+    "plan of the active account (targets only - measured progress is in the GOALS block " +
     "when present) and current plan tier. Use it for any personal question (their name, " +
     "their accounts, their goal, their rules, their plan) and to personalise advice. " +
     "A null plan or empty rules list means the trader has not written one. No arguments.",
@@ -615,7 +616,7 @@ export const getProfile: ToolDefinition = {
         .select("id, name, type, starting_balance, currency, is_default, created_at")
         .eq("user_id", ctx.userId)
         .order("created_at"),
-      // `goal_plans` (Goals 2.0, un plan par COMPTE) — et non `six_month_goals`,
+      // `goal_plans` (Goals 2.0, un plan par COMPTE) - et non `six_month_goals`,
       // que plus aucun code n'écrit (bug B3). Une lecture ratée n'annule pas le
       // profil : elle est signalée dans `unavailable`.
       loadGoalPlanFor(sb, ctx.userId, ctx.accountId).then(
@@ -651,7 +652,7 @@ export const getProfile: ToolDefinition = {
       },
       // jsonb, PAS du texte : l'ancien `txt()` les rendait toujours `null` (B3).
       rules: parseTradingRules(p.trading_rules),
-      plan: compactTradingPlan(p.trading_plan),
+      plan: compactTradingPlan(enforcedPlan(p.trading_plan, p.trading_rules)),
       accounts: ((comptes.data ?? []) as Record<string, unknown>[]).map((a) => ({
         name: a.name,
         type: a.type,
@@ -681,7 +682,7 @@ export const getProfile: ToolDefinition = {
  * plusieurs tables : les trades (et leurs notes), la séance (objectif du jour,
  * état émotionnel, readiness, score de discipline, note de revue), les
  * intentions/réflexions et les occasions manquées. Sans cet outil, le modèle
- * n'en voyait qu'une — et répondait « tu n'as rien noté » à un trader qui avait
+ * n'en voyait qu'une - et répondait « tu n'as rien noté » à un trader qui avait
  * tout écrit ailleurs.
  *
  * LA CHECKLIST N'EST PAS ICI, et c'est dit. L'outil interrogeait une table
@@ -704,7 +705,7 @@ export const getDay: ToolDefinition = {
     "checklist is stored on the trader's device and is NOT available here. Use it for " +
     "'what did I write / do / feel on <day>', 'how was my Monday', 'my notes from " +
     "yesterday'. Args: date, or since+until. Sections listed in `unavailable` could not " +
-    "be read — say so, never treat them as empty.",
+    "be read - say so, never treat them as empty.",
   inputSchema: {
     type: "object",
     properties: {
@@ -735,7 +736,7 @@ export const getDay: ToolDefinition = {
 
     const sb = client();
     // Le sous-compte actif cloisonne aussi les séances et les occasions
-    // manquées — pas seulement les trades (voir `ToolContext.accountId`).
+    // manquées - pas seulement les trades (voir `ToolContext.accountId`).
     const compte = ctx.accountId ?? null;
     let qSeances = sb
       .from("trading_sessions")
@@ -826,7 +827,7 @@ export const getDay: ToolDefinition = {
         what_happened: coupe(m.what_happened),
         lesson_learned: coupe(m.lesson_learned),
       })),
-      checklist: "device-local — not readable server-side",
+      checklist: "device-local - not readable server-side",
       ...(indisponibles.length ? { unavailable: indisponibles } : {}),
     };
   },
@@ -845,7 +846,7 @@ const DIMENSIONS: readonly EdgeDimension[] = [
 /**
  * EdgeLab (lot 2), tel que la page Analytics l'affiche : pour chaque valeur
  * d'une dimension, l'espérance nette, l'intervalle bootstrap par séances, le q
- * corrigé des tests multiples et le verdict — avec sa PREUVE (méthode, n,
+ * corrigé des tests multiples et le verdict - avec sa PREUVE (méthode, n,
  * séances, période, couverture, limites). Jarvis formule ; il ne recalcule rien
  * et ne dit jamais « meilleur setup ».
  */
@@ -934,7 +935,7 @@ export const getEdgeConditions: ToolDefinition = {
 // ── get_behavior_scenario ────────────────────────────────────────────────────
 
 /**
- * BehaviorLab (lot 2) : « et si je m'étais arrêté après N pertes ? » —
+ * BehaviorLab (lot 2) : « et si je m'étais arrêté après N pertes ? » -
  * HYPOTHÉTIQUE, toujours. Les séances à ordre non prouvé sont écartées et
  * comptées ; le résultat n'est jamais un gain manqué.
  */
@@ -943,7 +944,7 @@ export const getBehaviorScenario: ToolDefinition = {
   description:
     "Replay the trader's sessions without the trades taken after N consecutive losses " +
     "(N = maxLosses, 1-5). The output is HYPOTHETICAL: present it as what those trades " +
-    "returned, never as money the trader would have saved or earned — a trader who stops " +
+    "returned, never as money the trader would have saved or earned - a trader who stops " +
     "earlier does not have the same session. Sessions whose close order is not proven are " +
     "excluded and counted. Args: maxLosses (required), days (default 365).",
   inputSchema: {

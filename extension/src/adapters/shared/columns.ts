@@ -8,7 +8,7 @@ import {
 } from "../../detector/parse";
 
 /**
- * LECTURE D'UNE LIGNE DE TABLEAU PAR COLONNES NOMMÉES — pur, sans DOM.
+ * LECTURE D'UNE LIGNE DE TABLEAU PAR COLONNES NOMMÉES - pur, sans DOM.
  *
  * Les plateformes de trading affichent leurs ordres et exécutions dans des
  * tableaux (historique, positions, ordres). Lire chaque cellule par le NOM de

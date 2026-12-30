@@ -6,7 +6,7 @@
  * ── POURQUOI UN PNG ─────────────────────────────────────────────────────────
  *
  * `og:image` doit être une image RASTER : aucun moissonneur social ne rend le
- * SVG — ni Facebook, ni LinkedIn, ni X, ni Slack, ni Discord. Un `og-image.svg`
+ * SVG - ni Facebook, ni LinkedIn, ni X, ni Slack, ni Discord. Un `og-image.svg`
  * aux bonnes dimensions dormait dans `public/` et n'aurait de toute façon
  * jamais pu s'afficher. Le SVG reste la SOURCE, versionnée à côté du PNG, pour
  * que la carte se remodifie sans repartir d'un éditeur d'image.
@@ -22,14 +22,14 @@
  * ── LE PIÈGE DE LA CAPTURE ──────────────────────────────────────────────────
  *
  * `--screenshot` rend une image de la taille de `--window-size`, mais ne PEINT
- * que la zone d'affichage réelle — la hauteur de fenêtre moins une réserve
+ * que la zone d'affichage réelle - la hauteur de fenêtre moins une réserve
  * d'environ 88 px, présente y compris en mode « headless ». Une capture
  * demandée en 1200×630 rendait donc bien un PNG de 1200×630, dont les 88
  * dernières lignes étaient vides : le bas de la carte disparaissait
  * SILENCIEUSEMENT, sans erreur ni avertissement.
  *
- * On capture donc large — assez pour que la réserve ne puisse pas mordre sur le
- * dessin, quelle que soit la version de Chromium — puis on recadre au format
+ * On capture donc large - assez pour que la réserve ne puisse pas mordre sur le
+ * dessin, quelle que soit la version de Chromium - puis on recadre au format
  * exact. Le recadrage vérifie qu'il reste bien du dessin sous l'ancienne limite
  * de coupe, ce qui fait échouer le script si le piège revenait sous une autre
  * forme.
@@ -233,7 +233,7 @@ try {
   // (10,11,13), la grille (blanc à 3,5 % d'opacité) monte à peine à ~(20,21,23),
   // et les traits VERTICAUX de cette grille traversent toute la hauteur. Les
   // compter ferait déclarer « dessinée » la dernière ligne d'une image par
-  // ailleurs vide — le garde-fou validerait exactement le défaut qu'il existe
+  // ailleurs vide - le garde-fou validerait exactement le défaut qu'il existe
   // pour attraper. Seul du contenu réel (le texte le plus sombre est à
   // (100,116,139)) passe la barre.
   const painted = (row: number) => {
@@ -255,12 +255,12 @@ try {
   if (lastPainted < HEIGHT - 80) {
     throw new Error(
       `Le bas de la carte est vide (dernière ligne dessinée : ${lastPainted}/${HEIGHT}). ` +
-        `La zone d'affichage de Chromium a probablement encore rogné le rendu — augmente OVERSCAN.`,
+        `La zone d'affichage de Chromium a probablement encore rogné le rendu - augmente OVERSCAN.`,
     );
   }
 
   writeFileSync(PNG, encodePng(WIDTH, HEIGHT, cropped));
-  console.log(`Écrit ${PNG} — ${WIDTH}×${HEIGHT}, dessiné jusqu'à la ligne ${lastPainted}.`);
+  console.log(`Écrit ${PNG} - ${WIDTH}×${HEIGHT}, dessiné jusqu'à la ligne ${lastPainted}.`);
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }

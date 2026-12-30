@@ -27,6 +27,8 @@ let upserted: Record<string, unknown>[] = [];
 let transferMode = false;
 let schemaMissing = false;
 let writeError: { code: string; message: string } | null = null;
+/** Quota mensuel de l'offre gratuite, comme le déclencheur Postgres. */
+let monthlyLimit: number | null = null;
 let copiedPaths: string[] = [];
 
 /**
@@ -63,6 +65,16 @@ function makeQuery(table: string) {
     upsert: (row: Record<string, unknown> | Record<string, unknown>[]) => {
       const rows = Array.isArray(row) ? row : [row];
       upserted.push(...rows);
+      if (monthlyLimit !== null) {
+        const full = rows.some(
+          (r) =>
+            [...allRows, ...rows].filter((x) => x.trade_date === r.trade_date).length >
+            monthlyLimit!,
+        );
+        if (!full) allRows.push(...rows);
+        const error = full ? { code: "P0001", message: "PLAN_LIMIT_TRADES: limit" } : null;
+        return Promise.resolve({ data: null, error });
+      }
       if (transferMode && !writeError) {
         for (const r of rows) {
           const index = allRows.findIndex((old) => old.id === r.id);
@@ -104,7 +116,7 @@ mock.module("@/integrations/supabase/client", () => ({
   },
 }));
 
-const { loadUserTrades, rowToTrade, deleteAllTrades, upsertTrade } =
+const { loadUserTrades, rowToTrade, deleteAllTrades, upsertTrade, importTrades } =
   await import("../src/app/store/trades");
 const { setActiveAccountId } = await import("../src/app/store/accounts");
 const { transferTrades } = await import("../src/app/store/tradeTransfer");
@@ -143,7 +155,7 @@ beforeEach(() => {
   upserted = [];
 });
 
-describe("loadUserTrades — plus de troncature silencieuse", () => {
+describe("loadUserTrades - plus de troncature silencieuse", () => {
   test("un historique court tient en une page", async () => {
     allRows = Array.from({ length: 42 }, (_, i) => row(i));
     const trades = await loadUserTrades("u1", { accountId: "acc-1" });
@@ -154,7 +166,7 @@ describe("loadUserTrades — plus de troncature silencieuse", () => {
   test("AU-DELÀ DE MILLE LIGNES, les pages s'enchaînent", async () => {
     // Le bug : la requête n'avait aucune borne, et PostgREST plafonne toute
     // réponse à `db.max_rows` (1 000 chez Supabase). Un trader avec plus de
-    // mille trades voyait donc un historique amputé — et tout ce que le produit
+    // mille trades voyait donc un historique amputé - et tout ce que le produit
     // calcule dessus était faux, sans le moindre signal.
     allRows = Array.from({ length: 2350 }, (_, i) => row(i));
     const trades = await loadUserTrades("u1", { accountId: "acc-1" });
@@ -166,7 +178,7 @@ describe("loadUserTrades — plus de troncature silencieuse", () => {
     ]);
   });
 
-  test("s'arrête dès qu'une page est incomplète — pas de requête inutile", async () => {
+  test("s'arrête dès qu'une page est incomplète - pas de requête inutile", async () => {
     allRows = Array.from({ length: 1000 }, (_, i) => row(i));
     await loadUserTrades("u1", { accountId: "acc-1" });
     // Exactement 1 000 lignes : la première page est pleine, la seconde vide.
@@ -200,11 +212,11 @@ describe("loadUserTrades — plus de troncature silencieuse", () => {
     expect(eqFilters.user_id).toBe("u1");
   });
 
-  test("sans option, on retombe sur le compte actif — compatibilité", async () => {
+  test("sans option, on retombe sur le compte actif - compatibilité", async () => {
     // `setActiveAccountId` ne retient rien hors navigateur (garde
     // `typeof window === "undefined"`, pour que le rendu serveur ne partage
     // jamais l'état d'un utilisateur avec un autre). On simule donc la présence
-    // d'un navigateur le temps de ce cas — c'est le seul où l'état de module
+    // d'un navigateur le temps de ce cas - c'est le seul où l'état de module
     // est censé servir.
     const hadWindow = "window" in globalThis;
     if (!hadWindow) (globalThis as { window?: unknown }).window = {};
@@ -235,7 +247,7 @@ describe("invariants d'écriture", () => {
 
   test("l'enregistrement préfère le compte DU TRADE au compte actif", () => {
     // `account_id: getActiveAccountId()` sans condition réaffectait le trade au
-    // compte sélectionné à cet instant — donc modifier une note sur un trade du
+    // compte sélectionné à cet instant - donc modifier une note sur un trade du
     // compte « Prop » depuis le compte « Perso » le faisait disparaître du
     // premier. La migration des captures d'écran, qui réécrit chaque trade
     // concerné, pouvait déplacer un lot entier d'un coup.
@@ -255,12 +267,27 @@ describe("invariants d'écriture", () => {
     expect(SOURCE).toContain("planLimitFromDbError(error)");
   });
 
-  test("l'import s'arrête dès que la limite d'offre est atteinte", () => {
-    // Sinon des centaines de requêtes partent en sachant qu'elles seront toutes
-    // refusées.
-    const importFn = SOURCE.slice(requireIndex(SOURCE, "export async function importTrades"));
-    expect(importFn).toContain("if (planLimitReached) {");
-    expect(importFn).toContain("break;");
+  test("un mois plein n'empêche pas les autres mois d'un import", async () => {
+    // Base où `20261228120000_unlimited_free_trades` n'est pas encore passée :
+    // dix trades par MOIS, 150 lignes de septembre puis 5 d'octobre. Les
+    // lignes de septembre du second lot ne partent même pas en requête.
+    monthlyLimit = 10;
+    upserted = [];
+    allRows = [];
+    const trade = (id: number, trade_date: string) => rowToTrade(row(id, { trade_date }) as never);
+    const file = [
+      ...Array.from({ length: 150 }, (_, i) => trade(i, "2026-09-10")),
+      ...Array.from({ length: 5 }, (_, i) => trade(200 + i, "2026-10-10")),
+    ];
+    const seen: number[] = [];
+    const res = await importTrades("u1", file, (done) => seen.push(done));
+    monthlyLimit = null;
+    expect(res.saved.filter((t) => t.date.startsWith("2026-09"))).toHaveLength(10);
+    expect(res.saved.filter((t) => t.date.startsWith("2026-10"))).toHaveLength(5);
+    expect(res.failed).toBe(140);
+    expect(res.planLimitReached).toBe(true);
+    expect(upserted).toHaveLength(100 + 100 + 5);
+    expect(seen).toEqual([100, 155]);
   });
 });
 
@@ -293,12 +320,12 @@ describe("miroir de session", () => {
   });
 });
 
-describe("deleteAllTrades — les captures d'écran suivent les lignes", () => {
+describe("deleteAllTrades - les captures d'écran suivent les lignes", () => {
   test("efface les images des trades AU-DELÀ du millième", async () => {
     // Même défaut que la lecture de l'historique, dans la même fonction du même
     // fichier : la requête n'avait pas de `.range()`, PostgREST s'arrêtait donc
     // à `db.max_rows` SANS erreur. Les lignes, elles, étaient toutes
-    // supprimées ensuite — les captures des trades suivants restaient dans le
+    // supprimées ensuite - les captures des trades suivants restaient dans le
     // bucket, orphelines et définitives. Ce ne sont pas des octets perdus :
     // ce sont les images d'un journal que le trader vient d'effacer.
     allRows = Array.from({ length: 2_500 }, (_, i) => ({
@@ -339,7 +366,7 @@ describe("deleteAllTrades — les captures d'écran suivent les lignes", () => {
 });
 
 describe("exécution d'un trade importé", () => {
-  test("un champ d'exécution VIDÉ s'écrit vide — l'upsert ne garde pas l'ancienne valeur", async () => {
+  test("un champ d'exécution VIDÉ s'écrit vide - l'upsert ne garde pas l'ancienne valeur", async () => {
     upserted = [];
     const base = rowToTrade({
       id: "t-1",
@@ -408,7 +435,7 @@ describe("un import CSV reste « à relire » en base", () => {
   });
 });
 
-describe("transfert entre comptes — lecture, écriture et reprise", () => {
+describe("transfert entre comptes - lecture, écriture et reprise", () => {
   const req = {
     sourceAccountId: "source",
     targetAccountId: "target",

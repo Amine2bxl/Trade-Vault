@@ -1,5 +1,5 @@
 /**
- * LES MODES DE FONCTIONNEMENT DE JARVIS — ce que les particules racontent.
+ * LES MODES DE FONCTIONNEMENT DE JARVIS - ce que les particules racontent.
  *
  * Chaque mode est une FORME (calculée sur la carte graphique, voir
  * `shaders.ts`) et une ÉNERGIE (vitesse, couleur, liaisons). Le passage d'un
@@ -7,14 +7,14 @@
  * l'ancienne forme pour sa place dans la nouvelle, avec un léger décalage qui
  * rend le mouvement organique.
  *
- *   breathing     respire      — une sphère qui inspire et expire, au repos
- *   listening     écoute       — des ondes qui courent sur la sphère
- *   understanding comprend     — un vortex qui converge vers le noyau
- *   analyzing     analyse      — un réseau de neurones : grappes et synapses
- *   thinking      réfléchit    — une galaxie en spirale, rotation différentielle
- *   revising      révise       — une sphère en treillis balayée par un scan
- *   writing       rédige       — un anneau où l'information circule
- *   speaking      parle        — une sphère qui vibre, un noyau qui rayonne
+ *   breathing     respire      - une sphère qui inspire et expire, au repos
+ *   listening     écoute       - des ondes qui courent sur la sphère
+ *   understanding comprend     - un vortex qui converge vers le noyau
+ *   analyzing     analyse      - un réseau de neurones : grappes et synapses
+ *   thinking      réfléchit    - une galaxie en spirale, rotation différentielle
+ *   revising      révise       - une sphère en treillis balayée par un scan
+ *   writing       rédige       - un anneau où l'information circule
+ *   speaking      parle        - une sphère qui vibre, un noyau qui rayonne
  *
  * Module PUR : aucune dépendance au DOM, testable.
  */
@@ -55,10 +55,10 @@ const rgb = (hex: number): [number, number, number] => [
 ];
 
 /** L'émeraude de Jarvis (`.tv-orb`) et ses voisins froids : l'identité reste. */
-const EMERALD = rgb(0x22e08a);
-const MINT = rgb(0x6be3a8);
-const CYAN = rgb(0x22d3ee);
-const SKY = rgb(0x38bdf8);
+const EMERALD = rgb(0xdfe3e7);
+const MINT = rgb(0xf4f5f6);
+const CYAN = rgb(0xaeb5ba);
+const SKY = rgb(0x8b949c);
 const PALE = rgb(0xd4fdea);
 
 export const MODE_LOOK: Record<JarvisMode, ModeLook> = {
@@ -100,7 +100,7 @@ export interface DeviceProfile {
 }
 
 /**
- * LE BUDGET DE PARTICULES — assez pour être beau, jamais assez pour ramer.
+ * LE BUDGET DE PARTICULES - assez pour être beau, jamais assez pour ramer.
  *
  * La densité se règle sur la SURFACE affichée (un orbe de 40 px n'a pas
  * besoin de dix mille points) puis se borne par la puissance de l'appareil.
@@ -123,7 +123,7 @@ export function canvasDpr(devicePixelRatio: number, device: DeviceProfile): numb
   return Math.min(dpr, device.saveData || device.cores <= 4 ? 1.5 : 2);
 }
 
-/** Interpolation d'une couleur — pour les transitions de teinte entre modes. */
+/** Interpolation d'une couleur - pour les transitions de teinte entre modes. */
 export function mixColor(
   a: readonly [number, number, number],
   b: readonly [number, number, number],

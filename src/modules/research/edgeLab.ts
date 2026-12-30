@@ -8,7 +8,7 @@ import { sessionBlockBootstrap, type BootstrapResult } from "./bootstrap";
 import { benjaminiHochberg } from "./fdr";
 
 /**
- * EDGELAB — dans quelles conditions le trader gagne-t-il, et à quel point le
+ * EDGELAB - dans quelles conditions le trader gagne-t-il, et à quel point le
  * sait-on ? Module pur (lot 2).
  *
  * Pour chaque valeur d'une dimension (setup, symbole, session, jour, compte),
@@ -17,12 +17,12 @@ import { benjaminiHochberg } from "./fdr";
  * p et q corrigé pour les tests multiples (Benjamini-Hochberg), et un verdict
  * qui ne dit jamais « meilleur setup » :
  *
- *   • `insufficient` — sous MIN_TRADES trades ou MIN_SESSIONS séances
+ *   • `insufficient` - sous MIN_TRADES trades ou MIN_SESSIONS séances
  *     (seuils UNIQUES du produit, `modules/patterns/thresholds`) : rien n'est
  *     affirmé, pas même un intervalle ;
- *   • `positive_observed` / `negative_observed` — l'intervalle exclut 0 ET
+ *   • `positive_observed` / `negative_observed` - l'intervalle exclut 0 ET
  *     q ≤ `FDR_ALPHA` : un ÉCART OBSERVÉ, pas un avantage durable prouvé ;
- *   • `indistinguishable` — compatible avec une espérance nulle.
+ *   • `indistinguishable` - compatible avec une espérance nulle.
  *
  * Un écart observé est en outre déclaré `fragile` s'il ne survit pas au
  * retrait de son meilleur (ou pire) trade : un seul gros gain ne fait pas
@@ -61,7 +61,7 @@ export interface EdgeCell {
   netExpectancy: number;
   /** Écart-type du P&L par trade. */
   stdDev: number;
-  /** R moyen sur les seuls trades à R mesuré — `null` sous le minimum. */
+  /** R moyen sur les seuls trades à R mesuré - `null` sous le minimum. */
   expectancyR: number | null;
   nR: number;
   /** `null` quand `insufficient`. */
@@ -77,7 +77,7 @@ export interface EdgeReport {
   cells: EdgeCell[];
   /** Trades sans valeur connue pour la dimension. */
   unknown: number;
-  /** Part des trades classés, 0–1. */
+  /** Part des trades classés, 0-1. */
   coverage: number;
   /** Nombre de valeurs réellement testées (base de la correction FDR). */
   tests: number;

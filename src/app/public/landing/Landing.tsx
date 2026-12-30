@@ -1,8 +1,10 @@
 import { lazyPage } from "@/shared/lazy-page";
+import { AuthModal, usePrechargeAuthModal } from "./authModalLazy";
 import { Suspense, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Check } from "lucide-react";
-import { LiquidCta } from "@/shared/ui";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { BrandWord } from "@/shared/ui/Brand";
+import { LiquidCta } from "@/shared/ui/LiquidCta";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { Icon, type IName } from "./Icon";
 import { ShotOuVisuel } from "./ProductShot";
 import { shot } from "./shots";
@@ -15,12 +17,10 @@ import { shot } from "./shots";
  * Aucun repli de `Suspense` : l'écran derrière ne bouge pas pendant les
  * quelques millisecondes du chargement.
  */
-const AuthModal = lazyPage(() => import("./AuthModal").then((m) => ({ default: m.AuthModal })));
 const DemoModal = lazyPage(() => import("./DemoModal").then((m) => ({ default: m.DemoModal })));
 import { TrustStrip } from "./Showcase";
 import { TRUSTPILOT_URL } from "@/shared/site";
 import { TourProduit, type EcranBento } from "./Tour";
-import { CursorOrb } from "@/shared/ui/CursorOrb";
 import { LIENS_NAV } from "./nav";
 import MegaNav from "./MegaNav";
 import { closeAuthForm, openAuthForm, setDemoOpen, useLandingModals } from "./landingModals";
@@ -54,7 +54,7 @@ import { oauthErrorFromUrl } from "@/app/utils/authErrors";
 import "./landing.css";
 
 /* ═══════════════════════════════════════════════════════════════════════════
- * LA VITRINE, REFAITE À LA DA DE L'APP — langage Liquid (novembre 2026).
+ * LA VITRINE, REFAITE À LA DA DE L'APP - langage Liquid (novembre 2026).
  *
  * Le problème qu'elle règle : la vitrine montrait l'ANCIEN produit (captures
  * d'avant Liquid, composition « site SaaS » texte-à-gauche) et vendait une
@@ -67,7 +67,7 @@ import "./landing.css";
  *   Héros      centré comme l'accueil de l'app, le produit en scène dessous
  *   Confiance  les portes d'entrée + la vraie fiche Trustpilot
  *   Problème   trois symptômes, puis leur prix (capture Erreurs)
- *   Boucle     quatre gestes en disques — la rangée d'actions de l'app
+ *   Boucle     quatre gestes en disques - la rangée d'actions de l'app
  *   Produit    le bento des écrans réels (`Tour.tsx`)
  *   Jarvis     la preuve que le coach ne raconte pas d'histoires
  *   Confiance  trois engagements vérifiables
@@ -82,23 +82,32 @@ import "./landing.css";
 
 /* ─────────────────────────── LOGO ────────────────────────── */
 function Logo() {
+  // Clin d'oeil Liquid Chrome : cinq clics rapides sur le sigle, et il tourne
+  // en 3D avec son anneau de lumiere.
+  const [spin, setSpin] = useState(false);
+  const clicks = useRef<number[]>([]);
+  const wink = (e: { preventDefault(): void }) => {
+    const now = Date.now();
+    clicks.current = [...clicks.current.filter((t0) => now - t0 < 1800), now];
+    if (clicks.current.length < 5) return;
+    clicks.current = [];
+    e.preventDefault();
+    setSpin(true);
+    window.setTimeout(() => setSpin(false), 950);
+  };
   return (
     // `href="/"` : le lien de retour à l'accueil le plus universellement
     // compris du web, et le seul qu'un robot s'attend à trouver partout.
     <a
       href="/"
-      className="flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tv-accent)] rounded-sm"
+      onClick={wink}
+      className="tv-logo flex items-center gap-2.5 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--tv-accent)] rounded-sm"
     >
-      <img
-        src={logoSrc}
-        alt="TradeVault"
-        width={30}
-        height={30}
-        className="h-8 w-8 object-contain"
-      />
-      <span className="font-display font-bold tracking-[-0.02em] text-white leading-none hidden sm:block text-[1.15rem]">
-        TradeVault
+      <span className={`tv-logo__mark h-8 w-8${spin ? " tv-spin" : ""}`}>
+        <TradeVaultSymbol size={32} className="h-8 w-8" title="TradeVault" />
+        <span className="tv-logo__ring" aria-hidden="true" />
       </span>
+      <BrandWord className="text-[15px] text-white hidden sm:block" />
     </a>
   );
 }
@@ -106,7 +115,7 @@ function Logo() {
 /* ─────────────────────────── PIED DE PAGE ─────────────────────────── */
 
 /**
- * LES LIENS DU PIED DE PAGE — chaque entrée désigne une ancre RÉELLE de cette
+ * LES LIENS DU PIED DE PAGE - chaque entrée désigne une ancre RÉELLE de cette
  * page ou une route RÉELLE du produit (`tests/seo.test.ts` le vérifie). Un
  * pied de page est la sortie de secours de quelqu'un qui n'a pas trouvé ce
  * qu'il cherchait plus haut, pas un plan du site.
@@ -117,6 +126,7 @@ const FOOTER_PRODUCT: FooterLink[] = [
   { k: "footer.f3", href: "#product" },
   { k: "footer.f4", href: "/pricing" },
   { k: "footer.r1", href: "/demo-site" },
+  { k: "footer.r2", href: "/mistake-cost" },
   { k: "footer.r3", href: "#faq" },
   { k: "footer.r4", href: "/contact" },
 ];
@@ -170,8 +180,8 @@ function FooterRow({
 }
 
 /**
- * LES RÉSEAUX — ceux qui existent, et eux seuls (`shared/socials.ts`). Un logo
- * de réseau est une affirmation — « nous sommes là ». `rel="me"` déclare que
+ * LES RÉSEAUX - ceux qui existent, et eux seuls (`shared/socials.ts`). Un logo
+ * de réseau est une affirmation - « nous sommes là ». `rel="me"` déclare que
  * le profil est bien le nôtre, pendant visible du `sameAs` structuré.
  */
 function ReseauxSociaux() {
@@ -199,8 +209,8 @@ function ReseauxSociaux() {
 }
 
 /**
- * L'ÉTOILE TRUSTPILOT — reproduite, pas inventée. Le carré `#00b67a` est la
- * marque déposée de Trustpilot, ZONE GELÉE (`AGENTS.md`) : elle ne suit aucun
+ * L'ÉTOILE TRUSTPILOT - reproduite, pas inventée. Le carré `#00b67a` est la
+ * marque déposée de Trustpilot, ZONE GELÉE : elle ne suit aucun
  * thème. AUCUNE NOTE, AUCUN NOMBRE D'AVIS : les cinq carrés sont le LOGO, et
  * le lien mène à la vraie fiche.
  */
@@ -218,7 +228,7 @@ function TrustpilotStar() {
 }
 
 /**
- * LA BANDE DE CONFIANCE — une seule plaque : comment les trades entrent à
+ * LA BANDE DE CONFIANCE - une seule plaque : comment les trades entrent à
  * gauche, la preuve que d'autres l'utilisent à droite.
  */
 function BandeConfiance({ t }: { t: (k: LandingKey) => string }) {
@@ -242,10 +252,9 @@ function BandeConfiance({ t }: { t: (k: LandingKey) => string }) {
         rel="noopener noreferrer"
         className="inline-flex shrink-0 items-center gap-2.5 text-[13px] text-slate-400 transition-colors hover:text-white"
       >
-        <span className="flex items-center gap-1" aria-hidden>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <TrustpilotStar key={i} />
-          ))}
+        {/* UNE étoile, le logo : cinq étoiles pleines se liraient comme une note. */}
+        <span aria-hidden>
+          <TrustpilotStar />
         </span>
         {t("v2.trust.reviews")} <span className="font-semibold text-white">Trustpilot</span>
       </a>
@@ -278,7 +287,7 @@ function SectionHead({ a, b, sub, tag }: { a: string; b?: string; sub?: string; 
 
 /* ─────────────────────────── LES DEUX OFFRES ─────────────────────────── */
 /**
- * UNE TUILE DE PRIX — le chiffre héros de l'offre, son rythme, une phrase.
+ * UNE TUILE DE PRIX - le chiffre héros de l'offre, son rythme, une phrase.
  *
  * Les montants sortent du catalogue (`MONTHLY_EUR`, `LIFETIME_EUR`) et passent
  * par `eur()` : ils ne peuvent diverger ni de `/pricing`, ni de Stripe. La
@@ -429,7 +438,7 @@ function LandingPage() {
   /* Le formulaire de connexion et la démo : un état partagé par les instances
      successives de la vitrine (`landingModals.ts`, repris de la PR #247),
      sinon un clic pendant le chargement se perdait avec l'instance qui
-     l'avait reçu — « Log in » ne s'ouvrait qu'au deuxième clic. */
+     l'avait reçu - « Log in » ne s'ouvrait qu'au deuxième clic. */
   const modals = useLandingModals();
   const [faq, setFaq] = useState<number | null>(0);
   const [activeSec, setActiveSec] = useState("");
@@ -496,12 +505,12 @@ function LandingPage() {
       `TradeVault · ${(plan === LIFETIME_PLAN ? LIFETIME_COPY : MONTHLY_COPY).title[lgOffre]}`,
     );
   };
-  const telephone = shot("dashboard-m");
+  const telephone = shot("dashboard-m", lang);
 
   /**
    * LA REPRISE APRÈS UN CHANGEMENT DE LANGUE : on retombe sur l'ancre
    * franchie, pas sur un nombre de pixels (les deux langues n'ont pas la même
-   * hauteur). Deux passes — au montage, puis après `load` — abandonnées si le
+   * hauteur). Deux passes - au montage, puis après `load` - abandonnées si le
    * visiteur a déjà touché au défilement.
    */
   useEffect(() => {
@@ -564,18 +573,7 @@ function LandingPage() {
     openAuthForm(mode, plan);
   };
 
-  /* Le code du formulaire se télécharge pendant que le navigateur est au
-     repos : au clic, la fenêtre s'ouvre tout de suite au lieu d'attendre son
-     fichier, sans rien afficher, une seconde sur une connexion lente. */
-  useEffect(() => {
-    const precharger = () => void import("./AuthModal").catch(() => {});
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(precharger, { timeout: 4000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const id = window.setTimeout(precharger, 2000);
-    return () => window.clearTimeout(id);
-  }, []);
+  usePrechargeAuthModal();
 
   /* LES ADRESSES QUI OUVRENT LE FORMULAIRE (`/login`, `/signup`… redirigées
      ici avec `?auth=`), et le retour d'un Google raté (`error=…`). Lue UNE
@@ -609,13 +607,12 @@ function LandingPage() {
       className="landing-root min-h-screen overflow-x-clip bg-[var(--tv-bg)] text-white"
     >
       {/* La même orbe que dans l'app, sous le contenu (`z-index: 0`). */}
-      <CursorOrb />
       <MegaNav activeSec={activeSec} go={go} open={open} collee={collee} jauge={jaugeRef} />
 
       <main className="relative z-10">
         {/* ── HÉROS ──
             CENTRÉ, COMME L'ACCUEIL DE L'APP. Le tableau de bord de l'app
-            ouvre sur un bloc centré — le chiffre, son libellé, les actions —
+            ouvre sur un bloc centré - le chiffre, son libellé, les actions -
             et c'est cette composition que la vitrine reprend : la promesse au
             centre, le produit en scène juste dessous, qui affleure dès le
             premier écran sur un portable de 900 px.
@@ -627,7 +624,7 @@ function LandingPage() {
           <div className="lp-container">
             <div className="lq-hero-copy">
               <p className="fade-up lq-tag">{t("v2.hero.eyebrow")}</p>
-              {/* Deux temps : la capacité, puis la faille — et l'accent sur
+              {/* Deux temps : la capacité, puis la faille - et l'accent sur
                   « quand ça compte », le MOMENT, seul endroit où il ajoute du
                   sens. Le passage à la ligne est la respiration voulue. */}
               <h1 className="lj-titre lq-h1" data-shown={titreMontre ? "oui" : undefined}>
@@ -649,7 +646,7 @@ function LandingPage() {
                 {t("v2.hero.sub.c")}
               </p>
               {/* UN bouton plein (créer un compte), et un lien qui répond à la
-                  question qui suit toute accroche — « combien ? » — avec le
+                  question qui suit toute accroche - « combien ? » - avec le
                   prix d'entrée, tiré du catalogue. */}
               <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
                 <LiquidCta
@@ -676,7 +673,7 @@ function LandingPage() {
               <div className="fade-up d4 mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
                 {[t("hero.t1"), t("hero.t2"), t("hero.t3")].map((s) => (
                   <span key={s} className="flex items-center gap-1.5 text-[13px] text-slate-400">
-                    <Check className="h-3.5 w-3.5 text-[var(--tv-chart-green)]" />
+                    <Check className="h-3.5 w-3.5 text-white" />
                     {s}
                   </span>
                 ))}
@@ -766,8 +763,8 @@ function LandingPage() {
         {/* ── LA BOUCLE, EN QUATRE GESTES ──
             La rangée d'actions rondes du tableau de bord (Trade · Importer ·
             Checklist · Jarvis) devient la mécanique du produit : un disque,
-            un verbe, une phrase. Le premier est plein — c'est l'action
-            d'entrée —, les autres en plaque, comme dans l'app. */}
+            un verbe, une phrase. Le premier est plein - c'est l'action
+            d'entrée -, les autres en plaque, comme dans l'app. */}
         <section className="lq-section">
           <div className="lp-container">
             <SectionHead
@@ -794,8 +791,8 @@ function LandingPage() {
         <TourProduit ecrans={ECRANS_BENTO} />
 
         {/* ── JARVIS : LE COACH QUI MONTRE SES CHIFFRES ──
-            La preuve que l'IA ne raconte pas d'histoires : une vraie réponse,
-            et à côté les trois règles qui la tiennent — chiffres et
+            La preuve que l'IA ne raconte pas d'histoires : une réponse d'exemple,
+            et à côté les trois règles qui la tiennent - chiffres et
             échantillon, lecture seule du passé, rien sans accord. */}
         <section className="lq-section">
           <div className="lp-container">
@@ -825,6 +822,7 @@ function LandingPage() {
                   className="lq-jarvis-shot"
                   repli={null}
                 />
+                <p className="lq-demo-note">{t("lq.jarvis.demo")}</p>
               </div>
             </div>
           </div>
@@ -843,7 +841,7 @@ function LandingPage() {
             L'ancrage est ARITHMÉTIQUE : on ne se compare pas à un journal
             moins cher, on se compare à ce que coûte un challenge qu'on se
             saborde. À gauche le prix du marché d'un reset (la fourchette du
-            secteur), à droite les deux offres, au mois ou une fois — montants
+            secteur), à droite les deux offres, au mois ou une fois - montants
             du catalogue, donc identiques à `/pricing` et à Stripe. */}
         <section id="pricing" className="lq-section">
           <div className="lp-container">
@@ -851,7 +849,6 @@ function LandingPage() {
 
             <div className="reveal lq-pricing tv-glow">
               <div className="lq-card lq-cost">
-                <span className="lq-rail" aria-hidden />
                 <p className="tv-label text-slate-500">{t("anchor.a.l")}</p>
                 <p className="lq-price-figure tv-figure mt-3 text-[var(--tv-chart-red)]">
                   {t("anchor.a.v")}
@@ -911,7 +908,7 @@ function LandingPage() {
                   key={k}
                   className="flex items-center gap-2 text-[13px] font-medium text-slate-500"
                 >
-                  <Icon n={ic} cls="h-4 w-4 text-[var(--tv-chart-green)]" />
+                  <Icon n={ic} cls="h-4 w-4 text-white" />
                   {t(k)}
                 </span>
               ))}
@@ -923,7 +920,7 @@ function LandingPage() {
             recours utile : quelqu'un à qui écrire), l'accordéon à droite. */}
         <section id="faq" className="lq-section">
           <div className="lp-container">
-            {/* `FAQPage` — construit à partir du MÊME tableau `faqs` que
+            {/* `FAQPage` - construit à partir du MÊME tableau `faqs` que
                 l'accordéon : incapable d'en diverger, et il suit la langue
                 rendue (`/fr` publie la FAQ française). */}
             <script
@@ -981,7 +978,7 @@ function LandingPage() {
         </section>
 
         {/* ── CTA FINAL ── une plaque qui se referme : elle se lit comme une
-            conclusion. Plus de lueur derrière le titre — rien ne rayonne. */}
+            conclusion. Plus de lueur derrière le titre - rien ne rayonne. */}
         <section className="lq-section">
           <div className="lp-container tv-glow">
             <div className="reveal lq-card lq-final">
@@ -1061,7 +1058,7 @@ function LandingPage() {
 }
 
 /**
- * `lang` — la langue portée par l'URL, quand l'URL en porte une. `/` sert
+ * `lang` - la langue portée par l'URL, quand l'URL en porte une. `/` sert
  * l'anglais (`SSR_LANG`) et laisse la préférence du visiteur reprendre la main
  * après hydratation ; `/fr` sert le français dès le rendu serveur, et l'impose.
  */

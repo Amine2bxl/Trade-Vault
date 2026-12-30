@@ -1,4 +1,4 @@
-/* Sonde jetable — un élément, en grand. */
+/* Sonde jetable - un élément, en grand. */
 import { chromium } from "playwright";
 const [url, selecteur, index, sortie] = process.argv.slice(2);
 const b = await chromium.launch({

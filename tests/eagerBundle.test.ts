@@ -6,7 +6,7 @@ import { dirname, resolve } from "node:path";
  * Le graphe d'imports STATIQUES du shell, vérifié comme un invariant.
  *
  * `docs/DESIGN_SYSTEM.md` (motion) demande que recharts (370 Ko) soit absent du chunk
- * initial. Il y était — non pas parce qu'une page le chargeait trop tôt, mais
+ * initial. Il y était - non pas parce qu'une page le chargeait trop tôt, mais
  * parce que `shared/ui/index.ts` réexportait un `ChartContainer` que PERSONNE
  * n'utilisait : un seul `import { Button } from "@/shared/ui"` suffisait à
  * tirer toute la librairie dans le chunk principal.
@@ -14,7 +14,7 @@ import { dirname, resolve } from "node:path";
  * Ce genre de régression est invisible en revue (une ligne d'export) et
  * invisible à l'exécution (l'application marche, elle est juste lourde). D'où
  * ce test : il marche le graphe depuis le shell en ne suivant QUE les imports
- * statiques — `import()` dynamique = frontière de chunk, donc on s'arrête — et
+ * statiques - `import()` dynamique = frontière de chunk, donc on s'arrête - et
  * échoue si une dépendance lourde redevient joignable.
  *
  * Il ne remplace pas une mesure de bundle : il attrape la cause la plus
@@ -24,7 +24,7 @@ import { dirname, resolve } from "node:path";
 const ROOT = resolve(import.meta.dir, "..");
 /**
  * Deux entrées : le shell authentifié, et la route paramétrée qui l'enveloppe
- * — celle-ci importe AUSSI la landing en statique (c'est le repli SSR d'un
+ * - celle-ci importe AUSSI la landing en statique (c'est le repli SSR d'un
  * visiteur non connecté), donc elle fait partie du chargement initial réel.
  */
 const ENTRIES = ["src/app/shell/App.tsx", "src/routes/$page.tsx"];
@@ -64,7 +64,7 @@ function staticImports(source: string): string[] {
   const re = /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*["']([^"']+)["']/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(source))) out.push(m[1]);
-  // `import "./styles.css";` — sans clause `from`.
+  // `import "./styles.css";` - sans clause `from`.
   const bare = /(?:^|\n)\s*import\s+["']([^"']+)["']/g;
   while ((m = bare.exec(source))) out.push(m[1]);
   return out;

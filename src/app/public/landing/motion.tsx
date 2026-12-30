@@ -7,7 +7,7 @@ import { useGSAP } from "@gsap/react";
 import "lenis/dist/lenis.css";
 
 /**
- * LE MOUVEMENT DE LA VITRINE — défilement doux et apparitions au défilement.
+ * LE MOUVEMENT DE LA VITRINE - défilement doux et apparitions au défilement.
  *
  * ── PÉRIMÈTRE ─────────────────────────────────────────────────────────────
  *
@@ -89,7 +89,7 @@ export function DefilementDoux({ children }: { children: ReactNode }) {
         /* LE `lerp` EST UNE DÉCROISSANCE EXPONENTIELLE, par construction :
            chaque image parcourt la même FRACTION du chemin restant, donc la
            vitesse s'effondre vite puis rampe indéfiniment vers la cible.
-           Plus il est bas, plus cette traîne est longue — et une traîne
+           Plus il est bas, plus cette traîne est longue - et une traîne
            longue ne se lit pas comme de la douceur, elle se lit comme un
            défilement qui colle et qui n'arrive jamais.
            0.15 raccourcit la traîne au point qu'elle ne se remarque plus :
@@ -98,7 +98,7 @@ export function DefilementDoux({ children }: { children: ReactNode }) {
         lerp: 0.15,
         /* Plein régime. Réduire ce facteur fait moins avancer la page à
            chaque cran : ce qu'on gagne en finesse, on le perd en sensation
-           de résistance — exactement ce qu'on cherche à retirer. */
+           de résistance - exactement ce qu'on cherche à retirer. */
         wheelMultiplier: 1,
       }}
       ref={lenisRef}
@@ -116,13 +116,13 @@ export function DefilementDoux({ children }: { children: ReactNode }) {
  *
  * La position de défilement vivait dans un `useState`, posé à CHAQUE
  * évènement `scroll`. Sous Lenis, cet évènement part à chaque image : la
- * vitrine entière — héros, cinq sections, quatre captures, la FAQ — se
+ * vitrine entière - héros, cinq sections, quatre captures, la FAQ - se
  * reconstruisait soixante fois par seconde pour déplacer deux éléments.
  * Le scrollspy mesurait en plus quatre sections par évènement, juste après
  * ce rendu : une mesure qui suit une invalidation force le navigateur à
  * refaire la mise en page sur-le-champ. Deux fois par image.
  *
- * C'est ce cycle — rendu, invalidation, mesure forcée — qui donnait
+ * C'est ce cycle - rendu, invalidation, mesure forcée - qui donnait
  * l'impression que la page accrochait, et non le lissage de Lenis.
  *
  * ── CE QUI LE REMPLACE ────────────────────────────────────────────────────
@@ -188,11 +188,11 @@ export function useDefilementSansRendu({
 }
 
 /**
- * LE TRAJET D'UNE ANCRE — la barre de navigation, sans le décollage.
+ * LE TRAJET D'UNE ANCRE - la barre de navigation, sans le décollage.
  *
  * Le défaut de Lenis est une exponentielle sortante : vitesse maximale dès
  * la première image, puis décélération. Sur trois écrans de haut, ça se lit
- * comme un lancement de fusée — la page part d'un coup et on perd le fil de
+ * comme un lancement de fusée - la page part d'un coup et on perd le fil de
  * ce qu'on traverse.
  *
  * Deux corrections :
@@ -203,19 +203,19 @@ export function useDefilementSansRendu({
  *     qu'il faut pour qu'on voie ce qui défile.
  */
 const VITESSE_DE_CROISIERE = 2200; // px par seconde
-const DUREE_MIN = 0.7; // s — en deçà, un saut court redevient sec
-const DUREE_MAX = 2.0; // s — au-delà, on attend l'animation au lieu de lire
+const DUREE_MIN = 0.7; // s - en deçà, un saut court redevient sec
+const DUREE_MAX = 2.0; // s - au-delà, on attend l'animation au lieu de lire
 
 /* Ce que ça donne sur les distances réelles de la barre : « Problème » à
    ~900px part à 0,7s ; « Produit » à ~2500px prend 1,14s ; la FAQ, huit
-   écrans plus bas, est plafonnée à 2s — soit ~4 250px/s de moyenne, contre
+   écrans plus bas, est plafonnée à 2s - soit ~4 250px/s de moyenne, contre
    ~7 000px/s atteints dès la première image avec le réglage d'origine. */
 
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 /**
  * Emmène `cible` en haut de la fenêtre et rend la durée du trajet, en
- * millisecondes — l'appelant s'en sert pour savoir quand relâcher son
+ * millisecondes - l'appelant s'en sert pour savoir quand relâcher son
  * verrou de scrollspy, plutôt que de deviner une constante.
  */
 export function allerVers(lenis: { scrollTo: Lenis["scrollTo"] }, cible: HTMLElement): number {
@@ -239,7 +239,7 @@ export function allerVers(lenis: { scrollTo: Lenis["scrollTo"] }, cible: HTMLEle
  * la même chose à un paragraphe de transition et à la capture d'un écran du
  * produit. Or ces deux blocs ne disent pas la même chose.
  *
- * Trois gestes, choisis d'après ce que le bloc CONTIENT — donc sans une
+ * Trois gestes, choisis d'après ce que le bloc CONTIENT - donc sans une
  * seule classe ajoutée au balisage :
  *
  *   SCÈNE    un bloc qui porte une capture. Il vient de plus loin (32px) et
@@ -248,7 +248,7 @@ export function allerVers(lenis: { scrollTo: Lenis["scrollTo"] }, cible: HTMLEle
  *            la plaque avance vers le lecteur au lieu de simplement exister.
  *   CHAPITRE un bloc de texte qui ouvre une section (il porte un titre).
  *            Course moyenne, durée moyenne.
- *   LIGNE    tout le reste — une phrase, une carte dans une grille de sœurs.
+ *   LIGNE    tout le reste - une phrase, une carte dans une grille de sœurs.
  *            Course courte, durée courte : ça ne doit pas se remarquer.
  *
  * ── LA PROFONDEUR VIENT DE L'ÉCART, PAS DE LA DISTANCE ────────────────────
@@ -256,21 +256,21 @@ export function allerVers(lenis: { scrollTo: Lenis["scrollTo"] }, cible: HTMLEle
  * Dans un bloc, les enfants directs montent AUSSI, de 10px seulement, et
  * légèrement après leur parent. Les deux translations s'additionnent : le
  * texte et la plaque ne parcourent alors pas le même chemin, ce que l'œil
- * lit comme de la profondeur. C'est ce décalage — et non une course plus
- * longue — qui fait la différence entre « ça apparaît » et « ça se présente ».
+ * lit comme de la profondeur. C'est ce décalage - et non une course plus
+ * longue - qui fait la différence entre « ça apparaît » et « ça se présente ».
  *
  * Trois règles tiennent la page honnête :
- *   • ce qui est DÉJÀ à l'écran au montage n'est jamais masqué — le contenu
+ *   • ce qui est DÉJÀ à l'écran au montage n'est jamais masqué - le contenu
  *     rendu par le serveur ne clignote pas à l'hydratation ;
  *   • on anime l'opacité, pas la visibilité : un bloc pas encore apparu reste
  *     atteignable au clavier, et le focus le fait apparaître aussitôt ;
  *   • `.reveal-visible` est toujours posée : le tracé de `.tv-draw-path` s'y
  *     accroche.
  *
- * `transform` et `opacity` uniquement, conformément à `.claude/skills/motion`.
+ * `transform` et `opacity` uniquement, conformément à `docs/DESIGN_SYSTEM.md`.
  */
 
-/** L'easing maison — l'équivalent GSAP de `cubic-bezier(0.16, 1, 0.3, 1)`. */
+/** L'easing maison - l'équivalent GSAP de `cubic-bezier(0.16, 1, 0.3, 1)`. */
 const EASE_ENTREE = "expo.out";
 
 interface Geste {
@@ -297,7 +297,7 @@ function gesteDu(bloc: HTMLElement): Geste {
 /**
  * Les enfants directs qui valent d'être décalés. En dessous de deux il n'y a
  * rien à décaler ; au-delà de six l'escalier se voit et le lecteur attend
- * (`.claude/skills/motion` : « un moment, pas un par carte »).
+ * (« un moment, pas un par carte »).
  */
 function lignesDu(bloc: HTMLElement): HTMLElement[] {
   const enfants = Array.from(bloc.children) as HTMLElement[];
@@ -310,7 +310,7 @@ export function useApparitions(
    * `true` quand la page vient d'un changement de langue. Les blocs sont
    * alors montrés d'un coup, sans cascade : le visiteur relit une page qu'il
    * connaît, dans l'autre langue. Lui rejouer dix-neuf entrées échelonnées,
-   * c'est deux secondes pendant lesquelles le contenu monte et se décale —
+   * c'est deux secondes pendant lesquelles le contenu monte et se décale -
    * exactement ce qu'on lit comme un à-coup. Le fondu d'ensemble
    * (`lang-entree`) suffit à dire que quelque chose a changé.
    */
@@ -366,7 +366,7 @@ export function useApparitions(
        * Les sections sous la ligne de flottaison sont chargées en différé
        * (`docs/DESIGN_SYSTEM.md`, motion) : elles n'existent PAS quand ce hook
        * s'exécute. Sans le `MutationObserver` plus bas, trois blocs sur
-       * dix-neuf entraient sans un geste — ils se contentaient d'être là,
+       * dix-neuf entraient sans un geste - ils se contentaient d'être là,
        * ce qui est précisément la rupture qu'on remarque.
        */
       const traites = new WeakSet<HTMLElement>();

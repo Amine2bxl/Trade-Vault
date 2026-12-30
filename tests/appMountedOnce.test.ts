@@ -9,7 +9,7 @@ import { readSource, stripComments } from "./helpers/source";
  * 1. LE REMONTAGE. `/` et `/$page` montaient chacune leur copie de `App`. La
  *    navigation de l'application passe par `history.pushState`, que le
  *    routeur intercepte : à chaque passage par le tableau de bord, React
- *    voyait un autre composant de route et démontait TOUTE l'application —
+ *    voyait un autre composant de route et démontait TOUTE l'application -
  *    session revérifiée, comptes rechargés, écran « Vérification du compte… »
  *    d'une image. Rien ne lève, rien ne casse un test de rendu : seule une
  *    lecture de la structure l'attrape.

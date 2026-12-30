@@ -11,7 +11,7 @@ import {
 } from "../index";
 
 /**
- * LOT 2 — critères de sortie du moteur de recherche (handoff §6, « Tests /
+ * LOT 2 - critères de sortie du moteur de recherche (handoff §6, « Tests /
  * exit L2 »).
  */
 
@@ -87,7 +87,7 @@ describe("Benjamini-Hochberg", () => {
 });
 
 describe("EdgeLab", () => {
-  test("sous le minimum : aucun verdict, aucun intervalle — même avec un gros P&L", () => {
+  test("sous le minimum : aucun verdict, aucun intervalle - même avec un gros P&L", () => {
     const r = analyzeDimension(
       setup("A", 3, 3, () => 500),
       "strategy",
@@ -144,7 +144,7 @@ describe("EdgeLab", () => {
     expect(s.coverage).toBeCloseTo(2 / 4, 10);
   });
 
-  test("le R moyen a son propre n — un forfait broker n'en fait pas partie", () => {
+  test("le R moyen a son propre n - un forfait broker n'en fait pas partie", () => {
     const trades = setup("A", 30, 1, () => 50).map((t, i) =>
       i % 2 === 0 ? { ...t, broker: "tradovate", riskSource: "broker_default" as const } : t,
     );
@@ -195,7 +195,7 @@ describe("sélection hors holdout", () => {
   });
 });
 
-describe("BehaviorLab — scénario hypothétique", () => {
+describe("BehaviorLab - scénario hypothétique", () => {
   const s = (o: Partial<ScenarioTrade>): ScenarioTrade => ({
     id: `s${++seq}`,
     date: "2026-01-06",

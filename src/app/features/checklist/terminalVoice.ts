@@ -1,12 +1,12 @@
 /**
- * Ce que Jarvis DIT au Mode Terminal — module PUR (l'heure et le tirage sont
+ * Ce que Jarvis DIT au Mode Terminal - module PUR (l'heure et le tirage sont
  * passés par l'appelant, pour que chaque réplique se teste).
  *
  * Deux sortes de répliques :
  *   - fixes (`LINES`, voice.ts) : en anglais, elles correspondent mot pour mot
  *     aux clips pré-rendus de la voix clonée, donc jouées sans coût ;
  *   - le résumé du plan : variable, construit depuis les valeurs ÉCRITES par
- *     le trader — aucun chiffre ajouté, aucune interprétation.
+ *     le trader - aucun chiffre ajouté, aucune interprétation.
  */
 
 import { JARVIS_GREETINGS } from "@/modules/voice/brief";
@@ -18,7 +18,7 @@ export type LineKey = keyof typeof LINES;
 
 const FR_GREETINGS = ["Bonjour", "Bon après-midi", "Bonsoir"] as const;
 
-/** Matin avant 12 h, après-midi avant 18 h, soir ensuite — comme `brief.ts`. */
+/** Matin avant 12 h, après-midi avant 18 h, soir ensuite - comme `brief.ts`. */
 export function greeting(lang: VoiceLang, hour: number): string {
   const i = hour < 12 ? 0 : hour < 18 ? 1 : 2;
   return lang === "fr" ? FR_GREETINGS[i] : JARVIS_GREETINGS[i];
@@ -36,7 +36,7 @@ export function line(key: LineKey, lang: VoiceLang, hour: number, pick: number):
 
 /**
  * Le plan du jour, lu à voix haute : sens, cible, zone, invalidation, risque,
- * trades et perte max — ce qui est écrit, rien de plus. Un champ vide est tu.
+ * trades et perte max - ce qui est écrit, rien de plus. Un champ vide est tu.
  */
 export function planSummary(day: Pick<SessionDay, "plan" | "scenario">, lang: VoiceLang): string {
   const p = activePlan(day);

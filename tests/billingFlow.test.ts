@@ -1,7 +1,7 @@
 import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 
 /**
- * LES PARCOURS DE PAIEMENT, DE BOUT EN BOUT — sans réseau.
+ * LES PARCOURS DE PAIEMENT, DE BOUT EN BOUT - sans réseau.
  *
  * Les autres tests de la facturation lisent la source (`checkoutInvariants`)
  * ou une fonction isolée (`billingOrchestration`). Celui-ci fait tourner les
@@ -21,7 +21,7 @@ import { afterAll, beforeEach, describe, expect, test } from "bun:test";
 // ── La doublure Supabase ────────────────────────────────────────────────────
 // PAS de `mock.module` : Bun le partage entre fichiers de test, et la doublure
 // fuyait dans d'autres suites. Supabase est simulé au niveau HTTP, par le
-// même `fetch` que Stripe — le vrai client `supabase-js` tourne, seules ses
+// même `fetch` que Stripe - le vrai client `supabase-js` tourne, seules ses
 // réponses sont fabriquées.
 type Row = Record<string, unknown> | null;
 const etat: { row: Row; rpc: { fn: string; args: Record<string, unknown> }[] } = {
@@ -134,7 +134,7 @@ beforeEach(() => {
 describe("checkout", () => {
   // EN PREMIER : les prix trouvés sont gardés en mémoire de l'instance, un
   // prix introuvable ne l'est jamais.
-  test("un prix introuvable ne vend rien — jamais au mauvais montant", async () => {
+  test("un prix introuvable ne vend rien - jamais au mauvais montant", async () => {
     prixDisponibles = false;
     const res = await checkout("elite_monthly");
     expect(res.status).toBe(500);
@@ -182,7 +182,7 @@ describe("checkout", () => {
     await checkout("lifetime");
     const p = session()!;
     expect(p.get("branding_settings[background_color]")).toBe("#050607");
-    expect(p.get("branding_settings[button_color]")).toBe("#31d68a");
+    expect(p.get("branding_settings[button_color]")).toBe("#111214");
     expect(p.get("branding_settings[font_family]")).toBe("inter");
     expect(p.get("branding_settings[display_name]")).toBe("TradeVault");
     expect(p.get("branding_settings[icon][url]")).toBe("https://tradevault.test/icon-512.png");
@@ -285,7 +285,7 @@ describe("webhook Stripe", () => {
     expect(res.status).toBe(400);
   });
 
-  test("un mensuel vendu aujourd'hui est projeté tel quel — jamais converti en licence", async () => {
+  test("un mensuel vendu aujourd'hui est projeté tel quel - jamais converti en licence", async () => {
     const res = await webhook("customer.subscription.updated", {
       id: "sub_nouveau",
       customer: "cus_1",

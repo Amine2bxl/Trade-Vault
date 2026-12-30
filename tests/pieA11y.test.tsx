@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join, resolve } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Cell, Pie, PieChart } from "recharts";
 
@@ -8,7 +8,25 @@ import { Cell, Pie, PieChart } from "recharts";
  * Un secteur de camembert Recharts est rendu en `<path role="img">` : sans
  * nom, axe le signale (`svg-img-alt`, constat du lot 0) et un lecteur d'écran
  * n'annonce rien. Le nom passe par `aria-label` sur chaque `Cell`.
+ *
+ * Le camembert « Win / Loss » d'Analytics est devenu un donut en dithering
+ * (canvas + liste lisible) : il n'y a plus de `Pie` dans l'application, mais
+ * la règle reste pour tout `Pie` qui reviendrait.
  */
+function tsxFiles(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      if (entry === "tests" || entry === "node_modules") continue;
+      out.push(...tsxFiles(full));
+    } else if (entry.endsWith(".tsx")) {
+      out.push(full);
+    }
+  }
+  return out;
+}
+
 describe("camembert accessible", () => {
   it("l'aria-label d'un Cell atteint le secteur rendu", () => {
     const data = [
@@ -33,12 +51,13 @@ describe("camembert accessible", () => {
   });
 
   it("chaque Cell d'un Pie de l'app porte un aria-label", () => {
-    const src = readFileSync(
-      resolve(import.meta.dir, "../src/app/features/analytics/Analytics.tsx"),
-      "utf8",
-    );
-    const pie = src.slice(src.indexOf("<Pie"), src.indexOf("</Pie>"));
-    expect(pie).toContain("<Cell");
-    expect(pie).toContain("aria-label=");
+    const app = resolve(import.meta.dir, "../src/app");
+    for (const file of tsxFiles(app)) {
+      const src = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+      if (!/<Pie[\s>]/.test(src)) continue;
+      const pie = src.slice(src.indexOf("<Pie"), src.indexOf("</Pie>"));
+      expect(pie, file).toContain("<Cell");
+      expect(pie, file).toContain("aria-label=");
+    }
   });
 });

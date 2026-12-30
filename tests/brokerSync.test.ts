@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
 
 /**
- * LA SYNCHRO BROKER, DE BOUT EN BOUT — sans réseau ni base.
+ * LA SYNCHRO BROKER, DE BOUT EN BOUT - sans réseau ni base.
  *
  * Tradovate est simulé au niveau de `fetch` (mêmes chemins, mêmes formes de
  * réponse que leur API REST) ; Supabase par un enregistreur de requêtes qui
@@ -13,8 +13,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:tes
  *   • rejouer la synchro n'écrit rien de plus ;
  *   • un compte broker sans compte TradeVault choisi n'écrit rien ;
  *   • LECTURE SEULE : tout ce qui part vers Tradovate est un `GET` sur la
- *     liste blanche — aucun ordre, aucun profil, aucun mot de passe ;
- *   • un jeton expiré met la connexion « à reconnecter », sans rien tenter —
+ *     liste blanche - aucun ordre, aucun profil, aucun mot de passe ;
+ *   • un jeton expiré met la connexion « à reconnecter », sans rien tenter -
  *     sauf s'il reste un `refresh_token` OAuth, qui en redonne un ;
  *   • l'hôte d'API dédié d'une prop firm (redirection 307) est suivi avec le
  *     jeton, et seulement vers un hôte Tradovate / NinjaTrader ;
@@ -46,7 +46,7 @@ const bodies: string[] = [];
 let positions = [{ accountId: 900, contractId: 7, netPos: 0 }];
 /** Une redirection à renvoyer pour cette URL (hôte dédié d'une prop firm). */
 let redirectFor: ((url: string) => string | null) | null = null;
-/** Comptes renvoyés par hôte — pour la détection d'environnement. */
+/** Comptes renvoyés par hôte - pour la détection d'environnement. */
 let accountsByHost: Record<string, unknown[]> | null = null;
 /** Statut HTTP imposé au serveur de jetons (panne passagère simulée). */
 let tokenStatus: number | null = null;
@@ -370,7 +370,7 @@ describe("la synchronisation", () => {
       true,
     );
     expect(raw.every((r) => /^[0-9a-f]{64}$/.test(String(r.payload_sha256)))).toBe(true);
-    // Rejouer : même clé, même empreinte — rien de plus.
+    // Rejouer : même clé, même empreinte - rien de plus.
     await syncConnection(sb, conn);
     expect(tables.raw_ingest_events).toHaveLength(4);
   });
@@ -479,7 +479,7 @@ describe("le jeton : renouvelé, jamais redemandé", () => {
     expect(res.error).toBeNull();
     expect(res.inserted).toHaveLength(1);
     // Un seul POST : le refresh, qui ne porte que l'identité de l'APPLICATION
-    // et le jeton — jamais un identifiant ni un mot de passe du trader.
+    // et le jeton - jamais un identifiant ni un mot de passe du trader.
     const posts = methods.map((m, i) => [m, i] as const).filter(([m]) => m === "POST");
     expect(posts).toHaveLength(1);
     const form = new URLSearchParams(bodies[posts[0][1]]);

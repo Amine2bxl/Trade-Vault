@@ -4,13 +4,13 @@ import type { JarvisInsight, JarvisMemory } from "./types";
  * Sélection de la priorité UNIQUE du Hero.
  *
  * Critères (pondérés) :
- *  - confiance (45 %) — plus le pattern est fiable, plus il a de poids ;
- *  - impact réel (35 %) — la magnitude monétaire de l'insight ;
- *  - actionnabilité (20 %) — la mission est-elle claire et immédiate ?
- *  - bonus « warning » (+0.1) — un danger prend le pas sur un constat ;
- *  - calibration profil (+0.2) — le pattern lié à LA faiblesse déclarée par
+ *  - confiance (45 %) - plus le pattern est fiable, plus il a de poids ;
+ *  - impact réel (35 %) - la magnitude monétaire de l'insight ;
+ *  - actionnabilité (20 %) - la mission est-elle claire et immédiate ?
+ *  - bonus « warning » (+0.1) - un danger prend le pas sur un constat ;
+ *  - calibration profil (+0.2) - le pattern lié à LA faiblesse déclarée par
  *    le trader à l'onboarding est préféré (Jarvis surveille ce que TU as dit) ;
- *  - pénalité anti-répétition (×0.55) — ne pas répéter le dernier pattern.
+ *  - pénalité anti-répétition (×0.55) - ne pas répéter le dernier pattern.
  *
  * Retourne la liste triée ; l'élément[0] porte priority = 1 (le Hero).
  */

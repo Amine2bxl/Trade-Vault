@@ -1,5 +1,5 @@
 /**
- * AI Provider Service — the single entry point the platform uses to talk to a
+ * AI Provider Service - the single entry point the platform uses to talk to a
  * model. It wraps the AI Runtime (`routeCompletion`) with the concerns a
  * platform needs and a chatbot skips:
  *
@@ -32,7 +32,7 @@ export interface UsageEvent {
   model: string;
   inputTokens?: number;
   outputTokens?: number;
-  /** Tokens de réflexion — facturés comme de la sortie, jamais visibles. */
+  /** Tokens de réflexion - facturés comme de la sortie, jamais visibles. */
   thinkingTokens?: number;
   /** Part de l'entrée servie depuis le cache du fournisseur. */
   cachedInputTokens?: number;
@@ -45,20 +45,20 @@ export interface UsageEvent {
 export interface GenerateOptions {
   /** Override provider resolution (e.g. force a model family, or inject a fake in tests). */
   provider?: AIProvider;
-  /** Une chaîne de fournisseurs explicite — celle du niveau de difficulté (`runtime/tiers.ts`). */
+  /** Une chaîne de fournisseurs explicite - celle du niveau de difficulté (`runtime/tiers.ts`). */
   providers?: AIProvider[];
-  /** Fired once per provider call — the seam for `ai_agent_runs` telemetry. */
+  /** Fired once per provider call - the seam for `ai_agent_runs` telemetry. */
   onUsage?: (event: UsageEvent) => void;
   /** Contexte d'audit pour les logs runtime (jamais de contenu sensible). */
   meta?: { trades?: number };
-  /** Échéance absolue (epoch ms) de la question — voir `RouteOptions.deadline`. */
+  /** Échéance absolue (epoch ms) de la question - voir `RouteOptions.deadline`. */
   deadline?: number;
 }
 
 /** One completion, routed through the AI Runtime (circuit breaker, per-provider
  *  timeouts, fallback chain, metrics, structured logs). Multi-clés : si la
  *  provider active échoue (quota, panne, timeout), bascule automatiquement sur
- *  la suivante configurée — aucune erreur ne se voit dans le chat. */
+ *  la suivante configurée - aucune erreur ne se voit dans le chat. */
 export async function generate(req: AIRequest, opts: GenerateOptions = {}): Promise<AIResponse> {
   return routeCompletion(req, {
     provider: opts.provider,
@@ -76,7 +76,7 @@ export interface ToolLoopOptions extends GenerateOptions {
   toolContext: ToolContext;
   /** Max provider round-trips before forcing a final text answer (default 4). */
   maxIterations?: number;
-  /** Allow side-effecting tools in this loop (default false — read-only). */
+  /** Allow side-effecting tools in this loop (default false - read-only). */
   allowSideEffects?: boolean;
   /**
    * La chaîne de fournisseurs du NIVEAU de la question (`runtime/tiers.ts`),
@@ -84,7 +84,7 @@ export interface ToolLoopOptions extends GenerateOptions {
    * dans l'ordre du registre.
    */
   providers?: AIProvider[];
-  /** Audit de chaque exécution d'outil (nom, durée, succès) — la télémétrie. */
+  /** Audit de chaque exécution d'outil (nom, durée, succès) - la télémétrie. */
   onToolResult?: (result: ToolResult, durationMs: number) => void;
 }
 
@@ -98,7 +98,7 @@ export interface ToolLoopOptions extends GenerateOptions {
  * Chaque tour d'outils est rendu au modèle sous DEUX formes : le texte
  * universel (« Calling tools… », « TOOL RESULTS… ») et la forme native du
  * fournisseur (appels avec ids, tour brut à rejouer, résultats). Un adaptateur
- * qui sait la lire l'utilise — c'est ce qui préserve les signatures de
+ * qui sait la lire l'utilise - c'est ce qui préserve les signatures de
  * réflexion Gemini/Claude ; tout autre fournisseur lit le texte.
  *
  * ── LE MODÈLE EST ÉPINGLÉ ──────────────────────────────────────────────────
@@ -114,7 +114,7 @@ export async function runWithTools(req: AIRequest, opts: ToolLoopOptions): Promi
       : resolveToolCapableProviders();
   /* Les fournisseurs dont le circuit est ouvert passent en DERNIER, pas nulle
      part : chacun est appelé avec un fournisseur imposé, qui court-circuite le
-     tri du routeur — sans ce classement, la boucle réessayait d'abord celui qui
+     tri du routeur - sans ce classement, la boucle réessayait d'abord celui qui
      venait de tomber. */
   const candidates = [
     ...all.filter((p) => !circuit.isCoolingDown(p.id)),
@@ -170,7 +170,7 @@ export async function runWithTools(req: AIRequest, opts: ToolLoopOptions): Promi
     }
     if (!res.toolCalls?.length) return res;
     // Un refus, ou une réponse coupée par le plafond : les appels d'outils
-    // qu'elle porte peuvent être tronqués — on ne les exécute JAMAIS.
+    // qu'elle porte peuvent être tronqués - on ne les exécute JAMAIS.
     if (res.finishReason === "content_filter") return res;
     if (res.finishReason === "length") break;
 
@@ -182,7 +182,7 @@ export async function runWithTools(req: AIRequest, opts: ToolLoopOptions): Promi
     messages.push(toolCallsToAssistantMessage(calls, res.providerTurn), resultsToMessage(results));
   }
 
-  /* Budget épuisé — une dernière réponse SANS nouvel appel d'outil. Les outils
+  /* Budget épuisé - une dernière réponse SANS nouvel appel d'outil. Les outils
      restent DÉCLARÉS (mode « none ») : l'historique contient des appels natifs,
      et certains fournisseurs refusent un historique d'outils sans leur
      déclaration (ou y lient la réflexion déjà produite). */

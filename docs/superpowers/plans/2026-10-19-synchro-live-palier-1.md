@@ -1,4 +1,4 @@
-# Synchro live — palier 1 : tout ce qui est déjà en base devient live
+# Synchro live - palier 1 : tout ce qui est déjà en base devient live
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -84,7 +84,7 @@ préférences sans requête supplémentaire ; chaque écran s'abonne par
 
 ---
 
-### Task 1 : migration — publication des tables et anti-doublon des notifications
+### Task 1 : migration - publication des tables et anti-doublon des notifications
 
 **Files :**
 - Create : `supabase/migrations/20261019120000_live_sync_all_tables.sql`
@@ -122,7 +122,7 @@ préférences sans requête supplémentaire ; chaque écran s'abonne par
   severity text, data jsonb, created_at timestamptz default now(), read_at
   timestamptz`) et la publication vide si absente.
 - [ ] **Step 3 : lancer** `bash scripts/test-sql.sh` après avoir ajouté le test
-  au script — attendu : ÉCHEC (`dedup_key` n'existe pas).
+  au script - attendu : ÉCHEC (`dedup_key` n'existe pas).
 - [ ] **Step 4 : écrire la migration**, même boucle idempotente que
   `20260826120000_enable_realtime_sync.sql` (création de la publication si
   absente, `to_regclass` pour sauter une table absente, `replica identity full`,
@@ -131,7 +131,7 @@ préférences sans requête supplémentaire ; chaque écran s'abonne par
   français : pourquoi chaque table, pourquoi l'index n'est pas partiel, pourquoi
   aucun remplissage des lignes existantes (elles restent `NULL`, donc aucun
   conflit à la création de l'index).
-- [ ] **Step 5 : lancer** `bash scripts/test-sql.sh` — attendu : tout passe, et
+- [ ] **Step 5 : lancer** `bash scripts/test-sql.sh` - attendu : tout passe, et
   la seconde application de la migration ne lève rien.
 - [ ] **Step 6 : commit** `Synchro live : publier les tables du compte et
   dédupliquer les notifications en base`.
@@ -197,18 +197,18 @@ export const RESYNC_AFTER_HIDDEN_MS = 30_000;
   - `stopLiveSync` : `removeChannel` appelé, statut `offline`, les handlers
     restent enregistrés (ils servent au prochain `start`).
   - `sans window` (SSR) : `startLiveSync` ne lève pas et n'ouvre rien.
-- [ ] **Step 2 : lancer** `bun test tests/liveSync.test.ts` — attendu : ÉCHEC
+- [ ] **Step 2 : lancer** `bun test tests/liveSync.test.ts` - attendu : ÉCHEC
   (module absent).
 - [ ] **Step 3 : implémenter** `liveSync.ts`. Registre `Map<LiveTable,
   Set<handler>>` au niveau du module (indépendant du canal) ; écouteurs
   `visibilitychange`, `online`, `offline` posés au `start`, retirés au `stop` ;
   chaque handler appelé dans un `try/catch` (`console.error`). En-tête en
   français : rôle, pourquoi un seul canal, pourquoi relire plutôt que rejouer.
-- [ ] **Step 4 : lancer** `bun test tests/liveSync.test.ts` — attendu : PASS.
+- [ ] **Step 4 : lancer** `bun test tests/liveSync.test.ts` - attendu : PASS.
 - [ ] **Step 5 : commit** `Synchro live : moyeu unique des changements par
   compte`.
 
-### Task 3 : hooks et montage — un seul canal pour toute l'app
+### Task 3 : hooks et montage - un seul canal pour toute l'app
 
 **Files :**
 - Create : `src/app/hooks/useLiveSync.ts`, `src/app/hooks/useLiveTable.ts`
@@ -219,10 +219,10 @@ export const RESYNC_AFTER_HIDDEN_MS = 30_000;
 **Interfaces :**
 - Consumes : `startLiveSync`, `stopLiveSync`, `onTable`, `onResync` (Task 2).
 - Produces :
-  - `useLiveSync(userId: string | undefined): void` — `startLiveSync` quand
+  - `useLiveSync(userId: string | undefined): void` - `startLiveSync` quand
     l'id est là, `stopLiveSync` au nettoyage.
   - `useLiveTable(table: LiveTable, onChange: () => void, opts?: { debounceMs?: number; enabled?: boolean }): void`
-    — rafales regroupées (défaut 150 ms), `onChange` lu par ref, appelé aussi
+    - rafales regroupées (défaut 150 ms), `onChange` lu par ref, appelé aussi
     sur `onResync` ; `enabled: false` n'abonne rien.
   - `useRealtimeTable`, `useRealtimeProfile`, `useRealtimeTrades` : **mêmes
     signatures**, plus aucun `supabase.channel` (passent par `onTable`).
@@ -230,13 +230,13 @@ export const RESYNC_AFTER_HIDDEN_MS = 30_000;
 - [ ] **Step 1 : écrire le test de source** `un seul canal Realtime dans
   l'app` : sous `src/app`, `supabase.channel(` n'apparaît que dans
   `store/liveSync.ts` (utiliser `readSource` de `tests/helpers/source`).
-- [ ] **Step 2 : lancer** le test — attendu : ÉCHEC (trois occurrences dans les
+- [ ] **Step 2 : lancer** le test - attendu : ÉCHEC (trois occurrences dans les
   hooks existants).
 - [ ] **Step 3 : implémenter** les deux nouveaux hooks, réécrire les trois
   existants sur `onTable` (même logique de patch du cache React Query pour
   `useRealtimeTrades`, même filtre de compte), monter `useLiveSync(user?.id)`
   dans `App.tsx` juste avant `useRealtimeTrades`.
-- [ ] **Step 4 : lancer** `bun test tests/liveSync.test.ts tests/appMountedOnce.test.ts tests/eagerBundle.test.ts` — attendu : PASS.
+- [ ] **Step 4 : lancer** `bun test tests/liveSync.test.ts tests/appMountedOnce.test.ts tests/eagerBundle.test.ts` - attendu : PASS.
 - [ ] **Step 5 : commit** `Synchro live : un seul canal pour toute l'app`.
 
 ### Task 4 : le profil en une ligne, un cache, zéro requête en plus
@@ -291,14 +291,14 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
   - `les règles diffusent tv-rules-updated` : `wireProfileRowLive()`, puis
     changement `profiles` avec de nouvelles `trading_rules` → un événement avec
     les règles analysées ; sans changement des règles → aucun événement.
-- [ ] **Step 2 : lancer** `bun test tests/profileRow.test.ts` — attendu : ÉCHEC.
+- [ ] **Step 2 : lancer** `bun test tests/profileRow.test.ts` - attendu : ÉCHEC.
 - [ ] **Step 3 : implémenter** `profileRow.ts` (`select("*")`, promesse
   mémorisée par utilisateur et retirée en cas d'échec, carte des colonnes en
   attente avec compteur par colonne), puis convertir les lecteurs et
   écrivains. Garder les replis existants (`loadJarvisProfile` local,
   `loadChecklistConfig` silencieux). Brancher `wireProfileRowLive()` dans
   `useLiveSync`.
-- [ ] **Step 4 : lancer** `bun test tests/profileRow.test.ts tests/store.test.ts tests/sessionPurge.test.ts tests/onboardingPlan.test.ts` — attendu : PASS.
+- [ ] **Step 4 : lancer** `bun test tests/profileRow.test.ts tests/store.test.ts tests/sessionPurge.test.ts tests/onboardingPlan.test.ts` - attendu : PASS.
 - [ ] **Step 5 : commit** `Synchro live : profil lu une fois, mis à jour en
   direct`.
 
@@ -326,13 +326,13 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 - [ ] **Step 1 : écrire le test de source** `les écrans du profil sont
   branchés` : chacun des fichiers listés ci-dessus contient
   `useLiveTable("profiles"`.
-- [ ] **Step 2 : lancer** — attendu : ÉCHEC.
+- [ ] **Step 2 : lancer** - attendu : ÉCHEC.
 - [ ] **Step 3 : brancher.** Lecture seule : `reload` rappelle le même `load*`
   que l'effet de montage (le cache répond, aucune requête). **Éditeurs** :
   `reload` ne s'applique que si l'éditeur n'a pas de modification en attente
   (ref `dirty` vraie entre la frappe et la fin de l'enregistrement débouncé) ;
-  sinon il est ignoré — la sauvegarde locale gagnera (dernière écriture).
-- [ ] **Step 4 : lancer** `bun test` (suite complète) — attendu : aucun nouvel
+  sinon il est ignoré - la sauvegarde locale gagnera (dernière écriture).
+- [ ] **Step 4 : lancer** `bun test` (suite complète) - attendu : aucun nouvel
   échec par rapport à la référence.
 - [ ] **Step 5 : commit** `Synchro live : règles, plan, soldes et profil Jarvis
   suivent tous les appareils`.
@@ -351,10 +351,10 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 - Produces :
   - `loadUserPrefs(userId)` rend toujours l'objet **courant** (plus l'objet figé
     au premier chargement).
-  - `replaceUserPrefs(userId: string, prefs: Record<string, unknown>): void` —
+  - `replaceUserPrefs(userId: string, prefs: Record<string, unknown>): void` -
     garde la valeur locale des clés en attente d'envoi.
   - `invalidateUserPrefs(userId?: string): void`
-  - `wireUserPrefsLive(): () => void` — appelé par `useLiveSync`.
+  - `wireUserPrefsLive(): () => void` - appelé par `useLiveSync`.
   - Événement `USER_PREFS_EVENT = "tv:user-prefs"` (`detail: { userId }`) émis
     après chaque remplacement distant.
 
@@ -368,13 +368,13 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
     un nouveau remplacement par A → A.
   - `une clé écrite ailleurs n'est pas perdue` (contrat existant conservé) :
     l'upsert envoie la fusion base + local.
-- [ ] **Step 2 : lancer** `bun test tests/userPrefs.test.ts` — attendu : ÉCHEC.
+- [ ] **Step 2 : lancer** `bun test tests/userPrefs.test.ts` - attendu : ÉCHEC.
 - [ ] **Step 3 : implémenter** (clés en attente suivies de `saveUserPref`
   jusqu'à la fin de l'`upsert`), appeler `wireUserPrefsLive()` dans
   `useLiveSync` à côté de `wireProfileRowLive()`, puis brancher les
   consommateurs sur `USER_PREFS_EVENT` (le calculateur ne recharge que si aucun
   champ n'est en cours de saisie, même règle `dirty` que Task 5).
-- [ ] **Step 4 : lancer** `bun test tests/userPrefs.test.ts` — attendu : PASS.
+- [ ] **Step 4 : lancer** `bun test tests/userPrefs.test.ts` - attendu : PASS.
 - [ ] **Step 5 : commit** `Synchro live : préférences du compte en direct`.
 
 ### Task 7 : notifications live, anti-doublon et popup partagé
@@ -388,12 +388,12 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 
 **Interfaces :**
 - Produces :
-  - `notificationDedupKey(n: AppNotification, today: string): string | null` —
+  - `notificationDedupKey(n: AppNotification, today: string): string | null` -
     `null` sans `data.dedupKey` ; règle codée (`data.codedRule`) → la clé telle
     quelle (elle porte déjà sa période, et le runner la tient déjà pour unique
     sur 45 jours) ; sinon `${today}:${clé}` (cadence quotidienne de
     l'engine).
-  - `persistNotification(n): Promise<boolean>` — `upsert` avec `dedup_key`,
+  - `persistNotification(n): Promise<boolean>` - `upsert` avec `dedup_key`,
     `{ onConflict: "user_id,dedup_key", ignoreDuplicates: true }` +
     `.select("id")` ; rend `true` si une ligne a été créée.
   - `notificationFromRow(row): AppNotification` (l'actuel `fromRow`, exporté).
@@ -411,7 +411,7 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
     dans `modules/notifications/policy.ts` (pur, dépendances injectées) et
     tester : `persist` → `false` ⇒ `open` jamais appelé ; `true` +
     `shouldInterrupt` ⇒ `open(n)` une fois ; `true` sans interruption ⇒ jamais.
-- [ ] **Step 2 : lancer** les deux fichiers — attendu : ÉCHEC.
+- [ ] **Step 2 : lancer** les deux fichiers - attendu : ÉCHEC.
 - [ ] **Step 3 : implémenter.** Puis :
   - `useUnreadCount` : **supprimer le sondage de 30 s**, `useLiveTable(
     "notifications", fetchCount)` ; garder l'écoute de `tv:notif-updated` et
@@ -421,7 +421,7 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
     `shouldInterrupt(notificationFromRow(row))` et dont l'id n'a pas déjà été
     ouvert sur cet onglet ⇒ `tv:open-notification` ; `UPDATE` avec `read_at`
     non nul pour l'id du popup ouvert ⇒ fermeture.
-- [ ] **Step 4 : lancer** `bun test tests/notificationPolicy.test.ts tests/notificationLive.test.ts` — attendu : PASS.
+- [ ] **Step 4 : lancer** `bun test tests/notificationPolicy.test.ts tests/notificationLive.test.ts` - attendu : PASS.
 - [ ] **Step 5 : commit** `Synchro live : notifications en direct, jamais en
   double, popup partagé`.
 
@@ -444,7 +444,7 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 
 **Interfaces :**
 - Produces : `pickActiveAccount(list: Account[], local: string | null, lastUsed: string | null): string | null`
-  — local valide d'abord, sinon dernier utilisé en base, sinon principal
+  - local valide d'abord, sinon dernier utilisé en base, sinon principal
   (`isDefault`), sinon premier, sinon `null`.
 
 - [ ] **Step 1 : écrire les tests** :
@@ -454,13 +454,13 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
     `src/app` (hors `store/liveSync.ts`) contient `useLiveTable("<table>"`,
     `onTable("<table>"` ou passe par un adaptateur nommé
     (`useRealtimeTrades` pour `trades`, `useRealtimeTable("missed_opportunities"`).
-- [ ] **Step 2 : lancer** — attendu : ÉCHEC.
+- [ ] **Step 2 : lancer** - attendu : ÉCHEC.
 - [ ] **Step 3 : implémenter.** `AccountContext` : `pickActiveAccount` au
   chargement (le local passe désormais **avant** la base : compte actif par
-  appareil) ; `useLiveTable("accounts", reloadList)` — si le compte actif a
+  appareil) ; `useLiveTable("accounts", reloadList)` - si le compte actif a
   disparu, `apply(uid, pickActiveAccount(…))`. Les autres consommateurs : un
   `useLiveTable` qui rappelle leur chargement existant.
-- [ ] **Step 4 : lancer** `bun test` (suite complète) — attendu : aucun nouvel
+- [ ] **Step 4 : lancer** `bun test` (suite complète) - attendu : aucun nouvel
   échec.
 - [ ] **Step 5 : commit** `Synchro live : comptes, objectifs, abonnement,
   broker, Jarvis et rapports en direct`.
@@ -475,20 +475,20 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 
 **Interfaces :**
 - Consumes : `getLiveStatus`, `subscribeLiveStatus` (Task 2).
-- Produces : `<LiveStatus />` — rien en `online` ; en `offline` ou
+- Produces : `<LiveStatus />` - rien en `online` ; en `offline` ou
   `connecting` depuis plus de 2 s : un libellé discret.
 
 - [ ] **Step 1 : charger** les skills `ui-design`, `theme`, `typography`,
   `motion`.
-- [ ] **Step 2 : ajouter les clés** `liveStatus.offline` = « You're offline —
+- [ ] **Step 2 : ajouter les clés** `liveStatus.offline` = « You're offline -
   your changes will sync when the connection is back » /
-  « Hors ligne — tes modifications partiront au retour du réseau » et
+  « Hors ligne - tes modifications partiront au retour du réseau » et
   `liveStatus.connecting` = « Reconnecting… » / « Reconnexion… ».
 - [ ] **Step 3 : implémenter** le composant (primitives `shared/ui`, tokens
   `--tv-*`, aucune ombre, aucun halo, apparition par une keyframe autorisée,
   `prefers-reduced-motion` respecté), monté une fois dans `App.tsx`, au-dessus
   de la barre mobile, sans recouvrir le bouton « Add trade ».
-- [ ] **Step 4 : lancer** `bun test` — attendu : aucun nouvel échec.
+- [ ] **Step 4 : lancer** `bun test` - attendu : aucun nouvel échec.
 - [ ] **Step 5 : commit** `Synchro live : indicateur hors ligne / reconnexion`.
 
 ### Task 10 : documentation, portes, base réelle, vérification à deux navigateurs
@@ -504,7 +504,7 @@ export function wireProfileRowLive(): () => void; // appelé par useLiveSync
 - [ ] **Step 1 : documenter**, puis lancer les portes : `bun run typecheck`,
   `bun run lint`, `bun run build`, `bun test`,
   `TZ=America/New_York bun test`, `TZ=Pacific/Auckland bun test`,
-  `bash scripts/test-sql.sh` — attendu : tout vert (ou, si le registre privé
+  `bash scripts/test-sql.sh` - attendu : tout vert (ou, si le registre privé
   bloque l'installation locale, CI verte sur la PR).
 - [ ] **Step 2 : commit + push** sur `claude/epic-mendel-hb3gts`, mettre à jour
   la description de [Amine2bxl/Trade-Vault#229](https://github.com/Amine2bxl/Trade-Vault/pull/229).

@@ -5,7 +5,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import { gateVerdict, type GateQuestion } from "./sessionPlan";
 
 /**
- * La porte d'entrée — l'interaction qui compte, au moment où elle compte.
+ * La porte d'entrée - l'interaction qui compte, au moment où elle compte.
  *
  * Les erreurs des journaux se jouent dans les secondes qui précèdent le clic :
  * entrée chassée, retournement de biais, stop serré « pour voir ». Une case

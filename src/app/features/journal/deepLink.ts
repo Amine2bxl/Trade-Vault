@@ -3,7 +3,7 @@ import { pathForPage } from "@/app/utils/pageUrl";
 import { decodeFilter, encodeFilter, type UnifiedFilter } from "@/app/trading/tradeFilter";
 
 /**
- * Deep-links TradeVault — le pont entre « un insight » et « la page filtrée ».
+ * Deep-links TradeVault - le pont entre « un insight » et « la page filtrée ».
  *
  * Le filtre unifié (`tradeFilter`) est sérialisé dans un query param `?f=…`,
  * compatible avec le routing existant `/journal`, `/analytics`… (`pageUrl.ts`).

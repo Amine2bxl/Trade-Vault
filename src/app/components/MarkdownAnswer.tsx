@@ -9,7 +9,7 @@ import { numericText } from "@/shared/ui/NumericText";
  * Ils étaient écrits en ligne dans le JSX : chaque rendu créait de nouvelles
  * fonctions, React y voyait de nouveaux types de composants et DÉMONTAIT puis
  * remontait toute la réponse. Pendant que la réponse de Jarvis s'écrit
- * (`TypedAnswer`), c'était trente fois par seconde — le fil saccadait.
+ * (`TypedAnswer`), c'était trente fois par seconde - le fil saccadait.
  */
 const PLUGINS = [remarkGfm];
 const COMPONENTS: Components = {
@@ -66,7 +66,7 @@ const COMPONENTS: Components = {
   hr: () => <hr className="border-white/[0.06] my-3" />,
 };
 
-// Shared AI-answer renderer — Insights page and the floating AI Assistant both
+// Shared AI-answer renderer - Insights page and the floating AI Assistant both
 // use it so a Gemini response looks identical wherever it's shown.
 const MarkdownAnswer = memo(function MarkdownAnswer({ content }: { content: string }) {
   return (

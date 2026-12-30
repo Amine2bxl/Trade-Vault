@@ -1,67 +1,17 @@
 /**
- * Pricing — la vue « app » du catalogue d'offres.
+ * Pricing - la vue « app » du catalogue d'offres.
  *
- * Le catalogue lui-même vit dans `@/domain/plans` (partagé avec le serveur).
- * Ce module ajoute ce qui n'a de sens que dans l'interface : le formatage des
+ * Prix, plans et paliers se lisent dans `@/domain/plans`, et NULLE PART
+ * ailleurs : ce module redéfinissait `MONTHLY_EUR` sur l'ancien palier Pro, et
+ * la grille affichait 15 € à côté d'un paiement à 9 €. Il ne réexporte donc
+ * plus rien du catalogue. Il ajoute ce qui n'a de sens que dans l'interface : le formatage des
  * montants en euros, et la carte page → palier requis qui pose les cadenas.
  */
 
 import type { Page } from "../types";
 import { intlLocale } from "../i18n/locale";
 import type { Bi } from "@/domain/plans";
-import {
-  TIER_BY_ID,
-  CAPABILITY_TIER,
-  tierAtLeast,
-  yearlyFullPrice,
-  yearlyPerMonth,
-  yearlySaving,
-  type Capability,
-  type Tier,
-} from "@/domain/plans";
-
-export {
-  LIFETIME_EUR,
-  LIFETIME_PLAN,
-  LIFETIME_COPY,
-  TIERS,
-  TIER_BY_ID,
-  TIER_RANK,
-  PAID_TIERS,
-  CAPABILITY_TIER,
-  ACCOUNT_LIMIT,
-  tierOf,
-  intervalOf,
-  planId,
-  isPaidPlan,
-  planPrice,
-  tierAtLeast,
-  yearlyFullPrice,
-  yearlyPerMonth,
-  yearlySaving,
-  monthsFree,
-} from "@/domain/plans";
-export type {
-  Tier,
-  PaidTier,
-  Interval,
-  Plan,
-  PaidPlan,
-  Capability,
-  TierDef,
-  Bi,
-} from "@/domain/plans";
-
-/** L'offre de référence — celle mise en avant partout (Pro). */
-export const HEADLINE_TIER: Tier = "elite";
-
-// Anciens noms, conservés parce qu'ils décrivent bien l'offre de référence et
-// que la landing les lit directement.
-export const MONTHLY_EUR = TIER_BY_ID.pro.monthly;
-export const YEARLY_EUR = TIER_BY_ID.pro.yearly;
-export const YEARLY_FULL_PRICE = yearlyFullPrice("pro");
-export const YEARLY_PER_MONTH = yearlyPerMonth("pro");
-export const YEARLY_SAVING = yearlySaving("pro");
+import { CAPABILITY_TIER, tierAtLeast, type Capability, type Tier } from "@/domain/plans";
 
 /**
  * UN MONTANT EN EUROS, DANS LA LANGUE DE CELUI QUI LE LIT.
@@ -110,13 +60,13 @@ export function eur(n: number, lang?: string): string {
  *
  * Les pages absentes sont ouvertes à tout le monde : le journal, le tableau de
  * bord, le calendrier, les analyses, la checklist, le plan et le calculateur
- * restent gratuits pour toujours — c'est ce qui rend l'offre gratuite réellement
+ * restent gratuits pour toujours - c'est ce qui rend l'offre gratuite réellement
  * utilisable, et donc l'offre payante honnête.
  */
 export const PAGE_TIER: Partial<Record<Page, Tier>> = {
   // Analytics est GRATUIT depuis le 2026-11-15 (décision du propriétaire) :
   // voir ce qu'on fait (setups, heures, jours) installe l'habitude ; le
-  // payant garde le POURQUOI — erreurs chiffrées, Jarvis, projections.
+  // payant garde le POURQUOI - erreurs chiffrées, Jarvis, projections.
   mistakes: "pro",
   missed: "pro",
   goals: "pro",
@@ -195,8 +145,8 @@ export const PAGE_VALUE: Partial<Record<Page, { title: Bi; benefit: Bi }>> = {
   seasonality: {
     title: { fr: "Saisonnalité", en: "Seasonality" },
     benefit: {
-      fr: "Tes heures et tes jours rentables — et ceux à ne plus trader.",
-      en: "Your profitable hours and days — and the ones to stop trading.",
+      fr: "Tes mois forts et faibles, et ceux du marché que tu trades.",
+      en: "Your strong and weak months, next to the market you trade.",
     },
   },
 };

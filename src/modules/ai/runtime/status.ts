@@ -5,7 +5,7 @@ import { circuit } from "./circuit";
 import { metrics } from "./metrics";
 
 /**
- * Diagnostic runtime IA — réservé au développement.
+ * Diagnostic runtime IA - réservé au développement.
  *
  * Renvoie l'état des providers (disponible / circuit / cooldown), les métriques
  * du runtime, et la PRÉSENCE des clés (jamais leur contenu). Aucun secret, aucun
@@ -36,7 +36,7 @@ export const aiRuntimeStatus = createServerFn({ method: "GET" })
         };
       }),
       runtime: metrics.snapshot(),
-      // Présence des variables — JAMAIS leur valeur.
+      // Présence des variables - JAMAIS leur valeur.
       config: { present: ids.filter((id) => isProviderConfigured(id)) },
     };
   });

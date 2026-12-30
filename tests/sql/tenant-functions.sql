@@ -1,4 +1,4 @@
--- Fonctions privilégiées (lot 5) — `20261030220000_restrict_cross_tenant_functions.sql`.
+-- Fonctions privilégiées (lot 5) - `20261030220000_restrict_cross_tenant_functions.sql`.
 -- Un utilisateur connecté n'interroge que lui-même ; `anon` n'exécute rien ;
 -- les déclencheurs de quota fonctionnent toujours ; le service garde l'accès.
 
@@ -70,4 +70,4 @@ begin
   if v <> 'pro' then raise exception 'ASSERT: service should read B tier, got %', v; end if;
 end $$;
 
-\echo 'TENANT FUNCTIONS OK — lecture limitée à soi, anon exclu, quotas intacts'
+\echo 'TENANT FUNCTIONS OK - lecture limitée à soi, anon exclu, quotas intacts'

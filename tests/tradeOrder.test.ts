@@ -6,7 +6,7 @@ import type { Trade } from "../src/app/types";
 const t = (date: string, entryTime: string, exitTime = "23:59") =>
   ({ id: `${date}-${entryTime}`, date, entryTime, exitTime }) as Trade;
 
-describe("ordre du journal — date puis heure d'entrée, du plus récent au plus ancien", () => {
+describe("ordre du journal - date puis heure d'entrée, du plus récent au plus ancien", () => {
   test("le cas de référence", () => {
     const list = [
       t("2026-09-27", "09:20"),

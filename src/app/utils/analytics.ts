@@ -1,9 +1,9 @@
 /**
- * Analytics (GA4) — PRÊT, aucune donnée inventée.
+ * Analytics (GA4) - PRÊT, aucune donnée inventée.
  *
  * Pour activer : définir `VITE_GA4_MEASUREMENT_ID` (ex. "G-XXXXXXXXXX") dans
  * Vercel (Preview + Production), puis redéployer. Sans cette variable, rien
- * n'est injecté — le site ne charge AUCUN script analytics.
+ * n'est injecté - le site ne charge AUCUN script analytics.
  *
  * `import.meta.env.VITE_*` est inliné au build : l'ID n'est pas exposé côté
  * serveur inutilement, et un build sans l'ID ne contient pas le snippet.

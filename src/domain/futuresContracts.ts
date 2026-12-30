@@ -1,11 +1,11 @@
 /**
- * LES CONTRATS FUTURES — une seule fiche technique, partagée par le
+ * LES CONTRATS FUTURES - une seule fiche technique, partagée par le
  * calculateur de taille, la fenêtre d'ajout de trade et Jarvis.
  *
  * ── POURQUOI ICI ───────────────────────────────────────────────────────────
  * « Combien je risque avec 3 MNQ et un stop de 12 points ? » est la question
  * la plus concrète qu'un trader NQ pose à Jarvis. Sans fiche partagée, le
- * modèle faisait la multiplication de tête — exactement ce que le produit
+ * modèle faisait la multiplication de tête - exactement ce que le produit
  * interdit (un chiffre inventé a l'aplomb d'un vrai), et la validation des
  * chiffres le signalait ensuite comme « non vérifié ». Le calcul vit donc dans
  * un module PUR, testé, et Jarvis le lit par l'outil `get_contract_math`.
@@ -134,6 +134,19 @@ export function futuresSpecFor(raw: string): FuturesSpec | null {
     if (/^([12]|[FGHJKMNQUVXZ]\d{1,2}|[A-Z]{3}\d{2,4})$/.test(rest)) return FUTURES_SPECS[root];
   }
   return null;
+}
+
+/**
+ * Le MARCHÉ d'un symbole, pour regrouper les statistiques : « MNQZ5 »,
+ * « MNQH6 » et « CME_MINI:MNQ1! » sont un seul marché, « EUR/USD » et
+ * « EURUSD » aussi. Le symbole enregistré, lui, ne change pas : la détection de
+ * doublons à l'import compte dessus. `null` si le trade n'en a pas.
+ */
+export function marketOf(raw: string | null | undefined): string | null {
+  const spec = futuresSpecFor(raw ?? "");
+  if (spec) return spec.symbol;
+  const s = (raw ?? "").toUpperCase();
+  return s.slice(s.lastIndexOf(":") + 1).replace(/[\s/_-]/g, "") || null;
 }
 
 export interface ContractsResult {

@@ -14,12 +14,12 @@ export type { EntitlementRow };
 // per-request `context.supabase` (RLS-scoped to the caller) + `userId` are
 // available. It enforces two things:
 //
-//   1. an active entitlement — a paid plan, or a signup trial still running;
+//   1. an active entitlement - a paid plan, or a signup trial still running;
 //   2. a per-user hourly rate limit on AI calls (atomic fixed-window in SQL).
 //
 // The entitlement check FAILS CLOSED: if the DB cannot be read, the user is
 // denied access rather than silently let through. This is a hard business
-// requirement — the paywall must never be bypassable during an outage.
+// requirement - the paywall must never be bypassable during an outage.
 // The rate-limit check (cost/abuse protection, not a paywall) still fails
 // open: a transient RPC failure lets the request through.
 // The matching migration adds `ai_rate_limits` + `consume_ai_quota`.
@@ -29,7 +29,7 @@ const RATE_LIMIT_PER_HOUR = Number(process.env.AI_RATE_LIMIT_PER_HOUR ?? "60");
 // Monetization switch. While the product is in free early access, entitlement
 // enforcement stays OFF: every authenticated user gets full AI access. The
 // rate limit below still runs (it is abuse/cost protection, not a paywall).
-// Flip AI_REQUIRE_PRO="true" — one env var, zero code change — to turn on paid
+// Flip AI_REQUIRE_PRO="true" - one env var, zero code change - to turn on paid
 // gating when subscriptions launch.
 const REQUIRE_PRO = process.env.AI_REQUIRE_PRO === "true";
 
@@ -45,7 +45,7 @@ class ProRequiredError extends Error {
 /** Thrown when the caller exceeds their hourly AI quota. */
 class RateLimitError extends Error {
   constructor() {
-    super("RATE_LIMITED: too many AI requests in a short window — please wait a moment.");
+    super("RATE_LIMITED: too many AI requests in a short window - please wait a moment.");
     this.name = "RateLimitError";
   }
 }
@@ -70,9 +70,9 @@ class DailyQuotaError extends Error {
 const ENTITLEMENT_COLS = "plan, status, source, trial_ends_at, current_period_end";
 
 /**
- * LES TROIS GARDES IA — une seule fabrique, pour qu'aucune ne diverge.
+ * LES TROIS GARDES IA - une seule fabrique, pour qu'aucune ne diverge.
  *
- * `entitlement` : exiger un abonnement payant actif (ou un essai) — seulement
+ * `entitlement` : exiger un abonnement payant actif (ou un essai) - seulement
  * quand `AI_REQUIRE_PRO` est activé.
  * `daily` : décompter le quota QUOTIDIEN du palier (3 / 20 / illimité).
  *
@@ -80,7 +80,7 @@ const ENTITLEMENT_COLS = "plan, status, source, trial_ends_at, current_period_en
  * L'offre gratuite INCLUT Jarvis (« Jarvis 3 fois par jour », `LIMITS.free`).
  * Or `askCoach` passait par la garde payante : dès `AI_REQUIRE_PRO=true`, un
  * compte gratuit était refusé (`PRO_REQUIRED`) avant même d'atteindre son quota
- * de 3 — et le client affichait « Something went wrong ». Jarvis est donc gardé
+ * de 3 - et le client affichait « Something went wrong ». Jarvis est donc gardé
  * par le QUOTA du palier, pas par l'abonnement.
  */
 function accessGuard(opts: { entitlement: boolean; daily: boolean; hourly?: boolean }) {
@@ -94,7 +94,7 @@ function accessGuard(opts: { entitlement: boolean; daily: boolean; hourly?: bool
       //
       // Lue SYSTÉMATIQUEMENT, et plus seulement quand le paywall est actif : le
       // quota quotidien de Jarvis dépend du PALIER, et le palier vient de cette
-      // ligne. Une lecture sur clé primaire indexée, une par appel IA — négligeable
+      // ligne. Une lecture sur clé primaire indexée, une par appel IA - négligeable
       // devant l'appel modèle qui suit.
       //
       // … sauf pour une garde qui n'en a l'usage ni pour l'entitlement ni pour
@@ -121,19 +121,19 @@ function accessGuard(opts: { entitlement: boolean; daily: boolean; hourly?: bool
 
       // ── 3) Quota QUOTIDIEN par palier ───────────────────────────────────────
       //
-      // 3 requêtes/jour en gratuit, 20 en Pro, aucune limite en Elite — les
+      // 3 requêtes/jour en gratuit, 20 en Pro, aucune limite en Elite - les
       // chiffres viennent du catalogue (`domain/plans.ts`), donc changer l'offre
       // ne demande aucune modification ici.
       //
       // Ce quota était compté dans `localStorage` et nulle part ailleurs : un
       // `localStorage.clear()` le remettait à zéro, et le serveur autorisait de
-      // toute façon 60 appels PAR HEURE quel que soit le palier — soit 1 440 par
+      // toute façon 60 appels PAR HEURE quel que soit le palier - soit 1 440 par
       // jour pour un compte gratuit censé en avoir 3.
       //
       // POURQUOI IL SUIT `REQUIRE_PRO`. Ce quota fait partie de l'OFFRE, pas de
       // la protection anti-abus : c'est lui qui différencie le gratuit du Pro.
-      // Pendant l'accès anticipé gratuit — la décision produit en vigueur, que
-      // ce travail ne remet pas en cause — l'offre n'est pas vendue, donc elle
+      // Pendant l'accès anticipé gratuit - la décision produit en vigueur, que
+      // ce travail ne remet pas en cause - l'offre n'est pas vendue, donc elle
       // n'est pas appliquée. Le plafond horaire ci-dessous, lui, tourne toujours.
       // Basculer `AI_REQUIRE_PRO` active les deux d'un coup, ce qui est
       // exactement ce que le README promet.
@@ -150,7 +150,7 @@ function accessGuard(opts: { entitlement: boolean; daily: boolean; hourly?: bool
       // ── 4) Plafond horaire anti-abus ────────────────────────────────────────
       //
       // Toujours actif, indépendant de l'offre : il protège le coût, pas le
-      // revenu. Échoue OUVERT — un incident sur le compteur ne doit pas priver
+      // revenu. Échoue OUVERT - un incident sur le compteur ne doit pas priver
       // d'IA un utilisateur qui n'a rien demandé.
       if (hourly) {
         const withinHourly = await consumeQuota(supabase, "hourly", RATE_LIMIT_PER_HOUR, 3_600);
@@ -175,7 +175,7 @@ export const requireJarvisAccess = accessGuard({ entitlement: false, daily: true
  * réponse et décomptait un jeton horaire avant même de savoir qu'elle était
  * désactivée (`AI_MEMORY_EXTRACTION`, éteinte par défaut) : une question en
  * coûtait deux, et le plafond réel de Jarvis tombait de moitié. Le jeton est
- * maintenant pris par le handler, uniquement quand un appel modèle va partir —
+ * maintenant pris par le handler, uniquement quand un appel modèle va partir -
  * voir `enforceHourlyAiQuota`.
  */
 export const requireJarvisSideAccess = accessGuard({
@@ -197,7 +197,7 @@ export async function enforceHourlyAiQuota(supabase: unknown): Promise<void> {
 /**
  * Consomme un jeton de quota dans une fenêtre fixe.
  *
- * Rend `true` (autorisé), `false` (refusé) ou `null` (INDÉTERMINÉ — le
+ * Rend `true` (autorisé), `false` (refusé) ou `null` (INDÉTERMINÉ - le
  * compteur n'a pas pu être interrogé). Les trois cas sont distincts à dessein :
  * c'est l'appelant qui décide si l'indétermination vaut « laisse passer » ou
  * « refuse », et cette décision n'est pas la même pour un quota commercial et
@@ -205,7 +205,7 @@ export async function enforceHourlyAiQuota(supabase: unknown): Promise<void> {
  *
  * La portée (`scope`) sépare les compteurs : sans elle, la fenêtre quotidienne
  * et la fenêtre horaire tombent sur le même `window_start` à minuit UTC et
- * partagent une ligne — chacune épuisant l'autre.
+ * partagent une ligne - chacune épuisant l'autre.
  */
 async function consumeQuota(
   supabase: unknown,
@@ -227,7 +227,7 @@ async function consumeQuota(
 }
 
 /**
- * LES OUTILS DE COMPTE DU PALIER PRO — synchro broker, transferts, recalibrage.
+ * LES OUTILS DE COMPTE DU PALIER PRO - synchro broker, transferts, recalibrage.
  *
  * Distincte des gardes IA ci-dessus : ni quota ni plafond horaire, seulement le
  * palier, et TOUJOURS appliquée (elle ne suit pas `AI_REQUIRE_PRO`, qui ne

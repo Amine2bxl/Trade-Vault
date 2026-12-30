@@ -7,7 +7,7 @@ import {
   readArchivedMonthlyReport,
 } from "../src/domain/monthlyReport";
 
-describe("archived monthly reports — quantitative method compatibility", () => {
+describe("archived monthly reports - quantitative method compatibility", () => {
   const current = buildMonthlyReport("2026-07", [], [], 25000);
 
   it("marks freshly calculated snapshots with a method version", () => {

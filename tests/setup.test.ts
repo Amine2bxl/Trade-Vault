@@ -16,7 +16,7 @@ describe("test runner", () => {
  *
  * `bun test` implémente plus de matchers que les définitions de types fournies
  * n'en déclarent. `expect(x).toEndWith("…")` s'exécute donc parfaitement en
- * local — les tests passent, tout est vert — et `tsc --noEmit` échoue en CI
+ * local - les tests passent, tout est vert - et `tsc --noEmit` échoue en CI
  * avec « Property 'toEndWith' does not exist on type 'Matchers<string>' ».
  *
  * C'est arrivé DEUX FOIS dans ce dépôt. Le mode d'échec est particulièrement
@@ -54,7 +54,7 @@ describe("les tests compilent aussi", () => {
     expect(fautifs).toEqual([]);
   });
 
-  test("la liste est bien consultée — le garde-fou attrape ce qu'il annonce", () => {
+  test("la liste est bien consultée - le garde-fou attrape ce qu'il annonce", () => {
     // Sans cette vérification, une faute de frappe dans la liste rendrait le
     // test ci-dessus vert pour toujours, sur un dépôt qu'il ne protège plus.
     const faux = `expect(x).${MATCHERS_NON_TYPÉS[0]}("y")`;

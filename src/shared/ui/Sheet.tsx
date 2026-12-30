@@ -1,10 +1,11 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./cn";
+import { isTopOverlay, pushOverlay } from "./overlayStack";
 import { type } from "./tokens";
 
 /**
- * Sheet — LE PANNEAU QUI ENTRE PAR UN BORD.
+ * Sheet - LE PANNEAU QUI ENTRE PAR UN BORD.
  *
  * `Modal` coupe la tâche : elle se pose au centre, assombrit tout, et attend
  * une réponse. C'est la bonne forme pour une confirmation ou un formulaire de
@@ -13,7 +14,7 @@ import { type } from "./tokens";
  * Ce n'en est PAS une pour des réglages qu'on ajuste en regardant le résultat
  * changer. Une feuille entre par la droite (desktop) ou par le bas (mobile),
  * garde le contenu visible et lisible derrière elle, et se ferme d'un geste.
- * Le voile est volontairement léger — il désigne le panneau, il ne cache pas
+ * Le voile est volontairement léger - il désigne le panneau, il ne cache pas
  * ce qu'on est en train de régler.
  *
  * Elle emprunte à `Modal` tout ce qui est de l'accessibilité et rien d'autre :
@@ -42,10 +43,14 @@ export function Sheet({
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
 
+  // À part de l'effet du clavier, qui se relance avec `onClose` : la feuille ne
+  // doit pas repasser au-dessus d'une fenêtre ouverte depuis elle.
+  useEffect(() => (open ? pushOverlay(panelRef) : undefined), [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && isTopOverlay(panelRef)) onClose();
     };
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;

@@ -5,13 +5,13 @@ import { aiRuntimeProbe } from "@/modules/ai/runtime/probe";
 import { aiTelemetryStats } from "@/modules/ai/runtime/telemetry-stats";
 
 /**
- * Page de diagnostic interne — réservée aux administrateurs.
+ * Page de diagnostic interne - réservée aux administrateurs.
  *
  * CE QUI PROTÈGE CETTE PAGE N'EST PAS CETTE PAGE. Les trois server functions
  * qu'elle appelle exigent chacune, côté serveur, une adresse listée dans
  * `ADMIN_EMAILS` (`backend/require-admin.ts`). Un visiteur qui ouvre l'URL
  * n'obtient donc rien, et un attaquant qui appelle directement les server
- * functions n'obtient rien non plus — c'était le vrai trou : la page était
+ * functions n'obtient rien non plus - c'était le vrai trou : la page était
  * seulement « non liée » et `noindex`, ce qui ne protège rien.
  *
  * L'écran ci-dessous ne fait que REFLÉTER ce refus proprement, au lieu
@@ -98,7 +98,7 @@ function DevAiPage() {
   };
 
   // Refus du serveur : un écran net, aucune donnée, aucun bouton d'action. On
-  // ne dit pas « connecte-toi avec la bonne adresse » — cette page ne doit pas
+  // ne dit pas « connecte-toi avec la bonne adresse » - cette page ne doit pas
   // renseigner sur l'existence d'une liste d'administrateurs.
   if (forbidden) {
     return (
@@ -126,7 +126,7 @@ function DevAiPage() {
             J
           </span>
           <div className="flex-1">
-            <h1 className="text-sm font-bold text-white">AI Runtime — Diagnostic</h1>
+            <h1 className="text-sm font-bold text-white">AI Runtime - Diagnostic</h1>
             <p className="text-xs text-slate-500">
               Réservé au développement · aucune clé exposée · bouton « Tester » = mini appel IA réel
             </p>
@@ -152,7 +152,7 @@ function DevAiPage() {
             </h2>
             {!telemetry.available ? (
               <div className="mt-2 rounded-2xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs text-amber-300">
-                Table <code>ai_agent_runs</code> introuvable — migration non appliquée. Aucun
+                Table <code>ai_agent_runs</code> introuvable - migration non appliquée. Aucun
                 chiffre n'est affiché plutôt que des zéros trompeurs.
               </div>
             ) : telemetry.total === 0 ? (
@@ -267,7 +267,7 @@ function DevAiPage() {
                     <button
                       onClick={() => test(p.id)}
                       disabled={testing !== null}
-                      className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-3 py-1.5 text-xs font-bold text-cyan-300 hover:bg-cyan-500/20 disabled:opacity-50"
+                      className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-50"
                     >
                       {testing === p.id ? "Test…" : "Tester"}
                     </button>
@@ -282,17 +282,17 @@ function DevAiPage() {
                 className={
                   "mt-2 rounded-2xl border px-4 py-3 text-sm " +
                   (r.ok
-                    ? "border-emerald-500/25 bg-emerald-500/[0.06] text-emerald-200"
+                    ? "border-white/12 bg-white/[0.04] text-white"
                     : "border-red-500/25 bg-red-500/[0.06] text-red-300")
                 }
               >
                 {r.ok ? (
                   <>
-                    ✅ {id} répond — {r.model} · {(r.latencyMs / 1000).toFixed(2)}s · « {r.text} »
+                    ✅ {id} répond - {r.model} · {(r.latencyMs / 1000).toFixed(2)}s · « {r.text} »
                   </>
                 ) : (
                   <>
-                    ❌ {id} : {r.error?.type} — {r.error?.technicalMessage}
+                    ❌ {id} : {r.error?.type} - {r.error?.technicalMessage}
                   </>
                 )}
               </div>
@@ -319,11 +319,11 @@ function DevAiPage() {
               <span className="text-slate-500">Requêtes</span>
               <span className="tv-figure text-white">{status.runtime.requests}</span>
               <span className="text-slate-500">Dernier provider utilisé</span>
-              <span className="text-white">{status.runtime.lastUsedProvider ?? "—"}</span>
+              <span className="text-white">{status.runtime.lastUsedProvider ?? "-"}</span>
               <span className="text-slate-500">Dernier fallback</span>
-              <span className="text-white">{status.runtime.lastFallbackReason ?? "—"}</span>
+              <span className="text-white">{status.runtime.lastFallbackReason ?? "-"}</span>
               <span className="text-slate-500">Dernière erreur</span>
-              <span className="text-white">{status.runtime.lastError ?? "—"}</span>
+              <span className="text-white">{status.runtime.lastError ?? "-"}</span>
             </div>
           </>
         )}

@@ -7,7 +7,7 @@ import { todayLocalDate } from "@/shared/calendar-date";
 /**
  * Persistence adapter for the notifications table (see migration
  * 20260718*_engines_foundation.sql). Injected into the engine at app
- * bootstrap — the engine itself never imports supabase.
+ * bootstrap - the engine itself never imports supabase.
  */
 
 /**
@@ -86,7 +86,7 @@ export function notificationFromRow(r: NotificationRow): AppNotification {
     url: r.url ?? undefined,
     severity: r.severity as AppNotification["severity"],
     channels: ["dashboard"],
-    // La catégorie est dérivée du kind côté client (pas de colonne en base) —
+    // La catégorie est dérivée du kind côté client (pas de colonne en base) -
     // un seul point de vérité, aucune migration requise.
     category: categoryOf(
       r.kind as AppNotification["kind"],
@@ -104,7 +104,7 @@ export function notificationFromRow(r: NotificationRow): AppNotification {
  * L'ancien chargement prenait les 50 dernières lignes, lues ou non. Le badge,
  * lui, comptait toutes les non lues en base : il affichait « 99+ » pendant que
  * la page en montrait douze, et « tout marquer comme lu » ne touchait que ces
- * douze — le badge ne redescendait jamais. Les deux lisent maintenant le même
+ * douze - le badge ne redescendait jamais. Les deux lisent maintenant le même
  * ensemble.
  */
 export async function loadNotifications(
@@ -134,7 +134,7 @@ export async function loadNotifications(
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-/** Marque d'un coup une liste de notifications — une requête, pas N. */
+/** Marque d'un coup une liste de notifications - une requête, pas N. */
 export async function markNotificationsRead(userId: string, ids: string[]): Promise<void> {
   if (ids.length === 0) return;
   const now = new Date().toISOString();
@@ -183,14 +183,14 @@ export async function loadRecentDedupKeys(userId: string, days = 45): Promise<Se
 }
 
 /**
- * L'entretien de la boîte — une fois par jour et par appareil :
+ * L'entretien de la boîte - une fois par jour et par appareil :
  * archive les non lues expirées et les doublons (voir `planArchive`), purge
  * l'historique lu de plus de 90 jours.
  */
 export async function maintainNotifications(userId: string): Promise<number> {
   const { data, error } = await supabase
     .from("notifications")
-    .select("id, kind, title, body, created_at, read_at")
+    .select("id, kind, title, body, data, created_at, read_at")
     .eq("user_id", userId)
     .is("read_at", null)
     .limit(2000);
@@ -201,6 +201,7 @@ export async function maintainNotifications(userId: string): Promise<number> {
       kind: r.kind as AppNotification["kind"],
       title: r.title,
       body: r.body,
+      data: (r.data ?? undefined) as AppNotification["data"],
       createdAt: r.created_at,
       readAt: r.read_at,
     })),

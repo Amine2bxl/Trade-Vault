@@ -6,7 +6,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * `handleCheckout` est un handler HTTP qui parle à Stripe et à Supabase : il ne
  * s'exécute pas ici. Mais l'essentiel de sa correction N'EST PAS dans ce qu'il
- * calcule — c'est dans l'ORDRE dans lequel il agit. Réserver après avoir donné
+ * calcule - c'est dans l'ORDRE dans lequel il agit. Réserver après avoir donné
  * l'accès, c'est un `max_uses` inopérant ; ne pas rendre la réservation quand
  * Stripe échoue, c'est un code à durée limitée grignoté par les pannes réseau.
  * Aucun typecheck et aucun test unitaire ne voit ces deux inversions.
@@ -25,7 +25,7 @@ const idx = (haystack: string, needle: string): number => {
 };
 
 describe("l'API PostgREST réellement disponible", () => {
-  test("aucun appel à `.onConflict()` ou `.ignore()` — ces méthodes n'existent pas", () => {
+  test("aucun appel à `.onConflict()` ou `.ignore()` - ces méthodes n'existent pas", () => {
     // Le bug d'origine, et le seul du dépôt : `postgrest-js` v2 n'expose
     // `onConflict` que comme OPTION d'`upsert`, jamais comme méthode chaînée.
     // TypeScript ne l'a pas vu parce que le client est typé `any`. Ce test est
@@ -49,7 +49,7 @@ describe("l'API PostgREST réellement disponible", () => {
   });
 });
 
-describe("parcours influenceur — accès permanent sans paiement", () => {
+describe("parcours influenceur - accès permanent sans paiement", () => {
   const branch = BILLING.slice(
     idx(BILLING, 'if (app.status === "granted")'),
     idx(BILLING, 'if (app.status === "discount")'),
@@ -57,7 +57,7 @@ describe("parcours influenceur — accès permanent sans paiement", () => {
 
   test("l'usage est RÉSERVÉ avant que l'accès ne soit ouvert", () => {
     // Réserver après, c'est découvrir que le code est épuisé une fois l'accès
-    // déjà donné — il n'y a alors plus rien à refuser.
+    // déjà donné - il n'y a alors plus rien à refuser.
     expect(idx(branch, "reservePromoRedemption")).toBeLessThan(idx(branch, "grantPromoAccess"));
   });
 
@@ -100,7 +100,7 @@ describe("parcours réduction communauté", () => {
   });
 });
 
-describe("openCheckoutSession — un seul constructeur de session", () => {
+describe("openCheckoutSession - un seul constructeur de session", () => {
   test("les métadonnées d'attribution sont TOUJOURS posées", () => {
     // C'est la seule chose que le webhook a pour rattacher l'abonnement à un
     // compte. Il y avait deux constructeurs de session et ils avaient déjà
@@ -149,7 +149,7 @@ describe("openCheckoutSession — un seul constructeur de session", () => {
   });
 });
 
-describe("webhooks — robustesse aux rejeux", () => {
+describe("webhooks - robustesse aux rejeux", () => {
   test("plus aucun `update().eq(user_id)` pour projeter un abonnement", () => {
     // Un `update` sans ligne cible répond « succès » : c'était la perte
     // silencieuse d'un paiement.
@@ -162,21 +162,20 @@ describe("webhooks — robustesse aux rejeux", () => {
     expect(BILLING).toContain('skipped: "out-of-order event"');
   });
 
-  test("un échec de traitement RETIRE la marque d'idempotence", () => {
-    // Sinon la retransmission du fournisseur est dédoublonnée comme « déjà
-    // traitée » et l'événement — un abonnement payé — est perdu pour toujours.
+  test("la marque d'idempotence n'est écrite qu'à un endroit, APRÈS le traitement", () => {
+    // Posée avant, un serveur arrêté en plein traitement laissait un paiement
+    // « déjà traité » que personne n'avait traité. Le comportement - arrêt,
+    // échec, rejeu - est vérifié pour chaque fournisseur dans
+    // `paymentWebhooks.test.ts`.
     const CRYPTO = read("../src/backend/crypto-pay.server.ts");
-    for (const [name, source, provider] of [
-      ["stripe", BILLING, '"stripe"'],
-      ["coinbase", CRYPTO, '"coinbase"'],
-    ] as const) {
-      const catchBlock = source.slice(idx(source, "} catch (e) {"));
-      expect(catchBlock, `${name}: la marque doit être retirée`).toContain(
-        '.from("processed_webhook_events")',
-      );
-      expect(catchBlock).toContain(".delete()");
-      expect(catchBlock).toContain(provider);
-    }
+    expect(BILLING).toContain('return processWebhookOnce(sb, "stripe", event.id,');
+    expect(CRYPTO).toContain('return processWebhookOnce(sb, "coinbase", event.id,');
+    expect(CRYPTO).not.toContain('processed_webhook_events")');
+    const once = BILLING.slice(idx(BILLING, "export async function processWebhookOnce"));
+    expect(idx(once, "res = await work();")).toBeLessThan(
+      idx(once, ".insert({ provider, event_id: eventId })"),
+    );
+    expect(BILLING.match(/\.insert\(\{ provider, event_id/g) ?? []).toHaveLength(1);
   });
 
   test("crypto : une charge déjà créditée n'ajoute pas une seconde période", () => {
@@ -219,16 +218,20 @@ describe("expiration des périodes payées", () => {
 
   test("le balayage d'expiration est PAGINÉ", () => {
     // Une requête sans borne est tronquée en silence par `db.max_rows` : passé
-    // le plafond, des abonnements échus resteraient `active` indéfiniment —
+    // le plafond, des abonnements échus resteraient `active` indéfiniment -
     // exactement le défaut que ce balayage existe pour corriger.
     expect(LIFECYCLE).toContain("EXPIRY_PAGE");
-    expect(LIFECYCLE).toContain(".range(scanned, scanned + EXPIRY_PAGE - 1)");
+    // La page suivante repart après les lignes RESTÉES en place : celles qu'on
+    // vient de fermer ont quitté le filtre, les compter en sautait autant.
+    // Vérifié sur 1 200 accès dans `cronTasks.test.ts`.
+    expect(LIFECYCLE).toContain(".range(kept, kept + EXPIRY_PAGE - 1)");
   });
 
   test("les envois d'e-mails de cycle de vie sont bornés explicitement", () => {
     // Ce qui déborde d'un passage part au suivant : les fenêtres de relance
-    // durent plusieurs jours et `email_log` empêche tout doublon.
+    // durent plusieurs jours et `email_log` empêche tout doublon. Quatre sortes :
+    // bienvenue manquée, premier trade, fin d'essai, relance.
     expect(LIFECYCLE).toContain("const EMAIL_BATCH = 200;");
-    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(2);
+    expect(LIFECYCLE.match(/\.limit\(EMAIL_BATCH\)/g) ?? []).toHaveLength(4);
   });
 });
