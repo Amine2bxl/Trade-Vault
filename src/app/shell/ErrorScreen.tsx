@@ -40,7 +40,10 @@ const COPY = {
   fr: {
     label: "Erreur",
     "404": ["Cette page n'existe pas", "Le lien est peut-être ancien, ou l'adresse mal tapée."],
-    "500": ["Un problème est survenu", "Tes données sont intactes. Réessaie, ou reviens à TradeVault."],
+    "500": [
+      "Un problème est survenu",
+      "Tes données sont intactes. Réessaie, ou reviens à TradeVault.",
+    ],
     offlineLabel: "Hors ligne",
     offline: ["Tu es hors ligne", "Tes données sont intactes. La page se recharge dès ton retour."],
     retry: "Réessayer",

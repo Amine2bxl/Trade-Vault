@@ -174,7 +174,10 @@ async function photographier(sortie) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ language: dit("en", "fr") }),
   });
-  const navigateur = await chromium.launch();
+  // `PW_CHANNEL=chrome` : utilise le Chrome installe (sans telecharger Chromium).
+  const navigateur = await chromium.launch(
+    process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {},
+  );
   const encodeur = await navigateur.newPage();
   const encoder = async (png, nom, w) => {
     const url = await encodeur.evaluate(

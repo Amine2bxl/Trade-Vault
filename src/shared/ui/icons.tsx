@@ -1,4 +1,5 @@
-/* eslint-disable react-refresh/only-export-components - Catalogue de pictogrammes partagé. */
+/* Catalogue de pictogrammes partagé. */
+/* eslint-disable react-refresh/only-export-components */
 import * as P from "@phosphor-icons/react";
 import { adapt } from "./iconAdapter";
 import { ArrowRight, Clock } from "./iconsPublic";
