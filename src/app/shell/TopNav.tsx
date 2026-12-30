@@ -1,12 +1,14 @@
-import { memo, useEffect, useMemo } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
+import type { MouseEvent as ReactMouseEvent } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
-import { Plus } from "@/shared/ui/icons";
+import { Check, Plus, SlidersHorizontal } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/Button";
 import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
+import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
-import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
-import { PAGE_META, SECTION_META } from "./navigation";
+import { HIDDEN_PAGES, PAGES, SECTIONS, UNSECTIONED_PAGES } from "../types";
+import { PAGE_META, SECTION_META, sectionForPage } from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useT } from "../i18n/LanguageContext";
 import {
@@ -19,8 +21,9 @@ import {
 } from "@/shared/currency";
 import { JarvisMark } from "@/shared/ui/JarvisMark";
 import AccountSwitcher from "./AccountSwitcher";
-import TopNavDock from "./TopNavDock";
 import TopNavDockTools from "./TopNavDockTools";
+import { readNavPages, writeNavPages } from "./navPages";
+import { PILL_NAV_STYLE } from "../public/landing/pillTheme";
 import "./TopAccount.css";
 
 interface TopNavProps {
@@ -34,30 +37,126 @@ function swapInstantly(apply: () => void) {
   apply();
 }
 
-/* LA BARRE DU HAUT - dépouillée.
-   Gauche : la marque et la bascule % / devise. Centre : le dock de toutes
-   les pages (D-030). Droite :
-   recherche, chiffres masqués, boîte de réception, l'action unique et le
-   compte (qui porte Réglages, Apparence et Profil).
+/* LA BARRE DU HAUT - la barre de la vitrine, dans l'app.
+   Gauche : la marque et la bascule % / devise. Centre : les pilules de TOUTES
+   les pages (PillNav de la vitrine : remplissage au survol, point qui glisse,
+   même tuile graphite que les CTA « Add trade » / « Log in »), et le bouton
+   qui ajoute ou retire des pages. Droite : les outils (recherche, boîte de
+   réception, apparence, compte, réglages, musique) et l'action unique.
 
-   Téléphone : la même barre, et la SEULE. Le compte actif prend la place du
-   mot TradeVault et de la bascule, Jarvis rejoint les outils ; Réglages, Apparence
-   et Profil sont dans le menu de l'avatar. Deux barres se superposaient,
-   chacune avec sa cloche.
-
-   Retirés : les deux panneaux « Séance » et « Marché » (leurs pages vivent
-   déjà dans les espaces Préparation et Analyse), le bouton Apparence (dans le
-   menu du compte) et les raccourcis en double. Moins de portes, toutes les
-   pages restent à un survol ou un ⌘K. */
+   Le stockage local garde la sélection (`tv:nav-pages`) ; sans sélection,
+   la barre montre toutes les pages de TradeVault. Une jauge d'argent au bas
+   de la barre suit la lecture de la page, comme sur la vitrine. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const unit = useMoneyUnit();
   useCurrency();
   const symbol = currencySymbol();
 
+  const [navPages, setNavPages] = useState<Page[]>(() => readNavPages());
+  const [customOpen, setCustomOpen] = useState(false);
+  const customRef = useRef<HTMLDivElement>(null);
+
+  // La jauge de lecture : le conteneur qui défile dans l'app est `.app-main`.
+  const jaugeRef = useRef<HTMLDivElement>(null);
+  const seuilRef = useRef<boolean | null>(null);
+  const [collee, setCollee] = useState(false);
+
+  useEffect(() => {
+    const scroller = document.querySelector<HTMLElement>(".app-main");
+    if (!scroller) return undefined;
+    let raf = 0;
+    const ecrire = () => {
+      raf = 0;
+      const y = scroller.scrollTop;
+      const max = scroller.scrollHeight - scroller.clientHeight;
+      if (jaugeRef.current) {
+        jaugeRef.current.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
+      }
+      const seuil = y > 10;
+      if (seuil !== seuilRef.current) {
+        seuilRef.current = seuil;
+        setCollee(seuil);
+      }
+    };
+    const auDefilement = () => {
+      if (!raf) raf = requestAnimationFrame(ecrire);
+    };
+    ecrire();
+    scroller.addEventListener("scroll", auDefilement, { passive: true });
+    window.addEventListener("resize", auDefilement);
+    return () => {
+      cancelAnimationFrame(raf);
+      scroller.removeEventListener("scroll", auDefilement);
+      window.removeEventListener("resize", auDefilement);
+    };
+  }, []);
+
+  // Le panneau de personnalisation : ferme au clic dehors ou sur Échap.
+  useEffect(() => {
+    if (!customOpen) return undefined;
+    const onDown = (event: PointerEvent) => {
+      if (!customRef.current?.contains(event.target as Node)) setCustomOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCustomOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown, true);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [customOpen]);
+
   const pick = (p: Page) => {
     preloadPage(p);
     setPage(p);
+  };
+
+  /* ── La personnalisation de la barre : ajouter / retirer une page ─────── */
+  const togglePage = (p: Page) => {
+    setNavPages((current) => {
+      const has = current.includes(p);
+      if (has && current.length === 1) return current;
+      const next = has ? current.filter((x) => x !== p) : [...current, p];
+      const ordered = PAGES.filter((x) => next.includes(x));
+      writeNavPages(ordered);
+      return ordered;
+    });
+  };
+  const showAllPages = () => {
+    const all = [...PAGES];
+    writeNavPages(all);
+    setNavPages(all);
+  };
+
+  // Les pages proposées par le groupe de personnalisation, par espace.
+  const groups = useMemo(
+    () => [
+      ...SECTIONS.map((s) => ({
+        id: s.id as string,
+        label: t(SECTION_META[s.id].labelKey),
+        pages: [...s.pages] as Page[],
+      })),
+      { id: "autres", label: t("nav.others"), pages: [...UNSECTIONED_PAGES] },
+    ],
+    [t],
+  );
+
+  // Les pilules de la barre : les pages choisies, avec leur icône et leur nom.
+  const pillItems: PillNavItem[] = useMemo(
+    () =>
+      navPages.map((p) => {
+        const { labelKey, icon: Icon } = PAGE_META[p];
+        return { label: t(labelKey), href: `#${p}`, icon: <Icon aria-hidden /> };
+      }),
+    [navPages, t],
+  );
+  const onPillClick = (_item: PillNavItem, index: number, event: ReactMouseEvent<HTMLElement>) => {
+    event.preventDefault();
+    const target = navPages[index];
+    if (target) pick(target);
   };
 
   // Les pages proposées par la loupe : toutes les destinations visibles,
@@ -66,11 +165,11 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
     () =>
       PAGES.filter((p) => !HIDDEN_PAGES.includes(p)).map((p) => {
         const Icon = PAGE_META[p].icon;
-        const section = SECTIONS.find((s) => (s.pages as readonly Page[]).includes(p));
+        const section = sectionForPage(p);
         return {
           id: p,
           title: t(PAGE_META[p].labelKey),
-          group: section ? t(SECTION_META[section.id].labelKey) : undefined,
+          group: section ? t(SECTION_META[section].labelKey) : undefined,
           keywords: [p],
           icon: <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />,
         };
@@ -91,7 +190,10 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
   };
 
   return (
-    <header className="top-nav relative z-[var(--tv-z-nav)] shrink-0">
+    <header
+      className="top-nav relative z-[var(--tv-z-nav)] shrink-0"
+      data-collee={collee ? "oui" : undefined}
+    >
       <div className="top-nav-wrap tv-frame flex h-[50px] items-center gap-3 md:h-[54px]">
         <div className="top-nav-start">
           <button
@@ -137,7 +239,79 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
         </div>
 
         <div className="top-nav-center">
-          <TopNavDock page={page} setPage={setPage} />
+          <div className="top-nav-pills">
+            <PillNav
+              items={pillItems}
+              activeHref={`#${page}`}
+              onItemClick={onPillClick}
+              theme="dark"
+              size="sm"
+              surface="none"
+              itemStyle="pill"
+              hoverEffect="fill"
+              indicator="dot"
+              collapse="never"
+              ariaLabel={t("nav.groupNavigate")}
+              style={PILL_NAV_STYLE}
+            />
+          </div>
+
+          <div className="top-nav-custom" ref={customRef}>
+            <button
+              type="button"
+              className="top-nav-customize"
+              aria-label={t("nav.customize")}
+              title={t("nav.customize")}
+              aria-haspopup="dialog"
+              aria-expanded={customOpen}
+              onClick={() => setCustomOpen((v) => !v)}
+            >
+              <SlidersHorizontal className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />
+            </button>
+            {customOpen && (
+              <div
+                className="top-nav-custom-pop"
+                role="dialog"
+                aria-label={t("nav.customizeTitle")}
+              >
+                <div className="top-nav-custom-head">
+                  <span className="top-nav-custom-title">{t("nav.customizeTitle")}</span>
+                  <button type="button" className="top-nav-custom-reset" onClick={showAllPages}>
+                    {t("nav.showAll")}
+                  </button>
+                </div>
+                <p className="top-nav-custom-hint">{t("nav.customizeHint")}</p>
+                <div className="top-nav-custom-scroll">
+                  {groups.map((g) => (
+                    <div key={g.id} className="top-nav-custom-group">
+                      <div className="top-nav-custom-group-label">{g.label}</div>
+                      {g.pages.map((p) => {
+                        const on = navPages.includes(p);
+                        const { labelKey, icon: Icon } = PAGE_META[p];
+                        return (
+                          <button
+                            key={p}
+                            type="button"
+                            role="menuitemcheckbox"
+                            aria-checked={on}
+                            className="top-nav-custom-row"
+                            data-on={on ? "oui" : undefined}
+                            onClick={() => togglePage(p)}
+                          >
+                            <span className="top-nav-custom-check" aria-hidden>
+                              {on && <Check className="h-[12px] w-[12px]" strokeWidth={2.4} />}
+                            </span>
+                            <Icon className="h-[15px] w-[15px]" strokeWidth={1.8} aria-hidden />
+                            <span className="top-nav-custom-name">{t(labelKey)}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className="top-nav-right">
@@ -172,6 +346,9 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
             <span className="top-nav-cta-label">{t("common.addTrade")}</span>
           </Button>
         </div>
+      </div>
+      <div className="top-nav-jauge" aria-hidden="true">
+        <div ref={jaugeRef} className="top-nav-jauge-fil" />
       </div>
     </header>
   );

@@ -8,5 +8,5 @@ import type { CSSProperties } from "react";
 export const PILL_NAV_STYLE = {
   "--pn-tile": "linear-gradient(180deg, #24262b 0%, #15161a 100%)",
   "--pn-tile-rim":
-    "inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 10px -4px rgba(0, 0, 0, 0.7)",
+    "inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 4px 10px -4px rgba(0, 0, 0, 0.7)",
 } as CSSProperties;
