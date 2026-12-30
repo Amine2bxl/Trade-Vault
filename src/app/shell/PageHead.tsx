@@ -20,12 +20,10 @@ import { useT } from "../i18n/LanguageContext";
 const QUIET_TITLE = new Set<Page>(["dashboard", "insights"]);
 export default function PageHead({
   page,
-  setPage,
   actions,
   lead,
 }: {
   page: Page;
-  setPage: (p: Page) => void;
   actions: ReactNode;
   lead: ReactNode;
 }) {
@@ -51,4 +49,3 @@ export default function PageHead({
     </>
   );
 }
-
