@@ -152,6 +152,13 @@ Même statut pour l'ingestion des plateformes de backtest
 d'extension dont seule l'empreinte est en base, dont chaque écriture passe par
 une fonction SQL qui revérifie la propriété.
 
+Spotify (client seulement, `src/shared/spotify.ts`) : `VITE_SPOTIFY_CLIENT_ID`
+est le Client ID public d'une app Spotify Developer. La connexion utilise OAuth
+Authorization Code + PKCE, sans secret côté serveur. Aucun Client ID = bouton
+inactif. Déclarer l'adresse de retour exacte dans le dashboard Spotify :
+`<origine>/settings` (production, alias de PR Vercel, `http://127.0.0.1:8080/settings`
+en dev). La section vit dans Réglages → Compte (`SpotifySection.tsx`).
+
 ## 8. Authentification Google
 
 Google ne redirige jamais vers l'app, mais vers Supabase :

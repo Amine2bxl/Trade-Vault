@@ -45,6 +45,7 @@ import {
 import AccountsManager from "./AccountsManager";
 import AccountLedger from "./AccountLedger";
 import ConnectedPlatforms from "./ConnectedPlatforms";
+import SpotifySection from "./SpotifySection";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import RecalibrateAccountModal from "./RecalibrateAccountModal";
@@ -125,7 +126,11 @@ export default function Settings({
   // désormais les plateformes connectées).
   const [pane, setPane] = useState<PaneId>(() => {
     if (typeof window === "undefined") return "general";
-    const p = new URLSearchParams(window.location.search).get("pane");
+    const params = new URLSearchParams(window.location.search);
+    // Retour de connexion Spotify (`?code=…&state=…`) : ouvrir Compte, où vit
+    // la section qui échange le code et affiche l'état connecté.
+    if (params.has("code") && params.has("state")) return "account";
+    const p = params.get("pane");
     if (p === "platforms") return "account";
     if (p === "danger") return "data";
     if (p === "data" || p === "notifications" || p === "account") return p;
@@ -149,6 +154,8 @@ export default function Settings({
         "chrome",
         "optimizer",
         "plateforme",
+        t("spotify.title"),
+        "spotify",
       ),
       prefs: match(
         t("settings.preferences"),
@@ -452,6 +459,7 @@ export default function Settings({
               </section>
               <AccountLedger trades={trades} />
               <ConnectedPlatforms />
+              <SpotifySection />
             </div>
           )}
 

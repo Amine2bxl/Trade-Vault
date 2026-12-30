@@ -3485,6 +3485,17 @@ const en = {
   "links.plan": "Trading plan",
   "links.capture": "Original capture",
   "links.related": "Related",
+  "spotify.title": "Spotify",
+  "spotify.connect": "Connect Spotify",
+  "spotify.connectHint": "Sign in with your Spotify account",
+  "spotify.connecting": "Connecting to Spotify…",
+  "spotify.connectedAs": "Connected as {name}",
+  "spotify.account": "Spotify account",
+  "spotify.connectedHint": "Your Spotify account is connected",
+  "spotify.disconnect": "Disconnect",
+  "spotify.connectedToast": "Spotify connected",
+  "spotify.disconnectedToast": "Disconnected from Spotify",
+  "spotify.failedToast": "Spotify connection failed. Try again.",
 };
 
 // The English dict above is the source of truth and the runtime fallback —

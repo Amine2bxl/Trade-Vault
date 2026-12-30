@@ -3437,6 +3437,17 @@ const fr: Dict = {
   "links.plan": "Plan de trading",
   "links.capture": "Capture d'origine",
   "links.related": "Liens associés",
+  "spotify.title": "Spotify",
+  "spotify.connect": "Connecter Spotify",
+  "spotify.connectHint": "Connecte-toi avec ton compte Spotify",
+  "spotify.connecting": "Connexion à Spotify…",
+  "spotify.connectedAs": "Connecté en tant que {name}",
+  "spotify.account": "compte Spotify",
+  "spotify.connectedHint": "Ton compte Spotify est connecté",
+  "spotify.disconnect": "Déconnecter",
+  "spotify.connectedToast": "Spotify connecté",
+  "spotify.disconnectedToast": "Déconnecté de Spotify",
+  "spotify.failedToast": "La connexion Spotify a échoué. Réessaie.",
 };
 
 export default fr;
