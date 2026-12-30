@@ -13,8 +13,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Search,
-  Lightbulb,
-  Flame,
 } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -469,117 +467,112 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
           }
         />
       ) : (
-        <div className="tv-missed-workspace grid items-start gap-5 lg:grid-cols-[300px_minmax(0,1fr)] lg:items-stretch lg:gap-6">
-          {/* ── LA SYNTHÈSE : le coût de l'hésitation, en chiffre héros ──────
-              « +13.7 R laissés sur la table » est ce qui fait de cette page un
-              argument et non un carnet. Dessous, le même chiffre mois par mois,
-              puis les deux cases qui le contextualisent (n et moyenne). */}
-          <aside className="tv-missed-aside animate-fade-in-up min-h-0 space-y-3 lg:overflow-y-auto">
-            <section className="tv-missed-hero">
+        <div className="tv-missed-page">
+          {/* ── LA SYNTHÈSE, EN BANDEAU OUVERT ────────────────────────────────
+              Plus de colonne à gauche qui laisse un vide : le coût de
+              l'hésitation, ses six derniers mois, la fuite principale et les
+              deux repères tiennent sur une seule bande, à plat. */}
+          <section className="tv-missed-overview animate-fade-in-up">
+            <div className="tv-missed-total">
               <p className="tv-set-hero-eyebrow">{t("missed.totalMissed")}</p>
               <div className="tv-missed-hero-figure">
                 {summary.totalR > 0 ? "+" : ""}
                 {summary.totalR.toFixed(1)}
                 <span>R</span>
               </div>
-              <p className="text-xs text-slate-500">
+              <p className="tv-missed-counted">
                 {fill(t("missed.countedOf"), { n: summary.counted, total: summary.count })}
               </p>
-              <div className="tv-missed-bars" role="group" aria-label={t("missed.byMonth")}>
-                {months.map((mo, i) => {
-                  const selected = monthFilter === mo.key;
-                  return (
-                    <button
-                      key={mo.key}
-                      type="button"
-                      className="tv-missed-bar-col"
-                      data-active={selected}
-                      aria-pressed={selected}
-                      disabled={mo.n === 0}
-                      title={`${mo.label} · +${mo.r.toFixed(1)}R · ${mo.n}`}
-                      onClick={() => setMonthFilter((cur) => (cur === mo.key ? "all" : mo.key))}
-                    >
-                      <span className="tv-missed-bar-value">
-                        {mo.r > 0 ? `+${mo.r.toFixed(1)}` : ""}
-                      </span>
-                      <span className="tv-missed-bar-track">
-                        <span
-                          className="tv-missed-bar"
-                          data-on={selected || (monthFilter === "all" && i === months.length - 1)}
-                          style={{
-                            height:
-                              maxMonthR > 0 && mo.r > 0
-                                ? `${Math.max(6, (mo.r / maxMonthR) * 100)}%`
-                                : "0%",
-                          }}
-                        />
-                      </span>
-                      <span className="tv-missed-bar-label">{mo.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
+            </div>
 
-            {/* La fuite principale : la raison qui a laissé le plus de R sur
-                la table, avec sa part du total. Un chiffre, un coupable. */}
-            {topLeak.top && (
-              <section className="tv-missed-leak">
-                <div className="flex items-center gap-2">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-lg bg-[rgb(var(--tv-accent-rgb)/0.14)] text-[var(--tv-highlight)]">
-                    <Flame className="h-3.5 w-3.5" aria-hidden />
-                  </span>
+            <div className="tv-missed-bars" role="group" aria-label={t("missed.byMonth")}>
+              {months.map((mo) => {
+                const selected = monthFilter === mo.key;
+                return (
+                  <button
+                    key={mo.key}
+                    type="button"
+                    className="tv-missed-bar-col"
+                    data-active={selected}
+                    aria-pressed={selected}
+                    disabled={mo.n === 0}
+                    title={`${mo.label} · +${mo.r.toFixed(1)}R · ${mo.n}`}
+                    onClick={() => setMonthFilter((cur) => (cur === mo.key ? "all" : mo.key))}
+                  >
+                    <span className="tv-missed-bar-value">
+                      {mo.r > 0 ? `+${mo.r.toFixed(1)}` : ""}
+                    </span>
+                    <span className="tv-missed-bar-track">
+                      <span
+                        className="tv-missed-bar"
+                        data-on={selected}
+                        style={{
+                          height:
+                            maxMonthR > 0 && mo.r > 0
+                              ? `${Math.max(6, (mo.r / maxMonthR) * 100)}%`
+                              : "0%",
+                        }}
+                      />
+                    </span>
+                    <span className="tv-missed-bar-label">{mo.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="tv-missed-side">
+              {topLeak.top && (
+                <div className="tv-missed-leak-inline">
                   <span className="tv-label text-slate-400">{t("missed.topLeak")}</span>
-                </div>
-                <div className="mt-2.5 flex items-baseline justify-between gap-3">
-                  <span className="truncate text-sm font-semibold text-slate-100">
-                    {topLeak.top.label}
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="truncate text-sm font-semibold text-slate-100">
+                      {topLeak.top.label}
+                    </span>
+                    <span className="tv-figure shrink-0 text-emerald-400">
+                      +{topLeak.top.r.toFixed(1)}R
+                    </span>
+                  </div>
+                  <span className="tv-missed-leak-bar" aria-hidden>
+                    <span style={{ width: `${Math.round(topLeak.share * 100)}%` }} />
                   </span>
-                  <span className="tv-figure shrink-0 text-emerald-400">
-                    +{topLeak.top.r.toFixed(1)}R
-                  </span>
+                  <div className="mt-1 flex items-center justify-between gap-3">
+                    <p className="text-[11px] leading-relaxed text-slate-500">
+                      {fill(t("missed.topLeakSub"), {
+                        pct: Math.round(topLeak.share * 100),
+                        n: topLeak.top.n,
+                      })}
+                    </p>
+                    {topLeak.top.key !== "other" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setQuery("");
+                          setMonthFilter("all");
+                          setFavoritesOnly(false);
+                          setReasonFilter(
+                            topLeak.top!.key as "all" | (typeof MISSED_REASONS)[number],
+                          );
+                        }}
+                        className="btn-fill btn-subtle tv-missed-leak-cta"
+                      >
+                        {t("missed.seeLeak")}
+                        <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+                      </button>
+                    )}
+                  </div>
                 </div>
-                <span className="tv-missed-leak-bar" aria-hidden>
-                  <span style={{ width: `${Math.round(topLeak.share * 100)}%` }} />
-                </span>
-                <div className="mt-1.5 flex items-end justify-between gap-3">
-                  <p className="text-[11px] leading-relaxed text-slate-500">
-                    {fill(t("missed.topLeakSub"), {
-                      pct: Math.round(topLeak.share * 100),
-                      n: topLeak.top.n,
-                    })}
-                  </p>
-                  {topLeak.top.key !== "other" && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setQuery("");
-                        setMonthFilter("all");
-                        setFavoritesOnly(false);
-                        setReasonFilter(
-                          topLeak.top!.key as "all" | (typeof MISSED_REASONS)[number],
-                        );
-                      }}
-                      className="btn-fill btn-subtle tv-missed-leak-cta"
-                    >
-                      {t("missed.seeLeak")}
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                    </button>
-                  )}
-                </div>
-              </section>
-            )}
+              )}
+              <KpiGrid cols={2}>
+                <MissedTile label={t("missed.logged")} value={String(summary.count)} />
+                <MissedTile label={t("missed.avgMissed")} value={`${summary.avgR.toFixed(1)}R`} />
+              </KpiGrid>
+            </div>
+          </section>
 
-            <KpiGrid cols={2}>
-              <MissedTile label={t("missed.logged")} value={String(summary.count)} />
-              <MissedTile label={t("missed.avgMissed")} value={`${summary.avgR.toFixed(1)}R`} />
-            </KpiGrid>
-          </aside>
-
-          {/* ── LE FLUX : un mois, une liste groupée ─────────────────────────
-              Même anatomie que les réglages : plaque à grand rayon, rangées
-              séparées par un filet rentré, rien d'imbriqué. */}
-          <div className="tv-missed-board animate-fade-in-up stagger-2 flex min-h-0 min-w-0 flex-col">
+          {/* ── LE FLUX : des cartes par mois, la page qui défile ─────────────
+              Plus de cadre à hauteur fixe ni de filets entre les lignes :
+              chaque setup est une carte discrète, séparée par de l'espace. */}
+          <section className="tv-missed-main animate-fade-in-up stagger-2 min-w-0">
             <div className="tv-missed-board-head">
               <div className="tv-missed-tools">
                 <div className="relative min-w-[180px] flex-1">
@@ -643,7 +636,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                   : fill(t("missed.resultsAll"), { n: items.length })}
               </p>
             </div>
-            <div ref={listRef} className="tv-missed-scroll min-h-0 flex-1 overflow-y-auto">
+            <div ref={listRef} className="tv-missed-scroll">
               {groups.length === 0 && (
                 <div className="tv-missed-empty flex flex-col items-center gap-3 px-4 py-10 text-center">
                   <p className="text-xs text-slate-500">
@@ -660,7 +653,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                 </div>
               )}
               {groups.map((g) => (
-                <section key={g.key} className="space-y-2.5">
+                <section key={g.key} className="tv-missed-group">
                   <div className="tv-missed-month">
                     <span className="truncate">{g.label}</span>
                     <span className="tv-figure shrink-0">
@@ -712,12 +705,6 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                                       ? ` · ${m.reasonNotTaken}`
                                       : ""}
                                 </span>
-                                {m.lessonLearned && (
-                                  <span className="tv-missed-preview">
-                                    <Lightbulb className="h-3 w-3 shrink-0" aria-hidden />
-                                    <span className="min-w-0 truncate">{m.lessonLearned}</span>
-                                  </span>
-                                )}
                               </div>
                             </div>
 
@@ -880,7 +867,7 @@ export default function MissedOpportunities({ demo = false }: { demo?: boolean }
                 </div>
               </nav>
             )}
-          </div>
+          </section>
         </div>
       )}
 
