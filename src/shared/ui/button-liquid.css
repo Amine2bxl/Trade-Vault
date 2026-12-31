@@ -1,16 +1,18 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   LA DA DES BOUTONS - une seule tuile graphite, alignée sur PillNav.
+   LA DA DES BOUTONS - une seule tuile sombre, celle de la bascule % / $.
 
-   Tous les CTA de l'application partagent la matière des pilules de
-   navigation :
-     • une tuile graphite `#24262b → #15161a` ;
-     • un filet très discret (8 % de blanc) et une arête haute à 13 % ;
+   Tous les CTA de l'application partagent la matière de la bascule % / $
+   et de la barre du haut (`--tv-tile-*`, `TopAccount.css`, avec les mêmes
+   valeurs en repli) :
+     • une tuile sombre `#0d0e10 → #08090a`, un petit dégradé vertical ;
+     • un filet très discret (8 % de blanc) et une arête haute à 8 % ;
      • du texte clair, une forme de rectangle adouci (10 px) ;
      • aucune bordure blanche épaisse, aucun éclat métallique lourd.
 
    Les nuances gardent leur rôle sans changer de famille :
      • primary / entry / top-nav / dashboard-add : la tuile de référence ;
-     • accent : la même, un souffle plus claire ;
+     • accent : la même, un cran plus claire (graphite `#24262b → #15161a`),
+       comme le segment coché de la bascule ;
      • ghost / subtle : la même, un cran plus sourde ;
      • danger : rouge plein, même relief discret.
 
@@ -32,18 +34,11 @@
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add,
 .btn-primary.top-nav-cta {
-  --btn-body: linear-gradient(180deg, #24262b 0%, #15161a 100%);
-  --btn-body-hover: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  --btn-body-active: linear-gradient(180deg, #1e2024 0%, #111214 100%);
-  --btn-sheen: linear-gradient(
-    112deg,
-    #fff0 34%,
-    rgb(255 255 255 / 0.05) 46%,
-    rgb(255 255 255 / 0.012) 54%,
-    #fff0 66%
-  );
+  --btn-body: var(--tv-tile-body, linear-gradient(180deg, #0d0e10 0%, #08090a 100%));
+  --btn-body-hover: var(--tv-tile-body-hover, linear-gradient(180deg, #16181c 0%, #0d0e11 100%));
+  --btn-body-active: var(--tv-tile-body-press, linear-gradient(180deg, #090a0b 0%, #050506 100%));
   --btn-edge: rgb(255 255 255 / 0.08);
-  --btn-top: rgb(255 255 255 / 0.13);
+  --btn-top: rgb(255 255 255 / 0.08);
   --btn-halo: rgb(255 255 255 / 0.07);
   --mx: 50%;
   --my: 0%;
@@ -52,16 +47,14 @@
   overflow: hidden;
   border: 1px solid var(--btn-edge);
   border-radius: 10px;
-  background:
-    var(--btn-sheen) padding-box,
-    var(--btn-body) padding-box;
+  background: var(--btn-body) padding-box;
   color: #f4f4f5;
   font-weight: 600;
   letter-spacing: -0.005em;
   text-shadow: none;
   box-shadow:
     inset 0 1px 0 var(--btn-top),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
   translate: 0 0;
   scale: 1;
   transition-property: translate, scale, box-shadow, border-color, color, filter, opacity;
@@ -69,11 +62,12 @@
   transition-timing-function: var(--tv-ease), var(--tv-ease), ease, ease, ease, ease, ease;
 }
 
-/* ── Accent : même famille, un souffle plus claire ──────────────────────── */
+/* ── Accent : la même famille, le cran graphite du segment coché ────────── */
 .btn-accent {
-  --btn-body: linear-gradient(180deg, #2b2e34 0%, #191b1f 100%);
-  --btn-body-hover: linear-gradient(180deg, #32363d 0%, #1e2024 100%);
-  --btn-body-active: linear-gradient(180deg, #23262b 0%, #141619 100%);
+  --btn-body: var(--tv-tile-active, linear-gradient(180deg, #24262b 0%, #15161a 100%));
+  --btn-body-hover: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  --btn-body-active: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  --btn-top: rgb(255 255 255 / 0.13);
 }
 
 /* ── Graphite : ghost (annuler, secondaire) et subtle (action de page) ──── */
@@ -105,17 +99,19 @@
 
 /* ── Remplissage d'action (pastilles, envois, CTA d'onboarding) ─────────── */
 .tv-accent-fill {
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  background: var(--tv-tile-body, linear-gradient(180deg, #0d0e10 0%, #08090a 100%));
   color: #f4f4f5;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid var(--tv-tile-edge, rgb(255 255 255 / 0.08));
   font-weight: 600;
   text-shadow: none;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  box-shadow: var(
+    --tv-tile-shadow,
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6)
+  );
 }
 .tv-accent-fill:hover {
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  background: var(--tv-tile-body-hover, linear-gradient(180deg, #16181c 0%, #0d0e11 100%));
   border-color: rgb(255 255 255 / 0.14);
 }
 
