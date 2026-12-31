@@ -1,3 +1,28 @@
+/* ══ L'ARRIVÉE DES CARTES - une seule vague, propre et courte.
+   Toute la bibliothèque est montrée d'un coup (aucun bouton « afficher
+   plus ») : chaque carte monte de 8 px et fond en 420 ms, avec 35 ms d'écart
+   entre deux cartes, plafonné à douze crans pour que la fin de la grille
+   n'attende jamais. Les lignes sans capture suivent la même vague. */
+@keyframes lib-item-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.lib-item {
+  animation: lib-item-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lib-item {
+    animation: none;
+  }
+}
+
 /* ══ LES CAPTURES (D-042) ══ les trades sans image, en lignes. */
 .lib-list {
   overflow: hidden;

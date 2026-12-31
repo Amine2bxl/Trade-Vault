@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from "react";
-import type { MouseEvent as ReactMouseEvent } from "react";
+import type { CSSProperties, MouseEvent as ReactMouseEvent } from "react";
 import { radioKeys } from "@/shared/ui/radioKeys";
 import { Check, Plus, SlidersHorizontal } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui/Button";
@@ -7,7 +7,7 @@ import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import { PillNav, type PillNavItem } from "@/shared/ui/PillNav";
 import "@/shared/ui/liquid-glass.css";
 import type { Page } from "../types";
-import { HIDDEN_PAGES, PAGES, SECTIONS, UNSECTIONED_PAGES } from "../types";
+import { HIDDEN_PAGES, PAGES, SECTIONS } from "../types";
 import { PAGE_META, SECTION_META, sectionForPage } from "./navigation";
 import { preloadPage } from "./pageModules";
 import { useT } from "../i18n/LanguageContext";
@@ -22,7 +22,7 @@ import {
 import { JarvisMark } from "@/shared/ui/JarvisMark";
 import AccountSwitcher from "./AccountSwitcher";
 import TopNavDockTools from "./TopNavDockTools";
-import { readNavPages, writeNavPages } from "./navPages";
+import { ALL_NAV_PAGES, readNavPages, writeNavPages } from "./navPages";
 import { PILL_NAV_STYLE } from "../public/landing/pillTheme";
 import "./TopAccount.css";
 
@@ -37,16 +37,28 @@ function swapInstantly(apply: () => void) {
   apply();
 }
 
-/* LA BARRE DU HAUT - la barre de la vitrine, dans l'app.
-   Gauche : la marque et la bascule % / devise. Centre : les pilules de TOUTES
-   les pages (PillNav de la vitrine : remplissage au survol, point qui glisse,
-   même tuile graphite que les CTA « Add trade » / « Log in »), et le bouton
-   qui ajoute ou retire des pages. Droite : les outils (recherche, boîte de
-   réception, apparence, compte, réglages, musique) et l'action unique.
+/* LA MATIÈRE DE LA BARRE - celle de la bascule % / $ (`--tv-tile-*`,
+   `TopAccount.css`) : un dégradé sombre, un filet à 8 %, une arête haute. Les
+   pilules reprennent les animations de la vitrine (remplissage au survol,
+   point qui glisse) et la page ouverte monte d'un cran, en graphite. */
+const APP_PILL_STYLE = {
+  ...PILL_NAV_STYLE,
+  "--pn-tile": "var(--tv-tile-body)",
+  "--pn-tile-rim": "var(--tv-tile-shadow)",
+} as CSSProperties;
 
-   Le stockage local garde la sélection (`tv:nav-pages`) ; sans sélection,
-   la barre montre toutes les pages de TradeVault. Une jauge d'argent au bas
-   de la barre suit la lecture de la page, comme sur la vitrine. */
+/* LA BARRE DU HAUT - la barre de la vitrine, dans l'app.
+   Gauche : la marque et la bascule % / devise. Centre : les pilules des PAGES
+   D'APP (PillNav de la vitrine : remplissage au survol, point qui glisse,
+   même tuile sombre que la bascule % / $), et le bouton qui ajoute ou retire
+   des pages. Droite : le dock (recherche, boîte de réception, apparence,
+   compte, réglages, musique) et le CTA « Add trade ».
+
+   Les réglages, le profil, l'apparence, l'abonnement et Brokers ne sont pas
+   dans la barre : ils vivent déjà dans le dock et le menu du compte. Le
+   stockage local garde la sélection (`tv:nav-pages`) ; sans sélection, la
+   barre montre toutes les pages d'app. Une jauge d'argent au bas de la barre
+   suit la lecture de la page, comme sur la vitrine. */
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const unit = useMoneyUnit();
@@ -120,27 +132,26 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
       const has = current.includes(p);
       if (has && current.length === 1) return current;
       const next = has ? current.filter((x) => x !== p) : [...current, p];
-      const ordered = PAGES.filter((x) => next.includes(x));
+      const ordered = ALL_NAV_PAGES.filter((x) => next.includes(x));
       writeNavPages(ordered);
       return ordered;
     });
   };
   const showAllPages = () => {
-    const all = [...PAGES];
+    const all = [...ALL_NAV_PAGES];
     writeNavPages(all);
     setNavPages(all);
   };
 
-  // Les pages proposées par le groupe de personnalisation, par espace.
+  // Les pages proposées par la personnalisation : les espaces de travail
+  // seulement, jamais les réglages (ils vivent dans le dock et le compte).
   const groups = useMemo(
-    () => [
-      ...SECTIONS.map((s) => ({
+    () =>
+      SECTIONS.filter((s) => s.id !== "settings").map((s) => ({
         id: s.id as string,
         label: t(SECTION_META[s.id].labelKey),
         pages: [...s.pages] as Page[],
       })),
-      { id: "autres", label: t("nav.others"), pages: [...UNSECTIONED_PAGES] },
-    ],
     [t],
   );
 
@@ -253,7 +264,7 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
               collapse="never"
               foldLabels
               ariaLabel={t("nav.groupNavigate")}
-              style={PILL_NAV_STYLE}
+              style={APP_PILL_STYLE}
             />
           </div>
 

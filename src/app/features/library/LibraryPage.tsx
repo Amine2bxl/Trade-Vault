@@ -66,8 +66,6 @@ type SortChoice =
   | "rMultiple-desc"
   | "symbol-asc";
 
-const PAGE_SIZE = 24;
-
 const PERIOD_PRESETS: {
   value: PeriodPreset;
   labelKey: "common.all" | "common.7d" | "common.30d" | "common.90d" | "common.1y";
@@ -86,8 +84,9 @@ const PERIOD_PRESETS: {
  * le trade n'en a pas), le résultat, le R mesuré et le setup. Sur ordinateur,
  * le survol ouvre un aperçu agrandi qui affiche la capture directement ; un
  * clic ouvre la fiche complète, avec passage au trade précédent/suivant.
- * Seules les captures de la page visible sont signées, et les suivantes se
- * chargent au défilement.
+ * Toute la bibliothèque est montrée d'un coup, sans bouton « afficher plus » :
+ * toutes les captures de couverture sont signées et chargées à l'ouverture, et
+ * les cartes entrent ensemble dans une seule vague courte (`lib-item`).
  */
 export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: LibraryPageProps) {
   const { t, lang } = useT();
@@ -109,7 +108,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
   } = useFavoriteIds(TRADE_FAVORITES_PREF);
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [viewingId, setViewingId] = useState<string | null>(null);
 
   const dayFmt = useMemo(
@@ -121,10 +119,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       }),
     [lang],
   );
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir, favoritesOnly]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
@@ -203,32 +197,23 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
       .map(([n, c]) => ({ value: n, label: n, count: c }));
   }, [trades, strategies]);
 
-  const shown = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
-  const hasMore = filtered.length > visibleCount;
-  const withShot = shown.filter((tr) => tr.screenshots.length > 0);
-  const withoutShot = shown.filter((tr) => tr.screenshots.length === 0);
-  const withoutShotTotal = filtered.filter((tr) => tr.screenshots.length === 0).length;
+  const withShot = filtered.filter((tr) => tr.screenshots.length > 0);
+  const withoutShot = filtered.filter((tr) => tr.screenshots.length === 0);
 
-  /* Seules les premières captures de la page visible sont signées : ouvrir la
-     bibliothèque ne déclenche pas une requête par trade sur tout le compte. */
+  /* Toutes les couvertures sont signées ensemble : la bibliothèque montre tout
+     d'un coup, sans chargement à la demande. */
   const coverPaths = useMemo(() => {
     const paths = new Set<string>();
-    for (const tr of shown) {
+    for (const tr of filtered) {
       const first = tr.screenshots[0];
       if (first) paths.add(first);
     }
     return [...paths];
-  }, [shown]);
+  }, [filtered]);
   const screenshotUrls = useScreenshotUrls(coverPaths);
 
   const viewingIdx = viewingId ? filtered.findIndex((tr) => tr.id === viewingId) : -1;
   const viewing = viewingIdx >= 0 ? filtered[viewingIdx] : null;
-
-  const onGridScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    const el = e.currentTarget;
-    if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
-      setVisibleCount((c) => c + PAGE_SIZE);
-  };
 
   const linkedParts = useMemo(
     () => linkedFilterParts(deepFilter, t, weekdayNames(intlLocale(lang))),
@@ -291,18 +276,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
   const openTrade = (id: string) => {
     setViewingId(id);
   };
-
-  const loadMore = hasMore && (
-    <div className="py-3 text-center">
-      <button
-        type="button"
-        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-        className="tv-num rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
-      >
-        {t("journal.loadMore")} ({filtered.length - visibleCount})
-      </button>
-    </div>
-  );
 
   return (
     <PageContainer className="flex flex-col">
@@ -407,7 +380,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
         onClear={() => setDeepFilter({})}
       />
 
-      <ScrollArea onScroll={onGridScroll} className="px-0.5 pb-1">
+      <ScrollArea className="px-0.5 pb-1">
         {trades.length === 0 ? (
           <EmptyState
             icon={<Images className="h-7 w-7" />}
@@ -425,7 +398,7 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           />
         ) : (
           <>
-            {/* Six colonnes en très large : 24 cartes par page = quatre rangées pleines (D-028). */}
+            {/* Six colonnes en très large : toute la bibliothèque tient ici, sans pagination. */}
             <div className="grid empty:hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
               {withShot.map((trade, i) => {
                 const be = isBreakEven(trade);
@@ -439,8 +412,8 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                     key={trade.id}
                     variant="plain"
                     hover
-                    className="pm-item relative overflow-hidden"
-                    style={{ "--d": `${Math.min(i, 8) * 0.035}s` } as CSSProperties}
+                    className="lib-item relative overflow-hidden"
+                    style={{ "--d": `${Math.min(i, 12) * 35}ms` } as CSSProperties}
                   >
                     <FavoriteButton
                       active={isTradeFavorite(trade.id)}
@@ -590,14 +563,20 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                 <h2 className="lib-list-head">
                   <Images className="h-3.5 w-3.5" aria-hidden />
                   {t("library.noScreenshot")}
-                  <span className="tv-num">{withoutShotTotal}</span>
+                  <span className="tv-num">{withoutShot.length}</span>
                 </h2>
                 <ul>
-                  {withoutShot.map((trade) => {
+                  {withoutShot.map((trade, i) => {
                     const r = measuredR(trade);
                     const be = isBreakEven(trade);
                     return (
-                      <li key={trade.id}>
+                      <li
+                        key={trade.id}
+                        className="lib-item"
+                        style={
+                          { "--d": `${Math.min(withShot.length + i, 12) * 35}ms` } as CSSProperties
+                        }
+                      >
                         <button
                           type="button"
                           onClick={() => openTrade(trade.id)}
@@ -655,7 +634,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
                 </ul>
               </section>
             )}
-            {loadMore}
           </>
         )}
       </ScrollArea>
@@ -684,7 +662,6 @@ export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: Li
           onNavigate={(dir) => {
             const next = viewingIdx + dir;
             if (next < 0 || next >= filtered.length) return;
-            if (next >= visibleCount) setVisibleCount((c) => c + PAGE_SIZE);
             setViewingId(filtered[next].id);
           }}
           hasPrev={viewingIdx > 0}
