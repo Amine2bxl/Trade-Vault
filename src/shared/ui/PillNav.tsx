@@ -162,6 +162,7 @@ const SLOT = "pill-nav__slot";
 const ITEM = "pill-nav__item";
 const FACE = "pill-nav__face";
 const FACE_ALT = "pill-nav__face-alt";
+const LABEL = "pill-nav__label";
 const FILL = "pill-nav__fill";
 const GLIDE = "pill-nav__glide";
 const INK = "pill-nav__ink";
@@ -630,6 +631,14 @@ export function PillNav({
     engineRef.current?.refresh();
   });
 
+  // L'étiquette ouverte suit la page active : un changement venu d'ailleurs
+  // (dock, raccourci clavier, bouton retour) replie l'ancienne et déplie la
+  // nouvelle de la même façon qu'un clic sur la pilule.
+  useEffect(() => {
+    if (!foldLabels || activeIndex < 0) return;
+    setExpandedIndex((cur) => (cur === activeIndex ? cur : activeIndex));
+  }, [foldLabels, activeIndex]);
+
   useLayoutEffect(() => {
     const root = rootRef.current;
     const measureEl = measureRef.current;
@@ -804,7 +813,7 @@ export function PillNav({
   };
 
   const choose = (item: PillNavItem, index: number, event: ClickEvt) => {
-    if (foldLabels) setExpandedIndex((cur) => (cur === index ? null : index));
+    if (foldLabels) setExpandedIndex(index);
     onItemClick?.(item, index, event);
     if (!controlled) setSelected(index);
   };
@@ -831,10 +840,20 @@ export function PillNav({
     );
   };
 
+  /* L'étiquette reste montée : son repli / dépliement est animé en largeur
+     (`.pill-nav__label`), donc la pilule qui se ferme rétrécit pendant que
+     celle qui s'ouvre s'élargit, dans le même geste. */
   const face = (item: PillNavItem, index: number) => (
     <>
       {item.icon}
-      {(!foldLabels || expandedIndex === index) && item.label}
+      {item.label ? (
+        <span
+          className={LABEL}
+          data-shown={!foldLabels || expandedIndex === index ? "" : undefined}
+        >
+          {item.label}
+        </span>
+      ) : null}
     </>
   );
 

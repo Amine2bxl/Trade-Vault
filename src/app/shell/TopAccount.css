@@ -1010,55 +1010,41 @@ html .onb-cta.tv-accent-fill:hover {
   color: #f4f4f5;
 }
 
-/* ── LA BASCULE ÉLASTIQUE ENTRE DEUX PAGES (2026-12-31) ───────────────────
-   Un clic sur une pilule fait glisser l'ancienne page dehors et la nouvelle
-   dedans, dans le sens du déplacement dans la barre (vers la droite : la
-   nouvelle arrive de la droite ; vers la gauche : l'inverse), avec un léger
-   dépassement élastique en fin de course. View Transitions : le navigateur
-   garde l'image de l'ancienne page le temps que la nouvelle soit posée.
-   `data-vt` est posé par `TopNav` le temps de la bascule (il suspend aussi
-   l'animation d'arrivée de `PageTransition` pour ne pas jouer deux gestes). */
-html[data-vt] .app-main {
-  view-transition-name: tv-page;
+/* ── LA BASCULE INTERNE ENTRE DEUX PAGES DE LA BARRE (2026-12-31) ────────
+   La nouvelle page glisse dans le sens du déplacement dans la barre (pilule
+   à droite : elle arrive de la droite ; à gauche : l'inverse), avec un fin
+   retour élastique. Geste interne à la zone de contenu, en `transform` +
+   `opacité` seulement : aucune capture d'écran (View Transitions retiré, il
+   figeait et saccadait sur les pages chargées), aucun filtre, aucun halo,
+   aucun mélange additif. Léger, composité sur le GPU, 380 ms. */
+.tv-switch[data-nav-dir="next"] {
+  animation: tv-page-next 380ms cubic-bezier(0.22, 1.24, 0.36, 1) backwards;
 }
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation: none;
-  mix-blend-mode: normal;
+.tv-switch[data-nav-dir="prev"] {
+  animation: tv-page-prev 380ms cubic-bezier(0.22, 1.24, 0.36, 1) backwards;
 }
-::view-transition-group(tv-page),
-::view-transition-group(root) {
-  animation: none;
-}
-html[data-nav-dir="next"] {
-  --tv-exit-x: -22px;
-  --tv-enter-x: 30px;
-}
-html[data-nav-dir="prev"] {
-  --tv-exit-x: 22px;
-  --tv-enter-x: -30px;
-}
-::view-transition-old(tv-page) {
-  animation: tv-switch-out 220ms cubic-bezier(0.4, 0, 0.8, 0.7) both;
-  mix-blend-mode: normal;
-}
-::view-transition-new(tv-page) {
-  animation: tv-switch-in 480ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
-  mix-blend-mode: normal;
-}
-@keyframes tv-switch-out {
-  to {
-    opacity: 0;
-    transform: translate3d(var(--tv-exit-x, -22px), 0, 0) scale(0.99);
-  }
-}
-@keyframes tv-switch-in {
+@keyframes tv-page-next {
   from {
-    opacity: 0;
-    transform: translate3d(var(--tv-enter-x, 30px), 0, 0) scale(0.985);
+    opacity: 0.55;
+    transform: translate3d(26px, 0, 0);
   }
   to {
     opacity: 1;
     transform: none;
+  }
+}
+@keyframes tv-page-prev {
+  from {
+    opacity: 0.55;
+    transform: translate3d(-26px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-switch[data-nav-dir] {
+    animation: none;
   }
 }

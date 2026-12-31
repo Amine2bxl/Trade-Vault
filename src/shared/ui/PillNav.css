@@ -184,8 +184,34 @@
 .pill-nav__face {
   display: inline-flex;
   align-items: center;
-  gap: 0.45em;
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* L'étiquette d'une pilule : dépliée en largeur (max-width 0 → sa taille) avec
+   un léger retour élastique en entrée, pendant que celle de la pilule quittée
+   se replie en même temps. La largeur pousse les pilules voisines. */
+.pill-nav__label {
+  display: inline-block;
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  white-space: nowrap;
+  vertical-align: bottom;
+  transform: translate3d(-4px, 0, 0);
+  transition:
+    max-width 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    margin-left 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.26s ease,
+    transform 0.5s cubic-bezier(0.22, 1.32, 0.36, 1);
+}
+.pill-nav__label[data-shown] {
+  max-width: 14rem;
+  margin-left: 0.45em;
+  opacity: 1;
+  transform: none;
+}
+.pill-nav__label:first-child {
+  margin-left: 0;
 }
 
 .pill-nav__face svg {
@@ -200,7 +226,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45em;
   color: var(--pn-pill-ink);
   transform: translateY(var(--pn-roll));
   transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
@@ -281,7 +306,6 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.45em;
   height: 100%;
   padding: 0 var(--pn-x);
   font-weight: 500;
@@ -451,6 +475,7 @@
 @media (prefers-reduced-motion: reduce) {
   .pill-nav__face,
   .pill-nav__face-alt,
+  .pill-nav__label,
   .pill-nav__fill,
   .pill-nav__line,
   .pill-nav__item,
