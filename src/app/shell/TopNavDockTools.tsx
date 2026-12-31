@@ -115,13 +115,14 @@ import {
   type SpotifySource,
 } from "./spotify";
 import {
+  activateSpotifyElement,
   ensureSpotifyPlayer,
+  spotifySdkPause,
   spotifySdkPlayContext,
   spotifySdkPlayTrack,
   spotifySdkResume,
   spotifySdkSeek,
   spotifySdkSetVolume,
-  spotifySdkToggle,
   stopSpotifyPlayer,
   useSpotifyPlayer,
 } from "./spotifyPlayer";
@@ -343,7 +344,13 @@ export default function TopNavDockTools({
   const spotifyCtrlRef = useRef<SpotifyEmbedController | null>(null);
   const spotifyWasPlayingRef = useRef(false);
   const shouldPlayRef = useRef(false);
-  const sdkPlayRequestedAtRef = useRef(0);
+  // Suivi fiable : URI demandée à Spotify en attente de confirmation par le
+  // SDK (`player_state_changed`). Tant qu'elle n'est pas confirmée, les états
+  // de l'ancienne piste (arrivés en retard) sont ignorés.
+  const pendingSdkUriRef = useRef<string | null>(null);
+  const pendingSdkTimerRef = useRef<number | null>(null);
+  // Album demandé avant que l'appareil SDK soit prêt : lancé dès qu'il l'est.
+  const pendingAlbumRef = useRef<{ contextUri: string; firstUri: string } | null>(null);
   const [track, setTrack] = useState<DockTrack | null>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -434,15 +441,57 @@ export default function TopNavDockTools({
     }
   }, [spotifyConnected, feedMood]);
 
+  // Attente de confirmation d'une piste par le SDK (garde-fou si aucun état
+  // n'arrive : la connexion perdue ou l'erreur de lecture libère l'attente).
+  const expectSdkTrack = useCallback((uri: string) => {
+    pendingSdkUriRef.current = uri;
+    if (pendingSdkTimerRef.current !== null) window.clearTimeout(pendingSdkTimerRef.current);
+    pendingSdkTimerRef.current = window.setTimeout(() => {
+      pendingSdkTimerRef.current = null;
+      if (pendingSdkUriRef.current === uri) pendingSdkUriRef.current = null;
+    }, 8000);
+  }, []);
+
+  const clearSdkPending = useCallback(() => {
+    pendingSdkUriRef.current = null;
+    if (pendingSdkTimerRef.current !== null) {
+      window.clearTimeout(pendingSdkTimerRef.current);
+      pendingSdkTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (pendingSdkTimerRef.current !== null) window.clearTimeout(pendingSdkTimerRef.current);
+    },
+    [],
+  );
+
   // Le lecteur navigateur (Web Playback SDK) se prépare dès que Spotify est
   // relié : le clic sur Lire n'attend pas le chargement de l'appareil.
   useEffect(() => {
     if (!spotifyConnected) {
       stopSpotifyPlayer();
+      clearSdkPending();
+      pendingAlbumRef.current = null;
       return;
     }
     void ensureSpotifyPlayer();
-  }, [spotifyConnected]);
+  }, [spotifyConnected, clearSdkPending]);
+
+  // Album demandé pendant le chargement du SDK : lecture du contexte aussitôt.
+  useEffect(() => {
+    if (!spotifySdkReady) return;
+    const pending = pendingAlbumRef.current;
+    if (!pending) return;
+    pendingAlbumRef.current = null;
+    expectSdkTrack(pending.firstUri);
+    void spotifySdkPlayContext(pending.contextUri).catch(() => {
+      clearSdkPending();
+      setPlaying(false);
+      setAudioError(true);
+    });
+  }, [spotifySdkReady, expectSdkTrack, clearSdkPending]);
 
   // Retour de la page /spotify/callback : le panneau Musique s'ouvre seul.
   useEffect(() => {
@@ -678,55 +727,107 @@ export default function TopNavDockTools({
     return musicTab === "history" ? historyTracks : tracks;
   }, [musicQuery, searchResults, musicTab, historyTracks, tracks]);
 
-  const playTrack = useCallback((next: DockTrack) => {
-    shouldPlayRef.current = true;
-    spotifyWasPlayingRef.current = false;
-    sdkPlayRequestedAtRef.current = 0;
-    setAudioError(false);
-    setTime(0);
-    setDuration(next.duration || 0);
-    if (next.provider !== "itunes") audioRef.current?.pause();
-    setTrack(next);
-    saveCurrentTrack(next);
-  }, []);
+  // Options de lecture Spotify pour une piste : album/playlist en contexte,
+  // sinon la liste affichée comme file (pour « suivant » et l'avance auto).
+  const spotifyPlayOptions = useCallback(
+    (target: DockTrack): { contextUri?: string; queue?: string[] } => {
+      if (!target.spotifyUri) return {};
+      if (spotifySource === "album" && activeAlbum && tracks.some((x) => x.id === target.id)) {
+        return { contextUri: activeAlbum.uri };
+      }
+      if (
+        spotifySource === "playlist" &&
+        activePlaylist &&
+        tracks.some((x) => x.id === target.id)
+      ) {
+        return { contextUri: activePlaylist.uri };
+      }
+      const list = queueTracks.some((x) => x.id === target.id) ? queueTracks : tracks;
+      const queue = list
+        .filter((x) => x.provider === "spotify" && x.spotifyUri)
+        .map((x) => x.spotifyUri as string);
+      if (queue.length > 1 && queue.includes(target.spotifyUri)) return { queue };
+      return {};
+    },
+    [spotifySource, activeAlbum, activePlaylist, tracks, queueTracks],
+  );
+
+  const playTrack = useCallback(
+    (next: DockTrack) => {
+      shouldPlayRef.current = true;
+      spotifyWasPlayingRef.current = false;
+      setAudioError(false);
+      setTime(0);
+      setDuration(next.duration || 0);
+      if (next.provider !== "itunes") audioRef.current?.pause();
+      if (next.provider === "spotify" && spotifySdkReady) {
+        // Geste utilisateur : autorise l'audio avant tout appel asynchrone.
+        activateSpotifyElement();
+        if (next.spotifyUri) expectSdkTrack(next.spotifyUri);
+      }
+      setTrack(next);
+      saveCurrentTrack(next);
+    },
+    [spotifySdkReady, expectSdkTrack],
+  );
 
   // Lecture d'un album entier (contexte Spotify) quand le SDK est prêt.
   const playAlbum = useCallback(
     (album: SpotifyAlbum, list: DockTrack[]) => {
       const first = list[0];
-      if (!first) return;
+      if (!first?.spotifyUri) return;
+      activateSpotifyElement();
+      setAudioError(false);
+      spotifyWasPlayingRef.current = false;
+      shouldPlayRef.current = false;
+      setTime(0);
+      setDuration(first.duration || 0);
+      setTrack(first);
+      saveCurrentTrack(first);
       if (spotifySdkReady) {
-        setAudioError(false);
-        spotifyWasPlayingRef.current = false;
-        setTime(0);
-        setDuration(first.duration || 0);
-        setTrack(first);
-        saveCurrentTrack(first);
-        sdkPlayRequestedAtRef.current = Date.now();
+        expectSdkTrack(first.spotifyUri);
         void spotifySdkPlayContext(album.uri).catch(() => {
+          clearSdkPending();
           setPlaying(false);
           setAudioError(true);
         });
         return;
       }
-      playTrack(first);
+      if (spotifyEmbedFallback) {
+        shouldPlayRef.current = true;
+        return;
+      }
+      // SDK encore en préparation : l'album partira dès qu'il sera prêt.
+      pendingAlbumRef.current = { contextUri: album.uri, firstUri: first.spotifyUri };
+      expectSdkTrack(first.spotifyUri);
     },
-    [spotifySdkReady, playTrack],
+    [spotifySdkReady, spotifyEmbedFallback, expectSdkTrack, clearSdkPending],
   );
 
   const togglePlay = useCallback(() => {
     if (!track) return;
     if (track.provider === "spotify") {
       if (spotifySdkReady) {
+        activateSpotifyElement();
         // Aucune lecture active sur cet appareil (piste restaurée au
-        // démarrage) : on lance la piste, sinon on bascule pause/lecture.
+        // démarrage) : on lance la piste, sinon on pilote pause/lecture.
         if (!spotifyPlayer.trackUri || spotifyPlayer.trackUri !== track.spotifyUri) {
           if (!track.spotifyUri) return;
-          sdkPlayRequestedAtRef.current = Date.now();
-          void spotifySdkPlayTrack(track.spotifyUri).catch(() => setAudioError(true));
+          spotifyWasPlayingRef.current = false;
+          expectSdkTrack(track.spotifyUri);
+          const opts = spotifyPlayOptions(track);
+          shouldPlayRef.current = false;
+          void spotifySdkPlayTrack(track.spotifyUri, opts).catch(() => {
+            clearSdkPending();
+            setPlaying(false);
+            setAudioError(true);
+          });
           return;
         }
-        void spotifySdkToggle().catch(() => setAudioError(true));
+        void (playing ? spotifySdkPause() : spotifySdkResume()).catch(() => {
+          setPlaying(false);
+          setAudioError(true);
+        });
         return;
       }
       if (spotifyEmbedFallback) {
@@ -754,7 +855,16 @@ export default function TopNavDockTools({
     } else {
       audio.pause();
     }
-  }, [track, playing, spotifySdkReady, spotifyEmbedFallback, spotifyPlayer.trackUri]);
+  }, [
+    track,
+    playing,
+    spotifySdkReady,
+    spotifyEmbedFallback,
+    spotifyPlayer.trackUri,
+    spotifyPlayOptions,
+    expectSdkTrack,
+    clearSdkPending,
+  ]);
 
   // Changement de piste iTunes : charge la source puis démarre si demandé.
   useEffect(() => {
@@ -776,8 +886,13 @@ export default function TopNavDockTools({
   }, [track?.id]);
 
   // État de lecture renvoyé par le Web Playback SDK (pause, position, durée).
+  // Ignoré tant que l'état ne correspond pas à la piste demandée : les
+  // événements en retard de l'ancienne piste ne salissent plus l'affichage.
   useEffect(() => {
     if (!spotifySdkReady || track?.provider !== "spotify") return;
+    if (pendingSdkUriRef.current && spotifyPlayer.trackUri !== pendingSdkUriRef.current) return;
+    if (spotifyPlayer.trackUri && track.spotifyUri && spotifyPlayer.trackUri !== track.spotifyUri)
+      return;
     setTime(spotifyPlayer.position);
     if (spotifyPlayer.duration > 0) setDuration(spotifyPlayer.duration);
     const isPaused = spotifyPlayer.paused;
@@ -799,16 +914,24 @@ export default function TopNavDockTools({
     spotifyPlayer.paused,
     spotifyPlayer.position,
     spotifyPlayer.duration,
+    spotifyPlayer.trackUri,
     track?.id,
     track?.provider,
+    track?.spotifyUri,
   ]);
 
-  // Lecture d'un album en contexte : le SDK enchaîne seul sur le titre suivant.
+  // Suivi des pistes : accepte le changement d'URI dès que Spotify le confirme.
+  // Une demande en cours est confirmée par l'URI attendue ; une fois confirmée,
+  // l'avance automatique (album, file) et les sauts changent la piste tout de suite.
   useEffect(() => {
     if (!spotifySdkReady || track?.provider !== "spotify") return;
     const uri = spotifyPlayer.trackUri;
-    if (!uri || uri === track.spotifyUri) return;
-    if (Date.now() - sdkPlayRequestedAtRef.current < 1500) return;
+    if (!uri) return;
+    if (pendingSdkUriRef.current) {
+      if (uri !== pendingSdkUriRef.current) return;
+      clearSdkPending();
+    }
+    if (uri === track.spotifyUri) return;
     const pool = [...queueTracks, ...tracks];
     const match = pool.find((x) => x.provider === "spotify" && x.spotifyUri === uri);
     if (!match) return;
@@ -817,7 +940,15 @@ export default function TopNavDockTools({
     saveCurrentTrack(match);
     setHistory((prev) => pushMusicHistory(match, prev));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [spotifySdkReady, spotifyPlayer.trackUri, track?.id, track?.provider, queueTracks, tracks]);
+  }, [
+    spotifySdkReady,
+    spotifyPlayer.trackUri,
+    track?.id,
+    track?.provider,
+    track?.spotifyUri,
+    queueTracks,
+    tracks,
+  ]);
 
   // Piste Spotify : Web Playback SDK d'abord (Premium), sinon lecteur intégré.
   useEffect(() => {
@@ -827,9 +958,11 @@ export default function TopNavDockTools({
       shouldPlayRef.current = false;
       spotifyWasPlayingRef.current = false;
       setAudioError(false);
-      sdkPlayRequestedAtRef.current = Date.now();
       const uri = track.spotifyUri;
-      void spotifySdkPlayTrack(uri).catch(() => {
+      const opts = spotifyPlayOptions(track);
+      expectSdkTrack(uri);
+      void spotifySdkPlayTrack(uri, opts).catch(() => {
+        clearSdkPending();
         setPlaying(false);
         setAudioError(true);
       });
@@ -972,6 +1105,8 @@ export default function TopNavDockTools({
   const handleSpotifyDisconnect = () => {
     disconnectSpotify();
     stopSpotifyPlayer();
+    clearSdkPending();
+    pendingAlbumRef.current = null;
     setPlaying(false);
     setSpotifyProfile(null);
     setSpotifyNotice(null);

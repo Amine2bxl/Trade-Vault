@@ -59,6 +59,9 @@ interface SdkPlayer {
   togglePlay(): Promise<void>;
   seek(positionMs: number): Promise<void>;
   setVolume(volume: number): Promise<void>;
+  activateElement?(): Promise<void>;
+  nextTrack?(): Promise<void>;
+  previousTrack?(): Promise<void>;
 }
 
 interface SdkPlayerCtor {
@@ -323,14 +326,36 @@ async function startPlayback(body: Record<string, unknown>): Promise<void> {
   throw lastError ?? new Error("spotify_play_failed");
 }
 
-/** Lance un titre dans le navigateur (ou un album avec `contextUri`). */
+/**
+ * Autorise la lecture audio dans le navigateur. À appeler SYNCHRONEMENT dans le
+ * gestionnaire de clic : sans cela, Safari et Chrome bloquent l'autoplay
+ * (`autoplay_failed`) et la piste reste en pause.
+ */
+export function activateSpotifyElement(): void {
+  if (!player?.activateElement) return;
+  try {
+    void player.activateElement().catch(() => {});
+  } catch {
+    /* API absente : sans effet */
+  }
+}
+
+/**
+ * Lance un titre dans le navigateur.
+ * - `contextUri` : album ou playlist, avec offset sur le titre.
+ * - `queue` : file de titres (URLs `spotify:track:…`) avec offset sur le titre ;
+ *   Spotify garde la suite pour « suivant » et l'avance automatique.
+ */
 export async function spotifySdkPlayTrack(
   uri: string,
-  options?: { contextUri?: string; positionMs?: number },
+  options?: { contextUri?: string; positionMs?: number; queue?: string[] },
 ): Promise<void> {
   const body: Record<string, unknown> = { position_ms: options?.positionMs ?? 0 };
   if (options?.contextUri) {
     body.context_uri = options.contextUri;
+    body.offset = { uri };
+  } else if (options?.queue && options.queue.length > 1 && options.queue.includes(uri)) {
+    body.uris = options.queue.slice(0, 100);
     body.offset = { uri };
   } else {
     body.uris = [uri];
