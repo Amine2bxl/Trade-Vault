@@ -978,3 +978,75 @@ html .onb-cta.tv-accent-fill:hover {
   background: var(--tv-tile-body-hover);
   box-shadow: var(--tv-tile-active-shadow);
 }
+
+/* ── TROIS ÉTATS DES PILULES - CONTRASTE RAPPROCHÉ (2026-12-31) ───────────
+   La barre garde ses trois états mais leurs valeurs se rapprochent :
+   repos   : tuile sombre, encre blanche atténuée (66 %) ;
+   survol  : le remplissage blanc monte (même animation que la vitrine), en
+             voile (10 % → 5 %) au lieu du blanc plein, et le libellé roule
+             en blanc franc ;
+   active  : le cran graphite de la bascule + la petite pastille qui glisse.
+   Le blanc plein à encre noire au survol faisait un saut trop dur entre la
+   tuile et le graphite : le voile garde le geste, pas le choc. Les variables
+   du survol (`--pn-pill*`) vivent dans `APP_PILL_STYLE` (`TopNav.tsx`) :
+   PillNav les pose en style en ligne, après le thème sombre. */
+.top-nav-pills .pill-nav .pill-nav__item {
+  color: rgb(244 244 245 / 0.66);
+}
+.top-nav-pills .pill-nav .pill-nav__slot[data-lit] .pill-nav__item,
+.top-nav-pills .pill-nav .pill-nav__item[aria-current="page"] {
+  color: #f4f4f5;
+}
+
+/* ── LA BASCULE ÉLASTIQUE ENTRE DEUX PAGES (2026-12-31) ───────────────────
+   Un clic sur une pilule fait glisser l'ancienne page dehors et la nouvelle
+   dedans, dans le sens du déplacement dans la barre (vers la droite : la
+   nouvelle arrive de la droite ; vers la gauche : l'inverse), avec un léger
+   dépassement élastique en fin de course. View Transitions : le navigateur
+   garde l'image de l'ancienne page le temps que la nouvelle soit posée.
+   `data-vt` est posé par `TopNav` le temps de la bascule (il suspend aussi
+   l'animation d'arrivée de `PageTransition` pour ne pas jouer deux gestes). */
+html[data-vt] .app-main {
+  view-transition-name: tv-page;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-group(tv-page),
+::view-transition-group(root) {
+  animation: none;
+}
+html[data-nav-dir="next"] {
+  --tv-exit-x: -22px;
+  --tv-enter-x: 30px;
+}
+html[data-nav-dir="prev"] {
+  --tv-exit-x: 22px;
+  --tv-enter-x: -30px;
+}
+::view-transition-old(tv-page) {
+  animation: tv-switch-out 220ms cubic-bezier(0.4, 0, 0.8, 0.7) both;
+  mix-blend-mode: normal;
+}
+::view-transition-new(tv-page) {
+  animation: tv-switch-in 480ms cubic-bezier(0.22, 1.28, 0.36, 1) both;
+  mix-blend-mode: normal;
+}
+@keyframes tv-switch-out {
+  to {
+    opacity: 0;
+    transform: translate3d(var(--tv-exit-x, -22px), 0, 0) scale(0.99);
+  }
+}
+@keyframes tv-switch-in {
+  from {
+    opacity: 0;
+    transform: translate3d(var(--tv-enter-x, 30px), 0, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
