@@ -84,6 +84,8 @@ export { InfoTip } from "./InfoTip";
 export { EmptyState } from "./EmptyState";
 export { Metric } from "./Metric";
 export { RollingFigure } from "./RollingFigure";
+export { Odometer } from "./Odometer";
+export type { OdometerProps } from "./Odometer";
 export type { MetricProps } from "./Metric";
 export { BrandWord } from "./Brand";
 export { JarvisMark } from "./JarvisMark";

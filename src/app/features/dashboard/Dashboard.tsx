@@ -46,7 +46,7 @@ import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/uti
 import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
-import { PageContainer, RollingFigure, ActionButton, density } from "@/shared/ui";
+import { PageContainer, RollingFigure, Odometer, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
 import { cn } from "@/shared/ui/cn";
@@ -319,6 +319,7 @@ export default function Dashboard({
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
         value: formatWinRate(stats),
+        odoDigits: 3,
         sub: t("dashboard.winLoss")
           .replace("{w}", String(stats.wins))
           .replace("{l}", String(stats.losses)),
@@ -332,6 +333,7 @@ export default function Dashboard({
         short: "PF",
         subShort: fill(t("count.trades"), { n: stats.totalTrades }),
         value: stats.profitFactor === null ? "-" : stats.profitFactor.toFixed(2),
+        odoDigits: 2,
         sub:
           decided > 0
             ? `${formatMoney(stats.grossProfit, { whole: true })} / ${formatMoney(-stats.grossLoss, { whole: true })}`
@@ -349,6 +351,7 @@ export default function Dashboard({
           stats.avgRR === null
             ? "-"
             : `${stats.avgRR >= 0 ? "+" : "−"}${Math.abs(stats.avgRR).toFixed(2)} R`,
+        odoDigits: 2,
         sub: t("dashboard.rKnown")
           .replace("{n}", String(stats.rSampleSize))
           .replace("{total}", String(stats.totalTrades)),
@@ -365,6 +368,7 @@ export default function Dashboard({
         short: t("dashboard.cleanShort"),
         subShort: `${clean} / ${filtered.length}`,
         value: filtered.length > 0 ? formatPct(clean / filtered.length) : "-",
+        odoDigits: 3,
         sub: `${clean} / ${filtered.length}`,
         tone: "",
         pct: filtered.length > 0 ? clean / filtered.length : 0,
@@ -643,9 +647,11 @@ export default function Dashboard({
                             </div>
                             <div className="dash-kpi-row">
                               <div className="dash-kpi-figures">
-                                <span className={cn("tv-figure dash-kpi-value", k.tone)}>
-                                  {k.value}
-                                </span>
+                                <Odometer
+                                  className={cn("tv-figure dash-kpi-value", k.tone)}
+                                  value={k.value}
+                                  digits={k.odoDigits}
+                                />
                                 <span className="dash-kpi-sub tv-num">
                                   <span className="max-sm:hidden">{k.sub}</span>
                                   <span className="sm:hidden">{k.subShort}</span>
