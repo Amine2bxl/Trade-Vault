@@ -1468,54 +1468,161 @@
 }
 .tv-dk-spotify {
   display: flex;
-  height: 32px;
-  align-items: center;
-  gap: 7px;
-  margin-top: 6px;
-  padding: 0 6px 0 8px;
-  border: 1px solid rgb(255 255 255 / 0.05);
-  border-radius: 9px;
-  background: rgb(255 255 255 / 0.025);
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 10px 10px 9px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.05) 0%, rgb(255 255 255 / 0.02) 100%);
+  transition:
+    border-color 160ms var(--tv-ease),
+    background-color 160ms var(--tv-ease);
 }
-.tv-dk-spotify-brand {
-  display: inline-flex;
-  flex: none;
+.tv-dk-spotify.is-connected {
+  border-color: rgb(30 215 96 / 0.3);
+  background: linear-gradient(180deg, rgb(30 215 96 / 0.1) 0%, rgb(255 255 255 / 0.02) 100%);
+}
+.tv-dk-spotify-top {
+  display: flex;
   align-items: center;
-  gap: 5px;
-  color: #c9ced5;
-  font-size: 10.5px;
+  gap: 10px;
+}
+.tv-dk-spotify-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: #121417;
+  color: #1ed760;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.tv-dk-spotify-copy {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.tv-dk-spotify-title {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #f4f5f6;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.tv-dk-spotify-badge {
+  display: inline-flex;
+  height: 18px;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px;
+  border: 1px solid rgb(30 215 96 / 0.35);
+  border-radius: 999px;
+  background: rgb(30 215 96 / 0.16);
+  color: #4ade80;
+  font-size: 9px;
   font-weight: 600;
 }
-.tv-dk-spotify.is-connected .tv-dk-spotify-brand svg {
-  color: #1ed760;
+.tv-dk-spotify-sub {
+  color: #9aa1aa;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.tv-dk-spotify-avatar {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 1px solid rgb(255 255 255 / 0.15);
+  border-radius: 999px;
+  object-fit: cover;
 }
 .tv-dk-spotify-name {
   min-width: 0;
   flex: 1;
   overflow: hidden;
-  color: #9aa1aa;
+  color: #c9ced5;
   font-size: 10.5px;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tv-dk-spotify-btn {
-  height: 24px;
-  margin-left: auto;
-  padding: 0 8px;
-  font-size: 10px;
-}
-.tv-dk-spotify.is-setup {
-  height: auto;
-  flex-wrap: wrap;
+.tv-dk-spotify-connect {
+  display: inline-flex;
+  width: 100%;
+  height: 30px;
   align-items: center;
-  padding: 5px 6px 6px 8px;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgb(30 215 96 / 0.4);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #1ed760 0%, #16b34d 100%);
+  color: #06130b;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    filter 130ms var(--tv-ease),
+    transform 130ms var(--tv-ease);
+}
+.tv-dk-spotify-connect:hover {
+  filter: brightness(1.06);
+}
+.tv-dk-spotify-connect:active {
+  transform: scale(0.985);
+}
+.tv-dk-spotify-connect:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tv-dk-spotify-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tv-dk-spotify-ghost {
+  display: inline-flex;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 0 7px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 7px;
+  background: transparent;
+  color: #9aa1aa;
+  font-size: 10px;
+  cursor: pointer;
+}
+.tv-dk-spotify-ghost:hover {
+  background: rgb(255 255 255 / 0.06);
+  color: #fff;
+}
+.tv-dk-spotify-success {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 6px 8px;
+  border: 1px solid rgb(30 215 96 / 0.28);
+  border-radius: 8px;
+  background: rgb(30 215 96 / 0.12);
+  color: #6ee7a0;
+  font-size: 10px;
+  line-height: 1.3;
 }
 .tv-dk-spotify-setup {
   display: grid;
   width: 100%;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 5px;
-  margin-top: 4px;
 }
 .tv-dk-spotify-input {
   height: 26px;
@@ -1531,9 +1638,11 @@
 .tv-dk-spotify-input:focus {
   border-color: rgb(255 255 255 / 0.2);
 }
-.tv-dk-spotify-setup .tv-dk-spotify-btn {
+.tv-dk-spotify-btn {
   height: 26px;
   margin-left: 0;
+  padding: 0 9px;
+  font-size: 10px;
 }
 .tv-dk-spotify-redirect {
   grid-column: 1 / -1;
@@ -1641,7 +1750,59 @@
 .tv-dk-mood-spotify {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
+}
+.tv-dk-mood-spotify svg {
+  color: #1ed760;
+}
+.tv-dk-picker {
+  margin-top: 9px;
+}
+.tv-dk-picker-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #7f868f;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.tv-dk-picker .tv-dk-moods {
+  margin-top: 3px;
+}
+.tv-dk-plhead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 5px;
+}
+.tv-dk-plback {
+  display: inline-flex;
+  height: 22px;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  padding: 0 6px 0 3px;
+  border: 1px solid rgb(255 255 255 / 0.07);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.035);
+  color: #c9ced5;
+  font-size: 10px;
+  cursor: pointer;
+}
+.tv-dk-plback:hover {
+  background: rgb(255 255 255 / 0.07);
+  color: #fff;
+}
+.tv-dk-plname {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: #f4f5f6;
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .tv-dk-qtiles {
   display: grid;
@@ -1710,8 +1871,19 @@
 
 /* L'icône Musique pendant la lecture : petit éclat vivant (îlot dynamique). */
 .tv-dk-musicicon {
+  position: relative;
   display: grid;
   place-items: center;
+}
+.tv-dk-spotify-dot {
+  position: absolute;
+  top: 0;
+  right: -1px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: #1ed760;
+  box-shadow: 0 0 0 2px #14171c;
 }
 .tv-dk-musicicon.is-playing svg {
   animation: tv-dock-eq 0.9s ease-in-out infinite alternate;

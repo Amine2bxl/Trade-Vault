@@ -9,6 +9,8 @@ import {
   Calendar,
   Check,
   CheckCheck,
+  CheckCircle2,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Database,
@@ -18,6 +20,7 @@ import {
   History,
   Lightbulb,
   Loader2,
+  LogOut,
   Palette,
   Pause,
   Play,
@@ -28,6 +31,8 @@ import {
   Settings,
   ShieldAlert,
   SlidersHorizontal,
+  Sparkles,
+  Star,
   TrendingDown,
   User,
   Volume2,
@@ -85,7 +90,13 @@ import {
   completeSpotifyAuth,
   disconnectSpotify,
   fetchSpotifyForYou,
+  fetchSpotifyPlaylistTracks,
+  fetchSpotifyPlaylists,
   fetchSpotifyProfile,
+  fetchSpotifyRecentlyPlayed,
+  fetchSpotifySavedTracks,
+  fetchSpotifyTopTracks,
+  getSpotifyAuth,
   getSpotifyClientId,
   loadSpotifyEmbedApi,
   searchSpotifyTracks,
@@ -94,7 +105,9 @@ import {
   spotifyRedirectUri,
   useSpotifyAuth,
   type SpotifyEmbedController,
+  type SpotifyPlaylist,
   type SpotifyProfile,
+  type SpotifySource,
 } from "./spotify";
 import "./TopNavDock.css";
 
@@ -204,6 +217,24 @@ function SpotifyMark({ size = 14 }: { size?: number }) {
   );
 }
 
+/** Le cœur des « Titres aimés », dessiné localement comme le signe Spotify. */
+function HeartMark({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M12 21s-7.2-4.35-9.6-8.55C.65 9.4 2.2 5.5 5.7 4.6c2-.5 4 .25 5.2 1.9.2.27.6.27.8 0 1.2-1.65 3.2-2.4 5.2-1.9 3.5.9 5.05 4.8 3.3 7.85C19.2 16.65 12 21 12 21Z" />
+    </svg>
+  );
+}
+
+/** Les choix Spotify du dock : titres aimés d'abord, puis les autres sources. */
+const SPOTIFY_SOURCES = [
+  { id: "saved", labelKey: "dock.spotifySourceSaved", Icon: HeartMark },
+  { id: "forYou", labelKey: "dock.spotifySourceForYou", Icon: Sparkles },
+  { id: "top", labelKey: "dock.spotifySourceTop", Icon: Star },
+  { id: "recent", labelKey: "dock.spotifySourceRecent", Icon: Clock },
+  { id: "playlists", labelKey: "dock.spotifySourcePlaylists", Icon: AudioLines },
+] as const;
+
 export default function TopNavDockTools({
   page,
   onNavigate,
@@ -278,6 +309,10 @@ export default function TopNavDockTools({
   const [spotifyBusy, setSpotifyBusy] = useState(false);
   const [spotifySetupOpen, setSpotifySetupOpen] = useState(false);
   const [spotifyClientInput, setSpotifyClientInput] = useState("");
+  const [spotifySource, setSpotifySource] = useState<SpotifySource>("saved");
+  const [spotifyPlaylists, setSpotifyPlaylists] = useState<SpotifyPlaylist[]>([]);
+  const [activePlaylist, setActivePlaylist] = useState<SpotifyPlaylist | null>(null);
+  const [spotifySuccess, setSpotifySuccess] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const spotifyEmbedHostRef = useRef<HTMLDivElement>(null);
   const spotifyCtrlRef = useRef<SpotifyEmbedController | null>(null);
@@ -310,9 +345,18 @@ export default function TopNavDockTools({
   useEffect(() => {
     let alive = true;
     setSpotifyBusy(false);
+    const wasConnected = !!getSpotifyAuth();
     completeSpotifyAuth()
       .then((err) => {
-        if (alive && err) setSpotifyNotice(t("dock.spotifyAuthError"));
+        if (!alive) return;
+        if (err) {
+          setSpotifyNotice(t("dock.spotifyAuthError"));
+          return;
+        }
+        if (!wasConnected && getSpotifyAuth()) {
+          setSpotifyNotice(null);
+          setSpotifySuccess(true);
+        }
       })
       .catch(() => {});
     return () => {
@@ -320,6 +364,13 @@ export default function TopNavDockTools({
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // La confirmation « Spotify connecté » s'efface après quelques secondes.
+  useEffect(() => {
+    if (!spotifySuccess) return;
+    const id = window.setTimeout(() => setSpotifySuccess(false), 7000);
+    return () => window.clearTimeout(id);
+  }, [spotifySuccess]);
 
   // Profil Spotify du compte relié (nom affiché dans le panneau).
   useEffect(() => {
@@ -346,6 +397,9 @@ export default function TopNavDockTools({
       setTracks([]);
       setFeedError(false);
       setFeedLoading(false);
+      setSpotifyPlaylists([]);
+      setActivePlaylist(null);
+      setSpotifySource("saved");
     }
   }, [spotifyConnected, feedMood]);
 
@@ -401,32 +455,72 @@ export default function TopNavDockTools({
       });
   }, []);
 
-  const loadSpotifyFeed = useCallback(() => {
-    const seq = ++feedSeq.current;
-    setFeedMood("spotify");
-    setFeedLoading(true);
-    setFeedError(false);
-    fetchSpotifyForYou(12)
-      .then((list) => {
+  const loadSpotifySource = useCallback(
+    async (source: SpotifySource, playlist?: SpotifyPlaylist | null) => {
+      const seq = ++feedSeq.current;
+      setFeedMood("spotify");
+      setMusicTab("discover");
+      setSpotifySource(source);
+      setActivePlaylist(source === "playlist" ? (playlist ?? null) : null);
+      setFeedLoading(true);
+      setFeedError(false);
+      try {
+        if (source === "playlists") {
+          const list = await fetchSpotifyPlaylists(24);
+          if (seq !== feedSeq.current) return;
+          setSpotifyPlaylists(list);
+          setTracks([]);
+        } else {
+          let list: DockTrack[];
+          if (source === "saved") list = await fetchSpotifySavedTracks(24);
+          else if (source === "top") list = await fetchSpotifyTopTracks(24);
+          else if (source === "recent") list = await fetchSpotifyRecentlyPlayed(24);
+          else if (source === "playlist") {
+            list = playlist ? await fetchSpotifyPlaylistTracks(playlist.id, 40) : [];
+          } else list = await fetchSpotifyForYou(24);
+          if (seq !== feedSeq.current) return;
+          setTracks(list);
+        }
+      } catch {
         if (seq !== feedSeq.current) return;
-        setTracks(list);
-        if (!list.length) setFeedError(true);
-      })
-      .catch(() => {
-        if (seq !== feedSeq.current) return;
-        setTracks([]);
+        if (source === "playlists") setSpotifyPlaylists([]);
+        else setTracks([]);
         setFeedError(true);
-      })
-      .finally(() => {
+      } finally {
         if (seq === feedSeq.current) setFeedLoading(false);
-      });
-  }, []);
+      }
+    },
+    [],
+  );
 
-  // La liste « Pour vous » est chargée en direct à la première ouverture.
+  // Dès que Spotify se connecte, on charge ses titres aimés par défaut.
+  const wasSpotifyConnected = useRef(spotifyConnected);
+  useEffect(() => {
+    if (spotifyConnected && !wasSpotifyConnected.current) loadSpotifySource("saved");
+    wasSpotifyConnected.current = spotifyConnected;
+  }, [spotifyConnected, loadSpotifySource]);
+
+  // À la première ouverture, on charge le choix par défaut : les titres aimés
+  // du compte Spotify s'il est connecté, sinon la première ambiance iTunes.
   useEffect(() => {
     if (open !== "music") return;
+    if (spotifyConnected) {
+      if (feedMood !== "spotify" && tracks.length === 0 && !feedLoading && !feedError) {
+        void loadSpotifySource("saved");
+      }
+      return;
+    }
     if (tracks.length === 0 && !feedLoading && !feedError) loadMood(MUSIC_MOODS[0]);
-  }, [open, tracks.length, feedLoading, feedError, loadMood]);
+  }, [
+    open,
+    spotifyConnected,
+    feedMood,
+    tracks.length,
+    feedLoading,
+    feedError,
+    loadMood,
+    loadSpotifySource,
+  ]);
 
   useEffect(() => {
     if (!track && tracks.length) setTrack(tracks[0]);
@@ -676,6 +770,10 @@ export default function TopNavDockTools({
     disconnectSpotify();
     setSpotifyProfile(null);
     setSpotifyNotice(null);
+    setSpotifySuccess(false);
+    setSpotifyPlaylists([]);
+    setActivePlaylist(null);
+    setSpotifySource("saved");
   };
 
   const selectTrack = (next: DockTrack) => {
@@ -915,6 +1013,27 @@ export default function TopNavDockTools({
       : tracks;
   const listLoading = musicQuery.trim() ? searchLoading : feedLoading && musicTab === "discover";
   const listError = musicQuery.trim() ? searchError : feedError && musicTab === "discover";
+  const showSpotifyPlaylists =
+    spotifyConnected &&
+    feedMood === "spotify" &&
+    spotifySource === "playlists" &&
+    musicTab === "discover" &&
+    !musicQuery.trim();
+  const showSpotifyPlaylistTracks =
+    spotifyConnected &&
+    feedMood === "spotify" &&
+    spotifySource === "playlist" &&
+    musicTab === "discover" &&
+    !musicQuery.trim();
+  const emptyListText = musicQuery.trim()
+    ? t("dock.noTracks")
+    : musicTab === "history"
+      ? t("dock.noHistory")
+      : feedMood === "spotify" && spotifySource === "saved"
+        ? t("dock.spotifySavedEmpty")
+        : feedMood === "spotify" && spotifySource === "recent"
+          ? t("dock.spotifyRecentEmpty")
+          : t("dock.noTracks");
 
   const items: MorphingDockItem[] = [
     {
@@ -1384,6 +1503,7 @@ export default function TopNavDockTools({
       icon: (
         <span className={cn("tv-dk-musicicon", playing && "is-playing")}>
           <AudioLines size={18} />
+          {spotifyConnected && <span className="tv-dk-spotify-dot" aria-hidden />}
         </span>
       ),
       buttonClassName: playing ? "is-playing" : undefined,
@@ -1544,26 +1664,54 @@ export default function TopNavDockTools({
             </div>
           </div>
 
-          <div
-            className={cn(
-              "tv-dk-spotify",
-              spotifyConnected && "is-connected",
-              spotifySetupOpen && !spotifyConnected && "is-setup",
-            )}
+          <section
+            className={cn("tv-dk-spotify", spotifyConnected && "is-connected")}
+            aria-label={t("dock.spotifyCardTitle")}
           >
-            <span className="tv-dk-spotify-brand">
-              <SpotifyMark size={14} />
-              Spotify
-            </span>
+            <div className="tv-dk-spotify-top">
+              <span className="tv-dk-spotify-mark" aria-hidden>
+                <SpotifyMark size={20} />
+              </span>
+              <div className="tv-dk-spotify-copy">
+                <span className="tv-dk-spotify-title">
+                  {spotifyConnected ? t("dock.spotifyConnectedTitle") : t("dock.spotifyCardTitle")}
+                  {spotifyConnected && (
+                    <span className="tv-dk-spotify-badge">
+                      <CheckCircle2 size={11} aria-hidden />
+                      {t("dock.spotifyConnected")}
+                    </span>
+                  )}
+                </span>
+                <span className="tv-dk-spotify-sub">
+                  {spotifyConnected
+                    ? t("dock.spotifyConnectedSubtitle")
+                    : t("dock.spotifyCardSubtitle")}
+                </span>
+              </div>
+              {spotifyConnected && spotifyProfile?.image && (
+                <img
+                  className="tv-dk-spotify-avatar"
+                  src={spotifyProfile.image}
+                  alt=""
+                  loading="lazy"
+                  draggable={false}
+                />
+              )}
+            </div>
             {spotifyConnected ? (
-              <>
+              <div className="tv-dk-spotify-foot">
                 <span className="tv-dk-spotify-name">
                   {spotifyProfile?.name ?? t("dock.spotifyConnected")}
                 </span>
-                <button type="button" className="tv-dk-more" onClick={handleSpotifyDisconnect}>
+                <button
+                  type="button"
+                  className="tv-dk-spotify-ghost"
+                  onClick={handleSpotifyDisconnect}
+                >
+                  <LogOut size={12} aria-hidden />
                   {t("dock.spotifyDisconnect")}
                 </button>
-              </>
+              </div>
             ) : spotifySetupOpen ? (
               <form className="tv-dk-spotify-setup" onSubmit={(e) => void submitSpotifySetup(e)}>
                 <input
@@ -1600,14 +1748,21 @@ export default function TopNavDockTools({
             ) : (
               <button
                 type="button"
-                className="tv-dk-pillbtn tv-dk-spotify-btn"
+                className="tv-dk-spotify-connect"
                 onClick={() => void handleSpotifyConnect()}
                 disabled={spotifyBusy}
               >
+                <SpotifyMark size={14} aria-hidden />
                 {t("dock.spotifyConnect")}
               </button>
             )}
-          </div>
+            {spotifySuccess && spotifyConnected && (
+              <p className="tv-dk-spotify-success" role="status">
+                <CheckCircle2 size={13} aria-hidden />
+                {t("dock.spotifySuccess")}
+              </p>
+            )}
+          </section>
           {spotifyNotice && <p className="tv-dk-warn tv-dk-spotify-note">{spotifyNotice}</p>}
 
           <div className="tv-dk-search-field tv-dk-music-search">
@@ -1634,43 +1789,56 @@ export default function TopNavDockTools({
 
           {!musicQuery.trim() && (
             <>
-              <div className="tv-dk-moods" role="tablist" aria-label={t("dock.moodLabel")}>
-                {MUSIC_MOODS.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={feedMood === m.id && musicTab === "discover"}
-                    className={cn(
-                      "tv-dk-mood",
-                      feedMood === m.id && musicTab === "discover" && "is-active",
-                    )}
-                    onClick={() => {
-                      setMusicTab("discover");
-                      if (m.id !== feedMood || feedError || !tracks.length) loadMood(m);
-                    }}
+              {spotifyConnected && (
+                <div className="tv-dk-picker">
+                  <span className="tv-dk-picker-label">{t("dock.spotifySources")}</span>
+                  <div
+                    className="tv-dk-moods tv-dk-spotify-sources"
+                    role="tablist"
+                    aria-label={t("dock.spotifySources")}
                   >
-                    {t(m.labelKey)}
-                  </button>
-                ))}
-                {spotifyConnected && (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={feedMood === "spotify" && musicTab === "discover"}
-                    className={cn(
-                      "tv-dk-mood tv-dk-mood-spotify",
-                      feedMood === "spotify" && musicTab === "discover" && "is-active",
-                    )}
-                    onClick={() => {
-                      setMusicTab("discover");
-                      if (feedMood !== "spotify" || feedError || !tracks.length) loadSpotifyFeed();
-                    }}
-                  >
-                    <SpotifyMark size={11} />
-                    {t("dock.spotifyMood")}
-                  </button>
-                )}
+                    {SPOTIFY_SOURCES.map((s) => {
+                      const active =
+                        feedMood === "spotify" && spotifySource === s.id && musicTab === "discover";
+                      return (
+                        <button
+                          key={s.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          className={cn("tv-dk-mood tv-dk-mood-spotify", active && "is-active")}
+                          onClick={() => void loadSpotifySource(s.id)}
+                        >
+                          <s.Icon size={11} />
+                          {t(s.labelKey)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+              <div className="tv-dk-picker">
+                <span className="tv-dk-picker-label">{t("dock.moods")}</span>
+                <div className="tv-dk-moods" role="tablist" aria-label={t("dock.moodLabel")}>
+                  {MUSIC_MOODS.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={feedMood === m.id && musicTab === "discover"}
+                      className={cn(
+                        "tv-dk-mood",
+                        feedMood === m.id && musicTab === "discover" && "is-active",
+                      )}
+                      onClick={() => {
+                        setMusicTab("discover");
+                        if (m.id !== feedMood || feedError || !tracks.length) loadMood(m);
+                      }}
+                    >
+                      {t(m.labelKey)}
+                    </button>
+                  ))}
+                </div>
               </div>
               <div className="tv-dk-seg">
                 <button
@@ -1709,66 +1877,117 @@ export default function TopNavDockTools({
                     // Relance la même recherche en repassant par l'effet.
                     setMusicQuery((q) => q + " ");
                     window.setTimeout(() => setMusicQuery((q) => q.trim()), 0);
-                  } else if (feedMood === "spotify") loadSpotifyFeed();
-                  else loadMood(mood);
+                  } else if (feedMood === "spotify") {
+                    void loadSpotifySource(spotifySource, activePlaylist);
+                  } else loadMood(mood);
                 }}
               >
                 <RefreshCw size={13} />
                 {t("error.retry")}
               </button>
             </div>
-          ) : listTracks.length === 0 ? (
-            <div className="tv-dk-empty">
-              <span className="tv-dk-emptyicon">
-                <AudioLines size={18} />
-              </span>
-              <p>
-                {musicQuery.trim()
-                  ? t("dock.noTracks")
-                  : musicTab === "history"
-                    ? t("dock.noHistory")
-                    : t("dock.noTracks")}
-              </p>
-            </div>
-          ) : (
-            <div className="tv-dk-tracks">
-              {listTracks.map((tr) => {
-                const current = tr.id === track?.id;
-                return (
+          ) : showSpotifyPlaylists ? (
+            spotifyPlaylists.length === 0 ? (
+              <div className="tv-dk-empty">
+                <span className="tv-dk-emptyicon">
+                  <AudioLines size={18} />
+                </span>
+                <p>{t("dock.spotifyPlaylistsEmpty")}</p>
+              </div>
+            ) : (
+              <div className="tv-dk-tracks">
+                {spotifyPlaylists.map((pl) => (
                   <button
-                    key={tr.id}
+                    key={pl.id}
                     type="button"
-                    className={cn("tv-dk-track", current && "is-active")}
-                    onClick={() => selectTrack(tr)}
-                    aria-label={`${tr.title} - ${tr.artist}`}
+                    className="tv-dk-track"
+                    onClick={() => void loadSpotifySource("playlist", pl)}
+                    aria-label={`${pl.name} - ${t("dock.spotifySourcePlaylists")}`}
                   >
                     <span className="tv-dk-track-art">
-                      {tr.artwork ? (
-                        <img src={tr.artwork} alt="" loading="lazy" draggable={false} />
+                      {pl.image ? (
+                        <img src={pl.image} alt="" loading="lazy" draggable={false} />
                       ) : (
                         <AudioLines size={15} aria-hidden />
                       )}
-                      {current && (
-                        <span
-                          className={cn("tv-dk-track-veil", playing && "is-playing")}
-                          aria-hidden
-                        >
-                          {playing ? <AudioLines size={14} /> : <Play size={13} />}
-                        </span>
-                      )}
                     </span>
                     <span className="tv-dk-row-main">
-                      <span className="tv-dk-row-title">{tr.title}</span>
+                      <span className="tv-dk-row-title">{pl.name}</span>
                       <span className="tv-dk-row-meta">
-                        {tr.artist}
-                        {tr.album ? ` · ${tr.album}` : ""}
+                        {pl.owner}
+                        {pl.trackCount > 0
+                          ? `${pl.owner ? " · " : ""}${t("dock.spotifyPlaylistTracks").replace("{count}", String(pl.trackCount))}`
+                          : ""}
                       </span>
                     </span>
-                    <span className="tv-dk-track-time tv-num">{fmtTime(tr.duration)}</span>
+                    <ChevronRight size={14} className="tv-dk-check" aria-hidden />
                   </button>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )
+          ) : (
+            <>
+              {showSpotifyPlaylistTracks && activePlaylist && (
+                <div className="tv-dk-plhead">
+                  <button
+                    type="button"
+                    className="tv-dk-plback"
+                    onClick={() => void loadSpotifySource("playlists")}
+                  >
+                    <ChevronLeft size={13} aria-hidden />
+                    {t("dock.spotifyBackPlaylists")}
+                  </button>
+                  <span className="tv-dk-plname">{activePlaylist.name}</span>
+                </div>
+              )}
+              {listTracks.length === 0 ? (
+                <div className="tv-dk-empty">
+                  <span className="tv-dk-emptyicon">
+                    <AudioLines size={18} />
+                  </span>
+                  <p>{emptyListText}</p>
+                </div>
+              ) : (
+                <div className="tv-dk-tracks">
+                  {listTracks.map((tr) => {
+                    const current = tr.id === track?.id;
+                    return (
+                      <button
+                        key={tr.id}
+                        type="button"
+                        className={cn("tv-dk-track", current && "is-active")}
+                        onClick={() => selectTrack(tr)}
+                        aria-label={`${tr.title} - ${tr.artist}`}
+                      >
+                        <span className="tv-dk-track-art">
+                          {tr.artwork ? (
+                            <img src={tr.artwork} alt="" loading="lazy" draggable={false} />
+                          ) : (
+                            <AudioLines size={15} aria-hidden />
+                          )}
+                          {current && (
+                            <span
+                              className={cn("tv-dk-track-veil", playing && "is-playing")}
+                              aria-hidden
+                            >
+                              {playing ? <AudioLines size={14} /> : <Play size={13} />}
+                            </span>
+                          )}
+                        </span>
+                        <span className="tv-dk-row-main">
+                          <span className="tv-dk-row-title">{tr.title}</span>
+                          <span className="tv-dk-row-meta">
+                            {tr.artist}
+                            {tr.album ? ` · ${tr.album}` : ""}
+                          </span>
+                        </span>
+                        <span className="tv-dk-track-time tv-num">{fmtTime(tr.duration)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </>
           )}
 
           {musicTab === "history" && !musicQuery.trim() && history.length > 0 && (

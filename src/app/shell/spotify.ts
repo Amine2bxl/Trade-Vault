@@ -420,8 +420,104 @@ export async function searchSpotifyTracks(q: string, limit = 8): Promise<DockTra
   return mapTracks(data.tracks?.items, limit);
 }
 
-/** Le « Pour vous » Spotify : titres préférés + écoutés récemment + enregistrés. */
-export async function fetchSpotifyForYou(limit = 12): Promise<DockTrack[]> {
+/** Les choix de musique du compte relié (onglets du dock). */
+export type SpotifySource = "saved" | "forYou" | "top" | "recent" | "playlists" | "playlist";
+
+export interface SpotifyPlaylist {
+  id: string;
+  name: string;
+  image: string;
+  owner: string;
+  trackCount: number;
+  sourceUrl: string;
+  uri: string;
+}
+
+/** Les titres enregistrés (« Titres aimés ») du compte relié. */
+export async function fetchSpotifySavedTracks(limit = 24): Promise<DockTrack[]> {
+  const data = await spotifyGet<{ items?: { track?: SpotifyTrackObject }[] }>(
+    `/me/tracks?limit=${Math.min(50, Math.max(1, limit))}`,
+  );
+  return mapTracks(
+    (data.items ?? []).map((i) => i?.track ?? {}),
+    limit,
+  );
+}
+
+/** Les titres préférés de l'utilisateur (classement Spotify, 6 derniers mois). */
+export async function fetchSpotifyTopTracks(limit = 24): Promise<DockTrack[]> {
+  const data = await spotifyGet<{ items?: SpotifyTrackObject[] }>(
+    `/me/top/tracks?limit=${Math.min(50, Math.max(1, limit))}&time_range=medium_term`,
+  );
+  return mapTracks(data.items, limit);
+}
+
+/** Les titres écoutés récemment sur Spotify. */
+export async function fetchSpotifyRecentlyPlayed(limit = 24): Promise<DockTrack[]> {
+  const data = await spotifyGet<{ items?: { track?: SpotifyTrackObject }[] }>(
+    `/me/player/recently-played?limit=${Math.min(50, Math.max(1, limit))}`,
+  );
+  return mapTracks(
+    (data.items ?? []).map((i) => i?.track ?? {}),
+    limit,
+  );
+}
+
+/** Les playlists du compte (les siennes et celles qu'il suit). */
+export async function fetchSpotifyPlaylists(limit = 24): Promise<SpotifyPlaylist[]> {
+  const data = await spotifyGet<{
+    items?: {
+      id?: string;
+      name?: string;
+      uri?: string;
+      images?: SpotifyImage[];
+      owner?: { display_name?: string };
+      tracks?: { total?: number };
+      external_urls?: { spotify?: string };
+    }[];
+  }>(`/me/playlists?limit=${Math.min(50, Math.max(1, limit))}`);
+  const out: SpotifyPlaylist[] = [];
+  for (const p of data.items ?? []) {
+    if (!p?.id || !p.name) continue;
+    out.push({
+      id: p.id,
+      name: p.name,
+      image: p.images?.[0]?.url ?? "",
+      owner: p.owner?.display_name ?? "",
+      trackCount: p.tracks?.total ?? 0,
+      sourceUrl: p.external_urls?.spotify ?? "",
+      uri: p.uri ?? `spotify:playlist:${p.id}`,
+    });
+  }
+  return out;
+}
+
+/** Les titres d'une playlist. Spotify sert `/items` ; `/tracks` reste en repli. */
+export async function fetchSpotifyPlaylistTracks(
+  playlistId: string,
+  limit = 40,
+): Promise<DockTrack[]> {
+  const id = encodeURIComponent(playlistId);
+  const lim = Math.min(100, Math.max(1, limit));
+  type PlaylistItem = { track?: SpotifyTrackObject; item?: SpotifyTrackObject };
+  let data: { items?: (PlaylistItem | null)[] };
+  try {
+    data = await spotifyGet<{ items?: (PlaylistItem | null)[] }>(
+      `/playlists/${id}/items?limit=${lim}`,
+    );
+  } catch {
+    data = await spotifyGet<{ items?: (PlaylistItem | null)[] }>(
+      `/playlists/${id}/tracks?limit=${lim}`,
+    );
+  }
+  return mapTracks(
+    (data.items ?? []).map((i) => i?.track ?? i?.item ?? {}),
+    limit,
+  );
+}
+
+/** Le « Pour vous » Spotify : titres aimés + préférés + écoutés récemment. */
+export async function fetchSpotifyForYou(limit = 24): Promise<DockTrack[]> {
   const out: DockTrack[] = [];
   const seen = new Set<string>();
   const push = (list: DockTrack[]) => {
@@ -433,43 +529,24 @@ export async function fetchSpotifyForYou(limit = 12): Promise<DockTrack[]> {
     }
     return false;
   };
-  try {
-    const top = await spotifyGet<{ items?: SpotifyTrackObject[] }>(
-      "/me/top/tracks?limit=8&time_range=medium_term",
-    );
-    if (push(mapTracks(top.items, 8))) return out;
-  } catch {
-    /* scope ou compte sans historique : on tente la suite */
+  const chunk = Math.max(4, Math.ceil(limit / 3));
+  const loaders: (() => Promise<DockTrack[]>)[] = [
+    () => fetchSpotifySavedTracks(chunk),
+    () => fetchSpotifyTopTracks(chunk),
+    () => fetchSpotifyRecentlyPlayed(chunk),
+  ];
+  let firstError: unknown = null;
+  let ok = 0;
+  for (const load of loaders) {
+    try {
+      const list = await load();
+      ok++;
+      if (push(list)) return out;
+    } catch (err) {
+      if (firstError === null) firstError = err;
+    }
   }
-  try {
-    const recent = await spotifyGet<{ items?: { track?: SpotifyTrackObject }[] }>(
-      "/me/player/recently-played?limit=8",
-    );
-    if (
-      push(
-        mapTracks(
-          (recent.items ?? []).map((r) => r.track ?? {}),
-          8,
-        ),
-      )
-    )
-      return out;
-  } catch {
-    /* hors Premium ou historique vide : on tente les titres enregistrés */
-  }
-  try {
-    const saved = await spotifyGet<{ items?: { track?: SpotifyTrackObject }[] }>(
-      "/me/tracks?limit=8",
-    );
-    push(
-      mapTracks(
-        (saved.items ?? []).map((s) => s.track ?? {}),
-        8,
-      ),
-    );
-  } catch {
-    /* rien de plus */
-  }
+  if (ok === 0 && firstError) throw firstError;
   return out;
 }
 
