@@ -4,7 +4,7 @@
  * Les outils lisent la base avec le client de service (`serviceClient()`), qui
  * contourne la RLS : le cloisonnement par utilisateur et par compte est donc
  * porté par LEUR code. Le seul moyen honnête de le vérifier est de leur donner
- * une base qui contient AUSSI les lignes des autres — et de regarder ce qui
+ * une base qui contient AUSSI les lignes des autres - et de regarder ce qui
  * revient.
  *
  * Ce faux serveur applique réellement les filtres que le client envoie
@@ -72,7 +72,7 @@ const RESERVED = new Set(["select", "order", "offset", "limit", "columns", "on_c
  * Exécute `fn` avec un PostgREST factice branché sur `serviceClient()`.
  * `fail` : tables qui répondent une erreur (pour vérifier qu'un échec se DIT).
  * `missingColumns` : colonnes que la base n'a pas encore (migration non
- * passée) — un `select` qui les nomme est refusé comme par Postgres (42703).
+ * passée) - un `select` qui les nomme est refusé comme par Postgres (42703).
  * `acceptWrites` : tables dont les écritures sont acceptées et enregistrées.
  * `maxRows` : le plafond `db.max_rows` de PostgREST (1 000 chez Supabase),
  * appliqué EN SILENCE comme le vrai à toute réponse.

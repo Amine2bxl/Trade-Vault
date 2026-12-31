@@ -1,5 +1,5 @@
 /**
- * LES FAVORIS PAR IDENTIFIANT — trades et setups manqués.
+ * LES FAVORIS PAR IDENTIFIANT - trades et setups manqués.
  *
  * Même contrat que les jours favoris du calendrier (`calendar/favoriteDays.ts`) :
  * une étoile par élément, rangée par compte de trading dans

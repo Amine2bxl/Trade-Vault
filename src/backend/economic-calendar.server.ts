@@ -1,3 +1,5 @@
+import { runCronTask, safeError } from "./cron-runner.server";
+import { json } from "../shared/response";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   activeProvider,
@@ -11,7 +13,7 @@ import { isWeekStart, previousWeekStarts } from "@/domain/tradeNews";
 // ------------------------------------------------------------
 //  Un seul chemin d'écriture : ce fichier, exécuté avec la clé service role,
 //  par le cron quotidien ou par le rafraîchissement opportuniste. Deux requêtes
-//  vers la source au maximum toutes les 10 minutes — le plafond du fournisseur
+//  vers la source au maximum toutes les 10 minutes - le plafond du fournisseur
 //  (~2 fichiers / 5 min) est respecté par construction, pas par chance.
 //
 //  Règle de survie : un échec ne détruit rien. Les lignes déjà en base restent
@@ -67,7 +69,7 @@ async function recordAttempt(sb: AnyClient, patch: Record<string, unknown>): Pro
  *
  * L'upsert est volontairement additif : on ne supprime aucune ligne existante.
  * Un événement retiré du flux garde donc sa dernière valeur connue plutôt que
- * de disparaître de l'historique — et `actual` se remplit tout seul au fil des
+ * de disparaître de l'historique - et `actual` se remplit tout seul au fil des
  * passages, puisque la clé primaire est stable.
  */
 export async function syncEconomicCalendar(): Promise<SyncResult> {
@@ -161,7 +163,7 @@ const REFRESH_THROTTLE_MS = 10 * 60_000;
 /**
  * Rafraîchissement opportuniste, déclenché par la lecture de la page.
  *
- * Le plan Vercel de ce projet ne permet qu'UN passage de cron par jour — trop
+ * Le plan Vercel de ce projet ne permet qu'UN passage de cron par jour - trop
  * lent pour voir arriver les valeurs réelles. La consultation prend donc le
  * relais : la première visite après 10 minutes de silence relance une synchro.
  * Ce visiteur-là l'attend (une lambda gelée n'exécute pas de promesse
@@ -201,11 +203,13 @@ export async function syncIfStale(): Promise<void> {
 /* LA RÉTENTION SUIT L'USAGE.
    Les annonces à impact fort et moyen restent TROIS ANS : elles donnent à
    chaque trade le contexte de sa journée (TradeModal) et nourrissent l'analyse
-   « jours d'annonces » — le flux Forex Factory ne publie que la semaine en
+   « jours d'annonces » - le flux Forex Factory ne publie que la semaine en
    cours, l'historique n'existe donc que si on le garde. Le reste (impact
    faible, jours fériés) part après 90 jours, comme avant. */
+const minorCutoff = () => new Date(Date.now() - 90 * 86_400_000).toISOString();
+
 async function pruneOldEvents(sb: AnyClient): Promise<void> {
-  const minor = new Date(Date.now() - 90 * 86_400_000).toISOString();
+  const minor = minorCutoff();
   const all = new Date(Date.now() - 3 * 365 * 86_400_000).toISOString();
   const { error } = await sb
     .from("economic_events")
@@ -413,27 +417,29 @@ async function backfillNextMissingWeek(): Promise<void> {
 export async function handleEconomicCalendarCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
-  }
+  if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
 
-  const result = await syncEconomicCalendar();
+  return runCronTask("economic-calendar", async ({ dry }) => {
+    const sb = serviceClient();
+    if (!sb) return { error: "supabase service credentials missing" };
+    if (dry) {
+      const events = await activeProvider.fetchEvents();
+      const { count } = await sb
+        .from("economic_events")
+        .select("id", { count: "exact", head: true })
+        .lt("starts_at", minorCutoff())
+        .in("impact", ["low", "holiday"]);
+      return { events: events.length, toPrune: count ?? 0 };
+    }
 
-  const sb = serviceClient();
-  if (sb && result.ok) await pruneOldEvents(sb);
-  // Une semaine d'historique par passage, sans jamais faire échouer le cron.
-  await backfillNextMissingWeek().catch((e) =>
-    console.error("[economic-calendar] cron backfill failed", e),
-  );
-
-  // 200 même en échec : le cache précédent est toujours servi, l'incident est
-  // journalisé, et un 500 ne ferait que déclencher des alertes pour une
-  // situation que le prochain passage corrige de lui-même.
-  return new Response(JSON.stringify(result), {
-    status: 200,
-    headers: { "content-type": "application/json" },
+    const result = await syncEconomicCalendar();
+    if (result.ok) await pruneOldEvents(sb);
+    // Une semaine d'historique par passage, sans jamais faire échouer le cron.
+    await backfillNextMissingWeek().catch((e) =>
+      console.error("[economic-calendar] cron backfill failed", safeError(e)),
+    );
+    // Une panne de la source n'est pas un 500 : le cache précédent est toujours
+    // servi. La trace, elle, note l'échec.
+    return { events: result.upserted, error: result.ok ? undefined : result.error };
   });
 }

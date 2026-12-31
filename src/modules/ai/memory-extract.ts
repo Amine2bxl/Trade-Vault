@@ -1,5 +1,5 @@
 /**
- * Extraction de mémoire depuis une conversation — module PUR.
+ * Extraction de mémoire depuis une conversation - module PUR.
  *
  * C'est le maillon qui fait passer Jarvis de « lit une mémoire » à « apprend du
  * trader ». C'est aussi, de loin, le plus dangereux du produit : un LLM à qui
@@ -9,13 +9,13 @@
  * mémorisée est une régression permanente de la qualité du coaching.
  *
  * D'où le parti pris : **tout ce qui n'est pas manifestement légitime est
- * rejeté**. Le coût d'un souvenir manqué est faible — le trader le redira, ou
+ * rejeté**. Le coût d'un souvenir manqué est faible - le trader le redira, ou
  * un détecteur déterministe le retrouvera. Le coût d'un faux souvenir est
  * durable et invisible.
  *
  * Ce module ne fait AUCUNE entrée/sortie : ni appel LLM, ni accès base. Il
  * reçoit la sortie brute du modèle et rend des candidats validés. C'est ce qui
- * permet de tester les garde-fous — la partie qui compte — sans réseau.
+ * permet de tester les garde-fous - la partie qui compte - sans réseau.
  */
 
 import type { MemoryKind, MemorySource } from "./memory";
@@ -41,7 +41,7 @@ export type ExtractableKind = (typeof EXTRACTABLE_KINDS)[number];
  * Volontairement SOUS le profil déclaré (0.9) et très en dessous d'une règle
  * explicitement acceptée (1.0) : une phrase interprétée par un modèle ne doit
  * jamais peser autant qu'un clic de l'utilisateur. Reste au-dessus du seuil
- * d'utilisation (0.3), donc le souvenir sert — mais cède devant une source
+ * d'utilisation (0.3), donc le souvenir sert - mais cède devant une source
  * plus sûre, et deux contradictions suffisent à le faire taire.
  */
 export const EXTRACTED_MAX_CONFIDENCE = 0.5;
@@ -52,7 +52,7 @@ export const EXTRACTED_MAX_IMPORTANCE = 4;
 /**
  * Au plus 3 souvenirs par conversation. Sans plafond, une longue session
  * produirait des dizaines de lignes et noierait les souvenirs structurants
- * dans du bavardage — le budget de sélection étant borné, mémoriser trop
+ * dans du bavardage - le budget de sélection étant borné, mémoriser trop
  * revient exactement à mémoriser mal.
  */
 export const MAX_EXTRACTED_PER_CONVERSATION = 3;
@@ -68,7 +68,7 @@ const MAX_CONTENT_LENGTH = 200;
  * de trades, le R moyen ont tous une source de vérité calculée à partir des
  * trades. Figer « son win rate est de 62 % » dans la mémoire crée un second
  * chiffre qui ne bougera plus, divergera du premier, et sera renvoyé au modèle
- * comme un fait — c'est-à-dire exactement la contradiction que le produit
+ * comme un fait - c'est-à-dire exactement la contradiction que le produit
  * promet d'éliminer.
  *
  * On rejette donc tout pourcentage, montant monétaire, multiple de R, et toute
@@ -95,7 +95,7 @@ const HEDGING =
  * employé une tournure d'ENGAGEMENT ou de PRÉFÉRENCE.
  *
  * Le filtre est volontairement lexical et grossier. Il ne décide pas de ce qui
- * est mémorisé — `validateCandidates` s'en charge — seulement de ce qui mérite
+ * est mémorisé - `validateCandidates` s'en charge - seulement de ce qui mérite
  * qu'on paie pour regarder. Un faux négatif coûte un souvenir manqué, que le
  * trader redira ; un faux positif coûte une fraction de centime.
  */
@@ -117,7 +117,7 @@ export function shouldAttemptExtraction(userText: string): boolean {
   return COMMITMENT_MARKERS.test(t) || PREFERENCE_MARKERS.test(t);
 }
 
-/** Candidat tel que produit par le modèle — non encore validé. */
+/** Candidat tel que produit par le modèle - non encore validé. */
 export interface RawCandidate {
   kind?: string;
   content?: string;
@@ -135,7 +135,7 @@ export interface MemoryCandidate {
   source: MemorySource;
 }
 
-/** Pourquoi un candidat a été écarté — utile au diagnostic et aux tests. */
+/** Pourquoi un candidat a été écarté - utile au diagnostic et aux tests. */
 export type RejectionReason =
   | "kind_not_extractable"
   | "empty_content"
@@ -159,7 +159,7 @@ export interface ExtractionResult {
  * sinon l'unicité en base ne sert à rien et les doublons reviennent par la
  * porte de derrière. On normalise donc agressivement : minuscules, accents
  * retirés, ponctuation supprimée, mots vides écartés, et on ne conserve que
- * les premiers mots signifiants triés — l'ordre des mots ne doit pas créer
+ * les premiers mots signifiants triés - l'ordre des mots ne doit pas créer
  * deux souvenirs.
  */
 const STOP_WORDS = new Set([
@@ -234,7 +234,7 @@ export function deriveKey(kind: ExtractableKind, content: string): string {
 }
 
 export interface ExtractOptions {
-  /** Clés déjà présentes en mémoire — évite de réécrire ce qui est connu. */
+  /** Clés déjà présentes en mémoire - évite de réécrire ce qui est connu. */
   knownKeys?: Iterable<string>;
   maxItems?: number;
 }
@@ -326,7 +326,7 @@ export function validateCandidates(
  * Tolérant à la forme (un modèle encadre volontiers son JSON de texte ou de
  * balises ```), STRICT sur le fond : tout ce qui n'est pas un tableau d'objets
  * exploitable rend un résultat vide plutôt qu'une exception. Un échec
- * d'extraction ne doit jamais casser la conversation en cours — l'utilisateur
+ * d'extraction ne doit jamais casser la conversation en cours - l'utilisateur
  * n'a pas demandé cette fonctionnalité, il a demandé une réponse.
  */
 export function parseExtraction(rawOutput: string): RawCandidate[] {

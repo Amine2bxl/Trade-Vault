@@ -1,22 +1,22 @@
 // ============================================================
-//  Provider — Forex Factory Calendar Export.
+//  Provider - Forex Factory Calendar Export.
 // ------------------------------------------------------------
 //  On consomme l'EXPORT OFFICIEL publié par Forex Factory
 //  (nfs.faireconomy.media), celui qui alimente leur propre widget
 //  de calendrier. Ce n'est pas du scraping HTML : pas de parsing
 //  de DOM, pas de contournement, un endpoint machine-readable
 //  prévu pour ça. Il est plafonné à ~2 requêtes / 5 minutes tous
-//  fichiers confondus — d'où un cache en base et jamais d'appel par
+//  fichiers confondus - d'où un cache en base et jamais d'appel par
 //  requête utilisateur.
 //
 //  CE QUE CETTE SOURCE DONNE, ET CE QU'ELLE NE DONNE PAS. Vérifié en
 //  production le 29/07/2026 :
-//    ✅ semaine en cours — date, heure, devise, importance, titre,
+//    ✅ semaine en cours - date, heure, devise, importance, titre,
 //       `previous`, `forecast`
 //    ❌ `actual` : jamais publié dans ce fichier (31 événements passés,
 //       zéro valeur réelle)
 //    ❌ `ff_calendar_nextweek.json` et `ff_calendar_lastweek.json` :
-//       404 tous les deux — seul `thisweek` existe encore
+//       404 tous les deux - seul `thisweek` existe encore
 //  Autrement dit, l'horizon est d'UNE semaine et les valeurs réelles
 //  demandent une seconde source. Le format normalisé et la table sont
 //  déjà prêts à les recevoir : `actual` n'est jamais écrit en null,
@@ -44,7 +44,7 @@ interface RawEntry {
   actual?: unknown;
 }
 
-/** FNV-1a 32 bits — hash déterministe, synchrone, identique sur tous les runtimes. */
+/** FNV-1a 32 bits - hash déterministe, synchrone, identique sur tous les runtimes. */
 export function stableId(parts: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < parts.length; i++) {
@@ -88,7 +88,7 @@ export function normalizeImpact(value: unknown): CalendarEvent["impact"] {
 }
 
 /**
- * `true` quand l'horodatage tombe à minuit DANS LE FUSEAU DE LA SOURCE — la
+ * `true` quand l'horodatage tombe à minuit DANS LE FUSEAU DE LA SOURCE - la
  * convention du flux pour « All Day » / « Tentative ». On lit l'heure telle
  * qu'écrite dans la chaîne (qui porte son propre décalage), ce qui évite toute
  * dépendance à une base de fuseaux horaires.
@@ -100,7 +100,7 @@ function isAllDay(iso: string): boolean {
 /**
  * Convertit le flux brut en événements normalisés.
  *
- * Contrat : ne lève JAMAIS. Une entrée illisible est ignorée, pas fatale — une
+ * Contrat : ne lève JAMAIS. Une entrée illisible est ignorée, pas fatale - une
  * seule ligne malformée ne doit pas priver le trader de sa semaine.
  */
 export function parseForexFactoryFeed(raw: unknown): CalendarEvent[] {
@@ -149,7 +149,7 @@ export function parseForexFactoryFeed(raw: unknown): CalendarEvent[] {
   return out;
 }
 
-/** Erreur HTTP de la source, avec son statut — pour décider d'un nouvel essai. */
+/** Erreur HTTP de la source, avec son statut - pour décider d'un nouvel essai. */
 export class SourceHttpError extends Error {
   constructor(
     url: string,
@@ -177,8 +177,8 @@ async function fetchWeek(url: string, signal: AbortSignal): Promise<CalendarEven
 
 /**
  * Un nouvel essai n'a de sens que pour un incident passager : coupure réseau,
- * délai dépassé, erreur 5xx. Un 4xx — et surtout un 429, le plafond de la
- * source — ne se corrige pas en insistant : on laisserait au contraire la
+ * délai dépassé, erreur 5xx. Un 4xx - et surtout un 429, le plafond de la
+ * source - ne se corrige pas en insistant : on laisserait au contraire la
  * source nous bloquer.
  */
 export function isTransient(error: unknown): boolean {

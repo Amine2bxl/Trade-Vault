@@ -1,4 +1,4 @@
--- Research Notebook (lot 2) — `20261030160000_research_notebook.sql`.
+-- Research Notebook (lot 2) - `20261030160000_research_notebook.sql`.
 --
 -- En rôle `authenticated` (RLS active) :
 --   • isolation A/B (lecture, insertion pour autrui, sur le compte d'autrui,
@@ -98,4 +98,4 @@ begin
   end;
 end $$;
 
-\echo 'RESEARCH NOTEBOOK OK — isolation, protocole figé, résultats ajoutés'
+\echo 'RESEARCH NOTEBOOK OK - isolation, protocole figé, résultats ajoutés'

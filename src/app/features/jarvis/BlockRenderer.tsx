@@ -24,7 +24,7 @@ export type BlockToolHandler = (block: JarvisToolBlock) => void | Promise<void>;
  * (une direction) ; `Kpi` parle en `pos`/`neg` (un signe). Une seule fonction
  * fait la traduction, pour les deux blocs qui affichent des chiffres.
  *
- * Les deux le faisaient chacun de leur côté, en réécrivant la case elle-même —
+ * Les deux le faisaient chacun de leur côté, en réécrivant la case elle-même -
  * même plaque, même liseré, même rembourrage, copiés à l'identique. La case
  * statique du produit est `Kpi` : les chiffres de Jarvis la portent comme ceux
  * d'Analytics, et se compactent avec elle.
@@ -34,7 +34,7 @@ function toneOf(direction: "up" | "down" | "neutral" | undefined): KpiTone {
 }
 
 /**
- * BlockRenderer — LA SEULE façon d'afficher du contenu produit par Jarvis.
+ * BlockRenderer - LA SEULE façon d'afficher du contenu produit par Jarvis.
  *
  * Aucun composant ne rend directement une réponse IA : tout passe par un bloc.
  * Les rendus `hero`, `insight`, `mission` (Phase 1, Étape 4) sont des
@@ -211,7 +211,7 @@ function ToolView({ block, onTool }: { block: JarvisToolBlock; onTool?: BlockToo
       className={
         "w-full h-11 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition " +
         (state === "done"
-          ? "bg-emerald-500/15 border border-emerald-500/30 text-emerald-300"
+          ? "bg-white/10 border border-white/15 text-white"
           : "tv-accent-fill disabled:opacity-60 active:scale-[0.99]")
       }
     >
@@ -235,7 +235,7 @@ function AlertView({ block }: { block: Extract<JarvisBlock, { type: "alert" }> }
       : block.level === "warning"
         ? "border-amber-500/25 bg-amber-500/[0.07] text-amber-200"
         : block.level === "success"
-          ? "border-emerald-500/25 bg-emerald-500/[0.07] text-emerald-200"
+          ? "border-white/12 bg-white/[0.04] text-white"
           : "border-[rgb(var(--tv-accent-rgb)/0.25)] bg-[rgb(var(--tv-accent-rgb)/0.07)] text-[var(--tv-text-primary)]";
   return (
     <div className={"rounded-xl border px-3.5 py-2.5 text-sm font-medium " + tone}>
@@ -275,7 +275,7 @@ function CardView({ block }: { block: Extract<JarvisBlock, { type: "card" }> }) 
       : block.tone === "warning"
         ? "border-amber-500/20"
         : block.tone === "success"
-          ? "border-emerald-500/20"
+          ? "border-white/10"
           : block.tone === "accent"
             ? "border-[rgb(var(--tv-accent-rgb)/0.25)]"
             : "border-white/[0.08]";
@@ -285,7 +285,7 @@ function CardView({ block }: { block: Extract<JarvisBlock, { type: "card" }> }) 
       : block.tone === "warning"
         ? "text-amber-300"
         : block.tone === "success"
-          ? "text-emerald-300"
+          ? "text-white"
           : "text-[var(--tv-highlight)]";
   return (
     <div className={"panel rounded-2xl p-3.5 space-y-1.5 " + tone}>
@@ -298,14 +298,6 @@ function CardView({ block }: { block: Extract<JarvisBlock, { type: "card" }> }) 
         </div>
       </header>
       <p className="text-sm text-slate-300 leading-relaxed">{numericText(block.body)}</p>
-    </div>
-  );
-}
-
-function PendingBlock({ block }: { block: JarvisBlock }) {
-  return (
-    <div className="panel rounded-2xl px-3.5 py-2.5 text-xs text-slate-500">
-      {`[${block.type}]`} — bientôt disponible
     </div>
   );
 }
@@ -335,9 +327,9 @@ export function BlockRenderer({
     case "card":
       return <CardView block={block} />;
     default:
-      // Bloc structuré non encore rendu (stats, card, tool…) — affichage
+      // Bloc structuré non encore rendu (stats, card, tool…) - affichage
       // gracieux, jamais de crash. Les rendus arrivent dans leurs phases.
-      return <PendingBlock block={block} />;
+      return null;
   }
 }
 

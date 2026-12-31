@@ -100,7 +100,7 @@ test("size drift after a loss is measured, not guessed", () => {
   }
   const drift = computeBehaviorSignals(trades).riskAfterLoss;
   expect(drift).toBeDefined();
-  // Trades following a loss are the odd indices — those risk 100 vs 200 base,
+  // Trades following a loss are the odd indices - those risk 100 vs 200 base,
   // so the drift is negative here; what matters is that it is computed at all
   // and reported with the sample size behind it.
   expect(drift!.tradesAfterLoss).toBeGreaterThanOrEqual(5);
@@ -158,7 +158,7 @@ test("the coach prompt carries the behaviour signals as citable evidence", () =>
   expect(grounded).toContain("Never take more than 3 trades a day");
 });
 
-test("the answer format follows the question — no imposed template", () => {
+test("the answer format follows the question - no imposed template", () => {
   const system = buildCoachMessages({ question: "How am I doing?" })[0].content;
   expect(system).toContain("FORMAT");
   expect(system).toContain("No imposed headings, no mandatory plan");

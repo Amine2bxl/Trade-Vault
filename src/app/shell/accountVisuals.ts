@@ -20,7 +20,7 @@ import {
 import type { Account, AccountType } from "../store";
 
 /**
- * L'identité visuelle d'un compte — icône et libellé de type.
+ * L'identité visuelle d'un compte - icône et libellé de type.
  *
  * Sortie de `AccountSwitcher.tsx` pour être partagée (le gestionnaire de
  * comptes des réglages l'affiche aussi) sans qu'un fichier de composants

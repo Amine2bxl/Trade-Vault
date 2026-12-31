@@ -1,4 +1,4 @@
-/* Sonde jetable — une page en tranches lisibles. */
+/* Sonde jetable - une page en tranches lisibles. */
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 

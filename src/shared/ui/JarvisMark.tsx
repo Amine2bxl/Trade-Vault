@@ -1,19 +1,19 @@
 import { cn } from "./cn";
 
 /**
- * LA MARQUE DE JARVIS — son logo à lui.
+ * LA MARQUE DE JARVIS - son logo à lui.
  *
  * ══ CE QU'ELLE REMPLACE ══
  *
  * D'abord `Bot` de lucide, le robot à antenne que tout widget de chat greffé
- * colle dans un coin. Puis un V de *Vault* — juste, mais c'était le sigle de
+ * colle dans un coin. Puis un V de *Vault* - juste, mais c'était le sigle de
  * TRADEVAULT, pas celui de Jarvis : l'assistant n'avait pas de visage propre.
  *
  * ══ CE QU'ELLE DESSINE ══
  *
  * Un NOYAU, un ANNEAU ouvert, et une ÉTINCELLE en orbite dans l'ouverture.
  *
- *   • Le noyau plein, c'est l'intelligence — ce qui lit le journal.
+ *   • Le noyau plein, c'est l'intelligence - ce qui lit le journal.
  *   • L'anneau, c'est l'attention qui l'entoure ; il est OUVERT, parce que
  *     Jarvis écoute : un cercle fermé se lit comme un bouton, un cercle ouvert
  *     comme quelque chose qui reçoit.

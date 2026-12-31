@@ -8,7 +8,7 @@
  *
  * `new Date().toISOString()` bascule de jour à minuit UTC. Pour un trader à
  * Bruxelles, une séance ouverte à 01 h du matin serait donc datée de la veille
- * et les trades du matin se rattacheraient à la mauvaise journée — un décalage
+ * et les trades du matin se rattacheraient à la mauvaise journée - un décalage
  * silencieux qui fausserait ensuite toute corrélation calculée sur les séances.
  */
 export {

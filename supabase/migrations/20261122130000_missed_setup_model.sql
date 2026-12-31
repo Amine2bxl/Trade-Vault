@@ -1,4 +1,4 @@
--- SETUPS MANQUÉS — raison fermée, classe, niveaux et issue.
+-- SETUPS MANQUÉS - raison fermée, classe, niveaux et issue.
 --
 -- Additif : colonnes NULLABLES, aucune donnée réécrite, RLS owner-only déjà
 -- en place sur `missed_opportunities`. Une ligne d'avant (classe NULL) garde
@@ -8,7 +8,7 @@
 --   direction / entry_price / stop_price / target_price : le setup, en prix ;
 --   reason_code    : pourquoi il n'a pas été pris (vocabulaire fermé) ;
 --   classification : valide, manqué par hésitation, écarté volontairement,
---                    invalide — seuls les deux premiers peuvent coûter ;
+--                    invalide - seuls les deux premiers peuvent coûter ;
 --   outcome        : cible ou stop touché, ou inconnu.
 --
 -- Retour arrière : supprimer ces colonnes (aucune autre table ne les lit).

@@ -3,6 +3,8 @@
  * Sans appel réseau/IA, sans positions ou P&L inventés.
  * Les scénarios ambigus restent visibles et exigent une décision humaine.
  */
+import { fill } from "@/shared/plural";
+import type { Lang } from "@/app/i18n/translations";
 import type { Trade } from "@/app/types";
 import { generateId } from "@/domain";
 import { parseCsv, parseDateTime, parseMoney } from "./csvImport";
@@ -16,6 +18,11 @@ export interface RescuedCsv {
   /** Fragments d origine pour que le trader puisse saisir ce que le parseur a exclu. */
   fragments: string[];
 }
+
+/** Ces textes finissent à l'écran ou dans les notes du trade : ils suivent la
+ *  langue de l'interface, comme le reste de la fenêtre d'import. */
+const say = (lang: Lang) => (fr: string, en: string, n?: number) =>
+  fill(lang === "fr" ? fr : en, n === undefined ? {} : { n });
 
 const cleanHeader = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const column = (headers: string[], names: string[]) =>
@@ -55,7 +62,8 @@ function parsePhysicalLine(line: string, separator: string): string[] | null {
 /** Parse normalement d'abord (les vrais champs CSV multilignes sont valides).
  * Bascule sur une récupération ligne à ligne si les lignes sont massivement
  * malformées ; les lignes douteuses sont écartées et comptées. */
-export function parseCsvWithRescue(input: string): RescuedCsv {
+export function parseCsvWithRescue(input: string, lang: Lang): RescuedCsv {
+  const tr = say(lang);
   // Octets NUL retirés par découpe : une expression régulière sur un
   // caractère de contrôle est refusée par le lint (`no-control-regex`).
   const text = input
@@ -97,7 +105,7 @@ export function parseCsvWithRescue(input: string): RescuedCsv {
     return {
       headers: [],
       rows: [],
-      warnings: ["Aucune structure tabulaire lisible dans le fichier."],
+      warnings: [tr("Aucun tableau lisible dans ce fichier.", "No readable table in this file.")],
       discarded: lines.length,
       recovered: true,
       fragments: lines.slice(0, 200),
@@ -121,16 +129,28 @@ export function parseCsvWithRescue(input: string): RescuedCsv {
     recovered: true,
     fragments,
     warnings: [
-      "Le fichier présentait des lignes endommagées : seules les colonnes et lignes lisibles ont été conservées.",
+      tr(
+        "Le fichier contenait des lignes abîmées : seules les lignes lisibles sont gardées.",
+        "The file had damaged rows: only the readable ones were kept.",
+      ),
       ...(discarded
-        ? [discarded + " ligne(s) écartée(s), à vérifier dans le fichier original."]
+        ? [
+            tr(
+              "{n} [ligne écartée~lignes écartées], à vérifier dans le fichier d'origine.",
+              "{n} [row|rows] set aside, check the original file.",
+              discarded,
+            ),
+          ]
         : []),
     ],
   };
 }
 
 /** Décodage local, UTF-8 et UTF-16 de certains exports Windows. */
-export function decodeImportBuffer(buffer: ArrayBuffer): { text: string; warning?: string } {
+export function decodeImportBuffer(
+  buffer: ArrayBuffer,
+  lang: Lang,
+): { text: string; warning?: string } {
   const bytes = new Uint8Array(buffer);
   let encoding = "utf-8",
     skip = 0;
@@ -152,7 +172,10 @@ export function decodeImportBuffer(buffer: ArrayBuffer): { text: string; warning
   return {
     text,
     warning: text.includes("\uFFFD")
-      ? "Certains caractères sont illisibles ; vérifie les valeurs récupérées."
+      ? say(lang)(
+          "Certains caractères sont illisibles : vérifie les valeurs récupérées.",
+          "Some characters are unreadable: check the recovered values.",
+        )
       : undefined,
   };
 }
@@ -220,15 +243,22 @@ export function analyzeTradingViewOrders(
   headers: string[],
   rows: string[][],
   pointValues: PointValues,
+  lang: Lang,
   acceptedAnchors: readonly string[] = [],
 ): OrderAnalysis {
+  const tr = say(lang);
   const idx = (name: string) => column(headers, [name]);
   if (!isTradingViewOrders(headers))
     return {
       trades: [],
       missingMultipliers: [],
       anchors: [],
-      warnings: ["Les colonnes obligatoires de l'historique d'ordres sont manquantes."],
+      warnings: [
+        tr(
+          "Il manque des colonnes obligatoires dans l'historique d'ordres.",
+          "The order history is missing required columns.",
+        ),
+      ],
       skipped: rows.length,
       unmatched: 0,
       filled: 0,
@@ -268,7 +298,10 @@ export function analyzeTradingViewOrders(
     ) {
       skipped++;
       warnings.push(
-        "Une exécution Filled est incomplète ou dupliquée et n'a pas été reconstruite.",
+        tr(
+          "Un ordre exécuté est incomplet ou en double : il n'a pas été repris.",
+          "A filled order is incomplete or duplicated: it was left out.",
+        ),
       );
       continue;
     }
@@ -328,10 +361,11 @@ export function analyzeTradingViewOrders(
     if (ignoreUntil) {
       unmatched += ignoreUntil;
       warnings.push(
-        symbol +
-          " : " +
-          ignoreUntil +
-          " exécution(s) initiale(s) exclue(s) avec ton accord (position antérieure inconnue).",
+        tr(
+          `${symbol} : {n} [exécution initiale exclue~exécutions initiales exclues] avec ton accord (position antérieure inconnue).`,
+          `${symbol}: {n} initial [fill|fills] excluded with your approval (earlier position unknown).`,
+          ignoreUntil,
+        ),
       );
     }
 
@@ -367,13 +401,19 @@ export function analyzeTradingViewOrders(
           notes:
             "TradingView Paper Trading | " +
             (allFees
-              ? "P&L net des commissions renseignées"
-              : "P&L BRUT estimé ; commissions manquantes") +
-            " | Valeur du point : " +
+              ? tr("P&L net des commissions", "P&L net of commissions")
+              : tr(
+                  "P&L brut estimé, commissions manquantes",
+                  "Estimated gross P&L, commissions missing",
+                )) +
+            tr(" | Valeur du point : ", " | Point value: ") +
             pointValue +
-            " | Exécutions : " +
+            tr(" | Exécutions : ", " | Fills: ") +
             ids.join(" / ") +
-            " | Horaires conservés tels qu'exportés (fuseau non vérifié).",
+            tr(
+              " | Horaires tels qu'exportés (fuseau non vérifié).",
+              " | Times as exported (timezone not verified).",
+            ),
           screenshots: [],
           entryTime: start.slice(11, 16),
           exitTime: end.slice(11, 16),
@@ -436,17 +476,26 @@ export function analyzeTradingViewOrders(
     if (Math.abs(pos) > 1e-7) {
       unmatched += cycleFills;
       warnings.push(
-        symbol + " : position encore ouverte / historique tronqué ; aucune clôture inventée.",
+        tr(
+          `${symbol} : position encore ouverte ou historique tronqué, aucune clôture inventée.`,
+          `${symbol}: position still open or history cut short, no exit was made up.`,
+        ),
       );
     }
   }
   if (missingMultipliers.length)
     warnings.push(
-      "Renseigne la valeur du point des instruments inconnus avant de calculer leur P&L.",
+      tr(
+        "Renseigne la valeur du point des instruments inconnus pour calculer leur P&L.",
+        "Enter the point value of unknown instruments to calculate their P&L.",
+      ),
     );
   if (anchors.some((a) => !acceptedAnchors.includes(a.symbol))) {
     warnings.push(
-      "Historique possiblement tronqué : vérifie les exécutions initiales proposées avant de les exclure.",
+      tr(
+        "Historique peut-être tronqué : vérifie les premières exécutions avant de les exclure.",
+        "History may be cut short: check the first fills before excluding them.",
+      ),
     );
   }
   return {

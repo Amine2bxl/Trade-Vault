@@ -3,11 +3,11 @@ import type { Detector } from "./types";
 import { currencySymbol } from "@/shared/currency";
 
 /**
- * costliest_mistake — l'erreur qui coûte le plus.
+ * costliest_mistake - l'erreur qui coûte le plus.
  *
  * Depuis `stats.mistakeStats`, le pattern le plus coûteux (totalPnl le plus
  * négatif). L'effet mesure si les trades marqués de cette erreur perdent plus
- * que la perte moyenne — plus l'écart est grand, plus l'erreur est un vrai
+ * que la perte moyenne - plus l'écart est grand, plus l'erreur est un vrai
  * trou dans le process (et pas juste un sample).
  */
 export const costliestMistakeDetector: Detector = (data) => {

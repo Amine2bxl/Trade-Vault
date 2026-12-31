@@ -2,7 +2,7 @@ import { describe, it, expect } from "bun:test";
 import { filterParam, readFilterParam, insightDeepLink, readTradeLink } from "../deepLink";
 import { encodeFilter } from "@/app/trading/tradeFilter";
 
-describe("deepLink — filtre en query param", () => {
+describe("deepLink - filtre en query param", () => {
   it("round-trip filtre → param → filtre", () => {
     const f = { period: "30d" as const, result: "loss" as const, trades: ["t1", "t2"] };
     const param = filterParam(f);
@@ -28,7 +28,7 @@ describe("deepLink — filtre en query param", () => {
   });
 });
 
-describe("deepLink — un trade précis (lien de l'extension)", () => {
+describe("deepLink - un trade précis (lien de l'extension)", () => {
   it("lit le trade et le compte", () => {
     expect(readTradeLink("?account=acc-bt&trade=tr-1")).toEqual({
       trade: "tr-1",

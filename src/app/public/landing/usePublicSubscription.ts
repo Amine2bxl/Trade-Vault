@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { hasLikelySession } from "@/app/utils/sessionHint";
 import { effectiveTier } from "@/domain/entitlement";
 import type { Plan, Tier } from "@/domain/plans";
 
@@ -47,6 +47,13 @@ export function usePublicSubscription(): EtatPublicAbonnement {
     let vivant = true;
     (async () => {
       try {
+        // Pas de jeton : personne n'est connecté, et le client Supabase
+        // (200 Ko) n'a pas à être téléchargé pour l'apprendre.
+        if (!hasLikelySession()) {
+          setEtat({ charge: false, connecte: false, plan: null, palier: "free" });
+          return;
+        }
+        const { supabase } = await import("@/integrations/supabase/client");
         const { data } = await supabase.auth.getSession();
         const userId = data.session?.user?.id;
         if (!userId) {

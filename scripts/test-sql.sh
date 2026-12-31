@@ -6,7 +6,7 @@
 # importantes sont portées par du SQL : un verrou de ligne, un `on conflict …
 # where`, un déclencheur `before insert`. Les vérifier depuis TypeScript avec un
 # client simulé ne prouverait que la forme des appels, pas leur comportement
-# sous concurrence — donc rien de ce qui compte.
+# sous concurrence - donc rien de ce qui compte.
 #
 # Deux modes :
 #   • une base existante        : PGHOST/PGPORT/PGUSER/PGDATABASE (ou DATABASE_URL)
@@ -96,7 +96,7 @@ if [ -z "${DATABASE_URL:-}" ] && [ -z "${PGDATABASE:-}" ]; then
 fi
 
 # Deux façons de désigner la base : une URL complète, ou les variables PG*.
-# `psql` lit les PG* tout seul, donc le cas courant ne demande aucun argument —
+# `psql` lit les PG* tout seul, donc le cas courant ne demande aucun argument -
 # et c'est ce chemin que prend la CI, avec son conteneur de service.
 CONN="${DATABASE_URL:-}"
 psql_run() {
@@ -219,7 +219,7 @@ psql_run -f tests/sql/tenant-functions.sql
 echo "→ migration supabase/migrations/20261101120000_lifetime_license.sql"
 psql_run -f supabase/migrations/20261101120000_lifetime_license.sql
 psql_run -f tests/sql/lifetime.sql
-echo "LIFETIME OK — licence à vie posée, jamais rétrogradée, conversion des abonnés"
+echo "LIFETIME OK - licence à vie posée, jamais rétrogradée, conversion des abonnés"
 PLATFORM_MIGRATION="supabase/migrations/20261129120000_backtest_platforms.sql"
 echo "→ migration $PLATFORM_MIGRATION (appliquée deux fois)"
 for passe in 1 2; do
@@ -246,6 +246,55 @@ for passe in 1 2; do
 done
 echo "→ assertions plateformes de backtest (RLS A/B, révisions, clôture unique, jugement intact)"
 psql_run -f tests/sql/platforms.sql
+CRON_MIGRATION="supabase/migrations/20261222120000_cron_runs.sql"
+echo "→ migration $CRON_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$CRON_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration cron_runs ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions trace des tâches planifiées (invisible aux clients)"
+psql_run -f tests/sql/cron-runs.sql
+HARDENING_MIGRATION="supabase/migrations/20261223090000_access_hardening.sql"
+echo "→ migration $HARDENING_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  MIGRATION_LOG=$(mktemp)
+  if ! psql_run -f "$HARDENING_MIGRATION" >"$MIGRATION_LOG" 2>&1; then
+    grep -v "^NOTICE:" "$MIGRATION_LOG" >&2 || true
+    rm -f "$MIGRATION_LOG"
+    echo "ÉCHEC : la migration access_hardening ne s'applique pas (passe $passe)." >&2
+    exit 1
+  fi
+  rm -f "$MIGRATION_LOG"
+done
+echo "→ assertions droits, propriété des comptes et quota"
+psql_run -f tests/sql/access-hardening.sql
+EXAMPLES_MIGRATION="supabase/migrations/20261223150000_example_trades_quota.sql"
+echo "→ migration $EXAMPLES_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$EXAMPLES_MIGRATION"
+done
+echo "→ assertions quota et trades d'exemple"
+psql_run -f tests/sql/example-trades.sql
+ACTIVATION_MIGRATION="supabase/migrations/20261223180000_activation_cohorts.sql"
+echo "→ migration $ACTIVATION_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$ACTIVATION_MIGRATION"
+done
+echo "→ assertions mesure d'activation (nombres seulement, rôle de service seul)"
+psql_run -f tests/sql/activation-cohorts.sql
+UNLIMITED_MIGRATION="supabase/migrations/20261228120000_unlimited_free_trades.sql"
+echo "→ migration $UNLIMITED_MIGRATION (appliquée deux fois)"
+for passe in 1 2; do
+  psql_run -c "set client_min_messages = warning" -f "$UNLIMITED_MIGRATION"
+done
+echo "→ assertions offre gratuite (trades sans plafond, un seul compte)"
+psql_run -f tests/sql/unlimited-trades.sql
 echo "→ concurrence (deux sessions simultanées)"
 if [ -n "$CONN" ]; then
   PSQL_ARGS="$CONN" bash tests/sql/concurrency.sh

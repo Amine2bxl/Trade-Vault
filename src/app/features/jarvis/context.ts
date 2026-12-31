@@ -2,7 +2,7 @@ import type { Trade } from "@/app/types";
 import type { JarvisProfile, OnboardingData } from "@/app/store";
 
 /**
- * JarvisContext — l'AGRÉGATEUR de contexte (Phase 0, verrouillage d'architecture).
+ * JarvisContext - l'AGRÉGATEUR de contexte (Phase 0, verrouillage d'architecture).
  *
  * Jarvis peut recevoir plusieurs contextes simultanément (compte actif, page
  * courante, trade sélectionné, objectifs, checklist, news, notifications…).
@@ -11,7 +11,7 @@ import type { JarvisProfile, OnboardingData } from "@/app/store";
  * workspaces. Chaque module pourra plus tard fournir sa part via un registre
  * (Phase P4) sans dépendance forte.
  *
- * Règle : le JarvisShell ne connaît que ce type — jamais l'implémentation.
+ * Règle : le JarvisShell ne connaît que ce type - jamais l'implémentation.
  */
 export interface JarvisContext {
   userId?: string;
@@ -22,7 +22,7 @@ export interface JarvisContext {
   onboarding?: OnboardingData | null;
   /** Page TradeVault depuis laquelle Jarvis a été ouvert (P4 : contexte dynamique). */
   page?: string;
-  /** Compte actif (id + solde) — P4. */
+  /** Compte actif (id + solde) - P4. */
   activeAccount?: { id?: string | null; balance?: number } | null;
   /** Conversation active (workspace Conversation). */
   conversationId?: string | null;

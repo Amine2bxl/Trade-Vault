@@ -19,12 +19,12 @@ import {
  *
  *   1. lire les trades source (et, en copie, ceux du compte cible pour ne
  *      pas recopier deux fois) ;
- *   2. dupliquer les CAPTURES dans le bucket — une copie ne partage jamais le
+ *   2. dupliquer les CAPTURES dans le bucket - une copie ne partage jamais le
  *      fichier de son original, sinon supprimer l'un effacerait l'image de
  *      l'autre ;
  *   3. écrire les trades par lots (`importTrades` : limites de l'offre,
  *      reprise ligne à ligne) ;
- *   4. recopier l'intention et la réflexion des trades réellement écrits —
+ *   4. recopier l'intention et la réflexion des trades réellement écrits -
  *      APRÈS eux, puisque leur clé étrangère exige que le trade existe.
  *
  * Tout passe par le client de l'utilisateur : la RLS reste la dernière ligne
@@ -197,11 +197,11 @@ export async function transferTrades(
 }
 
 /**
- * Désigne le COMPTE PRINCIPAL — le compte de référence, en tête de liste.
+ * Désigne le COMPTE PRINCIPAL - le compte de référence, en tête de liste.
  *
  * Deux écritures, dans cet ordre : d'abord on promeut la cible, ensuite on
  * rétrograde les autres. Si la seconde échoue, il reste deux comptes marqués
- * principaux — un état lisible (le plus ancien gagne à l'affichage) et
+ * principaux - un état lisible (le plus ancien gagne à l'affichage) et
  * réparable en recommençant ; l'ordre inverse pouvait laisser AUCUN compte
  * principal.
  */

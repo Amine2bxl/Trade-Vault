@@ -31,7 +31,7 @@ self.onmessage = async (event: MessageEvent<CloudRequest>) => {
     xmax = c.left + c.plotWidth,
     ymin = c.top,
     ymax = c.top + c.plotHeight;
-  // Liang–Barsky : les extrêmes hors axe sont rognés, pas projetés sur le bord.
+  // Liang-Barsky : les extrêmes hors axe sont rognés, pas projetés sur le bord.
   const segment = (ax: number, ay: number, bx: number, by: number) => {
     const dx = bx - ax,
       dy = by - ay;

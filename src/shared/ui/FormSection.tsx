@@ -6,7 +6,7 @@ import { cn } from "./cn";
  * Les repères d'un formulaire de saisie (trade, setup manqué).
  *
  * `FormSection` : une section NUMÉROTÉE dont le numéro devient une coche quand
- * ses champs obligatoires sont remplis — le trader voit d'un coup d'œil ce qui
+ * ses champs obligatoires sont remplis - le trader voit d'un coup d'œil ce qui
  * reste à saisir, et où. `FormLabel` : le libellé d'un champ, avec une
  * pastille facultative (`ok` défini : ambre tant que le champ est vide, menthe
  * une fois rempli) ou une couleur de catégorie (`dot`).

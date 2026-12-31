@@ -1,8 +1,8 @@
-# TradeVault quantitative transformation — execution register
+# TradeVault quantitative transformation - execution register
 
 Baseline: `079d185f8e1917ca1ef48321f3e1697064db40ba`. Branch: `feat/quant-correctness-lot0`.
 
-## Lot 0 — Quantitative Correctness: IN PROGRESS
+## Lot 0 - Quantitative Correctness: IN PROGRESS
 
 - [x] Confirm tri-state ambiguity in historical adherence.
 - [x] Add explicit PASS/FAIL/UNKNOWN for rule evaluation.
@@ -32,10 +32,10 @@ Baseline: `079d185f8e1917ca1ef48321f3e1697064db40ba`. Branch: `feat/quant-correc
 Do not mark lot 0 DONE or start lot 1 until every applicable gate has been verified.
 Do not merge to main without an explicit approval.
 
-## Revue du 26 octobre — état technique de cette session
+## Revue du 26 octobre - état technique de cette session
 
 **Dernier commit applicatif vérifié :** `18ec32f2`.
-**GitHub Actions :** [40406362690](https://github.com/Amine2bxl/Trade-Vault/actions/runs/40406362690) — typecheck, lint, build, tests Bun et tests SQL **réussis**, y compris les suites multi-fuseaux.
+**GitHub Actions :** [40406362690](https://github.com/Amine2bxl/Trade-Vault/actions/runs/40406362690) - typecheck, lint, build, tests Bun et tests SQL **réussis**, y compris les suites multi-fuseaux.
 
 ### Livraisons complémentaires vérifiées
 
@@ -48,7 +48,7 @@ Do not merge to main without an explicit approval.
 - [x] Objectifs PF, R moyen et drawdown : aucune progression affichée comme prouvée si la métrique n'est pas calculable ; les objectifs indisponibles sont exclus des mesures envoyées au coach.
 - [x] Régression automatisée de ces changements dans les tests d'import, d'adhérence, de comportement et d'objectifs.
 
-### Travail encore ouvert — NE PAS DÉCLARER LOT 0 DONE
+### Travail encore ouvert - NE PAS DÉCLARER LOT 0 DONE
 
 - [ ] Construire un producteur de soldes historiquement vérifiés (avec dépôts, retraits, exécutions et ordre réel). Tant qu'il est absent, les contrôles de risque historiques restent UNKNOWN.
 - [ ] Migrer définitivement les champs subjectifs importés vers des valeurs inconnues persistées, et vérifier toutes les interfaces consommatrices. `reviewPending` est un garde-fou transitoire, pas un remplacement du modèle nullable.
@@ -63,14 +63,14 @@ Do not merge to main without an explicit approval.
 
 ---
 
-## Réconciliation avec l'audit d'origine — 27 octobre 2026
+## Réconciliation avec l'audit d'origine - 27 octobre 2026
 
 La correspondance **point par point** entre l'audit stratégique original, le
 code et la roadmap est versionnée dans
 [`QUANT_AUDIT_COVERAGE.md`](QUANT_AUDIT_COVERAGE.md). Ce document inclut
 les 8 anomalies, les décisions produit de chaque page, les méthodes
 statistiques, les moteurs de recherche/risque/comportement, les modules
-reportés et toutes les sorties des lots 0–6.
+reportés et toutes les sorties des lots 0-6.
 
 ### Boucle d'exécution supplémentaire du lot 0
 
@@ -102,14 +102,14 @@ reportés et toutes les sorties des lots 0–6.
   qu'aucune preuve d'adhérence vérifiée n'est transmise.
 - [ ] Validation financière sur des golden datasets indépendants (fills,
   pics latents, plusieurs sorties, dépôts/retraits, devises, DST).
-- [ ] Aucun des blocs L1–L6 n'est terminé ni autorisé à démarrer.
+- [ ] Aucun des blocs L1-L6 n'est terminé ni autorisé à démarrer.
 
 **Statut du lot 0 : IN PROGRESS.** Les validations applicatives
 intermédiaires ne constituent pas la sortie complète du lot.
 
 ---
 
-## Reprise du 27 octobre — Edge Score v2 (correctif validé)
+## Reprise du 27 octobre - Edge Score v2 (correctif validé)
 
 - [x] Suppression des deux mesures corrélées calculées sur l'absence de tags d'erreur.
 - [x] Suppression de la limite de risque arbitraire issue de 1,5 fois le risque médian.
@@ -125,20 +125,20 @@ intermédiaires ne constituent pas la sortie complète du lot.
 - [ ] Vérifier les parcours Dashboard/Jarvis sur données réelles et réconcilier les scores affichés.
 
 Le Score d'Edge reste intentionnellement null sur les comptes sans historique vérifié.
-Ce n'est PAS un achèvement du lot 0. Les lots 1–6 restent NON COMMENCÉS.
+Ce n'est PAS un achèvement du lot 0. Les lots 1-6 restent NON COMMENCÉS.
 
 ---
-## Validation de la roadmap et séparation des dépendances — 27 octobre 2026
+## Validation de la roadmap et séparation des dépendances - 27 octobre 2026
 
 Programme **approuvé** par le propriétaire pour les lots 0 à 6, avec trois
 clarifications obligatoires :
 
-1. **Lot 0 — validité des calculs, pas disponibilité magique des historiques.**
+1. **Lot 0 - validité des calculs, pas disponibilité magique des historiques.**
    Les moteurs doivent être exacts avec des fixtures indépendantes, retourner
    `UNKNOWN` / `null` quand les entrées sont invérifiables et informer tous
    les consommateurs pertinents. L'absence de broker OAuth ou d'un flux
    d'equity historique ne peut pas être maquilllée en preuve.
-2. **Lot 1 — provenance et historiques.** Reconstruction idempotente des
+2. **Lot 1 - provenance et historiques.** Reconstruction idempotente des
    exécutions, dépôts/retraits, soldes à chaque entrée, dates UTC et fuseaux
    source via des imports/brokers autorisés. Ce lot seul peut activer les
    vérifications historiquement dépendantes de ces entrées.
@@ -150,7 +150,7 @@ clarifications obligatoires :
 5. **Branches dédiées et PR traçables**, aucune écriture directe sur main ni
    fusion automatique.
 
-### Lot 0 — Ajouts et corrections de cette reprise
+### Lot 0 - Ajouts et corrections de cette reprise
 
 - [x] Analyse des heures de session : refuser heures impossibles, y compris
   horaires hors 24 h et minutes invalides.
@@ -172,11 +172,11 @@ clarifications obligatoires :
   préexistants, pouvant contenir d'anciens agrégats non vérifiés.
 - [ ] Validation d'accessibilité/visualisation réelle en préproduction.
 
-**Lot 0 toujours IN PROGRESS ; lots 1–6 NOT STARTED.**
+**Lot 0 toujours IN PROGRESS ; lots 1-6 NOT STARTED.**
 
 ---
 
-## Plan de transformation verrouillé — lots strictement séquentiels
+## Plan de transformation verrouillé - lots strictement séquentiels
 
 Ce registre est une source de suivi, pas une déclaration de livraison. Le passage
 au lot suivant est interdit tant que le lot courant n'est pas DONE et que les
@@ -186,13 +186,13 @@ critères de sortie sont satisfaits.
 | --- | --- | --- | --- | --- |
 | 0 | Exactitude mathématique : `src/domain`, adhérence et métriques des pages | Historique réel et conventions Trade | Golden datasets, typecheck, lint, build, tests et CI sans régression | IN PROGRESS |
 | 1 | Data Integrity : imports CSV, brokers, fills, provenance, données brutes/normalisées | Lot 0, contrats des comptes et migrations additives | Imports idempotents, duplications prouvées, couverture et réconciliation testées | NOT STARTED |
-| 2 | EdgeLab + BehaviorLab + Research Engine : analyses conditionnelles, bootstrap par séances, protocoles, règles et expériences | Lots 0–1, historique de qualité suffisante | Résultats reproductibles, limites d'échantillon, absence de fuite temporelle et tests hors échantillon | NOT STARTED |
-| 3 | Risk Engine V2 : unification Monte Carlo, stress, dépendances et contraintes de prop firms | Lots 0–2, formats de données et règles documentées | Simulations reproductibles, définitions conformes et scénarios de référence validés | NOT STARTED |
-| 4 | Jarvis Intelligence : moteur de preuves, conclusions sourcées, expérience de progression | Lots 0–3 | Aucune métrique non vérifiée présentée comme prouvée ; tests de contrats IA et droits d'accès | NOT STARTED |
-| 5 | Product Hardening : tests d'intégration, sécurité, performance, RLS, traductions, UX, abonnements | Lots 0–4 | CI + tests réels applicables, risques résiduels et blocages externes recensés | NOT STARTED |
-| 6 | Consolidation : dédoublonnage, structure, docs de référence et contrôle transverse | Lots 0–5 | Tous consommateurs validés, chemins/CI/produit documentés et revue finale terminée | NOT STARTED |
+| 2 | EdgeLab + BehaviorLab + Research Engine : analyses conditionnelles, bootstrap par séances, protocoles, règles et expériences | Lots 0-1, historique de qualité suffisante | Résultats reproductibles, limites d'échantillon, absence de fuite temporelle et tests hors échantillon | NOT STARTED |
+| 3 | Risk Engine V2 : unification Monte Carlo, stress, dépendances et contraintes de prop firms | Lots 0-2, formats de données et règles documentées | Simulations reproductibles, définitions conformes et scénarios de référence validés | NOT STARTED |
+| 4 | Jarvis Intelligence : moteur de preuves, conclusions sourcées, expérience de progression | Lots 0-3 | Aucune métrique non vérifiée présentée comme prouvée ; tests de contrats IA et droits d'accès | NOT STARTED |
+| 5 | Product Hardening : tests d'intégration, sécurité, performance, RLS, traductions, UX, abonnements | Lots 0-4 | CI + tests réels applicables, risques résiduels et blocages externes recensés | NOT STARTED |
+| 6 | Consolidation : dédoublonnage, structure, docs de référence et contrôle transverse | Lots 0-5 | Tous consommateurs validés, chemins/CI/produit documentés et revue finale terminée | NOT STARTED |
 
-### Lot 0 — Contrôles de sortie encore ouverts
+### Lot 0 - Contrôles de sortie encore ouverts
 
 - [ ] Saisonnalité non approximative et événements économiques historiques sourcés, aucune conclusion inférée d'une simple date.
 - [ ] Absence des plafonds statistiques fictifs restants (par exemple Sortino et anciens moteurs), avec consommateurs et interfaces migrés.
@@ -203,7 +203,7 @@ critères de sortie sont satisfaits.
 - [ ] Une fois tous les calculs migrés : vérifier tous les consommateurs (Dashboard, Analytics, Journal, Goals, Reports, Jarvis).
 - [ ] Valider tous les contrôles sur le commit final du lot 0, pas uniquement sur les commits intermédiaires.
 
-### Backlog de moteurs avancés — étude, pas engagement de livraison
+### Backlog de moteurs avancés - étude, pas engagement de livraison
 
 - **Execution Forensics** : lot 1/2 selon la présence de fills complets ; coûts d'exécution impossibles à déduire d'un P&L agrégé.
 - **RegimeX** : après EdgeLab et l'accès à des OHLC historisés/licenciés.
@@ -223,7 +223,7 @@ critères de sortie sont satisfaits.
    nécessite une vérification réelle avant le statut DONE.
 4. Aucun push direct sur `main` et aucune fusion automatique de PR.
 
-## Reprise lot 0 — vérification des conventions de dates et de risque
+## Reprise lot 0 - vérification des conventions de dates et de risque
 
 - [x] Inspection : `quantStats.getSession` acceptait des heures impossibles telles que 24:00 et 09:60 ; mêmes invalidités dans les agrégats horaires.
 - [x] Parser 24 h explicite partagé avec les buckets ; calcul du jour de semaine indépendant du fuseau de l'appareil.
@@ -235,7 +235,7 @@ critères de sortie sont satisfaits.
 
 **Dépendance approuvée :** le lot 0 valide les calculs et les états `UNKNOWN` avec des données de référence ; le lot 1 fournit les historiques broker et soldes d'entrée manquants. Aucune valeur n'est fabriquée pour contourner cette séparation.
 
-## Lot 0 — P&L associé aux erreurs : pas de double comptage causal
+## Lot 0 - P&L associé aux erreurs : pas de double comptage causal
 
 - [x] Audit : un trade comportant deux erreurs apparaissait deux fois dans `totalCost` et dans les P&L hebdomadaires.
 - [x] Les incidents restent comptés par tag, mais le P&L agrégé ne compte chaque trade qu'une fois.
@@ -245,7 +245,7 @@ critères de sortie sont satisfaits.
 
 **Statut lot 0 : IN PROGRESS ; aucun lot suivant autorisé avant validation complète.**
 
-## Lot 0 — Chronologie réalisée vs ouverture
+## Lot 0 - Chronologie réalisée vs ouverture
 
 - [x] Audit : trier par heure d'entrée un P&L reconnu à la clôture produit une chronologie d'equity erronée pour positions superposées.
 - [x] Tri par clôture prouvable pour le drawdown et la série de résultats ; tri d'entrée du Journal conservé indépendamment.
@@ -255,9 +255,9 @@ critères de sortie sont satisfaits.
 
 **Statut lot 0 : IN PROGRESS.**
 
-## Lot 0 — Propagation du drawdown réalisé aux rapports et à Jarvis
+## Lot 0 - Propagation du drawdown réalisé aux rapports et à Jarvis
 
-- [x] Rapports mensuels : un drawdown fondé sur une chronologie de clôtures ambiguë n'est plus présenté comme une mesure exacte ; retour `null` et affichage « — ».
+- [x] Rapports mensuels : un drawdown fondé sur une chronologie de clôtures ambiguë n'est plus présenté comme une mesure exacte ; retour `null` et affichage « - ».
 - [x] Jarvis : le P&L réalisé peut manquer d'un ordre prouvable ; valeur `null` + indicateur `maxDrawdownOrderVerified` au lieu d'une affirmation non établie.
 - [x] Jeu de référence indépendant, avec positions qui se chevauchent et sorties simultanées.
 - [ ] Contrôler les contrats de données historiques de rapports déjà persistés (lot 1 : éventuelle migration additive sans perte).
@@ -265,7 +265,7 @@ critères de sortie sont satisfaits.
 
 **Lot 0 non terminé : dépendent encore de la vérification des consommateurs, des autres KPI et de la documentation finale des métriques.**
 
-## Lot 0 — Précision sur la provenance CSV
+## Lot 0 - Précision sur la provenance CSV
 
 - [x] Un CSV Journal non relu, même sans marqueur broker, n'est plus classé arbitrairement dans une session Eastern.
 - [x] Le nombre d'horaires exclus affiché dans Analytics inclut broker et CSV non relus ; tests de couverture ajoutés.
@@ -280,7 +280,7 @@ critères de sortie sont satisfaits.
 - [x] Tests de régression sur analyses Jarvis et filtres transverses ; heures identiques et origines différentes.
 - [ ] Après validation CI finale, vérifier les consommateurs statiques restants et tester les états réels d'import après relecture.
 
-## Lot 0 — Claims « after loss » sans fuite temporelle
+## Lot 0 - Claims « after loss » sans fuite temporelle
 
 - [x] Les filtres et Jarvis partageaient un tri à la date seule : une perte encore ouverte pouvait être utilisée pour qualifier une entrée précédente.
 - [x] Prédécèsseur vérifié centralisé : entrée suivante strictement postérieure à la clôture réelle ; simultanéité, chevauchement, comptes différents et horaires importés incertains sont exclus.
@@ -290,7 +290,7 @@ critères de sortie sont satisfaits.
 
 Lot 0 toujours IN PROGRESS, lots suivants verrouillés.
 
-## Boucle consolidée — golden dataset quantitatif et chronologie comportementale
+## Boucle consolidée - golden dataset quantitatif et chronologie comportementale
 
 - [x] Registre fixe de trades avec calculs de référence manuels : P&L net,
   gains/pertes bruts, Profit Factor 5/3, R moyen +0,2R, drawdown réalisé
@@ -306,9 +306,9 @@ Lot 0 toujours IN PROGRESS, lots suivants verrouillés.
   et sources historiques de compte au lot 1, selon la dépendance approuvée.
 - [ ] Test réel en environnement de préproduction et audit produit final.
 
-**Statut : lot 0 IN PROGRESS, lots 1–6 NOT STARTED.**
+**Statut : lot 0 IN PROGRESS, lots 1-6 NOT STARTED.**
 
-## Reprise après approbation — contrôle du score de journal vide
+## Reprise après approbation - contrôle du score de journal vide
 
 - [x] Le moteur comportemental accordait 100/100 à un compte avec zéro trade,
   sans aucune preuve de qualité ni de discipline.
@@ -322,7 +322,7 @@ Lot 0 toujours IN PROGRESS, lots suivants verrouillés.
 **Lot 0 encore IN PROGRESS**, même si CI verte : il reste des gates de
 preuve, de migration et de validation d'intégration documentés dans la matrice.
 
-## Reprise autorisée — compatibilité des rapports persistés (27/10/2026)
+## Reprise autorisée - compatibilité des rapports persistés (27/10/2026)
 
 - [x] Inspection : des rapports JSON historiques étaient affichés après le passage à PF nullable, au drawdown par clôture et au Sortino sans valeur fictive, sans version de calcul.
 - [x] Les nouveaux rapports déclarent `reportMethodVersion=2`, sans migration destructive.
@@ -332,16 +332,16 @@ preuve, de migration et de validation d'intégration documentés dans la matrice
 - [ ] Contrôle final CI/typecheck/lint/build/tests sur le HEAD de cette reprise et revue de l'interface sur un historique réel.
 - [ ] Audit transversal des consommateurs hors page Rapports ; validation en préproduction et import des historiques restent à documenter.
 
-**Statut : lot 0 IN PROGRESS. Lots 1–6 non commencés. `main` inchangée.** Les historiques de transactions et de cashflows destinés au lot 1 ne sont ni fabriqués ni annoncés comme complets.
+**Statut : lot 0 IN PROGRESS. Lots 1-6 non commencés. `main` inchangée.** Les historiques de transactions et de cashflows destinés au lot 1 ne sont ni fabriqués ni annoncés comme complets.
 
-### Contrôle supplémentaire — attribution du P&L aux erreurs
+### Contrôle supplémentaire - attribution du P&L aux erreurs
 
 - [x] Les tableaux du rapport distinguent désormais `P&L des trades avec erreurs déclarées` d'un coût causal de l'erreur. Les tags peuvent se chevaucher.
 - [x] Le résumé mensuel IA ne peut plus additionner les tags ni qualifier leur P&L de « pertes évitables » ; pas d'edge démontré sans échantillon, pas de métrique inventée quand la donnée est nulle.
 - [x] Golden test : un seul trade à deux tags (-100 $) apparaît dans deux catégories mais reste -100 $ de P&L total, et non -200 $ de pertes imputables.
 - [ ] CI sur le dernier commit de cette itération et revue UX des mentions dans les langues secondaires (fallback anglais).
 
-## Reprise approfondie L0 — validation des imports et préparation vérifiable du lot 1
+## Reprise approfondie L0 - validation des imports et préparation vérifiable du lot 1
 
 - [x] CSV P&L : interdiction des préfixes numériques suivis de texte, des exposants hors contrat, de l'infini et des séparateurs de milliers malformés.
 - [x] CSV date et heure : validation de la date civile y compris février/bissextile ; refus des heures impossibles et des suffixes non reconnus ; aucun instant UTC deviné sans source.
@@ -352,7 +352,7 @@ preuve, de migration et de validation d'intégration documentés dans la matrice
 - [ ] Revue finale des autres consommateurs de statistiques, états `UNKNOWN` et compatibilité de tous les rapports réels persistés.
 - [ ] Vérification du plan L0/L1 sur branche dédiée, sans migration sur base active ni fusion sur `main`.
 
-La connexion Supabase active a été consultée **en lecture seule** pour inventorier les colonnes ; aucune migration ni donnée utilisateur modifiée. Les futurs tests Tradovate et Stripe ne sont pas présentés comme validés. Tant que ces gates sont ouverts : **L0 IN PROGRESS, L1–L6 NOT STARTED**.
+La connexion Supabase active a été consultée **en lecture seule** pour inventorier les colonnes ; aucune migration ni donnée utilisateur modifiée. Les futurs tests Tradovate et Stripe ne sont pas présentés comme validés. Tant que ces gates sont ouverts : **L0 IN PROGRESS, L1-L6 NOT STARTED**.
 
 ### Revue transverse des consommateurs de R et des annonces économiques
 
@@ -363,14 +363,14 @@ La connexion Supabase active a été consultée **en lecture seule** pour invent
 - [x] Régressions ciblées dans `tests/calendarTone.test.ts` et `tests/tradeNews.test.ts`.
 - [ ] CI et revue réelle des consommateurs sur le SHA final. L'attribution des timestamps UTC et du risque certifié par exécution relève du lot 1.
 
-## Dernière passe ciblée du lot 0 — 27 octobre 2026 (avant transfert à Claude)
+## Dernière passe ciblée du lot 0 - 27 octobre 2026 (avant transfert à Claude)
 
 ### Correctifs applicatifs supplémentaires terminés
 
 - [x] **Monte Carlo legacy** : `computeStatistics` ne remplace plus le Profit Factor non définissable par `99`. Le contrat passe à `number | null`.
 - [x] **Second calcul Monte Carlo** : `computeProfitFactor(wr, aw, al)` ne renvoie plus de plafond fictif 99 si le dénominateur est nul.
 - [x] **Calendrier P&L mensuel** : suppression du R moyen `Math.abs(rMultiple)` qui masquait les pertes ; R signé uniquement sur trades au risque initial observable.
-- [x] **Indétermination calendrier** : si un trade du mois manque de risque vérifié ou porte une provenance broker/CSV non certifiée, `avgRR` et `totalRR` sont `null` et les cartes affichent « — », pas 0R artificiel.
+- [x] **Indétermination calendrier** : si un trade du mois manque de risque vérifié ou porte une provenance broker/CSV non certifiée, `avgRR` et `totalRR` sont `null` et les cartes affichent « - », pas 0R artificiel.
 - [x] **Tests de régression Monte Carlo** : 0 perte → PF `null`, gains 500/pertes 300 → 5/3, PF légitime 120 et scénario PF 198, sans plafonnement.
 - [x] **CI du HEAD `69a6d75fb74269f3c98c7e9a3d19777f2aa20978`** : [workflow #40571428895](https://github.com/Amine2bxl/Trade-Vault/actions/runs/40571428895) **SUCCESS** (typecheck, lint, build, tests Bun multi-fuseaux, SQL). Les tests ciblés exécutés en sandbox passent également.
 
@@ -382,11 +382,11 @@ La connexion Supabase active a été consultée **en lecture seule** pour invent
 - **Dépendances explicitement transférées à L1** : migrations additives, données brutes immuables, snapshots du solde d'entrée, fills complets et fuseau source vérifié. **Ne jamais débloquer le score par des valeurs inventées.**
 - **Dépendances externes** : OHLC/ticks licenciés, autorisation broker, preuves de paiement Stripe sont reportées aux lots compétents.
 
-**Statut formel : L0 IN PROGRESS (tests verts, acceptation E2E non prouvée). L1–L6 NOT STARTED, `main` intacte, PR #234 draft.** Cela permet la passation mais PAS une attestation mensongère « lot 0 100 % fini ».
+**Statut formel : L0 IN PROGRESS (tests verts, acceptation E2E non prouvée). L1-L6 NOT STARTED, `main` intacte, PR #234 draft.** Cela permet la passation mais PAS une attestation mensongère « lot 0 100 % fini ».
 
 ---
 
-## Reprise Claude Code — 28 octobre 2026 : clôture technique du lot 0
+## Reprise Claude Code - 28 octobre 2026 : clôture technique du lot 0
 
 **Point de départ vérifié :** PR #234 draft, HEAD `b7b1f87`, CI 40572696796 verte, `main@079d185` inchangée.
 **Méthode :** audit du code réellement monté (client, fonctions serveur, crons, Jarvis), reproduction de chaque défaut par un test qui échoue sur l'ancien code, correction, revue des consommateurs, CI.
@@ -402,20 +402,20 @@ La connexion Supabase active a été consultée **en lecture seule** pour invent
 | 5 | « Après une perte » encore calculé à la date seule dans les motifs nocturnes (`modules/patterns`), la page Erreurs (`mistakePlan`), l'observation d'après-trade (`modules/coaching`) ; analyse de trade : une position ouverte plus tard et sortie le lendemain passait pour une perte antérieure | `verifiedPriorClosedTrade` partout ; série de pertes lue dans l'ordre des clôtures et tue si l'ordre d'une journée mixte est inconnu | `tests/patternDetectors.test.ts`, `tests/mistakePlan.test.ts`, `coaching/tests/afterTrade.test.ts`, `tests/tradeAnalysisEvidence.test.ts` · `3653f58`, `2badf49` |
 | 6 | Motifs : un trade à deux erreurs d'une même famille compté deux fois (part des pertes > 100 % possible) ; tranches horaires sur heures broker/CSV ; le rédacteur formatait un R moyen en pourcentage (−0,8R → « −80 % ») | Un trade par famille, impact R retenu seulement si chaque R est mesuré, heures non certifiées exclues, rédacteur sensible à l'unité | `tests/patternDetectors.test.ts`, `tests/proposalWriter.test.ts` |
 | 7 | Notifications push/e-mail causales : « « X » t'a coûté 500 $ », « signal de tilt », « ce que tu as changé fonctionne », « elle te coûte » | Constats non causaux (« P&L des trades marqués… association observée ») | `src/modules/notifications/rules.test.ts` (échoue sur l'ancien code) |
-| 8 | Analytics : taux par jour/setup/mois sans plancher d'échantillon ; PF et distribution sur l'étiquette « be » (divergent du Dashboard) ; R mensuel tracé sur l'axe 0–100 % (R négatif coupé) ; carte Tendances couronnant un mois d'un trade | `winRateOf`, P&L net, axe R dédié, `MIN_BUCKET_SAMPLE` | `3653f58`, `dec14ac` |
-| 9 | Dashboard : R net additionnant les 0 de risques inconnus ; win rate « 0,0 % » sans trade tranché ; Journal et fiches : « 0.0R » pour un risque inconnu | « — » | harnais (bureau + mobile) |
+| 8 | Analytics : taux par jour/setup/mois sans plancher d'échantillon ; PF et distribution sur l'étiquette « be » (divergent du Dashboard) ; R mensuel tracé sur l'axe 0-100 % (R négatif coupé) ; carte Tendances couronnant un mois d'un trade | `winRateOf`, P&L net, axe R dédié, `MIN_BUCKET_SAMPLE` | `3653f58`, `dec14ac` |
+| 9 | Dashboard : R net additionnant les 0 de risques inconnus ; win rate « 0,0 % » sans trade tranché ; Journal et fiches : « 0.0R » pour un risque inconnu | « - » | harnais (bureau + mobile) |
 | 10 | Rapport mensuel : win rate arrondi au centième (57,0 % vs 57,1 % au Dashboard) ; rapport archivé étiqueté du compte actif alors qu'il agrège tous les comptes | Précision au dix-millième ; « Tous les comptes » si plusieurs comptes ; `REPORT_METHOD_VERSION = 3` | `05240f3`, `17cad4a` |
 | 11 | Contexte IA : `rMultiple` et `setupQuality` obligatoirement numériques (R inconnu et qualité par défaut envoyés comme observations) ; suggestions « Pourquoi je perds le … », « Ce que me coûte … » | Champs nullables (schéma Zod) ; questions descriptives | `rEvidenceConsistency` |
 
-### Vérification de rendu (préproduction SIMULÉE — pas un E2E authentifié)
+### Vérification de rendu (préproduction SIMULÉE - pas un E2E authentifié)
 
 `scripts/l0-ui-check/` : l'application réelle (composants, moteurs, fonctions serveur, écritures REST) tourne sur une doublure Supabase en mémoire avec 20 trades aux chiffres calculés à la main.
 
-- **Résultat : 30/30** — bureau 1440×900 et mobile 390×844 : R net « — », PF 3,06, win rate 65,0 %, R moyen 0,59R avec « 14 of 20 trades with known risk », aucun « 0.0R », rappel des imports à relire, rapport hérité masqué (PF 99, synthèse IA) ; parcours import CSV (2 valides / 1 refusée faute de direction, `review_pending` persisté) → relecture (P&L 125,50 $ conservé) → recalcul du rapport (v3, PF 5,5, sans synthèse IA) ; aucune exception de page.
+- **Résultat : 30/30** - bureau 1440×900 et mobile 390×844 : R net « - », PF 3,06, win rate 65,0 %, R moyen 0,59R avec « 14 of 20 trades with known risk », aucun « 0.0R », rappel des imports à relire, rapport hérité masqué (PF 99, synthèse IA) ; parcours import CSV (2 valides / 1 refusée faute de direction, `review_pending` persisté) → relecture (P&L 125,50 $ conservé) → recalcul du rapport (v3, PF 5,5, sans synthèse IA) ; aucune exception de page.
 - **Contre-épreuve** sur les fichiers de `b7b1f87` : 2 échecs (P&L écrasé à 0 $, `review_pending` absent).
 - **Accessibilité (axe-core 4.10, WCAG 2 A/AA)** : bandeau d'avertissement et bouton de recalcul nommés et focalisables, aucune violation sur ces éléments. Constats globaux transférés au lot 5 : `meta viewport` interdit le zoom (`user-scalable=no`, critique, WCAG 1.4.4) ; parts SVG Recharts sans alternative textuelle.
 
-### Données de production — inventaire en lecture seule (agrégats, aucun contenu lu)
+### Données de production - inventaire en lecture seule (agrégats, aucun contenu lu)
 
 - 49 traders avec trades, 1 467 trades ; **0 trade broker, 0 import en attente, 0 trade sans risque** : la règle stricte du R mesuré ne modifie aucun chiffre existant.
 - 15 rapports mensuels, 2 traders, **tous sans version de méthode** (2 avec PF = 99, 8 avec synthèse IA) : tous affichés comme hérités, métriques masquées, recalcul explicite sans synthèse IA ; le cron ne régénère que le mois clos.
@@ -430,7 +430,7 @@ La connexion Supabase active a été consultée **en lecture seule** pour invent
 | P0.2 Rapports hérités | **DONE** | Masquage + recalcul explicite vérifiés sur l'app ; inventaire prod ; aucune réécriture automatique |
 | P0.3 Valeurs manquantes persistées | **DONE pour le lot 0** | `review_pending` persisté ; colonnes subjectives nullables et provenance du risque → **lot 1** (dépendance approuvée) |
 | P0.4 Cas quantitatifs indépendants | **DONE (portée L0)** | goldens existants + `rEvidenceConsistency` ; fills partiels / frais par exécution → lot 1 |
-| P0.5 Parcours authentifié réel | **BLOCKED_EXTERNAL** | L'hôte `tjikygsipblatubyzbrt.supabase.co` est refusé par la politique réseau du conteneur (CONNECT 403). Remède : l'ajouter aux domaines autorisés de l'environnement, puis rejouer `scripts/l0-ui-check` sans doublure avec un compte `tv*@test.dev` supprimé après usage. Vérification de rendu simulée faite (ci-dessus) — elle ne remplace pas ce gate |
+| P0.5 Parcours authentifié réel | **BLOCKED_EXTERNAL** | L'hôte `tjikygsipblatubyzbrt.supabase.co` est refusé par la politique réseau du conteneur (CONNECT 403). Remède : l'ajouter aux domaines autorisés de l'environnement, puis rejouer `scripts/l0-ui-check` sans doublure avec un compte `tv*@test.dev` supprimé après usage. Vérification de rendu simulée faite (ci-dessus) - elle ne remplace pas ce gate |
 | P0.6 Assertions IA | **DONE (portée L0)** | Contexte et outils nullables, motifs/rédacteur/notifications non causaux ; contrat Evidence complet → lot 4 |
 | P0.7 CI du SHA final | voir la PR | typecheck, lint (0 erreur), build, 1 866 tests × 3 fuseaux en local ; CI GitHub sur chaque push |
 | P0.8 Accessibilité des avertissements | **DONE** | axe-core ci-dessus |
@@ -439,9 +439,9 @@ La connexion Supabase active a été consultée **en lecture seule** pour invent
 
 **Statut : lot 0 techniquement clos, sauf le gate P0.5 `BLOCKED_EXTERNAL`** (preuve manquante et remède documentés ci-dessus). Le passage au lot 1 suit la règle du programme : un contrôle extérieur inaccessible est consigné, pas déclaré validé.
 
-## Lot 1 — Data Integrity (30 octobre 2026, PR #236)
+## Lot 1 - Data Integrity (30 octobre 2026, PR #236)
 
-Branche `feat/data-integrity-lot1`, empilée sur `feat/quant-correctness-lot0`. Migration additive `20261028140000_data_integrity_provenance.sql` — **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes). Détail de la réalisation : `docs/DATA_INTEGRITY_LOT1_DESIGN.md` § Réalisation.
+Branche `feat/data-integrity-lot1`, empilée sur `feat/quant-correctness-lot0`. Migration additive `20261028140000_data_integrity_provenance.sql` - **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes). Détail de la réalisation : `docs/DATA_INTEGRITY_LOT1_DESIGN.md` § Réalisation.
 
 ### Défauts corrigés (reproduits par un test qui échoue sur l'ancien code)
 
@@ -472,13 +472,13 @@ Branche `feat/data-integrity-lot1`, empilée sur `feat/quant-correctness-lot0`. 
 | Tests broker réels et rapprochement avec relevés | **BLOCKED_EXTERNAL** | Aucun environnement Tradovate autorisé ; aucune « synchro validée » n'est affirmée |
 | Data Quality (L1.7) | **PARTIAL** | Comptages et écarts affichés (`domain/dataQuality`, Réglages → Comptes) ; arbitrage manuel traçable d'un conflit non construit |
 
-**Vérification de rendu (doublure, pas un E2E authentifié)** : section Trésorerie et soldes, bureau 1 360 px et mobile 360 px — aucune erreur de page, aucun débordement horizontal, ajout d'un dépôt reflété, lignes en quarantaine affichées.
+**Vérification de rendu (doublure, pas un E2E authentifié)** : section Trésorerie et soldes, bureau 1 360 px et mobile 360 px - aucune erreur de page, aucun débordement horizontal, ajout d'un dépôt reflété, lignes en quarantaine affichées.
 
-**Statut : lot 1 implémenté et testé ; non clos à 100 %** — deux gates `BLOCKED_EXTERNAL` (preview Supabase, Tradovate réel) et deux restes internes documentés (fills normalisés persistés, arbitrage des conflits). Aucune donnée historique n'a été réécrite.
+**Statut : lot 1 implémenté et testé ; non clos à 100 %** - deux gates `BLOCKED_EXTERNAL` (preview Supabase, Tradovate réel) et deux restes internes documentés (fills normalisés persistés, arbitrage des conflits). Aucune donnée historique n'a été réécrite.
 
-## Lot 2 — EdgeLab, BehaviorLab, Research Notebook (30 octobre 2026)
+## Lot 2 - EdgeLab, BehaviorLab, Research Notebook (30 octobre 2026)
 
-Branche `feat/research-edge-behavior-lot2`, empilée sur `feat/data-integrity-lot1`. Migration additive `20261030160000_research_notebook.sql` — **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes).
+Branche `feat/research-edge-behavior-lot2`, empilée sur `feat/data-integrity-lot1`. Migration additive `20261030160000_research_notebook.sql` - **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes).
 
 ### Livré
 
@@ -504,17 +504,17 @@ Branche `feat/research-edge-behavior-lot2`, empilée sur `feat/data-integrity-lo
 | Détails chronologiques : séances, découpe par jour, multi-comptes | **DONE** | Séance = jour NY de l'instant prouvé, sinon date ; scénario groupé par compte et séance |
 | Tests multiples corrigés, couverture incomplète visible | **DONE** | BH sur les seules valeurs testées ; couverture et inconnus affichés |
 | Gains contrefactuels étiquetés hypothétiques | **DONE** | `behaviorLab` (`label: "hypothetical"`), badge et avertissement à l'écran |
-| Research Notebook : protocole figé, révisions sans altérer l'hypothèse, invalidation après ingestion | **DONE (local)** | `notebook.test.ts` ; `tests/sql/research-notebook.sql` (protocole figé — mutation détectée, RLS A/B) |
+| Research Notebook : protocole figé, révisions sans altérer l'hypothèse, invalidation après ingestion | **DONE (local)** | `notebook.test.ts` ; `tests/sql/research-notebook.sql` (protocole figé - mutation détectée, RLS A/B) |
 | Cohérence analytique / rapports / exports / coach | **PARTIAL** | EdgeLab réutilise `measuredR`, les sessions et l'ordre du lot 1 ; Jarvis n'interroge pas encore EdgeLab (→ lot 4, contrat de preuve) |
 | Expériences comportementales prospectives (hypothèse, durée, conformité) | **PARTIAL** | Le Notebook couvre l'hypothèse d'espérance ; une expérience de RÈGLE (conformité mesurée) n'est pas encore modélisée |
 
 **Validations manquantes** : rendu vérifié sur doublure, pas en parcours authentifié réel (migration appliquée en production le 31 octobre 2026).
 
-## Lot 3 — Risk Engine V2 / PropRisk / Monte Carlo (30 octobre 2026)
+## Lot 3 - Risk Engine V2 / PropRisk / Monte Carlo (30 octobre 2026)
 
 Branche `feat/prop-risk-engine-lot3`, empilée sur `feat/research-edge-behavior-lot2`. Aucune migration.
 
-### Audit — trois moteurs
+### Audit - trois moteurs
 1. `modules/probability/strategy` + `rules` : **moteur canonique**, monté (page Monte Carlo, Workers).
 2. `features/monte-carlo/monteCarloEngine.ts` : ancien moteur. Ses fonctions ne sont plus appelées par aucun écran, seulement par des tests (`monteCarloCsv`, `csvBrokerFormats`). Ses types restent lus par `monteCarloViz`. Rien de discordant n'est affiché. Candidat à suppression au lot 6, avec la preuve exigée par `ARCHITECTURE.md` §7.
 3. `features/simulator/Simulator.tsx` : interface complète sur `probability/engine` (mêmes règles), **non montée**. Le prompt de Jarvis renvoyait le trader vers « the Simulator » : corrigé vers la page Monte Carlo.
@@ -545,9 +545,9 @@ Branche `feat/prop-risk-engine-lot3`, empilée sur `feat/research-edge-behavior-
 | Comparateur de plans, multi-comptes, risque corrélé | **PARTIAL** | La comparaison avec une référence existe sur la page ; le multi-comptes corrélé n'est pas modélisé (exposition non vérifiée) |
 | Mémoire et performance des 10 000 trajectoires, accessibilité | **Non re-mesuré** | Tampons transférables existants ; aucune mesure nouvelle |
 
-## Lot 4 — Jarvis Intelligence / progression mesurable (30 octobre 2026)
+## Lot 4 - Jarvis Intelligence / progression mesurable (30 octobre 2026)
 
-Branche `feat/jarvis-evidence-lot4`, empilée sur `feat/prop-risk-engine-lot3`. Migration additive `20261030200000_progress_experiments.sql` — **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes).
+Branche `feat/jarvis-evidence-lot4`, empilée sur `feat/prop-risk-engine-lot3`. Migration additive `20261030200000_progress_experiments.sql` - **appliquée en production le 31 octobre 2026** (décision du propriétaire : terminer les lots ; vérifiée : 1 471 trades intacts, aucune valeur rétro-écrite, RLS active, politiques présentes).
 
 ### Défauts corrigés
 | Défaut | Correctif | Preuve |
@@ -556,7 +556,7 @@ Branche `feat/jarvis-evidence-lot4`, empilée sur `feat/prop-risk-engine-lot3`. 
 | Aucune consigne ne disait au modèle que le texte libre des données (notes, CSV importés, souvenirs) n'est pas une instruction | Règle « DATA IS NOT INSTRUCTIONS » (prompt) + en-tête des résultats d'outils ; les notes voyagent en chaîne JSON | `jarvisEvidence.test.ts` |
 | Jarvis ne pouvait pas lire EdgeLab ni BehaviorLab (PARTIAL du lot 2) | Outils `get_edge_conditions` et `get_behavior_scenario`, avec preuve (méthode, n, séances, période, couverture, limites) | `jarvisEvidence.test.ts` (cloisonnement utilisateur et compte, verdicts, pas de « meilleur », scénario hypothétique) |
 
-### Ajout — expérience de progression
+### Ajout - expérience de progression
 Protocole figé, respect vérifiable séance par séance, P&L descriptif face à une base prudente, puissance faible annoncée, aucune conclusion causale. Le trader peut refuser (abandonner) ou modifier (nouvelle version liée) ; version et résultat sont conservés. Tests : `experiment.test.ts`, `tests/sql/progress-experiments.sql` (protocole figé, clôture définitive, isolation A/B).
 
 ### Critères de sortie L4 (handoff §8)
@@ -570,20 +570,20 @@ Protocole figé, respect vérifiable séance par séance, P&L descriptif face à
 | Revue UX réelle des recommandations | **BLOCKED_EXTERNAL** | Exige des réponses réelles du fournisseur et un compte authentifié |
 
 
-## Lot 5 — Product Hardening (30 octobre 2026)
+## Lot 5 - Product Hardening (30 octobre 2026)
 
-Branche `chore/product-hardening-lot5`, empilée sur `feat/jarvis-evidence-lot4`. Migration additive `20261030220000_restrict_cross_tenant_functions.sql` — **appliquée en production le 30 octobre 2026 sur autorisation du propriétaire** (version distante `restrict_cross_tenant_functions`).
+Branche `chore/product-hardening-lot5`, empilée sur `feat/jarvis-evidence-lot4`. Migration additive `20261030220000_restrict_cross_tenant_functions.sql` - **appliquée en production le 30 octobre 2026 sur autorisation du propriétaire** (version distante `restrict_cross_tenant_functions`).
 
 ### Défauts corrigés
 | Défaut | Correctif | Preuve |
 |---|---|---|
 | `effective_tier(p_user_id)` et `count_trades_in_month(p_user_id, …)` sont SECURITY DEFINER et exécutables par `PUBLIC`, `anon` et `authenticated` : n'importe qui, sans compte, lit le palier et le nombre de trades mensuels de n'importe quel utilisateur dont il a l'id. Constaté **en production** (lecture seule de `pg_proc` : `proacl` contient `=X`, `anon=X`, `authenticated=X` ; corps identiques à la migration du 29 août) | Garde « un utilisateur connecté n'interroge que lui-même », `EXECUTE` retiré à `PUBLIC`/`anon` ; les fonctions de déclencheur de quota ne sont plus appelables en RPC. Corps repris à l'identique, rollback documenté dans la migration | `tests/sql/tenant-functions.sql` (A ≠ B, `anon`, déclencheur de quota pour soi, rôle de service) ; mutation (garde retirée) détectée |
 | `meta viewport` interdisait le zoom (`user-scalable=no`) et `lock-zoom.ts` bloquait le pincement : WCAG 1.4.4 (constat axe du lot 0) | Viewport `width=device-width, initial-scale=1, viewport-fit=cover` ; `src/shared/lock-zoom.ts` retiré (seul import : `__root.tsx`) | typecheck, build, suite complète |
-| `public/llms.txt` affirmait « never connects to a brokerage account » alors que l'app contient une liaison Tradovate (OAuth, lecture seule par construction : `tradovate.server.ts` refuse tout chemin hors liste) — audit E10 | Formulation vraie que la liaison soit activée ou non : pas de courtier, aucun ordre ; liaison Tradovate optionnelle, en lecture seule, quand elle est activée | relecture ; `seo.test.ts` (présence du fichier) |
+| `public/llms.txt` affirmait « never connects to a brokerage account » alors que l'app contient une liaison Tradovate (OAuth, lecture seule par construction : `tradovate.server.ts` refuse tout chemin hors liste) - audit E10 | Formulation vraie que la liaison soit activée ou non : pas de courtier, aucun ordre ; liaison Tradovate optionnelle, en lecture seule, quand elle est activée | relecture ; `seo.test.ts` (présence du fichier) |
 | Libellés visibles codés en dur `lang === "fr" ? … : …` (code promo de l'abonnement, « vérifiés » des règles dans Mistakes, unité « mois » et suffixe « % » de l'onboarding) | Clés `billing.promo*`, `mistakes.verifiedPct` (EN + FR) ; `perMonth`, `pctSuffix` dans `onboardingCopy.ts` | typecheck, lint, suite complète |
 
 ### Mesures
-- **Performance EdgeLab / BehaviorLab, 10 000 trades** (≈ 1 250 séances, CPU du conteneur, thread principal) : dimension stratégie 407 ms + hors-échantillon 205 ms ; symbole 279 + 174 ms ; jour 84 + 53 ms ; BehaviorLab 27 ms. Le bootstrap travaille déjà sur des blocs pré-sommés ; calcul mémoïsé par dimension. Risque résiduel : plusieurs secondes sur un téléphone lent pour un historique de cette taille — un worker serait la suite si ce cas apparaît.
+- **Performance EdgeLab / BehaviorLab, 10 000 trades** (≈ 1 250 séances, CPU du conteneur, thread principal) : dimension stratégie 407 ms + hors-échantillon 205 ms ; symbole 279 + 174 ms ; jour 84 + 53 ms ; BehaviorLab 27 ms. Le bootstrap travaille déjà sur des blocs pré-sommés ; calcul mémoïsé par dimension. Risque résiduel : plusieurs secondes sur un téléphone lent pour un historique de cette taille - un worker serait la suite si ce cas apparaît.
 
 ### Critères de sortie L5 (handoff §9)
 | Critère | Statut | Preuve |
@@ -592,17 +592,17 @@ Branche `chore/product-hardening-lot5`, empilée sur `feat/jarvis-evidence-lot4`
 | Accessibilité : zoom | **DONE** | viewport, `lock-zoom.ts` retiré |
 | Accessibilité : graphiques Recharts sans alternative textuelle | **DONE** | La violation axe venait des secteurs du camembert (`<path role="img">` sans nom, seul `<Pie>` de l'app : Analytics) ; chaque `Cell` porte `aria-label` (libellé : n). `tests/pieA11y.test.tsx` vérifie le rendu et la source |
 | Documentation publique (`llms.txt`) vs intégration broker | **DONE** | ci-dessus |
-| Landing : « No broker connection — there is no API » (`landing/i18n.tsx`) | **DÉCISION PRODUIT** | vrai pour l'utilisateur tant que la liaison Tradovate n'est pas activée en production ; à réécrire le jour où elle l'est |
+| Landing : « No broker connection - there is no API » (`landing/i18n.tsx`) | **DÉCISION PRODUIT** | vrai pour l'utilisateur tant que la liaison Tradovate n'est pas activée en production ; à réécrire le jour où elle l'est |
 | i18n : chaînes codées en dur | **DONE (interface)** | ≈ 245 libellés FR/EN en dur (facturation, checklist, plan de trading, objectifs) passés en clés EN + FR ; plus aucun `tr("…", "…")` ni ternaire de libellé. Restent bilingues **par conception** : `PricingPlans` et `PlanMatrix` (partagés avec la vitrine, qui n'a que EN/FR et son propre système `useLandingT`), et le **contenu pré-rempli** (items de checklist proposés par l'assistant, modèles de règles) qui devient une donnée du trader |
-| Stripe sandbox (checkout, 3DS, refus, webhooks rejoués, portail) | **NON VALIDÉ — écarté par le propriétaire** (30 octobre 2026) | aucune preuve ; ne pas présenter Stripe comme validé |
-| OAuth Tradovate réel (refresh, 403/429, idempotence) | **NON VALIDÉ — écarté par le propriétaire** (30 octobre 2026) | aucune preuve ; ne pas présenter la synchro Tradovate comme validée |
+| Stripe sandbox (checkout, 3DS, refus, webhooks rejoués, portail) | **NON VALIDÉ - écarté par le propriétaire** (30 octobre 2026) | aucune preuve ; ne pas présenter Stripe comme validé |
+| OAuth Tradovate réel (refresh, 403/429, idempotence) | **NON VALIDÉ - écarté par le propriétaire** (30 octobre 2026) | aucune preuve ; ne pas présenter la synchro Tradovate comme validée |
 | E2E authentifié, charge, reprise après panne | **BLOCKED_EXTERNAL** | hôte Supabase bloqué par le réseau de la session |
 | Protection de `main` | **BLOCKED_EXTERNAL** | réglage du dépôt, hors de portée de la session |
 | Advisor Supabase « Leaked Password Protection Disabled » | **ACTION PROPRIÉTAIRE** | réglage Auth du tableau de bord Supabase |
 
-## Lot 6 — Consolidation (30–31 octobre 2026)
+## Lot 6 - Consolidation (30-31 octobre 2026)
 
-La porte du handoff (§10 : lots 0–5 validés avant toute suppression) est levée par la décision du propriétaire du 31 octobre 2026 : terminer les lots et fusionner la pile sur `main`. La consolidation est faite sur la pile, avant la fusion, avec la preuve d'usage exigée par `ARCHITECTURE.md` §7.
+La porte du handoff (§10 : lots 0-5 validés avant toute suppression) est levée par la décision du propriétaire du 31 octobre 2026 : terminer les lots et fusionner la pile sur `main`. La consolidation est faite sur la pile, avant la fusion, avec la preuve d'usage exigée par `ARCHITECTURE.md` §7.
 
 ### Carte d'usage (recherche statique, dynamique, `lazyPage`, `import.meta.glob`, `PAGES`, routes, scripts, config)
 | Fichier | Consommateurs de production | Décision et réalisation |

@@ -1,13 +1,13 @@
 /**
- * AI Agent abstraction — the extension point for every AI system in the OS
+ * AI Agent abstraction - the extension point for every AI system in the OS
  * (Coach, Performance Analyst, Psychologist, Risk Manager, Pattern Finder …).
  *
  * Mirrors the AI Provider pattern on purpose: an agent is a self-contained
  * plug-in registered in a registry, so a new AI system is added by dropping in
- * one file + one registration — never by editing another agent. Agents are
+ * one file + one registration - never by editing another agent. Agents are
  * provider-agnostic (they go through the AI Provider layer) and side-effect
  * free at the type level (their intents to persist memory / call tools are
- * *returned*, executed by the runtime — see AgentResult).
+ * *returned*, executed by the runtime - see AgentResult).
  *
  * FOUNDATION ONLY: this file defines contracts. No agent is implemented yet.
  */
@@ -17,14 +17,14 @@ import type { RetrievedChunk } from "../rag/types";
 
 export type AgentId =
   | "coach"
-  /** Extraction de mémoire — ne parle jamais au trader, écrit ce qu'il retient. */
+  /** Extraction de mémoire - ne parle jamais au trader, écrit ce qu'il retient. */
   | "memory-extract"
   | "performance-analyst"
   | "psychologist"
   | "risk-manager"
   | "pattern-finder";
 
-/** Declarative metadata describing an agent's role — pure config, no logic.
+/** Declarative metadata describing an agent's role - pure config, no logic.
  *  The catalog of blueprints documents the *planned* roster; a blueprint
  *  becomes a live AgentDefinition once someone implements `run`. */
 export interface AgentBlueprint {

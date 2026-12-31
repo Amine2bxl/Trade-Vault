@@ -24,7 +24,7 @@ describe("devise globale", () => {
     setCurrency("EUR");
     expect(formatMoney(1234.5)).toBe("€1,234.50");
     expect(formatPnl(250)).toBe("+€250.00");
-    expect(formatAxisMoney(12_400)).toBe("€12k");
+    expect(formatAxisMoney(12_500)).toBe("€12.5k");
     setCurrency("GBP");
     expect(formatPnl(-1.5)).toBe("-£1.50");
   });

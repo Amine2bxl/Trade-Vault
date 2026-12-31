@@ -24,7 +24,7 @@ function msg(role: JarvisMessage["role"], content: string): JarvisMessage {
   };
 }
 
-describe("ConversationStore — comportement de base", () => {
+describe("ConversationStore - comportement de base", () => {
   beforeEach(() => {
     installStorageMock();
   });
@@ -75,7 +75,7 @@ describe("ConversationStore — comportement de base", () => {
 });
 
 /**
- * Persistance — le défaut produit le plus coûteux corrigé dans ce module.
+ * Persistance - le défaut produit le plus coûteux corrigé dans ce module.
  *
  * Ces tests utilisent DEUX stockages distincts, contrairement au mock partagé
  * ci-dessus qui ne pouvait rien prouver : avec une seule Map, écrire dans l'un
@@ -101,7 +101,7 @@ function installSplitStorage() {
   return { local, session };
 }
 
-describe("ConversationStore — persistance entre sessions", () => {
+describe("ConversationStore - persistance entre sessions", () => {
   it("SURVIT à la fermeture de l'onglet", async () => {
     // Le cœur du problème : en sessionStorage, le trader revenait le lendemain
     // devant un Jarvis amnésique, ce qui démentait la promesse du produit.
@@ -155,7 +155,7 @@ describe("ConversationStore — persistance entre sessions", () => {
  *
  * `localStorage` plafonne autour de cinq mégaoctets par origine. Rien ne
  * bornait la taille de l'historique Jarvis : passé le plafond, chaque écriture
- * levait `QuotaExceededError` — que l'ancien `write()` avalait sans rien
+ * levait `QuotaExceededError` - que l'ancien `write()` avalait sans rien
  * rendre. Un vrai navigateur se comporte comme ce mock ; le mock partagé
  * ci-dessus, lui, accepte tout et ne peut donc rien prouver.
  */
@@ -192,11 +192,11 @@ function bulky(bytes: number): JarvisMessage {
   return msg("user", "x".repeat(bytes));
 }
 
-describe("ConversationStore — le quota du navigateur", () => {
+describe("ConversationStore - le quota du navigateur", () => {
   it("n'ANNONCE jamais un enregistrement qui n'a pas eu lieu", async () => {
     // C'était le défaut le plus vicieux : le corps (volumineux) échouait, mais
     // l'index (quelques centaines d'octets) passait encore. L'historique
-    // datait donc la conversation d'un enregistrement fictif — « dernière
+    // datait donc la conversation d'un enregistrement fictif - « dernière
     // activité il y a une minute » pour des messages jamais écrits.
     installBudgetedStorage(1_500);
     const store = new JarvisConversationStore("u1");
@@ -263,7 +263,7 @@ describe("ConversationStore — le quota du navigateur", () => {
 
   it("plafonne le NOMBRE de conversations conservées", async () => {
     // Sans plafond, l'éviction sous quota finit par devenir le fonctionnement
-    // normal — c'est-à-dire un historique qui se dégrade à chaque message.
+    // normal - c'est-à-dire un historique qui se dégrade à chaque message.
     installBudgetedStorage(50_000_000);
     const store = new JarvisConversationStore("u1");
     for (let i = 0; i < 70; i += 1) {

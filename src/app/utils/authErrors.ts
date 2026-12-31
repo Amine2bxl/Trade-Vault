@@ -1,5 +1,5 @@
 /**
- * LES ERREURS D'AUTHENTIFICATION, EN MOTS DU TRADER — module PUR.
+ * LES ERREURS D'AUTHENTIFICATION, EN MOTS DU TRADER - module PUR.
  *
  * ── LE BUG QU'IL FERME ────────────────────────────────────────────────────
  *
@@ -44,7 +44,7 @@ const CODES = new Set<AuthErrorCode>([
   "generic",
 ]);
 
-/** Reconnaît une erreur Supabase (code `AuthApiError` ou message) — ou un code déjà classé. */
+/** Reconnaît une erreur Supabase (code `AuthApiError` ou message) - ou un code déjà classé. */
 export function classifyAuthError(err: unknown): AuthErrorCode {
   if (typeof err === "string" && CODES.has(err as AuthErrorCode)) return err as AuthErrorCode;
   const code =
@@ -109,7 +109,7 @@ export function classifyAuthError(err: unknown): AuthErrorCode {
 
 /**
  * L'erreur que Google (ou Supabase) renvoie DANS L'ADRESSE au retour d'un
- * OAuth raté — `?error=access_denied&error_description=…`, dans la requête ou
+ * OAuth raté - `?error=access_denied&error_description=…`, dans la requête ou
  * dans le fragment selon le flux. `null` quand l'adresse n'en porte pas.
  */
 export function oauthErrorFromUrl(search: string, hash: string): AuthErrorCode | null {

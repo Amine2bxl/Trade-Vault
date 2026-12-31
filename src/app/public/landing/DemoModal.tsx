@@ -1,4 +1,4 @@
-/* LA DÉMO DE 20 SECONDES — la pub produite dans `video/` (Remotion), jouée
+/* LA DÉMO DE 20 SECONDES - la pub produite dans `video/` (Remotion), jouée
    par-dessus la vitrine. Le fichier est servi tel quel depuis `public/demo/` :
    aucun lecteur tiers, aucun cookie, rien à consentir. Pour mettre la vidéo
    à jour, on remplace les fichiers de `public/demo/`.

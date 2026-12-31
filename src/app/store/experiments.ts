@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { ExperimentProtocol, ExperimentResult } from "@/modules/research";
 
 /**
- * EXPÉRIENCES DE PROGRESSION — accès client (lot 4).
+ * EXPÉRIENCES DE PROGRESSION - accès client (lot 4).
  *
  * Le protocole est figé par la base (`progress_experiment_frozen`) ; modifier
  * une expérience en crée une NOUVELLE version (`supersedes`). Le résultat
@@ -85,7 +85,7 @@ export async function startExperiment(
   if (error) throw error;
 }
 
-/** Clôt l'expérience (terminée ou abandonnée) avec son résultat — une fois. */
+/** Clôt l'expérience (terminée ou abandonnée) avec son résultat - une fois. */
 export async function closeExperiment(
   userId: string,
   id: string,

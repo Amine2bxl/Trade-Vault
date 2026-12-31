@@ -7,7 +7,7 @@ import tseslint from "typescript-eslint";
 
 export default tseslint.config(
   // `.vercel` est LA sortie de build de ce projet (`nitro.preset = "vercel"`,
-  // voir vite.config.ts) — elle manquait à cette liste. En CI le lint passe
+  // voir vite.config.ts) - elle manquait à cette liste. En CI le lint passe
   // avant le build, donc personne ne l'a vu ; en local, `bun run build` puis
   // `bun run lint` fait parcourir des milliers de fichiers générés et le lint
   // ne rend jamais la main.
@@ -56,6 +56,13 @@ export default tseslint.config(
       // progressively without breaking the build.
       "@typescript-eslint/no-explicit-any": "warn",
     },
+  },
+  {
+    // La coquille écrit dans le cache du COMPTE ACTIF (`setTrades`). Une
+    // dépendance oubliée y fait écrire dans le cache d'un autre compte : le
+    // trade ajouté n'apparaît pas. Ici, c'est une erreur, pas un avertissement.
+    files: ["src/app/shell/App.tsx"],
+    rules: { "react-hooks/exhaustive-deps": "error" },
   },
   eslintPluginPrettier,
 );

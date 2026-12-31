@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { SlidersHorizontal } from "@/shared/ui/icons";
+import { Check, SlidersHorizontal } from "@/shared/ui/icons";
 import { Button } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -16,14 +16,13 @@ import {
   type Scenario,
   type SessionDay,
   type SessionMemory,
-  type MissedReminder,
   type SessionPlan,
 } from "./sessionPlan";
 
 /* ══ Les morceaux communs aux trois écrans de la checklist ══ */
 
 /**
- * La journée en frise : trois étapes, chacune avec son heure — verrou du plan,
+ * La journée en frise : trois étapes, chacune avec son heure - verrou du plan,
  * fenêtre de séance, fin. On voit d'un coup d'œil où l'on en est ET si le plan
  * a été écrit avant la séance.
  */
@@ -43,34 +42,49 @@ export function PhaseSteps({
     review: "chk.phaseReview",
   };
   return (
-    <ol className="flex items-center gap-2 pl-1.5">
-      {order.map((p, i) => (
-        <li key={p} className="flex items-center gap-2">
-          {i > 0 && <span aria-hidden className="h-px w-3 bg-[var(--tv-border-strong)] sm:w-6" />}
-          <span
-            aria-current={i === idx ? "step" : undefined}
-            className="flex flex-col leading-tight"
+    <ol className="tvchk-phases pl-1.5" aria-label={t("chk.progress")}>
+      {order.map((p, i) => {
+        const done = i < idx;
+        const active = i === idx;
+        return (
+          <li
+            key={p}
+            className="tvchk-phase"
+            data-state={done ? "done" : active ? "active" : "next"}
           >
-            <span
-              className={cn(
-                "tv-label",
-                i === idx
-                  ? "text-white"
-                  : i < idx
-                    ? "text-[var(--tv-highlight)]"
-                    : "text-slate-500",
-              )}
-            >
-              {t(labels[p])}
-            </span>
-            {times[p] && (
-              <span className="tv-figure tv-figure-secondary tv-hint leading-tight">
-                {times[p]}
+            {i > 0 && (
+              <span aria-hidden className="tvchk-phase-line">
+                <span className="tvchk-phase-fill" data-on={done || active ? "" : undefined} />
               </span>
             )}
-          </span>
-        </li>
-      ))}
+            <span className="tvchk-phase-dot" aria-hidden>
+              {done ? (
+                <Check className="h-3 w-3" strokeWidth={3} />
+              ) : (
+                <span className="tv-figure">{i + 1}</span>
+              )}
+            </span>
+            <span
+              aria-current={active ? "step" : undefined}
+              className="flex flex-col leading-tight"
+            >
+              <span
+                className={cn(
+                  "tv-label",
+                  active ? "text-white" : done ? "text-[var(--tv-highlight)]" : "text-slate-500",
+                )}
+              >
+                {t(labels[p])}
+              </span>
+              {times[p] && (
+                <span className="tv-figure tv-figure-secondary tv-hint leading-tight">
+                  {times[p]}
+                </span>
+              )}
+            </span>
+          </li>
+        );
+      })}
     </ol>
   );
 }
@@ -85,7 +99,7 @@ export function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Le R:R que promettent les niveaux écrits — rouge sous le minimum du plan. */
+/** Le R:R que promettent les niveaux écrits - rouge sous le minimum du plan. */
 export function RRBadge({ rr, low }: { rr: number | null; low: boolean }) {
   const { t } = useT();
   const fmt = useRFormat();
@@ -147,7 +161,7 @@ export function TradeLines({
         return (
           <li key={tr.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs">
             <span className="tv-figure tv-figure-secondary w-10 shrink-0 text-slate-400">
-              {tr.entryTime || "—"}
+              {tr.entryTime || "-"}
             </span>
             <span className="w-12 shrink-0 font-semibold uppercase text-slate-300">
               {t(DIRECTION_KEYS[tr.direction])}
@@ -158,7 +172,7 @@ export function TradeLines({
                 r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
               )}
             >
-              {r === null ? "—" : `${fmt.format(r)}R`}
+              {r === null ? "-" : `${fmt.format(r)}R`}
             </span>
             <span
               className={cn(
@@ -216,22 +230,17 @@ export function HistoryLine({ history }: { history: PlanHistory }) {
 }
 
 /**
- * Ce que les séances passées disent à celle-ci : la dernière leçon du bilan,
- * le « la prochaine fois » du dernier setup manqué, et trois comptes — plan
- * respecté, plan verrouillé avant l'open, écart le plus fréquent. C'est le
- * contenu qui change chaque jour : ce qui empêche le plan de s'écrire par
- * réflexe. Chaque compte porte son dénominateur.
+ * Ce que les séances passées disent à celle-ci : la dernière leçon du bilan
+ * et trois comptes - plan respecté, plan verrouillé avant l'open, écart le
+ * plus fréquent. C'est le contenu qui change chaque jour : ce qui empêche le
+ * plan de s'écrire par réflexe. Chaque compte porte son dénominateur.
+ * Le « la prochaine fois » du dernier setup manqué vit dans le centre de
+ * notifications (dock), plus ici.
  */
-export function MemoryLines({
-  memory,
-  reminder,
-}: {
-  memory: SessionMemory;
-  reminder: MissedReminder | null;
-}) {
+export function MemoryLines({ memory }: { memory: SessionMemory }) {
   const { t, lang } = useT();
   const counts = [memory.respected, memory.early, memory.topBreach].some(Boolean);
-  if (!memory.lastLesson && !reminder && !counts) return null;
+  if (!memory.lastLesson && !counts) return null;
   const day = (iso: string) =>
     new Date(`${iso}T12:00:00`).toLocaleDateString(intlLocale(lang), {
       day: "numeric",
@@ -245,31 +254,15 @@ export function MemoryLines({
   return (
     <section
       aria-label={t("chk.memoryTitle")}
-      className="space-y-2.5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-3 py-3"
+      className="space-y-2 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-3 py-2.5"
     >
-      <h3 className="tv-label text-slate-500">{t("chk.memoryTitle")}</h3>
       {memory.lastLesson && (
         <div className="space-y-0.5">
           <p className="tv-label text-[var(--tv-highlight)]">
             {t("chk.lastLesson").replace("{date}", day(memory.lastLesson.date))}
           </p>
-          <p className="text-sm text-slate-200">
+          <p className="line-clamp-2 text-sm text-slate-200" title={memory.lastLesson.note}>
             {t("chk.quoted").replace("{text}", memory.lastLesson.note)}
-          </p>
-        </div>
-      )}
-      {reminder && (
-        <div className="space-y-0.5">
-          <p className="tv-label text-amber-300">
-            {t(reminder.kind === "next" ? "chk.missedNext" : "chk.missedLesson").replace(
-              "{date}",
-              day(reminder.date),
-            )}
-          </p>
-          {/* Les notes de setups manqués sont longues : trois lignes, le
-              reste au survol. On relit l'essentiel, on ne relit pas un roman. */}
-          <p className="line-clamp-3 text-sm text-slate-200" title={reminder.text}>
-            {t("chk.quoted").replace("{text}", reminder.text)}
           </p>
         </div>
       )}
@@ -328,7 +321,6 @@ export function GatePreview({
           <SlidersHorizontal className="h-3.5 w-3.5" /> {t("chk.customize")}
         </Button>
       </div>
-      <p className="tv-prose text-slate-500 max-md:hidden">{t("chk.gatePreviewHint")}</p>
       {questions.length === 0 ? (
         <p className="text-xs text-slate-400">{t("chk.gateEmpty")}</p>
       ) : hideList ? null : (

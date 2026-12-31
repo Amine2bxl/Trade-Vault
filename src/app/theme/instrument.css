@@ -1,0 +1,699 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * L'INSTRUMENT (D-042) - les compositions de la refonte.
+ *
+ * `argent.css` porte la MATIÈRE (palette, feuilles, boutons, dock) ; ce
+ * fichier porte ce qu'on construit avec : la scène du tableau de bord, la
+ * réglette de chiffres, le registre de trades, la jauge graduée.
+ *
+ * Trois matières, jamais plus : obsidienne (la page), graphite (les
+ * feuilles), argent poli (le trait de la courbe, l'action principale, la
+ * pastille ouverte de la barre). Le vert et le rouge ne disent que le gain
+ * et la perte, toujours doublés d'un signe, d'un côté ou d'une hachure.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ── LA RÈGLE GRADUÉE ── un trait tous les 6 px ; la part remplie est
+   blanche, le repère dépasse des deux côtés. */
+.tv-grad {
+  --grad-step: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 6px);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 12px;
+}
+.tv-grad::before,
+.tv-grad-fill {
+  content: "";
+  position: absolute;
+  inset: 2px 0;
+  -webkit-mask-image: var(--grad-step);
+  mask-image: var(--grad-step);
+}
+.tv-grad::before {
+  background: rgb(255 255 255 / 0.16);
+}
+.tv-grad-fill {
+  background: linear-gradient(180deg, #ffffff, #b9bfc6);
+  clip-path: inset(0 calc(100% - var(--grad-v, 0%)) 0 0);
+  transition: clip-path 520ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tv-grad-mark {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #ffffff;
+  box-shadow: 0 0 0 2px var(--tv-plate-1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-grad-fill {
+    transition: none;
+  }
+}
+
+/* ── LA BARRE DE R ── gain plein à droite, perte hachurée à gauche. */
+.tv-rbar {
+  position: relative;
+  display: block;
+  height: 6px;
+  min-width: 0;
+}
+.tv-rbar::before {
+  content: "";
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  left: 50%;
+  width: 1px;
+  background: rgb(255 255 255 / 0.26);
+}
+.tv-rbar > span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+.tv-rbar > .is-gain {
+  left: 50%;
+  border-radius: 0 2px 2px 0;
+  background: var(--tv-chart-green);
+}
+.tv-rbar > .is-loss {
+  right: 50%;
+  border-radius: 2px 0 0 2px;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--tv-chart-red) 0 2px,
+    rgb(var(--tv-chart-red-rgb) / 0.28) 2px 4px
+  );
+}
+
+/* ── LA SCÈNE DU TABLEAU DE BORD ── une seule feuille : le P&L, sa courbe
+   d'un bord à l'autre, la réglette des chiffres au pied. */
+.ins-stage,
+.ins-block {
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background: var(--lu-veil);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+}
+.ins-stage {
+  overflow: hidden;
+}
+.ins-stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px 24px;
+  padding: 20px 22px 4px;
+}
+.ins-read-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+  font-size: 13px;
+  color: var(--tv-text-secondary);
+}
+.ins-read-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin-top: 6px;
+}
+.ins-figure {
+  display: inline-flex;
+  align-items: baseline;
+  font-size: clamp(2.6rem, 1.7rem + 2.6vw, 4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #ffffff;
+}
+.ins-figure-cents {
+  font-size: 0.5em;
+  letter-spacing: -0.03em;
+  color: var(--tv-text-muted);
+}
+.ins-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ins-delta.is-gain {
+  background: rgb(var(--tv-chart-green-rgb) / 0.13);
+  color: var(--tv-chart-green);
+}
+.ins-delta.is-loss {
+  background: rgb(var(--tv-chart-red-rgb) / 0.15);
+  color: var(--tv-chart-red);
+}
+.ins-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+.ins-tools-row,
+.ins-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* La période : une gorge, la case ouverte en plaque claire. */
+html .ins-stage .dash-period {
+  padding: 2px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+html .ins-stage .dash-period::before {
+  content: none;
+}
+html .ins-stage .dash-period-btn {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  color: var(--tv-text-secondary);
+}
+html .ins-stage .dash-period-btn[aria-pressed="true"] {
+  background: rgb(255 255 255 / 0.17);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+html.tv-app .ins-stage .tv-account-pill {
+  height: 32px;
+  border-color: rgb(255 255 255 / 0.13);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+/* Hauteur FIXE (D-025) : la page défile, la courbe garde un parent défini. */
+.ins-chart {
+  position: relative;
+  height: clamp(320px, 46vh, 500px);
+  padding: 6px 12px 10px 0;
+}
+.eq-depth {
+  display: flex;
+  flex-direction: column;
+  height: 74px;
+  flex-shrink: 0;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+/* Le mot a sa propre ligne : posé sur la bande, il couvrait un repli de début
+   de période. */
+.eq-depth-label {
+  flex-shrink: 0;
+  padding: 5px 0 2px 22px;
+  color: var(--tv-text-muted);
+}
+.eq-depth > .recharts-responsive-container {
+  flex: 1;
+  min-height: 0;
+}
+
+/* ── LA RÉGLETTE ── quatre mesures sur une même ligne, séparées d'un filet. */
+.ins-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--tv-border);
+}
+.ins-cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px 22px 16px;
+}
+.ins-cell + .ins-cell {
+  border-left: 1px solid var(--tv-border);
+}
+.ins-cell-label {
+  overflow: hidden;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ins-cell-value {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+.ins-cell .tv-grad {
+  max-width: 280px;
+  margin-block: 2px;
+}
+.ins-cell-sub {
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Le point du jour : une ligne posée entre deux feuilles, sans plaque. */
+html .ins-stage .dash-focus {
+  margin: 12px 0;
+  padding: 2px 22px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* ── LE BAS ── les derniers trades et l'objectif du mois. */
+.ins-lower {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ins-block {
+  min-width: 0;
+  padding: 16px 22px 10px;
+}
+.ins-block-head {
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.ins-row {
+  display: grid;
+  width: 100%;
+  align-items: center;
+  grid-template-columns: 26px minmax(0, 1fr) auto auto;
+  column-gap: 12px;
+  min-height: 46px;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+  text-align: left;
+}
+.ins-row:first-child {
+  border-top: 0;
+}
+button.ins-row {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+@media (hover: hover) {
+  button.ins-row:hover {
+    background: rgb(255 255 255 / 0.04);
+  }
+}
+.ins-row:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.ins-row-name {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--tv-text-secondary);
+}
+.ins-row-name b {
+  font-size: 14px;
+  font-weight: 600;
+  color: #ffffff;
+}
+.ins-row-setup {
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ins-row-date,
+.ins-row-r {
+  font-size: 12.5px;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.ins-row-r {
+  text-align: right;
+}
+.ins-row-pnl {
+  min-width: 84px;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: right;
+}
+.ins-goal {
+  display: flex;
+  flex-direction: column;
+}
+.ins-goal-gauge {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 4px 0 14px;
+}
+.ins-goal-pct {
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+}
+.ins-facts {
+  margin: auto 0 0;
+}
+.ins-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid rgb(255 255 255 / 0.07);
+}
+.ins-facts dt {
+  font-size: 13px;
+  color: var(--tv-text-secondary);
+}
+.ins-facts dd {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+@media (min-width: 1024px) {
+  .ins-lower {
+    grid-template-columns: minmax(0, 2.2fr) minmax(280px, 1fr);
+  }
+  .ins-row {
+    grid-template-columns:
+      26px minmax(96px, 0.8fr) minmax(90px, 1fr) minmax(118px, auto) minmax(70px, 0.9fr)
+      58px minmax(92px, auto);
+    column-gap: 16px;
+  }
+}
+@media (max-width: 1023px) {
+  .ins-row-wide {
+    display: none;
+  }
+}
+/* Téléphone : la période d'abord, puis le chiffre, la courbe et la réglette
+   dans le premier écran ; les actions secondaires ferment la feuille. */
+@media (max-width: 639px) {
+  .ins-stage-head {
+    display: contents;
+  }
+  .ins-stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .ins-read {
+    order: 1;
+    padding: 14px 14px 2px;
+  }
+  .ins-tools {
+    display: contents;
+  }
+  .ins-tools-row {
+    order: 0;
+    padding: 10px 10px 0;
+  }
+  .ins-tools-row .tv-account-pill {
+    display: none;
+  }
+  html .ins-stage .dash-period {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  html .ins-stage .dash-period-btn {
+    height: 34px;
+    padding: 0;
+  }
+  .ins-chart {
+    order: 2;
+    height: 268px;
+    padding: 4px 4px 8px 0;
+  }
+  .eq-depth {
+    height: 60px;
+  }
+  .eq-depth-label {
+    padding-left: 14px;
+  }
+  .ins-strip {
+    order: 3;
+  }
+  .ins-cell {
+    gap: 4px;
+    padding: 10px 9px 11px;
+  }
+  .ins-cell-label.tv-label {
+    font-size: 11.5px;
+  }
+  .ins-cell-value {
+    font-size: 17px;
+  }
+  .ins-cell-sub {
+    font-size: 11px;
+  }
+  .ins-actions {
+    order: 4;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: 10px;
+    border-top: 1px solid var(--tv-border);
+  }
+  .ins-block {
+    padding: 12px 14px 6px;
+  }
+  .ins-row-date {
+    display: none;
+  }
+  html .ins-stage .dash-focus {
+    padding-inline: 14px;
+  }
+}
+
+/* L'en-tête du tableau de bord : pas de titre visible, donc pas de rangée. */
+html .app-main:has(.ins-stage) .app-page-titlebar {
+  min-height: 0;
+}
+html .app-main:has(.ins-stage) .app-page-head {
+  padding-top: 12px;
+}
+html .app-main:has(.ins-stage) .app-page-lead {
+  margin-top: 4px;
+}
+
+/* ── LES CASES DE CHIFFRES, PARTOUT (`KpiGrid`) ── une réglette : plus de
+   cases séparées par du vide, un filet entre deux mesures. Les traits de la
+   première rangée et de la première colonne tombent hors du cadre rogné.
+   `tv-kpi-loose` (Calendrier, Statistiques) garde les cases sans filets. */
+html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) {
+  gap: 0;
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: 14px;
+  background: var(--tv-plate-1);
+}
+html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) > .tv-kpi {
+  padding: 12px 16px 13px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow:
+    -1px 0 0 var(--tv-border),
+    0 -1px 0 var(--tv-border) !important;
+}
+/* Dans une feuille, la réglette perd son cadre. */
+html .app-main :is(.glass, .stat-card, .panel) .tv-kpi-grid:where(:not(.tv-kpi-loose)) {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html .app-main .tv-kpi-value:where(:not(.tv-kpi-loose *)) {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+@media (max-width: 639px) {
+  html .app-main .tv-kpi-grid:where(:not(.tv-kpi-loose)) > .tv-kpi {
+    padding: 10px 12px;
+  }
+  html .app-main .tv-kpi-value:where(:not(.tv-kpi-loose *)) {
+    font-size: 17px;
+  }
+}
+
+/* ── LES LIBELLÉS ── le gris d'une étiquette reste lisible sur graphite. */
+html .app-main .tv-label {
+  color: var(--tv-text-secondary);
+}
+
+/* ── LA BARRE DU TÉLÉPHONE ── graphite, l'ajout en tuile graphite. */
+html .bottom-nav-shell {
+  border-color: rgb(255 255 255 / 0.14);
+  background: #111215;
+}
+html .bottom-nav-item {
+  color: rgb(255 255 255 / 0.62);
+}
+html .bottom-nav-item-on {
+  color: #ffffff;
+}
+html .bottom-nav-add {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+html .bottom-nav-add > svg {
+  filter: none;
+}
+
+/* ── LE TITRE DE PAGE ── */
+html .app-page-title {
+  font-size: 30px;
+  letter-spacing: -0.045em;
+}
+@media (max-width: 767px) {
+  html .app-page-title {
+    font-size: 25px;
+  }
+}
+
+/* ── Le résultat d'une page secondaire : même écriture, un cran plus petit ── */
+.tv-pnl {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tv-pnl-value {
+  font-size: clamp(1.9rem, 1.5rem + 1.1vw, 2.5rem);
+}
+.tv-pnl-value.is-empty {
+  color: var(--tv-text-muted);
+}
+
+/* ── UNE SEULE ACTION PRINCIPALE ──
+   « Ajouter un trade » vit dans la barre de toutes les pages. Dès qu'une page
+   a sa propre action principale, la barre lui cède la priorité : le CTA
+   passe dans la variante sourde de la même tuile graphite. */
+@media (min-width: 768px) {
+  body:has(.app-main .btn-primary:not(:disabled)) .top-nav-cta {
+    background: linear-gradient(180deg, #1b1d21 0%, #111214 100%) !important;
+    border-color: rgb(255 255 255 / 0.07) !important;
+    color: #d4d4d8 !important;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08) !important;
+  }
+}
+
+/* ── L'état vide : l'instrument à l'arrêt, une règle sans mesure ── */
+.tv-empty {
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+.tv-empty::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 12px;
+  background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 12px);
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  pointer-events: none;
+}
+.app-main .tv-empty {
+  padding-block: 44px 52px;
+}
+.tv-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 16px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 14px;
+  background: var(--tv-plate-2);
+  color: var(--tv-text-primary);
+}
+.tv-empty-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: #ffffff;
+}
+.tv-empty-text {
+  max-width: 46ch;
+  margin: 6px auto 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--tv-text-secondary);
+}
+
+/* ── RÉGLAGES : le nom de la section en marge, ses lignes à droite ── */
+.tv-page--settings .tv-set-title {
+  padding-inline: 4px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--tv-text-primary);
+}
+@media (min-width: 1100px) {
+  .tv-page--settings .tv-set-group {
+    grid-template-columns: 220px minmax(0, 1fr);
+    column-gap: 28px;
+  }
+  .tv-page--settings .tv-set-group > * {
+    grid-column: 2;
+    margin-block: 0;
+  }
+  .tv-page--settings .tv-set-group > .tv-set-title {
+    grid-column: 1;
+    grid-row: 1;
+    align-self: start;
+    padding-top: 18px;
+  }
+  .tv-page--settings .set-stack {
+    gap: 28px;
+  }
+  /* La synchronisation n'a pas de titre de groupe : elle suit la colonne. */
+  #settings-account > div:not(.tv-set-group) {
+    margin-left: 248px;
+  }
+}
+
+/* ── L'ACCUEIL ── une seule action par écran : la même tuile graphite. */
+.onb-cta.tv-accent-fill {
+  height: 44px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+.onb-cta.tv-accent-fill:hover {
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+}

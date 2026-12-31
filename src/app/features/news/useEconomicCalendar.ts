@@ -19,7 +19,7 @@ import { addDays, etToInstant, getEventsForWeek, isoDate } from "./economicEvent
 
 const MINUTE = 60_000;
 
-/** sessionStorage persistence: same pattern as useTrades — on F5 the cold
+/** sessionStorage persistence: same pattern as useTrades - on F5 the cold
  * server fetch takes ~3s. Caching the last response and feeding it back as
  * `initialData` makes the calendar paint instantly while a background
  * refetch silently updates it. */
@@ -116,7 +116,7 @@ export function useEconomicCalendar(weekStart: Date): EconomicCalendarState {
     try {
       sessionStorage.setItem(sKey, JSON.stringify(primary.data));
     } catch {
-      /* quota exceeded — non-critical */
+      /* quota exceeded - non-critical */
     }
   }, [primary.data, sKey]);
 

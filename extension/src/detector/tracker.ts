@@ -16,7 +16,7 @@ import type { Observation } from "../shared/messages";
 import type { OrderEvent } from "./parse";
 
 /**
- * DES ÉVÉNEMENTS D'UN SITE AUX TRADES — un trade par ORDRE D'ENTRÉE.
+ * DES ÉVÉNEMENTS D'UN SITE AUX TRADES - un trade par ORDRE D'ENTRÉE.
  *
  * Le service worker garde, par site, le JOURNAL des exécutions, niveaux et
  * P&L lus sur la page (il survit au rechargement de la page et au redémarrage
@@ -86,7 +86,7 @@ function localDate(iso: string, timeZone: string): string {
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
-/** Le trade, au format du relevé — avec la provenance de chaque champ. */
+/** Le trade, au format du relevé - avec la provenance de chaque champ. */
 function toObservation(
   t: LogicalTrade,
   ctx: TrackContext,
@@ -115,7 +115,7 @@ function toObservation(
     entryOrderId: t.id,
   };
   // P&L : celui que la plateforme annonce pour CE trade, sinon calculé des
-  // exécutions (valeur du point connue), sinon inconnu — jamais inventé.
+  // exécutions (valeur du point connue), sinon inconnu - jamais inventé.
   const pv = pointValueOf(base);
   const calculated =
     t.status === "closed" && pv !== null
@@ -250,7 +250,7 @@ export function track(input: TrackerState, ev: OrderEvent, ctx: TrackContext): T
     let platformFillId = ev.fillId ?? null;
     if (orderId && ev.filledQuantity != null) {
       // Ordre IDENTIFIÉ qui affiche son cumul et son prix moyen : le nouveau
-      // fill est la différence — quantité et prix exacts, sans délai limite.
+      // fill est la différence - quantité et prix exacts, sans délai limite.
       const prev = state.orders[orderId] ?? { filled: 0, avg: 0 };
       const inc = Math.round((ev.filledQuantity - prev.filled) * 1e6) / 1e6;
       if (inc <= 1e-9) return { state: input, observations: [], closed: [] };

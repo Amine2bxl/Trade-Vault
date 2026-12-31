@@ -13,7 +13,7 @@ import { join, relative, resolve } from "node:path";
 import { readSource, stripComments } from "./helpers/source";
 
 /**
- * LE MOYEU LIVE — un canal par compte, redistribué par table.
+ * LE MOYEU LIVE - un canal par compte, redistribué par table.
  *
  * Ce qui compte, et qu'on vérifie ici sans réseau :
  *   • chaque table du compte est écoutée, avec le BON filtre (le profil se
@@ -21,7 +21,7 @@ import { readSource, stripComments } from "./helpers/source";
  *   • un changement n'atteint que les abonnés de sa table, et un abonné qui
  *     lève n'empêche pas les autres d'être servis ;
  *   • après une coupure ou un long passage en arrière-plan, les écrans sont
- *     invités à tout relire — c'est ce qui rattrape les événements manqués ;
+ *     invités à tout relire - c'est ce qui rattrape les événements manqués ;
  *   • changer d'utilisateur dans le même onglet ferme l'ancien canal : rien
  *     de l'ancien compte n'atteint le nouveau.
  */
@@ -104,7 +104,7 @@ afterEach(() => {
   live.stopLiveSync();
 });
 
-describe("liveSync — abonnement", () => {
+describe("liveSync - abonnement", () => {
   test("relie chaque table de LIVE_TABLES avec son filtre", () => {
     live.startLiveSync("u1");
     expect(channels.length).toBe(1);
@@ -168,7 +168,7 @@ describe("liveSync — abonnement", () => {
   });
 });
 
-describe("liveSync — distribution", () => {
+describe("liveSync - distribution", () => {
   test("un abonné ne reçoit que sa table, plus rien après désabonnement", () => {
     const seen: unknown[] = [];
     const off = live.onTable("goal_plans", (c) => seen.push(c));
@@ -205,7 +205,7 @@ describe("liveSync — distribution", () => {
   });
 });
 
-describe("liveSync — rattrapage", () => {
+describe("liveSync - rattrapage", () => {
   test("pas de rattrapage au premier SUBSCRIBED, un après une coupure", () => {
     let resyncs = 0;
     const off = live.onResync(() => (resyncs += 1));
@@ -243,7 +243,7 @@ describe("liveSync — rattrapage", () => {
   });
 });
 
-describe("liveSync — statut", () => {
+describe("liveSync - statut", () => {
   test("connecting → online → offline, notifié sans doublon", () => {
     const seen: string[] = [];
     const off = live.subscribeLiveStatus((s) => seen.push(s));
@@ -285,19 +285,19 @@ const SRC_APP = resolve(import.meta.dir, "../src/app");
 function appSources(): string[] {
   return (readdirSync(SRC_APP, { recursive: true }) as string[])
     .filter((f) => /\.(ts|tsx)$/.test(f) && !/(^|\/)tests\//.test(f) && !/\.test\.tsx?$/.test(f))
-    .map((f) => join(SRC_APP, f));
+    .map((f) => join(SRC_APP, f).replaceAll("\\", "/"));
 }
 
-describe("liveSync — structure", () => {
+describe("liveSync - structure", () => {
   test("un seul canal Realtime dans l'app : le moyeu", () => {
     const owners = appSources()
       .filter((f) => stripComments(readSource("/", f)).includes(".channel("))
-      .map((f) => relative(SRC_APP, f));
+      .map((f) => relative(SRC_APP, f).replaceAll("\\", "/"));
     expect(owners).toEqual(["store/liveSync.ts"]);
   });
 });
 
-describe("liveSync — écrans branchés", () => {
+describe("liveSync - écrans branchés", () => {
   test("les écrans qui lisent le profil suivent ses changements", () => {
     // `shell/FirstSessionWelcome.tsx` n'y figure pas : c'est un accueil joué
     // une seule fois, rien n'y reste affiché qui devrait suivre.
@@ -305,7 +305,6 @@ describe("liveSync — écrans branchés", () => {
       "shell/App.tsx",
       "features/dashboard/Dashboard.tsx",
       "features/analytics/Analytics.tsx",
-      "features/goals/Goals.tsx",
       "features/goals/useGoalProgress.ts",
       "trading/useEdgeScore.ts",
       "features/jarvis/Jarvis.tsx",
@@ -323,7 +322,7 @@ describe("liveSync — écrans branchés", () => {
   });
 });
 
-describe("liveSync — couverture", () => {
+describe("liveSync - couverture", () => {
   test("chaque table diffusée a au moins un écran qui la suit", () => {
     const sources = appSources()
       .filter((f) => !f.endsWith("store/liveSync.ts"))

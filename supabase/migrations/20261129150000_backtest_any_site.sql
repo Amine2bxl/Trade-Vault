@@ -1,5 +1,5 @@
 -- ============================================================================
--- Backtest sur N'IMPORTE QUEL site — migration ADDITIVE, rejouable.
+-- Backtest sur N'IMPORTE QUEL site - migration ADDITIVE, rejouable.
 --
 -- L'extension TradeVault lit désormais les trades sur tout site de backtest
 -- que le trader active (détecteur générique). La plateforme d'un trade est

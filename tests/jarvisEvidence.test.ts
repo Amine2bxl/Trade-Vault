@@ -4,7 +4,7 @@ import { getTool } from "../src/modules/ai/tools/types";
 import { withFakePostgrest, type Row } from "./helpers/fakePostgrest";
 
 /**
- * LOT 4 — Jarvis lit les preuves d'EdgeLab et de BehaviorLab, il ne les
+ * LOT 4 - Jarvis lit les preuves d'EdgeLab et de BehaviorLab, il ne les
  * fabrique pas : chaque chiffre vient avec sa méthode, son n, sa période et ses
  * limites ; un échantillon insuffisant ne porte aucun verdict ; un scénario
  * reste hypothétique ; l'utilisateur et le compte cloisonnent la lecture.

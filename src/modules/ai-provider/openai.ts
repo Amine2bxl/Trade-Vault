@@ -44,6 +44,7 @@ interface ListedModel {
   id: string;
   context_length?: number;
   supported_parameters?: string[];
+  pricing?: { prompt?: string | number; completion?: string | number };
 }
 
 /**
@@ -87,7 +88,7 @@ export function resetOpenAICompatibleMemory(): void {
 }
 
 /**
- * UN REFUS QUI TIENT AU MODÈLE — pas à la requête, pas au débit.
+ * UN REFUS QUI TIENT AU MODÈLE - pas à la requête, pas au débit.
  *
  * L'ancien test cherchait le mot « model » dans le message d'erreur. Or le 413
  * de Groq (« Request too large for MODEL… ») le contient aussi : une requête
@@ -133,9 +134,9 @@ interface OpenAIChoice {
   message?: {
     content?: string | null;
     tool_calls?: OpenAIToolCall[];
-    /** Raisonnement renvoyé par certains modèles (Groq) — à rejouer avec le tour. */
+    /** Raisonnement renvoyé par certains modèles (Groq) - à rejouer avec le tour. */
     reasoning?: string;
-    /** Détails de raisonnement signés (OpenRouter) — idem. */
+    /** Détails de raisonnement signés (OpenRouter) - idem. */
     reasoning_details?: unknown;
   };
   finish_reason?: string;
@@ -314,7 +315,7 @@ function createOpenAICompatibleProvider(cfg: OpenAIProviderConfig): AIProvider {
         if (!res.ok) {
           const text = await res.text();
           // 400 caractères : le 413 de Groq place « Limit N, Requested M » au-delà
-          // du 190e — tronqué à 200, le chiffre utile était coupé.
+          // du 190e - tronqué à 200, le chiffre utile était coupé.
           const detail = text.slice(0, 400);
           // Le statut voyage avec l'erreur : les journaux disent enfin POURQUOI
           // un repli a échoué (clé invalide, modèle retiré, débit…).
@@ -337,7 +338,7 @@ function createOpenAICompatibleProvider(cfg: OpenAIProviderConfig): AIProvider {
 
         const raw = (choice?.message?.tool_calls ?? []).filter((c) => c.function?.name);
         // Un appel sans id reçoit un id stable, utilisé des DEUX côtés (le tour
-        // rejoué et le message `tool`) — sinon l'API refuse la paire.
+        // rejoué et le message `tool`) - sinon l'API refuse la paire.
         const withIds = raw.map((c, i) => ({
           id: c.id || `tvcall_${i}`,
           name: c.function?.name ?? "",
@@ -391,7 +392,7 @@ function createOpenAICompatibleProvider(cfg: OpenAIProviderConfig): AIProvider {
           const smaller = fitMaxTokens(e instanceof Error ? e.message : String(e), max);
           if (!smaller) throw e;
           console.warn(
-            `[ai] ${cfg.id}: ${model} over its per-minute limit — retrying with max_tokens ${smaller}`,
+            `[ai] ${cfg.id}: ${model} over its per-minute limit - retrying with max_tokens ${smaller}`,
           );
           return attempt(model, smaller);
         }
@@ -435,7 +436,7 @@ function createOpenAICompatibleProvider(cfg: OpenAIProviderConfig): AIProvider {
         candidates.push(cfg.defaultModel);
       for (const model of candidates.slice(0, MAX_DISCOVERY_TRIES)) {
         try {
-          console.warn(`[ai] ${cfg.id}: ${first} refused — trying ${model}`);
+          console.warn(`[ai] ${cfg.id}: ${first} refused - trying ${model}`);
           const res = await fitted(model);
           discovered.set(cfg.id, { model, until: Date.now() + DISCOVERY_TTL_MS });
           return res;
@@ -461,7 +462,7 @@ export const OpenAIProvider = createOpenAICompatibleProvider({
   vision: true,
 });
 
-/** Groq — modèles libres ultra-rapides (Llama, Mixtral…), OpenAI-compatible. */
+/** Groq - modèles libres ultra-rapides (Llama, Mixtral…), OpenAI-compatible. */
 export const GroqProvider = createOpenAICompatibleProvider({
   id: "groq",
   apiKeyEnv: "GROQ_API_KEY",
@@ -491,7 +492,7 @@ export const GroqProvider = createOpenAICompatibleProvider({
   },
 });
 
-/** OpenRouter — des dizaines de modèles libres (:free) derrière une clé.
+/** OpenRouter - des dizaines de modèles libres (:free) derrière une clé.
  *  Les modèles `:free` changent chez OpenRouter ; ce slug est un choix fiable
  *  actuel, remplaçable via OPENROUTER_MODEL. */
 export const OpenRouterProvider = createOpenAICompatibleProvider({
@@ -499,27 +500,40 @@ export const OpenRouterProvider = createOpenAICompatibleProvider({
   apiKeyEnv: "OPENROUTER_API_KEY",
   baseUrlEnv: "OPENROUTER_BASE_URL",
   modelEnv: "OPENROUTER_MODEL",
-  defaultModel: "deepseek/deepseek-chat-v3-0324:free",
+  defaultModel: "openrouter/free",
   defaultBaseUrl: "https://openrouter.ai/api/v1",
   // Des modèles GRATUITS (la clé n'a pas de crédits), capables d'outils si la
-  // requête en porte. Les grandes familles généralistes passent devant : le
-  // plus grand contexte seul avait élu un modèle réservé à d'autres clients.
+  // requête en porte. Un modèle est gratuit si son slug finit par `:free`,
+  // s'il est le routeur `openrouter/free`, ou si l'API annonce un prix nul.
+  // Les grandes familles généralistes passent devant : le plus grand contexte
+  // seul avait élu un modèle réservé à d'autres clients.
   pickModels: (models, needsTools) => {
     const family = (id: string) => {
       const order = [
-        /deepseek/,
-        /llama-3\.3|llama-4/,
-        /qwen/,
-        /gemini|gemma/,
-        /mistral/,
-        /gpt-oss/,
+        /nemotron|nvidia/,
         /glm|kimi/,
+        /qwen/,
+        /deepseek/,
+        /gemini|gemma/,
+        /gpt-oss|openai/,
+        /llama|mistral/,
+        /intellect|particle|flint/,
       ];
       const i = order.findIndex((re) => re.test(id));
       return i === -1 ? order.length : i;
     };
+    const zero = (v: string | number | undefined) => {
+      if (v === undefined) return false;
+      const n = Number(v);
+      return Number.isFinite(n) && n === 0;
+    };
+    const isFree = (m: ListedModel) =>
+      m.id === "openrouter/free" ||
+      m.id.endsWith(":free") ||
+      (zero(m.pricing?.prompt) && zero(m.pricing?.completion));
     return models
-      .filter((m) => m.id.endsWith(":free"))
+      .filter(isFree)
+      .filter((m) => m.id !== "openrouter/free")
       .filter((m) => !needsTools || (m.supported_parameters ?? []).includes("tools"))
       .sort(
         (a, b) => family(a.id) - family(b.id) || (b.context_length ?? 0) - (a.context_length ?? 0),

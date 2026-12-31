@@ -1,3 +1,4 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useState } from "react";
 import { Check, X, Lightbulb } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -11,7 +12,7 @@ import {
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * Les propositions en attente — la SEULE surface où Jarvis demande quelque
+ * Les propositions en attente - la SEULE surface où Jarvis demande quelque
  * chose.
  *
  * ── LES CHIFFRES NE SE SÉPARENT JAMAIS DE LA PROPOSITION ───────────────────
@@ -19,7 +20,7 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  * derrière un « voir le détail ». Une proposition tirée de 42 trades en
  * examinant 4 tranches ne dit pas la même chose qu'une proposition tirée de 42
  * trades en en examinant une seule, et le trader doit pouvoir faire cette
- * différence AU MOMENT de décider — pas après.
+ * différence AU MOMENT de décider - pas après.
  *
  * Une proposition dont le motif n'a pas de preuves chiffrées n'est PAS
  * affichée. C'est volontairement radical : afficher « Jarvis suggère… » sans
@@ -92,7 +93,7 @@ export default function ProposalsPanel({ userId }: { userId: string }) {
   /* ── DIX CONSEILS PAR MOIS, PAS UN DE PLUS ────────────────────────────
      Un coach qui propose sans fin n'est pas écouté : chaque conseil qui
      s'ajoute dévalue les précédents, et un trader qui en reçoit trente en
-     ignore trente. Le plafond est CIVIL — mois calendaire — et il se compte
+     ignore trente. Le plafond est CIVIL - mois calendaire - et il se compte
      sur la date de CRÉATION, pas sur ce qui reste affiché : refuser un conseil
      ne rend pas un jeton, sinon le plafond ne plafonnerait rien.
 
@@ -116,7 +117,7 @@ export default function ProposalsPanel({ userId }: { userId: string }) {
       {visible.map((proposal) => (
         /* Une proposition ATTEND UNE DÉCISION : c'est le cas où une carte a le
            droit d'avoir de la présence. Elle la tient de son liseré d'accent,
-           plus d'un aplat cyan — un fond teinté sur toute la surface faisait
+           plus d'un aplat cyan - un fond teinté sur toute la surface faisait
            lire la carte comme un état (alerte, succès) alors qu'elle est une
            question. */
         <article
@@ -136,12 +137,13 @@ export default function ProposalsPanel({ userId }: { userId: string }) {
 
           {/* La base chiffrée, toujours visible, jamais repliée. Les deux
               mentions tenaient sur deux rangées séparées par une marge ; elles
-              disent la même chose — d'où vient ce conseil — et forment donc un
+              disent la même chose - d'où vient ce conseil - et forment donc un
               seul paragraphe. */}
           <p className="tv-prose mt-2 pl-[26px] text-slate-500">
-            {t("proposal.basis")
-              .replace("{n}", String(proposal.evidence?.n ?? 0))
-              .replace("{c}", String(proposal.evidence?.comparisons ?? 0))}{" "}
+            {fill(t("proposal.basis"), {
+              n: proposal.evidence?.n ?? 0,
+              c: proposal.evidence?.comparisons ?? 0,
+            })}{" "}
             {t("proposal.association")}
           </p>
 
@@ -150,7 +152,7 @@ export default function ProposalsPanel({ userId }: { userId: string }) {
               type="button"
               disabled={busy === proposal.id}
               onClick={() => void onAccept(proposal)}
-              /* MÊME POIDS QUE « IGNORER » — même hauteur, même plaque, même
+              /* MÊME POIDS QUE « IGNORER » - même hauteur, même plaque, même
                  liseré. Seule la couleur du texte distingue les deux gestes.
                  Un « accepter » rempli d'accent en face d'un « ignorer » gris
                  ferait de la proposition une injonction, et la règle d'oubli

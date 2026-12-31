@@ -25,12 +25,12 @@ const ToastCtx = createContext<Ctx | null>(null);
 const ICONS: Record<ToastType, ReactNode> = {
   success: <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />,
   error: <XCircle className="w-4 h-4 text-red-400 shrink-0" />,
-  info: <Info className="w-4 h-4 text-cyan-400 shrink-0" />,
+  info: <Info className="w-4 h-4 text-white/70 shrink-0" />,
 };
 const ACCENT: Record<ToastType, string> = {
-  success: "border-emerald-500/20",
+  success: "border-white/10",
   error: "border-red-500/20 shadow-red-500/10",
-  info: "border-cyan-500/20",
+  info: "border-white/10",
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -53,7 +53,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   // `toast` is stable, but `{ toast }` was not: a fresh object every render.
   // ToastProvider re-renders on every toast shown AND on every auto-dismiss,
   // so each notification invalidated the context twice and forced a re-render
-  // of every `useToast()` consumer in the app — pages, modals, the shell. The
+  // of every `useToast()` consumer in the app - pages, modals, the shell. The
   // memo makes the value identity as stable as the function inside it.
   const value = useMemo(() => ({ toast }), [toast]);
 

@@ -1,7 +1,7 @@
 import { getScreenshotUrls } from "./storage";
 
 /**
- * LES LIENS DES CAPTURES — une capture mise sur le site doit toujours se voir.
+ * LES LIENS DES CAPTURES - une capture mise sur le site doit toujours se voir.
  *
  * Les captures vivent dans un bucket privé : pour les afficher, on demande au
  * stockage un lien SIGNÉ, valable un temps donné. Le défaut d'origine tenait en
@@ -15,7 +15,7 @@ import { getScreenshotUrls } from "./storage";
  *   • une image qui échoue quand même est re-signée automatiquement
  *     (`MAX_AUTO_RETRIES` fois, avec un court délai pour ne pas boucler) ;
  *   • après ces essais seulement, la capture est déclarée indisponible et
- *     l'écran propose « Réessayer » — jamais une icône cassée ;
+ *     l'écran propose « Réessayer » - jamais une icône cassée ;
  *   • une coupure réseau pendant la signature ne déclare rien d'indisponible :
  *     on réessaie un peu plus tard ;
  *   • une signature en cours n'est jamais demandée deux fois.

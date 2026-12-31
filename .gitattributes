@@ -6,7 +6,7 @@
 # fails with thousands of "Delete ␍" errors on files nobody edited.
 #
 # `eol=lf` pins the working copy to LF on every platform, so the lint result is
-# the same for everyone. This changes no committed content — only what git
+# the same for everyone. This changes no committed content - only what git
 # writes to disk on checkout.
 * text=auto eol=lf
 

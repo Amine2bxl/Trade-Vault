@@ -38,7 +38,7 @@ export interface RetrievedChunk {
   source: EmbeddingSource;
   sourceId: string;
   content: string;
-  /** Cosine similarity in [0,1] — higher is closer. */
+  /** Cosine similarity in [0,1] - higher is closer. */
   score: number;
   metadata?: Record<string, unknown>;
 }

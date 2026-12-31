@@ -1,10 +1,10 @@
 /**
- * LA VALIDATION DES CHIFFRES — aucun nombre inventé ne sort de Jarvis.
+ * LA VALIDATION DES CHIFFRES - aucun nombre inventé ne sort de Jarvis.
  *
  * Le prompt l'interdit déjà ; un modèle obéit… presque toujours. Ce module
  * VÉRIFIE, de façon déterministe et sans modèle : chaque chiffre « de donnée »
  * de la réponse (montant, pourcentage, R, décimal, nombre ≥ 11) doit se
- * retrouver dans les DONNÉES que Jarvis a reçues — les blocs de contexte, les
+ * retrouver dans les DONNÉES que Jarvis a reçues - les blocs de contexte, les
  * lectures préparées, les sorties d'outils, la question elle-même.
  *
  * ── CE QUI EST ACCEPTÉ ─────────────────────────────────────────────────────
@@ -16,7 +16,7 @@
  * Une part, un écart ou un total que le modèle calcule lui-même n'est pas
  * accepté, même juste. Ce n'est pas du zèle : mesuré, avec quelques centaines
  * de nombres dans le contexte, presque n'importe quel chiffre s'écrit comme un
- * ratio ou une somme de deux d'entre eux — accepter les dérivations revenait à
+ * ratio ou une somme de deux d'entre eux - accepter les dérivations revenait à
  * tout accepter. Et la règle du produit est que les chiffres viennent des
  * moteurs : une part qui compte (« 64 % de ta perte nette ») doit être calculée
  * par un moteur et lue, pas reconstituée.
@@ -25,7 +25,7 @@
  * Les dates, heures, années, numéros de liste et chiffres inclus dans un nom
  * d'instrument (« GER40 », « US30 ») : ce ne sont pas des affirmations sur les
  * données. Les petits entiers sans unité (« 3 règles ») sont vérifiés mais ne
- * déclenchent pas de réparation — compter des lignes est une lecture, et les
+ * déclenchent pas de réparation - compter des lignes est une lecture, et les
  * faux positifs coûteraient un appel modèle pour rien.
  *
  * Module PUR : aucun réseau, aucune dépendance, testable exhaustivement.
@@ -36,7 +36,7 @@ export interface Figure {
   raw: string;
   /** Les valeurs possibles (une écriture ambiguë « 1,234 » en a deux). */
   values: number[];
-  /** Nombre de décimales affichées — fixe la tolérance d'arrondi. */
+  /** Nombre de décimales affichées - fixe la tolérance d'arrondi. */
   decimals: number;
   percent: boolean;
   /** `true` = un chiffre de donnée qui DOIT être appuyé. */
@@ -77,13 +77,13 @@ function scrub(text: string): string {
         /\b(january|february|march|april|may|june|july|august|september|october|november|december|janvier|février|fevrier|avril|juillet|août|aout|septembre|octobre|novembre|décembre|decembre)\s+\d{1,2}\b/gi,
         " ",
       )
-      // Jour du mois en français (« le 12, tu as… », « du 3 au 10 ») — une
+      // Jour du mois en français (« le 12, tu as… », « du 3 au 10 ») - une
       // date, pas une mesure ; « le 12 % » ou « le 12 € » restent des chiffres.
       .replace(
         /\b(le|du|au|depuis le|jusqu'au)\s+(\d{1,2})(er)?\b(?!\s*(?:%|[$€£¥]|R\b|[kK]\b|pts?\b|points?\b|trades?\b|fois\b|derniers?\b|premiers?\b|jours?\b))/gi,
         (whole, _w: string, day: string) => (Number(day) >= 1 && Number(day) <= 31 ? " " : whole),
       )
-      // Années — mais pas un MONTANT qui leur ressemble : « 1950,37 € »,
+      // Années - mais pas un MONTANT qui leur ressemble : « 1950,37 € »,
       // « $2019.83 » ou « 2019 € » perdaient leur partie entière et leurs
       // décimales étaient ensuite signalées comme inventées.
       .replace(
@@ -248,7 +248,7 @@ export function repairInstruction(unsupported: readonly Figure[], language?: str
   return (
     `VERIFICATION FAILED: these figures in your draft do not appear in the trader's data you ` +
     `were given: ${list}. Rewrite the answer so that EVERY figure is one present in the data ` +
-    `above, quoted as given — do not compute new shares, sums or differences. Remove any figure you cannot ` +
+    `above, quoted as given - do not compute new shares, sums or differences. Remove any figure you cannot ` +
     `support and say plainly what is missing instead. Keep everything else, same language ` +
     `(${fr ? "French" : "the trader's language"}), no mention of this check.`
   );
@@ -258,5 +258,5 @@ export function repairInstruction(unsupported: readonly Figure[], language?: str
 export function unverifiedNotice(language?: string): string {
   return (language ?? "").toLowerCase().startsWith("fr")
     ? "_Certains chiffres de cette réponse n'ont pas pu être vérifiés dans tes données : vérifie-les dans le journal avant de t'y fier._"
-    : "_Some figures in this answer could not be verified against your data — check them in your journal before relying on them._";
+    : "_Some figures in this answer could not be verified against your data - check them in your journal before relying on them._";
 }

@@ -7,7 +7,7 @@
  * dégradés, monté une fois dans la coque, sert donc tous les graphes de
  * toutes les pages.
  *
- * Le dégradé lui-même reprend le principe de la courbe d'equity — dense à
+ * Le dégradé lui-même reprend le principe de la courbe d'equity - dense à
  * l'extrémité de la barre, effacé vers la ligne du zéro. En coordonnées
  * relatives (le défaut SVG), chaque rectangle reçoit sa propre rampe, quelle
  * que soit sa hauteur.

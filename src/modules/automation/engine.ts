@@ -9,12 +9,12 @@ import {
 import type { AutomationContext, AutomationStep } from "./types";
 
 /**
- * Automation Engine — the "trade saved" assembly line.
+ * Automation Engine - the "trade saved" assembly line.
  *
  *   Trade saved → validate → analyze → discipline → events → (future: tags,
  *   goals refresh, AI analysis, backups…)
  *
- * Every future automation plugs in with registerStep() — no page ever
+ * Every future automation plugs in with registerStep() - no page ever
  * chains side effects manually again. Steps are error-isolated and run
  * in `order`; a validation step can halt the line by returning false.
  */
@@ -39,7 +39,7 @@ async function runPipeline(ctx: AutomationContext): Promise<AutomationContext> {
         break;
       }
     } catch (e) {
-      console.error(`[automation] step "${step.name}" failed — continuing`, e);
+      console.error(`[automation] step "${step.name}" failed - continuing`, e);
     }
   }
   return ctx;
@@ -52,7 +52,7 @@ export const AutomationEngine = {
    * Entry point called after a trade is persisted. Fire-and-forget from
    * the UI's perspective: the optimistic UI never waits on automations.
    * `extras` porte l'intention/réflexion capturées au moment de l'enregistrement
-   * (Step 6B) — l'étape d'observation les lit pour produire son signal.
+   * (Step 6B) - l'étape d'observation les lit pour produire son signal.
    */
   async tradeSaved(
     input: Omit<AutomationContext, "extras"> & { extras?: AutomationContext["extras"] },

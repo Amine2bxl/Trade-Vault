@@ -1,5 +1,5 @@
 /**
- * Du plan de séance au journal — ce que la checklist dépose pour le
+ * Du plan de séance au journal - ce que la checklist dépose pour le
  * formulaire de trade et pour les setups manqués. Module PUR : les textes
  * arrivent déjà traduits, l'heure est passée par l'appelant.
  */
@@ -121,7 +121,7 @@ export function missedPrefill(input: {
   date: string;
   last: Trade | null;
   planLine: string;
-  /** Pourquoi il n'a pas été pris — écarts ou raison de fin, déjà formulés. */
+  /** Pourquoi il n'a pas été pris - écarts ou raison de fin, déjà formulés. */
   reasonText: string;
 }): MissedPrefill {
   const levels = plannedLevels(input.day);
@@ -130,7 +130,7 @@ export function missedPrefill(input: {
     ...(input.last ? { symbol: input.last.symbol } : {}),
     // Les niveaux du plan, en prix. Le R ne COMPTE qu'une fois l'issue connue
     // (cible ou stop touché) : un setup non pris n'est pas d'office un gain
-    // manqué — l'issue reste à dire, et le R se calcule alors tout seul.
+    // manqué - l'issue reste à dire, et le R se calcule alors tout seul.
     direction: levels.direction,
     entryPrice: levels.entry,
     stopPrice: levels.stop,

@@ -5,18 +5,18 @@ import { JarvisMark } from "../src/shared/ui/JarvisMark";
 /**
  * LE SIGLE DE JARVIS.
  *
- * Il remplace `Bot` de lucide — le petit robot à antenne que tout le monde
- * colle dans un coin pour dire « il y a une IA ici » — puis le V de *Vault*,
+ * Il remplace `Bot` de lucide - le petit robot à antenne que tout le monde
+ * colle dans un coin pour dire « il y a une IA ici » - puis le V de *Vault*,
  * qui était le sigle de TradeVault et pas celui de Jarvis. C'est désormais son
  * logo à lui : un NOYAU plein, un ANNEAU ouvert, une ÉTINCELLE en orbite dans
- * l'ouverture — le même objet que l'orbe vivante (`JarvisOrb`), au repos.
+ * l'ouverture - le même objet que l'orbe vivante (`JarvisOrb`), au repos.
  *
  * ── POURQUOI CE FICHIER EXISTE ────────────────────────────────────────────
  *
  * `themeCoverage.test.ts` interdit déjà les couleurs de marque écrites en dur…
  * mais il ne balaie que `src/app`. Le sigle vit dans `src/shared/ui`, donc HORS
  * de son champ : une couleur écrite en dur ici passerait sans bruit, et le
- * sigle resterait vert chez un trader qui s'est choisi un thème violet — sur la
+ * sigle resterait vert chez un trader qui s'est choisi un thème violet - sur la
  * surface la plus visible du produit, celle qui flotte en permanence dans le
  * coin de l'écran.
  *
@@ -27,7 +27,7 @@ import { JarvisMark } from "../src/shared/ui/JarvisMark";
 const html = renderToStaticMarkup(<JarvisMark className="h-5 w-5" />);
 
 describe("le sigle de Jarvis", () => {
-  test("est un anneau, un noyau et une étincelle — trois formes pleines, lisibles à 16px", () => {
+  test("est un anneau, un noyau et une étincelle - trois formes pleines, lisibles à 16px", () => {
     expect(html.match(/<path/g) ?? []).toHaveLength(1);
     expect(html.match(/<circle/g) ?? []).toHaveLength(2);
   });
@@ -36,7 +36,7 @@ describe("le sigle de Jarvis", () => {
     expect(html.match(/currentColor/g) ?? []).toHaveLength(3);
   });
 
-  test("n'écrit AUCUNE couleur — le studio de thèmes doit pouvoir le repeindre", () => {
+  test("n'écrit AUCUNE couleur - le studio de thèmes doit pouvoir le repeindre", () => {
     // Ni hex, ni rgb(), ni variable : la teinte est héritée, point.
     expect(html).not.toMatch(/#[0-9a-f]{3,8}\b|rgba?\(|var\(--/i);
   });

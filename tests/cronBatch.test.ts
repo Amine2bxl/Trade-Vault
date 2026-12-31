@@ -12,7 +12,7 @@ import { readSource, requireIndex } from "./helpers/source";
  *
  * Trois défauts se cachaient derrière la même boucle : une requête tronquée en
  * silence par `db.max_rows`, une invocation serverless qui mourait au milieu,
- * et rien pour reprendre. Les trois se testent réellement — `runUserBatch` ne
+ * et rien pour reprendre. Les trois se testent réellement - `runUserBatch` ne
  * dépend que d'un client qui répond à `rpc`, et d'une horloge.
  */
 
@@ -77,7 +77,7 @@ describe("pageOfActiveUsers", () => {
     };
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const page = await pageOfActiveUsers(sb as any, "2026-08-01", null, 4);
-    // Dédoublonné, et surtout BORNÉ — c'est l'absence de borne qui produisait
+    // Dédoublonné, et surtout BORNÉ - c'est l'absence de borne qui produisait
     // la troncature muette.
     expect(page).toEqual(["u00000", "u00001", "u00002", "u00003"]);
   });
@@ -141,7 +141,7 @@ describe("runUserBatch", () => {
     const seen: string[] = [];
 
     // Premier maillon : un budget de quelques millisecondes, et un travail qui
-    // prend un peu de temps — l'arrêt se produit donc pour de vrai, après
+    // prend un peu de temps - l'arrêt se produit donc pour de vrai, après
     // quelques comptes, comme en production sur un budget de quatre minutes.
     const sbA = fakeClient(all);
     const first = await runUserBatch(sbA, { since: "2026-08-01", budgetMs: 12 }, async (id) => {
@@ -191,7 +191,7 @@ describe("cursorFrom", () => {
     expect(cursorFrom(request)).toBe("u00042");
   });
 
-  test("rend null quand il n'y en a pas — le premier maillon part du début", () => {
+  test("rend null quand il n'y en a pas - le premier maillon part du début", () => {
     expect(cursorFrom(new Request("https://tradevault.be/api/cron/pattern-scan"))).toBeNull();
   });
 });
