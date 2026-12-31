@@ -1605,6 +1605,54 @@
   background: rgb(255 255 255 / 0.06);
   color: #fff;
 }
+.tv-dk-spotify-ghost:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.tv-dk-spotify-ghost.is-accent {
+  border-color: rgb(30 215 96 / 0.4);
+  color: #6ee7a0;
+}
+.tv-dk-spotify-ghost.is-accent:hover {
+  background: rgb(30 215 96 / 0.14);
+  color: #b9f6cf;
+}
+.tv-dk-spotify-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+}
+.tv-dk-spotify-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 6px 0 0;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.03);
+  color: #9aa1aa;
+  font-size: 10.5px;
+}
+.tv-dk-albums {
+  margin: 4px 0 8px;
+}
+.tv-dk-albumplayrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 6px;
+}
+.tv-dk-albumplay {
+  display: inline-flex;
+  height: 24px;
+  align-items: center;
+  gap: 4px;
+  margin-left: 0;
+  padding: 0 9px;
+  font-size: 10px;
+}
 .tv-dk-spotify-success {
   display: flex;
   align-items: center;

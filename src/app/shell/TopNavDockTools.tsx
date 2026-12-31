@@ -14,6 +14,7 @@ import {
   ChevronRight,
   Clock,
   Database,
+  Disc3,
   Eye,
   EyeOff,
   Goal,
@@ -89,26 +90,41 @@ import {
   beginSpotifyConnect,
   completeSpotifyAuth,
   disconnectSpotify,
+  fetchSpotifyAlbumTracks,
   fetchSpotifyForYou,
   fetchSpotifyPlaylistTracks,
   fetchSpotifyPlaylists,
   fetchSpotifyProfile,
   fetchSpotifyRecentlyPlayed,
+  fetchSpotifySavedAlbums,
   fetchSpotifySavedTracks,
   fetchSpotifyTopTracks,
   getSpotifyAuth,
   getSpotifyClientId,
   loadSpotifyEmbedApi,
-  searchSpotifyTracks,
+  searchSpotify,
   setSpotifyClientId,
   spotifyConfigured,
+  spotifyHasPlaybackScope,
   spotifyRedirectUri,
   useSpotifyAuth,
+  type SpotifyAlbum,
   type SpotifyEmbedController,
   type SpotifyPlaylist,
   type SpotifyProfile,
   type SpotifySource,
 } from "./spotify";
+import {
+  ensureSpotifyPlayer,
+  spotifySdkPlayContext,
+  spotifySdkPlayTrack,
+  spotifySdkResume,
+  spotifySdkSeek,
+  spotifySdkSetVolume,
+  spotifySdkToggle,
+  stopSpotifyPlayer,
+  useSpotifyPlayer,
+} from "./spotifyPlayer";
 import "./TopNavDock.css";
 
 export interface DockSearchItem {
@@ -232,6 +248,7 @@ const SPOTIFY_SOURCES = [
   { id: "forYou", labelKey: "dock.spotifySourceForYou", Icon: Sparkles },
   { id: "top", labelKey: "dock.spotifySourceTop", Icon: Star },
   { id: "recent", labelKey: "dock.spotifySourceRecent", Icon: Clock },
+  { id: "albums", labelKey: "dock.spotifySourceAlbums", Icon: Disc3 },
   { id: "playlists", labelKey: "dock.spotifySourcePlaylists", Icon: AudioLines },
 ] as const;
 
@@ -303,7 +320,12 @@ export default function TopNavDockTools({
 
   /* ── Le lecteur de musique : catalogue iTunes + compte Spotify ── */
   const spotifyAuth = useSpotifyAuth();
+  const spotifyPlayer = useSpotifyPlayer();
   const spotifyConnected = !!spotifyAuth;
+  const spotifySdkReady = spotifyConnected && spotifyPlayer.status === "ready";
+  const spotifyEmbedFallback = spotifyConnected && spotifyPlayer.status === "unavailable";
+  const spotifyNeedsReconnect =
+    spotifyConnected && !spotifyHasPlaybackScope(spotifyAuth?.scope ?? "");
   const [spotifyProfile, setSpotifyProfile] = useState<SpotifyProfile | null>(null);
   const [spotifyNotice, setSpotifyNotice] = useState<string | null>(null);
   const [spotifyBusy, setSpotifyBusy] = useState(false);
@@ -312,12 +334,16 @@ export default function TopNavDockTools({
   const [spotifySource, setSpotifySource] = useState<SpotifySource>("saved");
   const [spotifyPlaylists, setSpotifyPlaylists] = useState<SpotifyPlaylist[]>([]);
   const [activePlaylist, setActivePlaylist] = useState<SpotifyPlaylist | null>(null);
+  const [spotifyAlbums, setSpotifyAlbums] = useState<SpotifyAlbum[]>([]);
+  const [activeAlbum, setActiveAlbum] = useState<SpotifyAlbum | null>(null);
+  const [albumResults, setAlbumResults] = useState<SpotifyAlbum[]>([]);
   const [spotifySuccess, setSpotifySuccess] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const spotifyEmbedHostRef = useRef<HTMLDivElement>(null);
   const spotifyCtrlRef = useRef<SpotifyEmbedController | null>(null);
   const spotifyWasPlayingRef = useRef(false);
   const shouldPlayRef = useRef(false);
+  const sdkPlayRequestedAtRef = useRef(0);
   const [track, setTrack] = useState<DockTrack | null>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -391,17 +417,50 @@ export default function TopNavDockTools({
 
   // Spotify déconnecté pendant l'onglet Spotify : retour aux ambiances iTunes.
   useEffect(() => {
-    if (!spotifyConnected && feedMood === "spotify") {
-      feedSeq.current++;
-      setFeedMood(MUSIC_MOODS[0].id);
-      setTracks([]);
-      setFeedError(false);
-      setFeedLoading(false);
-      setSpotifyPlaylists([]);
-      setActivePlaylist(null);
-      setSpotifySource("saved");
+    if (!spotifyConnected) {
+      setAlbumResults([]);
+      if (feedMood === "spotify") {
+        feedSeq.current++;
+        setFeedMood(MUSIC_MOODS[0].id);
+        setTracks([]);
+        setFeedError(false);
+        setFeedLoading(false);
+        setSpotifyPlaylists([]);
+        setActivePlaylist(null);
+        setSpotifyAlbums([]);
+        setActiveAlbum(null);
+        setSpotifySource("saved");
+      }
     }
   }, [spotifyConnected, feedMood]);
+
+  // Le lecteur navigateur (Web Playback SDK) se prépare dès que Spotify est
+  // relié : le clic sur Lire n'attend pas le chargement de l'appareil.
+  useEffect(() => {
+    if (!spotifyConnected) {
+      stopSpotifyPlayer();
+      return;
+    }
+    void ensureSpotifyPlayer();
+  }, [spotifyConnected]);
+
+  // Retour de la page /spotify/callback : le panneau Musique s'ouvre seul.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("spotify") !== "connected") return;
+      setOpen("music");
+      url.searchParams.delete("spotify");
+      window.history.replaceState(
+        window.history.state,
+        "",
+        url.pathname + (url.search ? url.search : "") + url.hash,
+      );
+    } catch {
+      /* adresse illisible */
+    }
+  }, []);
 
   // Préférences, dernière piste et historique : relus au montage.
   useEffect(() => {
@@ -419,6 +478,7 @@ export default function TopNavDockTools({
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) audio.volume = volume;
+    if (spotifySdkReady) void spotifySdkSetVolume(volume);
     const id = window.setTimeout(() => {
       try {
         localStorage.setItem("tv:music-volume", String(volume));
@@ -427,7 +487,7 @@ export default function TopNavDockTools({
       }
     }, 150);
     return () => window.clearTimeout(id);
-  }, [volume]);
+  }, [volume, spotifySdkReady]);
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -462,6 +522,7 @@ export default function TopNavDockTools({
       setMusicTab("discover");
       setSpotifySource(source);
       setActivePlaylist(source === "playlist" ? (playlist ?? null) : null);
+      setActiveAlbum(null);
       setFeedLoading(true);
       setFeedError(false);
       try {
@@ -469,6 +530,11 @@ export default function TopNavDockTools({
           const list = await fetchSpotifyPlaylists(24);
           if (seq !== feedSeq.current) return;
           setSpotifyPlaylists(list);
+          setTracks([]);
+        } else if (source === "albums") {
+          const list = await fetchSpotifySavedAlbums(24);
+          if (seq !== feedSeq.current) return;
+          setSpotifyAlbums(list);
           setTracks([]);
         } else {
           let list: DockTrack[];
@@ -484,6 +550,7 @@ export default function TopNavDockTools({
       } catch {
         if (seq !== feedSeq.current) return;
         if (source === "playlists") setSpotifyPlaylists([]);
+        else if (source === "albums") setSpotifyAlbums([]);
         else setTracks([]);
         setFeedError(true);
       } finally {
@@ -492,6 +559,31 @@ export default function TopNavDockTools({
     },
     [],
   );
+
+  // Ouvre un album (depuis la bibliothèque ou la recherche) et charge ses titres.
+  const openSpotifyAlbum = useCallback(async (album: SpotifyAlbum) => {
+    const seq = ++feedSeq.current;
+    setMusicQuery("");
+    setAlbumResults([]);
+    setMusicTab("discover");
+    setFeedMood("spotify");
+    setSpotifySource("album");
+    setActivePlaylist(null);
+    setActiveAlbum(album);
+    setFeedLoading(true);
+    setFeedError(false);
+    try {
+      const list = await fetchSpotifyAlbumTracks(album.id, 50);
+      if (seq !== feedSeq.current) return;
+      setTracks(list);
+    } catch {
+      if (seq !== feedSeq.current) return;
+      setTracks([]);
+      setFeedError(true);
+    } finally {
+      if (seq === feedSeq.current) setFeedLoading(false);
+    }
+  }, []);
 
   // Dès que Spotify se connecte, on charge ses titres aimés par défaut.
   const wasSpotifyConnected = useRef(spotifyConnected);
@@ -532,6 +624,7 @@ export default function TopNavDockTools({
     if (!q) {
       searchSeq.current++;
       setSearchResults([]);
+      setAlbumResults([]);
       setSearchLoading(false);
       setSearchError(false);
       return;
@@ -542,11 +635,15 @@ export default function TopNavDockTools({
     const id = window.setTimeout(() => {
       void Promise.allSettled([
         searchDockTracks(q, 12),
-        spotifyConnected ? searchSpotifyTracks(q, 8) : Promise.resolve<DockTrack[]>([]),
+        spotifyConnected
+          ? searchSpotify(q, 8)
+          : Promise.resolve({ tracks: [] as DockTrack[], albums: [] as SpotifyAlbum[] }),
       ]).then(([itRes, spRes]) => {
         if (seq !== searchSeq.current) return;
         const it = itRes.status === "fulfilled" ? itRes.value : [];
-        const sp = spRes.status === "fulfilled" ? spRes.value : [];
+        const sp = spRes.status === "fulfilled" ? spRes.value.tracks : [];
+        const spAlbums = spRes.status === "fulfilled" ? spRes.value.albums : [];
+        setAlbumResults(spotifyConnected ? spAlbums : []);
         const seen = new Set<string>();
         const merged: DockTrack[] = [];
         for (const t of [...sp, ...it]) {
@@ -560,7 +657,11 @@ export default function TopNavDockTools({
           merged.push(t);
         }
         setSearchResults(merged.slice(0, 14));
-        if (!merged.length && (itRes.status === "rejected" || spRes.status === "rejected")) {
+        if (
+          !merged.length &&
+          !spAlbums.length &&
+          (itRes.status === "rejected" || spRes.status === "rejected")
+        ) {
           setSearchError(true);
         }
         setSearchLoading(false);
@@ -579,6 +680,8 @@ export default function TopNavDockTools({
 
   const playTrack = useCallback((next: DockTrack) => {
     shouldPlayRef.current = true;
+    spotifyWasPlayingRef.current = false;
+    sdkPlayRequestedAtRef.current = 0;
     setAudioError(false);
     setTime(0);
     setDuration(next.duration || 0);
@@ -587,16 +690,58 @@ export default function TopNavDockTools({
     saveCurrentTrack(next);
   }, []);
 
+  // Lecture d'un album entier (contexte Spotify) quand le SDK est prêt.
+  const playAlbum = useCallback(
+    (album: SpotifyAlbum, list: DockTrack[]) => {
+      const first = list[0];
+      if (!first) return;
+      if (spotifySdkReady) {
+        setAudioError(false);
+        spotifyWasPlayingRef.current = false;
+        setTime(0);
+        setDuration(first.duration || 0);
+        setTrack(first);
+        saveCurrentTrack(first);
+        sdkPlayRequestedAtRef.current = Date.now();
+        void spotifySdkPlayContext(album.uri).catch(() => {
+          setPlaying(false);
+          setAudioError(true);
+        });
+        return;
+      }
+      playTrack(first);
+    },
+    [spotifySdkReady, playTrack],
+  );
+
   const togglePlay = useCallback(() => {
     if (!track) return;
     if (track.provider === "spotify") {
-      const ctrl = spotifyCtrlRef.current;
-      if (!ctrl) {
-        shouldPlayRef.current = true;
+      if (spotifySdkReady) {
+        // Aucune lecture active sur cet appareil (piste restaurée au
+        // démarrage) : on lance la piste, sinon on bascule pause/lecture.
+        if (!spotifyPlayer.trackUri || spotifyPlayer.trackUri !== track.spotifyUri) {
+          if (!track.spotifyUri) return;
+          sdkPlayRequestedAtRef.current = Date.now();
+          void spotifySdkPlayTrack(track.spotifyUri).catch(() => setAudioError(true));
+          return;
+        }
+        void spotifySdkToggle().catch(() => setAudioError(true));
         return;
       }
-      if (playing) ctrl.pause();
-      else ctrl.play();
+      if (spotifyEmbedFallback) {
+        const ctrl = spotifyCtrlRef.current;
+        if (!ctrl) {
+          shouldPlayRef.current = true;
+          return;
+        }
+        if (playing) ctrl.pause();
+        else ctrl.play();
+        return;
+      }
+      // Lecteur navigateur en cours de préparation : la lecture démarre dès
+      // que l'appareil Spotify est prêt.
+      shouldPlayRef.current = true;
       return;
     }
     const audio = audioRef.current;
@@ -609,7 +754,7 @@ export default function TopNavDockTools({
     } else {
       audio.pause();
     }
-  }, [track, playing]);
+  }, [track, playing, spotifySdkReady, spotifyEmbedFallback, spotifyPlayer.trackUri]);
 
   // Changement de piste iTunes : charge la source puis démarre si demandé.
   useEffect(() => {
@@ -630,9 +775,67 @@ export default function TopNavDockTools({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [track?.id]);
 
-  // Piste Spotify : le lecteur officiel intégré devient le moteur de lecture.
+  // État de lecture renvoyé par le Web Playback SDK (pause, position, durée).
+  useEffect(() => {
+    if (!spotifySdkReady || track?.provider !== "spotify") return;
+    setTime(spotifyPlayer.position);
+    if (spotifyPlayer.duration > 0) setDuration(spotifyPlayer.duration);
+    const isPaused = spotifyPlayer.paused;
+    setPlaying(!isPaused);
+    if (!isPaused) {
+      if (!spotifyWasPlayingRef.current) {
+        spotifyWasPlayingRef.current = true;
+        setAudioError(false);
+        setHistory((prev) => pushMusicHistory(track, prev));
+        saveCurrentTrack(track);
+      }
+    } else {
+      spotifyWasPlayingRef.current = false;
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    spotifySdkReady,
+    spotifyPlayer.revision,
+    spotifyPlayer.paused,
+    spotifyPlayer.position,
+    spotifyPlayer.duration,
+    track?.id,
+    track?.provider,
+  ]);
+
+  // Lecture d'un album en contexte : le SDK enchaîne seul sur le titre suivant.
+  useEffect(() => {
+    if (!spotifySdkReady || track?.provider !== "spotify") return;
+    const uri = spotifyPlayer.trackUri;
+    if (!uri || uri === track.spotifyUri) return;
+    if (Date.now() - sdkPlayRequestedAtRef.current < 1500) return;
+    const pool = [...queueTracks, ...tracks];
+    const match = pool.find((x) => x.provider === "spotify" && x.spotifyUri === uri);
+    if (!match) return;
+    spotifyWasPlayingRef.current = true;
+    setTrack(match);
+    saveCurrentTrack(match);
+    setHistory((prev) => pushMusicHistory(match, prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [spotifySdkReady, spotifyPlayer.trackUri, track?.id, track?.provider, queueTracks, tracks]);
+
+  // Piste Spotify : Web Playback SDK d'abord (Premium), sinon lecteur intégré.
   useEffect(() => {
     if (track?.provider !== "spotify" || !track.spotifyUri) return;
+    if (spotifySdkReady) {
+      if (!shouldPlayRef.current) return;
+      shouldPlayRef.current = false;
+      spotifyWasPlayingRef.current = false;
+      setAudioError(false);
+      sdkPlayRequestedAtRef.current = Date.now();
+      const uri = track.spotifyUri;
+      void spotifySdkPlayTrack(uri).catch(() => {
+        setPlaying(false);
+        setAudioError(true);
+      });
+      return;
+    }
+    if (!spotifyEmbedFallback) return;
     const host = spotifyEmbedHostRef.current;
     if (!host) return;
     let disposed = false;
@@ -703,7 +906,7 @@ export default function TopNavDockTools({
       host.innerHTML = "";
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [track?.id, track?.provider]);
+  }, [track?.id, track?.provider, spotifySdkReady, spotifyEmbedFallback]);
 
   // Métadonnées système (Dynamic Island / centre de contrôle du téléphone).
   useEffect(() => {
@@ -768,11 +971,16 @@ export default function TopNavDockTools({
 
   const handleSpotifyDisconnect = () => {
     disconnectSpotify();
+    stopSpotifyPlayer();
+    setPlaying(false);
     setSpotifyProfile(null);
     setSpotifyNotice(null);
     setSpotifySuccess(false);
     setSpotifyPlaylists([]);
     setActivePlaylist(null);
+    setSpotifyAlbums([]);
+    setActiveAlbum(null);
+    setAlbumResults([]);
     setSpotifySource("saved");
   };
 
@@ -793,6 +1001,12 @@ export default function TopNavDockTools({
     if (!next) return;
     if (next.id === track?.id) {
       if (track?.provider === "spotify") {
+        if (spotifySdkReady) {
+          void spotifySdkSeek(0)
+            .then(() => (spotifyPlayer.paused ? spotifySdkResume() : undefined))
+            .catch(() => setAudioError(true));
+          return;
+        }
         const ctrl = spotifyCtrlRef.current;
         if (ctrl) {
           ctrl.seek(0);
@@ -812,9 +1026,14 @@ export default function TopNavDockTools({
 
   const seekBy = (delta: number) => {
     if (track?.provider === "spotify") {
+      const next = Math.max(0, Math.min(duration || 0, time + delta));
+      if (spotifySdkReady) {
+        void spotifySdkSeek(next).catch(() => {});
+        setTime(next);
+        return;
+      }
       const ctrl = spotifyCtrlRef.current;
       if (!ctrl) return;
-      const next = Math.max(0, Math.min(duration || 0, time + delta));
       ctrl.seek(next);
       setTime(next);
       return;
@@ -1025,6 +1244,19 @@ export default function TopNavDockTools({
     spotifySource === "playlist" &&
     musicTab === "discover" &&
     !musicQuery.trim();
+  const showSpotifyAlbums =
+    spotifyConnected &&
+    feedMood === "spotify" &&
+    spotifySource === "albums" &&
+    musicTab === "discover" &&
+    !musicQuery.trim();
+  const showSpotifyAlbumTracks =
+    spotifyConnected &&
+    feedMood === "spotify" &&
+    spotifySource === "album" &&
+    musicTab === "discover" &&
+    !musicQuery.trim();
+  const showSearchAlbums = !!musicQuery.trim() && albumResults.length > 0;
   const emptyListText = musicQuery.trim()
     ? t("dock.noTracks")
     : musicTab === "history"
@@ -1033,7 +1265,9 @@ export default function TopNavDockTools({
         ? t("dock.spotifySavedEmpty")
         : feedMood === "spotify" && spotifySource === "recent"
           ? t("dock.spotifyRecentEmpty")
-          : t("dock.noTracks");
+          : feedMood === "spotify" && (spotifySource === "albums" || spotifySource === "album")
+            ? t("dock.spotifyAlbumsEmpty")
+            : t("dock.noTracks");
 
   const items: MorphingDockItem[] = [
     {
@@ -1548,9 +1782,17 @@ export default function TopNavDockTools({
             </div>
           </div>
 
-          {isSpotifyTrack && <div className="tv-dk-spotify-embed" ref={spotifyEmbedHostRef} />}
+          {isSpotifyTrack && spotifyEmbedFallback && (
+            <div className="tv-dk-spotify-embed" ref={spotifyEmbedHostRef} />
+          )}
+          {isSpotifyTrack && !spotifySdkReady && !spotifyEmbedFallback && (
+            <p className="tv-dk-spotify-loading" role="status">
+              <Loader2 size={14} className="tv-dk-spin" aria-hidden />
+              {t("dock.spotifyPlayerLoading")}
+            </p>
+          )}
 
-          {!isSpotifyTrack && (
+          {(!isSpotifyTrack || spotifySdkReady) && (
             <>
               <div className="tv-dk-progress">
                 <span className="tv-num">{fmtTime(time)}</span>
@@ -1563,8 +1805,15 @@ export default function TopNavDockTools({
                   aria-label={t("dock.progress")}
                   disabled={!track}
                   onChange={(e) => {
-                    const audio = audioRef.current;
                     const next = Number(e.target.value);
+                    if (track?.provider === "spotify") {
+                      if (spotifySdkReady) {
+                        void spotifySdkSeek(next).catch(() => {});
+                        setTime(next);
+                      }
+                      return;
+                    }
+                    const audio = audioRef.current;
                     if (audio) audio.currentTime = next;
                     setTime(next);
                   }}
@@ -1703,14 +1952,27 @@ export default function TopNavDockTools({
                 <span className="tv-dk-spotify-name">
                   {spotifyProfile?.name ?? t("dock.spotifyConnected")}
                 </span>
-                <button
-                  type="button"
-                  className="tv-dk-spotify-ghost"
-                  onClick={handleSpotifyDisconnect}
-                >
-                  <LogOut size={12} aria-hidden />
-                  {t("dock.spotifyDisconnect")}
-                </button>
+                <div className="tv-dk-spotify-actions">
+                  {spotifyNeedsReconnect && (
+                    <button
+                      type="button"
+                      className="tv-dk-spotify-ghost is-accent"
+                      onClick={() => void handleSpotifyConnect()}
+                      disabled={spotifyBusy}
+                    >
+                      <RefreshCw size={12} aria-hidden />
+                      {t("dock.spotifyReconnect")}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="tv-dk-spotify-ghost"
+                    onClick={handleSpotifyDisconnect}
+                  >
+                    <LogOut size={12} aria-hidden />
+                    {t("dock.spotifyDisconnect")}
+                  </button>
+                </div>
               </div>
             ) : spotifySetupOpen ? (
               <form className="tv-dk-spotify-setup" onSubmit={(e) => void submitSpotifySetup(e)}>
@@ -1764,6 +2026,16 @@ export default function TopNavDockTools({
             )}
           </section>
           {spotifyNotice && <p className="tv-dk-warn tv-dk-spotify-note">{spotifyNotice}</p>}
+          {spotifyConnected && spotifyNeedsReconnect && (
+            <p className="tv-dk-warn tv-dk-spotify-note">{t("dock.spotifyNeedReconnect")}</p>
+          )}
+          {spotifyConnected && !spotifyNeedsReconnect && spotifyPlayer.status === "unavailable" && (
+            <p className="tv-dk-spotify-note">
+              {spotifyPlayer.reason === "premium"
+                ? t("dock.spotifyNeedPremium")
+                : t("dock.spotifyPlayerUnsupported")}
+            </p>
+          )}
 
           <div className="tv-dk-search-field tv-dk-music-search">
             <Search size={15} />
@@ -1878,7 +2150,11 @@ export default function TopNavDockTools({
                     setMusicQuery((q) => q + " ");
                     window.setTimeout(() => setMusicQuery((q) => q.trim()), 0);
                   } else if (feedMood === "spotify") {
-                    void loadSpotifySource(spotifySource, activePlaylist);
+                    if (spotifySource === "album" && activeAlbum) {
+                      void openSpotifyAlbum(activeAlbum);
+                    } else {
+                      void loadSpotifySource(spotifySource, activePlaylist);
+                    }
                   } else loadMood(mood);
                 }}
               >
@@ -1886,6 +2162,43 @@ export default function TopNavDockTools({
                 {t("error.retry")}
               </button>
             </div>
+          ) : showSpotifyAlbums ? (
+            spotifyAlbums.length === 0 ? (
+              <div className="tv-dk-empty">
+                <span className="tv-dk-emptyicon">
+                  <Disc3 size={18} />
+                </span>
+                <p>{t("dock.spotifyAlbumsEmpty")}</p>
+              </div>
+            ) : (
+              <div className="tv-dk-tracks">
+                {spotifyAlbums.map((al) => (
+                  <button
+                    key={al.id}
+                    type="button"
+                    className="tv-dk-track"
+                    onClick={() => void openSpotifyAlbum(al)}
+                    aria-label={`${al.name} - ${al.artists}`}
+                  >
+                    <span className="tv-dk-track-art">
+                      {al.artwork ? (
+                        <img src={al.artwork} alt="" loading="lazy" draggable={false} />
+                      ) : (
+                        <Disc3 size={15} aria-hidden />
+                      )}
+                    </span>
+                    <span className="tv-dk-row-main">
+                      <span className="tv-dk-row-title">{al.name}</span>
+                      <span className="tv-dk-row-meta">
+                        {al.artists}
+                        {al.releaseYear ? ` · ${al.releaseYear}` : ""}
+                      </span>
+                    </span>
+                    <ChevronRight size={14} className="tv-dk-check" aria-hidden />
+                  </button>
+                ))}
+              </div>
+            )
           ) : showSpotifyPlaylists ? (
             spotifyPlaylists.length === 0 ? (
               <div className="tv-dk-empty">
@@ -1927,6 +2240,32 @@ export default function TopNavDockTools({
             )
           ) : (
             <>
+              {showSpotifyAlbumTracks && activeAlbum && (
+                <div className="tv-dk-plhead">
+                  <button
+                    type="button"
+                    className="tv-dk-plback"
+                    onClick={() => void loadSpotifySource("albums")}
+                  >
+                    <ChevronLeft size={13} aria-hidden />
+                    {t("dock.spotifyBackAlbums")}
+                  </button>
+                  <span className="tv-dk-plname">{activeAlbum.name}</span>
+                </div>
+              )}
+              {showSpotifyAlbumTracks && activeAlbum && tracks.length > 0 && (
+                <div className="tv-dk-albumplayrow">
+                  <button
+                    type="button"
+                    className="tv-dk-pillbtn tv-dk-albumplay"
+                    onClick={() => playAlbum(activeAlbum, tracks)}
+                  >
+                    <Play size={12} aria-hidden />
+                    {t("dock.spotifyPlayAlbum")}
+                  </button>
+                  <span className="tv-dk-row-meta">{activeAlbum.artists}</span>
+                </div>
+              )}
               {showSpotifyPlaylistTracks && activePlaylist && (
                 <div className="tv-dk-plhead">
                   <button
@@ -1940,7 +2279,39 @@ export default function TopNavDockTools({
                   <span className="tv-dk-plname">{activePlaylist.name}</span>
                 </div>
               )}
-              {listTracks.length === 0 ? (
+              {showSearchAlbums && (
+                <div className="tv-dk-albums">
+                  <span className="tv-dk-picker-label">{t("dock.spotifySourceAlbums")}</span>
+                  <div className="tv-dk-tracks">
+                    {albumResults.map((al) => (
+                      <button
+                        key={al.id}
+                        type="button"
+                        className="tv-dk-track"
+                        onClick={() => void openSpotifyAlbum(al)}
+                        aria-label={`${al.name} - ${al.artists}`}
+                      >
+                        <span className="tv-dk-track-art">
+                          {al.artwork ? (
+                            <img src={al.artwork} alt="" loading="lazy" draggable={false} />
+                          ) : (
+                            <Disc3 size={15} aria-hidden />
+                          )}
+                        </span>
+                        <span className="tv-dk-row-main">
+                          <span className="tv-dk-row-title">{al.name}</span>
+                          <span className="tv-dk-row-meta">
+                            {al.artists}
+                            {al.releaseYear ? ` · ${al.releaseYear}` : ""}
+                          </span>
+                        </span>
+                        <ChevronRight size={14} className="tv-dk-check" aria-hidden />
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {listTracks.length === 0 && !showSearchAlbums ? (
                 <div className="tv-dk-empty">
                   <span className="tv-dk-emptyicon">
                     <AudioLines size={18} />

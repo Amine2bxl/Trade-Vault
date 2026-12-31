@@ -121,6 +121,7 @@ export const Mic = adapt(P.Microphone, "Mic");
 export const MicOff = adapt(P.MicrophoneSlash, "MicOff");
 export const TerminalSquare = adapt(P.TerminalWindow, "TerminalSquare");
 export const AudioLines = adapt(P.Waveform, "AudioLines");
+export const Disc3 = adapt(P.Disc, "Disc3");
 
 // ── États et signaux ─────────────────────────────────────────────────────
 export const Info = adapt(P.Info, "Info");
