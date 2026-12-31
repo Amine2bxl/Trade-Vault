@@ -145,6 +145,10 @@ export function PageTransition({ page, children }: { page: string; children: Rea
       first.current = false;
       return;
     }
+    // Bascule View Transitions en cours (pilule de la barre du haut) :
+    // l'ancienne et la nouvelle page glissent l'une sur l'autre, la nouvelle
+    // ne joue donc pas un second geste par-dessus.
+    if (document.documentElement.dataset.vt === "1") return;
     const el = ref.current;
     if (!el) return;
     el.classList.remove("page-in");
@@ -161,6 +165,7 @@ export function PageTransition({ page, children }: { page: string; children: Rea
     <>
       <div
         ref={ref}
+        data-tv-page={page}
         data-enter={ENTER_BY_PAGE[page] ?? "fade"}
         data-enter-scope={BLOCK_PAGES.has(page) ? "blocks" : "page"}
       >
