@@ -47,10 +47,10 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
     <meta name="theme-color" content="${FOND}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" />
     <style>
       :root { --bg:${FOND}; --accent:${ACCENT};
-        --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+        --font-body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }
       html,body { margin:0; height:100%; }
       body {
@@ -93,10 +93,10 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
       svg.spark { width:170px; max-width:55%; height:38px; margin:0 auto 1.75rem; display:block; }
       svg.spark path { stroke-dasharray:400; stroke-dashoffset:400; animation:draw 2s cubic-bezier(.19,1,.22,1) forwards .25s; }
       @keyframes draw { to { stroke-dashoffset:0; } }
-      h1 { font-size:1.45rem; font-weight:600; color:#fff; margin:0 0 .6rem; letter-spacing:-.025em; }
+      h1 { font-size:1.45rem; font-weight:600; line-height:1.12; color:#fff; margin:0 0 .6rem; letter-spacing:-.02em; }
       p { color:#8b9099; margin:0 auto 2rem; max-width:24rem; font-size:.9rem; line-height:1.7; }
       .actions { display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
-      a,button { font:inherit; font-weight:600; font-size:.875rem; padding:.7rem 1.35rem;
+      a,button { font:inherit; font-weight:700; font-size:.875rem; padding:.7rem 1.35rem;
         border-radius:10px; cursor:pointer; text-decoration:none; border:1px solid transparent;
         transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .16s cubic-bezier(.16,1,.3,1); }
       /* Le MÊME bouton que « Get Started » : aplat émeraude, texte blanc,
