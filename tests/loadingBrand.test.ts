@@ -6,9 +6,10 @@ const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
 describe("marque des écrans de chargement — sigle + mot TradeVault", () => {
-  test("LoadingScreen montre le sigle et le mot de la marque, message traduit par défaut", () => {
+  test("LoadingScreen montre le sigle vectoriel et le mot de la marque, message traduit par défaut", () => {
     const screen = read("src/app/shell/LoadingScreen.tsx");
-    expect(screen).toContain('from "@/assets/tradevault-logo-128.png"');
+    expect(screen).toContain("IntroLiquidMark");
+    expect(screen).toContain('viewBox="8 8 48 48"');
     expect(screen).toContain("<BrandWord");
     expect(screen).toContain('t("common.loading")');
     // L'ancien point d'accent isolé ne remplace plus le sigle.

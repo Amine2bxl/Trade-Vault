@@ -49,8 +49,7 @@ import {
   Inbox,
   MonteCarlo,
   Brokers,
-  preloadPage,
-  LIKELY_NEXT_PAGES,
+  preloadAllPages,
 } from "./pageModules";
 import LoadingScreen from "./LoadingScreen";
 const AiAssistant = lazyPage(() => import("../features/jarvis/AiAssistant"));
@@ -68,7 +67,7 @@ const TradeDetailModal = lazyPage(() => import("../features/journal/TradeDetailM
 const NotificationDetailModal = lazyPage(() => import("../features/inbox/NotificationDetailModal"));
 import TrustpilotPrompt from "./TrustpilotPrompt";
 import LiveStatus from "./LiveStatus";
-import { Trade, isPage, type Page } from "../types";
+import { PAGES, Trade, isPage, type Page } from "../types";
 import { resolveLocation, buildPageUrl, DEFAULT_PAGE } from "../utils/pageUrl";
 import {
   upsertTrade,
@@ -166,6 +165,24 @@ import { LanguageProvider, useT } from "../i18n/LanguageContext";
 import { ToastProvider, useToast } from "../contexts/ToastContext";
 import { ConfirmProvider, useConfirm } from "../contexts/ConfirmContext";
 import { ThemeProvider } from "../contexts/ThemeContext";
+
+/* L'INTRO UTILE — durées.
+ *
+ * L'animation du sigle dure 1,8 s ; l'intro reste au moins 1,9 s pour qu'elle
+ * se voie en entier, et jamais plus de 2,4 s : au-delà, l'application s'ouvre
+ * et les derniers morceaux finissent de charger derrière (le préchargement au
+ * survol et le clic restent en place). Sous mouvement réduit, un simple fondu
+ * de 0,45 s suffit. */
+const INTRO_MIN_MS = 1900;
+const INTRO_MAX_MS = 2400;
+const INTRO_REDUCED_MIN_MS = 450;
+const INTRO_LEAVE_MS = 360;
+
+function prefersReducedMotion(): boolean {
+  return (
+    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 /** Clé locale « ce trader a terminé l'onboarding » — voir la garde plus bas. */
 const onboardedKey = (userId: string) => `tv.onboarded.${userId}`;
@@ -341,27 +358,14 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     if (redirectTo && resolved) window.history.replaceState({ page: resolved }, "", redirectTo);
   }, []);
 
-  // ── Préchargement des pages les plus visitées ──
+  // ── Modales lourdes, chargées quand le navigateur est libre ──
   //
-  // Remplace un effet qui appelait `import(mod)` sur une variable de chaîne.
-  // Vite ne peut pas analyser un spécificateur dynamique : ces chemins
-  // n'existent pas à l'exécution dans le navigateur, l'import échouait, et le
-  // `.catch()` avalait l'échec. Ce préchargement n'a donc JAMAIS fonctionné —
-  // ce qui explique une bonne part de la lenteur ressentie au premier clic sur
-  // chaque page. Les loaders de `pageModules` sont, eux, des imports statiques
-  // que le bundler résout à la compilation.
-  //
-  // `requestIdleCallback` garantit que ça ne dispute jamais le temps machine au
-  // premier rendu du tableau de bord.
+  // Les pages, elles, sont toutes préchargées pendant l'intro (effet
+  // ci-dessous). Ici, seulement le formulaire de trade et le détail d'un trade,
+  // hors du chemin d'entrée. Silencieux : un échec réessaiera au clic.
   useEffect(() => {
     if (!isAuthenticated) return;
     const run = () => {
-      LIKELY_NEXT_PAGES.forEach(preloadPage);
-      // La boîte de réception s'ouvre en un temps : sa liste est déjà là.
-      if (user?.id) void prefetchInbox(user.id);
-      // Même raisonnement que pour les pages : le coût est retiré du démarrage,
-      // pas déplacé sur le clic. Silencieux — un préchargement qui échoue ne
-      // doit jamais remonter d'erreur, le chargement au clic réessaiera.
       void import("../features/journal/TradeModal").catch(() => {});
       void import("../features/journal/TradeDetailModal").catch(() => {});
     };
@@ -373,7 +377,7 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     }
     const id = window.setTimeout(run, 1500);
     return () => window.clearTimeout(id);
-  }, [isAuthenticated, user?.id]);
+  }, [isAuthenticated]);
 
   // Bouton retour / avant du navigateur.
   useEffect(() => {
@@ -1255,6 +1259,76 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
     };
   }, [isAuthenticated]);
 
+  /* ── L'INTRO UTILE : toutes les pages et la session préchargées ──
+   *
+   * Dès le montage de l'app, tous les morceaux de pages partent en parallèle
+   * (`preloadAllPages`) et la boîte de réception se remplit. La barre de
+   * l'intro montre cet avancement réel, pas une animation. L'écran rend la
+   * main dès que tout est prêt (au bout de 1,9 s minimum pour laisser le sigle
+   * se former) et au plus tard à 2,4 s : personne n'attend un morceau lent. */
+  const introStartedAt = useRef(typeof performance !== "undefined" ? performance.now() : 0);
+  const [preload, setPreload] = useState({ done: 0, total: 0 });
+  const [inboxReady, setInboxReady] = useState(false);
+  const [introLeaving, setIntroLeaving] = useState(false);
+  const [introDone, setIntroDone] = useState(false);
+
+  useEffect(() => {
+    // Rien à précharger pour un visiteur de la vitrine sans session : on ne
+    // télécharge les pages de l'app qu'à quelqu'un qui y entre.
+    if (!hasLikelySession()) return;
+    preloadAllPages((done, total) => setPreload({ done, total }));
+  }, []);
+
+  useEffect(() => {
+    if (!user?.id) {
+      setInboxReady(false);
+      return;
+    }
+    let active = true;
+    void prefetchInbox(user.id).finally(() => {
+      if (active) setInboxReady(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
+
+  const chunksProgress = preload.total > 0 ? preload.done / preload.total : 0;
+  // Les quatre faits qui disent « l'app est prête » : session vérifiée, comptes
+  // chargés, trades chargés, boîte de réception en cache.
+  const bootSteps = [!loading && !!user, accountsReady, !!user && !tradesLoading, inboxReady];
+  const bootProgress = isAuthenticated
+    ? 0.68 * chunksProgress + 0.32 * (bootSteps.filter(Boolean).length / bootSteps.length)
+    : chunksProgress;
+  const bootReady = chunksProgress >= 1 && bootSteps.every(Boolean);
+
+  // Le guet de sortie : prêt + durée minimale atteinte, ou plafond de 2,4 s.
+  useEffect(() => {
+    if (!isAuthenticated || introDone || introLeaving) return;
+    let raf = 0;
+    const min = prefersReducedMotion() ? INTRO_REDUCED_MIN_MS : INTRO_MIN_MS;
+    const check = () => {
+      const elapsed = performance.now() - introStartedAt.current;
+      if ((bootReady && elapsed >= min) || elapsed >= INTRO_MAX_MS) {
+        setIntroLeaving(true);
+        return;
+      }
+      raf = requestAnimationFrame(check);
+    };
+    raf = requestAnimationFrame(check);
+    return () => cancelAnimationFrame(raf);
+  }, [isAuthenticated, bootReady, introDone, introLeaving]);
+
+  // L'écran s'efface, puis se retire : l'application est déjà peinte dessous.
+  useEffect(() => {
+    if (!introLeaving) return;
+    const id = window.setTimeout(
+      () => setIntroDone(true),
+      prefersReducedMotion() ? 0 : INTRO_LEAVE_MS,
+    );
+    return () => window.clearTimeout(id);
+  }, [introLeaving]);
+
   /* LE PREMIER ÉCRAN NE CLIGNOTE PLUS.
    *
    * Sur `/`, un visiteur voyait : la vitrine (rendu serveur) → « Vérification
@@ -1286,7 +1360,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   }
 
   if (loading) {
-    return <LoadingScreen message={t("app.checkingAccount")} />;
+    return (
+      <LoadingScreen
+        message={t("app.checkingAccount")}
+        progress={bootProgress}
+        startedAt={introStartedAt.current}
+      />
+    );
   }
 
   /* LA GARDE D'ONBOARDING NE MONTRE PLUS LE TABLEAU DE BORD À UN NOUVEAU.
@@ -1297,7 +1377,13 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
    * appareil (mémorisé localement) garde le shell immédiat ; tous les autres
    * attendent la réponse sur l'écran de chargement. */
   if (onboarding === "loading" && user && !onboardingSlow && !readOnboarded(user.id)) {
-    return <LoadingScreen message={t("app.checkingAccount")} />;
+    return (
+      <LoadingScreen
+        message={t("app.checkingAccount")}
+        progress={bootProgress}
+        startedAt={introStartedAt.current}
+      />
+    );
   }
 
   // First-time users get the onboarding; everyone else goes straight into the
@@ -1305,11 +1391,29 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // as auth resolves; data streams in behind the already-painted frame).
   if (onboarding === "needed" && user) {
     return (
-      <OnboardingBoundary onFail={() => setOnboarding("done")}>
-        <Suspense fallback={<LoadingScreen message={t("app.loadingOnboarding")} />}>
-          <Onboarding userId={user.id} onDone={handleOnboardingDone} />
-        </Suspense>
-      </OnboardingBoundary>
+      <>
+        <OnboardingBoundary onFail={() => setOnboarding("done")}>
+          <Suspense
+            fallback={
+              <LoadingScreen
+                message={t("app.loadingOnboarding")}
+                progress={bootProgress}
+                startedAt={introStartedAt.current}
+              />
+            }
+          >
+            <Onboarding userId={user.id} onDone={handleOnboardingDone} />
+          </Suspense>
+        </OnboardingBoundary>
+        {!introDone && (
+          <LoadingScreen
+            message={t("app.loadingOnboarding")}
+            progress={bootProgress}
+            leaving={introLeaving}
+            startedAt={introStartedAt.current}
+          />
+        )}
+      </>
     );
   }
 
@@ -1319,50 +1423,51 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
   // squelette contextuel jusqu'à ce que les comptes soient prêts.
 
   return (
-    // h-dvh + overflow-hidden: the shell is exactly one viewport tall — content
-    // scrolls inside <main>, so the sidebar rail never moves on any page.
-    <div
-      className={cn("relative flex h-dvh text-white overflow-hidden", morph && "tv-morph-in")}
-      style={
-        morph
-          ? ({
-              "--morph-t": `${morph.top}px`,
-              "--morph-r": `${morph.right}px`,
-              "--morph-b": `${morph.bottom}px`,
-              "--morph-l": `${morph.left}px`,
-            } as CSSProperties)
-          : undefined
-      }
-      onAnimationEnd={(e) => {
-        if (morph && e.target === e.currentTarget) setMorph(null);
-      }}
-    >
-      <FirstSessionWelcome />
-      {/* Les dégradés des histogrammes, montés une fois pour toute l'app. */}
-      <ChartDefs />
-      {/* Le halo qui suivait le curseur et les deux orbes cyan/teal d'ambiance
+    <>
+      {/* h-dvh + overflow-hidden: the shell is exactly one viewport tall — content
+        scrolls inside <main>, so the sidebar rail never moves on any page. */}
+      <div
+        className={cn("relative flex h-dvh text-white overflow-hidden", morph && "tv-morph-in")}
+        style={
+          morph
+            ? ({
+                "--morph-t": `${morph.top}px`,
+                "--morph-r": `${morph.right}px`,
+                "--morph-b": `${morph.bottom}px`,
+                "--morph-l": `${morph.left}px`,
+              } as CSSProperties)
+            : undefined
+        }
+        onAnimationEnd={(e) => {
+          if (morph && e.target === e.currentTarget) setMorph(null);
+        }}
+      >
+        <FirstSessionWelcome />
+        {/* Les dégradés des histogrammes, montés une fois pour toute l'app. */}
+        <ChartDefs />
+        {/* Le halo qui suivait le curseur et les deux orbes cyan/teal d'ambiance
           ont été retirés : de la lumière décorative, repeinte en permanence,
           qui teintait chaque carte posée devant elle. Le fond est un à-plat. */}
-      <Sidebar page={page} setPage={setPage} totalPnl={stats.totalPnl} />
-      {/* La FENÊTRE de contenu. Sur desktop elle est, comme le rail, une plaque
+        <Sidebar page={page} setPage={setPage} totalPnl={stats.totalPnl} />
+        {/* La FENÊTRE de contenu. Sur desktop elle est, comme le rail, une plaque
           arrondie et détachée : les deux flottent côte à côte sur le fond de la
           page, et c'est cet écart — pas une bordure — qui sépare la navigation
           du produit. Sur mobile le cadre disparaît : l'écran est trop étroit
           pour s'offrir une marge, le contenu va d'un bord à l'autre. */}
-      <main className="app-main app-frame relative z-0 my-0 mr-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
-        {/* La lueur qui suit le pointeur — le geste de la vitrine, repris tel
+        <main className="app-main app-frame relative z-0 my-0 mr-0 flex-1 overflow-y-auto md:my-3 md:mr-3 md:ml-2">
+          {/* La lueur qui suit le pointeur — le geste de la vitrine, repris tel
             quel. Bureau et pointeur fin uniquement ; derrière les cartes. */}
-        <CursorOrb />
-        <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
-        <PageActionsProvider setActions={setHeaderSlot}>
-          {accountsReady && gateResolved ? (
-            <PageErrorBoundary key={currency} resetKey={page}>
-              {/* PLUS DE SQUELETTE (2026-11-15) : rien pendant 320 ms, la place
+          <CursorOrb />
+          <PageHead page={page} setPage={setPage} actions={pageActions} lead={pageLead} />
+          <PageActionsProvider setActions={setHeaderSlot}>
+            {accountsReady && gateResolved ? (
+              <PageErrorBoundary key={currency} resetKey={page}>
+                {/* PLUS DE SQUELETTE (2026-11-15) : rien pendant 320 ms, la place
               réservée ; au-delà, un seul anneau (`PageLoader`). Le morceau est
               presque toujours déjà là (préchargement au survol +
               `LIKELY_NEXT_PAGES`) : la page arrive en un temps. */}
-              <Suspense fallback={<PageLoader key={page} />}>
-                {/* PageTransition est DANS le Suspense, pas autour.
+                <Suspense fallback={<PageLoader key={page} />}>
+                  {/* PageTransition est DANS le Suspense, pas autour.
                 Autour, il jouait sa transition sur la boîte vide réservée
                 pendant l'attente, puis le contenu réel arrivait après coup,
                 sans aucune animation : on ne voyait donc jamais la transition
@@ -1370,180 +1475,190 @@ function AppContent({ publicPage, publicFallback }: PublicSlots) {
                 la page est réellement peinte. Il ne remonte JAMAIS son enfant
                 (voir le composant) : défilement, filtres et lignes dépliées
                 survivent au changement de page. */}
-                <PageTransition page={page}>
-                  {/* Le verrou premium enveloppe la page rendue : la table
+                  <PageTransition page={page}>
+                    {/* Le verrou premium enveloppe la page rendue : la table
                     `PAGE_TIER` décide, les pages elles-mêmes ne savent rien de
                     la facturation. */}
-                  <PageGate page={page} onUpgrade={openUpgrade} ownData={ownPreview}>
-                    {page === "dashboard" && (
-                      <Dashboard
-                        trades={trades}
-                        onAddTrade={handleAdd}
-                        tradesLoading={tradesLoading}
-                        onOpenChecklist={() => setPage("checklist")}
-                        onSetObjective={() => {
-                          // Le plan s'ouvre directement sur « Risque », où vit
-                          // le champ (sa partie ouverte est mémorisée ici).
-                          try {
-                            localStorage.setItem("tv.planSection", "risk");
-                          } catch {
-                            /* sans stockage, le plan s'ouvre sur sa première partie */
-                          }
-                          setPage("tradingplan");
-                        }}
-                        onOpenImport={() => setImportOpen(true)}
-                        onEditTrade={handleEdit}
-                        onOpenJournal={() => setPage("journal")}
-                      />
-                    )}
-                    {page === "journal" && (
-                      <Journal
-                        trades={trades}
-                        onEdit={handleEdit}
-                        onQuickEdit={handleQuickEdit}
-                        onDelete={handleDelete}
-                        onDeleteAll={handleDeleteAll}
-                        onAdd={handleAdd}
-                        onOpenMissed={handleOpenMissed}
-                      />
-                    )}
-                    {page === "checklist" && (
-                      <Checklist
-                        setPage={setPage}
-                        onAddTrade={handleAdd}
-                        onEditTrade={handleEdit}
-                        trades={trades}
-                      />
-                    )}
-                    {page === "calendar" && (
-                      <CalendarPage trades={trades} onDelete={handleDelete} />
-                    )}
-                    {page === "library" && (
-                      <LibraryPage trades={trades} onDelete={handleDelete} onAdd={handleAdd} />
-                    )}
-                    {page === "analytics" && <Analytics trades={shownTrades} />}
-                    {page === "mistakes" && <Mistakes trades={shownTrades} />}
-                    {page === "missed" && <MissedOpportunities />}
-                    {page === "insights" && <Jarvis />}
-                    {page === "news" && <EconomicNews />}
-                    {page === "seasonality" && (
-                      <Seasonality trades={shownTrades} tradesLoading={tradesLoading} />
-                    )}
-                    {page === "calculator" && (
-                      <LotSizeCalculator onAddTrade={handleAdd} setPage={setPage} />
-                    )}
-                    {page === "settings" && (
-                      <Settings
-                        trades={trades}
-                        onDeleteAll={handleDeleteAll}
-                        onOpenImport={() => setImportOpen(true)}
-                        onOpenReports={() => setPage("reports")}
-                      />
-                    )}
-                    {page === "reports" && <Reports trades={shownTrades} />}
-                    {page === "goals" && <Goals trades={shownTrades} />}
-                    {page === "tradingplan" && <TradingPlan setPage={setPage} />}
-                    {page === "appearance" && <Appearance />}
-                    {page === "subscription" && <Subscription trades={shownTrades} />}
-                    {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}
-                    {page === "brokers" && <Brokers />}
-                    {page === "inbox" && <Inbox />}
-                    {page === "profile" && <Profile trades={trades} />}
-                  </PageGate>
-                </PageTransition>
-              </Suspense>
-            </PageErrorBoundary>
-          ) : (
-            /* Comptes OU abonnement en chargement : le shell est peint, la
+                    <PageGate page={page} onUpgrade={openUpgrade} ownData={ownPreview}>
+                      {page === "dashboard" && (
+                        <Dashboard
+                          trades={trades}
+                          onAddTrade={handleAdd}
+                          tradesLoading={tradesLoading}
+                          onOpenChecklist={() => setPage("checklist")}
+                          onSetObjective={() => {
+                            // Le plan s'ouvre directement sur « Risque », où vit
+                            // le champ (sa partie ouverte est mémorisée ici).
+                            try {
+                              localStorage.setItem("tv.planSection", "risk");
+                            } catch {
+                              /* sans stockage, le plan s'ouvre sur sa première partie */
+                            }
+                            setPage("tradingplan");
+                          }}
+                          onOpenImport={() => setImportOpen(true)}
+                          onEditTrade={handleEdit}
+                          onOpenJournal={() => setPage("journal")}
+                        />
+                      )}
+                      {page === "journal" && (
+                        <Journal
+                          trades={trades}
+                          onEdit={handleEdit}
+                          onQuickEdit={handleQuickEdit}
+                          onDelete={handleDelete}
+                          onDeleteAll={handleDeleteAll}
+                          onAdd={handleAdd}
+                          onOpenMissed={handleOpenMissed}
+                        />
+                      )}
+                      {page === "checklist" && (
+                        <Checklist
+                          setPage={setPage}
+                          onAddTrade={handleAdd}
+                          onEditTrade={handleEdit}
+                          trades={trades}
+                        />
+                      )}
+                      {page === "calendar" && (
+                        <CalendarPage trades={trades} onDelete={handleDelete} />
+                      )}
+                      {page === "library" && (
+                        <LibraryPage trades={trades} onDelete={handleDelete} onAdd={handleAdd} />
+                      )}
+                      {page === "analytics" && <Analytics trades={shownTrades} />}
+                      {page === "mistakes" && <Mistakes trades={shownTrades} />}
+                      {page === "missed" && <MissedOpportunities />}
+                      {page === "insights" && <Jarvis />}
+                      {page === "news" && <EconomicNews />}
+                      {page === "seasonality" && (
+                        <Seasonality trades={shownTrades} tradesLoading={tradesLoading} />
+                      )}
+                      {page === "calculator" && (
+                        <LotSizeCalculator onAddTrade={handleAdd} setPage={setPage} />
+                      )}
+                      {page === "settings" && (
+                        <Settings
+                          trades={trades}
+                          onDeleteAll={handleDeleteAll}
+                          onOpenImport={() => setImportOpen(true)}
+                          onOpenReports={() => setPage("reports")}
+                        />
+                      )}
+                      {page === "reports" && <Reports trades={shownTrades} />}
+                      {page === "goals" && <Goals trades={shownTrades} />}
+                      {page === "tradingplan" && <TradingPlan setPage={setPage} />}
+                      {page === "appearance" && <Appearance />}
+                      {page === "subscription" && <Subscription trades={shownTrades} />}
+                      {page === "montecarlo" && <MonteCarlo trades={shownTrades} />}
+                      {page === "brokers" && <Brokers />}
+                      {page === "inbox" && <Inbox />}
+                      {page === "profile" && <Profile trades={trades} />}
+                    </PageGate>
+                  </PageTransition>
+                </Suspense>
+              </PageErrorBoundary>
+            ) : (
+              /* Comptes OU abonnement en chargement : le shell est peint, la
                page attend sans squelette — et surtout aucune donnée peinte
                avant de savoir LESQUELLES peindre (réelles ou démonstration). */
-            <PageLoader key={page} />
-          )}
-        </PageActionsProvider>
-      </main>
-      {/* Discreet review nudge — self-gating, never during an active flow */}
-      <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
-      {/* Hors ligne ou synchro en direct qui se reconnecte : dit, sinon muet. */}
-      <LiveStatus />
-      {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
+              <PageLoader key={page} />
+            )}
+          </PageActionsProvider>
+        </main>
+        {/* Discreet review nudge — self-gating, never during an active flow */}
+        <TrustpilotPrompt tradeCount={trades.length} page={page} modalOpen={modalOpen} />
+        {/* Hors ligne ou synchro en direct qui se reconnecte : dit, sinon muet. */}
+        <LiveStatus />
+        {/* Mobile : plus de bulle des sous-comptes en bas d'écran — le compte se
           choisit dans l'en-tête (`MobileActions`), à côté de Jarvis. Les deux
           bulles réservaient 140 px sous chaque page. */}
-      <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
-      <PageErrorBoundary resetKey={`jarvis-${page}`}>
+        <MobileNav page={page} setPage={setPage} onAddTrade={handleAdd} />
+        <PageErrorBoundary resetKey={`jarvis-${page}`}>
+          <Suspense fallback={null}>
+            <AiAssistant trades={trades} page={page} />
+          </Suspense>
+        </PageErrorBoundary>
         <Suspense fallback={null}>
-          <AiAssistant trades={trades} page={page} />
+          {modalOpen && (
+            <TradeModal
+              trade={editingTrade}
+              usedSymbols={usedSymbols}
+              onClose={handleCloseModal}
+              onSave={handleSave}
+            />
+          )}
         </Suspense>
-      </PageErrorBoundary>
-      <Suspense fallback={null}>
-        {modalOpen && (
-          <TradeModal
-            trade={editingTrade}
-            usedSymbols={usedSymbols}
-            onClose={handleCloseModal}
-            onSave={handleSave}
-          />
-        )}
-      </Suspense>
-      <Suspense fallback={null}>
-        {paletteOpen && (
-          <CommandPalette
-            open={paletteOpen}
-            onClose={() => setPaletteOpen(false)}
-            trades={trades}
-            setPage={setPage}
-            onAddTrade={handleAdd}
-            onOpenImport={() => setImportOpen(true)}
-            onViewTrade={setViewingTrade}
-          />
-        )}
-        {importOpen && (
-          <ImportCsvModal
-            existing={trades}
-            onClose={() => setImportOpen(false)}
-            onImport={handleImportTrades}
-          />
-        )}
-      </Suspense>
-      {/* Repli `null` : la modale s'affiche dès que son chunk est là. Il l'est
+        <Suspense fallback={null}>
+          {paletteOpen && (
+            <CommandPalette
+              open={paletteOpen}
+              onClose={() => setPaletteOpen(false)}
+              trades={trades}
+              setPage={setPage}
+              onAddTrade={handleAdd}
+              onOpenImport={() => setImportOpen(true)}
+              onViewTrade={setViewingTrade}
+            />
+          )}
+          {importOpen && (
+            <ImportCsvModal
+              existing={trades}
+              onClose={() => setImportOpen(false)}
+              onImport={handleImportTrades}
+            />
+          )}
+        </Suspense>
+        {/* Repli `null` : la modale s'affiche dès que son chunk est là. Il l'est
           déjà dans le cas normal (préchargé au repos), et sur une connexion
           lente un écran inchangé pendant 100 ms vaut mieux qu'un squelette de
           modale qui clignote. */}
-      <Suspense fallback={null}>
-        {viewingTrade && (
-          <TradeDetailModal
-            trades={[viewingTrade]}
-            date={viewingTrade.date}
-            onClose={() => setViewingTrade(null)}
-            onDelete={(id) => {
-              handleDelete(id);
-              setViewingTrade(null);
+        <Suspense fallback={null}>
+          {viewingTrade && (
+            <TradeDetailModal
+              trades={[viewingTrade]}
+              date={viewingTrade.date}
+              onClose={() => setViewingTrade(null)}
+              onDelete={(id) => {
+                handleDelete(id);
+                setViewingTrade(null);
+              }}
+            />
+          )}
+          {detailNotification && (
+            <NotificationDetailModal
+              notification={detailNotification}
+              onClose={closeNotification}
+              onMarkRead={markNotifRead}
+            />
+          )}
+        </Suspense>
+
+        {/* Passer Pro — la modale ouverte par chaque « Go Pro » (mur d'aperçu,
+          quota Jarvis, cadenas multi-comptes…). */}
+        <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
+
+        {/* Confirmation d'abonnement — confettis + carte à l'arrivée. */}
+        {showUpgradeSuccess && (
+          <UpgradeSuccessOverlay
+            onClose={() => setShowUpgradeSuccess(false)}
+            onExplore={() => {
+              setShowUpgradeSuccess(false);
+              setPage("analytics");
             }}
           />
         )}
-        {detailNotification && (
-          <NotificationDetailModal
-            notification={detailNotification}
-            onClose={closeNotification}
-            onMarkRead={markNotifRead}
-          />
-        )}
-      </Suspense>
-
-      {/* Passer Pro — la modale ouverte par chaque « Go Pro » (mur d'aperçu,
-          quota Jarvis, cadenas multi-comptes…). */}
-      <UpgradeModal open={upgradeOpen} onClose={() => setUpgradeOpen(false)} />
-
-      {/* Confirmation d'abonnement — confettis + carte à l'arrivée. */}
-      {showUpgradeSuccess && (
-        <UpgradeSuccessOverlay
-          onClose={() => setShowUpgradeSuccess(false)}
-          onExplore={() => {
-            setShowUpgradeSuccess(false);
-            setPage("analytics");
-          }}
+      </div>
+      {/* L'intro reste posée sur le shell déjà peint, puis s'efface : aucun écran
+        vide entre elle et le tableau de bord. */}
+      {!introDone && (
+        <LoadingScreen
+          progress={bootProgress}
+          leaving={introLeaving}
+          startedAt={introStartedAt.current}
         />
       )}
-    </div>
+    </>
   );
 }
 
