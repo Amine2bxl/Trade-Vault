@@ -1,18 +1,17 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   LA DA DES BOUTONS - une seule tuile sombre, celle de la bascule % / $.
+   LA DA DES BOUTONS - une seule tuile graphite, celle du « $ » de la bascule.
 
    Tous les CTA de l'application partagent la matière de la bascule % / $
    et de la barre du haut (`--tv-tile-*`, `TopAccount.css`, avec les mêmes
    valeurs en repli) :
-     • une tuile sombre `#0d0e10 → #08090a`, un petit dégradé vertical ;
-     • un filet très discret (8 % de blanc) et une arête haute à 8 % ;
+     • la tuile graphite `#24262b → #15161a`, celle du « $ » coché et du CTA
+       de la vitrine (`.lj-cta`) ;
+     • un filet très discret (8 % de blanc) et une arête haute à 13 % ;
      • du texte clair, une forme de rectangle adouci (10 px) ;
      • aucune bordure blanche épaisse, aucun éclat métallique lourd.
 
    Les nuances gardent leur rôle sans changer de famille :
-     • primary / entry / top-nav / dashboard-add : la tuile de référence ;
-     • accent : la même, un cran plus claire (graphite `#24262b → #15161a`),
-       comme le segment coché de la bascule ;
+     • primary / accent / entry / top-nav / dashboard-add : la tuile graphite ;
      • ghost / subtle : la même, un cran plus sourde ;
      • danger : rouge plein, même relief discret.
 
@@ -34,11 +33,11 @@
 .btn-primary.tv-entry-button,
 .btn-primary.tv-dashboard-add,
 .btn-primary.top-nav-cta {
-  --btn-body: var(--tv-tile-body, linear-gradient(180deg, #0d0e10 0%, #08090a 100%));
-  --btn-body-hover: var(--tv-tile-body-hover, linear-gradient(180deg, #16181c 0%, #0d0e11 100%));
-  --btn-body-active: var(--tv-tile-body-press, linear-gradient(180deg, #090a0b 0%, #050506 100%));
+  --btn-body: var(--tv-tile-active, linear-gradient(180deg, #24262b 0%, #15161a 100%));
+  --btn-body-hover: var(--tv-tile-active-hover, linear-gradient(180deg, #2a2d33 0%, #191b20 100%));
+  --btn-body-active: var(--tv-tile-active-press, linear-gradient(180deg, #1e2024 0%, #111214 100%));
   --btn-edge: rgb(255 255 255 / 0.08);
-  --btn-top: rgb(255 255 255 / 0.08);
+  --btn-top: rgb(255 255 255 / 0.13);
   --btn-halo: rgb(255 255 255 / 0.07);
   --mx: 50%;
   --my: 0%;
@@ -54,7 +53,7 @@
   text-shadow: none;
   box-shadow:
     inset 0 1px 0 var(--btn-top),
-    0 2px 6px -2px rgb(0 0 0 / 0.6);
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   translate: 0 0;
   scale: 1;
   transition-property: translate, scale, box-shadow, border-color, color, filter, opacity;
@@ -71,19 +70,23 @@
 }
 
 /* ── Graphite : ghost (annuler, secondaire) et subtle (action de page) ──── */
-.btn-ghost,
-.btn-subtle {
-  --btn-body: linear-gradient(180deg, #1e2024 0%, #131417 100%);
-  --btn-body-hover: linear-gradient(180deg, #24262b 0%, #16181b 100%);
-  --btn-body-active: linear-gradient(180deg, #181a1d 0%, #0f1012 100%);
-  --btn-edge: rgb(255 255 255 / 0.07);
-  --btn-top: rgb(255 255 255 / 0.11);
+.btn-ghost {
+  --btn-body: var(--tv-tile-active, linear-gradient(180deg, #24262b 0%, #15161a 100%));
+  --btn-body-hover: var(--tv-tile-active-hover, linear-gradient(180deg, #2a2d33 0%, #191b20 100%));
+  --btn-body-active: var(--tv-tile-active-press, linear-gradient(180deg, #1e2024 0%, #111214 100%));
+  --btn-edge: rgb(255 255 255 / 0.08);
+  --btn-top: rgb(255 255 255 / 0.13);
   --btn-halo: rgb(255 255 255 / 0.05);
   color: #e4e4e7;
 }
 .btn-subtle {
-  --btn-body: linear-gradient(180deg, #1b1d21 0%, #111214 100%);
-  --btn-body-hover: linear-gradient(180deg, #222428 0%, #151619 100%);
+  --btn-body: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  --btn-body-hover: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  --btn-body-active: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  --btn-edge: rgb(255 255 255 / 0.08);
+  --btn-top: rgb(255 255 255 / 0.13);
+  --btn-halo: rgb(255 255 255 / 0.05);
+  color: #e4e4e7;
 }
 
 /* ── Rouge : action destructive, même relief ────────────────────────────── */
@@ -301,7 +304,7 @@
   height: 30px;
   padding: 0 11px 0 9px;
   gap: 6px;
-  border-radius: 9px;
+  border-radius: 10px;
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
@@ -382,5 +385,51 @@
   .btn-primary.tv-dashboard-add::after,
   .btn-primary.top-nav-cta::after {
     display: none;
+  }
+}
+
+/* ── Le filtre « Favoris » : la tuile graphite des autres boutons ────────── */
+.tv-fav-toggle {
+  display: inline-flex;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #e4e4e7;
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background var(--tv-dur-1, 0.22s),
+    border-color var(--tv-dur-1, 0.22s),
+    color var(--tv-dur-1, 0.22s),
+    translate var(--tv-dur-1, 0.22s);
+}
+@media (max-width: 767px) {
+  .tv-fav-toggle {
+    height: 44px;
+  }
+}
+@media (hover: hover) {
+  .tv-fav-toggle:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+.tv-fav-toggle[aria-pressed="true"] {
+  border-color: rgb(245 158 11 / 0.4);
+  color: #fbbf24;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tv-fav-toggle {
+    transition: none;
   }
 }
