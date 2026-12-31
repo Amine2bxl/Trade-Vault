@@ -15,6 +15,8 @@
   --tv-tile-body-hover: linear-gradient(180deg, #16181c 0%, #0d0e11 100%);
   --tv-tile-body-press: linear-gradient(180deg, #090a0b 0%, #050506 100%);
   --tv-tile-active: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  --tv-tile-active-hover: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  --tv-tile-active-press: linear-gradient(180deg, #1e2024 0%, #111214 100%);
   --tv-tile-edge: rgb(255 255 255 / 0.08);
   --tv-tile-top: rgb(255 255 255 / 0.08);
   --tv-tile-shadow:
@@ -429,13 +431,13 @@
   gap: 6px;
   padding: 0 11px 0 9px;
   border: 1px solid var(--tv-tile-edge);
-  border-radius: 9px;
-  background: var(--tv-tile-body);
+  border-radius: 10px;
+  background: var(--tv-tile-active);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   color: #f4f4f5;
-  box-shadow: var(--tv-tile-shadow);
+  box-shadow: var(--tv-tile-active-shadow);
   transition:
     background-color 150ms var(--tv-ease),
     border-color 150ms var(--tv-ease),
@@ -443,9 +445,16 @@
 }
 .top-nav-cta:hover {
   border-color: rgb(255 255 255 / 0.14);
-  background: var(--tv-tile-active);
+  background: var(--tv-tile-active-hover);
   box-shadow: var(--tv-tile-active-shadow);
   translate: 0 -1px;
+}
+/* Même contour que « Export CSV » et le CTA de la vitrine (10 px) :
+   `argent.css` et `liquid-glass.css` imposaient 9 px à la barre. */
+html .top-nav .top-nav-cta,
+html .btn-primary.top-nav-cta {
+  border-radius: 10px;
+  box-shadow: var(--tv-tile-active-shadow);
 }
 @media (max-width: 639px) {
   .top-nav-cta {
@@ -708,8 +717,8 @@ html.tv-swap .app-main *::after {
   width: max-content;
 }
 
-/* Le bouton qui personnalise la barre : la même tuile sombre que la bascule
-   % / $ et que le CTA « Add trade ». */
+/* Le bouton qui personnalise la barre : la même tuile graphite que le « $ »
+   coché et que le CTA « Add trade ». */
 .top-nav-custom {
   position: relative;
   flex: none;
@@ -721,11 +730,11 @@ html.tv-swap .app-main *::after {
   place-items: center;
   padding: 0;
   border: 1px solid var(--tv-tile-edge);
-  border-radius: 9px;
-  background: var(--tv-tile-body);
+  border-radius: 10px;
+  background: var(--tv-tile-active);
   color: #f4f4f5;
   cursor: pointer;
-  box-shadow: var(--tv-tile-shadow);
+  box-shadow: var(--tv-tile-active-shadow);
   transition:
     background-color 150ms var(--tv-ease),
     border-color 150ms var(--tv-ease),
@@ -734,7 +743,7 @@ html.tv-swap .app-main *::after {
 .top-nav-customize:hover,
 .top-nav-customize[aria-expanded="true"] {
   border-color: rgb(255 255 255 / 0.14);
-  background: var(--tv-tile-active);
+  background: var(--tv-tile-active-hover);
   box-shadow: var(--tv-tile-active-shadow);
   translate: 0 -1px;
 }
@@ -925,57 +934,60 @@ html.tv-swap .app-main *::after {
 }
 
 /* ── LE DOCK, LE BOUTON JARVIS, LE « + » DU TÉLÉPHONE ET LES CTA ──────────
-   Même matière que la bascule % / $ (`--tv-tile-*` ci-dessus). Ces règles
-   vivent ici, chargées après `TopNavDock.css`, `instrument.css` et
-   `button-liquid.css` : elles remplacent les anciennes tuiles graphite
-   (#24262b → #15161a) sans toucher aux autres feuilles. L'entrée active du
-   dock (`.tv-dock-pill`) et le petit CTA d'un panneau prennent le cran
-   graphite, comme le segment coché de la bascule. */
+   Même matière que le « $ » coché de la bascule et que le CTA de la
+   vitrine : la tuile graphite `#24262b → #15161a` (`--tv-tile-active`),
+   filet de blanc à 8 %, arête haute à 13 %, ombre courte. Ces règles vivent
+   ici, chargées après `TopNavDock.css`, `instrument.css` et
+   `button-liquid.css` : le dock (île du haut à droite), sa pastille active
+   et le mini CTA d'un panneau suivent exactement la même tuile que
+   « Add trade », sans changer de famille. */
 html .top-nav .top-nav-tools .top-nav-tool-phone {
   border: 1px solid var(--tv-tile-edge);
-  background: var(--tv-tile-body);
+  background: var(--tv-tile-active);
   color: var(--tv-text-primary);
-  box-shadow: var(--tv-tile-shadow);
+  box-shadow: var(--tv-tile-active-shadow);
 }
 html .tv-dock-frame {
-  border: 1px solid var(--tv-tile-edge);
-  background: var(--tv-tile-body);
-  box-shadow: var(--tv-tile-shadow);
-}
-html .tv-dock-pill {
   border: 1px solid var(--tv-tile-edge);
   background: var(--tv-tile-active);
   box-shadow: var(--tv-tile-active-shadow);
 }
+html .tv-dock-pill {
+  border: 1px solid rgb(255 255 255 / 0.11);
+  background: linear-gradient(180deg, #2d3036 0%, #1d1f24 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.14),
+    0 2px 5px -2px rgb(0 0 0 / 0.6);
+}
 html .tv-dk-pillbtn {
   border: 1px solid var(--tv-tile-edge);
-  background: var(--tv-tile-body);
-  box-shadow: var(--tv-tile-shadow);
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
 }
 /* Quand la page porte déjà sa propre action principale, le CTA de la barre
    s'efface : même tuile, encre grise (règle de `instrument.css`). */
 @media (min-width: 768px) {
   body:has(.app-main .btn-primary:not(:disabled)) .top-nav-cta {
-    background: var(--tv-tile-body) !important;
+    background: var(--tv-tile-active) !important;
     border-color: var(--tv-tile-edge) !important;
     color: var(--tv-text-secondary) !important;
-    box-shadow: var(--tv-tile-shadow) !important;
+    box-shadow: var(--tv-tile-active-shadow) !important;
   }
 }
 /* Le « + » de la barre du bas (téléphone) et l'action unique de l'accueil. */
 html body .bottom-nav-add {
   border: 1px solid var(--tv-tile-edge);
-  background: var(--tv-tile-body);
+  background: var(--tv-tile-active);
   color: #f4f4f5;
-  box-shadow: var(--tv-tile-shadow);
+  box-shadow: var(--tv-tile-active-shadow);
 }
 html .onb-cta.tv-accent-fill {
   border: 1px solid var(--tv-tile-edge);
-  background: var(--tv-tile-body);
-  box-shadow: var(--tv-tile-shadow);
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
 }
 html .onb-cta.tv-accent-fill:hover {
-  background: var(--tv-tile-body-hover);
+  background: var(--tv-tile-active-hover);
   box-shadow: var(--tv-tile-active-shadow);
 }
 
