@@ -27,7 +27,7 @@ export interface OdometerProps {
   digits?: number;
   /** Afficher les séparateurs de milliers (par défaut true). */
   group?: boolean;
-  /** Caractère des milliers (espace fine insécable par défaut). */
+  /** Caractère des milliers (virgule par défaut, ponctuation en-US du produit). */
   groupSeparator?: string;
   className?: string;
   /** Nom lu par les lecteurs d'écran ; par défaut la valeur seule. */
@@ -432,7 +432,7 @@ export function Odometer({
   value,
   digits = 1,
   group = true,
-  groupSeparator = "\u202f",
+  groupSeparator = ",",
   className,
   ariaLabel,
 }: OdometerProps) {

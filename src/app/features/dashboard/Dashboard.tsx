@@ -46,7 +46,7 @@ import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/uti
 import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
-import { PageContainer, RollingFigure, Odometer, ActionButton, density } from "@/shared/ui";
+import { PageContainer, Odometer, ActionButton, density } from "@/shared/ui";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { DeferredFallback } from "@/app/shell/PageTransition";
 import { cn } from "@/shared/ui/cn";
@@ -530,8 +530,9 @@ export default function Dashboard({
                       gain ? "text-emerald-400" : "text-red-400",
                     )}
                   >
-                    {/* Le compteur Lucid : le P&L roule quand un trade le change. */}
-                    <RollingFigure value={formatPnl(stats.totalPnl)} />
+                    {/* Le P&L héros roule aussi sur l'Odometer, avec la même
+                        ponctuation que `formatPnl` (virgule des milliers). */}
+                    <Odometer value={formatPnl(stats.totalPnl)} digits={7} />
                   </span>
                   {/* Ce que le chiffre couvre, en mots : la période et
                     l'échantillon. Un P&L sans sa fenêtre ne se lit pas. */}

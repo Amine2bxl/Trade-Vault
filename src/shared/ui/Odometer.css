@@ -46,6 +46,7 @@
 .tv-odo-pre {
   margin-right: 0.04em;
   color: var(--tv-text-muted);
+  white-space: pre;
 }
 .tv-odo-suf {
   white-space: pre;

@@ -22,10 +22,24 @@
   text-align: center;
 }
 .dash-hero-figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-size: var(--tv-t-display);
   font-weight: 700;
   line-height: 1.05;
   letter-spacing: -0.02em;
+}
+/* Le signe et la devise gardent la couleur du P&L (vert ou rouge). Sur
+   ordinateur, le tambour est un peu moins haut pour que le tableau tienne
+   sans défilement sous le héros. */
+.dash-hero-figure .tv-odo-pre {
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  .dash-hero-figure .tv-odo {
+    height: 1.2em;
+  }
 }
 @media (max-width: 380px) {
   .dash-hero-figure {
@@ -507,7 +521,7 @@
    l'equity, dans les mêmes proportions - chiffre 38, disques 46. */
 @media (min-width: 1024px) {
   .dash-hero {
-    gap: 6px;
+    gap: 4px;
     padding-bottom: 14px;
   }
   .dash-hero .tv-account-pill {
@@ -551,6 +565,13 @@
 html.tv-app .dash-hero {
   gap: 6px;
   padding: 0 0 12px;
+}
+@media (min-width: 1024px) {
+  /* Le P&L héros roule sur l'Odometer : on resserre les écarts de 2 px pour
+     garder exactement la même hauteur de héros qu'avec l'ancien chiffre. */
+  html.tv-app .dash-hero {
+    gap: 4px;
+  }
 }
 html.tv-app .dash-hero-actions {
   margin-top: 4px;

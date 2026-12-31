@@ -58,6 +58,23 @@ describe("Odometer — lecture des valeurs du dashboard", () => {
     expect(p.scaled).toBe(231);
   });
 
+  test("P&L héros : +$2,457.50 garde +$ en préfixe et la virgule des milliers", () => {
+    const plus = parseOdometerValue("+$2,457.50", 7);
+    expect(plus.prefix).toBe("+$");
+    expect(plus.suffix).toBe("");
+    expect(plus.integerDigits).toBe("2457");
+    expect(plus.fractionDigits).toBe("50");
+    expect(plus.decimalSeparator).toBe(".");
+    expect(plus.scaled).toBe(245750);
+    expect(plus.integerColumns).toBe(7);
+
+    const moins = parseOdometerValue("-$215.00", 7);
+    expect(moins.prefix).toBe("-$");
+    expect(moins.integerDigits).toBe("215");
+    expect(moins.fractionDigits).toBe("00");
+    expect(moins.scaled).toBe(21500);
+  });
+
   test("tiret seul : aucun chiffre, affichage statique", () => {
     const p = parseOdometerValue("-", 3);
     expect(p.hasNumber).toBe(false);
