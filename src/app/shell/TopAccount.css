@@ -3,6 +3,28 @@
    centre, outils + CTA fin + compte à droite. Complète `styles.css` sans le
    réécrire : les règles ci-dessous gagnent par spécificité. */
 
+/* ── LA MATIÈRE DE LA BARRE (2026-12-31) - celle de la bascule % / $ ──────
+   Un dégradé sombre (#0d0e10 → #08090a), un filet de blanc à 8 %, une arête
+   haute à 8 %, une ombre courte. La bascule % / $ en est l'origine ; la
+   barre du haut (pilules, personnalisation), le dock et les CTA la
+   partagent (`button-liquid.css` les lit aussi, avec les mêmes valeurs en
+   repli pour la vitrine). L'élément actif monte d'un cran, en graphite
+   #24262b → #15161a : c'est le « $ » coché de la bascule. */
+:root:root {
+  --tv-tile-body: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  --tv-tile-body-hover: linear-gradient(180deg, #16181c 0%, #0d0e11 100%);
+  --tv-tile-body-press: linear-gradient(180deg, #090a0b 0%, #050506 100%);
+  --tv-tile-active: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  --tv-tile-edge: rgb(255 255 255 / 0.08);
+  --tv-tile-top: rgb(255 255 255 / 0.08);
+  --tv-tile-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  --tv-tile-active-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+
 @media (min-width: 1024px) {
   .top-nav .top-nav-wrap {
     display: grid;
@@ -42,12 +64,10 @@
   align-items: center;
   gap: 2px;
   padding: 3px;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid var(--tv-tile-edge);
   border-radius: 999px;
-  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  background: var(--tv-tile-body);
+  box-shadow: var(--tv-tile-shadow);
 }
 .top-nav-scope-btn {
   display: grid;
@@ -68,11 +88,9 @@
   color: var(--tv-text-primary);
 }
 .top-nav-scope-btn[aria-checked="true"] {
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  background: var(--tv-tile-active);
   color: #f4f4f5;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  box-shadow: var(--tv-tile-active-shadow);
 }
 @media (max-width: 767px) {
   .top-nav-scope {
@@ -410,16 +428,14 @@
   align-items: center;
   gap: 6px;
   padding: 0 11px 0 9px;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid var(--tv-tile-edge);
   border-radius: 9px;
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  background: var(--tv-tile-body);
   font-size: 12px;
   font-weight: 600;
   white-space: nowrap;
   color: #f4f4f5;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  box-shadow: var(--tv-tile-shadow);
   transition:
     background-color 150ms var(--tv-ease),
     border-color 150ms var(--tv-ease),
@@ -427,7 +443,8 @@
 }
 .top-nav-cta:hover {
   border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
   translate: 0 -1px;
 }
 @media (max-width: 639px) {
@@ -646,13 +663,16 @@ html.tv-swap .app-main *::after {
   }
 }
 
-/* ══ LA BARRE DE L'APP - la barre de la vitrine, reprise ══════════════════
-   Mêmes pilules que la vitrine (PillNav : remplissage qui monte au survol,
-   point qui glisse vers la page active, entrée en cascade), même tuile
-   graphite que les CTA « Add trade » / « Log in » (dégradé #24262b →
-   #15161a, filet 8 %, arête haute 13 %), et la même jauge de lecture au bas
-   de la barre. Les pilules défilent horizontalement quand elles dépassent :
-   toutes les pages de TradeVault vivent dans la barre par défaut. */
+/* ══ LA BARRE DE L'APP - UNE SEULE MATIÈRE (2026-12-31) ══════════════════
+   La barre du haut emprunte la matière de la bascule % / $ : dégradé sombre
+   #0d0e10 → #08090a, filet de blanc à 8 %, arête haute 8 % (`--tv-tile-*`,
+   ci-dessus). Les pilules (PillNav : remplissage qui monte au survol, point
+   qui glisse vers la page active, entrée en cascade), le bouton de
+   personnalisation, le dock et le CTA « Add trade » sont ce même bloc ; le
+   segment actif (page ouverte, option cochée) monte d'un cran en graphite
+   #24262b → #15161a, comme le « $ » coché de la bascule. Les pilules
+   défilent horizontalement quand elles dépassent, et la jauge de lecture
+   reste au bas de la barre. */
 .top-nav {
   position: relative;
 }
@@ -688,7 +708,8 @@ html.tv-swap .app-main *::after {
   width: max-content;
 }
 
-/* Le bouton qui personnalise la barre : la tuile exacte du CTA « Add trade ». */
+/* Le bouton qui personnalise la barre : la même tuile sombre que la bascule
+   % / $ et que le CTA « Add trade ». */
 .top-nav-custom {
   position: relative;
   flex: none;
@@ -699,14 +720,12 @@ html.tv-swap .app-main *::after {
   height: 30px;
   place-items: center;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / 0.08);
+  border: 1px solid var(--tv-tile-edge);
   border-radius: 9px;
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  background: var(--tv-tile-body);
   color: #f4f4f5;
   cursor: pointer;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  box-shadow: var(--tv-tile-shadow);
   transition:
     background-color 150ms var(--tv-ease),
     border-color 150ms var(--tv-ease),
@@ -715,8 +734,18 @@ html.tv-swap .app-main *::after {
 .top-nav-customize:hover,
 .top-nav-customize[aria-expanded="true"] {
   border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
   translate: 0 -1px;
+}
+
+/* La page ouverte est le segment allumé de la bascule % / $ : le même
+   graphite clair, la même arête. Au repos, chaque pilule est la tuile sombre
+   de la bascule ; le survol garde son remplissage blanc de la vitrine. */
+.top-nav-pills .pill-nav__item[aria-current="page"] {
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
+  color: #f4f4f5;
 }
 .top-nav-customize:focus-visible {
   outline: 2px solid rgb(244 244 245 / 0.55);
@@ -893,4 +922,59 @@ html.tv-swap .app-main *::after {
   .top-nav-jauge-fil {
     transition: transform 120ms linear;
   }
+}
+
+/* ── LE DOCK, LE BOUTON JARVIS, LE « + » DU TÉLÉPHONE ET LES CTA ──────────
+   Même matière que la bascule % / $ (`--tv-tile-*` ci-dessus). Ces règles
+   vivent ici, chargées après `TopNavDock.css`, `instrument.css` et
+   `button-liquid.css` : elles remplacent les anciennes tuiles graphite
+   (#24262b → #15161a) sans toucher aux autres feuilles. L'entrée active du
+   dock (`.tv-dock-pill`) et le petit CTA d'un panneau prennent le cran
+   graphite, comme le segment coché de la bascule. */
+html .top-nav .top-nav-tools .top-nav-tool-phone {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-body);
+  color: var(--tv-text-primary);
+  box-shadow: var(--tv-tile-shadow);
+}
+html .tv-dock-frame {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-body);
+  box-shadow: var(--tv-tile-shadow);
+}
+html .tv-dock-pill {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-active);
+  box-shadow: var(--tv-tile-active-shadow);
+}
+html .tv-dk-pillbtn {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-body);
+  box-shadow: var(--tv-tile-shadow);
+}
+/* Quand la page porte déjà sa propre action principale, le CTA de la barre
+   s'efface : même tuile, encre grise (règle de `instrument.css`). */
+@media (min-width: 768px) {
+  body:has(.app-main .btn-primary:not(:disabled)) .top-nav-cta {
+    background: var(--tv-tile-body) !important;
+    border-color: var(--tv-tile-edge) !important;
+    color: var(--tv-text-secondary) !important;
+    box-shadow: var(--tv-tile-shadow) !important;
+  }
+}
+/* Le « + » de la barre du bas (téléphone) et l'action unique de l'accueil. */
+html body .bottom-nav-add {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-body);
+  color: #f4f4f5;
+  box-shadow: var(--tv-tile-shadow);
+}
+html .onb-cta.tv-accent-fill {
+  border: 1px solid var(--tv-tile-edge);
+  background: var(--tv-tile-body);
+  box-shadow: var(--tv-tile-shadow);
+}
+html .onb-cta.tv-accent-fill:hover {
+  background: var(--tv-tile-body-hover);
+  box-shadow: var(--tv-tile-active-shadow);
 }
