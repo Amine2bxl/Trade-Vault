@@ -45,6 +45,15 @@ const APP_PILL_STYLE = {
   ...PILL_NAV_STYLE,
   "--pn-tile": "var(--tv-tile-body)",
   "--pn-tile-rim": "var(--tv-tile-shadow)",
+  // Les trois états rapprochés (voir `TopAccount.css`) : le survol est un
+  // voile blanc (10 % → 5 %), pas le blanc plein à encre noire de la vitrine.
+  // Ces variables sont posées en style en ligne par PillNav : elles passent
+  // ici, pas par une règle CSS, sinon le thème sombre les écrase.
+  "--pn-pill": "linear-gradient(180deg, rgb(255 255 255 / 0.1) 0%, rgb(255 255 255 / 0.05) 100%)",
+  "--pn-pill-ink": "#f4f4f5",
+  "--pn-pill-shadow": "inset 0 1px 0 rgb(255 255 255 / 0.12)",
+  "--pn-dot": "#f4f4f5",
+  "--pn-ring": "rgb(244 244 245 / 0.45)",
 } as CSSProperties;
 
 /* LA BARRE DU HAUT - la barre de la vitrine, dans l'app.
@@ -59,6 +68,69 @@ const APP_PILL_STYLE = {
    stockage local garde la sélection (`tv:nav-pages`) ; sans sélection, la
    barre montre toutes les pages d'app. Une jauge d'argent au bas de la barre
    suit la lecture de la page, comme sur la vitrine. */
+/* LA BASCULE ÉLASTIQUE ENTRE DEUX PAGES (2026-12-31).
+   Au clic sur une pilule, l'ancienne page sort et la nouvelle entre dans le
+   sens du déplacement dans la barre (vers la droite : elle arrive de la
+   droite ; vers la gauche : l'inverse), avec un fin dépassement élastique.
+   View Transitions capture l'ancienne page avant le changement et la nouvelle
+   quand elle est posée : la promesse ne se résout que lorsque le DOM porte
+   `data-tv-page` de la page d'arrivée (ou après 600 ms, pour ne jamais
+   rester bloqué). Sans View Transitions ou en mouvement réduit, la navigation
+   reste celle d'avant (`PageTransition`). Rend `false` si la bascule n'a pas
+   démarré : l'appelant navigue alors normalement. */
+let switchRunning = false;
+type ViewTransitionDocument = Document & {
+  startViewTransition?: (update: () => Promise<void> | void) => { finished: Promise<void> };
+};
+function startElasticSwitch(next: Page, current: Page, setPage: (p: Page) => void): boolean {
+  if (typeof document === "undefined") return false;
+  const doc = document as ViewTransitionDocument;
+  if (typeof doc.startViewTransition !== "function" || switchRunning) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  const root = document.documentElement;
+  const from = ALL_NAV_PAGES.indexOf(current);
+  const to = ALL_NAV_PAGES.indexOf(next);
+  root.dataset.navDir = from >= 0 && to >= 0 && to < from ? "prev" : "next";
+  root.dataset.vt = "1";
+  switchRunning = true;
+  const marker = `[data-tv-page="${next}"]`;
+  const vt = doc.startViewTransition(
+    () =>
+      new Promise<void>((resolve) => {
+        setPage(next);
+        let obs: MutationObserver | null = null;
+        let timer = 0;
+        const done = () => {
+          obs?.disconnect();
+          window.clearTimeout(timer);
+          resolve();
+        };
+        if (document.querySelector(marker)) {
+          done();
+          return;
+        }
+        obs = new MutationObserver(() => {
+          if (document.querySelector(marker)) done();
+        });
+        obs.observe(document.body, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["data-tv-page"],
+        });
+        timer = window.setTimeout(done, 600);
+      }),
+  );
+  vt.finished
+    .catch(() => {})
+    .finally(() => {
+      switchRunning = false;
+      delete root.dataset.vt;
+      delete root.dataset.navDir;
+    });
+  return true;
+}
+
 export default memo(function TopNav({ page, setPage }: TopNavProps) {
   const { t } = useT();
   const unit = useMoneyUnit();
@@ -123,6 +195,8 @@ export default memo(function TopNav({ page, setPage }: TopNavProps) {
 
   const pick = (p: Page) => {
     preloadPage(p);
+    // Même page : rien à basculer, rien à rejouer.
+    if (p !== page && startElasticSwitch(p, page, setPage)) return;
     setPage(p);
   };
 
