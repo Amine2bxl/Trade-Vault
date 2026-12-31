@@ -1,0 +1,139 @@
+/*
+ * L'INTRO — le sigle TradeVault se liquéfie puis se pose sur place.
+ *
+ * Fond plein `#050607` (le fond de l'app), une lueur très douce derrière la
+ * marque, aucun filtre plein écran. La matière 3D est un canevas WebGL
+ * (`IntroLiquidMark`) qui s'efface pendant que le sigle vectoriel apparaît au
+ * même endroit et à la même taille : pas de zoom, pas de déplacement.
+ * La barre de progression est fine, déterminée par le vrai chargement.
+ */
+
+.tv-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #050607;
+  color: #f2f4f5;
+  pointer-events: auto;
+}
+.tv-intro--leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 360ms ease;
+}
+
+.tv-intro__glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(38vmin 38vmin at 50% 46%, rgb(49 214 138 / 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+.tv-intro__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.tv-intro__mark {
+  position: relative;
+  width: clamp(190px, 30vmin, 280px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.tv-intro__liquid,
+.tv-intro__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Le canevas règle lui-même son opacité selon l'horloge de l'intro (fonte en
+   fin de morphing), pour rester synchrone avec le sigle même après un
+   remontage du composant. */
+.tv-intro__liquid {
+  opacity: 1;
+}
+
+.tv-intro__logo {
+  opacity: 0;
+  animation: tv-intro-logo-in 1800ms linear both;
+}
+
+@keyframes tv-intro-logo-in {
+  0%,
+  66% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.tv-intro__word {
+  margin-top: 18px;
+  font-size: 1.05rem;
+  color: #fff;
+}
+
+.tv-intro__progress {
+  margin-top: 22px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tv-intro__track {
+  position: relative;
+  width: clamp(180px, 26vmin, 240px);
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.12);
+  overflow: hidden;
+}
+
+.tv-intro__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #1fb574, #31d68a 45%, #7ffdd4);
+  transform-origin: left center;
+  transition: transform 220ms cubic-bezier(0.33, 1, 0.68, 1);
+}
+
+.tv-intro__pct {
+  min-width: 38px;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.tv-intro__msg {
+  margin-top: 14px;
+  min-height: 1em;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.42);
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-intro--leaving {
+    transition: none;
+  }
+  .tv-intro__liquid {
+    display: none;
+  }
+  .tv-intro__logo {
+    opacity: 1;
+    animation: none;
+  }
+}

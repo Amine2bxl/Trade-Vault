@@ -20,7 +20,7 @@
  */
 
 import { lazyPage } from "@/shared/lazy-page";
-import type { Page } from "../types";
+import { PAGES, type Page } from "../types";
 
 // Un import dynamique par page. Le registre de modules ESM déduplique : appeler
 // deux fois le même loader ne télécharge qu'une fois.
@@ -114,8 +114,41 @@ export function preloadPage(page: Page): void {
 /**
  * Pages préchargées après le premier rendu, quand le navigateur est libre.
  *
- * Les destinations les plus fréquentes depuis le tableau de bord. On ne
- * précharge PAS tout : cela remettrait au démarrage le coût qu'on vient d'en
- * retirer. Les autres pages restent couvertes par le préchargement au survol.
+ * Les destinations les plus fréquentes depuis le tableau de bord.
  */
 export const LIKELY_NEXT_PAGES: Page[] = ["journal", "analytics", "inbox", "mistakes", "calendar"];
+
+/**
+ * PRÉCHARGEMENT DE TOUTES LES PAGES — ce que l'intro attend réellement.
+ *
+ * `dashboard` vit dans le chunk principal : il n'y a rien à télécharger pour
+ * lui. Chaque autre page est demandée en parallèle ; `onProgress(done, total)`
+ * est appelé à chaque morceau posé, ce qui pilote la barre de l'intro. Un
+ * échec (hors ligne, chunk périmé) est compté comme « réglé » pour ne jamais
+ * bloquer l'entrée : le clic réessaiera et le garde de chunk périmé rechargera.
+ */
+export function preloadAllPages(onProgress?: (done: number, total: number) => void): Promise<void> {
+  const pages = PAGES.filter((page) => page !== "dashboard");
+  const total = pages.length;
+  let done = 0;
+  onProgress?.(0, total);
+  const settled = () => {
+    done += 1;
+    onProgress?.(done, total);
+  };
+  return Promise.all(
+    pages.map((page) => {
+      const loader = LOADERS[page];
+      if (!loader) {
+        settled();
+        return Promise.resolve();
+      }
+      started.add(page);
+      return loader()
+        .catch(() => {
+          started.delete(page);
+        })
+        .then(settled);
+    }),
+  ).then(() => undefined);
+}
