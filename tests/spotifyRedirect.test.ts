@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { resolveSpotifyRedirectUri } from "../src/app/shell/spotify";
+import { resolveSpotifyRedirectUri, spotifyHasPlaybackScope } from "../src/app/shell/spotify";
 
 /**
  * Le retour OAuth Spotify doit rester sur l'origine qui a lancé la connexion :
@@ -12,9 +12,9 @@ describe("URI de redirection Spotify", () => {
   const preview = "https://tradevault-git-ma-branche-amine-nq.vercel.app";
   const prod = "https://tradevault.be";
 
-  test("sans variable : origine courante + /settings", () => {
-    expect(resolveSpotifyRedirectUri(preview, "")).toBe(`${preview}/settings`);
-    expect(resolveSpotifyRedirectUri(preview, undefined)).toBe(`${preview}/settings`);
+  test("sans variable : origine courante + /spotify/callback", () => {
+    expect(resolveSpotifyRedirectUri(preview, "")).toBe(`${preview}/spotify/callback`);
+    expect(resolveSpotifyRedirectUri(preview, undefined)).toBe(`${preview}/spotify/callback`);
   });
 
   test("une variable sur la même origine est conservée", () => {
@@ -25,21 +25,38 @@ describe("URI de redirection Spotify", () => {
 
   test("une variable vers un autre site est ignorée", () => {
     expect(resolveSpotifyRedirectUri(preview, "http://127.0.0.1:8080/settings")).toBe(
-      `${preview}/settings`,
+      `${preview}/spotify/callback`,
     );
-    expect(resolveSpotifyRedirectUri(preview, `${prod}/settings`)).toBe(`${preview}/settings`);
+    expect(resolveSpotifyRedirectUri(preview, `${prod}/settings`)).toBe(
+      `${preview}/spotify/callback`,
+    );
     expect(resolveSpotifyRedirectUri(prod, "http://localhost:8080/settings")).toBe(
-      `${prod}/settings`,
+      `${prod}/spotify/callback`,
     );
-    expect(resolveSpotifyRedirectUri(preview, "valeur illisible")).toBe(`${preview}/settings`);
+    expect(resolveSpotifyRedirectUri(preview, "valeur illisible")).toBe(
+      `${preview}/spotify/callback`,
+    );
   });
 
   test("local garde son origine", () => {
     expect(resolveSpotifyRedirectUri("http://127.0.0.1:8080", "")).toBe(
-      "http://127.0.0.1:8080/settings",
+      "http://127.0.0.1:8080/spotify/callback",
     );
     expect(resolveSpotifyRedirectUri("http://localhost:5173", `${prod}/settings`)).toBe(
-      "http://localhost:5173/settings",
+      "http://localhost:5173/spotify/callback",
     );
+  });
+
+  test("un ancien retour /settings reste accepté sur la même origine", () => {
+    expect(resolveSpotifyRedirectUri(prod, `${prod}/settings`)).toBe(`${prod}/settings`);
+  });
+
+  test("les droits de lecture navigateur sont exigés", () => {
+    expect(
+      spotifyHasPlaybackScope("streaming user-modify-playback-state user-read-playback-state"),
+    ).toBe(true);
+    expect(spotifyHasPlaybackScope("user-read-private user-library-read")).toBe(false);
+    expect(spotifyHasPlaybackScope("streaming")).toBe(false);
+    expect(spotifyHasPlaybackScope("")).toBe(false);
   });
 });

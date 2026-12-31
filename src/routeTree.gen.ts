@@ -27,6 +27,7 @@ import { Route as DevCronsRouteImport } from './routes/dev.crons'
 import { Route as DevGrowthRouteImport } from './routes/dev.growth'
 import { Route as DevUiRouteImport } from './routes/dev.ui'
 import { Route as FrCoutErreursRouteImport } from './routes/fr_.cout-erreurs'
+import { Route as SpotifyCallbackRouteImport } from './routes/spotify.callback'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -118,6 +119,11 @@ const FrCoutErreursRoute = FrCoutErreursRouteImport.update({
   path: '/fr/cout-erreurs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SpotifyCallbackRoute = SpotifyCallbackRouteImport.update({
+  id: '/spotify/callback',
+  path: '/spotify/callback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -138,6 +144,7 @@ export interface FileRoutesByFullPath {
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
   '/fr/cout-erreurs': typeof FrCoutErreursRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
   '/fr/cout-erreurs': typeof FrCoutErreursRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/dev/growth': typeof DevGrowthRoute
   '/dev/ui': typeof DevUiRoute
   '/fr_/cout-erreurs': typeof FrCoutErreursRoute
+  '/spotify/callback': typeof SpotifyCallbackRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/dev/growth'
     | '/dev/ui'
     | '/fr/cout-erreurs'
+    | '/spotify/callback'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/dev/growth'
     | '/dev/ui'
     | '/fr/cout-erreurs'
+    | '/spotify/callback'
   id:
     | '__root__'
     | '/'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/dev/growth'
     | '/dev/ui'
     | '/fr_/cout-erreurs'
+    | '/spotify/callback'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -262,6 +274,7 @@ export interface RootRouteChildren {
   DevGrowthRoute: typeof DevGrowthRoute
   DevUiRoute: typeof DevUiRoute
   FrCoutErreursRoute: typeof FrCoutErreursRoute
+  SpotifyCallbackRoute: typeof SpotifyCallbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -392,6 +405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FrCoutErreursRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/spotify/callback': {
+      id: '/spotify/callback'
+      path: '/spotify/callback'
+      fullPath: '/spotify/callback'
+      preLoaderRoute: typeof SpotifyCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -414,6 +434,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevGrowthRoute: DevGrowthRoute,
   DevUiRoute: DevUiRoute,
   FrCoutErreursRoute: FrCoutErreursRoute,
+  SpotifyCallbackRoute: SpotifyCallbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

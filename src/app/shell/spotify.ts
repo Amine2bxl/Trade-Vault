@@ -6,18 +6,19 @@ import type { DockTrack } from "./dockMusic";
  *
  * Prérequis : une application Spotify Developer avec le Client ID dans
  * `VITE_SPOTIFY_CLIENT_ID` et l'URL de redirection exacte
- * `${window.location.origin}/settings` déclarée dans le tableau de bord
- * Spotify. Le retour doit rester sur l'origine qui lance la connexion : le
- * vérificateur PKCE et l'état vivent dans son `sessionStorage`. Un
+ * `${window.location.origin}/spotify/callback` déclarée dans le tableau de
+ * bord Spotify. Le retour doit rester sur l'origine qui lance la connexion :
+ * le vérificateur PKCE et l'état vivent dans son `sessionStorage`. Un
  * `VITE_SPOTIFY_REDIRECT_URI` pointant vers un autre site (localhost en
  * production, domaine de production sur une préversion Vercel) est ignoré.
  * Le Client ID est public par nature ; aucun client secret n'est utilisé.
  *
  * Une fois connecté : le profil, les titres préférés (top + écoutés
- * récemment + titres enregistrés) et la recherche passent par l'API Web
- * Spotify ; la lecture se fait par le lecteur officiel intégré (Embed IFrame
- * API), donc avec le compte Spotify de l'utilisateur — sans clé serveur ni
- * SDK Premium. L'historique local du dock reste alimenté par les écoutes.
+ * récemment + titres enregistrés), les albums et la recherche passent par
+ * l'API Web Spotify. La lecture complète se fait dans le navigateur par le
+ * Web Playback SDK officiel (compte Premium), avec repli sur le lecteur
+ * officiel intégré (Embed IFrame API) quand le SDK n'est pas disponible.
+ * L'historique local du dock reste alimenté par les écoutes.
  */
 
 const ENV_CLIENT_ID = String(import.meta.env.VITE_SPOTIFY_CLIENT_ID ?? "").trim();
@@ -25,14 +26,33 @@ const CLIENT_ID_KEY = "tv:spotify-client-id";
 const AUTH_KEY = "tv:spotify-auth";
 const VERIFIER_KEY = "tv:spotify-verifier";
 const STATE_KEY = "tv:spotify-state";
-const SCOPES = [
+
+export const SPOTIFY_SCOPES = [
   "user-read-private",
   "user-read-email",
   "user-library-read",
   "user-top-read",
   "user-read-recently-played",
   "playlist-read-private",
-].join(" ");
+  // Lecture complète dans le navigateur (Web Playback SDK).
+  "streaming",
+  "user-modify-playback-state",
+  "user-read-playback-state",
+  "user-read-currently-playing",
+] as const;
+const SCOPES = SPOTIFY_SCOPES.join(" ");
+const PLAYBACK_SCOPES = [
+  "streaming",
+  "user-modify-playback-state",
+  "user-read-playback-state",
+] as const;
+
+/** Vrai si le jeton accordé porte les droits de lecture dans le navigateur. */
+export function spotifyHasPlaybackScope(scope?: string): boolean {
+  if (!scope) return false;
+  const granted = new Set(scope.split(/\s+/).filter(Boolean));
+  return PLAYBACK_SCOPES.every((s) => granted.has(s));
+}
 
 /** Client ID Spotify : saisi dans le dock (localStorage) ou fourni au build. */
 export function getSpotifyClientId(): string {
@@ -72,23 +92,27 @@ export function spotifyConfigured(): boolean {
  * (localhost ou domaine de production depuis une préversion Vercel) renvoie
  * donc le retour sur une autre application, sans état ni vérificateur : la
  * connexion échoue. On ne garde la valeur d'environnement que si elle partage
- * l'origine courante ; sinon on revient sur `${origine}/settings`.
+ * l'origine courante ; sinon on revient sur `${origine}/spotify/callback`.
  */
+export const SPOTIFY_CALLBACK_PATH = "/spotify/callback";
+
 export function resolveSpotifyRedirectUri(currentOrigin: string, configured?: string): string {
   const origin = currentOrigin.trim().replace(/\/+$/, "");
   const env = (configured ?? "").trim();
+  const fallback = `${origin}${SPOTIFY_CALLBACK_PATH}`;
   if (!origin) return env;
-  if (!env) return `${origin}/settings`;
+  if (!env) return fallback;
   const absolute = /^[a-z][a-z0-9+.-]*:\/\//i.test(env);
-  if (!absolute && !env.startsWith("/")) return `${origin}/settings`;
+  if (!absolute && !env.startsWith("/")) return fallback;
   try {
     const url = new URL(env, origin);
     const current = new URL(origin);
-    if (url.origin === current.origin) return `${url.origin}${url.pathname || "/settings"}`;
+    if (url.origin === current.origin)
+      return `${url.origin}${url.pathname || SPOTIFY_CALLBACK_PATH}`;
   } catch {
     /* valeur illisible : origine courante */
   }
-  return `${origin}/settings`;
+  return fallback;
 }
 
 export function spotifyRedirectUri(): string {
@@ -248,7 +272,6 @@ export async function completeSpotifyAuth(): Promise<string | null> {
   } catch {
     /* privé */
   }
-  if (!savedState) return null;
   if (error) {
     try {
       sessionStorage.removeItem(STATE_KEY);
@@ -259,6 +282,7 @@ export async function completeSpotifyAuth(): Promise<string | null> {
     cleanCallbackUrl();
     return error;
   }
+  if (!savedState) return null;
   if (!code || !returnedState || returnedState !== savedState || !verifier) return null;
   try {
     sessionStorage.removeItem(STATE_KEY);
@@ -301,52 +325,100 @@ export async function completeSpotifyAuth(): Promise<string | null> {
   }
 }
 
+let refreshPromise: Promise<string> | null = null;
+
 async function refreshAccessToken(): Promise<string> {
+  if (refreshPromise) return refreshPromise;
+  const current = auth;
   const clientId = getSpotifyClientId();
   if (!clientId) throw new Error("spotify_not_configured");
-  if (!auth?.refreshToken) throw new Error("spotify_not_connected");
-  const body = new URLSearchParams({
-    client_id: clientId,
-    grant_type: "refresh_token",
-    refresh_token: auth.refreshToken,
+  if (!current?.refreshToken) throw new Error("spotify_not_connected");
+  refreshPromise = (async () => {
+    const body = new URLSearchParams({
+      client_id: clientId,
+      grant_type: "refresh_token",
+      refresh_token: current.refreshToken,
+    });
+    const res = await fetch("https://accounts.spotify.com/api/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body,
+    });
+    if (!res.ok) throw new Error(`spotify_refresh_${res.status}`);
+    const data = (await res.json()) as {
+      access_token?: string;
+      refresh_token?: string;
+      expires_in?: number;
+      scope?: string;
+    };
+    if (!data.access_token) throw new Error("spotify_refresh_empty");
+    const next: SpotifyAuth = {
+      accessToken: data.access_token,
+      refreshToken: data.refresh_token ?? current.refreshToken,
+      expiresAt: Date.now() + (data.expires_in ?? 3600) * 1000,
+      scope: data.scope ?? current.scope,
+    };
+    setAuth(next);
+    return next.accessToken;
+  })().finally(() => {
+    refreshPromise = null;
   });
-  const res = await fetch("https://accounts.spotify.com/api/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  if (!res.ok) throw new Error(`spotify_refresh_${res.status}`);
-  const data = (await res.json()) as {
-    access_token?: string;
-    refresh_token?: string;
-    expires_in?: number;
-    scope?: string;
-  };
-  if (!data.access_token) throw new Error("spotify_refresh_empty");
-  const next: SpotifyAuth = {
-    accessToken: data.access_token,
-    refreshToken: data.refresh_token ?? auth.refreshToken,
-    expiresAt: Date.now() + (data.expires_in ?? 3600) * 1000,
-    scope: data.scope ?? auth.scope,
-  };
-  setAuth(next);
-  return next.accessToken;
+  return refreshPromise;
 }
 
-async function spotifyGet<T>(path: string): Promise<T> {
+/** Jeton d'accès valide (rafraîchi s'il approche de l'expiration). */
+export async function getSpotifyAccessToken(): Promise<string> {
+  const current = auth;
+  if (!current) throw new Error("spotify_not_connected");
+  if (!current.accessToken || Date.now() > current.expiresAt - 60_000) return refreshAccessToken();
+  return current.accessToken;
+}
+
+export class SpotifyApiError extends Error {
+  status: number;
+  constructor(status: number, message?: string) {
+    super(message || `spotify_${status}`);
+    this.name = "SpotifyApiError";
+    this.status = status;
+  }
+}
+
+/** Appel authentifié à l'API Web Spotify (JSON, jeton rafraîchi sur 401). */
+export async function spotifyApi<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
   if (!auth) throw new Error("spotify_not_connected");
-  if (Date.now() > auth.expiresAt - 60_000) await refreshAccessToken();
-  const call = (token: string) =>
-    fetch(`https://api.spotify.com/v1${path}`, {
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/json" },
-    });
-  let res = await call(auth.accessToken);
+  const call = async (token: string) => {
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", `Bearer ${token}`);
+    if (!headers.has("Accept")) headers.set("Accept", "application/json");
+    if (init.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    return fetch(`https://api.spotify.com/v1${path}`, { ...init, headers });
+  };
+  let res = await call(await getSpotifyAccessToken());
   if (res.status === 401) {
     const token = await refreshAccessToken();
     res = await call(token);
   }
-  if (!res.ok) throw new Error(`spotify_${res.status}`);
-  return (await res.json()) as T;
+  if (!res.ok) {
+    let detail = "";
+    try {
+      detail = await res.text();
+    } catch {
+      /* corps illisible */
+    }
+    throw new SpotifyApiError(res.status, detail || `spotify_${res.status}`);
+  }
+  if (res.status === 204) return undefined as T;
+  const text = await res.text();
+  if (!text) return undefined as T;
+  try {
+    return JSON.parse(text) as T;
+  } catch {
+    throw new Error("spotify_invalid_json");
+  }
+}
+
+async function spotifyGet<T>(path: string): Promise<T> {
+  return spotifyApi<T>(path, { method: "GET" });
 }
 
 interface SpotifyImage {
@@ -420,8 +492,113 @@ export async function searchSpotifyTracks(q: string, limit = 8): Promise<DockTra
   return mapTracks(data.tracks?.items, limit);
 }
 
+/* ── Albums ─────────────────────────────────────────────────────────────── */
+
+interface SpotifyAlbumObject {
+  id?: string;
+  uri?: string;
+  name?: string;
+  images?: SpotifyImage[];
+  artists?: { name?: string }[];
+  release_date?: string;
+  total_tracks?: number;
+  external_urls?: { spotify?: string };
+  tracks?: { items?: SpotifyTrackObject[] };
+}
+
+export interface SpotifyAlbum {
+  id: string;
+  uri: string;
+  name: string;
+  artists: string;
+  artwork: string;
+  releaseYear: string;
+  trackCount: number;
+  sourceUrl: string;
+}
+
+function mapSpotifyAlbum(a: SpotifyAlbumObject): SpotifyAlbum | null {
+  if (!a?.id || !a.name) return null;
+  const images = a.images ?? [];
+  return {
+    id: a.id,
+    uri: a.uri ?? `spotify:album:${a.id}`,
+    name: a.name,
+    artists: (a.artists ?? [])
+      .map((x) => x.name ?? "")
+      .filter(Boolean)
+      .join(", "),
+    artwork: images[0]?.url ?? images[1]?.url ?? "",
+    releaseYear: (a.release_date ?? "").slice(0, 4),
+    trackCount: a.total_tracks ?? 0,
+    sourceUrl: a.external_urls?.spotify ?? "",
+  };
+}
+
+function mapAlbums(list: SpotifyAlbumObject[] | undefined, limit: number): SpotifyAlbum[] {
+  const out: SpotifyAlbum[] = [];
+  const seen = new Set<string>();
+  for (const raw of list ?? []) {
+    const album = mapSpotifyAlbum(raw);
+    if (!album || seen.has(album.id)) continue;
+    seen.add(album.id);
+    out.push(album);
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** Recherche unifiée : titres et albums du compte relié. */
+export async function searchSpotify(
+  q: string,
+  limit = 8,
+): Promise<{ tracks: DockTrack[]; albums: SpotifyAlbum[] }> {
+  const query = q.trim();
+  if (!query || !auth) return { tracks: [], albums: [] };
+  const lim = Math.min(20, Math.max(1, limit));
+  const data = await spotifyGet<{
+    tracks?: { items?: SpotifyTrackObject[] };
+    albums?: { items?: SpotifyAlbumObject[] };
+  }>(`/search?q=${encodeURIComponent(query)}&type=track,album&limit=${lim}`);
+  return {
+    tracks: mapTracks(data.tracks?.items, limit),
+    albums: mapAlbums(data.albums?.items, Math.min(6, limit)),
+  };
+}
+
+/** Les albums enregistrés (« Ma bibliothèque ») du compte relié. */
+export async function fetchSpotifySavedAlbums(limit = 24): Promise<SpotifyAlbum[]> {
+  const data = await spotifyGet<{ items?: { album?: SpotifyAlbumObject }[] }>(
+    `/me/albums?limit=${Math.min(50, Math.max(1, limit))}`,
+  );
+  return mapAlbums(
+    (data.items ?? []).map((i) => i?.album ?? {}),
+    limit,
+  );
+}
+
+/** Les titres d'un album (l'album porte la couverture et le nom). */
+export async function fetchSpotifyAlbumTracks(albumId: string, limit = 50): Promise<DockTrack[]> {
+  const id = encodeURIComponent(albumId);
+  const lim = Math.min(50, Math.max(1, limit));
+  const album = await spotifyGet<SpotifyAlbumObject>(`/albums/${id}?limit=${lim}`);
+  const items = (album.tracks?.items ?? []).map((t) => ({
+    ...t,
+    album: { name: album.name ?? "", images: album.images ?? [] },
+  }));
+  return mapTracks(items, limit);
+}
+
 /** Les choix de musique du compte relié (onglets du dock). */
-export type SpotifySource = "saved" | "forYou" | "top" | "recent" | "playlists" | "playlist";
+export type SpotifySource =
+  | "saved"
+  | "forYou"
+  | "top"
+  | "recent"
+  | "playlists"
+  | "playlist"
+  | "albums"
+  | "album";
 
 export interface SpotifyPlaylist {
   id: string;
