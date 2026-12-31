@@ -6,9 +6,12 @@ import type { DockTrack } from "./dockMusic";
  *
  * Prérequis : une application Spotify Developer avec le Client ID dans
  * `VITE_SPOTIFY_CLIENT_ID` et l'URL de redirection exacte
- * `${window.location.origin}/settings` (ou `VITE_SPOTIFY_REDIRECT_URI`) déclarée dans
- * le tableau de bord Spotify. Le Client ID est public par nature ; aucun
- * client secret n'est utilisé.
+ * `${window.location.origin}/settings` déclarée dans le tableau de bord
+ * Spotify. Le retour doit rester sur l'origine qui lance la connexion : le
+ * vérificateur PKCE et l'état vivent dans son `sessionStorage`. Un
+ * `VITE_SPOTIFY_REDIRECT_URI` pointant vers un autre site (localhost en
+ * production, domaine de production sur une préversion Vercel) est ignoré.
+ * Le Client ID est public par nature ; aucun client secret n'est utilisé.
  *
  * Une fois connecté : le profil, les titres préférés (top + écoutés
  * récemment + titres enregistrés) et la recherche passent par l'API Web
@@ -59,11 +62,41 @@ export function spotifyConfigured(): boolean {
   return getSpotifyClientId().length > 0;
 }
 
+/**
+ * L'URI de redirection Spotify pour l'origine qui lance la connexion.
+ *
+ * Spotify exige la MÊME adresse, au caractère près, à l'autorisation et à
+ * l'échange du code. Elle doit aussi rester sur l'origine de la page : le
+ * vérificateur PKCE et l'état sont stockés dans le `sessionStorage` de cette
+ * origine. Un `VITE_SPOTIFY_REDIRECT_URI` qui pointe vers un autre site
+ * (localhost ou domaine de production depuis une préversion Vercel) renvoie
+ * donc le retour sur une autre application, sans état ni vérificateur : la
+ * connexion échoue. On ne garde la valeur d'environnement que si elle partage
+ * l'origine courante ; sinon on revient sur `${origine}/settings`.
+ */
+export function resolveSpotifyRedirectUri(currentOrigin: string, configured?: string): string {
+  const origin = currentOrigin.trim().replace(/\/+$/, "");
+  const env = (configured ?? "").trim();
+  if (!origin) return env;
+  if (!env) return `${origin}/settings`;
+  const absolute = /^[a-z][a-z0-9+.-]*:\/\//i.test(env);
+  if (!absolute && !env.startsWith("/")) return `${origin}/settings`;
+  try {
+    const url = new URL(env, origin);
+    const current = new URL(origin);
+    if (url.origin === current.origin) return `${url.origin}${url.pathname || "/settings"}`;
+  } catch {
+    /* valeur illisible : origine courante */
+  }
+  return `${origin}/settings`;
+}
+
 export function spotifyRedirectUri(): string {
-  const env = String(import.meta.env.VITE_SPOTIFY_REDIRECT_URI ?? "").trim();
-  if (env) return env;
   if (typeof window === "undefined") return "";
-  return `${window.location.origin}/settings`;
+  return resolveSpotifyRedirectUri(
+    window.location.origin,
+    String(import.meta.env.VITE_SPOTIFY_REDIRECT_URI ?? ""),
+  );
 }
 
 export interface SpotifyAuth {
