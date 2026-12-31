@@ -67,8 +67,7 @@ const en = {
   "dock.spotifyPlayAlbum": "Play album",
   "dock.spotifyReconnect": "Reconnect",
   "dock.spotifyPlayerLoading": "Preparing Spotify playback…",
-  "dock.spotifyNeedReconnect":
-    "Reconnect Spotify to play full tracks in the browser.",
+  "dock.spotifyNeedReconnect": "Reconnect Spotify to play full tracks in the browser.",
   "dock.spotifyNeedPremium":
     "Full in-browser playback needs Spotify Premium. The official Spotify player is used instead.",
   "dock.spotifyPlayerUnsupported":

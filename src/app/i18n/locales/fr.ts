@@ -42,7 +42,8 @@ const fr: Dict = {
   "dock.nowPlaying": "En lecture",
   "dock.pickTrack": "Choisis un titre",
   "dock.musicSource": "Extraits de 30 s · Catalogue Apple Music, sans compte",
-  "dock.musicSourceSpotify": "Spotify connecté · lecture complète, titres aimés, albums et recherche",
+  "dock.musicSourceSpotify":
+    "Spotify connecté · lecture complète, titres aimés, albums et recherche",
   "dock.spotifyConnect": "Connecter Spotify",
   "dock.spotifyConnected": "Connecté",
   "dock.spotifyDisconnect": "Déconnecter",
