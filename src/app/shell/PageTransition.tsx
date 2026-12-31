@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ALL_NAV_PAGES } from "./navPages";
 
 /**
  * Perceived-performance primitives.
@@ -67,11 +68,12 @@ export function DeferredFallback({
  * class, force a reflow, add it back - which is the only reliable way to replay
  * a CSS animation without touching React's tree.
  *
- * La tendance « Argent » : la nouvelle page arrive d'un flou (`.page-in`,
- * surchargé dans `app/theme/argent.css`) et un voile flouté s'efface par-dessus
- * le changement de vue. Le voile est un frère de l'enveloppe, pas un enfant :
- * l'enveloppe animée porte un `filter`, qui deviendrait le bloc conteneur du
- * `position: fixed`. Les deux animations sont coupées en mouvement réduit.
+ * Bascule entre deux pages de la barre du haut : la nouvelle page glisse dans
+ * le sens du déplacement de la pilule (droite si la pilule est à droite,
+ * gauche sinon) avec un fin retour élastique (`tv-switch`, `TopAccount.css`),
+ * en `transform` + `opacité` seulement - pas de capture d'écran, pas de flou,
+ * pas de halo. Hors barre (réglages, compte), le geste par espace d'avant
+ * (`.page-in`, `data-enter`) reste.
  */
 /**
  * L'ARRIVÉE D'UNE PAGE CHANGE DE GESTE SELON L'ESPACE (2026-12-21).
@@ -135,6 +137,7 @@ const BLOCK_PAGES = new Set([
 export function PageTransition({ page, children }: { page: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const first = useRef(true);
+  const previous = useRef<string>(page);
   const [veil, setVeil] = useState(0);
 
   useEffect(() => {
@@ -143,14 +146,29 @@ export function PageTransition({ page, children }: { page: string; children: Rea
     // first view there is nothing to connect from.
     if (first.current) {
       first.current = false;
+      previous.current = page;
       return;
     }
-    // Bascule View Transitions en cours (pilule de la barre du haut) :
-    // l'ancienne et la nouvelle page glissent l'une sur l'autre, la nouvelle
-    // ne joue donc pas un second geste par-dessus.
-    if (document.documentElement.dataset.vt === "1") return;
     const el = ref.current;
     if (!el) return;
+    // Bascule entre deux pages de la barre (pilule du haut) : la nouvelle page
+    // glisse dans le sens du déplacement (droite si la pilule est à droite,
+    // gauche sinon), avec un fin retour élastique. C'est un geste interne à la
+    // zone de contenu : transform + opacité seulement, aucune capture d'écran,
+    // aucun flou, aucun halo. Hors barre (réglages, compte), le geste par
+    // espace d'avant (`.page-in`) reste.
+    const from = ALL_NAV_PAGES.indexOf(previous.current as (typeof ALL_NAV_PAGES)[number]);
+    const to = ALL_NAV_PAGES.indexOf(page as (typeof ALL_NAV_PAGES)[number]);
+    previous.current = page;
+    if (from >= 0 && to >= 0 && from !== to) {
+      el.classList.remove("page-in", "tv-switch");
+      el.dataset.navDir = to < from ? "prev" : "next";
+      void el.offsetWidth;
+      el.classList.add("tv-switch");
+      return;
+    }
+    el.classList.remove("tv-switch");
+    delete el.dataset.navDir;
     el.classList.remove("page-in");
     // Reading a layout property flushes the style change, so re-adding the class
     // is seen by the browser as a new animation rather than a no-op.
@@ -165,7 +183,6 @@ export function PageTransition({ page, children }: { page: string; children: Rea
     <>
       <div
         ref={ref}
-        data-tv-page={page}
         data-enter={ENTER_BY_PAGE[page] ?? "fade"}
         data-enter-scope={BLOCK_PAGES.has(page) ? "blocks" : "page"}
       >
