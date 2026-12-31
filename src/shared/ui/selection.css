@@ -28,6 +28,10 @@
 
 /* Le déclencheur « pastille » : le NOM du filtre, puis sa valeur. */
 
+/* La tuile graphite du « $ » coché (bascule % / $) : même corps, même
+   filet à 8 %, même arête haute à 13 %, même ombre que « Add trade »,
+   « Export CSV » et le CTA de la vitrine. Un seul contour (10 px) pour tous
+   les boutons du site. */
 .tv-pick-pill {
   display: inline-flex;
   height: 2.25rem;
@@ -35,21 +39,29 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.4rem;
-  border-radius: var(--radius-lg);
-  border: 1px solid transparent;
-  background: transparent;
-  padding: 0 8px;
-  transition-property: background-color, border-color;
+  border-radius: 10px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  padding: 0 10px;
+  color: #e4e4e7;
+  transition-property: background, border-color, translate, color;
   transition-duration: var(--tv-dur-1);
 }
 
 .tv-pick-pill:hover:not(:disabled) {
-  border-color: var(--tv-border-strong);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  color: #ffffff;
+  translate: 0 -1px;
 }
 
 .tv-pick-pill-open {
-  border-color: var(--tv-border-strong);
-  background: var(--tv-plate-3);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  color: #ffffff;
 }
 
 .tv-pick-pill-value {
@@ -608,16 +620,28 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 8px;
-  border-radius: var(--radius-lg);
-  color: var(--tv-text-secondary);
+  padding: 0 10px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #e4e4e7;
   font-size: var(--tv-t-caption);
   font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background var(--tv-dur-1),
+    border-color var(--tv-dur-1),
+    color var(--tv-dur-1),
+    translate var(--tv-dur-1);
 }
 .tv-page-controls-trigger:hover,
 .tv-page-controls-trigger[aria-expanded="true"] {
-  background: var(--tv-plate-2);
-  color: var(--tv-text-primary);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  color: #ffffff;
+  translate: 0 -1px;
 }
 .tv-page-controls-count {
   min-width: 18px;
@@ -753,24 +777,31 @@
   height: 36px;
   max-width: 100%;
   padding: 0 10px;
-  border: 1px solid var(--tv-border-strong);
-  border-radius: var(--radius-lg);
-  background: var(--tv-plate-1);
-  color: var(--tv-text-secondary);
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #e4e4e7;
   font-size: var(--tv-t-caption);
   font-weight: 600;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
     border-color var(--tv-dur-1),
-    background-color var(--tv-dur-1);
+    background var(--tv-dur-1),
+    color var(--tv-dur-1),
+    translate var(--tv-dur-1);
 }
 .tv-filter-trigger:hover,
 .tv-filter-trigger[aria-expanded="true"] {
-  background: var(--tv-plate-2);
-  color: var(--tv-text-primary);
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  color: #ffffff;
+  translate: 0 -1px;
 }
 .tv-filter-trigger[data-active] {
   border-color: var(--tv-border-accent);
-  color: var(--tv-text-primary);
+  color: #ffffff;
 }
 .tv-filter-trigger[data-active] > svg {
   color: var(--tv-highlight);
