@@ -9,8 +9,8 @@ import type { Trade } from "../src/app/types";
  * UN BACKTEST NE SE MÊLE JAMAIS À LA PERFORMANCE RÉELLE.
  *
  * Le compte de backtest isole déjà les statistiques de l'app (elles se
- * calculent par compte). Restent les chemins qui lisent TOUS les comptes -
- * rapport mensuel, Jarvis sans compte actif, motifs - et les transferts entre
+ * calculent par compte). Restent les chemins qui lisent TOUS les comptes —
+ * rapport mensuel, Jarvis sans compte actif, motifs — et les transferts entre
  * comptes : ce fichier les verrouille.
  */
 

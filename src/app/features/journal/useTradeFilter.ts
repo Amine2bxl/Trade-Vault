@@ -4,7 +4,7 @@ import { applyFilter, encodeFilter, type UnifiedFilter } from "@/app/trading/tra
 import { readFilterParam } from "./deepLink";
 
 /**
- * Filtre de trades partagé - la SEULE source de filtrage d'une page.
+ * Filtre de trades partagé — la SEULE source de filtrage d'une page.
  *
  * Journal, Analytics, Missed, Monte Carlo et Weekly Review passent par ici.
  * Le filtre est sérialisé dans le query param `?f=…` (deep-links), lu au
@@ -12,7 +12,7 @@ import { readFilterParam } from "./deepLink";
  * ne pas polluer l'historique à chaque clic de filtre).
  *
  * Le composant qui le consomme applique ensuite ses propres filtres locaux
- * (tri, recherche) PAR-DESSUS `filtered` - jamais en recréant la logique de
+ * (tri, recherche) PAR-DESSUS `filtered` — jamais en recréant la logique de
  * filtrage de base.
  */
 export function useTradeFilter(trades: Trade[]) {
@@ -35,7 +35,7 @@ export function useTradeFilter(trades: Trade[]) {
   }, []);
 
   // Retour/avant du navigateur, et navigation programmée (deep-link) :
-  // re-lire le filtre de l'URL - elle reste la source de vérité.
+  // re-lire le filtre de l'URL — elle reste la source de vérité.
   useEffect(() => {
     const sync = () => setFilterState(readFilterParam(window.location.search));
     window.addEventListener("popstate", sync);

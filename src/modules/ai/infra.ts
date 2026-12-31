@@ -1,5 +1,5 @@
 /**
- * AI Platform - infrastructure barrel.
+ * AI Platform — infrastructure barrel.
  *
  * The provider-agnostic plumbing of the AI Platform, with NO business agents:
  * providers, the provider service (generate + tool loop), the context builder,

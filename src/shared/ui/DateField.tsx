@@ -3,14 +3,13 @@ import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from "@/shared/u
 import { cn } from "./cn";
 import { FIELD_BASE } from "./Input";
 import { SelectionPanel } from "./SelectionPanel";
-import { weekdayNames, weekdayNamesFromMonday } from "@/shared/weekday";
 
 /**
- * LE CHAMP DE DATE - celui du produit, plus celui du navigateur.
+ * LE CHAMP DE DATE — celui du produit, plus celui du navigateur.
  *
  * `<input type="date">` ouvre le sélecteur NATIF : sur Chrome, un calendrier
  * blanc, avec la typographie du système et les couleurs du système, posé au
- * milieu d'une application noire. Aucun réglage CSS ne le teinte - c'est un
+ * milieu d'une application noire. Aucun réglage CSS ne le teinte — c'est un
  * widget hors document. Le trader ouvre une date et reçoit une page d'un autre
  * site.
  *
@@ -19,13 +18,15 @@ import { weekdayNames, weekdayNamesFromMonday } from "@/shared/weekday";
  * dépendance.
  *
  * ── CE QU'IL FAUT SAVOIR SUR LA VALEUR ──
- * `value` est une date CIVILE au format `YYYY-MM-DD` - jamais un `Date`, jamais
+ * `value` est une date CIVILE au format `YYYY-MM-DD` — jamais un `Date`, jamais
  * un horodatage. Un trade daté du 3 septembre l'est dans le fuseau du trader ;
  * passer par `new Date("2026-09-03")` (interprété UTC) puis reformater en local
  * fait reculer la date d'un jour à l'ouest de Greenwich. Toutes les
  * manipulations ici restent en nombres (année, mois, jour), et l'unique `Date`
  * construit l'est en LOCAL via `new Date(y, m, d)`.
  */
+
+const MS_JOUR = 86_400_000;
 
 /** "2026-09-03" → [2026, 9, 3]. */
 function partsOf(iso: string): [number, number, number] {
@@ -74,7 +75,7 @@ export function DateField({
   const boiteRef = useRef<HTMLDivElement | null>(null);
   const id = useId();
 
-  // Le mois affiché - il suit la valeur tant qu'on ne navigue pas.
+  // Le mois affiché — il suit la valeur tant qu'on ne navigue pas.
   const [ancre, setAncre] = useState<[number, number]>(() => {
     const [y, m] = partsOf(value || todayIso());
     return [y, m];
@@ -90,12 +91,17 @@ export function DateField({
 
   /** Les noms de jours, dans l'ordre de la locale (lundi ou dimanche d'abord). */
   const nomsJours = useMemo(() => {
-    return premierJourSemaine(locale) === 0
-      ? weekdayNames(locale, "narrow")
-      : weekdayNamesFromMonday(locale, "narrow");
+    // Une semaine de référence connue : 2024-01-01 est un lundi.
+    const base = new Date(2024, 0, 1);
+    const fmt = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
+    const debutDimanche = premierJourSemaine(locale) === 0;
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = new Date(base.getTime() + (debutDimanche ? i - 1 : i) * MS_JOUR);
+      return fmt.format(d);
+    });
   }, [locale]);
 
-  /** Les cases du mois - `null` pour les trous de début de grille. */
+  /** Les cases du mois — `null` pour les trous de début de grille. */
   const cases = useMemo(() => {
     const premier = new Date(ay, am - 1, 1);
     const nbJours = new Date(ay, am, 0).getDate();
@@ -118,7 +124,7 @@ export function DateField({
   }, [ay, min, max]);
 
   const affichage = useMemo(() => {
-    if (!value) return "-";
+    if (!value) return "—";
     const [y, m, d] = partsOf(value);
     return new Intl.DateTimeFormat(locale, {
       day: "numeric",
@@ -289,7 +295,7 @@ export function DateField({
 }
 
 /**
- * Le premier jour de la semaine de la locale - 1 (lundi) presque partout, 0
+ * Le premier jour de la semaine de la locale — 1 (lundi) presque partout, 0
  * (dimanche) aux États-Unis, au Canada, au Japon… `Intl.Locale.weekInfo` le
  * sait, mais n'existe pas partout : la liste de repli couvre les locales
  * dimanche-d'abord de l'application.
@@ -314,7 +320,7 @@ function premierJourSemaine(locale: string): 0 | 1 {
     if (info?.firstDay === 7) return 0;
     if (typeof info?.firstDay === "number") return info.firstDay === 7 ? 0 : 1;
   } catch {
-    /* pas de weekInfo dans ce moteur - on retombe sur la liste */
+    /* pas de weekInfo dans ce moteur — on retombe sur la liste */
   }
   return DIMANCHE_DABORD.includes(locale) ? 0 : 1;
 }

@@ -2,7 +2,7 @@ import { LINE_FRAGMENT, LINE_VERTEX, POINT_FRAGMENT, POINT_VERTEX } from "./shad
 import { MODE_LOOK, easeInOut, mixColor, type JarvisMode } from "./modes";
 
 /**
- * LE MOTEUR DU CŒUR NEURONAL - WebGL brut, sans dépendance.
+ * LE MOTEUR DU CŒUR NEURONAL — WebGL brut, sans dépendance.
  *
  * ══ POURQUOI PAS three.js ══
  * Une bibliothèque 3D complète pour dessiner des points : ~150 Ko compressés
@@ -17,7 +17,7 @@ import { MODE_LOOK, easeInOut, mixColor, type JarvisMode } from "./modes";
  *     de l'écran (60, 120, 144 Hz…) pour le reste.
  *   • Au repos prolongé, il s'arrête : une image fixe ne coûte rien.
  *   • S'il voit ses images arriver en retard, il dessine moins de particules
- *     et baisse sa résolution - d'abord la fluidité, ensuite la densité.
+ *     et baisse sa résolution — d'abord la fluidité, ensuite la densité.
  *   • GPU « basse consommation » demandé : sur un portable à deux cartes, la
  *     carte dédiée ne se réveille pas pour un orbe.
  */

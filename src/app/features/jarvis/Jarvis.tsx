@@ -7,8 +7,7 @@ import {
   useState,
   type CSSProperties,
 } from "react";
-import { lazyPage } from "@/shared/lazy-page";
-import { Plus } from "@/shared/ui/icons";
+import { Eraser } from "@/shared/ui/icons";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { useTrades } from "@/app/trading/useTrades";
@@ -21,9 +20,7 @@ import { JARVIS_PROFILE_EVENT } from "./prefs";
 import type { JarvisContext } from "./context";
 import CreditsBar from "./components/CreditsBar";
 import ProposalsPanel from "./components/ProposalsPanel";
-import { PageContainer } from "@/shared/ui";
-import { JARVIS_BUST_MODE } from "@/shared/ui/particle/jarvisBust";
-import { StaticBust } from "@/shared/ui/particle/StaticBust";
+import { PageContainer, JarvisOrb } from "@/shared/ui";
 import { useJarvisActivity } from "./activity";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { observeLayout, stableViewportHeight, topAtRest } from "@/app/hooks/useAvailableHeight";
@@ -33,26 +30,23 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
 // chargé à part ; un second chargement à l'intérieur donnait deux temps.
 import ConversationWorkspace from "./workspaces/ConversationWorkspace";
 
-/* Le corps de Jarvis : le buste en particules, chargé à part (WebGL). */
-const ParticleAgent = lazyPage(() => import("@/shared/ui/particle/ParticleAgent"));
-
 /**
- * JARVIS - LA PAGE EST LA CONVERSATION.
+ * JARVIS — LA PAGE EST LA CONVERSATION.
  *
  * ══ CE QUI LA RENDAIT BIZARRE ══
  *
- *   • ELLE NE REMPLISSAIT PAS L'ÉCRAN. Sa hauteur était écrite à la main -
- *     `calc(100dvh - 9rem)` - c'est-à-dire une hypothèse sur la hauteur de la
+ *   • ELLE NE REMPLISSAIT PAS L'ÉCRAN. Sa hauteur était écrite à la main —
+ *     `calc(100dvh - 9rem)` — c'est-à-dire une hypothèse sur la hauteur de la
  *     barre de tête. L'hypothèse est fausse dès que la barre change (et elle a
  *     changé : elle se replie dans la marge quand la section n'a qu'une vue) :
  *     cent cinquante pixels de vide sous le panneau, mesurés. La hauteur est
- *     maintenant LUE, pas devinée - le panneau part de là où il est réellement
+ *     maintenant LUE, pas devinée — le panneau part de là où il est réellement
  *     posé et descend jusqu'au bas de la fenêtre.
  *
  *   • DEUX IDENTITÉS L'UNE SUR L'AUTRE. Un en-tête « Jarvis » dans le panneau,
  *     et juste dessous l'état vide de la conversation qui affiche… l'avatar,
  *     le nom et la même promesse. Pendant ce temps la barre de tête de
- *     l'application, au-dessus, était VIDE - la section Jarvis n'a qu'une vue,
+ *     l'application, au-dessus, était VIDE — la section Jarvis n'a qu'une vue,
  *     donc pas d'onglets. L'identité et « nouvelle conversation » y montent :
  *     le panneau ne porte plus que la conversation.
  *
@@ -143,8 +137,8 @@ export default function Jarvis() {
   /* ── LA HAUTEUR EST MESURÉE, PAS DEVINÉE ──────────────────────────────
      Une conversation doit descendre jusqu'au bas de la fenêtre : c'est ce qui
      fait la différence entre « une page qui contient un chat » et « un chat ».
-     Elle ne peut pas être déduite en CSS ici - le panneau vit dans une fenêtre
-     de défilement dont la hauteur ne lui est pas transmise -, alors on lit sa
+     Elle ne peut pas être déduite en CSS ici — le panneau vit dans une fenêtre
+     de défilement dont la hauteur ne lui est pas transmise —, alors on lit sa
      position réelle et on prend tout ce qu'il reste dessous. Sur téléphone, on
      réserve la barre de navigation basse, qui flotte par-dessus. */
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -159,7 +153,7 @@ export default function Jarvis() {
       const h = Math.max(420, Math.round(stableViewportHeight() - haut - basse));
       setHauteur((prev) => (prev === h ? prev : h));
     };
-    /* UNE MESURE, PUIS L'OBSERVATION - plus de rattrapage à 200 ms.
+    /* UNE MESURE, PUIS L'OBSERVATION — plus de rattrapage à 200 ms.
        La barre de tête se remplit maintenant avant la peinture
        (`usePageLead`/`usePageActions` en effet de mise en page) ; un
        changement ultérieur de sa taille, ou de la fenêtre, est capté par
@@ -174,14 +168,25 @@ export default function Jarvis() {
     };
   }, []);
 
-  /* ── JARVIS A UN CORPS (2026-12-20) ────────────────────────────────────
-     La petite orbe de la barre de tête est partie : Jarvis est le grand
-     buste en particules posé à côté de la conversation. Il suit l'activité
-     (écoute pendant la frappe ou la voix, réfléchit, parle pendant la
-     réponse), tourne la tête vers le curseur et reçoit un anneau à chaque
-     clic. La barre de tête ne porte plus d'identité en double. */
+  /* ── L'IDENTITÉ MONTE DANS LA BARRE DE TÊTE ───────────────────────────
+     L'orbe y suit l'activité de la conversation : quand la réponse se prépare
+     plus bas, l'en-tête le montre aussi. */
   const activity = useJarvisActivity();
-  usePageLead(null);
+  const lead = useMemo(
+    () => (
+      <div className="flex min-w-0 items-center gap-2.5">
+        {/* Le nom est déjà le grand titre juste au-dessus : il ne reste que
+            l'orbe (l'état de Jarvis) et la promesse. Elle ne tient pas dans la
+            barre d'un téléphone : elle y perdait « journal », le mot qui la
+            rend vraie. */}
+        {/* L'orbe seule : la phrase d'accroche est partie (moins de texte,
+            retour du propriétaire du 2026-11-15). */}
+        <JarvisOrb state={activity} size={22} />
+      </div>
+    ),
+    [activity],
+  );
+  usePageLead(lead);
 
   const actions = useMemo(
     () => (
@@ -190,10 +195,8 @@ export default function Jarvis() {
         className="btn-ghost btn-sm shrink-0"
         title={t("jarvis.newConversation")}
       >
-        <Plus className="h-3.5 w-3.5" />
-        <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-          {t("jarvis.newConversation")}
-        </span>
+        <Eraser className="h-3.5 w-3.5" />
+        <span className="hidden sm:inline">{t("jarvis.newConversation")}</span>
       </button>
     ),
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -201,7 +204,7 @@ export default function Jarvis() {
   );
   usePageActions(actions);
 
-  /* Mémoïsé : `ConversationWorkspace` a des effets dépendant du contexte -
+  /* Mémoïsé : `ConversationWorkspace` a des effets dépendant du contexte —
      un objet neuf à chaque rendu les relancerait en boucle. */
   const context: JarvisContext = useMemo(
     () => ({
@@ -216,7 +219,7 @@ export default function Jarvis() {
   );
 
   /* Le temps de créer une première conversation (une lecture locale) : rien,
-     et surtout pas de « Jarvis se réveille… » - c'est une image au plus. */
+     et surtout pas de « Jarvis se réveille… » — c'est une image au plus. */
   const spinner = <div className="flex-1" aria-busy="true" />;
 
   return (
@@ -224,45 +227,26 @@ export default function Jarvis() {
       {/* FACE À FACE, SANS CADRE. La page posait une carte (`glass`) dans le
           cadre de l'application, puis chaque réponse dans une autre carte :
           un écran dans un écran dans un écran. La conversation occupe
-          maintenant la page elle-même - Jarvis parle, le trader répond. */}
-      <div className="jarvis-stage-layout">
-        {/* La scène : le buste occupe la moitié de la page. Décor vivant,
-            aucune information - l'état se lit dans le geste. */}
-        <div className="jarvis-stage" aria-hidden>
-          <div className="jarvis-stage-bust">
-            <Suspense fallback={<StaticBust className="h-full w-full" />}>
-              <ParticleAgent
-                state={JARVIS_BUST_MODE[activity]}
-                auto={false}
-                windowPointer
-                className="h-full w-full"
-              />
-            </Suspense>
-          </div>
-          <span className="jarvis-stage-tag">
-            <i className="jarvis-stage-pin" />
-            Jarvis
-          </span>
-        </div>
-        <div className="jarvis-page dash-arrive flex h-full min-w-0 flex-col">
-          {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────
+          maintenant la page elle-même — Jarvis parle, le trader répond. */}
+      <div className="jarvis-page dash-arrive flex h-full flex-col">
+        {/* ── LES CONSEILS DE JARVIS ─────────────────────────────────────
             Ils existaient déjà, adossés à des motifs mesurés sur les trades du
-            trader (une proposition sans preuve chiffrée ne s'affiche PAS) -
+            trader (une proposition sans preuve chiffrée ne s'affiche PAS) —
             mais ils vivaient dans l'espace « accueil » du panneau flottant,
             que rien n'ouvre depuis la page Jarvis. Le trader n'a jamais vu le
             seul endroit du produit où son coach lui propose quelque chose.
             Ils sont ici, au-dessus de la conversation, plafonnés à dix par
             mois calendaire. */}
-          {user?.id && (
-            <div
-              className="jarvis-page-proposals dash-arrive"
-              style={{ "--d": "0.08s" } as CSSProperties}
-            >
-              <ProposalsPanel userId={user.id} />
-            </div>
-          )}
+        {user?.id && (
+          <div
+            className="jarvis-page-proposals dash-arrive"
+            style={{ "--d": "0.08s" } as CSSProperties}
+          >
+            <ProposalsPanel userId={user.id} />
+          </div>
+        )}
 
-          {/* La conversation, plein cadre - l'en-tête vit dans la barre de tête.
+        {/* La conversation, plein cadre — l'en-tête vit dans la barre de tête.
 
             ── `flex flex-col`, ET C'EST TOUT LE SUJET ──
             Ce conteneur était un bloc ordinaire. `ConversationWorkspace` se
@@ -272,25 +256,24 @@ export default function Jarvis() {
             le compositeur flottait au tiers de la hauteur et 560px de noir
             s'étendaient dessous, jusqu'à la barre de quota. C'est ce vide,
             pas le dessin, qui faisait bon marché. */}
-          <div className="flex min-h-0 flex-1 flex-col">
-            <Suspense fallback={spinner}>
-              {conversationId ? (
-                <ConversationWorkspace
-                  context={context}
-                  initialPrompt={undefined}
-                  openWorkspace={() => {}}
-                />
-              ) : (
-                spinner
-              )}
-            </Suspense>
-          </div>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <Suspense fallback={spinner}>
+            {conversationId ? (
+              <ConversationWorkspace
+                context={context}
+                initialPrompt={undefined}
+                openWorkspace={() => {}}
+              />
+            ) : (
+              spinner
+            )}
+          </Suspense>
+        </div>
 
-          {/* Crédits IA (quota du jour) - la MÊME bande que dans la fenêtre
+        {/* Crédits IA (quota du jour) — la MÊME bande que dans la fenêtre
             flottante : un seul Jarvis, donc un seul pied de page. */}
-          <div className="jarvis-page-credits">
-            <CreditsBar />
-          </div>
+        <div className="jarvis-page-credits">
+          <CreditsBar />
         </div>
       </div>
     </PageContainer>

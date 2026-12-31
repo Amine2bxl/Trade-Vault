@@ -259,6 +259,6 @@ describe("getDuration", () => {
     expect(getDuration("23:30", "00:30")).toBe("1h 0m");
   });
   it("returns a dash when times are missing", () => {
-    expect(getDuration("", "10:00")).toBe("-");
+    expect(getDuration("", "10:00")).toBe("—");
   });
 });

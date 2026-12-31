@@ -12,15 +12,15 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * Le produit écrivait `new Date().toISOString().slice(0, 10)` à vingt-quatre
  * endroits. Ce n'est pas aujourd'hui : c'est le jour à Greenwich. Pour un
- * trader à New York, dès 20 h locales, cette expression rend DEMAIN - en pleine
+ * trader à New York, dès 20 h locales, cette expression rend DEMAIN — en pleine
  * séance US. Son compteur de trades du jour repartait à zéro, sa série de
  * discipline se cassait, son brief était daté du lendemain.
  */
 
-describe("localDateOf - la date civile locale", () => {
+describe("localDateOf — la date civile locale", () => {
   test("compose la date à partir des composantes LOCALES", () => {
     // `new Date(2026, 2, 3, 0, 30)` est le 3 mars à 00 h 30 heure locale. Selon
-    // le fuseau de la machine, cet instant est le 2 mars en UTC - et c'est
+    // le fuseau de la machine, cet instant est le 2 mars en UTC — et c'est
     // précisément ce que l'ancienne expression rendait.
     expect(localDateOf(new Date(2026, 2, 3, 0, 30, 0))).toBe("2026-03-03");
   });
@@ -46,7 +46,7 @@ describe("localDateOf - la date civile locale", () => {
   });
 });
 
-describe("localDateDaysAgo - par le calendrier, pas par 86 400 000", () => {
+describe("localDateDaysAgo — par le calendrier, pas par 86 400 000", () => {
   test("recule du bon nombre de jours", () => {
     expect(localDateDaysAgo(7, new Date(2026, 7, 29, 12))).toBe("2026-08-22");
     expect(localDateDaysAgo(0, new Date(2026, 7, 29, 12))).toBe("2026-08-29");
@@ -88,6 +88,7 @@ describe("aucune date métier ne repasse par UTC", () => {
   const BUSINESS_DATE_FILES = [
     "../src/modules/notifications/rules.ts",
     "../src/modules/notifications/engine.ts",
+    "../src/shared/ui/StreakCalendar.tsx",
     "../src/app/trading/useEdgeScore.ts",
     "../src/app/trading/ruleAdherence.ts",
     "../src/app/trading/tradeFilter.ts",
@@ -122,7 +123,7 @@ describe("aucune date métier ne repasse par UTC", () => {
     expect(persist).toContain("toISOString().slice(0, 10)");
   });
 
-  test("le sitemap, lui, garde UTC - et c'est volontaire", () => {
+  test("le sitemap, lui, garde UTC — et c'est volontaire", () => {
     // `lastmod` n'appartient à aucun trader, et le serveur n'a pas de fuseau
     // « local » qui voudrait dire quelque chose. L'exception est documentée
     // dans le fichier ; ce test existe pour qu'on ne la « corrige » pas par
@@ -135,7 +136,7 @@ describe("aucune date métier ne repasse par UTC", () => {
   test("le compteur d'usage IA et la date de séance parlent du même jour", () => {
     // Trois définitions d'« aujourd'hui » coexistaient : UTC, locale, et le
     // fuseau explicite de la checklist. Les deux premières sont maintenant la
-    // même - c'est ce que ce test verrouille.
+    // même — c'est ce que ce test verrouille.
     const aiUsage = readSource(import.meta.dir, "../src/app/features/jarvis/aiUsage.ts");
     const now = new Date(2026, 7, 29, 23, 30);
     // `aiUsage.todayKey` compose la date de la même façon : mêmes composantes

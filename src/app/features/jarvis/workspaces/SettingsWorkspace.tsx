@@ -23,14 +23,14 @@ import type { JarvisWorkspaceProps } from "../workspaces";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * SettingsWorkspace - les réglages de Jarvis, et CHACUN agit.
+ * SettingsWorkspace — les réglages de Jarvis, et CHACUN agit.
  *
  * ══ CE QUI NE MARCHAIT PAS ══
  *
  *   • LA « MÉMOIRE » AFFICHÉE N'ÉTAIT PAS CELLE DE JARVIS. Le bloc lisait un
  *     compteur de session de l'ancien Accueil (dernier motif montré, nombre
  *     d'ouvertures) ; « Réinitialiser » remettait ce compteur à zéro. La vraie
- *     mémoire - `ai_memory`, ce que Jarvis relit avant de répondre - n'était
+ *     mémoire — `ai_memory`, ce que Jarvis relit avant de répondre — n'était
  *     ni visible ni effaçable. Elle l'est maintenant, souvenir par souvenir.
  *   • LE PROFIL MODIFIÉ N'ATTEIGNAIT PAS LA CONVERSATION. La fenêtre et la page
  *     chargent le profil une fois ; après une modification ici, Jarvis
@@ -121,6 +121,7 @@ export default function SettingsWorkspace({ context }: JarvisWorkspaceProps) {
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="tv-title">{t("jarvisSettings.profileTitle")}</h3>
+              <p className="tv-prose text-slate-500">{t("jarvisSettings.profileSubtitle")}</p>
             </div>
             <button
               type="button"
@@ -149,7 +150,7 @@ export default function SettingsWorkspace({ context }: JarvisWorkspaceProps) {
             ).map(([label, value]) => (
               <div key={label} className="jarvis-field">
                 <div className="tv-row-label">{label}</div>
-                <div className="truncate text-sm text-slate-200">{value || "-"}</div>
+                <div className="truncate text-sm text-slate-200">{value || "—"}</div>
               </div>
             ))}
           </div>
@@ -218,6 +219,7 @@ export default function SettingsWorkspace({ context }: JarvisWorkspaceProps) {
             </span>
             <div className="min-w-0 flex-1">
               <h3 className="tv-title">{t("jarvisSettings.memoryTitle")}</h3>
+              <p className="tv-prose text-slate-500">{t("jarvisSettings.memorySubtitle")}</p>
             </div>
             {memory && memory.length > 0 && (
               <button type="button" onClick={forgetAll} className="jarvis-danger shrink-0">

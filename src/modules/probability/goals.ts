@@ -1,9 +1,9 @@
 /**
- * Objectifs × moteur probabiliste - module PUR.
+ * Objectifs × moteur probabiliste — module PUR.
  *
  * CE QUE ÇA CHANGE POUR LE TRADER. Un objectif de capital affiche aujourd'hui
  * une barre de progression : où il en est. Il ne dit rien de la seule chose
- * qui compte encore - est-ce que ça va se faire ? Un trader à 30 % de son
+ * qui compte encore — est-ce que ça va se faire ? Un trader à 30 % de son
  * objectif au bout de trois mois ne sait pas s'il est en avance, en retard, ou
  * en train de viser quelque chose que son trading actuel ne produira jamais.
  *
@@ -14,7 +14,7 @@
  * ── UN SEUL TYPE D'OBJECTIF EST SIMULABLE ──────────────────────────────────
  * Le capital, et lui seul. Le moteur rééchantillonne des résultats de trades :
  * il sait donc dire où un solde peut atterrir. Il ne sait RIEN dire d'un
- * objectif de win rate, de profit factor ou de discipline - ces grandeurs ne
+ * objectif de win rate, de profit factor ou de discipline — ces grandeurs ne
  * se déduisent pas d'une trajectoire de P&L rééchantillonnée, et produire un
  * pourcentage pour elles serait fabriquer un chiffre.
  *
@@ -37,10 +37,10 @@ export interface CapitalGoal {
 }
 
 export interface GoalForecast {
-  /** 0..1 - part des trajectoires atteignant l'objectif dans le temps restant. */
+  /** 0..1 — part des trajectoires atteignant l'objectif dans le temps restant. */
   probability: number;
   sample: SampleAssessment;
-  /** Jours nécessaires sur les seules trajectoires gagnantes - répond à
+  /** Jours nécessaires sur les seules trajectoires gagnantes — répond à
    *  « et si j'y arrive, quand ? ». `null` si aucune n'y arrive. */
   medianDaysToTarget: number | null;
   /** Résultat brut, pour qui veut afficher plus sans relancer le moteur. */
@@ -58,7 +58,7 @@ const RUNS = 1500;
  * Rend `null` quand la question n'a pas de réponse honnête :
  *   - historique trop court pour rééchantillonner ;
  *   - cadence de trading non mesurable, donc horizon inconvertible ;
- *   - échéance dépassée, ou objectif déjà atteint - dans ces deux cas il n'y a
+ *   - échéance dépassée, ou objectif déjà atteint — dans ces deux cas il n'y a
  *     plus rien à projeter, et l'interface doit dire autre chose qu'un
  *     pourcentage.
  *

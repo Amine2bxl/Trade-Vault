@@ -1,27 +1,22 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "./cn";
-import { focusPlace, loopTarget, tabStops } from "./focusLoop";
-import { isTopOverlay, pushOverlay } from "./overlayStack";
 import { acquireBodyScrollLock } from "./scrollLock";
 
 /**
- * Modal - the single dialog primitive. Replaces the hand-rolled
+ * Modal — the single dialog primitive. Replaces the hand-rolled
  * `fixed inset-0` avec un z-index deviné overlays scattered across the app, each of which
  * re-implemented (or skipped) the accessibility plumbing.
  *
  * UN SEUL LANGAGE DE DIALOGUE (`.tv-dialog*` dans styles.css) : la même
- * carte centrée sur mobile comme sur bureau - plus de feuille qui surgit du
- * bas -, le même rayon, la même marge d'écran (safe areas comprises), le même
+ * carte centrée sur mobile comme sur bureau — plus de feuille qui surgit du
+ * bas —, le même rayon, la même marge d'écran (safe areas comprises), le même
  * voile, la même entrée (fondu + léger glissement, 200 ms). Les appelants ne
  * passent que ce qui les distingue (largeur, hauteur, mise en page).
  *
  * Adds what the hand-rolled copies lacked: `Esc` to close, background
- * scroll-lock, `role="dialog"` + `aria-modal`, and a focusable panel.
- *
- * LE CLAVIER RESTE DANS LA FENÊTRE : Tab boucle sur ses contrôles, et le focus
- * revient à l'élément d'ouverture quand elle se ferme. Une liste ouverte
- * par-dessus garde son propre clavier (voir `focusLoop`).
+ * scroll-lock, `role="dialog"` + `aria-modal`, and a focusable panel. Renders
+ * inline (no portal) to keep the same SSR behaviour the app relies on.
  */
 
 export type ModalSize = "sm" | "md" | "lg";
@@ -70,55 +65,27 @@ export function Modal({
   children,
 }: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
-  // Lu par l'effet sans le relancer : beaucoup d'appelants recréent `onClose` à
-  // chaque rendu, et un effet relancé pendant la saisie déplacerait le focus.
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
-  // L'élément d'ouverture se lit AVANT le rendu : un `autoFocus` de la fenêtre a
-  // déjà pris le focus quand l'effet s'exécute.
-  const openerRef = useRef<Element | null>(null);
-  const wasOpenRef = useRef(false);
-  if (open !== wasOpenRef.current) {
-    wasOpenRef.current = open;
-    if (open && typeof document !== "undefined") openerRef.current = document.activeElement;
-  }
 
+  // Esc-to-close + optional background scroll-lock while open.
   useEffect(() => {
-    const panel = panelRef.current;
-    if (!open || !panel) return;
-    const opener = openerRef.current;
-    const leaveStack = pushOverlay(panel);
+    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isTopOverlay(panel)) return;
-      if (e.key === "Escape") onCloseRef.current();
-      if (e.key !== "Tab" || e.defaultPrevented) return;
-      const active = document.activeElement as HTMLElement | null;
-      const target = loopTarget(tabStops(panel), active, focusPlace(panel, active), e.shiftKey);
-      if (!target) return;
-      e.preventDefault();
-      target.focus();
+      if (e.key === "Escape") onClose();
     };
     document.addEventListener("keydown", onKey);
     const releaseScroll = lockScroll ? acquireBodyScrollLock() : () => {};
-    if (focusPanel) panel.focus();
+    if (focusPanel) panelRef.current?.focus();
     return () => {
       document.removeEventListener("keydown", onKey);
-      leaveStack();
       releaseScroll();
-      // Rendre le focus, sauf s'il a déjà été placé ailleurs par l'action qui a
-      // fermé la fenêtre.
-      const active = document.activeElement;
-      const lost = !active || active === document.body || panel.contains(active);
-      if (lost && opener instanceof HTMLElement && opener.isConnected && opener !== document.body)
-        opener.focus({ preventScroll: true });
     };
-  }, [open, lockScroll, focusPanel]);
+  }, [open, onClose, lockScroll, focusPanel]);
 
   if (!open) return null;
 
   // Render via portal so a `fixed` overlay is never trapped inside a parent
   // with `backdrop-filter`/`transform` (which creates a containing block for
-  // fixed descendants - the sidebar's `backdrop-blur` trapped sub-account
+  // fixed descendants — the sidebar's `backdrop-blur` trapped sub-account
   // modals on the left side of the screen). SSR returns null (client-only).
   if (typeof document === "undefined") return null;
 

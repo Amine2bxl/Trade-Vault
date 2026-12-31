@@ -10,7 +10,7 @@ import { onTable } from "../store/liveSync";
  * n'arrive et rien ne casse. Les écritures locales reviennent en écho avec la
  * même valeur : pas de boucle.
  *
- * `onChange` doit être stable (useCallback) - il est réabonné quand il change.
+ * `onChange` doit être stable (useCallback) — il est réabonné quand il change.
  */
 export function useRealtimeProfile(
   userId: string | undefined | null,

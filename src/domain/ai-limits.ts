@@ -1,5 +1,5 @@
 /**
- * LES BORNES DU CONTEXTE IA - une seule définition, des deux côtés.
+ * LES BORNES DU CONTEXTE IA — une seule définition, des deux côtés.
  *
  * POURQUOI CE MODULE. Tout le contexte que Jarvis reçoit vient du CLIENT : le
  * serveur ne relit pas les trades, il fait confiance au corps de la requête.
@@ -12,19 +12,19 @@
  *     500 trades × (notes 10 000 + confluences 30×100 + erreurs 20×100)
  *   ≈ 7,5 Mo de texte, soit de l'ordre du million de tokens d'entrée
  *
- * - le tout multiplié par les soixante appels horaires autorisés. Un compte
+ * — le tout multiplié par les soixante appels horaires autorisés. Un compte
  * authentifié pouvait donc transformer une question de coach en facture de
  * modèle, sans rien faire d'illégitime en apparence.
  *
  * Le terme dominant était `notes` : 500 × 10 000 fait 5 Mo à lui seul. Une note
  * de trade est une phrase ou deux ; dix mille caractères, c'est deux pages par
  * trade. On la ramène donc à une taille réaliste, et on ajoute un PLAFOND
- * GLOBAL d'octets qui ne dépend d'aucun champ en particulier - la seule borne
+ * GLOBAL d'octets qui ne dépend d'aucun champ en particulier — la seule borne
  * qui résiste à l'ajout d'un nouveau champ demain.
  *
  * CE QUI N'EST PAS TOUCHÉ : le NOMBRE de trades reste à 500. C'est la
  * profondeur d'historique sur laquelle le coach raisonne, donc une décision
- * produit - la réduire changerait ses réponses. Le coût, lui, est déjà réglé
+ * produit — la réduire changerait ses réponses. Le coût, lui, est déjà réglé
  * par la taille des notes et le plafond global.
  *
  * Module PUR (ni React, ni `process.env`) : importable par le constructeur de
@@ -32,7 +32,7 @@
  */
 
 export const AI_LIMITS = {
-  /** Profondeur d'historique. Décision produit - voir l'en-tête. */
+  /** Profondeur d'historique. Décision produit — voir l'en-tête. */
   trades: 500,
   /**
    * Note de trade transmise au modèle.
@@ -73,7 +73,7 @@ export const AI_LIMITS = {
   /**
    * La question du trader. Elle était coupée à 500 caractères, EN SILENCE,
    * côté client comme côté serveur : un récit de séance un peu long perdait
-   * sa fin - souvent la vraie question - et Jarvis répondait à moitié.
+   * sa fin — souvent la vraie question — et Jarvis répondait à moitié.
    * 4 000 caractères (~1 000 tokens) tiennent un message dense ou une dictée
    * vocale, sans ouvrir la porte à un roman.
    */
@@ -85,7 +85,7 @@ export const AI_LIMITS = {
  *
  * Indépendant des champs : c'est la borne qui tient encore le jour où
  * quelqu'un ajoute un tableau au contexte sans penser au coût. 256 Ko
- * représentent environ 64 000 tokens d'entrée - largement au-dessus d'un usage
+ * représentent environ 64 000 tokens d'entrée — largement au-dessus d'un usage
  * normal (un contexte typique pèse quelques dizaines de kilo-octets) et très
  * en dessous du million qu'autorisait l'ancienne validation.
  *
@@ -106,6 +106,6 @@ export function contextByteSize(value: unknown): number {
   }
 }
 
-/** Le message d'erreur du dépassement - partagé pour que le test et le code
+/** Le message d'erreur du dépassement — partagé pour que le test et le code
  *  ne le décrivent pas chacun à leur façon. */
 export const AI_CONTEXT_TOO_LARGE = "AI_CONTEXT_TOO_LARGE";

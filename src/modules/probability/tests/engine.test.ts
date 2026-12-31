@@ -25,7 +25,7 @@ function winningHistory(n = 100) {
   }));
 }
 
-describe("RNG seedable - la base de tests non flaky", () => {
+describe("RNG seedable — la base de tests non flaky", () => {
   it("la même graine rend exactement la même séquence", () => {
     const a = makeRng(7);
     const b = makeRng(7);
@@ -70,7 +70,7 @@ describe("RNG seedable - la base de tests non flaky", () => {
   });
 });
 
-describe("déterminisme - le même scénario rend le même chiffre", () => {
+describe("déterminisme — le même scénario rend le même chiffre", () => {
   it("deux exécutions identiques donnent des résultats identiques", () => {
     // Sans cela, la « probabilité de réussite » du trader bougerait à chaque
     // clic sans qu'il ait rien changé.
@@ -173,7 +173,7 @@ describe("le moteur reflète la réalité de l'historique", () => {
     expect(r.passProbability).toBeLessThan(0.3);
   });
 
-  it("RÉDUIRE le risque réduit la ruine - la question centrale du produit", () => {
+  it("RÉDUIRE le risque réduit la ruine — la question centrale du produit", () => {
     // « Et si je risquais 0,5 % au lieu de 1 % ? » doit produire un effet, et
     // dans le bon sens. L'historique doit être VOLATIL pour que le test dise
     // quelque chose : sur un historique très favorable la ruine est déjà
@@ -199,7 +199,7 @@ describe("le moteur reflète la réalité de l'historique", () => {
   });
 });
 
-describe("cas limites - le moteur ne doit jamais produire d'absurdité", () => {
+describe("cas limites — le moteur ne doit jamais produire d'absurdité", () => {
   it("journal VIDE : tout à zéro, aucune probabilité inventée", () => {
     const r = runSimulation(buildDataset([]), cfg());
     expect(r.sampleSize).toBe(0);
@@ -255,7 +255,7 @@ describe("cas limites - le moteur ne doit jamais produire d'absurdité", () => {
   });
 });
 
-describe("règle « stop après N pertes » - le Risk Guard simulé", () => {
+describe("règle « stop après N pertes » — le Risk Guard simulé", () => {
   it("arrêter tôt réduit le drawdown", () => {
     const d = buildDataset(winningHistory());
     const libre = runSimulation(d, cfg({ tradesPerDay: 6 }));
@@ -280,7 +280,7 @@ describe("percentile", () => {
   });
 });
 
-describe("dataset - jamais de donnée inventée", () => {
+describe("dataset — jamais de donnée inventée", () => {
   it("un trade SANS risque n'a pas de R", () => {
     // Fabriquer un R à partir d'un risque supposé produirait des probabilités
     // qui ont l'air rigoureuses sans l'être.

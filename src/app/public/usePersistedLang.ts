@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { LANG_NAMES, type Lang } from "../i18n/langs";
+import type { Lang } from "../i18n/translations";
+import { LANG_NAMES } from "../i18n/translations";
 
 const STORAGE_KEY = "tv.lang";
 
@@ -8,7 +9,7 @@ const STORAGE_KEY = "tv.lang";
  *
  * The public routes (/privacy, /terms, /contact) render OUTSIDE the app tree,
  * so no provider is mounted. Starting at "en" keeps the SSR markup and the
- * first client paint identical - the stored language is applied after mount,
+ * first client paint identical — the stored language is applied after mount,
  * which avoids a hydration mismatch.
  */
 export function usePersistedLang(): Lang {
@@ -18,14 +19,14 @@ export function usePersistedLang(): Lang {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored && stored in LANG_NAMES) setLang(stored as Lang);
     } catch {
-      // storage unavailable - keep English
+      // storage unavailable — keep English
     }
   }, []);
   return lang;
 }
 
 /**
- * LA LANGUE D'UNE PAGE PUBLIQUE - la vitrine d'abord, l'app ensuite.
+ * LA LANGUE D'UNE PAGE PUBLIQUE — la vitrine d'abord, l'app ensuite.
  *
  * Les pages légales sont atteintes par le pied de page de la VITRINE, qui a
  * son propre sélecteur et sa propre clé (`tv.landing.lang`). Ne lire que
@@ -53,7 +54,7 @@ export function usePublicLang(): Lang {
       const app = window.localStorage.getItem(STORAGE_KEY);
       if (app && app in LANG_NAMES) setLang(app as Lang);
     } catch {
-      // storage unavailable - keep English
+      // storage unavailable — keep English
     }
   }, []);
   return lang;

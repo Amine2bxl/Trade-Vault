@@ -1,5 +1,3 @@
-import { fill } from "@/shared/plural";
-import { radioKeys } from "@/shared/ui/radioKeys";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeftRight,
@@ -48,7 +46,7 @@ import { formatMoney } from "@/shared/currency";
  *
  * Le geste du trader qui a repris sur un nouveau sous-compte (un 25k acheté
  * après un compte sauté) et veut, quand il le décide, reverser ce travail dans
- * son compte principal - ou l'inverse. Tout est réglable, rien n'est caché :
+ * son compte principal — ou l'inverse. Tout est réglable, rien n'est caché :
  *
  *   • de quel compte, vers quel compte ;
  *   • sur quelle période (tout, ou de telle date à telle date) ;
@@ -228,10 +226,9 @@ export default function TransferTradesModal({
       );
       if (res.transferred > 0)
         toast(
-          fill(t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove"), {
-            n: res.transferred,
-            account: target.name,
-          }),
+          t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove")
+            .replace("{n}", String(res.transferred))
+            .replace("{account}", target.name),
           res.failed > 0 || res.screenshotsFailed > 0 ? "info" : "success",
         );
       setResult(res);
@@ -253,7 +250,7 @@ export default function TransferTradesModal({
 
   const label = "tv-label block text-slate-400 mb-1.5";
   const fmtDate = (d: string | null) =>
-    d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "-";
+    d ? new Date(`${d}T12:00:00`).toLocaleDateString(locale, { dateStyle: "medium" }) : "—";
 
   const retry = () => {
     setResult(null);
@@ -279,6 +276,7 @@ export default function TransferTradesModal({
             {t("transfer.title")}
             {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
           </h2>
+          <p className="tv-row-label mt-0.5">{t("transfer.subtitle")}</p>
         </div>
         <button
           onClick={onClose}
@@ -319,18 +317,14 @@ export default function TransferTradesModal({
               </h3>
               <p className="mt-1 text-sm text-slate-400">
                 {result.transferred > 0
-                  ? fill(t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove"), {
-                      n: result.transferred,
-                      account: target?.name ?? "",
-                    })
-                  : fill(
-                      t(
-                        result.skipped > 0 && result.failed === 0
-                          ? "transfer.skippedNote"
-                          : "transfer.failed",
-                      ),
-                      { n: result.skipped },
-                    )}
+                  ? t(mode === "copy" ? "transfer.doneCopy" : "transfer.doneMove")
+                      .replace("{n}", String(result.transferred))
+                      .replace("{account}", target?.name ?? "")
+                  : t(
+                      result.skipped > 0 && result.failed === 0
+                        ? "transfer.skippedNote"
+                        : "transfer.failed",
+                    ).replace("{n}", String(result.skipped))}
               </p>
             </div>
           </div>
@@ -361,10 +355,9 @@ export default function TransferTradesModal({
           </div>
           {resultPartial && (
             <p className="text-sm text-amber-400">
-              {fill(t("transfer.partialNote"), {
-                failed: result.failed,
-                shots: result.screenshotsFailed,
-              })}
+              {t("transfer.partialNote")
+                .replace("{failed}", String(result.failed))
+                .replace("{shots}", String(result.screenshotsFailed))}
             </p>
           )}
           {result.planLimitReached && (
@@ -446,7 +439,6 @@ export default function TransferTradesModal({
                   <div
                     className="grid grid-cols-2 gap-2"
                     role="radiogroup"
-                    onKeyDown={radioKeys}
                     aria-label={t("transfer.mode")}
                   >
                     {(
@@ -470,7 +462,6 @@ export default function TransferTradesModal({
                         type="button"
                         role="radio"
                         aria-checked={mode === m.id}
-                        tabIndex={mode === m.id ? 0 : -1}
                         onClick={() => setMode(m.id)}
                         className={cn(
                           "flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-colors",
@@ -586,7 +577,7 @@ export default function TransferTradesModal({
                 )}
               </div>
 
-              {/* ── L'APERÇU - collé en haut sur grand écran : il suit le trader
+              {/* ── L'APERÇU — collé en haut sur grand écran : il suit le trader
               pendant qu'il règle, au lieu d'attendre sous le dernier champ. ── */}
               <div className="border-t border-[var(--tv-border)] bg-[var(--tv-plate-0)] p-4 sm:px-6 sm:py-5 md:border-l md:border-t-0">
                 <div className="space-y-4 md:sticky md:top-0">
@@ -659,14 +650,14 @@ export default function TransferTradesModal({
                         </div>
                       </div>
                       <p className="col-span-2 text-xs leading-snug text-slate-500">
-                        {fill(t("transfer.keeps"), { shots: summary.screenshots })}
+                        {t("transfer.keeps").replace("{shots}", String(summary.screenshots))}
                       </p>
                     </div>
                   )}
 
                   {skipped > 0 && (
                     <p className="text-xs text-slate-500">
-                      {fill(t("transfer.skippedNote"), { n: skipped })}
+                      {t("transfer.skippedNote").replace("{n}", String(skipped))}
                     </p>
                   )}
 
@@ -695,10 +686,9 @@ export default function TransferTradesModal({
                         />
                       </div>
                       <p className="mt-1.5 text-xs text-slate-500">
-                        {fill(t("transfer.progress"), {
-                          done: progress.done,
-                          total: progress.total,
-                        })}
+                        {t("transfer.progress")
+                          .replace("{done}", String(progress.done))
+                          .replace("{total}", String(progress.total))}
                       </p>
                     </div>
                   )}
@@ -727,9 +717,10 @@ export default function TransferTradesModal({
                   {busy && <Loader2 className="h-4 w-4 motion-safe:animate-spin" />}
                   {busy
                     ? t("transfer.running")
-                    : fill(t(mode === "copy" ? "transfer.ctaCopy" : "transfer.ctaMove"), {
-                        n: summary?.count ?? 0,
-                      })}
+                    : t(mode === "copy" ? "transfer.ctaCopy" : "transfer.ctaMove").replace(
+                        "{n}",
+                        String(summary?.count ?? 0),
+                      )}
                 </Button>
               ) : (
                 <Button onClick={openUpgrade}>

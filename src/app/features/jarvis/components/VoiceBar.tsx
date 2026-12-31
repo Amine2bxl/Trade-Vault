@@ -2,12 +2,12 @@ import { JarvisOrb, type JarvisOrbState } from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
 
 /**
- * LA BARRE VOCALE - ce qui remplace le champ de saisie pendant une
+ * LA BARRE VOCALE — ce qui remplace le champ de saisie pendant une
  * conversation à voix haute.
  *
  * Un seul objet à regarder : l'orbe, qui dit déjà si Jarvis écoute, réfléchit
  * ou parle. À côté, l'état en un mot et ce que le trader est en train de dire
- * - la transcription provisoire est la seule preuve qu'il est bien entendu,
+ * — la transcription provisoire est la seule preuve qu'il est bien entendu,
  * et la voir s'écrire évite de répéter une question mal comprise.
  *
  * L'orbe est un bouton : pendant l'écoute, elle envoie tout de suite ce qui a

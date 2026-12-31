@@ -14,7 +14,7 @@ import {
   EMPTY_MEMORY,
 } from "./fixtures";
 
-describe("Insight Engine - moins de données", () => {
+describe("Insight Engine — moins de données", () => {
   it("journal mince → mode learning, aucun insight inventé", () => {
     const res = runInsightEngine(buildHomeData(thinJournal()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("learning");
@@ -24,7 +24,7 @@ describe("Insight Engine - moins de données", () => {
   });
 });
 
-describe("Insight Engine - trader normal", () => {
+describe("Insight Engine — trader normal", () => {
   it("comportement sain → aucun warning", () => {
     const res = runInsightEngine(buildHomeData(normalTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("learning");
@@ -32,7 +32,7 @@ describe("Insight Engine - trader normal", () => {
   });
 });
 
-describe("Insight Engine - risque augmenté après perte", () => {
+describe("Insight Engine — risque augmenté après perte", () => {
   it("détecte risk_after_loss avec preuve et confiance correctes", () => {
     const res = runInsightEngine(buildHomeData(riskAfterLossTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("validated");
@@ -52,7 +52,7 @@ describe("Insight Engine - risque augmenté après perte", () => {
   });
 });
 
-describe("Insight Engine - overtrading", () => {
+describe("Insight Engine — overtrading", () => {
   it("détecte overtrading avec preuve et confiance correctes", () => {
     const res = runInsightEngine(buildHomeData(overtradingTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("validated");
@@ -69,7 +69,7 @@ describe("Insight Engine - overtrading", () => {
   });
 });
 
-describe("Insight Engine - amélioration de discipline", () => {
+describe("Insight Engine — amélioration de discipline", () => {
   it("reconnaît une série de victoires (moment brief, pas de warning)", () => {
     const res = runInsightEngine(buildHomeData(disciplineStreakTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("validated");
@@ -84,7 +84,7 @@ describe("Insight Engine - amélioration de discipline", () => {
   });
 });
 
-describe("Insight Engine - erreur la plus coûteuse", () => {
+describe("Insight Engine — erreur la plus coûteuse", () => {
   it("isole l'erreur dominante avec sa preuve", () => {
     const res = runInsightEngine(buildHomeData(costliestMistakeTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("validated");
@@ -100,7 +100,7 @@ describe("Insight Engine - erreur la plus coûteuse", () => {
   });
 });
 
-describe("Insight Engine - priorité unique", () => {
+describe("Insight Engine — priorité unique", () => {
   it("un seul Hero (priority 1) ; un warning prime sur un constat", () => {
     const res = runInsightEngine(buildHomeData(combinedPatternsTrader()), EMPTY_MEMORY);
     expect(res.confidence.status).toBe("validated");
@@ -132,7 +132,7 @@ describe("Insight Engine - priorité unique", () => {
   });
 });
 
-describe("Priority - tri isolé", () => {
+describe("Priority — tri isolé", () => {
   it("pickPriority assigne priority 1..n sans doublon", () => {
     const raw: JarvisInsight[] = [
       {

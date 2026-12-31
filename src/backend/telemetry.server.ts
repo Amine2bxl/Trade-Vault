@@ -13,7 +13,7 @@ import type { AgentRun } from "@/modules/ai/telemetry";
  *
  * `modules/ai/telemetry.ts` définissait déjà le contrat `TelemetryRecorder`
  * avec la mention « FOUNDATION ONLY: no writer yet ». Ce fichier est ce writer
- * - le contrat n'est pas redéfini, il est implémenté.
+ * — le contrat n'est pas redéfini, il est implémenté.
  *
  * RÈGLE ABSOLUE : jamais de contenu de conversation. Ni le prompt, ni la
  * réponse, ni la question. Cette table sert au diagnostic, elle ne doit pas
@@ -27,7 +27,7 @@ type RunInput = Omit<AgentRun, "id" | "createdAt" | "inputSummary" | "outputSumm
 /**
  * Enregistre un appel IA. **Best-effort et non bloquant** : une panne de
  * télémétrie ne doit jamais empêcher le trader d'obtenir sa réponse. En cas
- * d'échec on log côté serveur et on continue - perdre une mesure est acceptable,
+ * d'échec on log côté serveur et on continue — perdre une mesure est acceptable,
  * perdre une réponse ne l'est pas.
  */
 export async function recordAgentRun(run: RunInput): Promise<void> {
@@ -86,7 +86,7 @@ export async function recordAgentRun(run: RunInput): Promise<void> {
 }
 
 /**
- * Rétention de `ai_agent_runs` - 90 jours.
+ * Rétention de `ai_agent_runs` — 90 jours.
  *
  * POURQUOI UNE RÉTENTION. La table reçoit une ligne par appel IA et ne
  * supprimait rien : elle croît linéairement avec l'usage, indéfiniment. Sur un
@@ -102,11 +102,11 @@ export async function recordAgentRun(run: RunInput): Promise<void> {
  * INSTALLÉE ; l'installer et planifier une suppression récurrente serait une
  * opération sur la base de production. Le produit dispose déjà d'un tick
  * quotidien (`/api/cron/lifecycle-emails`) qui enchaîne des tâches secondaires
- * en best-effort - c'est le motif existant, on le réutilise plutôt que d'en
+ * en best-effort — c'est le motif existant, on le réutilise plutôt que d'en
  * introduire un second.
  *
  * AUCUNE DONNÉE UTILISATEUR N'EST TOUCHÉE : cette table ne contient ni prompt,
- * ni réponse, ni question - uniquement des mesures techniques.
+ * ni réponse, ni question — uniquement des mesures techniques.
  */
 export const AGENT_RUNS_RETENTION_DAYS = 90;
 

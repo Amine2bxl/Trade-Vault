@@ -1,40 +1,56 @@
+import { createRequire } from "node:module";
+// Playwright est préinstallé globalement dans les conteneurs d'agent ; ailleurs,
+// `PLAYWRIGHT_ROOT` désigne le dossier node_modules qui le contient.
+const { chromium } = createRequire(process.env.PLAYWRIGHT_ROOT ?? "/opt/node22/lib/node_modules/")(
+  "playwright",
+);
 import { mkdirSync, writeFileSync } from "node:fs";
-import { BASE, STUB, chromium, introDone, login, newContext } from "./session.mjs";
+const BASE = process.env.L0_BASE ?? "http://127.0.0.1:5181";
+const STUB = process.env.L0_STUB ?? "http://127.0.0.1:5199";
 const OUT = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 const results = [];
 const check = (name, ok, detail = "") => {
   results.push({ name, ok, detail });
-  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " - " + detail : ""}`);
+  console.log(`${ok ? "PASS" : "FAIL"} ${name}${detail ? " — " + detail : ""}`);
 };
 const state = async () => (await fetch(`${STUB}/__state`)).json();
-/** Relit la doublure jusqu'à l'état attendu ; rend le dernier état lu, atteint ou non. */
-async function stateWhen(ready, timeout = 15000) {
-  const end = Date.now() + timeout;
-  let s = await state();
-  while (!ready(s) && Date.now() < end) {
-    await new Promise((r) => setTimeout(r, 250));
-    s = await state();
-  }
-  return s;
-}
 
-const browser = await chromium.launch();
-const ctx = await newContext(browser);
+const browser = await chromium.launch({ args: ["--no-sandbox"] });
+const ctx = await browser.newContext({
+  viewport: { width: 1440, height: 900 },
+  colorScheme: "dark",
+});
+await ctx.addInitScript(() => {
+  localStorage.setItem("tv.cookies.choice", "accepted");
+  localStorage.setItem("tv.trustpilot.dismissed", "1");
+  localStorage.setItem("tv.dashboard.period", "all");
+  localStorage.setItem("tv.lang", "en");
+});
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(String(e)));
-await login(page);
-async function openJournal() {
-  await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
-  await introDone(page);
-  await page.locator(".jr-row").first().waitFor({ timeout: 30000 });
-}
+await page.goto(BASE, { waitUntil: "domcontentloaded", timeout: 90000 });
+await page.waitForLoadState("networkidle", { timeout: 60000 }).catch(() => {});
+await page
+  .getByRole("button", { name: /^(Log in|Sign in)$/ })
+  .first()
+  .click({ timeout: 45000 });
+await page.locator('input[type="email"]').fill("tv-l0-ui@test.dev");
+await page.locator('input[type="password"]').fill("stub-password");
+await page
+  .getByRole("button", { name: /^(Sign in|Log in)$/ })
+  .last()
+  .click();
+await page.waitForTimeout(8000);
+await page.keyboard.press("Escape").catch(() => {});
 
 // ── 1. Import CSV par l'interface ─────────────────────────────────────────
-await openJournal();
+await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(5000);
 const before = (await state()).trades.length;
 await page.evaluate(() => window.dispatchEvent(new CustomEvent("tv:open-import")));
+await page.waitForTimeout(4000);
 
 const csv =
   "Date,Symbol,Side,P&L,Risk\n" +
@@ -44,24 +60,18 @@ const csv =
 await page
   .locator('input[type="file"]')
   .setInputFiles({ name: "l0.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
-const importButton = page.getByRole("button", { name: /^Import \(\d+\)/ });
-await importButton.waitFor();
+await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/10-import-preview.png` });
 const preview = await page.locator("body").innerText();
-check(
-  "import: 2 lignes valides et 1 illisible annoncées",
-  /\b2 valid\b/i.test(preview) && /\b1 unreadable\b/i.test(preview),
-);
-await importButton.click();
+check("import: 2 lignes valides annoncées", /2 valid/i.test(preview) && /1 invalid/i.test(preview));
+await page.getByRole("button", { name: /^Import \(2\)/ }).click();
 await page.waitForTimeout(800);
 await page.screenshot({ path: `${OUT}/11-import-confirm.png` });
 await page
   .getByRole("button", { name: /Confirm|Import/ })
   .last()
   .click();
-await stateWhen((x) => x.trades.length >= before + 2);
-// Un trade de trop arriverait juste après : on laisse le temps de le voir.
-await page.waitForTimeout(1500);
+await page.waitForTimeout(4000);
 await page.screenshot({ path: `${OUT}/12-import-result.png` });
 let s = await state();
 const added = s.trades.slice(before);
@@ -90,17 +100,14 @@ await page
   .catch(() => {});
 
 // ── 2. Relecture d'un import sans risque : le P&L observé survit ──────────
-await openJournal();
-// Le journal est une liste : chaque ligne porte un bouton nommé par le trade
-// (symbole, sens, date, P&L), puis ses actions.
-const row = page
-  .locator(".jr-row")
-  .filter({ has: page.getByRole("button", { name: /^NQ .*\+\$125\.50$/ }) });
+await page.goto(BASE + "/journal", { waitUntil: "domcontentloaded" });
+await page.waitForTimeout(5000);
+const row = page.locator("tr", { hasText: "21/10/26" }).first();
+await row.hover();
 await row.getByRole("button", { name: "Edit" }).click();
-const risk = page.getByLabel(/Risk Amount/i).first();
-await risk.waitFor();
-await page.waitForTimeout(800); // fin du fondu, pour une image lisible
+await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/13-review-form.png` });
+const risk = page.getByLabel(/Risk Amount/i).first();
 await risk.fill("50");
 await page.waitForTimeout(500);
 await page.screenshot({ path: `${OUT}/14-review-form-risk.png` });
@@ -108,7 +115,8 @@ await page
   .getByRole("button", { name: /^(Update Trade|Save Trade)$/i })
   .first()
   .click();
-s = await stateWhen((x) => x.trades.find((t) => t.id === noRisk?.id)?.review_pending === false);
+await page.waitForTimeout(3000);
+s = await state();
 const reviewed = s.trades.find((t) => t.id === noRisk?.id);
 check(
   "relecture: P&L importé conservé après saisie du risque",
@@ -123,22 +131,13 @@ check(
 
 // ── 3. Rapport hérité : masqué, puis recalcul explicite ───────────────────
 await page.goto(BASE + "/reports", { waitUntil: "domcontentloaded" });
-await introDone(page);
-const shownMonth = page.locator("main h2").filter({ hasText: /^[A-Z][a-z]+ \d{4}$/ });
-await shownMonth.first().waitFor({ timeout: 30000 });
-// Le rapport hérité est celui de septembre 2026 : on l'ouvre dans la frise des
-// mois, en reculant d'année si la vérification tourne plus tard.
-const september2026 = page.getByRole("button", { name: /^September 2026/ });
-for (let year = new Date().getFullYear() - 1; year >= 2026; year--) {
-  if (await september2026.count()) break;
-  await page.getByRole("button", { name: String(year), exact: true }).click();
-}
-await september2026.click();
-await shownMonth.filter({ hasText: "September 2026" }).waitFor({ timeout: 10000 });
+await page.waitForTimeout(6000);
 await page
-  .getByRole("button", { name: /Recalculate safely/i })
-  .waitFor({ timeout: 10000 })
+  .getByRole("button", { name: /Previous month/i })
+  .first()
+  .click()
   .catch(() => {});
+await page.waitForTimeout(2500);
 await page.screenshot({ path: `${OUT}/15-report-legacy.png`, fullPage: true });
 let t = await page.locator("body").innerText();
 writeFileSync(`${OUT}/15-report-legacy.txt`, t);
@@ -152,9 +151,9 @@ await page
   .first()
   .click()
   .catch(() => {});
-const september = (x) => x.monthly_reports.find((r) => r.month === "2026-09");
-s = await stateWhen((x) => september(x)?.report.reportMethodVersion === 3);
-const sep = september(s);
+await page.waitForTimeout(8000);
+s = await state();
+const sep = s.monthly_reports.find((r) => r.month === "2026-09");
 check(
   "rapport recalculé: méthode v3, PF réel, pas de synthèse IA",
   sep &&
@@ -174,4 +173,3 @@ await page.screenshot({ path: `${OUT}/16-report-recalculated.png`, fullPage: tru
 check("aucune exception de page", errors.length === 0, errors.slice(0, 3).join(" | "));
 writeFileSync(`${OUT}/results2.json`, JSON.stringify(results, null, 1));
 await browser.close();
-process.exit(results.every((r) => r.ok) ? 0 : 1);

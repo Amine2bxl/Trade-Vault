@@ -1,8 +1,8 @@
 -- ============================================================================
--- ai_memory V2 - les fondations durables de la mémoire de Jarvis
+-- ai_memory V2 — les fondations durables de la mémoire de Jarvis
 -- ============================================================================
 -- 100% ADDITIVE : aucune colonne existante n'est modifiée ni supprimée, aucune
--- ligne n'est réécrite. Les souvenirs déjà présents restent valides - ils
+-- ligne n'est réécrite. Les souvenirs déjà présents restent valides — ils
 -- reçoivent simplement des valeurs par défaut cohérentes.
 --
 -- POURQUOI CETTE MIGRATION
@@ -29,10 +29,10 @@ alter table public.ai_memory
   add column if not exists importance smallint not null default 3
     check (importance between 1 and 5);
 
--- ── 3. Confiance - la capacité de se corriger ───────────────────────────────
+-- ── 3. Confiance — la capacité de se corriger ───────────────────────────────
 -- Une croyance sur un trader peut devenir FAUSSE : il corrige un défaut, il
 -- change de marché. `confidence` permet à un souvenir de perdre son autorité
--- sans être détruit - condition nécessaire pour que Jarvis puisse un jour
+-- sans être détruit — condition nécessaire pour que Jarvis puisse un jour
 -- dire « je croyais X, tes données montrent le contraire ».
 -- 0.6 au départ : crédible, pas certain.
 alter table public.ai_memory
@@ -57,7 +57,7 @@ alter table public.ai_memory
   add column if not exists updated_at timestamptz not null default now();
 
 -- Réutilise la fonction `set_updated_at()` déjà présente dans le schéma
--- (cf. 20260801000004) - aucun second mécanisme n'est introduit.
+-- (cf. 20260801000004) — aucun second mécanisme n'est introduit.
 drop trigger if exists ai_memory_set_updated_at on public.ai_memory;
 create trigger ai_memory_set_updated_at
   before update on public.ai_memory
@@ -65,7 +65,7 @@ create trigger ai_memory_set_updated_at
 
 -- ── 6. Nouvelles catégories ─────────────────────────────────────────────────
 -- `decision` : ce que le trader s'est ENGAGÉ à faire (règle acceptée). C'est le
---   signal le plus fort du produit - un engagement, pas une observation.
+--   signal le plus fort du produit — un engagement, pas une observation.
 -- `preference` : ses goûts durables (setups, marchés) quand ils ne viennent pas
 --   de l'onboarding.
 alter table public.ai_memory
@@ -78,7 +78,7 @@ alter table public.ai_memory
 -- La garantie « jamais deux souvenirs identiques » est portée par la BASE, pas
 -- par du code applicatif qu'on peut oublier d'appeler.
 --
--- CONTRAINTE et non index PARTIEL - vérifié sur PostgreSQL 16 :
+-- CONTRAINTE et non index PARTIEL — vérifié sur PostgreSQL 16 :
 --   1. `ON CONFLICT (user_id, kind, key)` ne peut PAS inférer un index partiel
 --      sans que son prédicat soit répété dans la clause. Or `supabase-js`
 --      (`onConflict: "user_id,kind,key"`) génère exactement la forme sans
@@ -87,7 +87,7 @@ alter table public.ai_memory
 --      le build ne peuvent pas voir ce défaut.
 --   2. Le prédicat était de toute façon inutile : PostgreSQL applique
 --      NULLS DISTINCT par défaut, donc une contrainte non partielle autorise
---      déjà autant de lignes à `key = NULL` que nécessaire - ce qui préserve
+--      déjà autant de lignes à `key = NULL` que nécessaire — ce qui préserve
 --      les souvenirs V1 sans clé.
 alter table public.ai_memory
   drop constraint if exists ai_memory_user_kind_key_uniq;

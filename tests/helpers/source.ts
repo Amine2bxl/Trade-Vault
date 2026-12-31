@@ -7,7 +7,7 @@ import { resolve } from "node:path";
  * Plusieurs garanties de ce projet ne vivent pas dans une valeur de retour mais
  * dans la STRUCTURE du code : l'ordre de deux appels, la présence d'un
  * middleware, l'absence d'une méthode qui n'existe pas. Elles se vérifient sur
- * la source - c'est la convention déjà établie par `tests/proposalAccept.test.ts`.
+ * la source — c'est la convention déjà établie par `tests/proposalAccept.test.ts`.
  */
 export function readSource(fromDir: string, relativePath: string): string {
   return readFileSync(resolve(fromDir, relativePath), "utf8");
@@ -20,12 +20,12 @@ export function readSource(fromDir: string, relativePath: string): string {
  * citent volontiers le motif fautif pour expliquer pourquoi il a disparu
  * (« il appelait `.onConflict().ignore()`, qui n'existe pas », « ces fonctions
  * exigent une adresse listée dans `ADMIN_EMAILS` »). Chercher le motif dans la
- * prose ferait échouer le test sur son propre commentaire d'explication - et
+ * prose ferait échouer le test sur son propre commentaire d'explication — et
  * pousserait, à terme, à retirer les explications pour faire passer les tests.
  *
  * Le découpage est volontairement simple (blocs `/* … *\/` puis fins de ligne
  * `//`) : il sert à retirer de la prose, pas à analyser du TypeScript. Une
- * chaîne contenant `//` - typiquement une URL - est préservée grâce au garde
+ * chaîne contenant `//` — typiquement une URL — est préservée grâce au garde
  * sur le caractère précédent.
  */
 export function stripComments(source: string): string {

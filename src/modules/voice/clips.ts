@@ -1,10 +1,10 @@
 /**
- * Static voice clips - the runtime half of the cloned voice.
+ * Static voice clips — the runtime half of the cloned voice.
  *
  * Every fixed Jarvis line is pre-synthesized into `public/voices/` (see
  * `scripts/voices/generate.ts`) with the cloned voice. This module maps an
  * exact spoken line back to its audio file. Exact match only: a line that was
- * never rendered falls back to the browser voice - the trader hears a voice,
+ * never rendered falls back to the browser voice — the trader hears a voice,
  * never an error.
  *
  * The manifest is fetched with `no-store` and self-heals: clip filenames are

@@ -4,7 +4,7 @@ import { formatMoney } from "@/shared/currency";
 import { fmtFactor } from "./accountCalibration";
 
 /**
- * LE PONT D'ÉCHELLE - « d'où, vers où, à quel facteur », en une ligne.
+ * LE PONT D'ÉCHELLE — « d'où, vers où, à quel facteur », en une ligne.
  *
  * Le transfert entre comptes et le recalibrage posent la même question au
  * trader : ses montants vont changer d'échelle, de combien ? Les deux écrans la
@@ -13,7 +13,7 @@ import { fmtFactor } from "./accountCalibration";
  * départ, le facteur sur la flèche, le compte d'arrivée.
  *
  * Purement visuel : le facteur vient de l'appelant (`defaultTransferFactor`,
- * `factorFor`), jamais recalculé ici - une seule source de vérité.
+ * `factorFor`), jamais recalculé ici — une seule source de vérité.
  */
 export function AccountScaleBridge({
   from,

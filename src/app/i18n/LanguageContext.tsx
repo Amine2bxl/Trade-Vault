@@ -10,7 +10,6 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { loadLanguage, saveLanguage } from "../store";
 import { useRealtimeProfile } from "../hooks/useRealtimeProfile";
-import { frenchSpaces } from "@/shared/frenchSpaces";
 import { LANG_NAMES, en, localeLoaders, type Dict, type Lang, type TKey } from "./translations";
 
 interface Ctx {
@@ -20,17 +19,17 @@ interface Ctx {
   langName: string;
 }
 
-export const LanguageCtx = createContext<Ctx | null>(null);
+const LanguageCtx = createContext<Ctx | null>(null);
 
 const STORAGE_KEY = "tv.lang";
 
 function readInitialLang(): Lang {
   // Always default to English. Language only changes when the user explicitly
   // picks one in Settings (persisted to localStorage / their profile). We do NOT
-  // auto-detect the browser locale - that caused unwanted Spanish/other defaults.
+  // auto-detect the browser locale — that caused unwanted Spanish/other defaults.
   if (typeof window === "undefined") return "en";
   // Stockage refusé (navigation privée stricte, cookies bloqués) : la lecture
-  // LÈVE, et elle le faisait dans l'initialiseur d'état - écran 500 au
+  // LÈVE, et elle le faisait dans l'initialiseur d'état — écran 500 au
   // lancement. On retombe sur l'anglais par défaut.
   try {
     const stored = window.localStorage.getItem(STORAGE_KEY);
@@ -56,14 +55,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     let active = true;
     localeLoaders[lang]()
       .then((m) => {
-        if (!active) return;
-        setDict(
-          lang === "fr"
-            ? (Object.fromEntries(
-                Object.entries(m.default).map(([k, v]) => [k, frenchSpaces(v as string)]),
-              ) as Dict)
-            : m.default,
-        );
+        if (active) setDict(m.default);
       })
       .catch(() => {
         if (active) setDict(null);
@@ -98,7 +90,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, l);
       } catch {
-        // storage unavailable (private mode) - non-fatal
+        // storage unavailable (private mode) — non-fatal
       }
       if (user) saveLanguage(user.id, l).catch(() => {});
     },
@@ -115,7 +107,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(STORAGE_KEY, l);
       } catch {
-        // storage unavailable (private mode) - non-fatal
+        // storage unavailable (private mode) — non-fatal
       }
     }
   }, []);

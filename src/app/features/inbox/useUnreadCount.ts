@@ -17,7 +17,7 @@ function readCached(): number {
 export function useUnreadCount(userId: string | undefined): number {
   // Le badge repart de la VALEUR MISE EN CACHE (sessionStorage), pas de zéro :
   // au F5 il apparaît dès la première frame avec la dernière valeur connue, au
-  // lieu de surgir une seconde plus tard - le « chargement en deux temps » de
+  // lieu de surgir une seconde plus tard — le « chargement en deux temps » de
   // la navbar. Le refetch corrige ensuite silencieusement.
   const [count, setCount] = useState(readCached);
   const activeRef = useRef(true);
@@ -36,10 +36,10 @@ export function useUnreadCount(userId: string | undefined): number {
       try {
         sessionStorage.setItem(CACHE_KEY, String(next));
       } catch {
-        /* quota / privé - le badge vit quand même en mémoire */
+        /* quota / privé — le badge vit quand même en mémoire */
       }
     } catch {
-      /* silent - Supabase not available */
+      /* silent — Supabase not available */
     }
   };
 
@@ -59,7 +59,7 @@ export function useUnreadCount(userId: string | undefined): number {
   }, [userId]);
 
   // EN DIRECT, plus de sondage toutes les 30 s : une notification créée, lue
-  // ou supprimée - ici ou sur un autre appareil - recompte le badge.
+  // ou supprimée — ici ou sur un autre appareil — recompte le badge.
   useLiveTable("notifications", () => void fetchCount(), { enabled: !!userId });
 
   return count;

@@ -12,7 +12,7 @@ const base: Subscription = {
   hasStripeCustomer: true,
 };
 
-describe("etatAbonnement - un état nommé, décidé une fois", () => {
+describe("etatAbonnement — un état nommé, décidé une fois", () => {
   it("sans ligne ou sur un plan gratuit : gratuit", () => {
     expect(etatAbonnement(null)).toBe("free");
     expect(etatAbonnement({ ...base, plan: "free" })).toBe("free");
@@ -24,7 +24,7 @@ describe("etatAbonnement - un état nommé, décidé une fois", () => {
     expect(etatAbonnement({ ...base, plan: "lifetime" })).toBe("lifetime");
   });
 
-  it("l'annulation passe AVANT l'actif - c'est ce qui la rendait invisible", () => {
+  it("l'annulation passe AVANT l'actif — c'est ce qui la rendait invisible", () => {
     expect(etatAbonnement({ ...base, cancelAtPeriodEnd: true })).toBe("cancelling");
     expect(etatAbonnement(base)).toBe("active");
   });
@@ -35,7 +35,7 @@ describe("etatAbonnement - un état nommé, décidé une fois", () => {
   });
 });
 
-describe("offerMode - ce que la page propose d'acheter", () => {
+describe("offerMode — ce que la page propose d'acheter", () => {
   it("au gratuit et à l'abonnement terminé : les deux offres", () => {
     expect(offerMode(null, "free")).toBe("choose");
     const fini = { ...base, status: "expired" as const };
@@ -58,7 +58,7 @@ describe("offerMode - ce que la page propose d'acheter", () => {
   });
 });
 
-describe("checkoutErrorKey - jamais le code brut du serveur à l'écran", () => {
+describe("checkoutErrorKey — jamais le code brut du serveur à l'écran", () => {
   it("traduit chaque code connu", () => {
     expect(checkoutErrorKey("already lifetime")).toBe("billing.err.alreadyLifetime");
     expect(checkoutErrorKey("already subscribed")).toBe("billing.err.alreadySubscribed");

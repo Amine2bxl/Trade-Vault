@@ -7,13 +7,13 @@ import { readSource, stripComments } from "./helpers/source";
  * ── CE QUI EST EN JEU ───────────────────────────────────────────────────────
  *
  * `docs/DESIGN_SYSTEM.md` demande deux choses en même temps : que chaque section soit menée
- * par une capture du produit, et que rien ne soit inventé - « NEVER invent
+ * par une capture du produit, et que rien ne soit inventé — « NEVER invent
  * testimonials, user counts, logos, revenue or performance claims ».
  *
  * La landing tenait la première en violant la seconde : elle DESSINAIT le
  * produit, et les chiffres de ces dessins (« +$4,218.50 », « 64 % », « 2.31 »,
  * « −$1,240 ») sont fabriqués. Un visiteur ne distingue pas une capture d'un
- * dessin soigné - c'est exactement ce qui rend le dessin inacceptable.
+ * dessin soigné — c'est exactement ce qui rend le dessin inacceptable.
  *
  * ── LA RÈGLE S'EST DURCIE ───────────────────────────────────────────────────
  *
@@ -28,7 +28,7 @@ import { readSource, stripComments } from "./helpers/source";
  * Les quatre sont partis. La règle n'est plus « derrière un repli » mais
  * « nulle part » : sur la vitrine, tout chiffre affiché vient d'une capture du
  * produit ou du catalogue d'offres. Un repli vaut `null`, et une capture
- * absente ne montre rien - un trou se voit et se corrige, un faux tableau de
+ * absente ne montre rien — un trou se voit et se corrige, un faux tableau de
  * bord non.
  */
 
@@ -37,7 +37,7 @@ const LANDING = read("../src/app/public/landing/Landing.tsx");
 const README = readSource(import.meta.dir, "../src/assets/product/README.md");
 /* Lu BRUT, sans retirer les commentaires : le motif du glob contient
    `product/*.{png,…}`, dont le `/*` ouvre un commentaire de bloc aux yeux d'un
-   nettoyeur naïf - qui avale alors l'appel entier. */
+   nettoyeur naïf — qui avale alors l'appel entier. */
 const SHOTS = readSource(import.meta.dir, "../src/app/public/landing/shots.ts");
 const I18N = read("../src/app/public/landing/i18n.tsx");
 
@@ -64,7 +64,7 @@ describe("le mécanisme des captures", () => {
   test("une capture absente rend `null`, jamais un chemin de remplacement", () => {
     // Rendre une URL bidon ferait exactement ce que le glob évite : une requête
     // vers un fichier qui n'existe pas.
-    expect(SHOTS).toMatch(/CAPTURES\[nom\] \?\? null/);
+    expect(SHOTS).toMatch(/return CAPTURES\[nom\] \?\? null/);
   });
 });
 
@@ -102,7 +102,7 @@ describe("aucun chiffre fabriqué n'atteint la vitrine", () => {
 
 describe("ce qu'on attend est écrit quelque part", () => {
   test("chaque capture attendue par la landing est nommée dans le README", () => {
-    // Sans ça, il faut lire le JSX pour savoir quel fichier déposer - donc
+    // Sans ça, il faut lire le JSX pour savoir quel fichier déposer — donc
     // personne ne le dépose.
     for (const nom of NOMS) {
       expect(README).toContain(`\`${nom}\``);

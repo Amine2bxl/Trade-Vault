@@ -12,7 +12,7 @@ import {
 } from "./types";
 
 /**
- * Google Gemini provider. Server-side only - reads GEMINI_API_KEY.
+ * Google Gemini provider. Server-side only — reads GEMINI_API_KEY.
  * Mirrors the REST mechanics of the legacy inlined insights endpoint.
  */
 
@@ -27,7 +27,7 @@ function getModel(): string {
 
 /* LE MODÈLE DE REPLI. 2.5 Pro n'est plus servi sur l'offre gratuite de
    l'API : une clé gratuite reçoit un refus immédiat (429, quota à 0). C'est ce
-   qui a rendu Jarvis muet en production - tous les appels échouaient en ~100
+   qui a rendu Jarvis muet en production — tous les appels échouaient en ~100
    ms. Quand le modèle demandé est refusé pour une raison de modèle ou de quota,
    on redescend sur Flash, qui répondait sans faute jusque-là. Une clé payante
    garde Pro ; une clé gratuite garde une réponse. */
@@ -46,11 +46,11 @@ function isOverloaded(status: number, body: string): boolean {
  * LES MODÈLES REFUSÉS SONT RETENUS.
  *
  * Chaque question commençait par un appel à 2.5 Pro, refusé en 404 sur cette
- * clé, avant de redescendre sur Flash - deux à trois fois par question avec
+ * clé, avant de redescendre sur Flash — deux à trois fois par question avec
  * la boucle d'outils. Ces appels perdus comptaient dans le débit gratuit et
  * précipitaient le 429 qui rendait Jarvis « hors ligne ». Un refus est
  * maintenant retenu un moment : les questions suivantes vont directement au
- * modèle qui répond. La mémoire est celle de l'instance serveur, et expire -
+ * modèle qui répond. La mémoire est celle de l'instance serveur, et expire —
  * une clé passée en payant retrouve Pro sans redéploiement.
  */
 const refusedUntil = new Map<string, number>();
@@ -69,7 +69,7 @@ export function resetGeminiModelMemory(): void {
   refusedUntil.clear();
 }
 
-/** Refus qui tiennent au MODÈLE (accès, quota, inexistant) - pas à la requête. */
+/** Refus qui tiennent au MODÈLE (accès, quota, inexistant) — pas à la requête. */
 function isModelRefusal(status: number, body: string): boolean {
   return (
     status === 429 ||
@@ -138,7 +138,7 @@ function mapFinish(reason: string | undefined, hasCalls: boolean): FinishReason 
 interface GeminiPart {
   text?: string;
   thought?: boolean;
-  /** Signature de réflexion - SŒUR de `functionCall` dans la même part, à rejouer telle quelle. */
+  /** Signature de réflexion — SŒUR de `functionCall` dans la même part, à rejouer telle quelle. */
   thoughtSignature?: string;
   functionCall?: { id?: string; name?: string; args?: Record<string, unknown> };
   functionResponse?: { id?: string; name: string; response: Record<string, unknown> };
@@ -158,7 +158,7 @@ interface GeminiContent {
 const SYNTHETIC_CALL_ID = /^tvcall_/;
 
 /** La valeur sentinelle documentée quand un appel est rejoué sans sa signature
- *  d'origine (historique produit par un autre modèle) - exigée par Gemini 3. */
+ *  d'origine (historique produit par un autre modèle) — exigée par Gemini 3. */
 const SKIP_SIGNATURE = "skip_thought_signature_validator";
 
 /**
@@ -234,13 +234,13 @@ export function toGeminiContents(messages: AIMessage[], model: string): GeminiCo
  * Budget de réflexion par défaut (Gemini 2.5) quand rien d'autre n'est demandé.
  *
  * Ces modèles réfléchissent avant de répondre et, laissés seuls, choisissent
- * leur budget sans plafond - facturé en sortie, et première source de latence
+ * leur budget sans plafond — facturé en sortie, et première source de latence
  * variable. On le borne plutôt que de le couper.
  *
  * `GEMINI_THINKING_BUDGET` est le levier d'EXPLOITATION (0 coupe, -1 rend la
  * main au modèle) : quand il est posé, il PRIME sur tout, y compris sur le
  * niveau choisi par le routeur. Il ne servait plus à rien depuis que le coach
- * imposait 2 048 (bug B10) - c'est corrigé : un réglage de coût posé en
+ * imposait 2 048 (bug B10) — c'est corrigé : un réglage de coût posé en
  * production doit toujours être obéi.
  */
 function envThinkingBudget(): number | undefined {
@@ -261,11 +261,11 @@ const LEVEL_BUDGET: Record<ReasoningLevel, number> = {
 };
 
 /**
- * Borne un budget aux plages ACCEPTÉES par chaque modèle 2.5 - une valeur hors
+ * Borne un budget aux plages ACCEPTÉES par chaque modèle 2.5 — une valeur hors
  * plage est un refus 400 :
- *   - 2.5 Pro : la réflexion ne se coupe pas, 128-32 768 (ou -1) ;
- *   - 2.5 Flash : 0-24 576 ;
- *   - 2.5 Flash-Lite : 0, ou 512-24 576.
+ *   - 2.5 Pro : la réflexion ne se coupe pas, 128–32 768 (ou -1) ;
+ *   - 2.5 Flash : 0–24 576 ;
+ *   - 2.5 Flash-Lite : 0, ou 512–24 576.
  */
 export function clampThinkingBudget(model: string, budget: number): number {
   if (budget === -1) return -1;
@@ -303,7 +303,7 @@ export function thinkingConfigFor(model: string, req: AIRequest): Record<string,
 export const GeminiProvider: AIProvider = {
   id: "gemini",
   // L'API Gemini appelle des fonctions nativement. Sans ce drapeau, la boucle
-  // d'outils de Jarvis l'écartait et partait sur Groq/OpenRouter - dont les
+  // d'outils de Jarvis l'écartait et partait sur Groq/OpenRouter — dont les
   // modèles configurés étaient morts : Jarvis ne pouvait plus lire le journal.
   supportsTools: true,
   supportsVision: true,
@@ -343,7 +343,7 @@ export const GeminiProvider: AIProvider = {
         }),
         generationConfig: {
           maxOutputTokens: req.maxTokens ?? 4096,
-          // Réflexion bornée - voir `thinkingConfigFor`. Les tokens de réflexion
+          // Réflexion bornée — voir `thinkingConfigFor`. Les tokens de réflexion
           // sont décomptés de `maxOutputTokens` : la borne protège aussi la
           // réponse d'une réflexion qui mangerait tout.
           thinkingConfig: thinkingConfigFor(model, req),
@@ -368,7 +368,7 @@ export const GeminiProvider: AIProvider = {
 
     /* LA CHAÎNE DE MODÈLES. Mesuré en production : 2.5 Pro puis 2.5 Flash
        répondaient tous deux 503 (« This model is currently experiencing high
-       demand ») - une saturation PAR MODÈLE, pas une panne de Google. Flash-Lite
+       demand ») — une saturation PAR MODÈLE, pas une panne de Google. Flash-Lite
        a sa propre capacité : il répond quand les deux autres sont saturés. On
        descend la chaîne tant que le refus tient au modèle ou à sa charge.
 
@@ -399,7 +399,7 @@ export const GeminiProvider: AIProvider = {
               : REFUSAL_MEMORY_MS),
       );
       console.warn(
-        `[ai] gemini: ${model} ${overloaded ? "overloaded" : "refused"} (${res.status}) - falling back to ${order[i]}`,
+        `[ai] gemini: ${model} ${overloaded ? "overloaded" : "refused"} (${res.status}) — falling back to ${order[i]}`,
       );
       model = order[i];
       res = await call(model);
@@ -455,7 +455,7 @@ export const GeminiProvider: AIProvider = {
       },
       ...(toolCalls.length && {
         toolCalls,
-        // Les parts BRUTES, signatures comprises - à rejouer telles quelles.
+        // Les parts BRUTES, signatures comprises — à rejouer telles quelles.
         providerTurn: { provider: "gemini", model, raw: parts },
       }),
       finishReason: mapFinish(candidate?.finishReason, toolCalls.length > 0),

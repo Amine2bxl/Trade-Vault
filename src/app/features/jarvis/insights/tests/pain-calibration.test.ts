@@ -3,7 +3,7 @@ import { patternForPain, runInsightEngine } from "../engine";
 import type { JarvisHomeData } from "../types";
 import { buildHomeData, overtradingTrader, EMPTY_MEMORY } from "./fixtures";
 
-describe("patternForPain - la faiblesse déclarée oriente Jarvis", () => {
+describe("patternForPain — la faiblesse déclarée oriente Jarvis", () => {
   it("mappe chaque faiblesse vers le détecteur pertinent", () => {
     expect(patternForPain("overtrading")).toBe("overtrading");
     expect(patternForPain("risk")).toBe("risk_after_loss");

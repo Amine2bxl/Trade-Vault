@@ -143,7 +143,7 @@ describe("buildAfterTradeObservation (6B)", () => {
   });
 });
 
-describe("lot 0 - chronologie prouvée", () => {
+describe("lot 0 — chronologie prouvée", () => {
   const reflection = { planRespected: "no" as const, reason: "early_entry", note: null };
 
   it("une perte encore ouverte à l'entrée ne fait pas de ce trade un trade « après perte »", () => {

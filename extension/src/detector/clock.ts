@@ -1,5 +1,5 @@
 /**
- * L'HORLOGE DU REJEU - le texte que le site affiche pour l'instant rejoué
+ * L'HORLOGE DU REJEU — le texte que le site affiche pour l'instant rejoué
  * (« 2023-03-14 09:31:05 », « Mar 14, 2023 09:31 »), lu dans le fuseau que le
  * trader a déclaré pour ce site. C'est elle qui donne au trade sa vraie date
  * de marché : sans elle, un backtest de mars 2023 serait daté d'aujourd'hui.

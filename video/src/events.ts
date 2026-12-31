@@ -1,4 +1,4 @@
-/* LES ÉVÉNEMENTS SONORES, déduits du montage - jamais saisis à la main.
+/* LES ÉVÉNEMENTS SONORES, déduits du montage — jamais saisis à la main.
    Une transition, un surlignage, une frappe, un impact : chacun devient un
    événement daté en TEMPS. La synthèse (étape 1) et TIMECODES.md les lisent ;
    à l'étape 2, les vrais fichiers SFX se poseront sur ces mêmes dates. */
@@ -56,16 +56,16 @@ export const events = (): Ev[] => {
       ev.push({
         beat: s.beat + m.at,
         sfx: m.tone === "red" ? "thud" : "tick",
-        note: `${s.id} - surlignage`,
+        note: `${s.id} — surlignage`,
         n,
       }),
     );
     s.copy?.forEach((l) => {
       if (l.fx === "glitch")
-        ev.push({ beat: s.beat + l.at, sfx: "glitch", note: `${s.id} - texte` });
+        ev.push({ beat: s.beat + l.at, sfx: "glitch", note: `${s.id} — texte` });
       if (l.fx === "type")
         for (let n = 0; n < chars(l.text); n++)
-          ev.push({ beat: s.beat + l.at + n / 8, sfx: "type", note: `${s.id} - frappe`, n });
+          ev.push({ beat: s.beat + l.at + n / 8, sfx: "type", note: `${s.id} — frappe`, n });
     });
   });
   ev.push({
@@ -78,7 +78,7 @@ export const events = (): Ev[] => {
     ev.push({
       beat: MONTAGE.beat + n * MONTAGE.step,
       sfx: "snap",
-      note: `montage - ${fl.shot}`,
+      note: `montage — ${fl.shot}`,
       n,
     }),
   );
@@ -91,7 +91,7 @@ export const events = (): Ev[] => {
   CTA.steps
     .slice(1)
     .forEach((b, n) =>
-      ev.push({ beat: CTA.beat + b, sfx: "tick", note: "cta - apparition", n: n + 1 }),
+      ev.push({ beat: CTA.beat + b, sfx: "tick", note: "cta — apparition", n: n + 1 }),
     );
   return ev.sort((a, b) => a.beat - b.beat);
 };

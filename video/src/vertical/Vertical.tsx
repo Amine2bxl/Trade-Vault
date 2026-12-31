@@ -22,7 +22,7 @@ import {
   type VScene,
 } from "./script";
 
-/* Format vertical : 1080 × 1920. Zones sûres TikTok/Reels - le haut (onglets)
+/* Format vertical : 1080 × 1920. Zones sûres TikTok/Reels — le haut (onglets)
    jusqu'à ~140 px, le bas (légende, musique) à partir de ~1500 px, la colonne
    d'actions à droite (~140 px). Le texte vit entre 200 et 760 px, à gauche. */
 export const VW = 1080;
@@ -51,7 +51,7 @@ const lerp = (a: VCam, b: VCam, p: number) => {
   };
 };
 
-/* ── LE FOND - le noir de la vitrine, une lueur menthe très légère (≤ 0,08),
+/* ── LE FOND — le noir de la vitrine, une lueur menthe très légère (≤ 0,08),
    la trame qui s'efface. Rien d'autre ne rayonne. ─────────────────────── */
 const VBackdrop: React.FC<{ glow?: number }> = ({ glow = 1 }) => (
   <AbsoluteFill style={{ background: "#050607" }}>
@@ -195,7 +195,7 @@ const Phone: React.FC<{ scene: VScene; t: number }> = ({ scene, t }) => {
   );
 };
 
-/* ── LE TEXTE - en haut, aligné à gauche, dans la zone sûre. ─────────── */
+/* ── LE TEXTE — en haut, aligné à gauche, dans la zone sûre. ─────────── */
 const Punch: React.FC<{ text: string; t: number }> = ({ text, t }) => {
   // Lisible dès la frame 0 (la vignette du fil), puis un léger recul.
   const p = interpolate(t, [0, 18], [0, 1], { ...clamp, easing: EASE.expo });
@@ -309,7 +309,7 @@ const Demo: React.FC<{ lang: Lang; t: number }> = ({ lang, t }) => {
   );
 };
 
-/* ── LES ENTRÉES - le plan entrant arrive, le sortant ne fait que couper. ── */
+/* ── LES ENTRÉES — le plan entrant arrive, le sortant ne fait que couper. ── */
 const enterStyle = (scene: VScene, t: number): React.CSSProperties => {
   const p = interpolate(t, [0, 16], [0, 1], { ...clamp, easing: EASE.expo });
   switch (scene.enter) {
@@ -336,7 +336,7 @@ const SceneLayer: React.FC<{ scene: VScene; lang: Lang; frame: number }> = ({
   const start = f(scene.beat);
   const end = f(scene.beat + scene.len);
   // La coupe se décide sur la frame ENTIÈRE ; le mouvement, lui, lit la frame
-  // fractionnaire du flou de bougé - les coupes restent franches.
+  // fractionnaire du flou de bougé — les coupes restent franches.
   const whole = Math.round(frame);
   if (whole < start || whole >= end) return null;
   const t = frame - start;
@@ -361,7 +361,7 @@ const SceneLayer: React.FC<{ scene: VScene; lang: Lang; frame: number }> = ({
   );
 };
 
-/* ── LE MONTAGE ÉCLAIR - un écran par double-croche, plein cadre. ─────── */
+/* ── LE MONTAGE ÉCLAIR — un écran par double-croche, plein cadre. ─────── */
 const Montage: React.FC<{ frame: number }> = ({ frame }) => {
   const s = f(V_MONTAGE.beat);
   const end = f(V_SILENCE.beat);
@@ -449,9 +449,8 @@ const Cta: React.FC<{ lang: Lang; frame: number }> = ({ lang, frame }) => {
               transform: `translateY(${(1 - wd) * 110}%)`,
             }}
           >
-            <span style={{ fontWeight: 600, letterSpacing: "0.2em", marginRight: "-0.2em" }}>
-              TradeVault
-            </span>
+            <span style={{ fontWeight: 500, opacity: 0.65 }}>Trade</span>
+            <span style={{ fontWeight: 800 }}>Vault</span>
           </div>
         </div>
         <div
@@ -475,10 +474,11 @@ const Cta: React.FC<{ lang: Lang; frame: number }> = ({ lang, frame }) => {
             padding: "34px 64px",
             borderRadius: 30,
             background: C.accent,
-            color: "#010102",
+            color: "#fff",
             fontWeight: 700,
             fontSize: 46,
             letterSpacing: "-0.01em",
+            textShadow: "0 1px 2px rgb(0 0 0 / 0.35)",
             boxShadow: "inset 0 1px 0 rgb(255 255 255 / 0.22), 0 2px 6px rgb(0 0 0 / 0.5)",
             opacity: Math.min(1, bt * 1.5),
             transform: `scale(${0.85 + 0.15 * bt})`,

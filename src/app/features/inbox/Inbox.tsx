@@ -1,4 +1,3 @@
-import { fill } from "@/shared/plural";
 import { numericText } from "@/shared/ui/NumericText";
 import { useState, useEffect, useCallback, useMemo, type CSSProperties } from "react";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -16,9 +15,9 @@ import {
   Clock,
 } from "@/shared/ui/icons";
 import {
-  groupRepeats,
   loadNotifications,
   markAllNotificationsRead,
+  markNotificationRead,
   markNotificationsRead,
 } from "@/modules/notifications";
 import type { AppNotification, NotificationCategory } from "@/modules/notifications/types";
@@ -29,6 +28,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
 import { PageContainer, Button, FilterControls, FilterSection, MultiPicker } from "@/shared/ui";
+import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { cn } from "@/shared/ui/cn";
 import { CATEGORY_LABEL, notificationTarget } from "./notificationMeta";
 import { cachedInbox, rememberInbox } from "./inboxCache";
@@ -49,22 +49,26 @@ const CATEGORY_ICON: Record<NotificationCategory, typeof Bell> = {
  * La couleur suit la SÉVÉRITÉ, le seul axe sur lequel une notification demande
  * une action différente. Le sujet, lui, est écrit.
  */
-const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string }> = {
+const SEVERITY: Record<AppNotification["severity"], { dot: string; icon: string; ring: string }> = {
   info: {
     dot: "bg-[var(--tv-highlight)]",
     icon: "text-slate-300 bg-[var(--tv-plate-3)]",
+    ring: "",
   },
   success: {
     dot: "bg-[var(--tv-chart-green)]",
     icon: "text-[var(--tv-chart-green)] bg-[rgb(var(--tv-chart-green-rgb)/0.1)]",
+    ring: "",
   },
   warning: {
     dot: "bg-amber-400",
     icon: "text-amber-300 bg-amber-500/10",
+    ring: "border-amber-500/20",
   },
   error: {
     dot: "bg-[var(--tv-chart-red)]",
     icon: "text-[var(--tv-chart-red)] bg-[rgb(var(--tv-chart-red-rgb)/0.1)]",
+    ring: "border-[rgb(var(--tv-chart-red-rgb)/0.28)]",
   },
 };
 
@@ -89,12 +93,12 @@ function groupIndex(date: Date): number {
   return GROUPS.findIndex((g) => d <= g.max);
 }
 
-/** « il y a 12 min », « hier, 14:05 », « 3 sept. » - lisible d'un coup d'œil. */
-function whenLabel(iso: string, lang: string, justNow: string): string {
+/** « il y a 12 min », « hier, 14:05 », « 3 sept. » — lisible d'un coup d'œil. */
+function whenLabel(iso: string, lang: string): string {
   const d = new Date(iso);
   const diff = Date.now() - d.getTime();
   const rtf = new Intl.RelativeTimeFormat(lang, { numeric: "auto", style: "short" });
-  if (diff < 60_000) return justNow;
+  if (diff < 60_000) return rtf.format(0, "minute");
   if (diff < 3_600_000) return rtf.format(-Math.round(diff / 60_000), "minute");
   const days = daysAgo(d);
   const time = d.toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" });
@@ -116,27 +120,24 @@ const needsAttention = (n: AppNotification) =>
  * `modules/notifications` (cadence par événement, déduplication en base,
  * expiration, popups en contexte seulement) ; la page, elle :
  *
- *   1. MET EN TÊTE CE QUI DEMANDE UNE ACTION - les alertes non lues
+ *   1. MET EN TÊTE CE QUI DEMANDE UNE ACTION — les alertes non lues
  *      d'avertissement ou plus, en cartes pleines avec leur plan d'action et
  *      le bouton qui mène au bon endroit ;
  *   2. DIT POURQUOI chaque notification existe (« Pourquoi : 3 pertes
- *      d'affilée ») - on ne se demande plus d'où elle sort ;
+ *      d'affilée ») — on ne se demande plus d'où elle sort ;
  *   3. RANGE LE RESTE PAR JOUR, lu en gris, non lu marqué d'un point ;
  *   4. COMPTE JUSTE : toutes les non lues sont chargées, le chiffre de la
  *      page est celui du badge, et « tout marquer comme lu » vide les deux.
  */
 const NO_CATEGORIES: NotificationCategory[] = [];
 
-/** Une ligne de la boîte : l'alerte, et les fois précédentes où elle est venue. */
-type InboxItem = ReturnType<typeof groupRepeats>[number];
-const idsOf = (item: InboxItem) => [item.n.id, ...item.earlier.map((e) => e.id)];
-
 export default function Inbox() {
   const { t, lang } = useT();
   const { user } = useAuth();
+  const { boxRef, height } = useAvailableHeight();
   // EN UN TEMPS : la page s'ouvre sur la liste préchargée (`inboxCache`),
   // puis se met à jour en silence. Sans cache, rien ne s'affiche le temps du
-  // chargement - pas de squelette - et la liste entre d'un seul geste.
+  // chargement — pas de squelette — et la liste entre d'un seul geste.
   const [notifs, setNotifs] = useState<AppNotification[]>(() => cachedInbox(user?.id) ?? []);
   const [loading, setLoading] = useState(() => !cachedInbox(user?.id));
   // Filtres mémorisés, comme partout : la boîte rouvre sur le même tri.
@@ -192,9 +193,8 @@ export default function Inbox() {
       ),
     [notifs, unreadOnly, categories],
   );
-  const items = useMemo(() => groupRepeats(filtered), [filtered]);
-  const attention = useMemo(() => items.filter((i) => needsAttention(i.n)), [items]);
-  const rest = useMemo(() => items.filter((i) => !needsAttention(i.n)), [items]);
+  const attention = useMemo(() => filtered.filter(needsAttention), [filtered]);
+  const rest = useMemo(() => filtered.filter((n) => !needsAttention(n)), [filtered]);
   const hasUnreadFiltered = filtered.some((n) => !n.readAt);
   const categoryOptions = useMemo(() => {
     const counts = new Map<NotificationCategory, number>();
@@ -211,17 +211,17 @@ export default function Inbox() {
   };
 
   const handleMarkRead = useCallback(
-    async (ids: string[]) => {
+    async (id: string) => {
       if (!user?.id) return;
-      markLocal(new Set(ids));
-      await markNotificationsRead(user.id, ids).catch(() => {});
+      markLocal(new Set([id]));
+      await markNotificationRead(user.id, id).catch(() => {});
       window.dispatchEvent(new CustomEvent("tv:notif-updated"));
     },
     [user?.id],
   );
 
   /* UNE REQUÊTE, PAS N. En vue « toutes » ou « non lues », on marque TOUTES
-     les non lues du compte en base - pas seulement celles affichées. */
+     les non lues du compte en base — pas seulement celles affichées. */
   const markAllRead = useCallback(async () => {
     if (!user?.id) return;
     if (categories.length === 0) {
@@ -235,24 +235,16 @@ export default function Inbox() {
     window.dispatchEvent(new CustomEvent("tv:notif-updated"));
   }, [user?.id, categories.length, filtered]);
 
-  const openNotification = useCallback(
-    (item: InboxItem) => {
-      // Les fois précédentes disent la même chose : lire la dernière les lit.
-      const before = item.earlier.filter((e) => !e.readAt).map((e) => e.id);
-      if (before.length > 0) void handleMarkRead(before);
-      window.dispatchEvent(
-        new CustomEvent("tv:open-notification", { detail: { notification: item.n } }),
-      );
-    },
-    [handleMarkRead],
-  );
+  const openNotification = useCallback((n: AppNotification) => {
+    window.dispatchEvent(new CustomEvent("tv:open-notification", { detail: { notification: n } }));
+  }, []);
 
   /* L'action directe, sans passer par le popup : la notification est lue, et
      on part là où elle mène (avec son filtre, ex. « ce trade »). */
   const act = useCallback(
-    (item: InboxItem) => {
-      void handleMarkRead(idsOf(item));
-      const target = notificationTarget(item.n);
+    (n: AppNotification) => {
+      void handleMarkRead(n.id);
+      const target = notificationTarget(n);
       window.dispatchEvent(new CustomEvent("tv:navigate", { detail: target }));
     },
     [handleMarkRead],
@@ -260,9 +252,21 @@ export default function Inbox() {
 
   const lead = useMemo(
     () => (
-      <span className="tv-row-label truncate">
-        {unreadTotal > 0 ? fill(t("inbox.unreadCount"), { n: unreadTotal }) : t("inbox.allRead")}
-      </span>
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Bell className="h-3.5 w-3.5 shrink-0 text-slate-500" />
+        <span className="tv-label shrink-0 text-slate-400">{t("inbox.title")}</span>
+        <span aria-hidden className="h-3.5 w-px shrink-0 bg-white/[0.12]" />
+        <span
+          className={cn(
+            "tv-row-label truncate",
+            unreadTotal > 0 && "font-semibold text-[var(--tv-highlight)]",
+          )}
+        >
+          {unreadTotal > 0
+            ? t("inbox.unreadCount").replace("{n}", String(unreadTotal))
+            : t("inbox.allRead")}
+        </span>
+      </div>
     ),
     [unreadTotal, t],
   );
@@ -329,9 +333,7 @@ export default function Inbox() {
             title={t("inbox.markAllRead")}
           >
             <CheckCheck className="h-4 w-4" />
-            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-              {t("inbox.markAllRead")}
-            </span>
+            <span className="hidden sm:inline">{t("inbox.markAllRead")}</span>
           </Button>
         )}
       </div>
@@ -341,10 +343,10 @@ export default function Inbox() {
   usePageActions(actions);
 
   const groupes = useMemo(() => {
-    const buckets = new Map<number, InboxItem[]>();
-    for (const item of rest) {
-      const i = groupIndex(new Date(item.n.createdAt));
-      (buckets.get(i) ?? buckets.set(i, []).get(i)!).push(item);
+    const buckets = new Map<number, AppNotification[]>();
+    for (const n of rest) {
+      const i = groupIndex(new Date(n.createdAt));
+      (buckets.get(i) ?? buckets.set(i, []).get(i)!).push(n);
     }
     return [...buckets.entries()]
       .sort((a, b) => a[0] - b[0])
@@ -352,7 +354,11 @@ export default function Inbox() {
   }, [rest, t]);
 
   return (
-    <PageContainer className="tv-inbox flex flex-col">
+    <PageContainer
+      ref={boxRef}
+      style={height ? { height } : undefined}
+      className="tv-inbox flex h-full flex-col overflow-hidden"
+    >
       <div className="min-h-0 flex-1 overflow-y-auto">
         {loading ? (
           <div className="tv-inbox-list" aria-busy="true" aria-label={t("common.loading")} />
@@ -372,16 +378,15 @@ export default function Inbox() {
               <section>
                 <SectionTitle label={t("inbox.attention")} count={attention.length} accent />
                 <div className="tv-inbox-list">
-                  {attention.map((item, i) => (
+                  {attention.map((n, i) => (
                     <AttentionCard
-                      key={item.n.id}
-                      n={item.n}
-                      earlier={item.earlier}
+                      key={n.id}
+                      n={n}
                       index={i}
                       lang={lang}
-                      onOpen={() => openNotification(item)}
-                      onAct={() => act(item)}
-                      onRead={() => handleMarkRead(idsOf(item))}
+                      onOpen={() => openNotification(n)}
+                      onAct={() => act(n)}
+                      onRead={() => handleMarkRead(n.id)}
                     />
                   ))}
                 </div>
@@ -394,15 +399,14 @@ export default function Inbox() {
                 <SectionTitle label={label} count={items.length} />
                 <div className="tv-inbox-list">
                   <div className="divide-y divide-[var(--tv-border)]">
-                    {items.map((item, i) => (
+                    {items.map((n, i) => (
                       <Row
-                        key={item.n.id}
-                        n={item.n}
-                        earlier={item.earlier}
+                        key={n.id}
+                        n={n}
                         index={i}
                         lang={lang}
-                        onOpen={() => openNotification(item)}
-                        onRead={() => handleMarkRead(idsOf(item))}
+                        onOpen={() => openNotification(n)}
+                        onRead={() => handleMarkRead(n.id)}
                       />
                     ))}
                   </div>
@@ -446,7 +450,6 @@ function SectionTitle({
 /** Une alerte garde ses actions directes, avec la même densité que la liste. */
 function AttentionCard(props: {
   n: AppNotification;
-  earlier: AppNotification[];
   index: number;
   lang: string;
   onOpen: () => void;
@@ -456,9 +459,8 @@ function AttentionCard(props: {
   return <Row {...props} priority />;
 }
 
-export function Row({
+function Row({
   n,
-  earlier = [],
   index = 0,
   lang,
   onOpen,
@@ -467,8 +469,6 @@ export function Row({
   priority = false,
 }: {
   n: AppNotification;
-  /** Les fois précédentes de la même alerte, de la plus récente à la plus ancienne. */
-  earlier?: AppNotification[];
   index?: number;
   lang: string;
   onOpen: () => void;
@@ -480,12 +480,13 @@ export function Row({
   const Icon = CATEGORY_ICON[n.category] ?? Bell;
   const unread = !n.readAt;
   const tone = SEVERITY[n.severity] ?? SEVERITY.info;
-  const [expanded, setExpanded] = useState(false);
-  const row = (
+  return (
     <article
       className="tv-inbox-row pm-item"
       style={{ "--d": `${0.04 + Math.min(index, 10) * 0.035}s` } as CSSProperties}
       data-unread={unread || undefined}
+      data-priority={priority || undefined}
+      data-severity={n.severity}
     >
       <button type="button" onClick={onOpen} className="tv-inbox-open">
         <span className={cn("tv-inbox-icon", priority ? tone.icon : "text-slate-400")}>
@@ -510,25 +511,13 @@ export function Row({
               dateTime={n.createdAt}
               title={new Date(n.createdAt).toLocaleString(lang)}
             >
-              {whenLabel(n.createdAt, lang, t("inbox.justNow"))}
+              {whenLabel(n.createdAt, lang)}
             </time>
           </span>
         </span>
       </button>
-      {(unread || onAct || earlier.length > 0) && (
+      {(unread || onAct) && (
         <div className="tv-inbox-actions">
-          {earlier.length > 0 && (
-            <button
-              type="button"
-              onClick={() => setExpanded((v) => !v)}
-              aria-expanded={expanded}
-              className="tv-num text-xs font-semibold"
-              title={fill(t("inbox.repeats"), { n: earlier.length })}
-              aria-label={fill(t("inbox.repeats"), { n: earlier.length })}
-            >
-              ×{earlier.length + 1}
-            </button>
-          )}
           {onAct && (
             <button
               type="button"
@@ -555,27 +544,9 @@ export function Row({
       )}
     </article>
   );
-  if (earlier.length === 0) return row;
-  return (
-    <div>
-      {row}
-      {expanded && (
-        <ul className="tv-inbox-earlier">
-          {earlier.map((e) => (
-            <li key={e.id}>
-              <time className="tv-num" dateTime={e.createdAt}>
-                {whenLabel(e.createdAt, lang, t("inbox.justNow"))}
-              </time>
-              {numericText(e.body || e.title)}
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
-  );
 }
 
-/** Rien à lire - et ce qui fera apparaître quelque chose ici. */
+/** Rien à lire — et ce qui fera apparaître quelque chose ici. */
 function EmptyState({ filtered }: { filtered: boolean }) {
   const { t } = useT();
   return (
@@ -586,6 +557,9 @@ function EmptyState({ filtered }: { filtered: boolean }) {
       <p className="text-sm font-semibold text-slate-200">
         {filtered ? t("inbox.emptyFiltered") : t("inbox.caughtUpTitle")}
       </p>
+      {!filtered && (
+        <p className="tv-hint mt-1.5 max-w-sm leading-relaxed">{t("inbox.caughtUpBody")}</p>
+      )}
     </div>
   );
 }

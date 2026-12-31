@@ -1,4 +1,4 @@
-# TradeVault - Lot 1 / Data Integrity
+# TradeVault — Lot 1 / Data Integrity
 
 **État (30 octobre 2026) : implémenté sur `feat/data-integrity-lot1` (PR #236, empilée sur #234), migration appliquée en production le 31 octobre 2026 (vérifiée : aucune donnée existante réécrite).** La conception d'origine est conservée ci-dessous ; la section « Réalisation » dit ce qui a été construit, ce qui s'en écarte et pourquoi, et ce qui reste.
 
@@ -12,8 +12,8 @@
 | Solde avant l'entrée `VERIFIED / PARTIAL / UNKNOWN` | `domain/balanceAtEntry` : VERIFIED exige snapshot observé antérieur + instant d'entrée prouvé + intervalle placé, frais connus, aucune déclaration, réconcilié au cent par le snapshot observé suivant ; devise différente → UNKNOWN ; le solde de départ actuel n'est jamais un substitut | Tant qu'aucun snapshot observé n'existe, tout solde est au mieux PARTIAL : la règle de risque en % reste UNKNOWN, ce qui est exact |
 | ID broker qualifié | `tradovate:<env>:<compte>:<exécution>` ; l'ancienne clé sans environnement est reconnue (pas de doublon) | La connexion n'entre pas dans la clé : se reconnecter au même login ne doit pas recréer les mêmes faits |
 | Dates d'origine, fuseau, instant UTC | `source_timezone`, `entry_at`, `exit_at` ; sessions et ordre DÉDUITS de l'instant (`domain/easternClock`, heure d'été comprise) | Heures CSV sans décalage : aucun instant deviné |
-| CSV : empreinte + ligne | Clé d'occurrence `csv:<empreinte>#<rang>` ou `csv-id:<id>` ; multi-ensemble face à l'historique sans clé ; permutation d'ordre sans effet (test) | - |
-| Rapports et trades manuels existants | Aucune réécriture ; colonnes de provenance NULL = inconnues ; repli de lecture/écriture tant que la migration n'est pas passée | - |
+| CSV : empreinte + ligne | Clé d'occurrence `csv:<empreinte>#<rang>` ou `csv-id:<id>` ; multi-ensemble face à l'historique sans clé ; permutation d'ordre sans effet (test) | — |
+| Rapports et trades manuels existants | Aucune réécriture ; colonnes de provenance NULL = inconnues ; repli de lecture/écriture tant que la migration n'est pas passée | — |
 
 ## Contrat de données et preuves
 

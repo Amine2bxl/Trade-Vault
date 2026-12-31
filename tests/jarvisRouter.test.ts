@@ -15,7 +15,7 @@ import { classifyQuestion } from "../src/app/features/jarvis/intent";
 import { detectMemoryIntent } from "../src/modules/ai/memory-select";
 
 /**
- * LOT 2 - LE ROUTEUR UNIFIÉ.
+ * LOT 2 — LE ROUTEUR UNIFIÉ.
  *
  * Une seule compréhension de la question sert trois usages qui avaient chacun
  * leur classifieur : les étapes affichées (`intent.ts`), la sélection des
@@ -104,7 +104,7 @@ describe("scénarios de la spécification", () => {
   test("« ma plus grosse erreur ce mois-ci » → erreurs sur le mois en cours", () => {
     const r = route("What is my biggest mistake this month?");
     expect(r.domains).toContain("mistakes");
-    // Le 1er du mois, « ce mois » ne compte qu'une date - ce n'est PAS une journée.
+    // Le 1er du mois, « ce mois » ne compte qu'une date — ce n'est PAS une journée.
     expect(r.entities.period).toMatchObject({ since: TODAY, until: TODAY, granularity: "month" });
     expect(r.domains).not.toContain("day");
   });
@@ -251,7 +251,7 @@ describe("résolution d'ambiguïté par un petit modèle", () => {
   });
 });
 
-describe("revue adversariale du LOT 2 - dates", () => {
+describe("revue adversariale du LOT 2 — dates", () => {
   const periods = (q: string, today: string) =>
     extractPeriods(normalizeQuestion(q), today).map((p) => `${p.since}..${p.until}`);
 
@@ -303,7 +303,7 @@ describe("revue adversariale du LOT 2 - dates", () => {
   });
 });
 
-describe("relances - héritage de la question précédente", () => {
+describe("relances — héritage de la question précédente", () => {
   const today = "2026-10-01";
   const prev = routeQuestion("Why did I lose money this week?", { today });
 
@@ -346,7 +346,7 @@ describe("relances - héritage de la question précédente", () => {
   });
 });
 
-describe("revue adversariale du LOT 2 - routage", () => {
+describe("revue adversariale du LOT 2 — routage", () => {
   const today = "2026-10-01";
   const route = (q: string) => routeQuestion(q, { today });
 

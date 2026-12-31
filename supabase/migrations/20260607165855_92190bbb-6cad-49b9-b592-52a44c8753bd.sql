@@ -2,7 +2,7 @@
 -- Cette migration recréait des politiques, index et triggers déjà créés par
 -- 20260605201359. En production ce n'était pas visible : les migrations y ont
 -- été appliquées incrémentalement. Mais une branche de PREVIEW rejoue TOUTE la
--- chaîne à zéro - elle échouait donc systématiquement sur
+-- chaîne à zéro — elle échouait donc systématiquement sur
 -- « policy "Users can view their own profile" already exists », ce qui laissait
 -- la branche en MIGRATIONS_FAILED et faisait passer le check Supabase en
 -- "skipped" à chaque PR. Résultat : aucune migration n'était jamais vérifiée

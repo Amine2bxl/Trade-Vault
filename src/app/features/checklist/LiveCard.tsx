@@ -1,6 +1,4 @@
-import { fill } from "@/shared/plural";
 import { useEffect, useState, type CSSProperties } from "react";
-import { ChevronRight } from "@/shared/ui/icons";
 import { Button, Card, Textarea } from "@/shared/ui";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "@/app/i18n/LanguageContext";
@@ -30,7 +28,7 @@ import {
 import { SessionStateChip } from "./checklistParts";
 
 /**
- * SÉANCE - l'écran qu'on garde ouvert à côté du graphique.
+ * SÉANCE — l'écran qu'on garde ouvert à côté du graphique.
  *
  * Tout ce qui sert à décider se lit d'un coup d'œil (sens, pourquoi, niveaux,
  * R:R, trades restants, ce qui bloque). Trois gestes y sont rapides : la porte
@@ -51,8 +49,6 @@ interface Props {
   questions: GateQuestion[];
   minRR: number | null;
   onLogTrade: () => void;
-  /** Déplie le calculateur de taille et y amène la page. */
-  onSizing: () => void;
   onSwitchB: () => void;
   onEnd: (reason: EndReason) => void;
   onChangePlan: (reason: string) => void;
@@ -71,7 +67,6 @@ export default function LiveCard({
   questions,
   minRR,
   onLogTrade,
-  onSizing,
   onSwitchB,
   onEnd,
   onChangePlan,
@@ -99,7 +94,7 @@ export default function LiveCard({
       : null;
 
   // Les niveaux : la carte quand les prix se lisent, sinon les niveaux tels
-  // qu'écrits - on n'invente pas une carte. Rendus dans la carte sur
+  // qu'écrits — on n'invente pas une carte. Rendus dans la carte sur
   // téléphone, dans la colonne de droite sur grand écran.
   const levels = (
     <>
@@ -173,7 +168,7 @@ export default function LiveCard({
               )}
             </div>
             <p className="tv-row-label">
-              {t("chk.lockedAt").replace("{time}", day.lockedAt ?? "-")}
+              {t("chk.lockedAt").replace("{time}", day.lockedAt ?? "—")}
               {/* Le plan a-t-il été écrit AVANT l'open ? C'est la question du
                 jour, elle se lit ici sans avoir à la poser. */}
               {day.lockLead !== null && (
@@ -215,7 +210,7 @@ export default function LiveCard({
 
         {!observation && <div className="space-y-2 lg:hidden">{levels}</div>}
 
-        {/* ══ Ce qui bloque - ou rien ══ */}
+        {/* ══ Ce qui bloque — ou rien ══ */}
         <p
           className={cn(
             "text-sm font-semibold",
@@ -266,7 +261,7 @@ export default function LiveCard({
         {!observation && (
           <div className="space-y-2">
             <EntryGate questions={questions} blocked={blockedText} onGo={onLogTrade} />
-            {/* Une limite bloquante se franchit - jamais en silence. */}
+            {/* Une limite bloquante se franchit — jamais en silence. */}
             {first && first !== "observation" && (
               <ReasonPanel
                 trigger={t("chk.override")}
@@ -281,15 +276,6 @@ export default function LiveCard({
             <Button variant="subtle" size="sm" className="w-full" onClick={onLogTrade}>
               {t("chk.logTradeQuick")}
             </Button>
-            {/* La taille se calcule juste avant d'entrer, sur la même page. */}
-            <button
-              type="button"
-              onClick={onSizing}
-              className="dash-link mx-auto inline-flex items-center gap-1 text-xs"
-            >
-              {t("merged.sizing")}
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-            </button>
           </div>
         )}
 
@@ -421,7 +407,7 @@ function ReasonPanel({
       <div className="flex flex-wrap items-center gap-2">
         <span className="tv-num flex-1 text-xs text-slate-400">
           {short > 0
-            ? fill(t("chk.changeTooShort"), { n: short })
+            ? t("chk.changeTooShort").replace("{n}", String(short))
             : left > 0
               ? t("chk.changeWait").replace("{s}", String(left))
               : ""}

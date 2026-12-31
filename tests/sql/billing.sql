@@ -1,7 +1,7 @@
 -- Comportement RÉEL des fonctions de facturation et de quota, sur Postgres.
 --
--- Chaque bloc `do $$ … assert … $$` échoue la transaction - et donc le script,
--- lancé avec `ON_ERROR_STOP=1` - dès qu'une garantie n'est pas tenue. Il n'y a
+-- Chaque bloc `do $$ … assert … $$` échoue la transaction — et donc le script,
+-- lancé avec `ON_ERROR_STOP=1` — dès qu'une garantie n'est pas tenue. Il n'y a
 -- pas de client simulé ici : c'est Postgres qui répond.
 
 \set ON_ERROR_STOP on
@@ -88,7 +88,7 @@ begin
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 2. release_promo_redemption - le checkout à prix réduit qui échoue
+-- 2. release_promo_redemption — le checkout à prix réduit qui échoue
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 declare released boolean; r text;
@@ -96,7 +96,7 @@ begin
   released := public.release_promo_redemption('LIMITED2', '33333333-3333-3333-3333-333333333333');
   assert released, 'rendre une rédemption existante doit renvoyer true';
   assert (select uses_count from public.promo_codes where code = 'LIMITED2') = 1,
-         'rendre une rédemption doit DÉCRÉMENTER uses_count - sinon révoquer un accès rendrait le code inutilisable à jamais';
+         'rendre une rédemption doit DÉCRÉMENTER uses_count — sinon révoquer un accès rendrait le code inutilisable à jamais';
 
   -- La place rendue est réellement reprenable.
   r := public.redeem_promo_code('LIMITED2', '44444444-4444-4444-4444-444444444444',
@@ -111,7 +111,7 @@ begin
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 3. apply_subscription_event - idempotence et ordre
+-- 3. apply_subscription_event — idempotence et ordre
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 declare r text;
@@ -187,7 +187,7 @@ do $$
 declare r text;
 begin
   -- `coalesce` : un événement qui ne porte pas l'identifiant Stripe ne doit pas
-  -- effacer celui déjà connu - le portail de facturation en dépend.
+  -- effacer celui déjà connu — le portail de facturation en dépend.
   r := public.apply_subscription_event(
     '22222222-2222-2222-2222-222222222222', 'pro_monthly', 'active', 'crypto',
     null, null, 'charge_abc',
@@ -198,11 +198,11 @@ begin
          'un événement sans identifiant Stripe ne doit pas effacer celui en base';
   assert (select crypto_charge_id from public.subscriptions
           where user_id = '22222222-2222-2222-2222-222222222222') = 'charge_abc',
-         'la charge crypto doit être enregistrée - c''est la clé d''idempotence du crédit';
+         'la charge crypto doit être enregistrée — c''est la clé d''idempotence du crédit';
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 4. effective_tier - le miroir SQL de domain/entitlement.ts
+-- 4. effective_tier — le miroir SQL de domain/entitlement.ts
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 begin
@@ -256,7 +256,7 @@ begin
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 5. Quota de trades - la limite Free, tenue par la BASE
+-- 5. Quota de trades — la limite Free, tenue par la BASE
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 declare i int; failed boolean := false;
@@ -294,7 +294,7 @@ begin
   end;
   assert failed, 'antidater dans le MÊME mois ne doit pas contourner la limite';
 
-  -- Un AUTRE mois a son propre quota - la limite est mensuelle, pas totale.
+  -- Un AUTRE mois a son propre quota — la limite est mensuelle, pas totale.
   insert into public.trades (id, user_id, trade_date)
   values ('t13', '33333333-3333-3333-3333-333333333333', date '2026-07-15');
   assert exists (select 1 from public.trades where id = 't13'),
@@ -397,7 +397,7 @@ begin
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 7. Compteurs IA par portée - horaire et quotidien ne se marchent pas dessus
+-- 7. Compteurs IA par portée — horaire et quotidien ne se marchent pas dessus
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 declare ok boolean; i int;
@@ -414,7 +414,7 @@ begin
 
   -- La portée HORAIRE est un compteur SÉPARÉ : elle doit être intacte. C'est
   -- exactement ce qu'une clé primaire `(user_id, window_start)` sans portée
-  -- rendait impossible - les deux fenêtres tombent sur le même instant à
+  -- rendait impossible — les deux fenêtres tombent sur le même instant à
   -- minuit UTC et se seraient épuisées mutuellement.
   ok := public.consume_ai_quota_scoped('hourly', 60, 3600);
   assert ok, 'le compteur horaire ne doit pas avoir été consommé par le compteur quotidien';
@@ -460,7 +460,7 @@ begin
 end $$;
 
 -- ════════════════════════════════════════════════════════════════════════════
--- 9. adjust_memory_confidence - atomique et borné
+-- 9. adjust_memory_confidence — atomique et borné
 -- ════════════════════════════════════════════════════════════════════════════
 do $$
 declare c real;
@@ -488,7 +488,7 @@ do $$
 declare c real;
 begin
   -- LE SOUVENIR DE QUELQU'UN D'AUTRE est intouchable. Ce qui est vérifié ici,
-  -- c'est le filtre `user_id = auth.uid()` ÉCRIT DANS LA FONCTION - la RLS de
+  -- c'est le filtre `user_id = auth.uid()` ÉCRIT DANS LA FONCTION — la RLS de
   -- `ai_memory` n'est pas rejouée par ce socle de test. Les deux protections
   -- existent en production ; celle-ci est celle que ce test couvre.
   perform set_config('tv.uid', '22222222-2222-2222-2222-222222222222', false);

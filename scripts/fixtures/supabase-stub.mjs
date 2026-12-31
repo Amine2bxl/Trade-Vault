@@ -1,5 +1,5 @@
 /**
- * DOUBLURE LOCALE DE L'API REST SUPABASE - pour le calendrier économique
+ * DOUBLURE LOCALE DE L'API REST SUPABASE — pour le calendrier économique
  * uniquement, et uniquement le temps d'une session de capture.
  *
  * ── POURQUOI ELLE EXISTE ──────────────────────────────────────────────────
@@ -12,7 +12,7 @@
  *
  * La première tentative a essayé d'intercepter la réponse de la fonction
  * serveur et d'y glisser les lignes. Deux raisons de l'abandonner :
- *   1. l'appel part en GET avec la charge dans l'URL, pas en POST - le
+ *   1. l'appel part en GET avec la charge dans l'URL, pas en POST — le
  *      gabarit ne se déclenchait jamais, et la capture est partie avec un
  *      bandeau « Live calendar unavailable » en travers ;
  *   2. la réponse est sérialisée par seroval, pas en JSON nu. La réécrire

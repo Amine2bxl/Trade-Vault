@@ -15,7 +15,7 @@ import {
  *
  * L'ancienne checklist rouvrait son verrou dès qu'on décochait une case. Le
  * plan de séance fait l'inverse, et c'est voulu : une fois verrouillé, le plan
- * ne se modifie plus au fil de l'eau. Les journaux montrent pourquoi - la perte
+ * ne se modifie plus au fil de l'eau. Les journaux montrent pourquoi — la perte
  * typique commence par un biais retourné EN SÉANCE, « pour voir ».
  *
  * ── LES RÈGLES ──────────────────────────────────────────────────────────────

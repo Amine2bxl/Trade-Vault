@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { X } from "@/shared/ui/icons";
 import { Trade, Page } from "@/app/types";
+import { cn } from "@/shared/ui/cn";
+import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { loadJarvisProfile, type JarvisProfile } from "@/app/store";
 import { JARVIS_PROFILE_EVENT } from "./prefs";
+import { JarvisMark } from "@/shared/ui";
 import JarvisShell from "./JarvisShell";
 import type { JarvisContext } from "./context";
 import type { JarvisWorkspaceId } from "./workspaces";
@@ -15,16 +19,17 @@ import {
 } from "./conversations";
 import JarvisSidebar from "./components/JarvisSidebar";
 import CreditsBar from "./components/CreditsBar";
+import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 interface AiAssistantProps {
   trades: Trade[];
-  /** Page TradeVault courante - enrichit le contexte agrégé de Jarvis. */
+  /** Page TradeVault courante — enrichit le contexte agrégé de Jarvis. */
   page?: Page;
 }
 
 /**
- * AiAssistant - l'ouvreur de Jarvis (dock + gate profil).
+ * AiAssistant — l'ouvreur de Jarvis (dock + gate profil).
  *
  * Jarvis est une PLATEFORME : ce composant ne contient AUCUNE logique de chat.
  * Il fournit au JarvisShell le contexte agrégé (trades, profil, prompt externe)
@@ -32,10 +37,11 @@ interface AiAssistantProps {
  */
 
 export default function AiAssistant({ trades, page }: AiAssistantProps) {
+  const { t } = useT();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [pendingPrompt, setPendingPrompt] = useState<string | undefined>(undefined);
-  // Le workspace actif : la Conversation, toujours - l'Accueil a été retiré.
+  // Le workspace actif : la Conversation, toujours — l'Accueil a été retiré.
   const [activeWorkspace, setActiveWorkspace] = useState<JarvisWorkspaceId>("conversation");
 
   // Conversations (couche de données dédiée, multi-sessions).
@@ -101,7 +107,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
   //
   // ET OUVRE LA FENÊTRE (bug B12). Le prompt était mis en attente sans que le
   // panneau s'ouvre : `JarvisShell` n'est monté que si `open`, donc la question
-  // restait dans le vide jusqu'à ce que le trader clique le dock - et partait
+  // restait dans le vide jusqu'à ce que le trader clique le dock — et partait
   // alors sans qu'il l'ait vue venir. Les boutons « Demander à Jarvis » de la
   // Checklist ne faisaient, à l'écran, rien du tout.
   const askJarvis = useCallback(
@@ -145,6 +151,13 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
     };
   }, [open, user?.id, conversationId]);
 
+  // Le dock ouvre directement sur la Conversation : on ouvre Jarvis pour lui
+  // parler, pas pour lire un tableau avant d'avoir le droit d'écrire.
+  const toggleOpen = () => {
+    if (!open) setActiveWorkspace("conversation");
+    setOpen((v) => !v);
+  };
+
   // Profil Jarvis chargé pour le contexte. L'édition vit dans Réglages → Profil.
   const [jarvisProfile, setJarvisProfile] = useState<JarvisProfile | null>(null);
   useEffect(() => {
@@ -179,7 +192,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
     return () => window.removeEventListener(JARVIS_PROFILE_EVENT, onProfile);
   }, []);
 
-  // La page Jarvis (nav) ouvre le MÊME overlay - conversation et historique
+  // La page Jarvis (nav) ouvre le MÊME overlay — conversation et historique
   // partagés partout. Un seul Jarvis, deux points d'entrée.
   useEffect(() => {
     const onOpen = () => {
@@ -191,7 +204,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
   }, []);
 
   // Other pages (e.g. the pre-market Checklist) can open Jarvis with a
-  // ready-made prompt via a window event - keeps pages decoupled.
+  // ready-made prompt via a window event — keeps pages decoupled.
   useEffect(() => {
     const onAsk = (e: Event) => {
       const prompt = (e as CustomEvent<{ prompt?: string }>).detail?.prompt;
@@ -233,8 +246,8 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
 
           Ce qu'il portait et qui est parti : un halo cyan flou derrière la
           marque, un point qui clignotait en boucle pour annoncer « coach en
-          ligne » - une information qui ne change jamais et qui n'appelle donc
-          aucune attention - et une seconde ligne de texte sous le nom. Trois
+          ligne » — une information qui ne change jamais et qui n'appelle donc
+          aucune attention — et une seconde ligne de texte sous le nom. Trois
           effets pour un bouton, sur un système dont la règle est que rien ne
           rayonne et que la couleur est rare.
 
@@ -253,7 +266,7 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
              ne se lit pas comme « discret » mais comme « désactivé » : discret,
              c'est petit et sans effet ; désactivé, c'est sans contraste. Le
              sigle passe en texte primaire, et sa plaque garde un filet d'accent
-             en creux - un liseré, pas une lueur.
+             en creux — un liseré, pas une lueur.
 
           L'À-PLAT D'ACCENT RESTE À L'ÉTAT OUVERT, et à lui seul : sur
           téléphone, le « + » de la barre basse est déjà le seul aplat saturé de
@@ -269,9 +282,37 @@ export default function AiAssistant({ trades, page }: AiAssistantProps) {
           que d'autres pages émettent) : seul son déclencheur s'efface. Même
           chose sur le tableau de bord : Jarvis y a son action ronde, et la
           bulle recouvrait la dernière ligne des derniers trades. */}
-      {/* Jarvis flottant supprimé : l'ouverture se fait via la nav et les
-          points d'entrée des pages (Dashboard, Erreurs, TopNav). Le
-          module reste monté pour écouter `tv:open-jarvis` / `tv:ask-coach`. */}
+      {!((page === "insights" || page === "dashboard") && !open) && (
+        <button
+          onClick={toggleOpen}
+          aria-label={open ? t("assistant.close") : t("assistant.open")}
+          aria-expanded={open}
+          className={cn(
+            "tv-jarvis-dock fixed z-[var(--tv-z-float)] bottom-[calc(96px_+_env(safe-area-inset-bottom,0px))] right-4 md:bottom-6 md:right-6",
+            "justify-center gap-2.5 rounded-full p-1.5 md:rounded-2xl md:pr-4",
+            "active:scale-[0.98]",
+            open && "tv-jarvis-dock-active",
+          )}
+        >
+          <span
+            className={cn(
+              "tv-jarvis-mark h-8 w-8 shrink-0 md:h-9 md:w-9",
+              open && "tv-jarvis-mark-on",
+            )}
+          >
+            {open ? (
+              <X className="h-4 w-4" />
+            ) : (
+              <JarvisMark className="h-5 w-5 md:h-[22px] md:w-[22px]" />
+            )}
+          </span>
+          {/* Le nom en texte PRIMAIRE, au repos comme ouvert. En secondaire, il
+            achevait de faire lire le module comme un contrôle éteint. */}
+          <span className="hidden text-[13px] font-semibold tracking-[-0.01em] text-[var(--tv-text-primary)] md:block">
+            {t("assistant.title")}
+          </span>
+        </button>
+      )}
 
       {/* Workspace actif : la fenêtre espace de travail (le chat est un module). */}
       {open && (

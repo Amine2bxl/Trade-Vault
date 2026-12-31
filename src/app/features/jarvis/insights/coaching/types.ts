@@ -2,7 +2,7 @@ import type { UnifiedFilter } from "@/app/trading/tradeFilter";
 import type { Page } from "@/app/types";
 
 /**
- * Contrat du Daily Brief (Phase 0b, Step 6A) - côté UI de Jarvis.
+ * Contrat du Daily Brief (Phase 0b, Step 6A) — côté UI de Jarvis.
  *
  * `buildDailyBrief` produit des sections STRUCTURÉES (nombres réels, preuve,
  * deep-link) ; `toBriefBlocks` les transforme en `JarvisBlock[]` localisés.
@@ -24,7 +24,7 @@ export interface BriefEvidence {
   /** Deep-link : filtre unifié + page cible (réutilise `?f=`). */
   filter?: UnifiedFilter;
   page?: Page;
-  /** Signal faible : n sous le seuil - l'UI doit dire « signal faible ». */
+  /** Signal faible : n sous le seuil — l'UI doit dire « signal faible ». */
   lowSample?: { n: number; required: number; unit: "trades" | "days" };
 }
 
@@ -46,7 +46,7 @@ export interface DailyReview {
   status: "ready" | "empty";
   summary: { fr: string; en: string };
   well: { fr: string; en: string }[];
-  /** Le principal problème - null si rien à reprocher (honnêteté). */
+  /** Le principal problème — null si rien à reprocher (honnêteté). */
   wrong: { fr: string; en: string } | null;
   evidence?: BriefEvidence;
   /** Une seule priorité claire pour demain. */

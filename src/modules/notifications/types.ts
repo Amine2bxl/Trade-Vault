@@ -1,6 +1,6 @@
 /**
  * Centralized notification model. EVERY user-facing notification flows
- * through the Notification Engine - pages never toast/push directly for
+ * through the Notification Engine — pages never toast/push directly for
  * domain events.
  */
 
@@ -25,7 +25,7 @@ export type NotificationKind =
   | "economic_event"
   | "system";
 
-/** Catégorie produit - pilote les filtres de la boîte de réception. */
+/** Catégorie produit — pilote les filtres de la boîte de réception. */
 export type NotificationCategory =
   | "discipline"
   | "goals"
@@ -68,14 +68,14 @@ export interface NotificationInput {
   ephemeral?: boolean;
   /**
    * Anti-spam key for the PUSH channel only. When set, at most one push is
-   * sent per key per day - the in-app toast and dashboard record still fire
+   * sent per key per day — the in-app toast and dashboard record still fire
    * every time (immediate feedback), but the phone isn't buzzed repeatedly
    * for the same recurring rule break.
    */
   dedupKey?: string;
 }
 
-/** Injected adapters - the engine stays free of React/hooks/server imports. */
+/** Injected adapters — the engine stays free of React/hooks/server imports. */
 export interface NotificationAdapters {
   /** In-app toast (ToastContext). */
   toast?: (message: string, type: "success" | "error" | "info") => void;

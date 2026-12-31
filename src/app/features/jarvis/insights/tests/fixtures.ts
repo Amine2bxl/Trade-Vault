@@ -5,7 +5,7 @@ import { deriveDailyRule } from "@/domain/edgeScore";
 import type { JarvisHomeData, JarvisMemory } from "../types";
 
 /**
- * Fixtures - journaux synthétiques déterministes pour tester l'Insight Engine.
+ * Fixtures — journaux synthétiques déterministes pour tester l'Insight Engine.
  * Chaque scénario déclenche UN pattern précis, pour que chaque insight produit
  * soit vérifiable indépendamment.
  */

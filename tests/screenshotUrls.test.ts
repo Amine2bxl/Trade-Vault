@@ -4,7 +4,7 @@ import { afterAll, beforeEach, describe, expect, mock, setSystemTime, test } fro
  * UNE CAPTURE MISE SUR LE SITE DOIT TOUJOURS SE VOIR.
  *
  * Le défaut d'origine : les liens signés par lot ne valaient qu'une heure,
- * mais le cache les resservait vingt-trois heures - passé la première heure,
+ * mais le cache les resservait vingt-trois heures — passé la première heure,
  * l'aperçu d'un trade montrait une icône cassée et « Chart 1 ». Et quand
  * l'image échouait, rien ne la re-signait.
  *

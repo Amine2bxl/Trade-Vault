@@ -1,7 +1,7 @@
 import type { ShotId } from "./assets";
 import type { EaseName } from "./theme";
 
-/** Caméra : le point (fx, fy) de la capture - fractions 0..1 de l'image - est
+/** Caméra : le point (fx, fy) de la capture — fractions 0..1 de l'image — est
     posé au point (ax, ay) de l'écran (0.5 = centre), grossi z fois, incliné de
     rx/ry degrés. z = 1 → la capture fait 1600 px de large. */
 export type Cam = {
@@ -37,13 +37,13 @@ export type Scene = {
   beat: number;
   len: number;
   shot: ShotId;
-  /** [départ, arrivée] - interpolés sur toute la durée du plan. */
+  /** [départ, arrivée] — interpolés sur toute la durée du plan. */
   cam: [Cam, Cam];
   ease?: EaseName;
   enter?: Enter;
   /** Impact visuel + sonore à l'entrée (flash, sub-drop). */
   impact?: boolean;
-  /** « dim » : la capture éteinte et floue - le produit traité comme le problème. */
+  /** « dim » : la capture éteinte et floue — le produit traité comme le problème. */
   look?: "dim";
   label?: string;
   copy?: Line[];

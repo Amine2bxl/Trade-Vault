@@ -1,4 +1,3 @@
-import { fill } from "@/shared/plural";
 import { useMemo } from "react";
 import {
   Area,
@@ -41,7 +40,7 @@ const pct = (v: number) => `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`;
  * Les barres du dessus disent ce que rend CHAQUE mois. Ces courbes disent ce
  * que ça donne BOUT À BOUT :
  *
- * 1. La saison moyenne de l'actif - les rendements mensuels composés depuis
+ * 1. La saison moyenne de l'actif — les rendements mensuels composés depuis
  *    le 1er janvier. On y lit où l'année culmine, le creux à traverser, et ce
  *    qu'il reste à courir d'ici décembre (la partie à venir est en pointillé).
  *    Les autres actifs de la catégorie passent en filigrane : la forme de
@@ -71,8 +70,8 @@ export function SeasonalEquity({
   const others = useMemo(() => peers.filter((p) => p.symbol !== asset.symbol), [peers, asset]);
 
   // Une ligne par pas : la courbe de l'actif, coupée en « passé » (plein) et
-  // « à venir » (pointillé) au début du mois courant - les deux se rejoignent
-  // sur ce point - et une clé par voisin.
+  // « à venir » (pointillé) au début du mois courant — les deux se rejoignent
+  // sur ce point — et une clé par voisin.
   const rows = useMemo(() => {
     const peerPaths = others.map((o) => seasonalPath(o.monthlyAvg));
     return path.map((p, i) => {
@@ -108,12 +107,12 @@ export function SeasonalEquity({
       <section className="glass rounded-3xl p-3 md:p-4">
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="tv-title mb-0.5 flex items-center gap-2">
+            <h3 className="tv-title mb-0.5 flex items-center gap-2">
               <LineIcon className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
               <span className="truncate">
-                {asset.name} - {t("seasonality.curveTitle")}
+                {asset.name} — {t("seasonality.curveTitle")}
               </span>
-            </h2>
+            </h3>
           </div>
           <span
             className={cn("tv-figure shrink-0 text-sm font-semibold", up ? "rp-pos" : "rp-neg")}
@@ -273,16 +272,16 @@ export function SeasonalEquity({
       <section className="glass flex min-w-0 flex-col rounded-3xl p-3 md:p-4">
         <header className="mb-3 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="tv-title mb-0.5 flex items-center gap-2">
+            <h3 className="tv-title mb-0.5 flex items-center gap-2">
               <Activity className="h-4 w-4 shrink-0 text-[var(--tv-highlight)]" />
               <span className="truncate">
                 {t("seasonality.mineTitle")} · {asset.symbol}
               </span>
-            </h2>
+            </h3>
             {/* Le n et les symboles comptés ; plus de phrase quand il n'y a rien. */}
             {mine.points.length > 0 && (
               <p className="tv-hint truncate">
-                {`${fill(t("count.trades"), { n: mine.points.length })} · ${mine.symbols.join(", ")}`}
+                {`${mine.points.length} ${t("seasonality.trades")} · ${mine.symbols.join(", ")}`}
               </p>
             )}
           </div>
@@ -336,7 +335,7 @@ export function SeasonalEquity({
                       ((_l: unknown, p: { payload?: { date?: string; i?: number } }[]) => {
                         const d = p?.[0]?.payload;
                         return d?.date
-                          ? `#${d.i} · ${formatAxisDate(d.date, lang)}`
+                          ? `#${d.i} · ${formatAxisDate(d.date)}`
                           : t("seasonality.curveStart");
                       }) as never
                     }
@@ -367,10 +366,9 @@ export function SeasonalEquity({
                 <span className="tv-label text-slate-500">{t("seasonality.mineVsSeason")}</span>
                 {alignment.active > 0 && (
                   <span className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
-                    {fill(t("seasonality.mineAligned"), {
-                      n: alignment.aligned,
-                      total: alignment.active,
-                    })}
+                    {t("seasonality.mineAligned")
+                      .replace("{n}", String(alignment.aligned))
+                      .replace("{total}", String(alignment.active))}
                   </span>
                 )}
               </div>
@@ -380,7 +378,7 @@ export function SeasonalEquity({
                   return (
                     <div
                       key={i}
-                      title={`${MONTHS_SHORT[i]} · ${formatPnl(m.pnl)} · ${fill(t("count.trades"), { n: m.trades })} · ${t("seasonality.avgReturn")} ${pct(bias)}`}
+                      title={`${MONTHS_SHORT[i]} · ${formatPnl(m.pnl)} · ${m.trades} ${t("seasonality.trades")} · ${t("seasonality.avgReturn")} ${pct(bias)}`}
                       className={cn(
                         "flex flex-col items-center rounded-md bg-[var(--tv-plate-2)] px-0.5 py-1.5",
                         i === currentMonth && "ring-1 ring-[var(--tv-border-accent)]",
@@ -407,7 +405,7 @@ export function SeasonalEquity({
                           m.trades === 0 ? "text-slate-600" : m.pnl >= 0 ? "rp-pos" : "rp-neg",
                         )}
                       >
-                        {m.trades === 0 ? "-" : compactMoney(m.pnl)}
+                        {m.trades === 0 ? "—" : compactMoney(m.pnl)}
                       </span>
                     </div>
                   );

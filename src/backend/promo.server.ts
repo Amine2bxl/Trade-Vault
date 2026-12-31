@@ -1,4 +1,3 @@
-import { safeError } from "./safe-error";
 import { json } from "../shared/response";
 import { serviceClient, stripe, userFromRequest } from "./billing.server";
 import { findUserId, isAdminEmail } from "./admin.server";
@@ -14,7 +13,7 @@ type AnyClient = any;
 // « serveur » de `resolveAppPromo` : le titulaire (influenceur) obtient
 // l'accès permanent écrit en base (`source = 'promo'`), sa communauté obtient
 // une réduction encaissée via un coupon Stripe. Côté ADMIN, les quatre
-// points d'entrée tiennent le catalogue des codes - réservés à `ADMIN_EMAILS`,
+// points d'entrée tiennent le catalogue des codes — réservés à `ADMIN_EMAILS`,
 // chacun revérifié côté serveur.
 //
 // Tout se passe avec le rôle de service : `promo_codes` et `promo_redemptions`
@@ -66,7 +65,7 @@ export async function resolveAppPromo(
 
 /** Ouvre l'accès permanent (`source='promo'`, jamais de date de fin). Ne
  *  touche PAS à un abonnement payant actif : un gestionnaire qui rembourse et
- *  garde en même temps - on ne fait pas tomber une ligne Stripe en comp. */
+ *  garde en même temps — on ne fait pas tomber une ligne Stripe en comp. */
 export async function grantPromoAccess(
   sb: AnyClient,
   userId: string,
@@ -115,7 +114,7 @@ export function redemptionGrantsAccess(outcome: RedemptionOutcome): boolean {
 }
 
 /**
- * RÉSERVE l'usage du code pour cette personne - atomiquement.
+ * RÉSERVE l'usage du code pour cette personne — atomiquement.
  *
  * POURQUOI UNE FONCTION SQL. Le code précédent enchaînait une insertion, une
  * lecture de `uses_count` puis une écriture de `uses_count + 1`. Deux défauts,
@@ -124,8 +123,8 @@ export function redemptionGrantsAccess(outcome: RedemptionOutcome): boolean {
  *  1. Il appelait `.onConflict().ignore()`, qui N'EXISTE PAS dans
  *     `@supabase/postgrest-js` v2 (seul `upsert(values, { onConflict,
  *     ignoreDuplicates })` existe). L'appel levait donc un `TypeError` à
- *     l'exécution - invisible pour TypeScript parce que le client est typé
- *     `any` - et faisait échouer en 500 TOUT checkout portant un code promo,
+ *     l'exécution — invisible pour TypeScript parce que le client est typé
+ *     `any` — et faisait échouer en 500 TOUT checkout portant un code promo,
  *     y compris ceux où l'accès venait d'être accordé.
  *  2. La lecture-puis-écriture perdait la course : deux checkouts simultanés
  *     lisaient la même valeur, donc `max_uses` n'était pas une limite.
@@ -149,12 +148,12 @@ export async function reservePromoRedemption(
       p_kind: kind,
     });
     if (error) {
-      console.error("[promo] redeem_promo_code failed", safeError(error));
+      console.error("[promo] redeem_promo_code failed", error);
       return "error";
     }
     return (data as RedemptionOutcome) ?? "error";
   } catch (e) {
-    console.error("[promo] redeem_promo_code threw", safeError(e));
+    console.error("[promo] redeem_promo_code threw", e);
     return "error";
   }
 }
@@ -177,20 +176,18 @@ export async function releasePromoRedemption(
       p_code: code,
       p_user_id: userId,
     });
-    if (error) console.error("[promo] release_promo_redemption failed", safeError(error));
+    if (error) console.error("[promo] release_promo_redemption failed", error);
   } catch (e) {
-    console.error("[promo] release_promo_redemption threw", safeError(e));
+    console.error("[promo] release_promo_redemption threw", e);
   }
 }
 
 /** Le coupon Stripe de la réduction communauté, créé une fois avec un id
- *  déterministe (`coupon_<code>_<pourcentage>`), réutilisé ensuite. Le
- *  pourcentage fait partie de l'id : Stripe ne modifie jamais celui d'un coupon
- *  existant, un code recréé à un autre taux aurait gardé l'ancien. Le coupon
+ *  déterministe (`coupon_<code>`), réutilisé ensuite — idempotent. Le coupon
  *  est récurrent (`duration=forever`) : la réduction s'applique à chaque
  *  facture, comme un partenariat influenceur classique. */
 export async function ensureDiscountStripeCoupon(code: string, percent: number): Promise<string> {
-  const couponId = `coupon_${normalizePromoCode(code)?.toLowerCase() ?? "code"}_${percent}`;
+  const couponId = `coupon_${normalizePromoCode(code)?.toLowerCase() ?? "code"}`;
   try {
     await stripe("/coupons", {
       id: couponId,
@@ -290,7 +287,7 @@ export async function handleCreatePromo(request: Request): Promise<Response> {
 
 // ── POST /api/admin/promos/set-active  { code, active } ──────────────────────
 // Désactiver arrête d'émettre le code ; les accès déjà ouverts restent (on ne
-// coupe jamais brutalement un accès offert - on le retire individuellement par
+// coupe jamais brutalement un accès offert — on le retire individuellement par
 // la révocation ci-dessous).
 export async function handleSetPromoActive(request: Request): Promise<Response> {
   const admin = await adminFromRequest(request);
@@ -354,7 +351,7 @@ export async function handleListPromoRedemptions(request: Request): Promise<Resp
 
 // ── POST /api/admin/promos/revoke  { code, email } ───────────────────────────
 // Retire l'accès ouvert par le code à cette personne : la ligne d'abonnement
-// repasse en gratuit, mais SEULEMENT si elle est encore `source='promo'` - un
+// repasse en gratuit, mais SEULEMENT si elle est encore `source='promo'` — un
 // accès réellement payé (Stripe/crypto) n'est jamais touché.
 export async function handleRevokePromoRedemption(request: Request): Promise<Response> {
   const admin = await adminFromRequest(request);
@@ -382,7 +379,7 @@ export async function handleRevokePromoRedemption(request: Request): Promise<Res
     .eq("source", "promo");
 
   // Passe par `release_promo_redemption` : supprimer la rédemption sans
-  // décrémenter `uses_count` laissait le code consommé pour toujours - révoquer
+  // décrémenter `uses_count` laissait le code consommé pour toujours — révoquer
   // dix accès sur un code à dix usages le rendait définitivement inutilisable.
   // (L'ancien code faisait en plus `.eq("user_id", "")` quand l'adresse était
   // inconnue : une chaîne vide contre une colonne `uuid`, donc une erreur SQL

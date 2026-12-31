@@ -11,7 +11,7 @@ import {
 import { DISMISS_DAYS } from "./thresholds";
 
 /**
- * Le passage de détection - PUR, et volontairement pauvre.
+ * Le passage de détection — PUR, et volontairement pauvre.
  *
  * Il fait trois choses et rien d'autre : lancer les détecteurs, écarter ce qui
  * a été refusé récemment, trier ce qui reste. Il n'appelle aucun modèle, ne
@@ -44,7 +44,7 @@ export interface ScanOutput {
   patterns: DetectedPattern[];
   /**
    * Ce que les détecteurs ont refusé de dire, avec ce qu'il manque. Sert à
-   * afficher « encore 8 séances » plutôt qu'un écran vide - le spec le demande
+   * afficher « encore 8 séances » plutôt qu'un écran vide — le spec le demande
    * explicitement.
    */
   pending: Extract<DetectorResult, { status: "not_enough" }>[];

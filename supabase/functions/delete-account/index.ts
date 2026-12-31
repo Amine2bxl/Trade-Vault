@@ -11,7 +11,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.58.0";
 
 const cors = {
   // L'appel n'aboutit qu'avec un jeton porteur valide dans l'en-tête
-  // `Authorization` - jamais un cookie - donc aucune origine tierce ne peut le
+  // `Authorization` — jamais un cookie — donc aucune origine tierce ne peut le
   // déclencher au nom de quelqu'un. L'astérisque reste néanmoins large : on le
   // restreint au domaine du produit, avec un repli permissif seulement si la
   // variable n'est pas renseignée (déploiements de préversion).
@@ -35,7 +35,7 @@ function json(body: unknown, status = 200) {
  * Stripe : la personne continuait d'être prélevée pour un compte qui n'existe
  * plus, et le webhook suivant ne trouvait plus aucune ligne à mettre à jour.
  *
- * Rend `true` dès lors que l'abonnement n'est PLUS ACTIF à la sortie - ce qui
+ * Rend `true` dès lors que l'abonnement n'est PLUS ACTIF à la sortie — ce qui
  * inclut « il n'existe déjà plus ». Une résiliation déjà faite n'est pas une
  * erreur : elle est le résultat recherché.
  *
@@ -49,7 +49,7 @@ async function cancelStripeSubscription(subscriptionId: string): Promise<boolean
   if (!key) {
     // Aucune clé configurée = ce déploiement n'encaisse pas. Il n'y a rien à
     // résilier, et bloquer la suppression pour autant serait absurde.
-    console.warn("[delete-account] STRIPE_SECRET_KEY missing - skipping cancellation");
+    console.warn("[delete-account] STRIPE_SECRET_KEY missing — skipping cancellation");
     return true;
   }
 
@@ -83,10 +83,10 @@ async function cancelStripeSubscription(subscriptionId: string): Promise<boolean
  *
  * `list()` plafonne à 100 par défaut et à 1 000 au maximum. La version
  * précédente demandait 1 000 et s'arrêtait là : au-delà, les captures d'écran
- * survivaient à la suppression du compte - des données personnelles conservées
+ * survivaient à la suppression du compte — des données personnelles conservées
  * après une demande d'effacement.
  */
-/** La part du client Storage dont cette fonction dépend - déclarée plutôt
+/** La part du client Storage dont cette fonction dépend — déclarée plutôt
  *  qu'`any`, pour qu'un changement d'API se voie ici et pas en production. */
 interface StorageLister {
   storage: {
@@ -147,7 +147,7 @@ Deno.serve(async (req) => {
     const token = authHeader.replace("Bearer ", "").trim();
     if (!token) return json({ error: "Missing authentication" }, 401);
 
-    // Identify the caller from their JWT - they can only ever delete themselves.
+    // Identify the caller from their JWT — they can only ever delete themselves.
     const userClient = createClient(url, anon, {
       global: { headers: { Authorization: authHeader } },
     });
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
       const canceled = await cancelStripeSubscription(sub.stripe_subscription_id);
       if (!canceled) {
         // On n'efface RIEN. La personne réessaiera, ou le support résiliera à
-        // la main - dans les deux cas le compte est encore là pour le faire.
+        // la main — dans les deux cas le compte est encore là pour le faire.
         return json(
           {
             error:

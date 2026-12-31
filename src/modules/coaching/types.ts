@@ -1,7 +1,7 @@
 import type { Trade } from "@/domain";
 
 /**
- * Module de coaching - les OBSERVATIONS proactives de Jarvis (Phase 0b, Step 6).
+ * Module de coaching — les OBSERVATIONS proactives de Jarvis (Phase 0b, Step 6).
  *
  * Ces types sont le vocabulaire que le moteur d'automation et le moteur de
  * notifications échangent via le bus d'événements, SANS dépendre de la couche
@@ -15,7 +15,7 @@ export type CoachingPriority = "high" | "medium" | "low";
 
 /**
  * Forme minimale de l'intention d'un trade. Structurellement compatible avec
- * `TradeIntentInput` (`store/tradeIntel`) - on ne réimporte pas le store ici,
+ * `TradeIntentInput` (`store/tradeIntel`) — on ne réimporte pas le store ici,
  * on accepte un objet plat équivalent.
  */
 export interface AfterTradeIntent {
@@ -58,6 +58,6 @@ export interface AfterTradeObservation {
   };
   /** Les trades qui portent l'observation (deep-link « voir »). */
   affectedTradeIds: string[];
-  /** Récurrence mesurée (pertes consécutives) - jamais inventée. */
+  /** Récurrence mesurée (pertes consécutives) — jamais inventée. */
   recurrence: { count: number; lowSample: boolean } | null;
 }

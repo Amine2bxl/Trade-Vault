@@ -2,14 +2,14 @@
  * D'un aller-retour broker à une ligne de journal.
  *
  * Tout ce qui est STRUCTUREL est rempli : date, heures d'entrée et de sortie,
- * symbole, sens, contrats, prix moyens, frais, P&L net - et, quand le stop
+ * symbole, sens, contrats, prix moyens, frais, P&L net — et, quand le stop
  * initial a été retrouvé chez le broker, le risque et le R. Tout ce qui est
  * JUGEMENT est laissé au trader : setup, confluences, erreurs, qualité,
  * notes, captures. Le formulaire du trade s'ouvre sur cette ligne pour qu'il
  * le complète (`reviewPending`).
  *
  * Aucun chiffre n'est inventé : sans stop retrouvé ni risque par défaut
- * déclaré, le risque reste à 0 et le R à 0 - le formulaire le demandera. Un
+ * déclaré, le risque reste à 0 et le R à 0 — le formulaire le demandera. Un
  * risque par défaut est enregistré comme tel (`riskSource: broker_default`) :
  * il dimensionne, il ne mesure pas de R. Des frais inconnus restent `null`.
  */
@@ -42,7 +42,7 @@ export function localDateTime(iso: string, timeZone: string): { date: string; ti
 }
 
 /** Le fuseau réellement utilisé pour écrire date et heures : celui du trader,
- *  ou UTC s'il est invalide - c'est CELUI-LÀ que la provenance enregistre. */
+ *  ou UTC s'il est invalide — c'est CELUI-LÀ que la provenance enregistre. */
 export function effectiveTimeZone(timeZone: string): string {
   const tz = timeZone || "UTC";
   try {
@@ -107,7 +107,7 @@ export function roundTripToTrade(trip: RoundTrip, ctx: TradeContext): Trade {
   // observé chez le broker oui, le forfait déclaré à la connexion non.
   const riskSource =
     observed !== null ? "broker_stop" : fallback !== null ? "broker_default" : null;
-  // Frais inconnus : le P&L enregistré est le BRUT et `fees` reste `null` -
+  // Frais inconnus : le P&L enregistré est le BRUT et `fees` reste `null` —
   // c'est ce couple qui dit « net inconnu », sans rien inventer.
   const pnl = trip.netPnl ?? trip.grossPnl;
   // Le R est le RAPPORT exact P&L / risque : arrondi au centième, il ferait

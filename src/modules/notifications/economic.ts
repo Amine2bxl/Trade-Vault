@@ -2,28 +2,28 @@ import type { CalendarEvent } from "../economic-calendar/types";
 import type { CodedRule } from "./rules";
 
 /**
- * LE CALENDRIER ÉCONOMIQUE DEVIENT UNE ALERTE - LA SEULE QUI INTERROMPT.
+ * LE CALENDRIER ÉCONOMIQUE DEVIENT UNE ALERTE — LA SEULE QUI INTERROMPT.
  *
  * ── CE QUI A CHANGÉ ─────────────────────────────────────────────────────────
  *
  * Avant : deux préavis (60 et 15 min) pour TOUTE annonce à fort impact, quelle
  * que soit la devise, en toast de quatre secondes qui ne nommait même pas
  * l'annonce. Un trader de NQ recevait la BoJ, un trader d'EUR/USD le PIB
- * canadien - et le préavis de quinze minutes « ouvrait le popup » à condition
+ * canadien — et le préavis de quinze minutes « ouvrait le popup » à condition
  * qu'un trade ait été enregistré dans les deux minutes, donc presque jamais.
  *
  * Maintenant, une seule règle, et c'est la seule notification du produit qui
  * s'ouvre d'elle-même (le reste attend dans la boîte de réception) :
  *
- *   • UNE HEURE AVANT, pas de compte à rebours - le temps de décider de rester
+ *   • UNE HEURE AVANT, pas de compte à rebours — le temps de décider de rester
  *     en dehors ou de réduire, pas une sirène quand il est trop tard ;
- *   • IMPACT FORT UNIQUEMENT - les « rouges » ;
- *   • SEULEMENT LES DEVISES QUE LE TRADER TRADE VRAIMENT - calculées sur son
+ *   • IMPACT FORT UNIQUEMENT — les « rouges » ;
+ *   • SEULEMENT LES DEVISES QUE LE TRADER TRADE VRAIMENT — calculées sur son
  *     journal (`domain/instrumentCurrency.currencyFocus`) : NQ → USD,
  *     EURUSD → EUR et USD, DAX → EUR… ;
- *   • ANNONCES SIMULTANÉES REGROUPÉES - « CPI + Core CPI » à 14 h 30 est UNE
+ *   • ANNONCES SIMULTANÉES REGROUPÉES — « CPI + Core CPI » à 14 h 30 est UNE
  *     alerte, pas deux ;
- *   • HEURES SÛRES SEULEMENT - le repli intégré (`source: "builtin"`) donne des
+ *   • HEURES SÛRES SEULEMENT — le repli intégré (`source: "builtin"`) donne des
  *     heures approximatives : il sert la page Calendrier, jamais une alerte.
  *
  * UN SEUL RAPPEL PAR ANNONCE : la clé porte l'identifiant de l'événement, donc
@@ -46,7 +46,7 @@ const FENETRE_MIN = 15;
 export interface FocusDevises {
   /** Devises à surveiller. Vide → l'USD, la plus tradée du produit. */
   currencies: string[];
-  /** Part des trades récents exposés à chaque devise (0-1), si connue. */
+  /** Part des trades récents exposés à chaque devise (0–1), si connue. */
   share?: Partial<Record<string, number>>;
 }
 
@@ -62,7 +62,7 @@ export interface AlerteEco {
 }
 
 /**
- * Les alertes qui DEVRAIENT exister à cet instant - fonction pure.
+ * Les alertes qui DEVRAIENT exister à cet instant — fonction pure.
  *
  * `focus` absent : toutes les devises (comportement neutre, pour les appels
  * qui ne connaissent pas le trader). Présent : seulement ses devises.
@@ -148,7 +148,7 @@ function copie(
  *
  * CANAUX : la boîte de réception (trace) et le push (téléphone, si le trader
  * l'a activé). Pas de toast : l'alerte s'ouvre en POPUP (`data.popup`), la
- * seule de tout le produit - voir l'adaptateur `persist` de `App.tsx`.
+ * seule de tout le produit — voir l'adaptateur `persist` de `App.tsx`.
  */
 export function reglesEconomiques(
   events: CalendarEvent[],

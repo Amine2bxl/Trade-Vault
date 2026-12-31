@@ -8,8 +8,8 @@ import type { Ladder, LadderKind } from "./ladderGeometry";
 /**
  * La carte du plan : les niveaux écrits, posés à leur place.
  *
- * Deux plaques sourdes - le gain au-dessus (ou en dessous) de l'entrée, le
- * risque de l'autre côté - et une ligne par niveau, au prix exact. Les
+ * Deux plaques sourdes — le gain au-dessus (ou en dessous) de l'entrée, le
+ * risque de l'autre côté — et une ligne par niveau, au prix exact. Les
  * couleurs sont celles du P&L, fixes ; rien ne rayonne. Les étiquettes sont
  * écartées quand deux niveaux sont proches, les lignes jamais.
  */

@@ -1,5 +1,5 @@
 /**
- * LES JOURS FAVORIS DU CALENDRIER - une étoile par journée tradée.
+ * LES JOURS FAVORIS DU CALENDRIER — une étoile par journée tradée.
  *
  * Les favoris vivent dans `user_preferences` (clé `calendar.favorites.v1`),
  * par compte de trading : le même trader sur deux appareils retrouve ses

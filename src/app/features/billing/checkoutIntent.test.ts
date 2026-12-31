@@ -18,7 +18,7 @@ class MemoryStorage {
   }
 }
 
-describe("checkoutIntent - l'offre choisie avant d'avoir un compte", () => {
+describe("checkoutIntent — l'offre choisie avant d'avoir un compte", () => {
   beforeEach(() => {
     (globalThis as unknown as { localStorage: MemoryStorage }).localStorage = new MemoryStorage();
   });

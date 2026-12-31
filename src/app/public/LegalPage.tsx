@@ -1,15 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowLeft, Mail } from "lucide-react";
+import logoSrc from "@/assets/tradevault-logo-128.png";
 import type { Lang } from "../i18n/translations";
 import { SUPPORT_EMAIL } from "../types";
 import { LEGAL_ROUTES, legalBlurb, legalChrome, legalLabel, type LegalDoc } from "./legal-content";
 import { usePublicLang } from "./usePersistedLang";
-import { useDocumentTitle } from "@/shared/documentTitle";
-import { breadcrumbJsonLd, SITE_NAME } from "@/shared/seo";
-import { BrandWord } from "@/shared/ui/Brand";
-import { LiquidCta } from "@/shared/ui/LiquidCta";
-import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
+import { breadcrumbJsonLd } from "@/shared/seo";
+import { LiquidCta } from "@/shared/ui";
 import "./landing/landing.css";
 
 /**
@@ -38,7 +36,7 @@ import "./landing/landing.css";
  * s'allume au défilement.
  *
  * On peut donc répondre aux trois questions sans jamais remonter, et le
- * texte est la seule chose qui bouge - ce qui est exactement le
+ * texte est la seule chose qui bouge — ce qui est exactement le
  * comportement qu'on attend d'un document de référence.
  *
  * ── LA LARGEUR ────────────────────────────────────────────────────────────
@@ -93,12 +91,11 @@ export default function LegalPage({
   path,
 }: {
   pick: (lang: Lang) => LegalDoc;
-  /** Le chemin de la route qui rend cette page - pour le fil d'Ariane. */
+  /** Le chemin de la route qui rend cette page — pour le fil d'Ariane. */
   path: string;
 }) {
   const lang = usePublicLang();
   const doc = useMemo(() => pick(lang), [pick, lang]);
-  useDocumentTitle(`${doc.title} · ${SITE_NAME}`);
   const chrome = legalChrome(lang);
   const dir = lang === "ar" ? "rtl" : "ltr";
   const actif = useSectionActive(doc.blocks.length);
@@ -122,14 +119,22 @@ export default function LegalPage({
           Il défilait hors de l'écran au bout de deux paragraphes : passé ce
           point, plus rien ne disait ni de quel produit ni de quel document
           il s'agissait. Le nom du document y est répété après le logo, comme
-          un fil d'Ariane - c'est la réponse la moins coûteuse à « je suis
+          un fil d'Ariane — c'est la réponse la moins coûteuse à « je suis
           où ? ». */}
-      <header className="sticky top-0 z-[var(--tv-z-nav)] border-b border-white/[.06] bg-[#0a0b0d]">
+      <header className="sticky top-0 z-[var(--tv-z-nav)] border-b border-white/[.06] bg-[rgb(10_12_11/0.82)] backdrop-blur-md">
         <div className="lp-container flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <a href="/" className="flex shrink-0 items-center gap-2.5">
-              <TradeVaultSymbol size={30} className="h-7 w-7" title="TradeVault" />
-              <BrandWord className="text-[15px] text-white" />
+              <img
+                src={logoSrc}
+                alt="TradeVault"
+                width={30}
+                height={30}
+                className="h-7 w-7 object-contain"
+              />
+              <span className="font-display text-[1.05rem] font-bold leading-none tracking-[-0.02em] text-white">
+                TradeVault
+              </span>
             </a>
             <span className="hidden text-slate-700 sm:inline" aria-hidden>
               /

@@ -20,7 +20,7 @@ export interface HeroLineSpec {
 
 export interface CopyContext {
   lang: "fr" | "en";
-  /** `onboarding.experience` - détermine le mode de voix. */
+  /** `onboarding.experience` — détermine le mode de voix. */
   experience?: string | null;
 }
 
@@ -102,7 +102,7 @@ export function missionText(
 
 /** Ligne d'action : les missions de l'insight, résolues et jointes. */
 export function actionLine(insight: JarvisInsight, lang: "fr" | "en"): string {
-  return insight.mission.map((m) => missionText(m, insight.evidence, lang)).join(" - ");
+  return insight.mission.map((m) => missionText(m, insight.evidence, lang)).join(" — ");
 }
 
 /** Nombre (evidence) → nombre, sécurisé. */

@@ -1,5 +1,5 @@
 /**
- * Adaptateur Tradovate - PUR : des réponses JSON de l'API vers le vocabulaire
+ * Adaptateur Tradovate — PUR : des réponses JSON de l'API vers le vocabulaire
  * du module. Aucun appel réseau ici (c'est `backend/tradovate.server.ts`).
  *
  * Les entités utilisées, telles que l'API REST les décrit :
@@ -16,7 +16,7 @@
  * Tradovate n'expose ni le compte sur le fill ni le P&L de l'aller-retour :
  * le compte vient de l'ordre parent, le P&L se recalcule avec la valeur du
  * point du produit. Un fill dont l'ordre ou le contrat est inconnu est ÉCARTÉ
- * - jamais deviné.
+ * — jamais deviné.
  */
 
 import type { BrokerFill, BrokerStopOrder, FillSide } from "./types";
@@ -189,7 +189,7 @@ export function accountLabel(a: TvAccount): string {
  *   • succès : `accessToken` + `expirationTime` ;
  *   • refus : `errorText` ;
  *   • pénalité anti-abus : `p-ticket` + `p-time` (secondes), parfois
- *     `p-captcha` - dans ce cas l'API n'acceptera plus rien sans passer par
+ *     `p-captcha` — dans ce cas l'API n'acceptera plus rien sans passer par
  *     l'application Tradovate.
  */
 export type TvAuthResult =
@@ -290,12 +290,12 @@ export type TvTokenResult =
     }
   | {
       ok: false;
-      /** `transient` : panne passagère (5xx, 429, réponse illisible) - le
+      /** `transient` : panne passagère (5xx, 429, réponse illisible) — le
        *  jeton n'est PAS révoqué, la connexion ne doit pas passer « à
        *  reconnecter » pour autant. */
       reason: "invalid" | "penalty" | "captcha" | "transient";
       /** Code d'erreur OAuth stable (`invalid_client`, `invalid_grant`…) ou
-       *  message court - jamais un secret. */
+       *  message court — jamais un secret. */
       message: string;
     };
 

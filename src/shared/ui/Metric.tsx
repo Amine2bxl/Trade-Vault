@@ -4,7 +4,7 @@ import { density, type } from "./tokens";
 import { RollingFigure } from "./RollingFigure";
 
 /**
- * Metric - the single KPI tile of the product (label / big tabular number /
+ * Metric — the single KPI tile of the product (label / big tabular number /
  * optional context). One primitive covers every stat surface:
  *
  *   • plain    → label + value + subtitle (compact stat)
@@ -19,7 +19,7 @@ export type MetricVisual =
   | { kind: "spark"; data: number[]; color: string }
   | { kind: "bar"; pct: number; color?: string }
   /** Liquid : la jauge PLEINE LARGEUR sous le chiffre (widget façon Revolut),
-   *  suivie du sous-titre - l'échantillon `n` y trouve sa place. */
+   *  suivie du sous-titre — l'échantillon `n` y trouve sa place. */
   | { kind: "track"; pct: number; color?: string };
 
 export interface MetricProps {
@@ -50,7 +50,7 @@ function trendClass(trend: MetricProps["trend"]) {
       : "text-[var(--tv-text-primary)]";
 }
 
-/** Radial progress dial (0..1). Pure SVG - no chart lib. */
+/** Radial progress dial (0..1). Pure SVG — no chart lib. */
 function Radial({ pct, color, center }: { pct: number; color: string; center?: string }) {
   const R = 26;
   const C = 2 * Math.PI * R;
@@ -86,7 +86,7 @@ function Radial({ pct, color, center }: { pct: number; color: string; center?: s
 function ProgressBar({ pct, color }: { pct: number; color?: string }) {
   const p = Math.max(0, Math.min(1, pct));
   return (
-    /* `hidden sm:block` - sur un téléphone, la tuile fait 170px de large ; les
+    /* `hidden sm:block` — sur un téléphone, la tuile fait 170px de large ; les
        64px de la jauge laissaient 76px au libellé, et « Profit Factor » y était
        coupé. La jauge est un APPUI de lecture (elle situe la valeur sur son
        échelle), le libellé est la valeur elle-même : c'est la jauge qui cède. */
@@ -114,7 +114,7 @@ function Track({ pct, color }: { pct: number; color?: string }) {
   );
 }
 
-/** Trend sparkline. Pure SVG - no chart lib. */
+/** Trend sparkline. Pure SVG — no chart lib. */
 function Sparkline({ data, color }: { data: number[]; color: string }) {
   if (data.length < 2) return <div className="w-16 shrink-0" />;
   const W = 64;

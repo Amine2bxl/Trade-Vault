@@ -13,9 +13,6 @@ export function computeStats(trades: Trade[]): TradeStats {
     breakEven: 0,
     avgWin: 0,
     avgLoss: 0,
-    grossProfit: 0,
-    grossLoss: 0,
-    payoffRatio: null,
     profitFactor: null,
     maxDrawdown: 0,
     maxDrawdownOrderVerified: false,
@@ -53,7 +50,6 @@ export function computeStats(trades: Trade[]): TradeStats {
   const grossProfit = wins.reduce((s, t) => s + t.pnl, 0);
   const grossLoss = Math.abs(losses.reduce((s, t) => s + t.pnl, 0));
   const profitFactor = grossLoss > 0 ? grossProfit / grossLoss : null;
-  const payoffRatio = wins.length > 0 && avgLoss < 0 ? avgWin / Math.abs(avgLoss) : null;
 
   let peak = 0,
     maxDrawdown = 0,
@@ -156,9 +152,6 @@ export function computeStats(trades: Trade[]): TradeStats {
     breakEven: beTrades.length,
     avgWin,
     avgLoss,
-    grossProfit,
-    grossLoss,
-    payoffRatio,
     profitFactor,
     maxDrawdown,
     maxDrawdownOrderVerified,
@@ -221,16 +214,7 @@ export function formatPct(value: number): string {
   return (value * 100).toFixed(1) + "%";
 }
 
-/**
- * Le taux de réussite À L'ÉCRAN : « - » tant qu'aucun trade n'est gagnant ou
- * perdant. Sans trade décidé, `winRate` vaut 0 par convention de calcul ;
- * afficher « 0.0% » dirait au trader qu'il a tout perdu.
- */
-export function formatWinRate(s: { winRate: number; wins: number; losses: number }): string {
-  return s.wins + s.losses > 0 ? formatPct(s.winRate) : "-";
-}
-
-// Shared shape sent to the AI coach (Insights page + floating AI Assistant) -
+// Shared shape sent to the AI coach (Insights page + floating AI Assistant) —
 // caps volume and trims fields so both callers stay in sync with the backend schema.
 /**
  * La copie d'un trade envoyée à l'IA, bornée aux limites du schéma serveur
@@ -262,32 +246,16 @@ export function toInsightTradesPayload(trades: Trade[]) {
   }));
 }
 
-const shortDates = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * « 20 oct. », « Oct 20 » ; l'année n'apparaît que si ce n'est pas la nôtre. Le
- * mois est écrit en lettres : « 05/10/26 » se lit 5 octobre à Paris et 10 mai à
- * New York, et presque tous les comptes sont en anglais.
- */
-export function formatShortDate(dateStr: string, lang: string, now: Date = new Date()): string {
+export function formatShortDate(dateStr: string): string {
   const d = new Date(dateStr + "T12:00:00");
-  if (Number.isNaN(d.getTime())) return dateStr;
-  const withYear = d.getFullYear() !== now.getFullYear();
-  const key = `${lang}|${withYear}`;
-  let fmt = shortDates.get(key);
-  if (!fmt) {
-    fmt = new Intl.DateTimeFormat(lang, {
-      day: "numeric",
-      month: "short",
-      ...(withYear ? { year: "numeric" as const } : {}),
-    });
-    shortDates.set(key, fmt);
-  }
-  return fmt.format(d);
+  const dd = String(d.getDate()).padStart(2, "0");
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const yy = String(d.getFullYear()).slice(-2);
+  return `${dd}/${mm}/${yy}`;
 }
 
 export function getDuration(entryTime: string, exitTime: string): string {
-  if (!entryTime || !exitTime) return "-";
+  if (!entryTime || !exitTime) return "—";
   const [eh, em] = entryTime.split(":").map(Number);
   const [xh, xm] = exitTime.split(":").map(Number);
   let diffMin = xh * 60 + xm - (eh * 60 + em);
@@ -306,9 +274,7 @@ export function directionLabel(d: "long" | "short" | "be"): string {
 }
 
 export function directionBadgeClass(d: "long" | "short" | "be"): string {
-  // Le sens n'est pas un résultat : vert et rouge restent au P&L, sinon un
-  // short gagnant se lit comme une perte.
-  if (d === "long") return "bg-white/10 text-white";
-  if (d === "short") return "bg-transparent text-slate-300 ring-1 ring-inset ring-white/20";
+  if (d === "long") return "bg-emerald-500/15 text-emerald-400";
+  if (d === "short") return "bg-red-500/15 text-red-400";
   return "bg-slate-500/15 text-slate-300";
 }

@@ -1,5 +1,5 @@
 /**
- * LE CONTRAT D'UNE PLATEFORME DE BACKTEST - partagé par l'extension Chrome
+ * LE CONTRAT D'UNE PLATEFORME DE BACKTEST — partagé par l'extension Chrome
  * (`extension/`) et le serveur d'ingestion (`backend/platform-ingest.server`).
  *
  * L'extension ne transmet que des RELEVÉS de position (`PositionSnapshot`) :
@@ -72,7 +72,7 @@ export interface ExecutionLeg {
   side: "buy" | "sell";
   quantity: number;
   price: number;
-  /** Instant UTC (ISO 8601) de la barre REJOUÉE - une date historique. */
+  /** Instant UTC (ISO 8601) de la barre REJOUÉE — une date historique. */
   at: string;
 }
 
@@ -123,7 +123,7 @@ export interface PositionSnapshot {
   observedAt: string;
   /**
    * `entry_order` : le relevé est UN trade = UN ordre d'entrée (ses fills,
-   * puis les sorties qui lui sont allouées) - le modèle de l'extension.
+   * puis les sorties qui lui sont allouées) — le modèle de l'extension.
    * Absent / `position` : une position complète (adaptateur historique).
    */
   model?: "position" | "entry_order" | null;
@@ -158,7 +158,7 @@ export interface IngestResult {
   error?: string;
 }
 
-/** Les limites du contrat - même valeurs côté extension et côté serveur. */
+/** Les limites du contrat — même valeurs côté extension et côté serveur. */
 export const LIMITS = {
   maxPositionsPerBatch: 20,
   maxLegs: 50,
@@ -167,7 +167,7 @@ export const LIMITS = {
 } as const;
 
 /**
- * Contrôle du plan après un trade - MÊMES valeurs que la réflexion de l'app
+ * Contrôle du plan après un trade — MÊMES valeurs que la réflexion de l'app
  * (`app/store/tradeIntel` : `PlanRespected`, `REFLECTION_REASONS` ; vérifié
  * par `tests/platformIngest.test.ts`), table `trade_reflection`.
  */

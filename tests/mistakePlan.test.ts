@@ -14,7 +14,7 @@ import {
  *
  * ── POURQUOI CE FICHIER ─────────────────────────────────────────────────────
  *
- * Trois voies - à bannir, à travailler, arrêtées - qui se partagent les mêmes
+ * Trois voies — à bannir, à travailler, arrêtées — qui se partagent les mêmes
  * erreurs. Le mode d'échec est SILENCIEUX : une erreur qui ne tombe dans aucune
  * des trois disparaît de la page alors qu'elle est journalisée, et rien ne le
  * signale. Un trader ne peut pas remarquer l'absence de ce qu'il n'a jamais vu.
@@ -212,7 +212,7 @@ describe("ce qui se passe juste après une perte", () => {
     // Suivent un GAIN  : les trades 3, 4, 5, 6, 7   → 5 trades, 0 avec erreur.
     const G = (d: string, m: string[] = []) => ({ ...trade(d, m), pnl: 200 });
     const trades = [
-      trade("2026-03-01", []), // P - premier, hors décompte
+      trade("2026-03-01", []), // P — premier, hors décompte
       G("2026-03-02", ["FOMO entry"]), // suit une perte, AVEC erreur
       G("2026-03-03"),
       G("2026-03-04"),
@@ -250,7 +250,7 @@ describe("ce qui se passe juste après une perte", () => {
   });
 
   test("sous cinq trades dans un groupe, rien n'est affirmé", () => {
-    // Deux trades sur trois font 67 % - un chiffre qui a l'air d'un fait et
+    // Deux trades sur trois font 67 % — un chiffre qui a l'air d'un fait et
     // n'en est pas un.
     const r = computeAfterLoss([
       trade("2026-03-01", []),
@@ -284,7 +284,7 @@ describe("le pont vers Monte-Carlo", () => {
   const marque = (d: string) => trade(d, ["FOMO entry"]);
 
   test("les deux sous-ensembles couvrent exactement le journal", () => {
-    // Un trade qui tomberait des deux côtés - ou d'aucun - fausserait les deux
+    // Un trade qui tomberait des deux côtés — ou d'aucun — fausserait les deux
     // simulations en même temps, et rien à l'écran ne le dirait.
     const trades = [propre("2026-03-01"), marque("2026-03-02"), propre("2026-03-03")];
     const s = splitCleanTrades(trades);

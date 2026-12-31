@@ -1,7 +1,7 @@
 import type { DomainEventName, DomainEvents, EventHandler } from "./types";
 
 /**
- * In-process, strongly-typed event bus - the nervous system of TradeVault.
+ * In-process, strongly-typed event bus — the nervous system of TradeVault.
  *
  * Design rules:
  * - Handlers are error-isolated: one failing listener never breaks the
@@ -58,5 +58,5 @@ class EventBus {
   }
 }
 
-/** App-wide singleton. Import this - never instantiate EventBus yourself. */
+/** App-wide singleton. Import this — never instantiate EventBus yourself. */
 export const events = new EventBus();

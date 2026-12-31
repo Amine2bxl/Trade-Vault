@@ -198,9 +198,7 @@ export const Copy: React.FC<{ scene: Scene; t: number }> = ({ scene, t }) => {
           fontSize: scene.size ?? (pos === "left" ? 80 : 84),
           letterSpacing: "-0.035em",
           lineHeight: 1.04,
-          // En noir et blanc, c'est la LUMIÈRE qui appuie : le mot fort est blanc,
-          // la phrase reste en argent.
-          color: C.accent2,
+          color: C.text,
           textWrap: "balance",
         }}
       >

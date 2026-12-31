@@ -4,11 +4,11 @@ import { compareRealizedChronological, hasVerifiedRealizedOrder } from "@/domain
 import { sessionKey } from "./edgeLab";
 
 /**
- * BEHAVIORLAB - « et si je m'étais arrêté après N pertes ? » Module pur (lot 2).
+ * BEHAVIORLAB — « et si je m'étais arrêté après N pertes ? » Module pur (lot 2).
  *
  * Un SCÉNARIO, jamais un gain : retirer après coup les trades qui ont suivi
  * N pertes consécutives dit ce que ces trades ont rapporté ou coûté, pas ce
- * qui se serait passé - un trader arrêté plus tôt n'aurait pas eu la même
+ * qui se serait passé — un trader arrêté plus tôt n'aurait pas eu la même
  * séance. Le résultat porte l'étiquette `hypothetical`, que l'interface est
  * tenue d'afficher.
  *
@@ -39,7 +39,7 @@ export interface StopAfterLossesScenario {
   removedPnl: number;
   /** P&L réel des séances rejouées seulement. */
   actualPnl: number;
-  /** P&L de ces mêmes séances sans les trades retirés - HYPOTHÉTIQUE. */
+  /** P&L de ces mêmes séances sans les trades retirés — HYPOTHÉTIQUE. */
   hypotheticalPnl: number;
   version: number;
 }
@@ -85,7 +85,7 @@ export interface SessionRuleResult {
 }
 
 /**
- * Séance par séance - la SEULE lecture de la règle, partagée par le scénario
+ * Séance par séance — la SEULE lecture de la règle, partagée par le scénario
  * hypothétique et par les expériences de progression (`experiment.ts`).
  */
 export function stopAfterLossesSessions(

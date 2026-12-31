@@ -14,7 +14,7 @@ import { circuit } from "../src/modules/ai/runtime/circuit";
 import { normalizeError } from "../src/modules/ai/runtime/errors";
 
 /*
- * « The AI analysis service didn't respond » - les causes relevées dans les
+ * « The AI analysis service didn't respond » — les causes relevées dans les
  * journaux de la preview (29/09) :
  *   1. Gemini 2.5 Pro PUIS Flash répondaient 503 « high demand » ;
  *   2. Groq refusait en 413 : la limite par minute compte `max_tokens`, et le
@@ -94,7 +94,7 @@ describe("refus de modèle ou de requête", () => {
 });
 
 describe("Groq", () => {
-  test("413 de débit : même modèle, sortie réduite - aucune découverte", async () => {
+  test("413 de débit : même modèle, sortie réduite — aucune découverte", async () => {
     mockFetch((_url, body) =>
       body && (body.max_tokens as number) > 5000
         ? {
@@ -133,7 +133,7 @@ describe("OpenRouter", () => {
     };
     mockFetch((url, body) => {
       if (url.endsWith("/models")) return { status: 200, body: JSON.stringify(models) };
-      if (body?.model === "openrouter/free")
+      if (body?.model === "deepseek/deepseek-chat-v3-0324:free")
         return { status: 404, body: '{"error":{"message":"No endpoints found"}}' };
       if (body?.model === "meta-llama/llama-3.3-70b-instruct:free")
         return { status: 403, body: '{"error":{"message":"only available on agentic harnesses"}}' };

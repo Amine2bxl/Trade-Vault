@@ -10,13 +10,13 @@ import type { RuleAdherence } from "@/app/trading/ruleAdherence";
  *
  * Ces types sont INTERNES à `jarvis/insights/` : le contrat public de l'UI
  * reste `JarvisBlock` (voir ../blocks). L'Insight Engine, la validation de
- * confiance, le copy et le rendu ne dépendent que de ces types - jamais du
+ * confiance, le copy et le rendu ne dépendent que de ces types — jamais du
  * Shell, du workspace ou d'une implémentation de stockage.
  */
 
 /**
  * Les « moments » de Jarvis. Phase 1 n'utilise que `onboarding`, `brief` et
- * `warning` ; `review` (post-session) est prévu pour les phases suivantes -
+ * `warning` ; `review` (post-session) est prévu pour les phases suivantes —
  * le type est déjà là pour que l'architecture reste extensible sans refonte.
  */
 export type JarvisMoment = "onboarding" | "brief" | "warning" | "review";
@@ -32,7 +32,7 @@ export interface JarvisHomeData {
    *
    * OPTIONNEL, et c'est délibéré : les appelants qui ne disposent pas des
    * règles du trader (workspace de conversation, fixtures) restent valides
-   * sans modification. Un détecteur qui ne trouve rien reste silencieux - ce
+   * sans modification. Un détecteur qui ne trouve rien reste silencieux — ce
    * qui est le comportement correct, et non une régression.
    */
   adherence?: RuleAdherence[];
@@ -51,7 +51,7 @@ export interface JarvisInsight {
   pattern: string;
   /** Rang de priorité : 1 = l'unique priorité du Hero. */
   priority: number;
-  /** 0..1 - score de confiance calculé (sample + taille d'effet + cohérence). */
+  /** 0..1 — score de confiance calculé (sample + taille d'effet + cohérence). */
   confidence: number;
   /** Nombre de trades sur lesquels le pattern s'appuie. */
   sampleSize: number;
@@ -59,17 +59,17 @@ export interface JarvisInsight {
   evidence: Record<string, number | string>;
   /** Impact estimé (coût/gain), null si non calculable. */
   impact: { label: string; amount: number; unit?: string } | null;
-  /** 2-3 actions immédiates, actionnables. */
+  /** 2–3 actions immédiates, actionnables. */
   mission: string[];
   /**
-   * Les ids des trades qui ont servi à conclure - le fondement du
+   * Les ids des trades qui ont servi à conclure — le fondement du
    * « voir les N trades ». Vide quand le détecteur ne porte pas de trades
    * précis (agrégats par session/stratégie non encore enrichis).
    */
   affectedTrades: string[];
   /**
    * Claim → evidence (Step 6D) : la comparaison structurée (observé vs
-   * référence) qui répond à « pourquoi tu me dis ça ? ». Additif - les
+   * référence) qui répond à « pourquoi tu me dis ça ? ». Additif — les
    * détecteurs existants restent valides sans le renseigner.
    */
   comparison?: {
@@ -91,7 +91,7 @@ export type JarvisConfidence =
   | { status: "validated"; insight: JarvisInsight }
   | { status: "learning"; sampleSize: number; pattern?: string };
 
-/** Mémoire anti-répétition - état léger, indépendant du stockage. */
+/** Mémoire anti-répétition — état léger, indépendant du stockage. */
 export interface JarvisMemory {
   /** Dernier jour (YYYY-MM-DD) où un insight a été affiché. */
   lastShownDate: string;
@@ -107,7 +107,7 @@ export interface JarvisMemory {
 
 /**
  * Abstraction de la mémoire anti-répétition. Phase 1 : `SessionJarvisMemoryStore`
- * (sessionStorage). L'Insight Engine ne dépend que de cette interface - une
+ * (sessionStorage). L'Insight Engine ne dépend que de cette interface — une
  * future migration Supabase remplacera l'implémentation, jamais le moteur.
  */
 export interface JarvisMemoryStore {

@@ -1,7 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * LA PREUVE D'UN IMPORT - lot et lignes brutes (lot 1).
+ * LA PREUVE D'UN IMPORT — lot et lignes brutes (lot 1).
  *
  * Ordre « brut d'abord » : chaque ligne du fichier est enregistrée telle que
  * reçue (`raw_ingest_events`, insert-only) AVANT que le moindre trade soit
@@ -11,8 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
  *
  * Best-effort sur la preuve, jamais sur la donnée : si les tables n'existent
  * pas encore (application déployée avant sa migration) ou si l'écriture de la
- * preuve échoue, l'import continue - la clé d'import du trade garantit déjà
- * l'idempotence - et le défaut est journalisé, pas maquillé.
+ * preuve échoue, l'import continue — la clé d'import du trade garantit déjà
+ * l'idempotence — et le défaut est journalisé, pas maquillé.
  */
 
 /* Les types générés ne connaissent pas encore ces tables (migration lot 1). */

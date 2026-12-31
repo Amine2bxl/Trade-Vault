@@ -14,7 +14,7 @@ import type { PositionSnapshot } from "../src/modules/platforms";
  * Le garde et l'écriture de l'ingestion, contre un client Supabase FACTICE qui
  * enregistre les appels. Ce qui est vérifié ici : la forme du contrat (qui est
  * l'appelant, quels arguments partent vers la fonction SQL). Le comportement
- * de la fonction SQL elle-même - révisions, clôture unique, jugement intact -
+ * de la fonction SQL elle-même — révisions, clôture unique, jugement intact —
  * est vérifié contre un vrai Postgres par `tests/sql/platforms.sql`.
  */
 
@@ -291,7 +291,7 @@ describe("revue depuis l'extension : seuls les champs du trader, rien d'effacé"
     externalId: "A1",
   };
 
-  test("fenêtre de revue : qualité, plan, notes - setup, erreurs et confiance ne sont PAS écrits", () => {
+  test("fenêtre de revue : qualité, plan, notes — setup, erreurs et confiance ne sont PAS écrits", () => {
     const r = parseReview({
       position,
       setupQuality: 4,

@@ -29,7 +29,7 @@
     "targets": ["msi", "nsis", "dmg", "app"],
     "category": "Finance",
     "shortDescription": "Journal de trading et espace de performance",
-    "longDescription": "TradeVault : journal de trading, analyses de ton edge, plan de séance et Jarvis, ton coach - dans une fenêtre dédiée.",
+    "longDescription": "TradeVault : journal de trading, analyses de ton edge, plan de séance et Jarvis, ton coach — dans une fenêtre dédiée.",
     "copyright": "TradeVault",
     "icon": [
       "icons/32x32.png",

@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { sha256Hex } from "@/domain/importKey";
 
 /**
- * Plateformes de backtest connectées (extension Chrome) - lecture sous RLS,
+ * Plateformes de backtest connectées (extension Chrome) — lecture sous RLS,
  * création d'une demande d'appairage, déconnexion. L'écriture des positions et
  * des trades n'est JAMAIS faite d'ici : elle passe par l'ingestion serveur
  * (`backend/platform-ingest.server.ts`).

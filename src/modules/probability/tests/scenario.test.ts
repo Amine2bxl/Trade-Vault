@@ -38,7 +38,7 @@ describe("construction du scénario", () => {
   });
 });
 
-describe("ce qui bloque une simulation - et pourquoi ça doit bloquer", () => {
+describe("ce qui bloque une simulation — et pourquoi ça doit bloquer", () => {
   it("journal vide", () => {
     const built = buildScenario(buildDataset([]), input);
     expect(built.ok).toBe(false);
@@ -81,7 +81,7 @@ describe("ce qui bloque une simulation - et pourquoi ça doit bloquer", () => {
   });
 });
 
-describe("graine - la reproductibilité est une promesse produit", () => {
+describe("graine — la reproductibilité est une promesse produit", () => {
   it("le même scénario redonne la même graine", () => {
     const a = buildScenario(history, input);
     const b = buildScenario(history, input);
@@ -94,7 +94,7 @@ describe("graine - la reproductibilité est une promesse produit", () => {
     expect(base.ok && autre.ok && base.config.seed !== autre.config.seed).toBe(true);
   });
 
-  it("une graine explicite est respectée - rejouer une simulation sauvegardée", () => {
+  it("une graine explicite est respectée — rejouer une simulation sauvegardée", () => {
     const built = buildScenario(history, { ...input, seed: 123_456 });
     expect(built.ok && built.config.seed).toBe(123_456);
   });

@@ -1,5 +1,5 @@
 /**
- * Prompt Builder - assembles a provider-agnostic `AIMessage[]` from parts:
+ * Prompt Builder — assembles a provider-agnostic `AIMessage[]` from parts:
  * a system identity, a task, grounded context blocks, prior conversation and
  * the current user turn, plus an optional output-format directive.
  *
@@ -49,7 +49,7 @@ export function buildPrompt(spec: PromptSpec): AIMessage[] {
 
   if (convo.length > 0) {
     messages.push({ role: "user", content: blocks || "(context above)" });
-    messages.push({ role: "assistant", content: "Understood - I have the context." });
+    messages.push({ role: "assistant", content: "Understood — I have the context." });
     for (const turn of convo) messages.push({ role: turn.role, content: turn.content });
     messages.push({ role: "user", content: spec.userTurn });
   } else {

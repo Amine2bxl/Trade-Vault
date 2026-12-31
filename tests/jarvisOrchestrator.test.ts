@@ -7,7 +7,7 @@ import { withFakePostgrest, type Row } from "./helpers/fakePostgrest";
 import { fullCoachInput } from "./helpers/coachInput";
 
 /**
- * LOT 2 - L'ORCHESTRATION DE BOUT EN BOUT.
+ * LOT 2 — L'ORCHESTRATION DE BOUT EN BOUT.
  *
  * Question → route → plan de contexte → lectures préparées (compte actif) →
  * modèle du niveau → validation des chiffres → trace. Le fournisseur est
@@ -120,7 +120,7 @@ describe("bout en bout", () => {
         },
       );
       const first = allText(seen[0]);
-      expect(first).toContain("MEASURED - stats 2026-09-01..2026-09-30");
+      expect(first).toContain("MEASURED — stats 2026-09-01..2026-09-30");
       expect(first).toContain('"totalPnl":300');
       expect(first).not.toContain("9999");
       expect(first).toContain('PERIOD: "septembre" = 2026-09-01..2026-09-30');
@@ -207,7 +207,7 @@ describe("outils offerts", () => {
       );
       expect(seen.length).toBe(1);
       expect(seen[0].tools).toBeUndefined();
-      expect(allText(seen[0])).toContain("MEASURED - stats 2026-09-01..2026-09-30");
+      expect(allText(seen[0])).toContain("MEASURED — stats 2026-09-01..2026-09-30");
       expect(trace.prefetch.length).toBe(1);
     });
   });
@@ -281,7 +281,7 @@ describe("question ambiguë", () => {
   });
 });
 
-describe("revue adversariale du LOT 2 - régressions", () => {
+describe("revue adversariale du LOT 2 — régressions", () => {
   test("une réparation COUPÉE par le plafond ne remplace jamais le brouillon complet", async () => {
     await withFakePostgrest(septembre(), async () => {
       const { text, trace } = await orchestrateCoach(
@@ -321,7 +321,7 @@ describe("revue adversariale du LOT 2 - régressions", () => {
       prefetch: false,
       providers: [scripted(["Le FOMO te coûte 3 456 €."], [])],
     });
-    // 3 456 € n'existe que dans l'ancienne réponse - jamais dans les données.
+    // 3 456 € n'existe que dans l'ancienne réponse — jamais dans les données.
     expect(trace.validation).toBe("flagged");
   });
 
@@ -398,7 +398,7 @@ describe("relances de conversation", () => {
       expect(trace.signals).toContain("follow-up");
       expect(trace.domains).toContain("performance");
       // La période de la question précédente est relue, pour le compte actif.
-      expect(allText(seen[0])).toContain("MEASURED - stats 2026-09-01..2026-09-30");
+      expect(allText(seen[0])).toContain("MEASURED — stats 2026-09-01..2026-09-30");
       expect(seen[0].tools?.length).toBeGreaterThan(0);
       // Et la réponse est vérifiée : -50 € figure dans les données lues.
       expect(trace.validation).toBe("ok");

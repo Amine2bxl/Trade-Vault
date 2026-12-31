@@ -29,7 +29,7 @@ test("non-English voices are ignored entirely", () => {
 });
 
 test("markdown is never spoken out loud", () => {
-  const spoken = stripForSpeech("## 🎯 Plan\n- **Cut** `overtrading` - see [stats](/analytics)");
+  const spoken = stripForSpeech("## 🎯 Plan\n- **Cut** `overtrading` — see [stats](/analytics)");
   expect(spoken).not.toContain("*");
   expect(spoken).not.toContain("#");
   expect(spoken).not.toContain("`");

@@ -382,7 +382,7 @@ describe("breakdowns", () => {
   });
 });
 
-describe("Kelly - plancher d'échantillon", () => {
+describe("Kelly — plancher d'échantillon", () => {
   // Kelly ne DÉCRIT pas le passé, il RECOMMANDE une taille de position.
   // Il s'affichait dès deux trades : trois trades chanceux donnaient un Kelly
   // de plusieurs dizaines de pourcents, et un trader qui le suit fait sauter

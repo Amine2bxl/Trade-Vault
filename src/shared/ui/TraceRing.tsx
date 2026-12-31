@@ -1,13 +1,13 @@
 import { cn } from "./cn";
 
 /**
- * LE LISERÉ QUI SE TRACE - le geste de l'onboarding, partout où l'on choisit.
+ * LE LISERÉ QUI SE TRACE — le geste de l'onboarding, partout où l'on choisit.
  *
  * Dans l'onboarding, chaque réponse retenue se fait entourer d'un trait menthe
  * qui se dessine (`onb-lock-sweep`). Le propriétaire a demandé que ce geste
  * revienne dans tout TradeVault, en clin d'œil (2026-11-15) : le même trait
  * entoure maintenant un choix dans l'app (la formule de la carte d'achat…),
- * plus vif - 280 ms, la loi du mouvement de l'app - et la cinématique de
+ * plus vif — 280 ms, la loi du mouvement de l'app — et la cinématique de
  * l'onboarding garde son rythme long (`pace="onboarding"`).
  *
  * Monté avec le choix (`{actif && <TraceRing />}`), il rejoue à chaque

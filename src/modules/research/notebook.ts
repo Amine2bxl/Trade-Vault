@@ -10,7 +10,7 @@ import {
 } from "./edgeLab";
 
 /**
- * RESEARCH NOTEBOOK - le protocole d'une hypothèse (lot 2). Module pur.
+ * RESEARCH NOTEBOOK — le protocole d'une hypothèse (lot 2). Module pur.
  *
  * Une hypothèse se FIGE avant d'être confrontée : la valeur suivie, le sens de
  * l'écart observé, la date à partir de laquelle commence le holdout, la

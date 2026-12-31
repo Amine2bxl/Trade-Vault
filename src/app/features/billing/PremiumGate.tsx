@@ -4,17 +4,15 @@ import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
-import { Button } from "@/shared/ui/Button";
-import { Card } from "@/shared/ui/Card";
-import { PAGE_TIER, PAGE_VALUE, eur } from "@/app/utils/pricing";
 import {
-  LIFETIME_COPY,
-  LIFETIME_EUR,
-  MONTHLY_EUR,
+  PAGE_TIER,
+  PAGE_VALUE,
   TIER_BY_ID,
+  eur,
   tierAtLeast,
   type Tier,
-} from "@/domain/plans";
+} from "@/app/utils/pricing";
+import { LIFETIME_COPY, LIFETIME_EUR, MONTHLY_EUR } from "@/domain/plans";
 import type { Page } from "@/app/types";
 
 /**
@@ -23,7 +21,7 @@ import type { Page } from "@/app/types";
  * Les pages nourries par les trades reçoivent l'historique de démonstration
  * depuis `App.tsx`. Celles qui vont chercher leurs propres données (Jarvis,
  * setups manqués) ne peuvent pas : elles lisent ce drapeau et servent leur
- * propre jeu d'exemple. Sans lui, leur aperçu serait un état vide - l'écran le
+ * propre jeu d'exemple. Sans lui, leur aperçu serait un état vide — l'écran le
  * moins vendeur du produit.
  */
 const PreviewContext = createContext(false);
@@ -37,14 +35,14 @@ export function usePreviewMode(): boolean {
  *
  * Une fenêtre modale par-dessus une page floutée cache précisément ce qu'on
  * essaie de vendre : le trader voit un voile et un prix, jamais la valeur. Ici
- * il voit la PAGE - avec SES trades dès qu'il en a assez, sinon un historique
- * d'exemple - nette en haut, puis fondue dans le fond.
+ * il voit la PAGE — avec SES trades dès qu'il en a assez, sinon un historique
+ * d'exemple — nette en haut, puis fondue dans le fond.
  *
  * ── REFAIT LE 2026-11-15 (retour du propriétaire) ─────────────────────────
  *
  *   1. « Un dégradé bleu qui finit en ligne droite, avec du noir dessous. »
  *      Le voile finissait sur un bleu nuit (`rgb(6,15,24)`) dans un bloc
- *      plafonné à 82vh : sous lui, le vrai fond - une cassure nette. Le voile
+ *      plafonné à 82vh : sous lui, le vrai fond — une cassure nette. Le voile
  *      finit maintenant sur `--tv-bg`, la couleur exacte du fond, et le mur
  *      occupe toute la hauteur disponible : plus rien dessous.
  *   2. « Go Full Access doit toujours être au même endroit. » La barre était
@@ -86,10 +84,10 @@ export function PreviewWall({
   className,
 }: {
   locked: boolean;
-  /** Palier technique requis - gardé pour les appelants ; l'offre affichée
+  /** Palier technique requis — gardé pour les appelants ; l'offre affichée
    *  est toujours celle en vente (voir plus bas). */
   requiredTier: Tier;
-  /** Ce que la page apporte, en une phrase - le vrai argument de vente. */
+  /** Ce que la page apporte, en une phrase — le vrai argument de vente. */
   benefit?: string;
   onUpgrade: () => void;
   /** L'aperçu montre-t-il les trades du trader (et non l'exemple) ? */
@@ -122,7 +120,7 @@ export function PreviewWall({
         {children}
       </div>
 
-      {/* Le fondu : flou progressif, puis le FOND EXACT de la page - aucune
+      {/* Le fondu : flou progressif, puis le FOND EXACT de la page — aucune
           ligne, aucune bande d'une autre couleur dessous. */}
       <div className="pointer-events-none absolute inset-0">
         {BLUR_LAYERS.map((l) => (
@@ -131,7 +129,7 @@ export function PreviewWall({
         <div className="tv-preview-fade absolute inset-0" />
       </div>
 
-      {/* LA barre - toujours au même endroit : le bas du mur est le bas de
+      {/* LA barre — toujours au même endroit : le bas du mur est le bas de
           la fenêtre. */}
       <div className="absolute inset-x-0 bottom-0 flex justify-center px-4 pb-5 sm:pb-6">
         <div className="tv-preview-bar w-full max-w-2xl">
@@ -221,32 +219,6 @@ export function PageGate({
 }
 
 /**
- * Le verrou d'un BLOC posé dans une page gratuite : son nom, ce qu'il apporte,
- * un bouton. Pas d'aperçu flouté - la page autour montre déjà la matière.
- */
-export function LockedBlock({ page }: { page: Page }) {
-  const { t, lang } = useT();
-  const lg = lang === "fr" ? "fr" : "en";
-  const value = PAGE_VALUE[page];
-  if (!value) return null;
-  return (
-    <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
-      <div className="min-w-0 flex-1 basis-56">
-        <h3 className="tv-title">{value.title[lg]}</h3>
-        <p className="tv-hint mt-1">{value.benefit[lg]}</p>
-      </div>
-      <Button
-        variant="subtle"
-        size="sm"
-        onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
-      >
-        {t("upgrade.goTier").replace("{tier}", TIER_BY_ID.elite.name[lg])}
-      </Button>
-    </Card>
-  );
-}
-
-/**
  * Cette page est-elle verrouillée pour l'utilisateur courant ?
  *
  * Exporté parce que `App.tsx` en a besoin AVANT le rendu : une page verrouillée
@@ -258,7 +230,7 @@ export function usePageLock(page: Page): boolean {
 }
 
 /**
- * L'état COMPLET du verrou : verrouillé, et surtout - le sait-on déjà ?
+ * L'état COMPLET du verrou : verrouillé, et surtout — le sait-on déjà ?
  *
  * POURQUOI LA DEUXIÈME QUESTION EXISTE. `usePageLock` répond `false` tant que
  * l'abonnement n'est pas chargé, ce qui est le bon choix pour le MUR (afficher
@@ -269,7 +241,7 @@ export function usePageLock(page: Page): boolean {
  * Analytics… puis être remplacés sous ses yeux par des données de
  * démonstration. Ses propres nombres, changés en direct.
  *
- * Avec `resolved`, l'appelant peut attendre de savoir avant de peindre - un
+ * Avec `resolved`, l'appelant peut attendre de savoir avant de peindre — un
  * squelette une demi-seconde, plutôt qu'une bascule de chiffres.
  */
 export function usePageLockState(page: Page): { locked: boolean; resolved: boolean } {

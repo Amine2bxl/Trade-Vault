@@ -8,7 +8,7 @@ import {
 } from "../src/domain/entitlement";
 
 /**
- * L'accès payant - le prédicat le plus cher du produit.
+ * L'accès payant — le prédicat le plus cher du produit.
  *
  * Ces tests portent sur `domain/entitlement`, le module que le SERVEUR
  * (`backend/require-pro.ts`) et l'APPLICATION (`hooks/useSubscription.ts`)
@@ -24,7 +24,7 @@ const NOW = Date.UTC(2026, 7, 29, 12, 0, 0); // 2026-08-29T12:00:00Z
 const iso = (offsetMs: number) => new Date(NOW + offsetMs).toISOString();
 const DAY = 24 * 60 * 60 * 1000;
 
-describe("isEntitled - les cas de base", () => {
+describe("isEntitled — les cas de base", () => {
   test("aucune ligne d'abonnement = aucun accès", () => {
     expect(isEntitled(null, NOW)).toBe(false);
     expect(isEntitled(undefined, NOW)).toBe(false);
@@ -57,12 +57,12 @@ describe("essai", () => {
     expect(isEntitled({ status: "trialing", trial_ends_at: iso(-DAY) }, NOW)).toBe(false);
   });
 
-  test("un essai sans date de fin n'ouvre rien - l'absence de date n'est pas un blanc-seing", () => {
+  test("un essai sans date de fin n'ouvre rien — l'absence de date n'est pas un blanc-seing", () => {
     expect(isEntitled({ status: "trialing", trial_ends_at: null }, NOW)).toBe(false);
   });
 });
 
-describe("crypto - une période achetée, et rien de plus", () => {
+describe("crypto — une période achetée, et rien de plus", () => {
   const cryptoActive = {
     plan: "pro_monthly",
     status: "active",
@@ -76,7 +76,7 @@ describe("crypto - une période achetée, et rien de plus", () => {
     expect(effectiveTier(cryptoActive, NOW)).toBe("pro");
   });
 
-  test("passé sa période, l'accès est FERMÉ - sans aucun délai de grâce", () => {
+  test("passé sa période, l'accès est FERMÉ — sans aucun délai de grâce", () => {
     // C'est LE cas du rapport d'audit : il n'existe pas de facturation
     // récurrente en crypto, donc une charge d'un mois ne peut pas valoir plus
     // d'un mois. Un jour de retard suffit à fermer.
@@ -89,12 +89,12 @@ describe("crypto - une période achetée, et rien de plus", () => {
     expect(isEntitled({ ...cryptoActive, current_period_end: iso(-1000) }, NOW)).toBe(false);
   });
 
-  test("le palier acheté est respecté - Elite n'est pas projeté en Pro", () => {
+  test("le palier acheté est respecté — Elite n'est pas projeté en Pro", () => {
     expect(effectiveTier({ ...cryptoActive, plan: "elite_yearly" }, NOW)).toBe("elite");
   });
 });
 
-describe("accès offert (comp) - une date de fin qui compte vraiment", () => {
+describe("accès offert (comp) — une date de fin qui compte vraiment", () => {
   const comp = {
     plan: "elite_yearly",
     status: "active",
@@ -112,12 +112,12 @@ describe("accès offert (comp) - une date de fin qui compte vraiment", () => {
     expect(isEntitled({ ...comp, current_period_end: iso(-DAY) }, NOW)).toBe(false);
   });
 
-  test("un accès offert SANS date de fin reste permanent - c'est son intention", () => {
+  test("un accès offert SANS date de fin reste permanent — c'est son intention", () => {
     expect(isEntitled({ ...comp, current_period_end: null }, NOW)).toBe(true);
   });
 });
 
-describe("stripe - le délai de grâce, et sa limite", () => {
+describe("stripe — le délai de grâce, et sa limite", () => {
   const stripeSub = {
     plan: "pro_monthly",
     status: "active",
@@ -142,14 +142,14 @@ describe("stripe - le délai de grâce, et sa limite", () => {
     expect(isEntitled(justOutside, NOW)).toBe(false);
   });
 
-  test("le délai ne protège JAMAIS un impayé - c'est le statut qui tranche", () => {
+  test("le délai ne protège JAMAIS un impayé — c'est le statut qui tranche", () => {
     // Le risque du délai de grâce serait de couvrir un `past_due`. Il ne le
     // couvre pas : la porte est fermée par le statut avant d'arriver à la date.
     expect(isEntitled({ ...stripeSub, status: "past_due" }, NOW)).toBe(false);
     expect(isEntitled({ ...stripeSub, status: "canceled" }, NOW)).toBe(false);
   });
 
-  test("le délai est réservé à Stripe - aucune autre source n'y a droit", () => {
+  test("le délai est réservé à Stripe — aucune autre source n'y a droit", () => {
     const lapsed = iso(-DAY);
     expect(periodExpired({ source: "stripe", current_period_end: lapsed }, NOW)).toBe(false);
     expect(periodExpired({ source: "crypto", current_period_end: lapsed }, NOW)).toBe(true);
@@ -158,7 +158,7 @@ describe("stripe - le délai de grâce, et sa limite", () => {
   });
 });
 
-describe("needsExpiry - ce que le balayage quotidien doit réécrire", () => {
+describe("needsExpiry — ce que le balayage quotidien doit réécrire", () => {
   test("une période crypto échue doit être basculée en base", () => {
     expect(
       needsExpiry({ status: "active", source: "crypto", current_period_end: iso(-DAY) }, NOW),
@@ -229,7 +229,7 @@ describe("cohérence serveur / application", () => {
     // Documenté tel quel : une date illisible est traitée comme « pas de date »
     // (accès permanent), PAS comme « expirée ». Fermer sur une donnée corrompue
     // couperait un client qui paie ; c'est l'écriture qui doit être valide, et
-    // elle l'est - `current_period_end` est une colonne `timestamptz`, Postgres
+    // elle l'est — `current_period_end` est une colonne `timestamptz`, Postgres
     // refuse d'y écrire autre chose.
   });
 });

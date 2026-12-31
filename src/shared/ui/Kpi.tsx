@@ -5,16 +5,16 @@ import { RollingFigure } from "./RollingFigure";
 import { type } from "./tokens";
 
 /**
- * Kpi - LA CASE D'INFORMATION STATIQUE.
+ * Kpi — LA CASE D'INFORMATION STATIQUE.
  *
  * `Metric` est la TUILE : elle porte une jauge, un pied de tuile, un survol,
- * une entrée animée. C'est la surface d'un chiffre qui compte - le P&L du
+ * une entrée animée. C'est la surface d'un chiffre qui compte — le P&L du
  * mois, la série en cours.
  *
  * `Kpi` est ce qu'il manquait en dessous : une case qui affiche un libellé, un
  * chiffre et une mention, et RIEN d'autre. Pas de survol (rien à survoler),
  * pas de rembourrage de carte, pas d'animation. C'est la règle des cartes
- * statiques rendue concrète - une surface qui n'a aucune interaction ne prend
+ * statiques rendue concrète — une surface qui n'a aucune interaction ne prend
  * pas la place d'une surface qui en a une.
  *
  * Mesuré sur Analytics : sept cases passent de 86px à 54px de haut sur
@@ -34,12 +34,12 @@ const TONE: Record<KpiTone, string> = {
 export interface KpiProps {
   label: string;
   value: string;
-  /** Mention sous le chiffre - une ligne, tronquée. */
+  /** Mention sous le chiffre — une ligne, tronquée. */
   hint?: ReactNode;
   /** Icône ou infobulle posée à droite du libellé. */
   adornment?: ReactNode;
   tone?: KpiTone;
-  /** Surface creuse - la case vit DANS une carte. */
+  /** Surface creuse — la case vit DANS une carte. */
   inset?: boolean;
   /** La mention peut passer à la ligne (légende explicative, pas une valeur). */
   wrapHint?: boolean;
@@ -59,9 +59,7 @@ export function Kpi({
   return (
     <div className={cn("tv-kpi", inset && "tv-kpi-inset", className)}>
       <div className="flex min-w-0 items-center gap-1">
-        <span title={label} className={cn(type.label, "min-w-0 flex-1 truncate text-slate-500")}>
-          {label}
-        </span>
+        <span className={cn(type.label, "min-w-0 flex-1 truncate text-slate-500")}>{label}</span>
         {adornment}
       </div>
       <div className={cn("tv-figure tv-kpi-value", TONE[tone])}>
@@ -87,7 +85,7 @@ export function Kpi({
  * déjà 230px sur tablette), et il n'y a jamais de défilement horizontal.
  *
  * `cols` borne la grille quand le compte est connu d'avance (deux ou quatre
- * cases exactement) - sans lui, une rangée de quatre s'étalerait en une seule
+ * cases exactement) — sans lui, une rangée de quatre s'étalerait en une seule
  * ligne de cases très larges sur grand écran.
  */
 export function KpiGrid({

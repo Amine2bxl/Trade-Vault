@@ -6,15 +6,15 @@ import { SelectionPanel as PickerPanel } from "./SelectionPanel";
 /**
  * LE SÉLECTEUR DE COULEUR TRADEVAULT.
  *
- * Il remplace l'`<input type="color">` natif - un carré blanc du système, des
+ * Il remplace l'`<input type="color">` natif — un carré blanc du système, des
  * champs RVB, un code HEX au premier plan : un outil de développeur posé au
  * milieu d'un produit sombre. Ici, on CHOISIT avant de régler :
  *
  *   1. une FAMILLE de la palette TradeVault (des accents pensés pour un fond
  *      presque noir) ;
  *   2. son TON, du plus profond au plus doux ;
- *   3. et seulement si on le veut, une couleur libre - HEX ou pipette du
- *      système - repliée sous « Couleur libre ».
+ *   3. et seulement si on le veut, une couleur libre — HEX ou pipette du
+ *      système — repliée sous « Couleur libre ».
  *
  * Même panneau que les autres sélecteurs (`PickerPanel` : ancré sur bureau,
  * centré au-dessus d'un voile sur téléphone), même plaque, mêmes états.
@@ -209,7 +209,7 @@ export function ColorPicker({
             </>
           )}
 
-          {/* 3. LA COULEUR LIBRE - repliée : le HEX est une option, pas l'entrée. */}
+          {/* 3. LA COULEUR LIBRE — repliée : le HEX est une option, pas l'entrée. */}
           <button
             type="button"
             onClick={() => setCustomOpen((v) => !v)}
@@ -241,7 +241,7 @@ export function ColorPicker({
                 className="tv-pick-search h-9 min-w-0 flex-1 font-mono text-[13px] uppercase text-white outline-none"
               />
               {/* La pipette du système, pour qui veut reprendre une couleur
-                  précise à l'écran - cachée derrière une icône. */}
+                  précise à l'écran — cachée derrière une icône. */}
               <label
                 title={labels.system}
                 className="tv-pop-nav relative grid h-9 w-9 shrink-0 cursor-pointer place-items-center"

@@ -1,5 +1,5 @@
 /**
- * LE PASSAGE D'UNE LANGUE À L'AUTRE - ce qui traverse le rechargement.
+ * LE PASSAGE D'UNE LANGUE À L'AUTRE — ce qui traverse le rechargement.
  *
  * Changer de langue change d'adresse (`/` ↔ `/fr`) et re-sert le document :
  * c'est non négociable, sinon le canonical, l'`hreflang` et le `<html lang>`
@@ -15,7 +15,7 @@
  *      Le fondu était soigné, et il masquait un saut de 5 000px.
  *   2. LA CASCADE QUI REJOUE. Les dix-neuf apparitions au défilement se
  *      rejouent intégralement sur la page servie. Pendant deux secondes, le
- *      contenu monte, s'enchaîne, se décale - c'est ce qu'on lit comme du
+ *      contenu monte, s'enchaîne, se décale — c'est ce qu'on lit comme du
  *      saccadé.
  *   3. LE TROU NOIR. Entre la page effacée et la page peinte, l'écran est un
  *      aplat de `--tv-bg`. Il ne peut pas disparaître, mais il n'a pas à

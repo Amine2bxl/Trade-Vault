@@ -1,12 +1,12 @@
 -- ============================================================================
--- ECONOMIC CALENDAR - cache serveur du calendrier macro (ADDITIF)
+-- ECONOMIC CALENDAR — cache serveur du calendrier macro (ADDITIF)
 -- ============================================================================
 -- Le calendrier est une donnée PUBLIQUE et non personnelle : aucune colonne
 -- user_id, donc pas de politique owner-only ici. Le modèle de sécurité est
 -- l'inverse du reste du schéma : lecture ouverte, écriture fermée.
 --
 --   * lecture  : anon + authenticated (la page Economic News est publique)
---   * écriture : personne - aucune policy insert/update/delete n'existe, donc
+--   * écriture : personne — aucune policy insert/update/delete n'existe, donc
 --                seul le service role (qui contourne RLS) peut écrire, et il
 --                ne vit que dans le cron serveur.
 --
@@ -16,7 +16,7 @@
 -- ── Événements ──────────────────────────────────────────────────────────────
 create table if not exists public.economic_events (
   -- id déterministe (hash stable de la clé métier) : le cron ré-ingère la même
-  -- semaine plusieurs fois par jour et doit METTRE À JOUR les lignes - c'est ce
+  -- semaine plusieurs fois par jour et doit METTRE À JOUR les lignes — c'est ce
   -- qui fait apparaître `actual` à la publication sans créer de doublon.
   id          text primary key,
   starts_at   timestamptz not null,
@@ -26,7 +26,7 @@ create table if not exists public.economic_events (
   impact      text not null check (impact in ('high', 'medium', 'low', 'holiday')),
   -- Valeurs gardées en texte : les releases mélangent unités et suffixes
   -- ("3.2%", "215K", "-1.4B"). Les parser en numérique perdrait de
-  -- l'information et n'apporterait rien - on ne fait aucun calcul dessus.
+  -- l'information et n'apporterait rien — on ne fait aucun calcul dessus.
   previous    text,
   forecast    text,
   actual      text,

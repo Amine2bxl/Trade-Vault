@@ -1,5 +1,5 @@
 /**
- * Réglages de la voix du Mode Terminal - durables et suivis d'un appareil à
+ * Réglages de la voix du Mode Terminal — durables et suivis d'un appareil à
  * l'autre (`user_preferences`, clé `terminal`). Le son (bips) garde son propre
  * interrupteur, celui de l'onboarding : un seul « son du produit ».
  */

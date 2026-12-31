@@ -2,16 +2,18 @@ import type { ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * SubNav - LA NAVIGATION *DANS* UNE PAGE.
+ * SubNav — LA NAVIGATION *DANS* UNE PAGE.
  *
  * Le produit avait deux niveaux de navigation et il en manquait un troisième :
  *
- *   1. le rail - la section (Préparation, Journal, Analyse…) ;
- *   2. …et rien pour les PARTIES d'une même vue.
+ *   1. le rail — la section (Préparation, Journal, Analyse…) ;
+ *   2. `SectionTabs` — la vue de la section (Analytics, Rapports, Monte-Carlo),
+ *      qui disparaît sous 768px au profit d'un sélecteur ;
+ *   3. …et rien pour les PARTIES d'une même vue.
  *
- * Sans ce deuxième cran, une page à six parties n'avait qu'une réponse : les
+ * Sans ce troisième cran, une page à six parties n'avait qu'une réponse : les
  * empiler toutes dans un rouleau de quatre écrans, et laisser le trader
- * chercher. Le Plan de trading faisait exactement ça - six sections
+ * chercher. Le Plan de trading faisait exactement ça — six sections
  * `glass-strong` ouvertes en même temps, dont il n'en modifie qu'une.
  *
  * `SubNav` rend UNE partie à la fois, nomme celle qu'on regarde, et tient sur
@@ -23,7 +25,7 @@ import { cn } from "./cn";
 export interface SubNavItem<T extends string> {
   id: T;
   label: string;
-  /** Icône optionnelle - toujours accompagnée du libellé, jamais seule. */
+  /** Icône optionnelle — toujours accompagnée du libellé, jamais seule. */
   icon?: ReactNode;
   /** Compteur discret (nombre d'éléments de l'onglet). */
   count?: number;
@@ -98,7 +100,7 @@ export function SubNav<T extends string>({
  * Collante, parce que c'est ce qui distingue une navigation d'une rangée de
  * boutons : on change de vue depuis n'importe quel point du défilement. Le
  * `top-0` s'appuie sur `main`, qui est la fenêtre de défilement de
- * l'application - pas sur la fenêtre du navigateur.
+ * l'application — pas sur la fenêtre du navigateur.
  */
 export function PageToolbar({
   children,

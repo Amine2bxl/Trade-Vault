@@ -12,7 +12,7 @@ ALTER TABLE public.profiles
 
 -- ============ 6-MONTH GOAL (automated roadmap) ============
 -- One active goal per user. The monthly milestones are derived client-side
--- from (kind, start_value, target_value, started_at) - only the user's raw
+-- from (kind, start_value, target_value, started_at) — only the user's raw
 -- goal is stored, so recomputing progress never needs a write.
 create table public.six_month_goals (
   user_id      uuid primary key references auth.users(id) on delete cascade,

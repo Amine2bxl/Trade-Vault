@@ -5,7 +5,7 @@ import type { JarvisHomeData } from "../types";
 import type { RuleAdherence } from "@/app/trading/ruleAdherence";
 
 /**
- * `rule_kept` produit « tu l'as tenue 11 fois sur 12 » - la phrase que la
+ * `rule_kept` produit « tu l'as tenue 11 fois sur 12 » — la phrase que la
  * documentation produit désigne comme la boucle centrale de TradeVault.
  *
  * Elle nomme une DISCIPLINE, pas un résultat : contrairement à une série de
@@ -46,7 +46,7 @@ describe("ruleKeptDetector", () => {
 
   it("reste SILENCIEUX sur un échantillon trop mince", () => {
     // « Tu l'as tenue 2 fois sur 2 » n'est pas une discipline, c'est un
-    // échantillon - même règle que partout ailleurs dans le produit.
+    // échantillon — même règle que partout ailleurs dans le produit.
     expect(
       ruleKeptDetector(withAdherence([rule({ applicable: 2, kept: 2, ratePct: 100 })])),
     ).toBeNull();
@@ -68,7 +68,7 @@ describe("ruleKeptDetector", () => {
     expect(ruleKeptDetector(withAdherence([rule()]))!.impact).toBeNull();
   });
 
-  it("ne dit rien sans données d'adhérence - jamais d'exception", () => {
+  it("ne dit rien sans données d'adhérence — jamais d'exception", () => {
     // Le champ est optionnel : les appelants qui n'ont pas les règles du trader
     // restent valides, le détecteur se tait simplement.
     expect(ruleKeptDetector(buildHomeData([]))).toBeNull();

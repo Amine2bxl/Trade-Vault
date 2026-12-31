@@ -9,7 +9,7 @@ import {
 } from "../src/shared/richText";
 
 /**
- * LES NOTES MISES EN FORME - stockées en texte simple.
+ * LES NOTES MISES EN FORME — stockées en texte simple.
  *
  * La note reste une chaîne : la recherche du journal, l'export CSV et Jarvis
  * continuent de la lire. Gras, italique et souligné y sont des marques
@@ -23,13 +23,12 @@ import {
 
 const run = (
   text: string,
-  f: Partial<{ bold: boolean; italic: boolean; underline: boolean; highlight: boolean }> = {},
+  f: Partial<{ bold: boolean; italic: boolean; underline: boolean }> = {},
 ) => ({
   text,
   bold: !!f.bold,
   italic: !!f.italic,
   underline: !!f.underline,
-  highlight: !!f.highlight,
 });
 
 describe("lecture", () => {
@@ -56,21 +55,6 @@ describe("lecture", () => {
     ]);
   });
 
-  test("surlignage : marque == et combinaison avec les autres styles", () => {
-    expect(parseRichText("a ==clé== b")).toEqual([
-      run("a "),
-      run("clé", { highlight: true }),
-      run(" b"),
-    ]);
-    expect(parseRichText("==++**__x__**++==")).toEqual([
-      run("x", { bold: true, italic: true, underline: true, highlight: true }),
-    ]);
-  });
-
-  test("un signe égal ordinaire reste du texte", () => {
-    expect(parseRichText("A = B, R == 2")).toEqual([run("A = B, R == 2")]);
-  });
-
   test("une marque sans fermeture sur la ligne reste du texte", () => {
     expect(parseRichText("R ++2\nfin ++")).toEqual([run("R ++2\nfin ++")]);
   });
@@ -93,8 +77,6 @@ describe("écriture", () => {
       run("sortie", { italic: true, underline: true }),
       run(" trop tôt.\nLeçon : "),
       run("attendre", { bold: true, underline: true }),
-      run(" - "),
-      run("phrase clé", { highlight: true, bold: true }),
     ];
     expect(parseRichText(serializeRichText(runs))).toEqual(runs);
   });
@@ -195,7 +177,7 @@ describe("lecture de l'éditeur", () => {
   });
 });
 
-describe("lecture de l'éditeur - cas limites", () => {
+describe("lecture de l'éditeur — cas limites", () => {
   test("un style remis à « normal » dans une balise l'emporte", () => {
     const root = el("DIV", [el("B", [txt("a"), el("SPAN", [txt("b")], { fontWeight: "normal" })])]);
     expect(domToRichText(root)).toBe("**a**b");

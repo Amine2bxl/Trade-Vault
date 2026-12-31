@@ -1,5 +1,5 @@
 /**
- * L'ACCÈS PAYANT - définition unique, partagée par le serveur et l'application.
+ * L'ACCÈS PAYANT — définition unique, partagée par le serveur et l'application.
  *
  * POURQUOI CE MODULE EXISTE. La question « cette personne a-t-elle accès ? »
  * était répondue à trois endroits qui ne disaient pas la même chose :
@@ -18,20 +18,20 @@
  * pas écoulée. « Écoulée » dépend de la SOURCE, parce que les trois sources ne
  * se comportent pas pareil :
  *
- *  • `crypto` - il n'existe aucune facturation récurrente. Une charge achète
+ *  • `crypto` — il n'existe aucune facturation récurrente. Une charge achète
  *    une période fixe, point. Passé `current_period_end`, l'accès s'arrête
  *    SANS DÉLAI : c'est toute la raison d'être de la date.
- *  • `comp` - l'accès offert porte la date de fin décidée par l'administrateur
+ *  • `comp` — l'accès offert porte la date de fin décidée par l'administrateur
  *    (`comp_grants.expires_at`). Même traitement : un cadeau à durée
  *    déterminée qui ne s'arrête jamais n'est pas un cadeau à durée déterminée.
- *  • `promo` - l'accès influenceur est permanent par construction
+ *  • `promo` — l'accès influenceur est permanent par construction
  *    (`current_period_end = null`). Une date présente est néanmoins respectée.
- *  • `stripe` - Stripe EST la source de vérité et repousse la date à chaque
+ *  • `stripe` — Stripe EST la source de vérité et repousse la date à chaque
  *    renouvellement via `customer.subscription.updated`. Un webhook perdu ou
  *    retardé ferait donc tomber un client qui paie. On accorde un DÉLAI DE
  *    GRÂCE : Stripe nous enverra `past_due` puis `canceled`, et ces statuts,
  *    eux, coupent l'accès immédiatement. Le délai ne protège donc jamais un
- *    impayé - seulement une livraison de webhook en retard.
+ *    impayé — seulement une livraison de webhook en retard.
  *
  * Cette asymétrie est délibérée et c'est le cœur du module : sans elle, soit
  * on laisse fuir l'accès crypto, soit on coupe des clients Stripe en règle.
@@ -64,7 +64,7 @@ export interface EntitlementRow {
  *
  * Trois jours : plus long que toute rafale de nouvelles tentatives de Stripe
  * (qui abandonne après ~3 jours) et assez court pour qu'un abonnement
- * réellement mort ne traîne pas. Il ne s'applique QU'À `stripe` - voir l'en-tête.
+ * réellement mort ne traîne pas. Il ne s'applique QU'À `stripe` — voir l'en-tête.
  */
 export const STRIPE_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
@@ -96,7 +96,7 @@ export function periodExpired(row: EntitlementRow, now: number = Date.now()): bo
  * L'accès payant est-il ouvert MAINTENANT ?
  *
  * Le prédicat unique du produit. Déterministe, sans effet de bord, avec une
- * horloge injectable - donc testable sans base ni faux temps global.
+ * horloge injectable — donc testable sans base ni faux temps global.
  */
 export function isEntitled(
   row: EntitlementRow | null | undefined,
@@ -119,7 +119,7 @@ export function isEntitled(
 /**
  * Le palier RÉELLEMENT accessible.
  *
- * La ligne garde le nom du plan acheté même une fois l'accès terminé - c'est
+ * La ligne garde le nom du plan acheté même une fois l'accès terminé — c'est
  * ce qui permet de proposer la reprise du bon abonnement. Le palier effectif,
  * lui, retombe à `free` dès que l'accès n'est plus valide.
  */
@@ -140,7 +140,7 @@ export function effectiveTier(
  *
  * On NE bascule PAS un abonnement Stripe : c'est Stripe qui décide de son
  * cycle de vie et son webhook écrira le bon statut. Réécrire ici créerait une
- * seconde autorité sur la même donnée - et un état qui oscille entre les deux.
+ * seconde autorité sur la même donnée — et un état qui oscille entre les deux.
  */
 export function needsExpiry(
   row: EntitlementRow | null | undefined,

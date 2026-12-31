@@ -1,7 +1,6 @@
 import { useId, type ReactNode } from "react";
 import { ChevronDown } from "@/shared/ui/icons";
 import { cn } from "./cn";
-import { radioKeys } from "./radioKeys";
 
 /** Choix courts : même hauteur, typographie et état neutre que les filtres. */
 export function ChoiceGroup<V extends string | number>({
@@ -22,7 +21,28 @@ export function ChoiceGroup<V extends string | number>({
       role="radiogroup"
       aria-label={label}
       className={cn("tv-choice-group", className)}
-      onKeyDown={radioKeys}
+      onKeyDown={(e) => {
+        const delta =
+          e.key === "ArrowRight" || e.key === "ArrowDown"
+            ? 1
+            : e.key === "ArrowLeft" || e.key === "ArrowUp"
+              ? -1
+              : 0;
+        if (!delta && e.key !== "Home" && e.key !== "End") return;
+        e.preventDefault();
+        const i = Math.max(
+          0,
+          options.findIndex((o) => o.value === value),
+        );
+        const next =
+          e.key === "Home"
+            ? 0
+            : e.key === "End"
+              ? options.length - 1
+              : (i + delta + options.length) % options.length;
+        onChange(options[next].value);
+        e.currentTarget.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+      }}
     >
       {options.map((o, i) => (
         <button

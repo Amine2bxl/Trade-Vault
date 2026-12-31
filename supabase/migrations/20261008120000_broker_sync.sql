@@ -6,8 +6,8 @@
 -- prix moyens, frais, P&L net, et le R quand le stop initial est retrouvé).
 --
 -- Trois blocs, tous additifs :
---   1. `broker_connections` - une connexion par login broker ;
---   2. `broker_accounts`    - les comptes de ce login, et le compte
+--   1. `broker_connections` — une connexion par login broker ;
+--   2. `broker_accounts`    — les comptes de ce login, et le compte
 --                             TradeVault dans lequel chacun se journalise ;
 --   3. des colonnes d'EXÉCUTION sur `trades` + une clé de déduplication.
 --
@@ -173,7 +173,7 @@ create index if not exists trades_copied_from_idx
 -- Le recalibrage est réservé au palier Pro, et c'est vérifié ICI comme les
 -- limites de trades et de comptes : le navigateur parle directement à
 -- PostgREST, un contrôle d'interface seul se contourne. Une exception : le
--- RETOUR au capital d'origine reste ouvert à tous - un compte recalibré du
+-- RETOUR au capital d'origine reste ouvert à tous — un compte recalibré du
 -- temps de l'abonnement ne doit pas rester prisonnier de son échelle.
 create or replace function public.recalibrate_account(
   p_account_id       uuid,

@@ -2,23 +2,23 @@ import type { Trade } from "./trade";
 import { easternClockOf, instantMs } from "./easternClock";
 
 /**
- * LE SOLDE DU COMPTE JUSTE AVANT UN TRADE - module pur (lot 1).
+ * LE SOLDE DU COMPTE JUSTE AVANT UN TRADE — module pur (lot 1).
  *
  * Une règle « risque ≤ 1 % du compte » ne se juge pas avec le solde
  * d'aujourd'hui : il faut celui d'AVANT l'entrée. Le solde de départ actuel
  * n'en est pas une preuve (dépôts, retraits, recalibrage…). Ce module le
  * RECONSTRUIT à partir de faits datés, et dit à quel point il le sait :
  *
- *   • VERIFIED - un solde observé par le broker ou un relevé (snapshot)
+ *   • VERIFIED — un solde observé par le broker ou un relevé (snapshot)
  *     AVANT l'entrée, l'instant d'entrée prouvé, tous les trades et
  *     mouvements de l'intervalle placés sans ambiguïté avec leurs frais
  *     connus, ET l'intervalle RÉCONCILIÉ par un snapshot observé suivant
- *     (au cent près) - seule preuve qu'aucun mouvement ne manque ;
- *   • PARTIAL - un montant est calculable, mais l'une de ces preuves manque
+ *     (au cent près) — seule preuve qu'aucun mouvement ne manque ;
+ *   • PARTIAL — un montant est calculable, mais l'une de ces preuves manque
  *     (snapshot déclaré par le trader, heure non prouvée, frais inconnus,
  *     intervalle non réconcilié…). Il s'affiche comme estimation ; il ne
  *     décide JAMAIS d'un verdict de règle ;
- *   • UNKNOWN - rien d'honnête à dire : pas de snapshot antérieur, ou un
+ *   • UNKNOWN — rien d'honnête à dire : pas de snapshot antérieur, ou un
  *     trade du même jour impossible à placer avant ou après l'entrée.
  *
  * Aucune valeur n'est complétée par défaut : un trou reste un trou.
@@ -51,7 +51,7 @@ export type BalanceTrade = Pick<Trade, "id" | "date" | "pnl"> &
 
 export type BalanceStatus = "VERIFIED" | "PARTIAL" | "UNKNOWN";
 
-/** Ce qui empêche un solde d'être VERIFIED - dit au trader, jamais masqué. */
+/** Ce qui empêche un solde d'être VERIFIED — dit au trader, jamais masqué. */
 export type BalanceGap =
   | "no_account"
   | "no_snapshot"
@@ -237,7 +237,7 @@ export function balanceBeforeEntry(trade: BalanceTrade, ledger: BalanceLedger): 
   };
 }
 
-/** Les soldes VÉRIFIÉS seulement, par trade - l'entrée attendue par les règles
+/** Les soldes VÉRIFIÉS seulement, par trade — l'entrée attendue par les règles
  *  (`ruleAdherence`, Edge Score). Un PARTIAL n'y entre jamais. */
 export function verifiedBalances(
   trades: readonly BalanceTrade[],

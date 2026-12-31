@@ -1,7 +1,7 @@
 [package]
 name = "tradevault-desktop"
 version = "1.0.0"
-description = "TradeVault - journal de trading et espace de performance"
+description = "TradeVault — journal de trading et espace de performance"
 authors = ["TradeVault"]
 edition = "2021"
 

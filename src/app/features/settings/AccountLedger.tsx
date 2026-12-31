@@ -1,4 +1,3 @@
-import { fill } from "@/shared/plural";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Plus, Trash2, X } from "@/shared/ui/icons";
@@ -26,7 +25,6 @@ import {
   Button,
   DateField,
   Field,
-  InfoTip,
   Input,
   Modal,
   SelectPicker,
@@ -39,7 +37,7 @@ import {
  * Le trader y déclare ses mouvements hors trades (dépôts, retraits, payouts…)
  * et les soldes qu'il relève, et y voit ce que les statistiques écartent faute
  * de preuve. Une déclaration reste une déclaration : elle ESTIME un solde
- * historique (PARTIAL), elle ne le prouve pas - seuls un solde observé par le
+ * historique (PARTIAL), elle ne le prouve pas — seuls un solde observé par le
  * broker ou un relevé le peuvent (`domain/balanceAtEntry`).
  */
 export default function AccountLedger({ trades }: { trades: Trade[] }) {
@@ -98,10 +96,10 @@ export default function AccountLedger({ trades }: { trades: Trade[] }) {
 
   return (
     <section className="tv-set-group space-y-4">
-      <h2 className="tv-set-title flex items-center gap-1.5">
-        {t("ledger.title")}
-        <InfoTip text={t("ledger.intro")} />
-      </h2>
+      <div>
+        <h2 className="tv-set-title">{t("ledger.title")}</h2>
+        <p className="tv-prose mt-1 max-w-2xl text-slate-500">{t("ledger.intro")}</p>
+      </div>
 
       {/* ── Ce que les statistiques écartent ── */}
       <div className="tv-set-list p-3.5">
@@ -127,7 +125,7 @@ export default function AccountLedger({ trades }: { trades: Trade[] }) {
         </ul>
         {!!quarantined && (
           <p className="tv-prose mt-3 border-t border-[var(--tv-border)] pt-3 text-amber-300">
-            {fill(t("ledger.quarantined"), { n: quarantined })}
+            {t("ledger.quarantined").replace("{n}", String(quarantined))}
           </p>
         )}
         {gaps.length > 0 && (

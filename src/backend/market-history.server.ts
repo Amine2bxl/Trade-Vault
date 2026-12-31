@@ -1,15 +1,13 @@
 /**
- * SYNCHRO DE L'HISTORIQUE DE MARCHÉ - cron quotidien `/api/cron/market-history`.
+ * SYNCHRO DE L'HISTORIQUE DE MARCHÉ — cron quotidien `/api/cron/market-history`.
  *
  * Pour chaque actif suivi : la chaîne de fournisseurs (Yahoo → Stooq → FRED,
  * voir `modules/market-history/chain`) rend une série validée et, quand un
  * témoin concorde, vérifiée. Les clôtures sont fusionnées (upsert) : un actif
- * dont toutes les sources tombent garde sa dernière série - la page ne voit
+ * dont toutes les sources tombent garde sa dernière série — la page ne voit
  * jamais un trou. Rien ne s'écrit côté utilisateur ; la clé de service reste
  * sur le serveur.
  */
-import { runCronTask } from "./cron-runner.server";
-import { json } from "../shared/response";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import {
   TRACKED_ASSETS,
@@ -82,7 +80,6 @@ export interface MarketSyncResult {
 
 export async function syncMarketHistory(
   fetchers: Fetchers = liveFetchers(),
-  { dry = false }: { dry?: boolean } = {},
 ): Promise<MarketSyncResult> {
   const sb = serviceClient();
   if (!sb) return { ok: false, assets: 0, verified: 0, failed: ["service credentials missing"] };
@@ -101,11 +98,6 @@ export async function syncMarketHistory(
       }
       if (history.failures.length)
         console.warn(`[market-history] ${asset.symbol}: ${history.failures.join(" · ")}`);
-      if (dry) {
-        assets++;
-        if (history.verified) verified++;
-        continue;
-      }
       const now = new Date().toISOString();
       const rows = history.series.map((s) => ({
         symbol: asset.symbol,
@@ -144,7 +136,6 @@ export async function syncMarketHistory(
   await Promise.all(Array.from({ length: CONCURRENCY }, worker));
 
   const ok = assets > 0;
-  if (dry) return { ok, assets, verified, failed };
   const { data } = await sb
     .from("market_history_sync")
     .select("consecutive_failures")
@@ -166,19 +157,17 @@ export async function syncMarketHistory(
 /** Point d'entrée cron Vercel (voir src/server.ts). */
 export async function handleMarketHistoryCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
-  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
-    return json({ error: "unauthorized" }, 401);
-
-  return runCronTask("market-history", async ({ dry }) => {
-    const { assets, verified, failed } = await syncMarketHistory(liveFetchers(), { dry });
-    // Un échec partiel n'est pas une panne : la dernière série connue reste
-    // servie, et le prochain passage reprend là où celui-ci a échoué.
-    return {
-      assets,
-      verified,
-      failed: failed.length,
-      failedAssets: failed.join(", ") || undefined,
-      error: assets === 0 ? `no series: ${failed.join(", ")}` : undefined,
-    };
+  if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`) {
+    return new Response(JSON.stringify({ error: "unauthorized" }), {
+      status: 401,
+      headers: { "content-type": "application/json" },
+    });
+  }
+  const result = await syncMarketHistory();
+  // 200 même en échec partiel : la dernière série connue reste servie, et le
+  // prochain passage reprend là où celui-ci a échoué.
+  return new Response(JSON.stringify(result), {
+    status: 200,
+    headers: { "content-type": "application/json" },
   });
 }

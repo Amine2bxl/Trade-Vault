@@ -2,7 +2,7 @@
 --
 -- Le client s'abonne déjà aux changements (`useRealtimeTrades`,
 -- `useRealtimeTable`, `useRealtimeProfile`), mais Postgres n'émettait rien :
--- sans publication, un canal Realtime reste silencieux pour toujours - d'où
+-- sans publication, un canal Realtime reste silencieux pour toujours — d'où
 -- des appareils qui ne se mettaient à jour qu'au rafraîchissement.
 --
 -- REPLICA IDENTITY FULL est indispensable : sans elle, l'événement DELETE ne

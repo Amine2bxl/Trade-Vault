@@ -7,7 +7,7 @@ import type { OrderEvent } from "../detector/parse";
  * (`OrderEvent`) aussi structurés que la source le permet. Ordre de confiance
  * des sources : données natives de l'application > tableaux du DOM lus par
  * colonnes nommées > texte visible > OCR. Un adaptateur n'est « vérifié » que
- * s'il a été éprouvé sur la VRAIE plateforme - des pages de test ne suffisent
+ * s'il a été éprouvé sur la VRAIE plateforme — des pages de test ne suffisent
  * pas, et le panneau le dit.
  */
 

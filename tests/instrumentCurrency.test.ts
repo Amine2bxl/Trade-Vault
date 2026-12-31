@@ -6,7 +6,7 @@ import {
 } from "../src/domain/instrumentCurrency";
 
 /**
- * DU SYMBOLE À LA DEVISE - le pont entre le journal (NQ, EURUSD…) et le
+ * DU SYMBOLE À LA DEVISE — le pont entre le journal (NQ, EURUSD…) et le
  * calendrier économique (USD, EUR…). Une erreur ici fait sonner le téléphone
  * pour la mauvaise annonce, ou le fait taire pour la bonne.
  */

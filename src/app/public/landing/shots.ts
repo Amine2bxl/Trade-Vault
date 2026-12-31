@@ -1,13 +1,13 @@
 /**
- * LES CAPTURES DU PRODUIT - le protagoniste de chaque section.
+ * LES CAPTURES DU PRODUIT — le protagoniste de chaque section.
  *
  * ── LE PROBLÈME QUE CE FICHIER RÈGLE ────────────────────────────────────────
  *
  * `docs/DESIGN_SYSTEM.md` est explicite : « lead EVERY section with a product screenshot »,
  * et « NEVER invent testimonials, user counts, logos, revenue or performance
  * claims ». La landing faisait l'inverse : elle DESSINAIT le produit en SVG, et
- * les chiffres de ces dessins - « +$4,218.50 », « +16.9 % », « 64 % de
- * réussite », « profit factor 2.31 » - sont inventés de bout en bout.
+ * les chiffres de ces dessins — « +$4,218.50 », « +16.9 % », « 64 % de
+ * réussite », « profit factor 2.31 » — sont inventés de bout en bout.
  *
  * Un visiteur ne peut pas faire la différence entre une capture et un dessin
  * soigné. C'est précisément ce qui rend le dessin inacceptable : il présente
@@ -33,7 +33,7 @@
  * Voir `src/assets/product/README.md` pour la liste des noms attendus.
  */
 
-/* Vite résout ce motif à la compilation. Le chemin est littéral - une variable
+/* Vite résout ce motif à la compilation. Le chemin est littéral — une variable
    ne fonctionnerait pas, `glob` ayant besoin d'un motif statique. */
 const FICHIERS = import.meta.glob<{ default: string }>(
   "../../../assets/product/*.{png,jpg,jpeg,webp,avif}",
@@ -54,7 +54,6 @@ const CAPTURES: Record<string, string> = Object.fromEntries(
  * Rendre `null` plutôt que de lever : une capture manquante est un état normal
  * du dépôt (elle sera ajoutée), pas une erreur de programmation.
  */
-export function shot(nom: string, lang: string = "en"): string | null {
-  // `<nom>-fr.webp` : le même écran, en français. Absent, la version anglaise.
-  return CAPTURES[`${nom}-${lang}`] ?? CAPTURES[nom] ?? null;
+export function shot(nom: string): string | null {
+  return CAPTURES[nom] ?? null;
 }

@@ -1,15 +1,6 @@
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import {
-  X,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-  Target,
-  Star,
-  Pencil,
-  Share2,
-} from "@/shared/ui/icons";
+import { X, Trash2, ChevronLeft, ChevronRight, Target, Star } from "@/shared/ui/icons";
 import { Trade, MissedOpportunity, isBreakEven } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, getDuration, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
@@ -28,12 +19,12 @@ import {
   TradeIntentFlow,
   TradeMetrics,
   TradeMistakes,
-  TradeNotesEditor,
+  TradeNotes,
   TradeRisk,
 } from "./TradeDetailParts";
 
 /**
- * L'APERÇU D'UN TRADE SUR TÉLÉPHONE - une feuille plein écran, simple.
+ * L'APERÇU D'UN TRADE SUR TÉLÉPHONE — une feuille plein écran, simple.
  *
  * La modale du bureau, posée telle quelle sur un téléphone, montrait tout à la
  * fois : cinq tuiles de mesures, le risque, la confiance, les étiquettes, les
@@ -46,7 +37,7 @@ import {
  *   2. un résumé : symbole, sens, P&L, R, heures ;
  *   3. les captures en carrousel pleine largeur (toucher = plein écran) ;
  *   4. les notes ;
- *   5. le reste - avant/après, erreurs, détails - dans des sections repliées.
+ *   5. le reste — avant/après, erreurs, détails — dans des sections repliées.
  *
  * Les blocs d'information sont ceux de la modale (`TradeDetailParts`) : les
  * deux formes ne peuvent pas diverger. Le bureau ne change pas.
@@ -72,10 +63,6 @@ export interface TradeDetailSheetProps {
   hasNext?: boolean;
   positionLabel?: string;
   onDelete?: (id: string) => void;
-  /** Ouvre le formulaire du trade pour le corriger sur place. */
-  onEdit?: (trade: Trade) => void;
-  /** Ouvre la fenêtre de partage en image. */
-  onShare?: (trade: Trade) => void;
   intents: Record<string, TradeIntent>;
   reflections: Record<string, TradeReflection>;
   /** Verdict d'exécution par trade (absent tant que le plan du jour se charge). */
@@ -104,8 +91,6 @@ export default function TradeDetailSheet({
   hasNext,
   positionLabel,
   onDelete,
-  onEdit,
-  onShare,
   intents,
   reflections,
   assessments,
@@ -363,8 +348,6 @@ export default function TradeDetailSheet({
               onOpenShot={onOpenShot}
               isFavorite={isTradeFavorite?.(trade.id) ?? false}
               onToggleFavorite={() => onToggleTradeFavorite?.(trade.id)}
-              onEdit={onEdit ? () => onEdit(trade) : undefined}
-              onShare={onShare ? () => onShare(trade) : undefined}
             />
           ))}
 
@@ -390,8 +373,6 @@ function SheetTrade({
   onOpenShot,
   isFavorite,
   onToggleFavorite,
-  onEdit,
-  onShare,
 }: {
   trade: Trade;
   intent: TradeIntent | null;
@@ -401,8 +382,6 @@ function SheetTrade({
   onOpenShot: (paths: string[], index: number) => void;
   isFavorite: boolean;
   onToggleFavorite: () => void;
-  onEdit?: () => void;
-  onShare?: () => void;
 }) {
   const { t } = useT();
   const [open, setOpen] = useState<Record<"flow" | "mistakes" | "details", boolean>>({
@@ -416,12 +395,8 @@ function SheetTrade({
   const session = getSessionForTrade(trade);
   const times =
     trade.entryTime || trade.exitTime
-      ? `${trade.entryTime || "-"} → ${trade.exitTime || "-"} · ${getDuration(trade.entryTime, trade.exitTime)}`
+      ? `${trade.entryTime || "—"} → ${trade.exitTime || "—"} · ${getDuration(trade.entryTime, trade.exitTime)}`
       : "";
-
-  const context = [trade.strategy, session ? t(`session.${session}` as never) : "", times].filter(
-    Boolean,
-  );
 
   return (
     <article className="space-y-3 rounded-2xl border border-[var(--tv-border)] bg-[var(--tv-plate-1)] p-3.5">
@@ -439,12 +414,17 @@ function SheetTrade({
             >
               {directionLabel(trade.direction)}
             </span>
+            {session && (
+              <span className="tv-label shrink-0 rounded bg-cyan-500/10 px-1.5 py-0.5 text-cyan-400">
+                {t(`session.${session}` as never)}
+              </span>
+            )}
           </div>
-          {/* Le contexte passe à la ligne plutôt que de couper le symbole
-              (« G… » pour GBPUSD) ou la durée. */}
-          {context.length > 0 && (
-            <p className="tv-num mt-1 text-xs leading-relaxed text-slate-500">
-              {context.join(" · ")}
+          {(trade.strategy || times) && (
+            <p className="mt-1 truncate text-xs text-slate-500">
+              {trade.strategy}
+              {trade.strategy && times ? " · " : ""}
+              {times && <span className="tv-num">{times}</span>}
             </p>
           )}
         </div>
@@ -460,22 +440,12 @@ function SheetTrade({
                     r === null ? "text-slate-500" : r >= 0 ? "text-emerald-400" : "text-red-400",
                   )}
                 >
-                  {r === null ? "-" : `${r.toFixed(2)}R`}
+                  {r === null ? "—" : `${r.toFixed(2)}R`}
                 </div>
               );
             })()}
           </div>
           <FavoriteButton active={isFavorite} onToggle={onToggleFavorite} className="-mr-1 -mt-1" />
-          {onEdit && (
-            <button
-              type="button"
-              onClick={onEdit}
-              aria-label={t("common.edit")}
-              className="grid h-10 w-10 shrink-0 place-items-center rounded-xl text-slate-300 active:bg-white/[0.06]"
-            >
-              <Pencil className="h-4 w-4" aria-hidden />
-            </button>
-          )}
         </div>
       </div>
 
@@ -487,19 +457,13 @@ function SheetTrade({
         />
       )}
 
-      <TradeNotesEditor trade={trade} />
+      <TradeNotes trade={trade} />
 
       <TradeExecution tradeId={trade.id} assessment={assessment} />
 
       {(intent || reflection) && (
         <Disclosure title={t("tradeDetail.intentFlow")} open={open.flow} onChange={toggle("flow")}>
-          <TradeIntentFlow
-            trade={trade}
-            intent={intent}
-            reflection={reflection}
-            label={false}
-            showResult={false}
-          />
+          <TradeIntentFlow trade={trade} intent={intent} reflection={reflection} label={false} />
         </Disclosure>
       )}
       {trade.mistakes.length > 0 && (
@@ -512,18 +476,11 @@ function SheetTrade({
         </Disclosure>
       )}
       <Disclosure title={t("tradeDetail.details")} open={open.details} onChange={toggle("details")}>
-        <TradeMetrics trade={trade} includeRR={false} />
+        <TradeMetrics trade={trade} />
         <TradeRisk trade={trade} />
         <TradeConfidence trade={trade} />
         <TradeConfluences trade={trade} />
       </Disclosure>
-
-      {onShare && (
-        <Button variant="ghost" className="h-11 w-full" onClick={onShare}>
-          <Share2 className="h-4 w-4" aria-hidden />
-          {t("shareTrade.title")}
-        </Button>
-      )}
     </article>
   );
 }

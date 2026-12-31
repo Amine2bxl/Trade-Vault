@@ -3,17 +3,17 @@ import Landing from "@/app/public/landing/Landing";
 import { LANDING_ALTERNATES, pageSeo } from "../shared/seo";
 
 /**
- * LA VITRINE FRANÇAISE - la même page, à son adresse.
+ * LA VITRINE FRANÇAISE — la même page, à son adresse.
  *
  * ── POURQUOI CETTE ROUTE EXISTE ─────────────────────────────────────────────
  *
- * Le dictionnaire français de la landing était intégralement écrit - plusieurs
- * centaines de chaînes traduites - et n'apparaissait qu'après un clic sur le
+ * Le dictionnaire français de la landing était intégralement écrit — plusieurs
+ * centaines de chaînes traduites — et n'apparaissait qu'après un clic sur le
  * sélecteur EN/FR, À LA MÊME URL que l'anglais.
  *
  * Un moteur de recherche n'indexe pas un état d'interface, il indexe des
  * adresses. Tout ce contenu était donc introuvable : zéro requête française
- * pouvait mener au site, sur le marché que le produit adresse - les CGU, la
+ * pouvait mener au site, sur le marché que le produit adresse — les CGU, la
  * politique de confidentialité et la voix du produit (le tutoiement) sont en
  * français, mais la seule page indexable était en anglais.
  *
@@ -37,7 +37,7 @@ import { LANDING_ALTERNATES, pageSeo } from "../shared/seo";
  * préférence.
  */
 
-const SEO_TITLE = "TradeVault";
+const SEO_TITLE = "TradeVault — Journal de trading et coach IA pour traders";
 // ≤ 155 caractères, comme la version anglaise de `routes/index.tsx`. Ce n'est
 // pas la traduction mot à mot de l'anglaise : une description est écrite pour
 // les requêtes de sa langue, pas décalquée de l'autre.

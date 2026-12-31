@@ -1,4 +1,3 @@
-import { enCount, frCount } from "@/shared/plural";
 import { todayLocalDate } from "@/shared/calendar-date";
 import { generateId } from "@/domain";
 import { events } from "@/modules/events";
@@ -12,11 +11,11 @@ import type {
 } from "./types";
 
 /**
- * Notification Engine - single funnel for everything the user is told.
+ * Notification Engine — single funnel for everything the user is told.
  *
  * - Channels are adapters injected at app bootstrap (configure()): the
  *   engine has zero knowledge of React contexts or server functions.
- * - Domain listeners (discipline, AI…) are wired here, in ONE place -
+ * - Domain listeners (discipline, AI…) are wired here, in ONE place —
  *   removing the scattered toast/push calls from pages.
  * - Each dispatched notification also emits NotificationCreated so any
  *   surface (badge counter, inbox page) can react live.
@@ -29,7 +28,7 @@ function toToastType(sev: AppNotification["severity"]): "success" | "error" | "i
   return sev === "success" ? "success" : sev === "info" ? "info" : "error";
 }
 
-/** UI language for notification copy - same source as the rule messages (tv.lang).
+/** UI language for notification copy — same source as the rule messages (tv.lang).
  *  Only fr/en, matching what the localized rule `body` actually produces. */
 function isFr(): boolean {
   if (typeof window === "undefined") return false;
@@ -41,7 +40,7 @@ function isFr(): boolean {
 }
 
 /**
- * Catégorie par défaut, dérivée du kind - un seul endroit, jamais dupliqué.
+ * Catégorie par défaut, dérivée du kind — un seul endroit, jamais dupliqué.
  *
  * La SÉVÉRITÉ compte pour `pattern_detected`. Ce kind couvre deux réalités
  * opposées : un motif nuisible qui apparaît, et un motif nuisible qui RECULE.
@@ -50,7 +49,7 @@ function isFr(): boolean {
  * baissière, et la faisait remonter dans le filtre « risque ».
  *
  * Un produit dont la seule bonne nouvelle s'affiche comme une alerte apprend au
- * trader à redouter ses notifications - exactement l'inverse du levier de
+ * trader à redouter ses notifications — exactement l'inverse du levier de
  * rétention recherché. Un progrès est donc rangé avec les observations de
  * Jarvis, pas avec les risques.
  */
@@ -101,7 +100,7 @@ function seenToday(logKey: string, dedupKey: string): boolean {
     localStorage.setItem(logKey, JSON.stringify(log));
     return false;
   } catch {
-    return false; // storage unavailable - fail open, never block a push
+    return false; // storage unavailable — fail open, never block a push
   }
 }
 
@@ -112,7 +111,7 @@ export const NotificationEngine = {
     adapters = next;
   },
 
-  /** Central dispatch - every channel fans out from here. */
+  /** Central dispatch — every channel fans out from here. */
   async notify(userId: string, input: NotificationInput): Promise<AppNotification> {
     const notification: AppNotification = {
       id: generateId(),
@@ -124,7 +123,7 @@ export const NotificationEngine = {
       severity: input.severity ?? "info",
       // Plus de toast par défaut : une notification va dans la boîte (et sur
       // le téléphone si elle le demande). Le seul popup du produit est
-      // l'alerte économique d'une heure - voir `policy.shouldInterrupt`.
+      // l'alerte économique d'une heure — voir `policy.shouldInterrupt`.
       channels: input.channels ?? ["dashboard"],
       // La sévérité est passée : elle décide de la catégorie d'un progrès.
       category: input.category ?? categoryOf(input.kind, input.severity ?? "info"),
@@ -174,7 +173,7 @@ export const NotificationEngine = {
   },
 };
 
-// ── Domain wiring - the ONLY place discipline events become user-facing ──────
+// ── Domain wiring — the ONLY place discipline events become user-facing ──────
 
 let wired = false;
 export function initNotificationListeners(): void {
@@ -210,8 +209,8 @@ export function initNotificationListeners(): void {
       kind: "discipline_success",
       title: isFr() ? "Séance propre" : "Clean session",
       body: isFr()
-        ? `Journée clôturée : ${frCount(summary.tradesToday, "trade", "trades")}, zéro écart.`
-        : `Day closed with ${enCount(summary.tradesToday, "trade", "trades")} and zero rule breaks.`,
+        ? `Journée clôturée : ${summary.tradesToday} trade(s), zéro écart.`
+        : `Day closed with ${summary.tradesToday} trade(s) and zero rule breaks.`,
       severity: "success",
       channels: ["dashboard"],
     });

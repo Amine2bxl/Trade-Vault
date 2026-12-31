@@ -1,19 +1,19 @@
 // ============================================================
-//  Economic calendar - provider architecture.
+//  Economic calendar — provider architecture.
 // ------------------------------------------------------------
 //  The UI only talks to `getEventsForWeek()`, which delegates to the
 //  active EventProvider. Today that is `builtinScheduleProvider`: a
 //  fully offline, rules-based generator of the recurring macro events
 //  every trader tracks (NFP, CPI, FOMC, jobless claims, PMIs…).
 //
-//  Times are INDICATIVE (each event carries `approximate`) - the UI
+//  Times are INDICATIVE (each event carries `approximate`) — the UI
 //  labels them as such.
 //
 //  ROLE TODAY: this is the LAST-RESORT FALLBACK, not the primary
 //  source. Live data comes from `modules/economic-calendar` (the
 //  official Forex Factory calendar export, synced by cron into
 //  Postgres). This generator only runs when that cache has nothing
-//  to show for the requested week - the calendar page must never
+//  to show for the requested week — the calendar page must never
 //  render empty because of an outage on someone else's server.
 // ============================================================
 
@@ -46,7 +46,7 @@ export interface EventProvider {
 const DAY = 86_400_000;
 
 /**
- * Début de la semaine du calendrier économique - **dimanche**, pas lundi.
+ * Début de la semaine du calendrier économique — **dimanche**, pas lundi.
  *
  * C'est la convention de la source : son fichier hebdomadaire court du
  * dimanche au samedi. Avec une semaine calée sur le lundi, les publications
@@ -137,7 +137,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 8,
     etMinute: 30,
     approximate: true,
-    note: "US inflation print. Drives Fed-rate expectations - large moves on any surprise vs forecast.",
+    note: "US inflation print. Drives Fed-rate expectations — large moves on any surprise vs forecast.",
     datesInMonth: (y, m) => [nthWeekdayOfMonth(y, m, 2, 2)], // ~2nd Tuesday (varies by month)
   },
   {
@@ -219,7 +219,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 8,
     etMinute: 30,
     approximate: true,
-    note: "Canadian jobs report, usually the same Friday as NFP - CAD pairs get both at once.",
+    note: "Canadian jobs report, usually the same Friday as NFP — CAD pairs get both at once.",
     datesInMonth: (y, m) => [nthWeekdayOfMonth(y, m, 5, 1)],
   },
   {
@@ -269,7 +269,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 8,
     etMinute: 30,
     approximate: true,
-    note: "New orders for long-lived manufactured goods - a business-investment proxy.",
+    note: "New orders for long-lived manufactured goods — a business-investment proxy.",
     datesInMonth: (y, m) => [nthWeekdayOfMonth(y, m, 3, 4)],
   },
   {
@@ -289,7 +289,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 8,
     etMinute: 0,
     approximate: true,
-    note: "Largest euro-area economy's inflation - a strong tell for the EZ flash the next day.",
+    note: "Largest euro-area economy's inflation — a strong tell for the EZ flash the next day.",
     datesInMonth: (y, m) => [addDays(new Date(y, m + 1, 0), -1)],
   },
   {
@@ -319,7 +319,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 2,
     etMinute: 0,
     approximate: true,
-    note: "Britain publishes monthly GDP - a higher-frequency growth read than most economies.",
+    note: "Britain publishes monthly GDP — a higher-frequency growth read than most economies.",
     datesInMonth: (y, m) => [nthWeekdayOfMonth(y, m, 3, 2)],
   },
   {
@@ -379,7 +379,7 @@ const MONTHLY_RULES: MonthlyRule[] = [
     etHour: 20,
     etMinute: 30,
     approximate: true,
-    note: "Quarterly inflation - the RBA's headline input; large AUD reaction on surprises.",
+    note: "Quarterly inflation — the RBA's headline input; large AUD reaction on surprises.",
     datesInMonth: (y, m) => ([0, 3, 6, 9].includes(m) ? [nthWeekdayOfMonth(y, m, 3, 4)] : []),
   },
   {
@@ -459,7 +459,7 @@ const WEEKLY_RULES: WeeklyRule[] = [
 ];
 
 /**
- * FOMC rate decisions - the one series where rules of thumb aren't good enough,
+ * FOMC rate decisions — the one series where rules of thumb aren't good enough,
  * so the published two-day meeting calendar is embedded (decision = day two,
  * 14:00 ET, press conference 14:30). Update yearly; still flagged approximate
  * so the UI reminds users to double-check against the Fed's site.
@@ -513,7 +513,7 @@ function fomcEventsForWeek(weekStart: Date): EconomicEvent[] {
 
 /**
  * Other major central-bank rate decisions. Dates follow each bank's published
- * 2025-2026 meeting calendar; still flagged approximate so the UI reminds users
+ * 2025–2026 meeting calendar; still flagged approximate so the UI reminds users
  * to confirm against the official source. Times are the local release hour in ET.
  */
 interface CentralBank {
@@ -810,7 +810,7 @@ const builtinScheduleProvider: EventProvider = {
   },
 };
 
-/** The seam: point this at a licensed API provider later - pages won't change. */
+/** The seam: point this at a licensed API provider later — pages won't change. */
 const activeProvider: EventProvider = builtinScheduleProvider;
 
 export function getEventsForWeek(weekStart: Date): Promise<EconomicEvent[]> {

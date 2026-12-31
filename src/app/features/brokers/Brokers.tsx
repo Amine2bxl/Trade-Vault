@@ -1,4 +1,3 @@
-import { fill } from "@/shared/plural";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -58,12 +57,13 @@ import {
   SettingsGroup,
   cn,
 } from "@/shared/ui";
+import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { currencySymbol } from "@/shared/currency";
 import tradovateLogo from "@/assets/brands/tradovate.png";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
 
 /**
- * BROKERS - brancher ses comptes une fois, ne plus jamais saisir un trade.
+ * BROKERS — brancher ses comptes une fois, ne plus jamais saisir un trade.
  *
  * ── UN SEUL PARCOURS : CHEZ LE BROKER ──
  * « Se connecter avec Tradovate » REDIRIGE vers la page de connexion de
@@ -75,12 +75,12 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  *
  * ── CE QUE LA PAGE DOIT FAIRE SENTIR ──
  * La confiance d'abord : ce que TradeVault lit, ce qu'il ne fait jamais,
- * écrit en clair à côté du bouton - pas dans une FAQ. Puis, au retour, la
+ * écrit en clair à côté du bouton — pas dans une FAQ. Puis, au retour, la
  * preuve : les comptes trouvés et les trades importés (`SyncCelebration`).
  *
  * Palier Pro : sans lui, la page reste lisible (c'est elle qui vend la
  * fonctionnalité), le bouton devient « Débloquer avec Pro », et les connexions
- * existantes restent affichées et SUPPRIMABLES - jamais retenues en otage.
+ * existantes restent affichées et SUPPRIMABLES — jamais retenues en otage.
  */
 
 type Env = "live" | "demo";
@@ -103,7 +103,7 @@ const ERROR_KEYS: Record<string, TKey> = {
 };
 
 /** Les échecs qu'un nouvel essai peut réparer (le trader a refusé, le lien a
- *  expiré, Tradovate n'a pas répondu) - les autres attendent la configuration
+ *  expiré, Tradovate n'a pas répondu) — les autres attendent la configuration
  *  du serveur, et « Réessayer » mentirait. */
 const RETRYABLE = new Set([
   "denied",
@@ -115,11 +115,11 @@ const RETRYABLE = new Set([
 ]);
 
 /**
- * La tentative en cours - QUOI on connectait, jamais le `state` OAuth.
+ * La tentative en cours — QUOI on connectait, jamais le `state` OAuth.
  *
  * La page TradeVault est remplacée par celle de Tradovate : au retour, tout
  * l'état du composant est perdu. « Réessayer » doit pourtant rejouer la MÊME
- * tentative - reconnecter le login existant, avec ses comptes rattachés, et
+ * tentative — reconnecter le login existant, avec ses comptes rattachés, et
  * non en créer un second. Le `state`, lui, n'est JAMAIS gardé ni substitué :
  * seul celui que Tradovate renvoie dans l'URL prouve que le code vient de
  * cet aller-retour (sinon un code obtenu par un tiers sur SON compte
@@ -183,6 +183,7 @@ function browserTimeZone(): string {
 }
 
 export default function Brokers() {
+  const { boxRef, height } = useAvailableHeight();
   const { user } = useAuth();
   const { accounts, activeAccount } = useAccounts();
   const { t, lang } = useT();
@@ -219,6 +220,8 @@ export default function Brokers() {
       <div className="flex min-w-0 items-center gap-2.5">
         <Cable className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <span className="tv-label shrink-0 text-slate-400">{t("brokers.title")}</span>
+        <span aria-hidden className="hidden h-3.5 w-px shrink-0 bg-white/[0.12] md:block" />
+        <span className="tv-row-label hidden truncate md:block">{t("brokers.subtitle")}</span>
       </div>
     ),
     [t],
@@ -417,7 +420,7 @@ export default function Brokers() {
       else
         toast(
           res.inserted.length
-            ? fill(t("brokers.syncedNew"), { n: res.inserted.length })
+            ? t("brokers.syncedNew").replace("{n}", String(res.inserted.length))
             : t("brokers.syncedNothing"),
           "success",
         );
@@ -496,7 +499,7 @@ export default function Brokers() {
       : t("brokers.never");
 
   // Le serveur ne sait pas (encore) connecter : on le dit honnêtement, à
-  // TOUS - abonné ou non. Vendre Pro pour un bouton qui échouerait après la
+  // TOUS — abonné ou non. Vendre Pro pour un bouton qui échouerait après la
   // redirection serait une promesse fausse.
   const blockedKey: TKey | null =
     caps === null
@@ -614,10 +617,10 @@ export default function Brokers() {
   );
 
   return (
-    <PageContainer measure="settings">
+    <PageContainer ref={boxRef} measure="settings" fit height={height}>
       {/* Page de mise en place, visitée rarement : sur ordinateur elle défile
           dans sa colonne, l'en-tête et les onglets de la section restent. */}
-      <ScrollArea className="space-y-6">
+      <ScrollArea className="tv-grow space-y-6">
         {/* ── PAS ENCORE CONNECTÉ : la promesse, le geste, la confiance ── */}
         {!hasConnections && connections !== null && (
           <Card
@@ -626,11 +629,16 @@ export default function Brokers() {
           >
             <div className="grid lg:grid-cols-[1.35fr_1fr]">
               <div className="space-y-5 p-4 md:p-5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-[1.25rem] font-bold tracking-tight text-white">
-                    {t("brokers.heroTitle")}
-                  </h2>
-                  {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-[1.25rem] font-bold tracking-tight text-white">
+                      {t("brokers.heroTitle")}
+                    </h2>
+                    {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
+                  </div>
+                  <p className="tv-prose mt-1.5 max-w-xl text-slate-400 max-md:hidden">
+                    {t("brokers.heroBody")}
+                  </p>
                 </div>
 
                 <Steps t={t} />
@@ -759,6 +767,25 @@ export default function Brokers() {
           </Card>
         )}
 
+        {/* Ce que fait la synchro, en clair — sans promesse. Quatre
+            paragraphes de fonctionnement : au bureau, pas sur un téléphone. */}
+        <div className="max-md:hidden">
+          <SettingsGroup title={t("brokers.howTitle")} className="animate-fade-in-up">
+            {(["brokers.how1", "brokers.how2", "brokers.how3", "brokers.how4"] as const).map(
+              (k, i) => (
+                <div key={k} className="tv-set-row tv-set-item">
+                  <span className="tv-set-action-icon tv-figure text-[13px] font-semibold">
+                    {i + 1}
+                  </span>
+                  <p className="min-w-0 flex-1 text-[13px] leading-relaxed text-slate-300">
+                    {t(k)}
+                  </p>
+                </div>
+              ),
+            )}
+          </SettingsGroup>
+        </div>
+
         <SyncCelebration
           state={celebration}
           onRetry={() => {
@@ -785,7 +812,7 @@ export default function Brokers() {
 type T = (k: TKey) => string;
 
 /**
- * Ce qui manque pour que « Se connecter avec Tradovate » mène quelque part -
+ * Ce qui manque pour que « Se connecter avec Tradovate » mène quelque part —
  * montré au SEUL administrateur (`ADMIN_EMAILS`, vérifié côté serveur). Des
  * NOMS de variables, jamais leur valeur ; et l'adresse de retour exacte à
  * déclarer chez Tradovate, puisqu'elle doit correspondre au caractère près.
@@ -864,11 +891,14 @@ function SetupChecklist({
 
 /** Les trois temps du parcours, pour qu'aucun ne surprenne. */
 function Steps({ t }: { t: T }) {
-  // Trois gestes, un titre chacun : le détail se lit dans le panneau de confiance.
-  const steps: TKey[] = ["brokers.step1Title", "brokers.step2Title", "brokers.step3Title"];
+  const steps: [TKey, TKey][] = [
+    ["brokers.step1Title", "brokers.step1Body"],
+    ["brokers.step2Title", "brokers.step2Body"],
+    ["brokers.step3Title", "brokers.step3Body"],
+  ];
   return (
     <ol className="grid grid-cols-3 gap-2">
-      {steps.map((title, i) => (
+      {steps.map(([title, body], i) => (
         <li
           key={title}
           className="rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-3 py-2.5"
@@ -877,6 +907,7 @@ function Steps({ t }: { t: T }) {
             0{i + 1}
           </span>
           <div className="mt-0.5 text-[13px] font-semibold text-slate-100">{t(title)}</div>
+          <div className="text-xs leading-snug text-slate-500 max-md:hidden">{t(body)}</div>
         </li>
       ))}
     </ol>
@@ -910,7 +941,7 @@ function TrustPanel({ t, className, wide }: { t: T; className?: string; wide?: b
           <span className="h-4 w-1.5 rounded-sm bg-white/[0.1]" />
         </div>
       </div>
-      {/* Téléphone : les deux listes se déplient à la demande - le niveau
+      {/* Téléphone : les deux listes se déplient à la demande — le niveau
           d'accès (« lecture seule ») reste, lui, toujours écrit au-dessus. */}
       <button
         type="button"
@@ -1083,9 +1114,7 @@ function ConnectionCard({
               ) : (
                 <Lock className="h-3.5 w-3.5" />
               )}
-              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
-                {t("brokers.syncNow")}
-              </span>
+              <span className="hidden sm:inline">{t("brokers.syncNow")}</span>
             </Button>
           )}
           {!needsReconnect && (

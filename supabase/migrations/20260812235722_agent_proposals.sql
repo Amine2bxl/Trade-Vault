@@ -1,7 +1,7 @@
 -- ============ PROPOSITIONS DE JARVIS ============
 --
 -- `ECOSYSTEM_WIRING.md` Phase 4. La seule voie par laquelle l'assistant peut
--- faire changer quelque chose dans les données du trader - et elle passe par
+-- faire changer quelque chose dans les données du trader — et elle passe par
 -- son accord explicite.
 --
 -- ── JARVIS N'ÉCRIT RIEN DIRECTEMENT ────────────────────────────────────────
@@ -13,7 +13,7 @@
 -- ── LE BUDGET D'INTERVENTION EST UNE CONTRAINTE, PAS UN RÉGLAGE D'INTERFACE ─
 -- Au plus 3 propositions en attente, au plus 1 nouvelle par jour. Sans cela
 -- l'application devient harcelante, l'utilisateur désactive la fonction, et on
--- perd la fonctionnalité entière - pas seulement la proposition de trop.
+-- perd la fonctionnalité entière — pas seulement la proposition de trop.
 -- La règle est donc posée en base, où l'interface ne peut pas la contourner.
 --
 -- ── POURQUOI `applied_ref` ─────────────────────────────────────────────────

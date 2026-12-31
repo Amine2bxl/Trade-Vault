@@ -1,9 +1,9 @@
 /**
- * Jarvis - contrat de blocs (fondation d'architecture, Phase 0).
+ * Jarvis — contrat de blocs (fondation d'architecture, Phase 0).
  *
  * TOUT contenu produit par Jarvis transite par un unique système de blocs
  * (`BlockRenderer`, construit en Phase P2). Ces types ne sont PAS encore
- * rendus - ils fixent le contrat pour éviter toute refonte future.
+ * rendus — ils fixent le contrat pour éviter toute refonte future.
  *
  * `ToolBlock` est prévu dès maintenant : il permet à Jarvis de proposer des
  * ACTIONS dans l'interface (créer un objectif, ajouter un trade, exporter un
@@ -35,7 +35,7 @@ export type JarvisBlockKind =
  * Ce type énumérait auparavant dix actions, dont huit n'étaient émises nulle
  * part et gérées par personne. Un contrat qui promet des capacités inexistantes
  * coûte deux fois : il fait croire à un lecteur du code que la fonctionnalité
- * existe, et il laisse compiler `tool: "createAlert"` - un bouton qui
+ * existe, et il laisse compiler `tool: "createAlert"` — un bouton qui
  * n'exécuterait rien tout en affichant un succès.
  *
  * Chaque valeur ajoutée ici doit être gérée dans `handleTool`. Le type suit
@@ -115,9 +115,9 @@ export interface JarvisInsightBlock {
   deepLink?: string;
   /** Libellé localisé du bouton « voir les N trades » (pré-rempli par toBlocks). */
   viewTradesLabel?: string;
-  /** Lignes narratives (Daily Brief / Review) - rendues au-dessus des métriques. */
+  /** Lignes narratives (Daily Brief / Review) — rendues au-dessus des métriques. */
   lines?: string[];
-  /** Deep-link filtré générique (setup, jour, erreur…) - remplace le lien id-only. */
+  /** Deep-link filtré générique (setup, jour, erreur…) — remplace le lien id-only. */
   filter?: UnifiedFilter;
   /** Page cible du deep-link (défaut : journal). */
   page?: Page;
@@ -130,7 +130,7 @@ export interface JarvisMissionBlock {
   items: string[];
   /** Action optionnelle. `payload`/`targetPage` sont nécessaires pour que le
    *  CTA soit RÉELLEMENT exécutable : sans eux, le handler ne peut rien écrire
-   *  (ajout additif, rétro-compatible - les blocs existants restent valides). */
+   *  (ajout additif, rétro-compatible — les blocs existants restent valides). */
   cta?: {
     label: string;
     tool?: JarvisToolKind;

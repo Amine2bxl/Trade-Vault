@@ -1,5 +1,5 @@
 /**
- * Des exécutions aux trades - l'appariement « plat à plat ».
+ * Des exécutions aux trades — l'appariement « plat à plat ».
  *
  * ── LA RÈGLE ───────────────────────────────────────────────────────────────
  * Par (compte, contrat), dans l'ordre chronologique, on suit la position
@@ -17,7 +17,7 @@
  *
  * ── CE QUI N'EST PAS UN TRADE ──────────────────────────────────────────────
  *   • une position encore ouverte : rien n'est rendu tant qu'elle n'est pas
- *     revenue à plat - le journal n'écrit pas un résultat qui peut changer ;
+ *     revenue à plat — le journal n'écrit pas un résultat qui peut changer ;
  *   • une position ouverte AVANT la fenêtre d'exécutions reçue : sans son
  *     entrée, son P&L serait inventé. `openingPositions` la déclare ; ses
  *     sorties sont consommées sans produire de trade.
@@ -148,7 +148,7 @@ export function buildRoundTrips(
       continue;
     }
 
-    // 2. Ouvrir / renforcer / réduire / fermer - et retourner au besoin.
+    // 2. Ouvrir / renforcer / réduire / fermer — et retourner au besoin.
     while (remaining > EPS) {
       const cur = open.get(key);
       const side = fill.side;

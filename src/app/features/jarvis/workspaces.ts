@@ -4,16 +4,16 @@ import { type ComponentType, type LazyExoticComponent } from "react";
 import type { JarvisContext } from "./context";
 
 /**
- * Workspaces Jarvis - la PLATEFORME, pas un chat (Phase 0, verrouillage).
+ * Workspaces Jarvis — la PLATEFORME, pas un chat (Phase 0, verrouillage).
  *
  * Jarvis est un ensemble d'espaces de travail indépendants (Conversation,
  * Réglages, puis Rapports, Analyses, Mémoire…). Le JarvisShell n'affiche QUE
- * le workspace actif - il ne dépend d'aucun module en particulier.
+ * le workspace actif — il ne dépend d'aucun module en particulier.
  *
  * L'ACCUEIL A ÉTÉ RETIRÉ. Il s'intercalait entre le trader et Jarvis : on
  * ouvrait l'assistant pour lui parler, et on tombait sur un tableau de
  * suggestions à lire avant de pouvoir écrire. Jarvis s'ouvre désormais sur la
- * Conversation, directement. Le moteur de suggestions (`insights/`) reste - il
+ * Conversation, directement. Le moteur de suggestions (`insights/`) reste — il
  * est pur, testé, et nourrit la conversation.
  *
  * Lazy loading : chaque workspace est un `lazyPage()` séparé → un espace jamais
@@ -40,7 +40,7 @@ export interface JarvisWorkspaceProps {
 }
 
 /**
- * Registre des workspaces - lazy, ajoutables sans toucher au Shell.
+ * Registre des workspaces — lazy, ajoutables sans toucher au Shell.
  * Un id déclaré dans `JarvisWorkspaceId` mais absent du registre affiche le
  * fallback du Shell (espace « à venir »).
  */
@@ -52,8 +52,8 @@ export const JARVIS_WORKSPACES: Partial<
 > = {
   // La conversation est importée DIRECTEMENT : la fenêtre s'ouvre déjà
   // remplie (son morceau, celui d'`AiAssistant`, se charge au démarrage de
-  // l'app). Les réglages restent différés - on y va rarement.
+  // l'app). Les réglages restent différés — on y va rarement.
   conversation: ConversationWorkspace,
   settings: lazyPage(() => import("./workspaces/SettingsWorkspace")),
-  // reports, analyses, memory, goals, history, tools - à venir
+  // reports, analyses, memory, goals, history, tools — à venir
 };

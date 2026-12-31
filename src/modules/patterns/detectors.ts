@@ -1,8 +1,4 @@
-import {
-  MISTAKE_CLUSTER_FAMILIES,
-  clusterOf,
-  type MistakeClusterId,
-} from "@/domain/mistakeClusters";
+import { MISTAKE_CLUSTERS, clusterOf, type MistakeClusterId } from "@/app/trading/mistakeClusters";
 import { easternEntryMinute } from "@/domain/quantStats";
 import { compareChronological, verifiedPriorClosedTrade } from "@/domain/tradeOrder";
 import {
@@ -16,7 +12,7 @@ import {
 } from "./thresholds";
 
 /**
- * Détecteurs de motifs - DÉTERMINISTES, purs, sans IA.
+ * Détecteurs de motifs — DÉTERMINISTES, purs, sans IA.
  *
  * La règle qui gouverne ce module vient de `docs/AI.md` : **le moteur
  * trouve les motifs, le LLM ne fait que les formuler**. Rien ici ne demande à
@@ -25,12 +21,12 @@ import {
  * vient après, ailleurs, à partir de ces nombres.
  *
  * Deuxième règle, aussi importante : ces fonctions ne rendent JAMAIS un
- * résultat sans `n`. Le type les y oblige - `Evidence` a `n` obligatoire - de
+ * résultat sans `n`. Le type les y oblige — `Evidence` a `n` obligatoire — de
  * sorte qu'un affichage ne puisse pas montrer une part sans sa base, même par
  * distraction.
  *
  * Troisième règle : `n` ne suffit pas. Balayer beaucoup de tranches finit
- * toujours par en produire une qui paraît extrême - c'est le problème des
+ * toujours par en produire une qui paraît extrême — c'est le problème des
  * comparaisons multiples, et aucun seuil de taille ne le règle. Deux gardes en
  * réponse : un PLANCHER D'EFFET par détecteur (`thresholds.ts`) sous lequel on
  * se tait, et `Evidence.comparisons`, le nombre de tranches examinées, qui
@@ -38,7 +34,7 @@ import {
  * lit pas comme le même écart trouvé en en regardant une.
  *
  * Quatrième règle, d'architecture : UNE dimension par détecteur. « Jeudi,
- * après une perte, entre 14 h et 16 h, setup X » empile quatre filtres - c'est
+ * après une perte, entre 14 h et 16 h, setup X » empile quatre filtres — c'est
  * la forme qui fabrique des faux positifs, et aucun plancher ne la rattrape.
  *
  * Cinquième règle : le vocabulaire. Un détecteur observe une ASSOCIATION. Les
@@ -49,7 +45,7 @@ import {
  */
 
 export interface Evidence {
-  /** Taille du groupe observé. OBLIGATOIRE - voir l'en-tête. */
+  /** Taille du groupe observé. OBLIGATOIRE — voir l'en-tête. */
   n: number;
   /** Taille du groupe de comparaison, quand il y en a un. */
   comparisonN: number | null;
@@ -125,7 +121,7 @@ function clockOf(t: TradeLike) {
 }
 
 /**
- * 1. CONCENTRATION D'UNE FAMILLE - quelle part des pertes porte une famille
+ * 1. CONCENTRATION D'UNE FAMILLE — quelle part des pertes porte une famille
  *    d'erreurs.
  *
  * Rend la famille la plus lourde et sa part, avec `n` = nombre de trades
@@ -141,7 +137,7 @@ export function clusterConcentration(trades: TradeLike[]): DetectorResult {
   // Un trade compte UNE fois par famille : deux erreurs de la même famille sur
   // un même trade le comptaient deux fois, et la « part des pertes » pouvait
   // dépasser 100 %. Le R n'est sommé que si chaque trade de la famille a un R
-  // mesuré - sinon la somme mélangerait mesures et absences.
+  // mesuré — sinon la somme mélangerait mesures et absences.
   const byCluster = new Map<MistakeClusterId, { count: number; r: number; rKnown: boolean }>();
   for (const trade of losses) {
     const families = new Set<MistakeClusterId>();
@@ -166,14 +162,14 @@ export function clusterConcentration(trades: TradeLike[]): DetectorResult {
   if (!top) return null;
 
   // Référence : la part qu'aurait cette famille si les erreurs se
-  // répartissaient uniformément entre les QUATRE familles définies - une
+  // répartissaient uniformément entre les QUATRE familles définies — une
   // constante, pas une valeur tirée des données.
   //
   // Prendre la moyenne sur les familles OBSERVÉES serait dégénéré : un trader
   // qui n'étiquette qu'une seule famille aurait une référence de 100 %, donc un
-  // écart nul, donc un silence permanent - alors que « toutes mes pertes
+  // écart nul, donc un silence permanent — alors que « toutes mes pertes
   // étiquetées relèvent du risque » est précisément une observation.
-  const baseline = 1 / MISTAKE_CLUSTER_FAMILIES.length;
+  const baseline = 1 / MISTAKE_CLUSTERS.length;
   const value = top[1].count / losses.length;
   // Plancher d'effet : sous +15 points au-dessus de la référence, on se tait.
   // Sans lui, une famille à 26 % contre 25 % franchirait toutes les gardes de
@@ -193,14 +189,14 @@ export function clusterConcentration(trades: TradeLike[]): DetectorResult {
       comparisons: byCluster.size,
     },
     // La somme des R des trades perdants portant cette famille. C'est une
-    // somme observée, pas une projection de ce qui serait arrivé sans elle -
+    // somme observée, pas une projection de ce qui serait arrivé sans elle —
     // ce contrefactuel-là n'est pas mesurable et ne sera pas inventé.
     impactR: top[1].rKnown ? Number(top[1].r.toFixed(2)) : null,
   };
 }
 
 /**
- * 2. DÉGRADATION APRÈS UNE PERTE - le trade qui suit une perte se compare-t-il
+ * 2. DÉGRADATION APRÈS UNE PERTE — le trade qui suit une perte se compare-t-il
  *    aux autres.
  *
  * Les deux groupes doivent tenir debout séparément : c'est une comparaison, et
@@ -263,7 +259,7 @@ function bucketOf(minute: number | null): string | null {
 }
 
 /**
- * 3. HEURE DE LA JOURNÉE - uniquement pour ≥30 trades répartis sur ≥3 tranches.
+ * 3. HEURE DE LA JOURNÉE — uniquement pour ≥30 trades répartis sur ≥3 tranches.
  *
  * La condition sur le nombre de tranches est ce qui empêche de conclure sur un
  * trader qui ne trade qu'à l'ouverture : sa « meilleure tranche » serait la
@@ -317,12 +313,12 @@ export function timeOfDay(trades: TradeLike[]): DetectorResult {
 }
 
 /**
- * 4. PRÉPARATION ET RÉSULTATS - une ASSOCIATION observée, jamais une cause.
+ * 4. PRÉPARATION ET RÉSULTATS — une ASSOCIATION observée, jamais une cause.
  *
  * Exige ≥20 séances PORTANT un score : les séances reprises de l'historique en
  * ont un `null` et sont exclues, parce que personne n'a coché de checklist ces
  * matins-là. Les deux tailles de groupe voyagent avec le résultat pour que
- * l'affichage puisse les montrer toutes les deux - c'est la demande explicite
+ * l'affichage puisse les montrer toutes les deux — c'est la demande explicite
  * du spec.
  *
  * Le nom du champ reste `value` / `baseline`. Le mot « améliore » n'apparaît

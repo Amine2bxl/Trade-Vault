@@ -4,10 +4,10 @@ import { useAuth } from "../contexts/AuthContext";
 import { loadJarvisProfile, loadOnboarding } from "../store";
 
 /**
- * FirstSessionWelcome - la voix de Jarvis, une seule fois, juste après
+ * FirstSessionWelcome — la voix de Jarvis, une seule fois, juste après
  * l'onboarding. Court, personnel, chiffré : prénom + LA faiblesse déclarée +
  * un objectif d'une action. 100 % local (speechSynthesis, 0 token), aucun UI
- * gadget - une phrase, un instant, puis plus jamais (flag localStorage).
+ * gadget — une phrase, un instant, puis plus jamais (flag localStorage).
  */
 
 const FLAG = (uid: string) => `tv:first-session:${uid}`;
@@ -22,7 +22,7 @@ const PAIN_LABEL: Record<string, string> = {
 
 export default function FirstSessionWelcome() {
   const { user } = useAuth();
-  // Voix clonée (clips + ElevenLabs) - la même que partout ailleurs.
+  // Voix clonée (clips + ElevenLabs) — la même que partout ailleurs.
   const { speak } = useJarvisVoice();
   const ranRef = useRef(false);
 
@@ -56,7 +56,7 @@ export default function FirstSessionWelcome() {
         /* jamais bloquant */
       }
     })();
-    // Marquer APRÈS avoir tenté - même si la voix est bloquée (autoplay),
+    // Marquer APRÈS avoir tenté — même si la voix est bloquée (autoplay),
     // on ne re-accueille pas l'utilisateur à chaque chargement.
     try {
       localStorage.setItem(FLAG(user.id), "1");

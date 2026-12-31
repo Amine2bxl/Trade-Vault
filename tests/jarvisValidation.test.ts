@@ -8,13 +8,13 @@ import {
 } from "../src/modules/ai/validation";
 
 /**
- * LOT 2 - LA VALIDATION DES CHIFFRES.
+ * LOT 2 — LA VALIDATION DES CHIFFRES.
  *
  * Chaque chiffre « de donnée » d'une réponse doit se retrouver dans ce que
  * Jarvis a reçu. Ces tests fixent les deux côtés de la ligne : ce qui DOIT
  * être refusé (un chiffre inventé, une part calculée par le modèle) et ce qui
  * ne doit PAS l'être (arrondi d'affichage, signe, pourcentage d'une fraction,
- * dates, instruments, conseils) - un faux positif coûte un appel de réparation
+ * dates, instruments, conseils) — un faux positif coûte un appel de réparation
  * et dégrade une bonne réponse.
  */
 
@@ -69,7 +69,7 @@ describe("extraction", () => {
 });
 
 describe("validateAnswer", () => {
-  test("une réponse fidèle passe - signe, arrondi et fraction compris", () => {
+  test("une réponse fidèle passe — signe, arrondi et fraction compris", () => {
     const r = validateAnswer(
       "Sur 87 trades, ton P&L est de -1 243,50 €, avec un win rate de 42,7 % et un profit factor de 0,91. " +
         "Le FOMO revient 14 fois et pèse une perte de 812 €.",

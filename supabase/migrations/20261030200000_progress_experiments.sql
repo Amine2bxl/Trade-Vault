@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════════
--- EXPÉRIENCES DE PROGRESSION (lot 4) - un protocole se fige AVANT d'être observé.
+-- EXPÉRIENCES DE PROGRESSION (lot 4) — un protocole se fige AVANT d'être observé.
 --
 -- « Je teste une pause après N pertes pendant X séances » : la règle, N, le
 -- nombre de séances, le premier jour et la version sont IMMUABLES. Le trader
--- peut abandonner une expérience (statut) ou la MODIFIER - ce qui en crée une
+-- peut abandonner une expérience (statut) ou la MODIFIER — ce qui en crée une
 -- nouvelle version liée à la précédente (`supersedes`), sans réécrire
 -- l'ancienne. Le résultat final s'écrit UNE fois, à la clôture ou à l'abandon.
 --

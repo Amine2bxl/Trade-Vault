@@ -10,7 +10,7 @@ import {
 } from "../src/domain/tradeOrder";
 
 /**
- * PROVENANCE (lot 1) - ce qu'un instant UTC prouvé et une source de risque
+ * PROVENANCE (lot 1) — ce qu'un instant UTC prouvé et une source de risque
  * enregistrée permettent d'établir, et rien de plus.
  */
 
@@ -77,7 +77,7 @@ describe("session d'un trade broker", () => {
     expect(getSessionForTrade(trade("a", { broker: "tradovate", entryTime: "09:30" }))).toBeNull();
   });
 
-  test("avec l'instant prouvé, la session se DÉDUIT - et ne lit jamais l'heure locale du trader", () => {
+  test("avec l'instant prouvé, la session se DÉDUIT — et ne lit jamais l'heure locale du trader", () => {
     // Trader à Paris : 08:30 locale = 06:30 UTC = 02:30 à New York → Londres.
     // Lire « 08:30 » comme une heure Eastern aurait dit New York.
     const paris = trade("p", {

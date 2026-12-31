@@ -10,11 +10,11 @@ import { readSource } from "./helpers/source";
  * relit, se corrige, se traduit et se teste comme du code vivant, alors qu'il
  * ne s'exécute jamais. Deux existaient :
  *
- *   • `contexts/TradingRulesContext.tsx` - supplanté par
+ *   • `contexts/TradingRulesContext.tsx` — supplanté par
  *     `trading/useTradingRules.ts`. Son `useTradingRulesContext` LEVAIT une
  *     erreur si on l'appelait, puisque son fournisseur n'était monté nulle
  *     part. Supprimé.
- *   • `features/session/SessionPanel.tsx` - une séance complète (état, objectif,
+ *   • `features/session/SessionPanel.tsx` — une séance complète (état, objectif,
  *     score, clôture) montée sur AUCUNE page : `trading_sessions` restait vide.
  *     Supprimé quand la checklist est devenue le plan de séance : c'est elle
  *     qui ouvre et clôt désormais la séance du jour (voir le dernier test).
@@ -34,14 +34,9 @@ function sourceFiles(dir: string): string[] {
   const out: string[] = [];
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
-    const normalized = full.replaceAll("\\", "/");
     if (statSync(full).isDirectory()) out.push(...sourceFiles(full));
-    else if (
-      /\.tsx?$/.test(normalized) &&
-      !normalized.includes("/tests/") &&
-      !normalized.endsWith(".test.ts")
-    ) {
-      out.push(normalized);
+    else if (/\.tsx?$/.test(full) && !full.includes("/tests/") && !full.endsWith(".test.ts")) {
+      out.push(full);
     }
   }
   return out;
@@ -65,17 +60,17 @@ describe("aucun composant n'est écrit pour personne", () => {
   test("chaque fichier de `src/` est atteint depuis un point d'entrée", () => {
     const unreached: string[] = [];
     for (const file of files) {
-      const rel = relative(SRC, file).replaceAll("\\", "/");
+      const rel = relative(SRC, file);
       if (isEntryPoint(rel)) continue;
       const stem = file.replace(/\.tsx?$/, "");
       const base = stem.split("/").pop() as string;
-      const modulePath = relative(SRC, stem).replaceAll("\\", "/");
+      const modulePath = relative(SRC, stem);
       const referenced =
         blob.includes(modulePath) ||
         new RegExp(`[/"']${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\.tsx?)?["']`).test(
           blob,
         ) ||
-        (base === "index" && blob.includes(relative(SRC, join(file, "..")).replaceAll("\\", "/")));
+        (base === "index" && blob.includes(relative(SRC, join(file, ".."))));
       if (!referenced) unreached.push(rel);
     }
     expect(unreached.sort()).toEqual(Object.keys(UNREACHED).sort());
@@ -88,7 +83,7 @@ describe("aucun composant n'est écrit pour personne", () => {
     expect(existsSync(join(SRC, "app/trading/useTradingRules.ts"))).toBe(true);
   });
 
-  test("la séance du jour est atteinte - par la checklist, et par elle seule", () => {
+  test("la séance du jour est atteinte — par la checklist, et par elle seule", () => {
     // La séance n'était ouverte par aucun écran monté. C'est désormais le
     // verrou du plan de séance qui l'ouvre, et le bilan qui la clôt. Un second
     // appelant recréerait deux façons d'ouvrir la même journée.
@@ -103,7 +98,7 @@ describe("aucun composant n'est écrit pour personne", () => {
             readSource(import.meta.dir, relative(import.meta.dir, f)),
           );
         })
-        .map((f) => relative(SRC, f).replaceAll("\\", "/"));
+        .map((f) => relative(SRC, f));
     expect(callers("openSession")).toEqual(["app/features/checklist/Checklist.tsx"]);
     expect(callers("closeSession")).toEqual(["app/features/checklist/Checklist.tsx"]);
   });

@@ -1,4 +1,4 @@
--- Synchronisation live multi-appareils - palier 1.
+-- Synchronisation live multi-appareils — palier 1.
 --
 -- Un même compte ouvert sur le téléphone et sur l'ordinateur ne doit former
 -- qu'un seul état : ce qui change sur l'un apparaît sur l'autre sans

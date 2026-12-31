@@ -1,4 +1,4 @@
--- Synchro broker et recalibrage Pro - `20261008120000_broker_sync.sql`.
+-- Synchro broker et recalibrage Pro — `20261008120000_broker_sync.sql`.
 --
 -- Ce qui est vérifié ici, et nulle part ailleurs :
 --   • recalibrer est une offre Pro, refusée PAR LA BASE à un compte gratuit

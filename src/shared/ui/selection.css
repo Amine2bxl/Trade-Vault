@@ -1,11 +1,26 @@
 /* Contrat visuel commun à tous les champs et sélecteurs.
    Comportement : SelectionPanel.tsx. API : selection.ts. */
 .tv-pop {
-  /* Plaque opaque, filet clair, aucun flou d'arrière-plan. */
+  /* LIQUID — le panneau de sélection est du verre fort (menus d'iOS) :
+     opaque à 94 %, flouté, arête spéculaire. Repli opaque sans flou. */
   border-radius: 20px;
-  border: 1px solid var(--tv-border-strong);
-  background: #111214;
+  border: 1px solid var(--tv-glass-edge);
+  background: var(--tv-glass-fill-strong);
+  -webkit-backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
+  backdrop-filter: blur(var(--tv-glass-blur)) saturate(var(--tv-glass-saturate));
   box-shadow: var(--tv-glass-specular), var(--tv-elev-3);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .tv-pop {
+    background: var(--tv-plate-3);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .tv-pop {
+    background: var(--tv-plate-3);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* ══ LES SÉLECTEURS (`shared/ui/Picker.tsx`) ══════════════════════════════
@@ -28,10 +43,6 @@
 
 /* Le déclencheur « pastille » : le NOM du filtre, puis sa valeur. */
 
-/* La tuile graphite du « $ » coché (bascule % / $) : même corps, même
-   filet à 8 %, même arête haute à 13 %, même ombre que « Add trade »,
-   « Export CSV » et le CTA de la vitrine. Un seul contour (10 px) pour tous
-   les boutons du site. */
 .tv-pick-pill {
   display: inline-flex;
   height: 2.25rem;
@@ -39,29 +50,21 @@
   flex-shrink: 0;
   align-items: center;
   gap: 0.4rem;
-  border-radius: 10px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
-  padding: 0 10px;
-  color: #e4e4e7;
-  transition-property: background, border-color, translate, color;
+  border-radius: var(--radius-lg);
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 0 8px;
+  transition-property: background-color, border-color;
   transition-duration: var(--tv-dur-1);
 }
 
 .tv-pick-pill:hover:not(:disabled) {
-  border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  color: #ffffff;
-  translate: 0 -1px;
+  border-color: var(--tv-border-strong);
 }
 
 .tv-pick-pill-open {
-  border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  color: #ffffff;
+  border-color: var(--tv-border-strong);
+  background: var(--tv-plate-3);
 }
 
 .tv-pick-pill-value {
@@ -382,7 +385,7 @@
   min-width: 0;
   height: 44px;
   border: 1px solid var(--tv-border);
-  /* LIQUID - champ plein, rayon de contrôle (14) : concentrique avec la
+  /* LIQUID — champ plein, rayon de contrôle (14) : concentrique avec la
      carte (22) qui le contient. */
   border-radius: var(--radius-lg);
   background: var(--tv-plate-2);
@@ -620,28 +623,16 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 0 10px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
-  color: #e4e4e7;
+  padding: 0 8px;
+  border-radius: var(--radius-lg);
+  color: var(--tv-text-secondary);
   font-size: var(--tv-t-caption);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
-  transition:
-    background var(--tv-dur-1),
-    border-color var(--tv-dur-1),
-    color var(--tv-dur-1),
-    translate var(--tv-dur-1);
 }
 .tv-page-controls-trigger:hover,
 .tv-page-controls-trigger[aria-expanded="true"] {
-  border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  color: #ffffff;
-  translate: 0 -1px;
+  background: var(--tv-plate-2);
+  color: var(--tv-text-primary);
 }
 .tv-page-controls-count {
   min-width: 18px;
@@ -712,20 +703,23 @@
   padding: 4px 8px;
   font-size: var(--tv-t-caption);
 }
-/* Long / Short : un choix comme un autre, en noir et blanc (2026-12-20). Le
-   vert et le rouge restent aux CHIFFRES de P&L ; un bouton sélectionné n'est
-   ni un gain ni une perte. */
-.tv-direction .tv-choice svg {
-  color: var(--tv-text-muted);
+.tv-direction .tv-choice[data-tone="positive"] svg {
+  color: var(--tv-chart-green);
 }
-.tv-direction .tv-choice[aria-checked="true"] {
-  border-color: rgb(255 255 255 / 0.55);
-  background: var(--tv-plate-2);
-  color: #ffffff;
+.tv-direction .tv-choice[data-tone="negative"] svg {
+  color: var(--tv-chart-red);
+}
+.tv-direction .tv-choice[data-tone="positive"][aria-checked="true"] {
+  border-color: var(--tv-chart-green);
+  background: color-mix(in srgb, var(--tv-chart-green) 8%, var(--tv-plate-1));
+  color: var(--tv-chart-green);
   box-shadow: none;
 }
-.tv-direction .tv-choice[aria-checked="true"] svg {
-  color: #ffffff;
+.tv-direction .tv-choice[data-tone="negative"][aria-checked="true"] {
+  border-color: var(--tv-chart-red);
+  background: color-mix(in srgb, var(--tv-chart-red) 8%, var(--tv-plate-1));
+  color: var(--tv-chart-red);
+  box-shadow: none;
 }
 .tv-draft-badge {
   display: inline-flex;
@@ -777,31 +771,24 @@
   height: 36px;
   max-width: 100%;
   padding: 0 10px;
-  border: 1px solid rgb(255 255 255 / 0.08);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
-  color: #e4e4e7;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--tv-plate-1);
+  color: var(--tv-text-secondary);
   font-size: var(--tv-t-caption);
   font-weight: 600;
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.13),
-    0 4px 10px -4px rgb(0 0 0 / 0.7);
   transition:
     border-color var(--tv-dur-1),
-    background var(--tv-dur-1),
-    color var(--tv-dur-1),
-    translate var(--tv-dur-1);
+    background-color var(--tv-dur-1);
 }
 .tv-filter-trigger:hover,
 .tv-filter-trigger[aria-expanded="true"] {
-  border-color: rgb(255 255 255 / 0.14);
-  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
-  color: #ffffff;
-  translate: 0 -1px;
+  background: var(--tv-plate-2);
+  color: var(--tv-text-primary);
 }
 .tv-filter-trigger[data-active] {
   border-color: var(--tv-border-accent);
-  color: #ffffff;
+  color: var(--tv-text-primary);
 }
 .tv-filter-trigger[data-active] > svg {
   color: var(--tv-highlight);

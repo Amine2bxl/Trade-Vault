@@ -2,31 +2,31 @@ import { describe, expect, test } from "bun:test";
 import { readSource, stripComments } from "./helpers/source";
 
 /**
- * LA PAGE COULE - LE FOND SUIT (D-025, 2026-12-20).
+ * UNE APP, PAS DES PAGES QUI DÉFILENT — SANS RIEN ÉCRASER.
  *
  * ── LA DÉCISION ─────────────────────────────────────────────────────────────
  *
- * Le « mode ajusté » logeait chaque page dans la fenêtre (`useAvailableHeight`
- * + `PageContainer fit`) et faisait défiler des régions internes : sur
- * ordinateur, la page paraissait bloquée (« on doit sentir que la page
- * descend », retour du propriétaire). Il est retiré : `<main>` défile, la page
- * coule avec son fond, ce qui est long s'allonge avec elle.
- *
- * Deux exceptions VOULUES gardent une hauteur mesurée : Jarvis (un fil de
- * conversation et son champ, posés au bas de l'écran) et le mur Premium (la
- * barre « Accès complet » tombe au même pixel sur toutes les pages verrouillées).
+ * Sur ordinateur, une page de TradeVault tient dans la fenêtre : son cadre
+ * reçoit la hauteur MESURÉE par `useAvailableHeight()` (`PageContainer fit`),
+ * l'en-tête et les commandes restent en place, et ce qui est long par nature
+ * défile DANS sa région (`ScrollArea` / `tv-scroll`, ou une carte en
+ * `overflow-y-auto`). Téléphone et fenêtres basses : flux normal.
  *
  * ── LE BUG QUI NE DOIT PAS REVENIR ──────────────────────────────────────────
  *
- * Une page qui coule ne doit pas perdre ses graphes : un `ResponsiveContainer
- * height="100%"` ne dessine rien si son parent n'a pas de hauteur. Le tableau
- * du Dashboard (courbe d'equity) reçoit donc une hauteur FIXE en CSS au lieu
- * du reste de fenêtre qu'il recevait du composant.
+ * La première tentative d'ajuster le calendrier avait écrasé son contenu :
+ * `style={{ height }}` + `overflow-hidden` + `min-h-0` le long de la chaîne
+ * flex — les lignes de semaine tombaient à quelques pixels pendant que leurs
+ * cellules gardaient leur hauteur, et rien ne pouvait défiler pour compenser.
+ * La règle d'alors (« la hauteur est un minimum, le cadre défile ») est
+ * remplacée par celle-ci, qui garde la même garantie : la hauteur est celle de
+ * la PAGE, et une région INTERNE défile — le contenu n'est jamais comprimé
+ * sous son plancher.
  */
 
 const read = (p: string) => stripComments(readSource(import.meta.dir, p));
 
-/** Les pages qui étaient ajustées à l'écran et coulent désormais. */
+/** Les pages ajustées à l'écran par `PageContainer fit`. */
 const PAGES = [
   { nom: "Calendrier", chemin: "../src/app/features/calendar/CalendarPage.tsx" },
   { nom: "Bibliothèque", chemin: "../src/app/features/library/LibraryPage.tsx" },
@@ -40,45 +40,33 @@ const PAGES = [
   { nom: "Objectifs", chemin: "../src/app/features/goals/Goals.tsx" },
   { nom: "Apparence", chemin: "../src/app/features/settings/Appearance.tsx" },
   { nom: "Brokers", chemin: "../src/app/features/brokers/Brokers.tsx" },
-  { nom: "Journal", chemin: "../src/app/features/journal/Journal.tsx" },
-  { nom: "Inbox", chemin: "../src/app/features/inbox/Inbox.tsx" },
-  { nom: "Setups manqués", chemin: "../src/app/features/missed/MissedOpportunities.tsx" },
-  { nom: "Abonnement", chemin: "../src/app/features/billing/Subscription.tsx" },
-  { nom: "Tableau de bord", chemin: "../src/app/features/dashboard/Dashboard.tsx" },
 ] as const;
 
-describe("les pages coulent avec leur fond", () => {
+describe("les pages ajustées à l'écran", () => {
   for (const { nom, chemin } of PAGES) {
-    test(`${nom} ne se loge pas dans la fenêtre`, () => {
+    describe(nom, () => {
       const src = read(chemin);
-      expect(src).not.toContain("useAvailableHeight");
-      expect(src).not.toContain("height={height}");
-      expect(src).not.toMatch(/style=\{height \?/);
-      expect(src).not.toMatch(/\bfit=\{|\sfit\s/);
+
+      test("mesure sa hauteur au lieu de la deviner", () => {
+        expect(src).toContain("useAvailableHeight()");
+      });
+
+      test("le cadre mesuré est la page ajustée", () => {
+        // Le cadre est le premier élément à porter `ref={boxRef}` : c'est lui
+        // qui reçoit la hauteur, en mode `fit`.
+        const cadre = src.slice(src.indexOf("ref={boxRef}"));
+        const finDuCadre = cadre.slice(0, cadre.indexOf(">"));
+        expect(finDuCadre).toContain("fit");
+        expect(finDuCadre).toContain("height={height}");
+        expect(finDuCadre).not.toContain("overflow-hidden");
+      });
+
+      test("ce qui dépasse défile dans une région interne, jamais écrasé", () => {
+        const region = /ScrollArea|tv-scroll|overflow-y-auto/.test(src);
+        expect(region).toBe(true);
+      });
     });
   }
-
-  test("le cadre commun n'a plus de mode ajusté", () => {
-    const cadre = read("../src/shared/ui/PageContainer.tsx");
-    expect(cadre).not.toContain("fit");
-    expect(cadre).not.toContain("--fit-h");
-    const css = readSource(import.meta.dir, "../src/styles.css");
-    expect(css).not.toMatch(/\.tv-fit\s*\{/);
-    expect(css).not.toContain("var(--fit-h");
-  });
-
-  test("le tableau du Dashboard garde une hauteur fixe pour sa courbe", () => {
-    // Le dessin d'avant la refonte (D-044) vit dans dashboard.css.
-    const css = readSource(import.meta.dir, "../src/app/features/dashboard/dashboard.css");
-    const bloc = css.slice(css.indexOf("@media (min-width: 1024px) {\n  .dash-board {"));
-    const regle = bloc.slice(0, bloc.indexOf("}"));
-    expect(regle).toMatch(/height: clamp\(\d+px, \d+vh, \d+px\)/);
-  });
-
-  test("seuls Jarvis et le mur Premium gardent une hauteur mesurée", () => {
-    expect(read("../src/app/features/billing/PremiumGate.tsx")).toContain("useAvailableHeight()");
-    expect(read("../src/app/features/jarvis/Jarvis.tsx")).toContain("observeLayout(");
-  });
 });
 
 /**
@@ -89,15 +77,15 @@ describe("les pages coulent avec leur fond", () => {
  * `ResponsiveContainer height="100%"` ne dessine RIEN quand son parent n'a pas
  * de hauteur définie. Monte-Carlo posait ses graphes dans une chaîne
  * `flex-1 → min-h-0 → 100 %`, qui fonctionnait tant que la PAGE portait une
- * hauteur fixe. En la faisant passer en `minHeight` + `overflow-y-auto` - la
- * correction juste, celle qui empêche l'écrasement testé plus haut - un maillon
+ * hauteur fixe. En la faisant passer en `minHeight` + `overflow-y-auto` — la
+ * correction juste, celle qui empêche l'écrasement testé plus haut — un maillon
  * de cette chaîne est redevenu un bloc ordinaire : la section n'était plus
  * étirée, sa hauteur est retombée sur son contenu, le conteneur a mesuré 0.
  *
  * Rien n'a échoué. Pas d'erreur, pas de typage rouge, pas de test rouge : la
  * page s'affichait entière, sans sa courbe. Le retour utilisateur a été « pas
  * de courbe ». Deux corrections structurelles justes se sont annulées l'une
- * l'autre - c'est le mode de panne le plus coûteux, parce que rien ne le
+ * l'autre — c'est le mode de panne le plus coûteux, parce que rien ne le
  * signale.
  *
  * ── CE QUI EST VÉRIFIÉ ──────────────────────────────────────────────────────
@@ -144,12 +132,12 @@ describe("la grille du calendrier", () => {
 
   test("garde un plancher de hauteur sur ses cellules", () => {
     // Le plancher a existé (`md:min-h-[112px]`), puis a été remplacé par
-    // `md:min-h-[0]` - ce qui revient à n'en avoir aucun. Une cellule doit
+    // `md:min-h-[0]` — ce qui revient à n'en avoir aucun. Une cellule doit
     // pouvoir porter la date, le P&L et le nombre de trades : ~52 px.
     // Demande du propriétaire (14/11/2026) : un mois de SIX semaines tient à
     // l'écran sans défiler, comme un mois de cinq. Le plancher s'écrit donc en
     // rem (il suit la base de l'app) et descend à 3,25 rem minimum (52 px à la
-    // base de référence) - assez pour le contenu, pas assez pour déborder.
+    // base de référence) — assez pour le contenu, pas assez pour déborder.
     const planchers = [...src.matchAll(/md:min-h-\[(\d+(?:\.\d+)?)(px|rem)\]/g)].map((m) =>
       m[2] === "rem" ? Number(m[1]) * 16 : Number(m[1]),
     );

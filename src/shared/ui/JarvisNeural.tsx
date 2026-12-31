@@ -6,7 +6,7 @@ import { canvasDpr, particleBudget, type DeviceProfile, type JarvisMode } from "
 export type { JarvisMode } from "./neural/modes";
 export { JARVIS_MODES } from "./neural/modes";
 
-/** Ce que l'appareil annonce - lu une fois, au montage. */
+/** Ce que l'appareil annonce — lu une fois, au montage. */
 function deviceProfile(): DeviceProfile {
   const nav = navigator as Navigator & {
     deviceMemory?: number;
@@ -21,7 +21,7 @@ function deviceProfile(): DeviceProfile {
 }
 
 /**
- * LE CŒUR NEURONAL DE JARVIS - l'agent qui se voit penser.
+ * LE CŒUR NEURONAL DE JARVIS — l'agent qui se voit penser.
  *
  * Un nuage de particules sur la carte graphique, dont la FORME dit ce que fait
  * Jarvis : il respire, écoute, comprend, analyse, réfléchit, révise, rédige,
@@ -29,7 +29,7 @@ function deviceProfile(): DeviceProfile {
  * particules quittent une forme pour l'autre.
  *
  * C'est, avec `JarvisOrb` dont il prend la suite sur les grandes surfaces, la
- * seule exception décorative de l'application - demandée pour qu'on SENTE un
+ * seule exception décorative de l'application — demandée pour qu'on SENTE un
  * agent au travail. Il en respecte le reste :
  *   • rien ne tourne hors de l'écran ni dans un onglet caché ;
  *   • `prefers-reduced-motion` : une image fixe par mode, aucune boucle ;
@@ -50,11 +50,11 @@ export function JarvisNeural({
   /** Côté en pixels CSS ; absent = remplit le parent. */
   size?: number;
   className?: string;
-  /** Nom accessible - sinon l'élément est décoratif. */
+  /** Nom accessible — sinon l'élément est décoratif. */
   label?: string;
   /** Rendu si WebGL est indisponible. */
   fallback?: ReactNode;
-  /** Ne jamais geler au repos - pour un petit cœur qui doit rester vivant. */
+  /** Ne jamais geler au repos — pour un petit cœur qui doit rester vivant. */
   keepAlive?: boolean;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);

@@ -4,17 +4,17 @@ import { join, relative, resolve } from "node:path";
 import { readSource, stripComments } from "./helpers/source";
 
 /**
- * LE PÉRIMÈTRE HTTP - tout ce qu'un inconnu peut atteindre.
+ * LE PÉRIMÈTRE HTTP — tout ce qu'un inconnu peut atteindre.
  *
  * Le produit expose deux surfaces distinctes, et c'est ce qui a laissé passer
  * `/dev/ai` : ses trois fonctions étaient des `createServerFn` SANS
- * middleware, et le limiteur de débit du serveur ne les couvrait pas - il ne
+ * middleware, et le limiteur de débit du serveur ne les couvrait pas — il ne
  * s'applique qu'aux chemins `/api/`. `aiRuntimeStatus` livrait donc la carte
  * des fournisseurs IA configurés à qui la demandait, et `aiRuntimeProbe`
  * déclenchait un appel modèle réel, facturé, sans authentification.
  *
  * Ce fichier tient l'INVENTAIRE des deux surfaces. Il n'essaie pas de deviner
- * si un garde est correct - il exige que chaque entrée en ait un, nommé, et
+ * si un garde est correct — il exige que chaque entrée en ait un, nommé, et
  * que l'exception soit écrite noir sur blanc.
  */
 
@@ -22,7 +22,7 @@ const SRC = resolve(import.meta.dir, "..", "src");
 const read = (p: string) => readSource(import.meta.dir, p);
 
 /* ────────────────────────────────────────────────────────────────────────────
-   SURFACE 1 - les server functions (RPC du framework)
+   SURFACE 1 — les server functions (RPC du framework)
    ──────────────────────────────────────────────────────────────────────── */
 
 function tsFiles(dir: string): string[] {
@@ -58,7 +58,7 @@ function serverFunctions(): Map<string, string | null> {
  */
 const PUBLIC_SERVER_FNS: Record<string, string> = {
   fetchEconomicCalendar:
-    "lit le calendrier économique déjà mis en cache en base par le cron - aucune donnée d'utilisateur, aucun appel payant, aucune clé d'API",
+    "lit le calendrier économique déjà mis en cache en base par le cron — aucune donnée d'utilisateur, aucun appel payant, aucune clé d'API",
   ttsCapabilities:
     "rend un unique booléen : une voix hébergée est-elle configurée. Aucun coût, et l'interface en a besoin avant toute connexion pour choisir la voix du navigateur",
 };
@@ -80,16 +80,10 @@ describe("server functions", () => {
     expect(unguarded).toEqual([]);
   });
 
-  test("les fonctions de diagnostic et de mesure exigent une adresse administrateur", () => {
+  test("les fonctions de diagnostic IA exigent une adresse administrateur", () => {
     // C'est LE défaut corrigé : trois fonctions sans middleware sur une route
     // que rien ne protégeait.
-    for (const name of [
-      "aiRuntimeStatus",
-      "aiRuntimeProbe",
-      "aiTelemetryStats",
-      "cronStatus",
-      "activationReport",
-    ]) {
+    for (const name of ["aiRuntimeStatus", "aiRuntimeProbe", "aiTelemetryStats"]) {
       expect(fns.get(name), name).toBe("requireAdminAccess");
     }
   });
@@ -106,7 +100,7 @@ describe("server functions", () => {
       expect(fns.get(name), name).toBe("requireProAccess");
     }
     // Jarvis fait partie de l'offre GRATUITE (3 analyses par jour) : il est
-    // gardé par le quota du palier, jamais par l'abonnement - sinon un compte
+    // gardé par le quota du palier, jamais par l'abonnement — sinon un compte
     // gratuit est refusé avant son quota. L'extraction de mémoire suit une
     // question déjà décomptée : elle ne doit pas en consommer une deuxième.
     expect(fns.get("askCoach")).toBe("requireJarvisAccess");
@@ -117,7 +111,7 @@ describe("server functions", () => {
 });
 
 /* ────────────────────────────────────────────────────────────────────────────
-   SURFACE 2 - les routes `/api/` déclarées à la main dans `server.ts`
+   SURFACE 2 — les routes `/api/` déclarées à la main dans `server.ts`
    ──────────────────────────────────────────────────────────────────────── */
 
 /** Les gardes que le produit connaît, par nom. */
@@ -147,7 +141,7 @@ describe("routes /api/", () => {
    * partagent le même chemin (`GET` et `POST` sur `/api/admin/grants` et sur
    * `/api/admin/promos`). Une clé réduite au chemin les écrasait l'une
    * l'autre, et les deux gestionnaires de lecture n'étaient donc JAMAIS
-   * vérifiés. C'est une mutation - retirer le garde de `handleListPromos` -
+   * vérifiés. C'est une mutation — retirer le garde de `handleListPromos` —
    * qui l'a révélé : la suite restait verte.
    */
   function routes(): Map<string, string> {
@@ -170,12 +164,12 @@ describe("routes /api/", () => {
 
   test("chaque gestionnaire vérifie quelque chose avant d'agir", () => {
     // Le corps du gestionnaire doit nommer un garde connu. On ne juge pas ici
-    // s'il est bien appliqué - c'est le rôle des suites de facturation et de
+    // s'il est bien appliqué — c'est le rôle des suites de facturation et de
     // sécurité ; on exige qu'il y en ait un.
     // Le début du gestionnaire, borné à la fonction SUIVANTE. Les deux bornes
     // comptent : sans la limite de caractères on lirait un gestionnaire
     // entier, sans la borne `export` la fenêtre déborderait sur la fonction
-    // d'à côté - dont le garde masquerait l'absence de celui-ci. Un garde
+    // d'à côté — dont le garde masquerait l'absence de celui-ci. Un garde
     // s'écrit de toute façon dans les premières lignes, avant tout travail.
     const handlers = new Map<string, string>();
     for (const file of tsFiles(join(SRC, "backend"))) {

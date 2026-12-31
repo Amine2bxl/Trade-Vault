@@ -1,9 +1,9 @@
 /**
  * Structured output of the Trade Analysis Engine.
  *
- * Purely analytical - no AI, no IO. The AI Core consumes this object to
+ * Purely analytical — no AI, no IO. The AI Core consumes this object to
  * ground its coaching in measured evidence. Null means unavailable, not 0/100.
- * Measurable scores remain on a 0-100 scale.
+ * Measurable scores remain on a 0–100 scale.
  */
 
 export type AnalysisGrade = "A" | "B" | "C" | "D" | "F";
@@ -48,7 +48,7 @@ export interface TradeAnalysis {
   /** Percentage of total composite weight supported by input evidence. */
   coveragePct: number;
   flags: AnalysisFlag[];
-  /** Exit efficiency: realized PnL vs best unrealized (MFE), 0-1, null if no MFE. */
+  /** Exit efficiency: realized PnL vs best unrealized (MFE), 0–1, null if no MFE. */
   exitEfficiency: number | null;
   computedAt: string;
 }

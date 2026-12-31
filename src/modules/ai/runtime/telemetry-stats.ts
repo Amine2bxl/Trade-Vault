@@ -8,7 +8,7 @@ import { summarizeRuns, type AgentRunRow, type TelemetrySummary } from "./teleme
  * PÉRIMÈTRE : les appels du compte ADMINISTRATEUR connecté, et eux seuls.
  *
  * Deux gardes, pas une. La première est la garde d'accès : `requireAdminAccess`
- * - la version précédente se contentait de `requireSupabaseAuth` parce qu'il
+ * — la version précédente se contentait de `requireSupabaseAuth` parce qu'il
  * n'existait alors aucun rôle administrateur, et `/dev/ai` n'était protégée que
  * par l'absence de lien vers elle. Ce n'est plus le cas.
  *
@@ -24,7 +24,7 @@ import { summarizeRuns, type AgentRunRow, type TelemetrySummary } from "./teleme
 /** Fenêtre par défaut. 7 jours : assez pour une tendance, assez court pour que
  *  la requête reste bornée sans pagination. */
 const DEFAULT_DAYS = 7;
-/** Plafond dur de lignes lues - protège la page d'un compte très actif. */
+/** Plafond dur de lignes lues — protège la page d'un compte très actif. */
 const MAX_ROWS = 1000;
 
 export interface TelemetryStats extends TelemetrySummary {
@@ -38,7 +38,7 @@ export const aiTelemetryStats = createServerFn({ method: "GET" })
   .handler(async ({ context }): Promise<TelemetryStats> => {
     // Le client réel est typé par le schéma généré ; on ne veut ici que la
     // forme minimale utilisée. TypeScript refuse la conversion directe entre
-    // deux types qui ne se recouvrent pas - le passage par `unknown` est la
+    // deux types qui ne se recouvrent pas — le passage par `unknown` est la
     // façon qu'il indique lui-même de l'exprimer.
     const { supabase, userId } = context as unknown as {
       supabase: {

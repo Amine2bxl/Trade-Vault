@@ -78,7 +78,7 @@ describe("deriveAction", () => {
 describe("payloadDraft n'est pas insérable tel quel", () => {
   const rationale = "Sur 42 trades, cette famille represente 55 % des pertes contre 25 % attendus.";
 
-  it("le brouillon seul est refusé - il manque le texte lisible", () => {
+  it("le brouillon seul est refusé — il manque le texte lisible", () => {
     const action = deriveAction(pattern({ kind: "after_loss", clusterId: null }))!;
     const check = validateProposal({
       actionType: action.actionType,
@@ -111,7 +111,7 @@ describe("deriveActions", () => {
     expect(actions.map((a) => a.actionType)).toEqual(["add_checklist_item", "create_rule"]);
   });
 
-  it("n'applique pas le budget d'intervention - c'est la base qui le porte", () => {
+  it("n'applique pas le budget d'intervention — c'est la base qui le porte", () => {
     const many = Array.from({ length: 6 }, () => pattern({ kind: "after_loss", clusterId: null }));
     expect(deriveActions(many)).toHaveLength(6);
   });

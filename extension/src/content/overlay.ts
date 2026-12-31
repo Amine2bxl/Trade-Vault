@@ -9,7 +9,7 @@ import { IS_DEV } from "../shared/config";
  * ne peut pas lire ce que le trader y écrit. Il apparaît quand un trade est
  * ENTIÈREMENT clos (capture de sortie déjà prise), ne prend jamais le focus
  * (les raccourcis de trading restent à la plateforme), et ne demande que trois
- * choses : qualité du setup (1-5), plan respecté (oui / non), notes.
+ * choses : qualité du setup (1–5), plan respecté (oui / non), notes.
  *
  * Plusieurs trades clos en même temps : une file, une carte à la fois ; une
  * carte commencée n'est jamais écrasée (brouillon gardé par trade).
@@ -108,7 +108,7 @@ const CHECK =
 
 const money = (n: number) => `${n >= 0 ? "+" : "−"}$${Math.abs(n).toFixed(2)}`;
 const price = (n: number | null) =>
-  n === null ? "-" : n.toLocaleString("en-US", { maximumFractionDigits: 6 });
+  n === null ? "—" : n.toLocaleString("en-US", { maximumFractionDigits: 6 });
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string) {
@@ -247,7 +247,7 @@ export class ReviewOverlay {
     min.addEventListener("click", () => this.minimize(true));
     const close = el("button", "icon");
     close.type = "button";
-    close.setAttribute("aria-label", "Close - the trade stays to validate in the side panel");
+    close.setAttribute("aria-label", "Close — the trade stays to validate in the side panel");
     close.innerHTML =
       '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
     close.addEventListener("click", () => void this.dismiss(card.key));
@@ -272,14 +272,14 @@ export class ReviewOverlay {
     else pnl.dataset.neg = "1";
     const rr = el("div", "rr");
     rr.append(
-      el("b", "", card.r === null ? "-" : `${card.r.toFixed(2)} R`),
+      el("b", "", card.r === null ? "—" : `${card.r.toFixed(2)} R`),
       el("span", "", card.risk === null ? "Risk unknown" : `Risk $${card.risk.toFixed(2)}`),
     );
     hero.append(pnl, rr);
     const grid = el("dl", "grid");
     for (const [label, value, when] of [
       ["Entry", price(card.entryPrice), card.entryTime],
-      ["Exit", price(card.exitPrice), card.exitTime ?? "-"],
+      ["Exit", price(card.exitPrice), card.exitTime ?? "—"],
     ] as const) {
       const c = el("div", "cell");
       const dd = el("dd", "", value);
@@ -300,7 +300,7 @@ export class ReviewOverlay {
       if (s.data) {
         const canvas = el("canvas");
         b.append(canvas);
-        b.setAttribute("aria-label", `${label} screenshot - enlarge`);
+        b.setAttribute("aria-label", `${label} screenshot — enlarge`);
         b.addEventListener("click", () => this.lightbox(s.data as string));
         requestAnimationFrame(
           () => void paint(canvas, s.data as string, true).catch(() => undefined),

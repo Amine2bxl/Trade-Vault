@@ -1,7 +1,7 @@
 -- ============ BILLING ============
 -- One row per user. The app reads this to gate Pro features; only the
 -- server (service role, via Stripe/crypto webhooks + signup trigger)
--- writes it. Trial starts at signup - Stripe checkout aligns its own
+-- writes it. Trial starts at signup — Stripe checkout aligns its own
 -- trial_end to `trial_ends_at` so the card is never charged early.
 
 create table public.subscriptions (
@@ -25,7 +25,7 @@ create table public.subscriptions (
 alter table public.subscriptions enable row level security;
 
 -- Users see their own subscription; all writes go through the service role,
--- which bypasses RLS - so no insert/update/delete policies for users.
+-- which bypasses RLS — so no insert/update/delete policies for users.
 create policy "subscriptions_select_own"
   on public.subscriptions for select
   using (auth.uid() = user_id);
@@ -44,7 +44,7 @@ create table public.email_log (
 );
 
 alter table public.email_log enable row level security;
--- Service-role only - no user policies at all.
+-- Service-role only — no user policies at all.
 
 -- ============ TRIAL AT SIGNUP ============
 -- Every new user starts a 14-day Pro trial. Piggybacks on the same

@@ -1,14 +1,13 @@
 /**
- * CE QUI MARCHE, CE QUI COÛTE - module PUR (client et serveur).
+ * CE QUI MARCHE, CE QUI COÛTE — module PUR (client et serveur).
  *
  * La page Analyses ne calcule rien : elle affiche ce que ce module rend.
  * Pour chaque dimension (setup, symbole, jour, heure de New York), le seau le
- * plus rentable et le plus coûteux - seulement parmi les seaux d'au moins
+ * plus rentable et le plus coûteux — seulement parmi les seaux d'au moins
  * `MIN_BUCKET_SAMPLE` trades (en dessous, rien : trois trades ne font pas une
  * tendance). Chaque résultat porte son `n`. Aucune causalité : « ton meilleur
  * jour », pas « le jour qui te fait gagner ».
  */
-import { marketOf } from "./futuresContracts";
 import type { Trade } from "./trade";
 import { isBreakEven } from "./trade";
 import { MIN_BUCKET_SAMPLE, easternEntryMinute } from "./quantStats";
@@ -17,7 +16,7 @@ export interface InsightBucket {
   key: string;
   pnl: number;
   count: number;
-  /** Part des trades décisifs gagnés, 0-1 ; null sans trade décisif. */
+  /** Part des trades décisifs gagnés, 0–1 ; null sans trade décisif. */
   winRate: number | null;
 }
 
@@ -89,7 +88,7 @@ export function analyticsInsights(trades: readonly Trade[]): AnalyticsInsights {
   for (const t of trades) {
     if (!Number.isFinite(t.pnl)) continue;
     add(maps.setup, t.strategy?.trim() || null, t);
-    add(maps.symbol, marketOf(t.symbol), t);
+    add(maps.symbol, t.symbol?.trim().toUpperCase() || null, t);
     const wd = isoWeekday(t.date);
     add(maps.day, wd === null ? null : String(wd), t);
     const minute = easternEntryMinute(t);

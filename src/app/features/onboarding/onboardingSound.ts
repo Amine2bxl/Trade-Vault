@@ -1,9 +1,9 @@
 /**
- * LE SON DE L'ONBOARDING - synthétisé, pas téléchargé.
+ * LE SON DE L'ONBOARDING — synthétisé, pas téléchargé.
  *
  * Chaque effet est fabriqué à la volée par Web Audio (oscillateurs, bruit
  * filtré, enveloppes) : aucun fichier à charger, aucun poids ajouté au
- * premier écran, et une palette cohérente - des blips secs, un souffle
+ * premier écran, et une palette cohérente — des blips secs, un souffle
  * filtré, une impulsion grave. L'esthétique d'un terminal, pas d'un jeu.
  *
  * Contrat, non négociable :

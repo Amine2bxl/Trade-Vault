@@ -9,7 +9,7 @@ import {
 
 /**
  * Les liens affichables des captures (chemins du stockage, ou anciennes images
- * `data:`) - `""` tant qu'un lien valide n'est pas prêt.
+ * `data:`) — `""` tant qu'un lien valide n'est pas prêt.
  *
  * Tout le cycle de vie est dans `store/screenshotUrls.ts` : signature groupée,
  * cache partagé entre les écrans, re-signature AVANT l'expiration, nouvelles

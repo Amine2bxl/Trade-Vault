@@ -8,7 +8,7 @@ import type { JarvisContext } from "./context";
 import { JARVIS_WORKSPACES, type JarvisWorkspaceId } from "./workspaces";
 
 /**
- * JarvisShell - la FENÊTRE de Jarvis (architecture verrouillée, chrome refait).
+ * JarvisShell — la FENÊTRE de Jarvis (architecture verrouillée, chrome refait).
  *
  * Jarvis est une PLATEFORME : le Shell n'affiche QUE le workspace actif
  * (lazy). Il expose deux slots optionnels sans dépendre d'aucun module métier :
@@ -23,12 +23,12 @@ import { JARVIS_WORKSPACES, type JarvisWorkspaceId } from "./workspaces";
  * annonçait l'assistant ; il ne disait pas OÙ on était ni où aller.
  *
  * La bande fait maintenant 48px et porte la seule chose qu'un en-tête doit
- * porter : la marque, et LA NAVIGATION. Deux espaces seulement -
- * Conversation et Réglages - dans le contrôle segmenté du produit (`SubNav`),
+ * porter : la marque, et LA NAVIGATION. Deux espaces seulement —
+ * Conversation et Réglages — dans le contrôle segmenté du produit (`SubNav`),
  * toujours visible. L'ancien « Accueil » est parti : il redisait ce que la
  * conversation montre déjà, et c'est elle que le trader vient chercher.
  *
- * Seuls « Jarvis » et « Assistant IA de TradeVault » sont affichés - aucun
+ * Seuls « Jarvis » et « Assistant IA de TradeVault » sont affichés — aucun
  * nom de fournisseur n'est jamais rendu ici.
  */
 
@@ -51,7 +51,7 @@ export interface JarvisShellProps {
   footer?: ReactNode;
 }
 
-/** Les espaces réellement navigables - ceux que le registre sait rendre. */
+/** Les espaces réellement navigables — ceux que le registre sait rendre. */
 const NAVIGABLE: readonly JarvisWorkspaceId[] = ["conversation", "settings"];
 
 export default function JarvisShell({
@@ -101,7 +101,7 @@ export default function JarvisShell({
     >
       {/* ── La bande de tête : marque, navigation, fermeture ── */}
       <header className="tv-jarvis-bar tv-jarvis-bar-top">
-        {/* Le tiroir des conversations (mobile) - il n'existe que s'il y a une
+        {/* Le tiroir des conversations (mobile) — il n'existe que s'il y a une
             colonne à ouvrir. */}
         {sidebar && (
           <button
@@ -194,7 +194,7 @@ export default function JarvisShell({
                 />
               ) : (
                 <div className="tv-prose flex flex-1 items-center justify-center text-slate-500">
-                  {`${activeWorkspace} - bientôt disponible`}
+                  {`${activeWorkspace} — bientôt disponible`}
                 </div>
               )}
             </Suspense>

@@ -2,7 +2,7 @@ import type { TradingRule, Violation } from "@/domain/ruleCheck";
 
 /**
  * Discipline domain types. The rule shape (TradingRule) is owned by the
- * profile editor and stored in profiles.trading_rules - we reuse it as-is
+ * profile editor and stored in profiles.trading_rules — we reuse it as-is
  * to avoid a competing definition.
  */
 

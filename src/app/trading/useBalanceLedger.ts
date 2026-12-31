@@ -54,7 +54,7 @@ export function useBalancesAtEntry(trades: readonly Trade[]): Map<string, Balanc
   }, [data, trades]);
 }
 
-/** Seulement les soldes VERIFIED - l'entrée des verdicts de règles. */
+/** Seulement les soldes VERIFIED — l'entrée des verdicts de règles. */
 export function useVerifiedBalances(trades: readonly Trade[]): Map<string, number> {
   const { data } = useCashLedger();
   return useMemo(

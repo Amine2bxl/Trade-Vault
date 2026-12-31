@@ -1,5 +1,5 @@
 -- Create the trade-screenshots Storage bucket (used but never defined in SQL).
--- The RLS policies already exist on storage.objects - this creates the bucket
+-- The RLS policies already exist on storage.objects — this creates the bucket
 -- itself so a fresh environment can upload screenshots.
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

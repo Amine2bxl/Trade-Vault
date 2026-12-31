@@ -4,7 +4,7 @@ import { adapterForHost } from "../src/adapters/registry";
 import { emptyTracker, track, type TrackerState } from "../src/detector/tracker";
 
 /**
- * ADAPTATEURS - FIXTURES SYNTHÉTIQUES. Les en-têtes ci-dessous reprennent des
+ * ADAPTATEURS — FIXTURES SYNTHÉTIQUES. Les en-têtes ci-dessous reprennent des
  * noms de colonnes courants des gestionnaires d'ordres (dont ceux, publics, du
  * Paper Trading de TradingView). Ils n'ont PAS été capturés sur les vraies
  * plateformes : ces tests prouvent la lecture par colonnes, pas la

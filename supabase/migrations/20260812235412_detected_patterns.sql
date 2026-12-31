@@ -12,7 +12,7 @@
 --
 -- `evidence` porte aussi `comparisons` : le nombre de tranches examinées pour
 -- aboutir à ce motif. Balayer douze créneaux et remonter le pire n'est pas la
--- même affirmation que comparer deux groupes désignés d'avance - et le lecteur
+-- même affirmation que comparer deux groupes désignés d'avance — et le lecteur
 -- doit pouvoir faire la différence.
 --
 -- ── POURQUOI PAS DE `severity` NI DE `confidence` ──────────────────────────
@@ -53,7 +53,7 @@ alter table public.detected_patterns enable row level security;
 grant select, update on public.detected_patterns to authenticated;
 grant all on public.detected_patterns to service_role;
 
--- Lecture : la sienne. Écriture : le service role uniquement - les motifs
+-- Lecture : la sienne. Écriture : le service role uniquement — les motifs
 -- viennent des moteurs, pas du client, et un client qui pourrait insérer ici
 -- pourrait fabriquer ses propres « constats ».
 drop policy if exists "detected_patterns_select_own" on public.detected_patterns;

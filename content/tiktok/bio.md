@@ -1,4 +1,4 @@
-# TradeVault - Bio TikTok
+# TradeVault — Bio TikTok
 
 > Mis à jour le 2026-11-16. L'ancienne bio annonçait « Gratuit, 30 trades » :
 > c'est faux depuis l'offre actuelle (gratuit pour toujours, 10 nouveaux
@@ -17,6 +17,6 @@
 ## Éléments du profil
 
 - **Nom d'utilisateur** : `@tradevault.be` (celui du site, `src/shared/socials.ts`).
-- **Lien** : `tradevault.be` - sinon en texte dans la bio.
+- **Lien** : `tradevault.be` — sinon en texte dans la bio.
 - **Épinglées** : la vidéo 9:16 gagnante du test A/B, l'affiche 03-challenge,
   l'affiche 06-gratuit.

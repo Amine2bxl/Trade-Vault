@@ -1,5 +1,5 @@
 /**
- * Recalibrage d'échelle de compte - module PUR.
+ * Recalibrage d'échelle de compte — module PUR.
  *
  * ── LE PROBLÈME PRODUIT ────────────────────────────────────────────────────
  * Un trader prend 200 trades sur un compte prop de 25 000 $ en risquant 1 %
@@ -17,8 +17,8 @@
  * conversion en lecture ni en écriture.
  *
  * Traiter le recalibrage comme une lentille permanente produisait deux
- * erreurs : un trade saisi APRÈS le recalibrage était converti lui aussi -
- * alors qu'il a été tradé sur le nouveau capital et ne devait pas bouger - et
+ * erreurs : un trade saisi APRÈS le recalibrage était converti lui aussi —
+ * alors qu'il a été tradé sur le nouveau capital et ne devait pas bouger — et
  * chaque écriture devait faire un aller-retour d'échelle, ce qui fragilisait
  * l'édition et l'import sans rien apporter.
  *
@@ -37,7 +37,7 @@
  * Converti (valeurs monétaires) : `pnl` · `riskAmount` · `mae` · `mfe` ·
  * `slippage` · `fees`.
  *
- * JAMAIS : le `rMultiple`, parce que c'est un RATIO - risquer 250 pour gagner
+ * JAMAIS : le `rMultiple`, parce que c'est un RATIO — risquer 250 pour gagner
  * 500 ou 500 pour gagner 1 000, c'est le même trade : 2R. Et tout le
  * comportemental : erreurs, qualité de setup, confiance, confluences, notes,
  * horaires. « Tu as revenge-tradé 4 fois » reste 4 fois quel que soit le
@@ -45,7 +45,7 @@
  *
  * Le modèle `Trade` porte désormais des prix de marché (`entryPrice`,
  * `exitPrice`, issus d'un import broker) et une `quantity` : ils sont HORS de
- * `CONVERTED_FIELDS`, à dessein, et aucune conversion ne les touche - un stop
+ * `CONVERTED_FIELDS`, à dessein, et aucune conversion ne les touche — un stop
  * à 17 950 ne doit jamais devenir 35 900.
  *
  * ── LE SOLDE SUIT, DONC LES POURCENTAGES NE BOUGENT PAS ────────────────────
@@ -53,14 +53,14 @@
  * Or les moteurs existants expriment déjà leurs grandeurs RELATIVEMENT à ce
  * solde : Risk Guard (`max_risk_pct`), le drawdown % de `quantStats`, la
  * composante risque de l'Edge Score. Numérateur et dénominateur étant
- * multipliés ensemble, ces pourcentages sont invariants - sans qu'un seul
+ * multipliés ensemble, ces pourcentages sont invariants — sans qu'un seul
  * calcul existant soit modifié ou dupliqué.
  *
  * ── RÉVERSIBILITÉ ──────────────────────────────────────────────────────────
  * Chaque trade porte le facteur CUMULÉ qui lui a été appliqué
  * (`calibration_factor`). La valeur d'origine reste donc exactement
  * calculable : `stocké / facteur`. Revenir en arrière, c'est appliquer
- * l'inverse - aucune table de sauvegarde n'est nécessaire.
+ * l'inverse — aucune table de sauvegarde n'est nécessaire.
  */
 
 import type { Trade } from "../types";
@@ -70,7 +70,7 @@ export const IDENTITY_FACTOR = 1;
 
 /** Les seuls champs monétaires du modèle. Liste explicite : un champ ajouté au
  *  modèle ne doit PAS être converti par défaut, il doit être ajouté ici en
- *  conscience - c'est ainsi qu'un futur prix de marché restera protégé. */
+ *  conscience — c'est ainsi qu'un futur prix de marché restera protégé. */
 export const CONVERTED_FIELDS = ["pnl", "riskAmount", "mae", "mfe", "slippage", "fees"] as const;
 
 /** Un facteur est actif dès qu'il s'écarte de 1. */
@@ -107,7 +107,7 @@ export function factorFor(currentBalance: number, targetBalance: number): number
  * appliqué côté SQL (`round(x, 2)` sur des colonnes `numeric`), pour que
  * l'aperçu montré au trader corresponde exactement à ce qui sera écrit.
  */
-/** Un facteur lisible : `2`, `0.5`, `1.25` - jamais `2.00`, qui donne l'air
+/** Un facteur lisible : `2`, `0.5`, `1.25` — jamais `2.00`, qui donne l'air
  *  d'un arrondi. Le `×` reste à l'appelant. */
 export function fmtFactor(factor: number): string {
   return String(Number(factor.toFixed(4)));
@@ -117,7 +117,7 @@ export function roundMoney(n: number): number {
   return Math.round(n * 100) / 100;
 }
 
-/** Convertit un montant, en préservant `null`/`undefined` - « non renseigné »
+/** Convertit un montant, en préservant `null`/`undefined` — « non renseigné »
  *  n'est pas zéro : un MAE absent ne veut pas dire un MAE nul. */
 export function convertMoney<T extends number | null | undefined>(value: T, factor: number): T {
   if (typeof value !== "number" || !Number.isFinite(value)) return value;
@@ -142,7 +142,7 @@ export function convertTrade(trade: Trade, factor: number): Trade {
     slippage: convertMoney(trade.slippage, factor),
     // Les frais sont de l'argent : ils suivent l'échelle comme le P&L dont
     // ils sont déjà déduits. Les PRIX et la QUANTITÉ, eux, sont des faits de
-    // marché - un stop à 18 000 ne devient pas 36 000 parce que le compte
+    // marché — un stop à 18 000 ne devient pas 36 000 parce que le compte
     // double (voir la note en tête de fichier).
     fees: convertMoney(trade.fees, factor),
     // rMultiple et tout le comportemental : INCHANGÉS.
@@ -162,7 +162,7 @@ export interface CalibrationPreviewRow {
   key: PreviewRowKey;
   before: number;
   after: number;
-  /** `money` est converti ; `ratio` et `percent` sont invariants - les montrer
+  /** `money` est converti ; `ratio` et `percent` sont invariants — les montrer
    *  identiques est la meilleure explication de ce que fait l'opération. */
   format: "money" | "ratio" | "percent";
 }
@@ -210,7 +210,7 @@ export function previewCalibration(
 /**
  * Le trade le plus représentatif pour l'aperçu : le plus récent qui porte un
  * risque renseigné. Un trade sans risque ne montrerait ni conversion de risque
- * ni pourcentage - soit l'essentiel de la démonstration.
+ * ni pourcentage — soit l'essentiel de la démonstration.
  */
 export function pickPreviewTrade(trades: readonly Trade[]): Trade | null {
   let best: Trade | null = null;
@@ -228,7 +228,7 @@ export function pickPreviewTrade(trades: readonly Trade[]): Trade | null {
  *
  * Une simulation Monte Carlo (ruine, distribution de drawdown, probabilité
  * d'atteindre une cible) doit tirer dans ces séries et non dans des dollars
- * bruts - sans quoi recalibrer un compte changerait la probabilité de ruine
+ * bruts — sans quoi recalibrer un compte changerait la probabilité de ruine
  * calculée sur le même comportement de trading, ce qui n'a aucun sens.
  */
 export function normalizedReturns(

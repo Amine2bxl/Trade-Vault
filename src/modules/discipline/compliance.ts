@@ -1,14 +1,14 @@
 /**
- * LA CONFORMITÉ AU PLAN - règle par règle, puis un verdict qui ne s'invente pas.
+ * LA CONFORMITÉ AU PLAN — règle par règle, puis un verdict qui ne s'invente pas.
  *
  * Même entrée que la qualité d'exécution (`ExecutionInput`) : le P&L n'y est
  * pas, donc un gain ne rend jamais un trade conforme. Chaque règle du plan
  * reçoit son propre état :
- *   • `respected`      - comparée et tenue ;
- *   • `violated`       - comparée et enfreinte (avec sa preuve : observée ou déclarée) ;
- *   • `unverifiable`   - le plan la pose, mais la donnée manque (ou n'est
+ *   • `respected`      — comparée et tenue ;
+ *   • `violated`       — comparée et enfreinte (avec sa preuve : observée ou déclarée) ;
+ *   • `unverifiable`   — le plan la pose, mais la donnée manque (ou n'est
  *                        qu'une question : sortie avant cible) ;
- *   • `not_applicable` - le plan ne la pose pas.
+ *   • `not_applicable` — le plan ne la pose pas.
  *
  * VERDICT :
  *   • une correction manuelle l'emporte ;
@@ -19,7 +19,7 @@
  *     jamais « respecté » par défaut.
  *
  * Pour chaque écart : la catégorie d'erreur proposée (vocabulaire du journal)
- * et s'il faut demander une explication courte au trader - seulement quand
+ * et s'il faut demander une explication courte au trader — seulement quand
  * l'écart est observé et que rien n'a été déclaré.
  *
  * Module PUR.

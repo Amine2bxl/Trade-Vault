@@ -1,5 +1,5 @@
 /**
- * Chargement différé des pages - et PRÉCHARGEMENT à l'intention.
+ * Chargement différé des pages — et PRÉCHARGEMENT à l'intention.
  *
  * POURQUOI CE MODULE. Chaque page est un chunk séparé (recharts et
  * react-markdown pèsent lourd, les charger toutes au démarrage retarderait le
@@ -10,8 +10,8 @@
  *
  * La solution n'est pas de retirer le squelette, c'est de faire en sorte
  * qu'il n'ait plus lieu d'être : on démarre le téléchargement dès que
- * l'intention est visible - survol à la souris, focus au clavier, premier
- * contact du doigt - soit typiquement 100 à 300 ms avant le clic. Au clic, le
+ * l'intention est visible — survol à la souris, focus au clavier, premier
+ * contact du doigt — soit typiquement 100 à 300 ms avant le clic. Au clic, le
  * module est déjà là et le rendu est immédiat.
  *
  * Chaque chemin de module n'est écrit QU'UNE FOIS ici : les composants
@@ -34,6 +34,7 @@ const loadJarvis = () => import("../features/jarvis/Jarvis");
 const loadProfile = () => import("../features/settings/Profile");
 const loadMissed = () => import("../features/missed/MissedOpportunities");
 const loadNews = () => import("../features/news/EconomicNews");
+const loadSeasonality = () => import("../features/seasonality/Seasonality");
 const loadCalculator = () => import("../features/calculator/LotSizeCalculator");
 const loadSettings = () => import("../features/settings/Settings");
 const loadReports = () => import("../features/reports/Reports");
@@ -41,6 +42,7 @@ const loadGoals = () => import("../features/goals/Goals");
 const loadTradingPlan = () => import("../features/trading-plan/TradingPlan");
 const loadAppearance = () => import("../features/settings/Appearance");
 const loadSubscription = () => import("../features/billing/Subscription");
+const loadInbox = () => import("../features/inbox/Inbox");
 const loadMonteCarlo = () => import("../features/monte-carlo/MonteCarlo");
 const loadBrokers = () => import("../features/brokers/Brokers");
 
@@ -54,6 +56,7 @@ export const Jarvis = lazyPage(loadJarvis);
 export const Profile = lazyPage(loadProfile);
 export const MissedOpportunities = lazyPage(loadMissed);
 export const EconomicNews = lazyPage(loadNews);
+export const Seasonality = lazyPage(loadSeasonality);
 export const LotSizeCalculator = lazyPage(loadCalculator);
 export const Settings = lazyPage(loadSettings);
 export const Reports = lazyPage(loadReports);
@@ -61,6 +64,7 @@ export const Goals = lazyPage(loadGoals);
 export const TradingPlan = lazyPage(loadTradingPlan);
 export const Appearance = lazyPage(loadAppearance);
 export const Subscription = lazyPage(loadSubscription);
+export const Inbox = lazyPage(loadInbox);
 export const MonteCarlo = lazyPage(loadMonteCarlo);
 export const Brokers = lazyPage(loadBrokers);
 
@@ -76,6 +80,7 @@ const LOADERS: Partial<Record<Page, () => Promise<unknown>>> = {
   profile: loadProfile,
   missed: loadMissed,
   news: loadNews,
+  seasonality: loadSeasonality,
   calculator: loadCalculator,
   settings: loadSettings,
   reports: loadReports,
@@ -83,6 +88,7 @@ const LOADERS: Partial<Record<Page, () => Promise<unknown>>> = {
   tradingplan: loadTradingPlan,
   appearance: loadAppearance,
   subscription: loadSubscription,
+  inbox: loadInbox,
   montecarlo: loadMonteCarlo,
   brokers: loadBrokers,
 };
@@ -94,7 +100,7 @@ const started = new Set<Page>();
  *
  * Sans effet de bord visible et volontairement silencieux : un préchargement
  * qui échoue (hors ligne, chunk périmé après déploiement) ne doit surtout pas
- * remonter d'erreur - le chargement normal au clic réessaiera et affichera,
+ * remonter d'erreur — le chargement normal au clic réessaiera et affichera,
  * lui, un vrai message.
  */
 export function preloadPage(page: Page): void {
@@ -112,4 +118,4 @@ export function preloadPage(page: Page): void {
  * précharge PAS tout : cela remettrait au démarrage le coût qu'on vient d'en
  * retirer. Les autres pages restent couvertes par le préchargement au survol.
  */
-export const LIKELY_NEXT_PAGES: Page[] = ["journal", "analytics", "mistakes", "calendar"];
+export const LIKELY_NEXT_PAGES: Page[] = ["journal", "analytics", "inbox", "mistakes", "calendar"];

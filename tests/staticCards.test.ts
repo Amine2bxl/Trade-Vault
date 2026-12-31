@@ -6,8 +6,8 @@ import { readSource, stripComments } from "./helpers/source";
 /**
  * LA RÈGLE DES CARTES STATIQUES, RENDUE VÉRIFIABLE.
  *
- * Une surface qui affiche un libellé, un chiffre et une mention - et qui n'a
- * AUCUNE interaction - est compacte : c'est `Kpi`, la primitive de
+ * Une surface qui affiche un libellé, un chiffre et une mention — et qui n'a
+ * AUCUNE interaction — est compacte : c'est `Kpi`, la primitive de
  * `shared/ui`. Elle n'a pas le rembourrage d'une carte pleine, pas de survol
  * (il n'y a rien à survoler) et pas le rayon d'une carte. Ce qui a le droit de
  * grandir, ce sont les surfaces qui portent une action, un graphe ou une vraie
@@ -16,8 +16,8 @@ import { readSource, stripComments } from "./helpers/source";
  * ── POURQUOI UN TEST, ET PAS SEULEMENT UNE CONVENTION ─────────────────────
  *
  * Parce que la convention a déjà échoué une fois. `Kpi` existait, documentée,
- * et six pages continuaient de redessiner la même case à la main - Journal
- * (`SummaryTile`), Setups manqués (`MissedTile`),
+ * et six pages continuaient de redessiner la même case à la main — Journal
+ * (`SummaryTile`), Setups manqués (`MissedTile`), Simulateur (`Stat`),
  * Calendrier, Saisonnalité (`HighlightCard`), et les deux blocs chiffrés de
  * Jarvis. Chaque copie avait sa propre plaque, son propre rembourrage et sa
  * propre dérive ; deux d'entre elles s'éclaircissaient même au survol, ce qui
@@ -26,7 +26,7 @@ import { readSource, stripComments } from "./helpers/source";
  *
  * Redessiner la case est facile et invisible en revue : c'est une poignée
  * d'utilitaires Tailwind qui ressemblent à ceux d'à côté. Ce test rend le
- * raccourci VISIBLE - une page listée ici qui perdrait `Kpi` échoue, et
+ * raccourci VISIBLE — une page listée ici qui perdrait `Kpi` échoue, et
  * l'auteur doit décider explicitement plutôt que laisser filer.
  */
 
@@ -34,7 +34,7 @@ const APP = resolve(import.meta.dir, "..", "src", "app");
 
 /**
  * Les surfaces qui affichent une rangée de cases statiques. Le jour où l'une
- * d'elles cesse d'en afficher, on retire la ligne - c'est une décision, pas un
+ * d'elles cesse d'en afficher, on retire la ligne — c'est une décision, pas un
  * test à contourner.
  */
 const PORTENT_KPI = [
@@ -45,10 +45,11 @@ const PORTENT_KPI = [
   "features/monte-carlo/MonteCarlo.tsx",
   "features/reports/Reports.tsx",
   "features/seasonality/Seasonality.tsx",
+  "features/simulator/Simulator.tsx",
   /* `features/billing/Subscription.tsx` a quitté cette liste le 2026-11-15 :
      sur demande du propriétaire (« trop de cases »), ses trois cases de faits
      sont devenues une ligne de texte. Elle n'affiche plus de rangée de cases
-     statiques - elle n'en redessine pas non plus à la main. */
+     statiques — elle n'en redessine pas non plus à la main. */
   "features/jarvis/BlockRenderer.tsx",
 ];
 
@@ -78,7 +79,7 @@ describe("les cases statiques passent par la primitive", () => {
 describe("aucune copie locale de la case", () => {
   /**
    * `.tv-kpi` EST la plaque de la case : `var(--tv-plate-1)` + `var(--tv-border)`
-   * + un rayon. Le motif interdit ici est la SIGNATURE de l'ancienne copie -
+   * + un rayon. Le motif interdit ici est la SIGNATURE de l'ancienne copie —
    * `stat-card` accompagné d'un rembourrage serré écrit à la main. C'est ce
    * qu'écrivaient `SummaryTile` et les six cases du Calendrier, et c'est ce
    * qu'un prochain contributeur réécrira s'il ne trouve pas `Kpi`.

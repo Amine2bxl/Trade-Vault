@@ -1,5 +1,5 @@
 /**
- * SOURCE SYNTHÉTIQUE du test de pipeline - n'existe que dans le build
+ * SOURCE SYNTHÉTIQUE du test de pipeline — n'existe que dans le build
  * `--test-adapter=http://localhost:PORT`, jamais dans le build publié.
  *
  * La page de test (`fixture.html`) poste des observations ; ce content script

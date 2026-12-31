@@ -13,7 +13,7 @@ import { generateReportForUser } from "../src/backend/monthly-reports.server";
 import { withFakePostgrest, type Row } from "./helpers/fakePostgrest";
 
 /**
- * PROVENANCE EN BASE (lot 1) - ce qui s'écrit, ce qui se lit, et ce qui se
+ * PROVENANCE EN BASE (lot 1) — ce qui s'écrit, ce qui se lit, et ce qui se
  * passe quand la base n'a pas encore les colonnes.
  */
 
@@ -49,7 +49,7 @@ describe("lecture : une valeur hors liste est inconnue", () => {
 });
 
 describe("base antérieure à la migration", () => {
-  test("reconnaît le refus d'une colonne de provenance - et seulement celui-là", () => {
+  test("reconnaît le refus d'une colonne de provenance — et seulement celui-là", () => {
     expect(
       isMissingProvenanceColumn({
         code: "PGRST204",
@@ -125,7 +125,7 @@ describe("le formulaire du trade", () => {
     expect(p.sourceTimezone).toBe("Europe/Paris");
   });
 
-  test("un risque ressaisi devient celui du trader - et mesure un R une fois relu", () => {
+  test("un risque ressaisi devient celui du trader — et mesure un R une fois relu", () => {
     const p = provenanceAfterEdit(base, { ...base, riskAmount: 80 });
     expect(p.riskSource).toBe("user");
     expect(

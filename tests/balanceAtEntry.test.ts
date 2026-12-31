@@ -10,7 +10,7 @@ import {
 } from "../src/domain/balanceAtEntry";
 
 /**
- * SOLDE AVANT L'ENTRÉE (lot 1) - VERIFIED seulement avec toutes les preuves,
+ * SOLDE AVANT L'ENTRÉE (lot 1) — VERIFIED seulement avec toutes les preuves,
  * PARTIAL quand un montant s'estime sans se prouver, UNKNOWN sinon.
  */
 
@@ -83,7 +83,7 @@ describe("VERIFIED : toutes les preuves, et l'intervalle réconcilié", () => {
 describe("PARTIAL : un montant, jamais un verdict", () => {
   test("snapshot sans le retrait historique : l'écart à la réconciliation l'empêche d'être vérifié", () => {
     // Le retrait de 1 000 $ n'a jamais été saisi : le snapshot suivant ne
-    // se rapproche plus. Le solde estimé (50 300) est FAUX - il le dit.
+    // se rapproche plus. Le solde estimé (50 300) est FAUX — il le dit.
     const b = balanceBeforeEntry(target, ledger({ cash: [] }));
     expect(b.status).toBe("PARTIAL");
     expect(b.balance).toBe(50_300);

@@ -1,15 +1,15 @@
 /**
- * La synchronisation d'une connexion broker - serveur uniquement.
+ * La synchronisation d'une connexion broker — serveur uniquement.
  *
  * Appelée de deux endroits, avec le MÊME code :
  *   • `syncBrokers` (server function) : quand l'app est ouverte, toutes les
- *     minutes environ, avec le client Supabase de l'utilisateur - la RLS
+ *     minutes environ, avec le client Supabase de l'utilisateur — la RLS
  *     s'applique ;
  *   • le cron `/api/cron/broker-sync` : une fois par jour, en service-role,
  *     pour rattraper les journées où l'app n'a pas été ouverte.
  *
  * Le déroulé, dans un ordre qui ne perd ni ne double jamais rien :
- *   1. un jeton valide - renouvelé avant expiration ; expiré, la connexion
+ *   1. un jeton valide — renouvelé avant expiration ; expiré, la connexion
  *      passe « à reconnecter » (TradeVault ne détient aucun mot de passe
  *      qui lui permettrait d'en redemander un) ;
  *   2. les comptes du login (nouveaux comptes enregistrés, rattachés au compte
@@ -26,7 +26,6 @@
  * palier avant (`requireProPlan`, et le filtre du cron ci-dessous).
  */
 
-import { runCronTask, safeError, type CronResult } from "./cron-runner.server";
 import {
   buildRoundTrips,
   legacyExternalId,
@@ -95,7 +94,7 @@ interface SyncCursor {
    * compte du même login a déjà avancé le curseur.
    */
   syncedThrough?: Record<string, string>;
-  /** Fiches de contrat déjà résolues - un contrat ne change pas. */
+  /** Fiches de contrat déjà résolues — un contrat ne change pas. */
   contracts?: Record<string, tv.ContractInfo>;
 }
 
@@ -141,7 +140,7 @@ const RENEW_MARGIN_MS = 10 * 60_000;
  *  1. encore largement valide : tel quel ;
  *  2. proche de l'expiration : renouvelé (`GET /auth/renewaccesstoken`) ;
  *  3. expiré, ou renouvellement refusé : le `refresh_token` OAuth en redonne
- *     un - la connexion survit à une journée sans app ouverte ;
+ *     un — la connexion survit à une journée sans app ouverte ;
  *  4. ni l'un ni l'autre : « à reconnecter ». TradeVault n'a aucun mot de
  *     passe pour se reconnecter à la place du trader, et c'est voulu.
  *
@@ -176,7 +175,7 @@ async function ensureToken(
   }
   if (!result || !result.ok) {
     // Le jeton actuel vit encore (moins de 10 min) : on s'en sert plutôt que
-    // d'échouer - le renouvellement sera retenté au passage suivant.
+    // d'échouer — le renouvellement sera retenté au passage suivant.
     if (current && exp > Date.now()) {
       return { session: newSession(conn.environment, current, hosts) };
     }
@@ -367,7 +366,7 @@ const isPlanLimit = (e: unknown) =>
 
 /**
  * Écrit les trades. Rend ce qui a été inséré ET l'ensemble des `externalId`
- * TRAITÉS - insérés ou déjà présents (doublon ignoré). Un trade refusé pour une
+ * TRAITÉS — insérés ou déjà présents (doublon ignoré). Un trade refusé pour une
  * autre raison n'est pas traité : le curseur ne doit pas passer par-dessus,
  * sinon il serait perdu pour toujours.
  */
@@ -420,7 +419,7 @@ async function insertTrades(
       break;
     } else {
       failed++;
-      console.error("[broker-sync] trade insert failed", safeError(res.error));
+      console.error("[broker-sync] trade insert failed", row.external_id, res.error?.message);
     }
   }
   return { inserted, processed, planLimit, failed };
@@ -445,7 +444,7 @@ function stableJson(v: unknown): string {
  * de frais reçus, tels que Tradovate les a rendus, sous une clé qualifiée
  * (broker, environnement, compte broker, exécution). Rejouer la synchro
  * n'ajoute rien (même clé, même empreinte) ; une exécution CORRIGÉE par le
- * broker (même clé, autre contenu - un fill annulé, par exemple) est classée
+ * broker (même clé, autre contenu — un fill annulé, par exemple) est classée
  * `conflict` par la base au lieu d'écraser l'original. Les frais ont leur
  * propre fait : une API de frais en panne ne fait pas passer l'exécution pour
  * corrigée au passage suivant.
@@ -509,7 +508,7 @@ async function legacyJournaled(
       .select("external_id")
       .eq("user_id", userId)
       .in("external_id", ids.slice(i, i + 100));
-    // Lecture refusée : on ne sait pas, on n'écrit pas (`null`) - le curseur
+    // Lecture refusée : on ne sait pas, on n'écrit pas (`null`) — le curseur
     // ne passe pas par-dessus et le passage suivant réessaiera.
     if (error) {
       console.error("[broker-sync] legacy lookup failed", error.message);
@@ -614,7 +613,7 @@ export async function syncConnection(sb: Sb, conn: ConnectionRow): Promise<SyncO
       );
       // Les frais sont un plus, pas un prérequis : une API de frais
       // indisponible ne bloque pas le journal. Ils restent alors INCONNUS
-      // (`fees: null`, P&L brut) - jamais 0, qui ferait passer le brut pour
+      // (`fees: null`, P&L brut) — jamais 0, qui ferait passer le brut pour
       // un net.
       const feeList = await tvItems<tv.TvFillFee>(
         session,
@@ -693,7 +692,7 @@ export async function syncConnection(sb: Sb, conn: ConnectionRow): Promise<SyncO
     }
   } catch (e) {
     const code = errorFromTradovate(e);
-    console.error("[broker-sync] tradovate", code, safeError(e));
+    console.error("[broker-sync] tradovate", conn.id, code, e instanceof Error ? e.message : e);
     return fail(code);
   }
 
@@ -752,7 +751,7 @@ export function rowToBrokerTrade(r: Record<string, unknown>): Trade {
 export const CONNECTION_COLUMNS =
   "id, user_id, broker, environment, label, status, token_ciphertext, token_expires_at, refresh_token_ciphertext, api_hosts, default_risk, default_account_id, timezone, last_sync_at, sync_cursor";
 
-/** Les colonnes dont dépend le palier - les mêmes que lit `require-pro.ts`. */
+/** Les colonnes dont dépend le palier — les mêmes que lit `require-pro.ts`. */
 export const ENTITLEMENT_COLUMNS =
   "user_id, plan, status, source, trial_ends_at, current_period_end";
 
@@ -774,7 +773,7 @@ function json(body: unknown, status: number): Response {
 /**
  * Une fois par jour, en service-role : chaque connexion active d'un abonné
  * Pro qui n'a pas été synchronisée depuis une heure. Le rattrapage des journées sans app
- * ouverte - l'app, elle, synchronise toute seule pendant qu'elle tourne.
+ * ouverte — l'app, elle, synchronise toute seule pendant qu'elle tourne.
  * Budget de temps borné ; ce qui n'est pas traité l'est au passage suivant.
  */
 /** New York est-il à l'heure d'été à cet instant ? */
@@ -801,19 +800,16 @@ export async function handleBrokerSyncCron(request: Request): Promise<Response> 
   const auth = request.headers.get("authorization");
   if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
 
-  const slot = new URL(request.url).searchParams.get("slot");
-  return runCronTask("broker-sync", ({ dry }) => brokerPass(slot, dry));
-}
+  const { serviceClient } = await import("./billing.server");
+  const sb = serviceClient();
+  if (!sb) return json({ error: "supabase service credentials missing" }, 500);
 
-async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult> {
   // Deux créneaux (heure d'été / d'hiver de New York) pour passer chaque
   // jour juste AVANT la clôture CME de 17:00 ET, que Vercel ne sait pas
   // exprimer en heure locale. Seul le créneau de la saison en cours travaille :
   // l'autre tomberait après la clôture, ou rendrait le premier inutile.
-  if (!cronSlotActive(slot, new Date())) return { skipped: "slot" };
-  const { serviceClient } = await import("./billing.server");
-  const sb = serviceClient();
-  if (!sb) return { error: "supabase service credentials missing" };
+  const slot = new URL(request.url).searchParams.get("slot");
+  if (!cronSlotActive(slot, new Date())) return json({ skipped: "slot" }, 200);
 
   const budgetMs = Number(process.env.CRON_TIME_BUDGET_MS ?? "240000");
   const started = Date.now();
@@ -825,7 +821,7 @@ async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult
     .or(`last_sync_at.is.null,last_sync_at.lt.${staleBefore}`)
     .order("last_sync_at", { ascending: true, nullsFirst: true })
     .limit(200);
-  if (error) return { error: error.message };
+  if (error) return json({ error: error.message }, 500);
 
   // Le palier Pro, vérifié pour TOUS les propriétaires en une requête (pas
   // une par connexion). Un abonnement échu n'est plus synchronisé ; ses
@@ -839,7 +835,7 @@ async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult
       .select(ENTITLEMENT_COLUMNS)
       .in("user_id", owners);
     // Échoue FERMÉ : sans savoir qui paie, on ne synchronise personne.
-    if (subError) return { error: subError.message };
+    if (subError) return json({ error: subError.message }, 500);
     for (const row of (subs ?? []) as (EntitlementRow & { user_id: string })[]) {
       if (brokerSyncAllowed(row)) allowed.add(row.user_id);
     }
@@ -849,15 +845,10 @@ async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult
   let inserted = 0;
   let failed = 0;
   let skipped = 0;
-  let waiting = 0;
   for (const conn of conns) {
     if (Date.now() - started > budgetMs) break;
     if (!allowed.has(conn.user_id)) {
       skipped++;
-      continue;
-    }
-    if (dry) {
-      waiting++;
       continue;
     }
     const res = await syncConnection(sb, conn).catch(() => null);
@@ -865,5 +856,5 @@ async function brokerPass(slot: string | null, dry: boolean): Promise<CronResult
     else synced++;
     inserted += res?.inserted.length ?? 0;
   }
-  return { synced, inserted, failed, notAllowed: skipped, waiting };
+  return json({ synced, inserted, failed, skipped }, 200);
 }

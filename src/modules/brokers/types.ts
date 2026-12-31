@@ -1,11 +1,11 @@
 /**
- * Vocabulaire de la synchronisation broker - indépendant de tout broker.
+ * Vocabulaire de la synchronisation broker — indépendant de tout broker.
  *
  * Un broker livre des EXÉCUTIONS (fills). Le journal, lui, raisonne en
  * TRADES : une position ouverte depuis le plat et refermée jusqu'au plat.
  * Tout ce module sert à passer de l'un à l'autre, de façon déterministe, pour
  * que le même historique d'exécutions donne toujours exactement les mêmes
- * trades - c'est ce qui rend la synchronisation rejouable sans doublons.
+ * trades — c'est ce qui rend la synchronisation rejouable sans doublons.
  */
 
 /** Les brokers branchés. Ajouter un broker = ajouter un identifiant ici, un
@@ -22,7 +22,7 @@ export interface BrokerFill {
   accountId: string;
   /** Contrat exact (échéance comprise). */
   contractId: string;
-  /** Racine du produit (« MNQ », « ES ») - le symbole du journal. */
+  /** Racine du produit (« MNQ », « ES ») — le symbole du journal. */
   symbol: string;
   /** Valeur d'un point de prix pour UN contrat, en monnaie du compte. */
   pointValue: number;
@@ -32,7 +32,7 @@ export interface BrokerFill {
   /** Horodatage ISO 8601 (UTC). */
   time: string;
   /**
-   * Frais de CETTE exécution (commission + frais d'échange…), ≥ 0 - ou `null`
+   * Frais de CETTE exécution (commission + frais d'échange…), ≥ 0 — ou `null`
    * quand le broker ne les a pas fournis (API de frais indisponible, exécution
    * absente de sa réponse). `null` n'est pas 0 : un P&L « net » calculé avec
    * 0 serait un P&L brut présenté comme net.
@@ -67,12 +67,12 @@ export interface RoundTrip {
   /** Somme des frais des exécutions, ou `null` si l'une d'elles est inconnue. */
   fees: number | null;
   /** P&L net = brut − frais : ce que le compte a réellement gagné. `null`
-   *  quand les frais sont inconnus - jamais le brut déguisé en net. */
+   *  quand les frais sont inconnus — jamais le brut déguisé en net. */
   netPnl: number | null;
   fillIds: string[];
 }
 
-/** Un ordre stop vu chez le broker - sert à retrouver le risque initial. */
+/** Un ordre stop vu chez le broker — sert à retrouver le risque initial. */
 export interface BrokerStopOrder {
   accountId: string;
   contractId: string;

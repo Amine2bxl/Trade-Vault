@@ -10,7 +10,7 @@ function play(rules: AccountRules, pnls: number[]) {
   return s;
 }
 
-describe("drawdown STATIQUE - le plancher ne bouge jamais", () => {
+describe("drawdown STATIQUE — le plancher ne bouge jamais", () => {
   const rules: AccountRules = { ...base, maxDrawdown: 2000, drawdownType: "static" };
 
   it("le plancher est fixé au départ, gagner ne le remonte pas", () => {
@@ -42,7 +42,7 @@ describe("drawdown STATIQUE - le plancher ne bouge jamais", () => {
   });
 });
 
-describe("trailing sur trades clôturés - le plancher suit chaque nouveau plus haut", () => {
+describe("trailing sur trades clôturés — le plancher suit chaque nouveau plus haut", () => {
   const rules: AccountRules = { ...base, maxDrawdown: 2000, drawdownType: "trailing" };
 
   it("un gain resserre immédiatement la marge", () => {
@@ -79,7 +79,7 @@ describe("trailing sur trades clôturés - le plancher suit chaque nouveau plus 
   });
 });
 
-describe("trailing EOD - seules les CLÔTURES comptent", () => {
+describe("trailing EOD — seules les CLÔTURES comptent", () => {
   const rules: AccountRules = { ...base, maxDrawdown: 2000, drawdownType: "trailingEod" };
 
   it("un pic atteint puis rendu dans la journée ne resserre PAS la marge", () => {
@@ -100,7 +100,7 @@ describe("trailing EOD - seules les CLÔTURES comptent", () => {
   });
 });
 
-describe("perte journalière - distincte du drawdown", () => {
+describe("perte journalière — distincte du drawdown", () => {
   const rules: AccountRules = { ...base, maxDrawdown: 5000, dailyLossLimit: 1000 };
 
   it("échoue sur la perte du JOUR, bien avant le drawdown total", () => {
@@ -195,7 +195,7 @@ describe("durée maximale", () => {
   });
 });
 
-describe("règles absentes - ne jamais inventer de contrainte", () => {
+describe("règles absentes — ne jamais inventer de contrainte", () => {
   it("sans drawdown configuré, le compte ne peut pas être perdu par drawdown", () => {
     // Supposer une valeur par défaut ferait échouer des trajectoires sur une
     // règle que le trader n'a jamais saisie.
@@ -203,7 +203,7 @@ describe("règles absentes - ne jamais inventer de contrainte", () => {
     expect(s.outcome).toBe("open");
   });
 
-  it("sans objectif, le compte ne valide jamais - c'est un compte personnel", () => {
+  it("sans objectif, le compte ne valide jamais — c'est un compte personnel", () => {
     const s = play({ startingBalance: 50_000, maxDrawdown: 5000 }, [100_000]);
     expect(s.outcome).toBe("open");
   });
@@ -226,7 +226,7 @@ describe("suivi du drawdown", () => {
   });
 });
 
-describe("trailing sur le plus haut LATENT - refusé sans trajectoire de prix", () => {
+describe("trailing sur le plus haut LATENT — refusé sans trajectoire de prix", () => {
   it("le moteur refuse au lieu d'approcher en silence", () => {
     expect(() => initState({ ...base, maxDrawdown: 2000, drawdownType: "trailingLatent" })).toThrow(
       "LATENT_PATH_REQUIRED",
@@ -246,7 +246,7 @@ describe("trailing sur le plus haut LATENT - refusé sans trajectoire de prix", 
     expect(s.balance).toBe(49_600);
     expect(s.outcome).toBe("open");
     // Avec un plus haut LATENT de 52 500, le plancher serait 50 500 : ce même
-    // parcours aurait échoué. Le moteur ne le sait pas - d'où le refus.
+    // parcours aurait échoué. Le moteur ne le sait pas — d'où le refus.
   });
 });
 

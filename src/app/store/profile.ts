@@ -184,7 +184,7 @@ export async function saveJarvisProfile(
 /**
  * Prefill depuis les données déjà connues (Objectifs / Onboarding) : le profil
  * « mémorisé par Jarvis » est pré-rempli avec ce que TradeVault sait déjà
- * (style, faiblesse déclarée, objectif/plan de trading) - l'utilisateur n'a
+ * (style, faiblesse déclarée, objectif/plan de trading) — l'utilisateur n'a
  * pas à tout ressaisir.
  */
 export async function buildJarvisPrefill(
@@ -284,13 +284,13 @@ export async function saveMonthlyTarget(userId: string, pct: number | null): Pro
 // Persists the collected answers and stamps `onboarded_at` so the flow never
 // shows again. `skipped` records that the user bailed with defaults.
 //
-// PHASE 0 - UNE SEULE source de vérité : l'onboarding alimente AUSSI le profil
+// PHASE 0 — UNE SEULE source de vérité : l'onboarding alimente AUSSI le profil
 // Jarvis (style, faiblesse déclarée, objectif) et pose `jarvis_completed_at`.
 // Fini la double collecte : Jarvis connaît le trader dès le jour 1.
 //
 // La fusion Jarvis est BEST-EFFORT (2e requête en try/catch) : si la migration
 // `jarvis_*` n'est pas appliquée, le chemin critique (onboarding_* + gate) ne
-// casse jamais - le profil local de Jarvis reste fonctionnel.
+// casse jamais — le profil local de Jarvis reste fonctionnel.
 export async function saveOnboarding(
   userId: string,
   d: OnboardingData,
@@ -310,7 +310,7 @@ export async function saveOnboarding(
     onboarded_at: now,
   });
 
-  // Fusion profil Jarvis - jamais bloquante (migration absente = ignorée).
+  // Fusion profil Jarvis — jamais bloquante (migration absente = ignorée).
   void updateProfile(userId, {
     ...(opts.firstName?.trim() ? { jarvis_first_name: opts.firstName.trim() } : {}),
     jarvis_style: d.style || null,
@@ -333,21 +333,21 @@ export async function saveOnboarding(
         headers: { authorization: `Bearer ${token}` },
       });
     } catch {
-      // best-effort - the user experience never depends on the email
+      // best-effort — the user experience never depends on the email
     }
   })();
 }
 
-// ── Checklist config (Phase 5 - l'app se souvient) ───────────────────────────
+// ── Checklist config (Phase 5 — l'app se souvient) ───────────────────────────
 // La config de la checklist pré-marché (items, startTime, timeZone) est
 // synchronisée en base (profiles.checklist_config jsonb). BEST-EFFORT : si la
 // colonne n'existe pas (migration non appliquée), le localStorage continue de
-// fonctionner - jamais d'erreur bloquante.
+// fonctionner — jamais d'erreur bloquante.
 //
 // Lecture et écriture passent par `profileRow.ts`, qui construit une requête
 // neuve à chaque appel : jamais de `supabase.from("profiles")` évalué au
-// chargement du module (il créait le client à l'import - écran 500 en
-// navigation privée stricte - et postgrest-js faisait cumuler les filtres
+// chargement du module (il créait le client à l'import — écran 500 en
+// navigation privée stricte — et postgrest-js faisait cumuler les filtres
 // `id=eq.…` de deux comptes dans le même onglet).
 
 /** `true` si la config est en base. Un échec reste silencieux pour le trader
@@ -375,7 +375,7 @@ export async function loadChecklistConfig(userId: string): Promise<unknown> {
 }
 
 // ── Devise globale (stockée sur le profil) ──
-// `select("*")` : la colonne `currency` est récente - le code déployé avant la
+// `select("*")` : la colonne `currency` est récente — le code déployé avant la
 // migration doit continuer de fonctionner (retour à la devise par défaut).
 export async function loadCurrency(userId: string): Promise<CurrencyCode> {
   const row = await loadProfileRow(userId);
