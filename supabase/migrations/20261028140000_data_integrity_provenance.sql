@@ -1,8 +1,8 @@
--- ============ DATA INTEGRITY (lot 1) — PROVENANCE, IMPORTS IDEMPOTENTS, TRÉSORERIE ============
+-- ============ DATA INTEGRITY (lot 1) - PROVENANCE, IMPORTS IDEMPOTENTS, TRÉSORERIE ============
 --
 -- Tout est ADDITIF et rejouable : `if not exists`, contraintes ajoutées une
 -- seule fois, aucune donnée existante réécrite. Un trade antérieur garde des
--- colonnes de provenance NULL, qui veulent dire « inconnu » — jamais une
+-- colonnes de provenance NULL, qui veulent dire « inconnu » - jamais une
 -- valeur devinée après coup.
 --
 -- Cinq blocs :
@@ -64,7 +64,7 @@ begin
   end if;
   -- `user` : saisi ou confirmé par le trader ; `csv` : colonne d'un fichier ;
   -- `broker_stop` : premier stop observé chez le broker ; `broker_default` :
-  -- risque forfaitaire déclaré à la connexion, faute de stop — PAS une mesure.
+  -- risque forfaitaire déclaré à la connexion, faute de stop - PAS une mesure.
   if not exists (select 1 from pg_constraint where conname = 'trades_risk_source_known') then
     alter table public.trades add constraint trades_risk_source_known
       check (risk_source is null or risk_source in ('user', 'csv', 'broker_stop', 'broker_default'));
@@ -90,7 +90,7 @@ create unique index if not exists trades_user_account_import_key_uidx
 -- Un trade SANS compte (historique antérieur aux sous-comptes, ou compte actif
 -- non chargé) échapperait à l'index ci-dessus : NULL n'est égal à rien. Cet
 -- index partiel ferme ce trou. `on_conflict` ne le cible pas : un doublon y
--- est REFUSÉ (23505) au lieu d'être ignoré — l'écriture échoue, visible,
+-- est REFUSÉ (23505) au lieu d'être ignoré - l'écriture échoue, visible,
 -- plutôt que de doubler un trade en silence.
 create unique index if not exists trades_user_no_account_import_key_uidx
   on public.trades (user_id, import_key)
@@ -197,7 +197,7 @@ create trigger raw_ingest_events_classify
   for each row execute function public.raw_ingest_classify();
 
 -- Insert-only, y compris pour le service : un fait reçu ne se réécrit pas.
--- (Les suppressions en cascade — compte supprimé, lot supprimé — restent
+-- (Les suppressions en cascade - compte supprimé, lot supprimé - restent
 -- possibles : aucun déclencheur DELETE, et aucune politique DELETE pour les
 -- utilisateurs.)
 create or replace function public.raw_ingest_immutable()

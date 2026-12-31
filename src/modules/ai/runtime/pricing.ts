@@ -1,5 +1,5 @@
 /**
- * LE COÛT ESTIMÉ D'UNE QUESTION — pour la télémétrie, jamais pour le trader.
+ * LE COÛT ESTIMÉ D'UNE QUESTION - pour la télémétrie, jamais pour le trader.
  *
  * `ai_agent_runs` comptait des tokens mais aucun coût : impossible de savoir
  * combien coûte une question, ni ce que rapporte le routage par niveaux. Ce
@@ -9,7 +9,7 @@
  *  - Claude : grille publique Anthropic (référence de septembre 2026). Les
  *    écritures en cache (TTL 5 min, le seul que l'adaptateur pose) coûtent
  *    1,25 × l'entrée ; les lectures, le tarif « cache » de la table.
- *  - Gemini : prix publics de lancement de la gamme 2.5 — VALEURS DE
+ *  - Gemini : prix publics de lancement de la gamme 2.5 - VALEURS DE
  *    RÉFÉRENCE À RECONFIRMER sur la grille Google en vigueur.
  *  - Les autres (OpenAI, Groq, OpenRouter, modèles gratuits) : inconnus ici ;
  *    le coût est alors `null`, jamais inventé.
@@ -24,17 +24,17 @@
 type Price = [input: number, output: number, cachedInput: number];
 
 const DEFAULT_PRICES: Record<string, Price> = {
-  // Anthropic — grille publique (cache lu ≈ 10 % de l'entrée).
+  // Anthropic - grille publique (cache lu ≈ 10 % de l'entrée).
   "claude-opus-5-5": [4, 20, 0.2],
   "claude-opus-5": [5, 25, 0.5],
-  // Modèle de repli serveur (`fallbacks: "default"`) — le modèle qui a SERVI
+  // Modèle de repli serveur (`fallbacks: "default"`) - le modèle qui a SERVI
   // est celui de la réponse : sans son prix, tout le coût devenait `null`.
   "claude-opus-4-8": [5, 25, 0.5],
   "claude-sonnet-5-5": [2, 10, 0.2],
   "claude-sonnet-5": [2, 10, 0.2],
   "claude-haiku-5-5": [0.1, 0.5, 0.01],
   "claude-haiku-4-5": [1, 5, 0.1],
-  // Gemini 2.5 — prix publics de lancement, à reconfirmer.
+  // Gemini 2.5 - prix publics de lancement, à reconfirmer.
   "gemini-2.5-pro": [1.25, 10, 0.31],
   "gemini-2.5-flash": [0.3, 2.5, 0.075],
   "gemini-2.5-flash-lite": [0.1, 0.4, 0.025],
@@ -57,7 +57,7 @@ function overrides(): Record<string, Price> {
     }
     return out;
   } catch {
-    console.warn("[ai] AI_MODEL_PRICES illisible — table par défaut.");
+    console.warn("[ai] AI_MODEL_PRICES illisible - table par défaut.");
     return {};
   }
 }

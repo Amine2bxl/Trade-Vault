@@ -1,7 +1,7 @@
 import type { CoachInput } from "../../src/modules/ai/agents/coach.agent";
 
 /**
- * Un contexte client COMPLET et réaliste — ce que la Conversation envoie pour
+ * Un contexte client COMPLET et réaliste - ce que la Conversation envoie pour
  * un trader actif : statistiques, 25 trades récents, erreurs, signaux de
  * comportement, objectifs, règles, souvenirs, historique de conversation.
  *

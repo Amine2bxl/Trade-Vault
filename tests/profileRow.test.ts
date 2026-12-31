@@ -11,7 +11,7 @@ import { afterAll, beforeEach, describe, expect, mock, test } from "bun:test";
  *
  * Le piège vérifié ici : l'ÉCHO. Le trader tape dans le plan de trading, une
  * première sauvegarde part, il continue à taper ; l'écho Realtime de la
- * première sauvegarde arrive — il ne doit pas effacer ce qui a été tapé depuis.
+ * première sauvegarde arrive - il ne doit pas effacer ce qui a été tapé depuis.
  */
 
 // ── Client Supabase substitué : compte les lectures, rend la ligne voulue ────
@@ -87,7 +87,7 @@ function emitProfile(next: Record<string, unknown>) {
 const live = await import("../src/app/store/liveSync");
 const profileRow = await import("../src/app/store/profileRow");
 const profile = await import("../src/app/store/profile");
-const { loadTradingRules } = await import("../src/app/trading/tradingRules");
+const { loadTradingRules, saveTradingRules } = await import("../src/app/trading/tradingRules");
 const { loadTradingPlan, saveTradingPlan } = await import("../src/app/trading/tradingPlan");
 
 const BASE = {
@@ -126,7 +126,59 @@ function goOnline() {
   statusCb!("SUBSCRIBED");
 }
 
-describe("profileRow — lecture", () => {
+describe("limites du plan et règles : une seule écriture, une seule valeur", () => {
+  const RULE = { id: "r1", kind: "max_trades_day", value: "1", text: "Un seul", enabled: true };
+  const LIMITS = { stopAfterLosses: "", noNews: false, noRevenge: false };
+
+  test("le désaccord hérité (plan 4, règle 1) se lit comme la règle, sans rien réécrire", async () => {
+    row = {
+      ...BASE,
+      trading_rules: [RULE],
+      trading_plan: { mission: "A", limits: { ...LIMITS, maxTradesPerDay: "4" } },
+    };
+    const plan = await loadTradingPlan("u1");
+    expect(plan.limits.maxTradesPerDay).toBe("1");
+    expect(updates).toEqual([]);
+
+    await saveTradingPlan("u1", { ...plan, mission: "B" }, true);
+    expect(Object.keys(updates[0])).toEqual(["trading_plan"]);
+  });
+
+  test("changer la limite du plan écrit la règle dans la même requête et prévient l'app", async () => {
+    row = { ...BASE, trading_rules: [RULE], trading_plan: {} };
+    const heard: unknown[] = [];
+    const listen = (e: Event) => heard.push((e as CustomEvent).detail);
+    fakeWindow.addEventListener("tv-rules-updated", listen);
+    const plan = await loadTradingPlan("u1");
+    await saveTradingPlan(
+      "u1",
+      { ...plan, limits: { ...plan.limits, maxTradesPerDay: "3" } },
+      true,
+    );
+    fakeWindow.removeEventListener("tv-rules-updated", listen);
+
+    const next = [{ ...RULE, value: "3", text: "Max 3 trades par jour" }];
+    expect(updates).toHaveLength(1);
+    expect(updates[0].trading_rules).toEqual(next);
+    expect(heard).toEqual([next]);
+  });
+
+  test("changer la règle met le plan à jour dans la même requête", async () => {
+    row = {
+      ...BASE,
+      trading_rules: [RULE],
+      trading_plan: { mission: "A", limits: { ...LIMITS, maxTradesPerDay: "4" } },
+    };
+    await saveTradingRules("u1", [{ ...RULE, value: "2" } as never]);
+    expect(updates).toHaveLength(1);
+    expect(updates[0].trading_plan).toEqual({
+      mission: "A",
+      limits: { ...LIMITS, maxTradesPerDay: "2" },
+    });
+  });
+});
+
+describe("profileRow - lecture", () => {
   test("une seule requête pour tous les lecteurs du profil", async () => {
     const [conf, bal, onb, chk, cur, rules, plan, lang, jarvis] = await Promise.all([
       profile.loadConfluences("u1"),
@@ -179,7 +231,7 @@ describe("profileRow — lecture", () => {
   });
 });
 
-describe("profileRow — direct muet", () => {
+describe("profileRow - direct muet", () => {
   test("direct pas en ligne : chaque lecture repart de la base", async () => {
     await profile.loadCurrency("u1");
     row = { ...BASE, currency: "USD" };
@@ -204,7 +256,7 @@ describe("profileRow — direct muet", () => {
   });
 });
 
-describe("profileRow — écho de ses propres écritures", () => {
+describe("profileRow - écho de ses propres écritures", () => {
   test("une écriture en cours n'est pas écrasée par l'écho d'une plus ancienne", async () => {
     await loadTradingPlan("u1");
     const settle = profileRow.beginProfileWrite("u1", { trading_plan: { mission: "B" } });
@@ -225,7 +277,7 @@ describe("profileRow — écho de ses propres écritures", () => {
   });
 });
 
-describe("profileRow — branchement live", () => {
+describe("profileRow - branchement live", () => {
   const unwire = profileRow.wireProfileRowLive();
   afterAll(() => unwire());
 

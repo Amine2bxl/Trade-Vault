@@ -1,9 +1,9 @@
 /**
- * Quels mois méritent un rapport — module PUR.
+ * Quels mois méritent un rapport - module PUR.
  *
  * POURQUOI CE MODULE. La logique « quels mois ont des trades mais pas encore
  * de rapport » existait en double : une fois en ligne dans le backfill après
- * import CSV (`App.tsx`), et nulle part ailleurs — si bien que la page
+ * import CSV (`App.tsx`), et nulle part ailleurs - si bien que la page
  * Rapports ne savait générer QUE le mois précédent. Un trader qui saisit six
  * mois d'historique à la main n'avait donc jamais ses six rapports.
  *
@@ -12,7 +12,7 @@
  * simple mais qui doit répondre pareil partout.
  *
  * RÈGLE MÉTIER : un rapport mensuel n'a de sens que sur un mois TERMINÉ. Le
- * mois en cours est donc exclu — sinon l'utilisateur figerait une photo
+ * mois en cours est donc exclu - sinon l'utilisateur figerait une photo
  * partielle et croirait, un mois plus tard, que c'est le bilan complet.
  */
 
@@ -21,7 +21,7 @@ import { localMonthOf } from "@/shared/calendar-date";
 const MONTH_RE = /^\d{4}-\d{2}$/;
 
 /**
- * Mois courant au format `YYYY-MM`, en date LOCALE — la même base que les
+ * Mois courant au format `YYYY-MM`, en date LOCALE - la même base que les
  * dates de trade, qui sont des dates civiles du trader. En UTC, un trader à
  * Auckland voyait le 1er du mois encore compté dans le mois précédent.
  */
@@ -31,7 +31,7 @@ export function currentMonth(now: Date = new Date()): string {
 
 /**
  * Les mois TERMINÉS qui contiennent au moins un trade, du plus récent au plus
- * ancien — l'ordre d'affichage attendu dans une liste de rapports.
+ * ancien - l'ordre d'affichage attendu dans une liste de rapports.
  */
 export function closedTradeMonths(tradeDates: readonly string[], now: Date = new Date()): string[] {
   const nowMonth = currentMonth(now);
@@ -45,7 +45,7 @@ export function closedTradeMonths(tradeDates: readonly string[], now: Date = new
 
 /**
  * Les mois générables : ils ont des trades, ils sont terminés, et aucun
- * rapport n'existe encore. Du plus récent au plus ancien — on génère d'abord
+ * rapport n'existe encore. Du plus récent au plus ancien - on génère d'abord
  * ce qui intéresse le plus le trader.
  */
 export function missingReportMonths(

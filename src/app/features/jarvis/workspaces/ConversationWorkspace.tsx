@@ -1,21 +1,13 @@
 import { getCurrency } from "@/shared/currency";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  ArrowDown,
-  ArrowUpRight,
-  Eraser,
-  RotateCcw,
-  Square,
-  Volume2,
-  Zap,
-} from "@/shared/ui/icons";
+import { ArrowDown, Eraser, RotateCcw, Square, Volume2, Zap } from "@/shared/ui/icons";
 import { loadOnboarding, type OnboardingData } from "@/app/store";
-import { JarvisMark, JarvisOrb, type JarvisOrbState } from "@/shared/ui";
+import { JarvisMark, type JarvisOrbState } from "@/shared/ui";
+import PromptBar, { type PromptBarModel } from "../PromptBar";
 import Composer from "../Composer";
+import { ChartLineData01Icon, File02Icon, Globe02Icon } from "@hugeicons/core-free-icons";
 import { VoiceBar } from "../components/VoiceBar";
 import { LiveStage } from "../components/LiveStage";
-import { JarvisPresence } from "../components/JarvisPresence";
-import { JarvisNeural } from "@/shared/ui/JarvisNeural";
 import { jarvisMode, useElapsed } from "../neuralMode";
 import {
   getSpeechRecognition,
@@ -31,7 +23,7 @@ import { numericText } from "@/shared/ui/NumericText";
 import TypedAnswer from "../TypedAnswer";
 import { setJarvisActivity } from "../activity";
 import { useJarvisVoice } from "../jarvisVoice";
-import { askCoach } from "@/backend/coach.functions";
+import { askCoach, getJarvisModels } from "@/backend/coach.functions";
 import { extractMemory } from "@/backend/memory.functions";
 import { buildCoachV1Payload, recentTrades, seedProfileMemory } from "../aiContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -51,7 +43,7 @@ import { ADHERENCE_WINDOW_DAYS, computeRuleAdherence } from "@/app/trading/ruleA
 import { useVerifiedBalances } from "@/app/trading/useBalanceLedger";
 import { loadTradingRules, saveTradingRules } from "@/app/trading/tradingRules";
 import { computeBehaviorSignals } from "../behaviorSignals";
-import { computeStats } from "@/domain/tradeCalcs";
+import { useContextQuestions } from "../insights/useDailyFocus";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useEdgeScore } from "@/app/trading/useEdgeScore";
 import { EDGE_WINDOW_DAYS } from "@/domain/edgeScore";
@@ -81,13 +73,35 @@ import type { JarvisWorkspaceProps } from "../workspaces";
 import { todayLocalDate } from "@/shared/calendar-date";
 
 /**
- * ConversationWorkspace — le module CHAT de Jarvis (multi-conversations).
+ * ConversationWorkspace - le module CHAT de Jarvis (multi-conversations).
  *
  * Jarvis est une plateforme ; le chat n'est qu'UN workspace parmi d'autres.
  * Chaque conversation est identifiée par `context.conversationId` et persistée
- * via le ConversationStore. Aucun contenu IA n'est rendu directement — tout
+ * via le ConversationStore. Aucun contenu IA n'est rendu directement - tout
  * passe par `BlockList`.
  */
+
+const JARVIS_SOURCES = [
+  {
+    key: "trades",
+    name: "Mes trades",
+    description: "Le contexte de ton journal",
+    icon: ChartLineData01Icon,
+  },
+  { key: "web", name: "Web", description: "Recherche en direct", icon: Globe02Icon },
+  { key: "notes", name: "Notes", description: "Notes de la conversation", icon: File02Icon },
+];
+
+const JARVIS_COMMANDS = [
+  { key: "briefing", name: "/briefing", description: "Le point du jour : priorité et action" },
+  { key: "risk", name: "/risk", description: "Audit du risque : taille, overtrading" },
+  { key: "discipline", name: "/discipline", description: "La règle que tu enfreins le plus" },
+  { key: "plan", name: "/plan", description: "Un plan de 3 étapes pour la semaine" },
+];
+
+const FALLBACK_MODELS: PromptBarModel[] = [{ key: "auto", name: "Jarvis Auto", tag: "Auto" }];
+const MODEL_STORAGE_KEY = "tv:jarvis:model";
+const JARVIS_EFFORTS = ["Rapide", "Standard", "Approfondi"];
 
 function genId(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
@@ -160,13 +174,13 @@ function isTransient(err: unknown): boolean {
 
 const seededUsers = new Set<string>();
 
-/** Ce que Jarvis recoit d'une simulation — un resume, jamais le moteur. */
+/** Ce que Jarvis recoit d'une simulation - un resume, jamais le moteur. */
 type SimulationSummary = NonNullable<CoachV1Payload["simulation"]>;
 
 export default function ConversationWorkspace({ context, initialPrompt }: JarvisWorkspaceProps) {
   const { t, lang } = useT();
   const { activeAccount, activeId: activeAccountId } = useAccounts();
-  // Contexte d'échelle transmis à Jarvis. `null` — donc bloc absent du prompt —
+  // Contexte d'échelle transmis à Jarvis. `null` - donc bloc absent du prompt -
   // tant que l'historique est à son échelle d'origine.
   const calibration = useMemo(() => {
     if (!activeAccount || !isCalibrated(activeAccount.calibrationScale)) return null;
@@ -180,7 +194,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   const { toast } = useToast();
 
   // Derniere simulation enregistree pour ce compte, rejouee a l'identique
-  // depuis sa graine. Jarvis LIT ce resultat ; il ne simule jamais lui-meme —
+  // depuis sa graine. Jarvis LIT ce resultat ; il ne simule jamais lui-meme -
   // un pourcentage produit par un modele de langage est invente, avec l'aplomb
   // d'un vrai. Reste `undefined` tant qu'aucun scenario n'a ete enregistre, et
   // la consigne du coach est alors de le dire.
@@ -205,7 +219,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
    * La reconnaissance d'intention est volontairement etroite : au moindre
    * doute, `detectWhatIf` rend `null` et on retombe sur le scenario
    * enregistre. Deviner large ferait recevoir au trader un chiffre calcule sur
-   * une intention qu'il n'a pas exprimee — et il le croirait.
+   * une intention qu'il n'a pas exprimee - et il le croirait.
    */
   const simulationFor = useCallback((query: string): SimulationSummary | undefined => {
     const base = baseConfigRef.current;
@@ -277,23 +291,22 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     };
   }, [activeAccount?.id, context.trades, setLastSimulation]);
   const rules = useTradingRules();
-  // Signaux comportementaux — recalculés à partir des trades du contexte, pour
+  // Signaux comportementaux - recalculés à partir des trades du contexte, pour
   // adosser la preuve chiffrée (📊) des réponses à de vraies données.
   const signals = useMemo(() => computeBehaviorSignals(context.trades), [context.trades]);
-  const stats = useMemo(() => computeStats(context.trades), [context.trades]);
   const userId = user?.id ?? context.userId;
-  // Le quota Jarvis du jour dépend du palier — jamais d'un nombre écrit ici.
+  // Le quota Jarvis du jour dépend du palier - jamais d'un nombre écrit ici.
   const { tier } = useSubscription();
   const dailyLimit = jarvisDailyLimit(tier);
-  // Edge Score via le hook PARTAGE avec le tableau de bord — jamais recalcule ici.
+  // Edge Score via le hook PARTAGE avec le tableau de bord - jamais recalcule ici.
   const edge = useEdgeScore(context.trades, userId);
-  // Objectifs mesurés — hook PARTAGÉ avec la page Goals. Le pipeline du coach
+  // Objectifs mesurés - hook PARTAGÉ avec la page Goals. Le pipeline du coach
   // acceptait `goals` depuis le début, mais rien ne les lui envoyait : Jarvis
   // était incapable de relier ses conseils à ce que le trader vise.
   //
   // LE COMPTE ACTIF EST OBLIGATOIRE. Sans lui, `useGoalProgress` ne charge
   // aucun plan (les objectifs sont rattachés à un compte) : `measured` restait
-  // vide et Jarvis ne recevait JAMAIS les objectifs — et l'adhérence ci-dessous
+  // vide et Jarvis ne recevait JAMAIS les objectifs - et l'adhérence ci-dessous
   // était calculée sur un solde de départ à 0 (bug B4). Même appel que la page
   // Objectifs.
   const { measured: measuredGoals, ctx: goalCtx } = useGoalProgress(
@@ -301,7 +314,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     userId,
     activeAccountId,
   );
-  // Tenue des règles — réutilise le vérificateur du moteur de discipline, donc
+  // Tenue des règles - réutilise le vérificateur du moteur de discipline, donc
   // une seule définition de « violer une règle » dans tout le produit.
   const verifiedBalances = useVerifiedBalances(context.trades);
   const adherence = useMemo(
@@ -316,7 +329,50 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     [context.trades, rules, goalCtx.startingBalance, goalCtx.stats.totalPnl, verifiedBalances],
   );
   const conversationId = context.conversationId ?? null;
-  // Intention / réflexion / session — chargées UNE FOIS par jeu de trades
+
+  /* SÉLECTEUR DE MODÈLE : le serveur dit quels modèles gratuits sont réellement
+     joignables (clés configurées côté serveur) ; le choix est gardé par
+     navigateur. « auto » laisse Jarvis choisir selon la difficulté. */
+  const [jarvisModels, setJarvisModels] = useState<PromptBarModel[]>(FALLBACK_MODELS);
+  const [modelChoice, setModelChoice] = useState("auto");
+  const modelChoiceRef = useRef("auto");
+  useEffect(() => {
+    let alive = true;
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(MODEL_STORAGE_KEY);
+    } catch {
+      /* stockage privé */
+    }
+    Promise.resolve(getJarvisModels())
+      .then((res) => {
+        if (!alive) return;
+        const list =
+          Array.isArray(res?.models) && res.models.length > 0 ? res.models : FALLBACK_MODELS;
+        const validStored = stored && list.some((m) => m.key === stored) ? stored : null;
+        const preferred = res?.defaultKey && list.some((m) => m.key === res.defaultKey);
+        const next = validStored ?? (preferred ? res.defaultKey : list[0].key);
+        setJarvisModels(list);
+        setModelChoice(next);
+        modelChoiceRef.current = next;
+      })
+      .catch(() => {
+        /* serveur injoignable : « auto » suffit, la question dira l'erreur */
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  const pickModel = useCallback((key: string) => {
+    setModelChoice(key);
+    modelChoiceRef.current = key;
+    try {
+      localStorage.setItem(MODEL_STORAGE_KEY, key);
+    } catch {
+      /* stockage privé */
+    }
+  }, []);
+  // Intention / réflexion / session - chargées UNE FOIS par jeu de trades
   // (bulk, 2 requêtes) et lues à chaque question. La session et les capteurs
   /// du coach (6I) ne doivent jamais ralentir l'envoi : des refs, pas du state.
   const intentsRef = useRef<Record<string, TradeIntent>>({});
@@ -330,7 +386,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   useEffect(() => {
     if (!userId || context.trades.length === 0) return;
     let active = true;
-    // Les 25 trades les plus RÉCENTS — la même sélection que le bloc d'exemples
+    // Les 25 trades les plus RÉCENTS - la même sélection que le bloc d'exemples
     // (`recentTrades`). `slice(-25)` prenait les plus anciens (bug B1).
     const ids = recentTrades(context.trades).map((t) => t.id);
     void Promise.all([
@@ -373,7 +429,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     () => conversationId ?? null,
   );
   /* Changement de conversation : la nouvelle est lue PENDANT le rendu (état
-     dérivé), pas dans un effet — aucune image ne montre l'ancienne, ni un
+     dérivé), pas dans un effet - aucune image ne montre l'ancienne, ni un
      squelette entre les deux. */
   const [shownFor, setShownFor] = useState<string | null>(conversationId);
   if (shownFor !== conversationId) {
@@ -385,7 +441,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [listening, setListening] = useState(false);
-  // La voix de Jarvis — la même que partout (voir `utils/hostedVoice`).
+  // La voix de Jarvis - la même que partout (voir `utils/hostedVoice`).
   const voice = useJarvisVoice();
   /* LA CONVERSATION VOCALE (voir `voiceConversation.ts`). Le tour est tenu
      ICI, parce que c'est ici que vivent la question et la voix :
@@ -399,7 +455,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     voiceTurnRef.current = next;
     setVoiceTurnState(next);
   }, []);
-  /** La question vocale en attente de réponse — sa réponse sera DITE. */
+  /** La question vocale en attente de réponse - sa réponse sera DITE. */
   const voiceQuestionRef = useRef<string | null>(null);
   /** Réponses déjà lues par le mode vocal : la lecture auto ne les relit pas. */
   const voiceSpokenRef = useRef<Set<string>>(new Set());
@@ -426,7 +482,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   useEffect(() => {
     setJarvisActivity(activity);
   }, [activity]);
-  /* LE MODE DU CŒUR NEURONAL — plus fin que l'état de l'orbe : la réflexion
+  /* LE MODE DU CŒUR NEURONAL - plus fin que l'état de l'orbe : la réflexion
      passe par comprendre, analyser, réfléchir, réviser (voir `neuralMode`). */
   const loadingMs = useElapsed(loading);
   const neuralMode = jarvisMode({
@@ -469,7 +525,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   // Limite gratuite 5/j : la bannière Premium apparaît quand la limite est
   // atteinte, pour inviter à l'upgrade plutôt que de bloquer en silence.
   const [quotaBanner, setQuotaBanner] = useState(false);
-  // La dernière question envoyée — pour « Réessayer » après une panne.
+  // La dernière question envoyée - pour « Réessayer » après une panne.
   const lastQuestionRef = useRef<string>("");
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -492,7 +548,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   // Mémoire persistante chargée UNE fois par utilisateur, hors du chemin de la
   // question : la sélection par intention se fait ensuite en local, à coût nul.
   // Charger au moment de l'envoi ajouterait un aller-retour réseau à CHAQUE
-  // question — la mémoire doit rendre Jarvis plus pertinent, jamais plus lent.
+  // question - la mémoire doit rendre Jarvis plus pertinent, jamais plus lent.
   // Une ref plutôt qu'un state : cette donnée ne déclenche aucun rendu.
   const memoryRef = useRef<MemoryEntry[]>([]);
   const SpeechRecognitionCtor = getSpeechRecognition();
@@ -522,7 +578,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     };
   }, [store, conversationId, draftKey]);
 
-  // Chargement de la mémoire persistante — best-effort et NON bloquant : si la
+  // Chargement de la mémoire persistante - best-effort et NON bloquant : si la
   // lecture échoue ou n'a pas encore abouti, Jarvis répond exactement comme
   // avant (payload sans mémoire). La mémoire enrichit, elle ne conditionne pas.
   useEffect(() => {
@@ -564,7 +620,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   const handleTool = useCallback(
     async (block: JarvisToolBlock) => {
       // Navigation : on réutilise le canal `tv:navigate` déjà écouté par App
-      // (même contrat que la CreditsBar et les notifications) — aucun second
+      // (même contrat que la CreditsBar et les notifications) - aucun second
       // mécanisme de navigation n'est introduit.
       if (block.tool === "openPage") {
         const page = block.targetPage ?? (block.payload?.page as string | undefined);
@@ -600,7 +656,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
         // ── Apprentissage ──────────────────────────────────────────────────
         // La règle elle-même vit dans `profiles` (source de vérité unique, déjà
-        // envoyée au coach) — on ne la duplique PAS. Ce qu'on mémorise est
+        // envoyée au coach) - on ne la duplique PAS. Ce qu'on mémorise est
         // autre chose : le fait que le trader se soit ENGAGÉ, et quand.
         // C'est une décision, elle n'est recalculable depuis aucune donnée, et
         // c'est le signal le plus fort du produit : il permettra à Jarvis de
@@ -642,10 +698,11 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
   const [onboarding, setOnboarding] = useState<OnboardingData | null>(null);
 
-  /* PLUS DE SUGGESTIONS NI DE RELANCES (décision du propriétaire,
-     2026-11-15) : « chaque trader doit pouvoir parler comme il le souhaite ».
-     Des questions écrites d'avance cadraient la conversation ; le champ
-     suffit. */
+  /* TROIS QUESTIONS, SUR LA PAGE VIDE SEULEMENT (D-039, qui remplace la
+     décision du 2026-11-15). Elles viennent des mesures du journal, jamais
+     d'une liste écrite d'avance, et un appui REMPLIT le champ sans envoyer :
+     le trader garde ses mots et son quota. Pas de relance en cours de fil. */
+  const questions = useContextQuestions(context.trades);
   /* La salutation de l'accueil : l'heure LOCALE du trader, son prénom. */
   const greeting = useMemo(() => {
     const h = new Date().getHours();
@@ -701,7 +758,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     [t],
   );
 
-  /* LE RETOUR D'UNE QUESTION — celle-ci ou une posée avant la dernière
+  /* LE RETOUR D'UNE QUESTION - celle-ci ou une posée avant la dernière
      fermeture de la fenêtre. */
   useEffect(() => {
     if (!loaded) return;
@@ -720,7 +777,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
         return;
       }
       setTypingId(msg.id);
-      // Une analyse consommée — comptée APRÈS la réponse.
+      // Une analyse consommée - comptée APRÈS la réponse.
       if (r.fromAi) incrementAiUsage(userId);
       learnFrom(r.question);
     });
@@ -766,16 +823,39 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     });
   };
 
+  /** Les commandes / de la barre de prompt deviennent de vraies questions. */
+  const resolveCommand = useCallback((raw: string) => {
+    const [head, ...rest] = raw.trim().split(/\s+/);
+    const extra = rest.join(" ").trim();
+    const map: Record<string, string> = {
+      "/briefing":
+        "Give me today's briefing: my priority, one strength to keep, and the single action for tomorrow.",
+      "/risk":
+        "Review my risk management from my data: size drift after losses, overtrading, and one rule to fix it.",
+      "/discipline":
+        "Grade my discipline from my rules and mistakes. What is the one rule I break the most, and how do I stop?",
+      "/plan":
+        "Turn my weaknesses into a concrete 3-step trading plan for this week, measurable on Friday.",
+    };
+    const prompt = map[head?.toLowerCase() ?? ""];
+    if (!prompt) return raw.trim();
+    return extra ? `${prompt} Extra context: ${extra}` : raw.trim();
+  }, []);
+
   /** Pose une question. Rend `false` quand rien n'est parti (quota, fil pas
-   *  prêt) — le mode vocal doit le savoir pour ne pas attendre une réponse. */
+   *  prêt) - le mode vocal doit le savoir pour ne pas attendre une réponse. */
   const ask = useCallback(
-    async (q: string, channel: "text" | "voice" = "text"): Promise<boolean> => {
+    async (
+      q: string,
+      channel: "text" | "voice" = "text",
+      selectedModel?: string,
+    ): Promise<boolean> => {
       const query = q.trim();
       // Le fil est créé à l'ouverture (AiAssistant) : on n'envoie pas avant,
       // sinon la question ne serait enregistrée nulle part.
       if (!query || loading || !loaded || (store && !conversationId)) return false;
       // Quota du jour (3 en gratuit, 20 en Pro, aucun en Elite) : au-delà, on
-      // explique et on oriente vers l'offre supérieure — aucune requête n'est
+      // explique et on oriente vers l'offre supérieure - aucune requête n'est
       // envoyée, donc zéro token consommé.
       if (exceedsDailyLimit(userId, dailyLimit)) {
         setQuotaBanner(true);
@@ -800,7 +880,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
       setLoading(true);
       const payload = buildCoachV1Payload({
         trades: context.trades,
-        // Indicateur de tête du tableau de bord — canal DÉDIÉ (avec période et
+        // Indicateur de tête du tableau de bord - canal DÉDIÉ (avec période et
         // sous-scores pour l'interprétation), plus confondu avec les signals.
         edge: {
           score: edge.score,
@@ -813,7 +893,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
             return acc;
           }, {}),
         },
-        // Intentions + réflexions des 25 derniers trades — ce que le trader
+        // Intentions + réflexions des 25 derniers trades - ce que le trader
         // pensait AVANT vs ce qu'il conclut APRÈS (6I). Absents si aucune
         // capture : le bâtiment ne fabrique jamais une intention que l'utilisateur
         // n'a pas saisie.
@@ -865,15 +945,17 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
          pendant l'analyse ne la perd plus. La réponse est remise à la
          conversation affichée si elle écoute, sinon écrite dans la
          conversation stockée. */
+      const chosenModel = selectedModel ?? modelChoiceRef.current;
       const run = async (): Promise<JarvisResult> => {
         const call = () =>
           askCoach({
             data: {
               ...payload,
               // La question ENTIÈRE (bornée à la limite du serveur) : elle
-              // était coupée à 500 caractères, et sa fin — souvent la vraie
-              // question — n'arrivait jamais à Jarvis.
+              // était coupée à 500 caractères, et sa fin - souvent la vraie
+              // question - n'arrivait jamais à Jarvis.
               question: query.slice(0, AI_LIMITS.question),
+              ...(chosenModel && chosenModel !== "auto" ? { model: chosenModel } : {}),
               channel,
               accountId,
               currency: getCurrency(),
@@ -887,13 +969,13 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
           res = await call();
         } catch (firstErr) {
           // Une erreur 4xx (quota, validation, session) ne se résout pas avec un
-          // retry — on ne double pas la consommation de quota.
+          // retry - on ne double pas la consommation de quota.
           if (!isTransient(firstErr)) throw firstErr;
           console.warn("[coach] first attempt failed, retrying", firstErr);
           await new Promise((r) => setTimeout(r, 400));
           res = await call();
         }
-        // Le serveur dit d'où vient la réponse — on ne le devine pas. Sans
+        // Le serveur dit d'où vient la réponse - on ne le devine pas. Sans
         // l'IA, ce n'est pas une réponse : c'est une erreur, et elle se dit.
         if (res.source !== "ai") {
           throw new CoachUnavailableError(
@@ -935,7 +1017,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
       signals,
       activeAccountId,
       // Tout ce que la question emporte : sans eux, `ask` gardait une version
-      // figée — un Edge Score calculé avant le chargement du solde et du plan,
+      // figée - un Edge Score calculé avant le chargement du solde et du plan,
       // des objectifs vides, la limite gratuite d'un compte Pro.
       edge,
       measuredGoals,
@@ -974,22 +1056,48 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     }
   }, [initialPrompt, ask, loaded, store, conversationId]);
 
+  /* LA DICTÉE EN GRAINS : résultats provisoires ET finaux, en continu, pour
+     que chaque mot sorte du monticule au moment où il est entendu
+     (`VoiceMound`). Le texte ne rejoint le champ qu'à la fin de la prise -
+     relu et corrigé avant l'envoi, jamais envoyé tout seul. */
+  const [heard, setHeard] = useState("");
+  const [dictationClosing, setDictationClosing] = useState(false);
+  const heardRef = useRef("");
   const toggleMic = useCallback(() => {
     if (!SpeechRecognitionCtor) return;
     if (listening) {
+      setDictationClosing(true);
       recognitionRef.current?.stop();
       return;
     }
     const recognition: SpeechRecognitionLike = new SpeechRecognitionCtor();
     recognition.lang = speechLangTag(lang);
-    recognition.interimResults = false;
-    recognition.continuous = false;
+    recognition.interimResults = true;
+    recognition.continuous = true;
+    heardRef.current = "";
+    setHeard("");
+    setDictationClosing(false);
     recognition.onresult = (e) => {
-      const transcript = e.results?.[0]?.[0]?.transcript;
-      if (transcript) setQuestion((prev) => (prev ? `${prev} ${transcript}` : transcript));
+      const parts: string[] = [];
+      for (let i = 0; i < e.results.length; i++) {
+        const part = e.results[i]?.[0]?.transcript?.trim();
+        if (part) parts.push(part);
+      }
+      heardRef.current = parts.join(" ");
+      setHeard(heardRef.current);
     };
-    recognition.onend = () => setListening(false);
-    recognition.onerror = () => setListening(false);
+    // `onerror` puis `onend` peuvent tomber tous les deux : la seconde fois,
+    // la prise est déjà versée et vidée - rien n'est ajouté deux fois.
+    const finish = () => {
+      const said = heardRef.current.trim();
+      heardRef.current = "";
+      if (said) setQuestion((prev) => (prev ? `${prev} ${said}` : said));
+      setHeard("");
+      setDictationClosing(false);
+      setListening(false);
+    };
+    recognition.onend = finish;
+    recognition.onerror = finish;
     recognitionRef.current = recognition;
     setListening(true);
     recognition.start();
@@ -1046,7 +1154,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
     talkStart();
   }, [talkStart, stopVoice, setVoiceTurn]);
 
-  /* LA RÉPONSE À UNE QUESTION VOCALE SE DIT, tout de suite — pas après
+  /* LA RÉPONSE À UNE QUESTION VOCALE SE DIT, tout de suite - pas après
      l'animation d'écriture. Une erreur ferme le mode : relancer le micro sur
      un service en panne ferait une boucle. */
   useEffect(() => {
@@ -1111,7 +1219,7 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   useEffect(() => endVoice, [context.conversationId, endVoice]);
 
   /* Le sous-titre de la scène live : ce que le trader dit pendant qu'il parle,
-     puis la dernière réponse de Jarvis — celle que la voix est en train de dire. */
+     puis la dernière réponse de Jarvis - celle que la voix est en train de dire. */
   const lastAnswer = [...messages].reverse().find((m) => m.role === "assistant");
   const liveSubtitle =
     voiceTurn === "listening"
@@ -1134,68 +1242,73 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
   };
 
   return (
-    <div className="jarvis-conversation relative flex flex-col flex-1 min-h-0">
-      {/* LA BANDE D'OUTILS N'EXISTE QUE QUAND ELLE PORTE QUELQUE CHOSE.
+    <div className="jarvis-conversation relative flex flex-1 min-h-0 gap-4">
+      {/* UN SEUL CORPS (D-024) : la scène de la page Jarvis porte le buste en
+          particules, sur ordinateur comme sur téléphone. La colonne de gauche
+          et la copie mobile en montaient deux de plus - trois contextes WebGL
+          pour la même silhouette. */}
+      <div className="flex flex-col flex-1 min-h-0">
+        {/* LA BANDE D'OUTILS N'EXISTE QUE QUAND ELLE PORTE QUELQUE CHOSE.
           Elle occupait une hauteur pleine pour afficher le mot
-          « Conversation » — un titre qui répète ce que la page est déjà, sur
+          « Conversation » - un titre qui répète ce que la page est déjà, sur
           une bande qui prenait la place du dialogue. Il ne reste que le bouton
           « effacer », et seulement quand il y a quelque chose à effacer. */}
-      {messages.length > 0 && (
-        <div className="jarvis-tools">
-          <button
-            onClick={clearChat}
-            aria-label={t("assistant.clear")}
-            title={t("assistant.clear")}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
-          >
-            <Eraser className="h-4 w-4" />
-          </button>
-        </div>
-      )}
+        {messages.length > 0 && (
+          <div className="jarvis-tools">
+            <button
+              onClick={clearChat}
+              aria-label={t("assistant.clear")}
+              title={t("assistant.clear")}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-red-500/10 hover:text-red-400"
+            >
+              <Eraser className="h-4 w-4" />
+            </button>
+          </div>
+        )}
 
-      {/* Messages — rendus UNIQUEMENT via les blocs */}
-      {/* `aria-live="polite"` : les réponses arrivent de façon asynchrone. Sans
+        {/* Messages - rendus UNIQUEMENT via les blocs */}
+        {/* `aria-live="polite"` : les réponses arrivent de façon asynchrone. Sans
           région live, une réponse de Jarvis n'existe tout simplement PAS pour un
-          lecteur d'écran — l'utilisateur envoie sa question et n'apprend jamais
+          lecteur d'écran - l'utilisateur envoie sa question et n'apprend jamais
           qu'on lui a répondu. `polite` et non `assertive` pour ne pas couper la
           lecture en cours ; `relevant="additions"` pour n'annoncer que les
           nouveaux messages, pas le re-rendu de tout le fil. */}
-      <div
-        ref={scrollRef}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-          followRef.current = near;
-          setShowLatest(!near);
-        }}
-        /* `grid place-items-center` UNIQUEMENT sur la conversation vide : le
+        <div
+          ref={scrollRef}
+          onScroll={(e) => {
+            const el = e.currentTarget;
+            const near = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+            followRef.current = near;
+            setShowLatest(!near);
+          }}
+          /* `grid place-items-center` UNIQUEMENT sur la conversation vide : le
            bloc d'accueil se pose alors au milieu du panneau au lieu de
            s'accrocher au coin haut-gauche. Dès qu'il y a des messages, on
-           repasse en flux normal — un fil de discussion se lit du haut. */
-        className={cn(
-          messages.length === 0 && loaded
-            ? "jarvis-thread jarvis-thread-empty grid flex-1 place-items-center overflow-y-auto"
-            : "jarvis-thread flex-1 overflow-y-auto",
-          // En mode vocal, la scène « live » prend la place du fil, qui
-          // continue de s'écrire derrière.
-          !neuralInThread && "hidden",
-        )}
-        aria-live="polite"
-        aria-relevant="additions"
-        aria-busy={loading || typingId !== null}
-      >
-        {!loaded ? (
-          /* Plus de squelette : la conversation est lue de façon synchrone,
+           repasse en flux normal - un fil de discussion se lit du haut. */
+          className={cn(
+            messages.length === 0 && loaded
+              ? "jarvis-thread jarvis-thread-empty grid flex-1 place-items-center overflow-y-auto"
+              : "jarvis-thread flex-1 overflow-y-auto",
+            // En mode vocal, la scène « live » prend la place du fil, qui
+            // continue de s'écrire derrière.
+            !neuralInThread && "hidden",
+          )}
+          aria-live="polite"
+          aria-relevant="additions"
+          aria-busy={loading || typingId !== null}
+        >
+          {!loaded ? (
+            /* Plus de squelette : la conversation est lue de façon synchrone,
              ce cas ne dure jamais plus d'une image. */
-          <div aria-busy="true" />
-        ) : messages.length === 0 ? (
-          /* ── L'ACCUEIL DE LA CONVERSATION ──
+            <div aria-busy="true" />
+          ) : messages.length === 0 ? (
+            /* ── L'ACCUEIL DE LA CONVERSATION ──
              ══ CE QUI LE RENDAIT PAUVRE ══
 
                • L'IDENTITÉ ÉTAIT DITE DEUX FOIS. La barre de tête affiche
                  déjà « Jarvis · un coach qui a lu tes trades et dit quoi
                  corriger demain ». Le panneau reposait en dessous l'avatar,
-                 le nom, et « Ton copilote IA de trading » — la même chose,
+                 le nom, et « Ton copilote IA de trading » - la même chose,
                  en moins précis, à 40px d'écart. Le commentaire en tête de
                  `Jarvis.tsx` déclarait ce défaut corrigé ; il ne l'était que
                  d'un côté.
@@ -1208,199 +1321,232 @@ export default function ConversationWorkspace({ context, initialPrompt }: Jarvis
 
              Un seul bloc, CENTRÉ dans le panneau (c'est le `grid
              place-items-center` du conteneur quand la conversation est
-             vide). Pas de second avatar : l'invitation, puis les questions.
-             Les questions sont les vraies — `buildSuggestions` les tire des
-             motifs mesurés sur les trades du trader, pas d'une liste écrite
-             d'avance — donc elles méritent d'être l'objet principal de
-             l'écran plutôt qu'une note de bas de bloc. */
-          <div className="jarvis-accueil animate-fade-in-up">
-            {/* L'orbe : Jarvis est là, et elle s'anime dès qu'il écoute. */}
-            {neuralInThread ? (
-              <JarvisNeural
-                mode={neuralMode}
-                className="jarvis-accueil-core"
-                fallback={<JarvisOrb state={activity} size={84} />}
-              />
-            ) : (
-              <JarvisOrb state={activity} size={84} className="mx-auto mb-6" />
-            )}
-            {/* À LA CLAUDE : une salutation, au nom du trader, puis une phrase.
-                Les questions descendent SOUS le compositeur — on lit, on écrit,
-                ou on choisit : dans cet ordre. */}
-            <h2 className="jarvis-accueil-greeting">{greeting}</h2>
-            <p className="jarvis-accueil-invite">{t("assistant.empty")}</p>
-          </div>
-        ) : (
-          messages.map((m) =>
-            m.role === "user" ? (
-              /* L'utilisateur garde la bulle : l'asymétrie devient le repère de
+             vide). Pas de second avatar : l'invitation, puis les questions
+             tirées des trades (`contextQuestions`). */
+            <div className="jarvis-accueil animate-fade-in-up">
+              {/* Une salutation au nom du trader, une phrase, des questions. */}
+              <h2 className="jarvis-accueil-greeting">{greeting}</h2>
+              <p className="jarvis-accueil-invite">{t("assistant.empty")}</p>
+              {questions.length > 0 && (
+                <div className="jarvis-questions" role="group" aria-label={t("focus.questions")}>
+                  {questions.map((q) => (
+                    <button
+                      key={q}
+                      type="button"
+                      onClick={(e) => {
+                        setQuestion(q);
+                        e.currentTarget
+                          .closest(".jarvis-conversation")
+                          ?.querySelector<HTMLElement>(".prompt-bar__input")
+                          ?.focus();
+                      }}
+                    >
+                      {q}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            messages.map((m) =>
+              m.role === "user" ? (
+                /* L'utilisateur garde la bulle : l'asymétrie devient le repère de
                  tour, sans enfermer le contenu analytique de Jarvis. */
-              <div key={m.id} className="jarvis-user-turn flex justify-end">
-                {/* LA BULLE N'EST PLUS VERTE. Chaque question du trader
+                <div key={m.id} className="jarvis-user-turn flex justify-end">
+                  {/* LA BULLE N'EST PLUS VERTE. Chaque question du trader
                     s'affichait en vert plein : dans une conversation de dix
                     messages, la couleur d'action du produit se retrouvait
                     répétée cinq fois, et elle ne désignait plus rien. La bulle
-                    est une plaque neutre — l'asymétrie suffit à dire qui
+                    est une plaque neutre - l'asymétrie suffit à dire qui
                     parle, et le vert reste à Jarvis et aux boutons. */}
-                <div className="jarvis-bubble-user max-w-[85%] whitespace-pre-wrap">
-                  {numericText(textOf(m) || "")}
-                </div>
-              </div>
-            ) : (
-              /* Jarvis : CANVAS pleine largeur. Plus de bulle autour des cartes
-                 — fin des cartes-dans-une-carte, les blocs respirent enfin. */
-              <div key={m.id} className="jarvis-turn animate-fade-in-up" data-message-id={m.id}>
-                <div className="mb-2.5 flex items-center gap-2">
-                  {/* L'identité du tour reste légère : le cœur animé vit
-                      dans la présence centrale, au-dessus du fil. */}
-                  <span className="jarvis-avatar">
-                    <JarvisMark className="h-4 w-4" />
-                  </span>
-                  <span className="tv-label text-[var(--tv-highlight)]">
-                    {t("assistant.title")}
-                  </span>
-                </div>
-                {m.role === "assistant" && typingId === m.id ? (
-                  <TypedAnswer
-                    content={textOf(m)}
-                    onProgress={() => {
-                      const el = scrollRef.current;
-                      if (el && followRef.current) el.scrollTop = el.scrollHeight;
-                    }}
-                    onDone={() => {
-                      setTypingId(null);
-                      // Réglage « lire les réponses » : la voix part quand le
-                      // texte a fini de s'écrire, jamais par-dessus.
-                      if (readAutoSpeak() && !voiceSpokenRef.current.has(m.id)) readAloud(m);
-                    }}
-                  />
-                ) : m.role === "assistant" ? (
-                  <BlockList blocks={m.blocks} onTool={handleTool} />
-                ) : (
-                  <div className="jarvis-error">
-                    <span className="min-w-0 flex-1">{textOf(m) || ""}</span>
-                    {m.id === messages[messages.length - 1]?.id && lastQuestionRef.current && (
-                      <button type="button" onClick={retry} className="jarvis-error-retry">
-                        <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                        {t("ai.retry")}
-                      </button>
-                    )}
+                  <div className="jarvis-bubble-user max-w-[85%] whitespace-pre-wrap">
+                    {numericText(textOf(m) || "")}
                   </div>
-                )}
-                {m.role === "assistant" && typingId !== m.id && (
-                  <ResponseActions text={responseTextOf(m)}>
-                    {m.role === "assistant" && typingId !== m.id && spokenOf(m) && (
-                      <button
-                        type="button"
-                        onClick={() => readAloud(m)}
-                        className="jarvis-listen"
-                        aria-pressed={readingId === m.id}
-                      >
-                        {readingId === m.id ? (
-                          <Square className="h-3 w-3" aria-hidden />
-                        ) : (
-                          <Volume2 className="h-3.5 w-3.5" aria-hidden />
-                        )}
-                        {readingId === m.id ? t("jarvis.stopListening") : t("jarvis.listen")}
-                      </button>
-                    )}
-                  </ResponseActions>
-                )}
-              </div>
-            ),
-          )
-        )}
-      </div>
+                </div>
+              ) : (
+                /* Jarvis : CANVAS pleine largeur. Plus de bulle autour des cartes
+                 - fin des cartes-dans-une-carte, les blocs respirent enfin. */
+                <div key={m.id} className="jarvis-turn animate-fade-in-up" data-message-id={m.id}>
+                  <div className="mb-2.5 flex items-center gap-2">
+                    {/* L'identité du tour reste légère : le cœur animé vit
+                      dans la présence centrale, au-dessus du fil. */}
+                    <span className="jarvis-avatar">
+                      <JarvisMark className="h-4 w-4" />
+                    </span>
+                    <span className="tv-label text-[var(--tv-highlight)]">
+                      {t("assistant.title")}
+                    </span>
+                  </div>
+                  {m.role === "assistant" && typingId === m.id ? (
+                    <TypedAnswer
+                      content={textOf(m)}
+                      onProgress={() => {
+                        const el = scrollRef.current;
+                        if (el && followRef.current) el.scrollTop = el.scrollHeight;
+                      }}
+                      onDone={() => {
+                        setTypingId(null);
+                        // Réglage « lire les réponses » : la voix part quand le
+                        // texte a fini de s'écrire, jamais par-dessus.
+                        if (readAutoSpeak() && !voiceSpokenRef.current.has(m.id)) readAloud(m);
+                      }}
+                    />
+                  ) : m.role === "assistant" ? (
+                    <BlockList blocks={m.blocks} onTool={handleTool} />
+                  ) : (
+                    <div className="jarvis-error">
+                      <span className="min-w-0 flex-1">{textOf(m) || ""}</span>
+                      {m.id === messages[messages.length - 1]?.id && lastQuestionRef.current && (
+                        <button type="button" onClick={retry} className="jarvis-error-retry">
+                          <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                          {t("ai.retry")}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  {m.role === "assistant" && typingId !== m.id && (
+                    <ResponseActions text={responseTextOf(m)}>
+                      {m.role === "assistant" && typingId !== m.id && spokenOf(m) && (
+                        <button
+                          type="button"
+                          onClick={() => readAloud(m)}
+                          className="jarvis-listen"
+                          aria-pressed={readingId === m.id}
+                        >
+                          {readingId === m.id ? (
+                            <Square className="h-3 w-3" aria-hidden />
+                          ) : (
+                            <Volume2 className="h-3.5 w-3.5" aria-hidden />
+                          )}
+                          {readingId === m.id ? t("jarvis.stopListening") : t("jarvis.listen")}
+                        </button>
+                      )}
+                    </ResponseActions>
+                  )}
+                </div>
+              ),
+            )
+          )}
+        </div>
 
-      {!neuralInThread && (
-        <LiveStage
-          mode={neuralMode}
-          subtitle={liveSubtitle}
-          loading={loading}
-          elapsedMs={loadingMs}
-        />
-      )}
-
-      {showLatest && neuralInThread && (
-        <button type="button" className="jarvis-latest" onClick={scrollToLatest}>
-          <ArrowDown className="h-3.5 w-3.5" />
-          {t("jarvis.latest")}
-        </button>
-      )}
-      {/* Saisie */}
-      <div className="jarvis-composer-dock shrink-0">
-        {/* LE CŒUR VIT SUR LE CHAMP DE SAISIE, PAS AU-DESSUS DU FIL.
-            Centré au-dessus de la conversation, il prenait ~300px en
-            permanence et repoussait la discussion. Une ligne de 44px suffit
-            à dire que Jarvis est là, ce qu'il fait, et où il en est — et le
-            bouton « afficher la réponse » y prend la place de l'ancienne
-            barre de rédaction : un seul endroit pour l'état de Jarvis. */}
-        {neuralInThread && loaded && messages.length > 0 ? (
-          <JarvisPresence
-            compact
+        {!neuralInThread && (
+          <LiveStage
             mode={neuralMode}
+            subtitle={liveSubtitle}
             loading={loading}
             elapsedMs={loadingMs}
-            action={typingId ? showFullButton : undefined}
           />
-        ) : (
-          typingId && (
+        )}
+
+        {showLatest && neuralInThread && (
+          <button type="button" className="jarvis-latest" onClick={scrollToLatest}>
+            <ArrowDown className="h-3.5 w-3.5" />
+            {t("jarvis.latest")}
+          </button>
+        )}
+        {/* Saisie */}
+        <div className="jarvis-composer-dock shrink-0">
+          {/* LE CŒUR VIT SUR LE CHAMP DE SAISIE, PAS AU-DESSUS DU FIL.
+            Centré au-dessus de la conversation, il prenait ~300px en
+            permanence et repoussait la discussion. Une ligne de 44px suffit
+            à dire que Jarvis est là, ce qu'il fait, et où il en est - et le
+            bouton « afficher la réponse » y prend la place de l'ancienne
+            barre de rédaction : un seul endroit pour l'état de Jarvis. */}
+          {typingId && (
             <div className="jarvis-generation-controls">
               <span role="status">{t("jarvis.generating")}</span>
               {showFullButton}
             </div>
-          )
-        )}
+          )}
 
-        {(quotaBanner || exceedsDailyLimit(userId, dailyLimit)) && (
-          /* La limite du jour : le message et l'offre dépendent du palier —
+          {(quotaBanner || exceedsDailyLimit(userId, dailyLimit)) && (
+            /* La limite du jour : le message et l'offre dépendent du palier -
              un abonné Pro ne se voit jamais proposer « Pro ». */
-          <div className="jarvis-quota mb-2.5">
-            <Zap className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[13px] font-semibold leading-snug text-amber-200">
-                {tier === "free" ? t("credits.exhausted") : t("credits.exhaustedPro")}
-              </p>
-              <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
-                {tier === "free" ? t("credits.freePitch") : t("credits.exhaustedBody")}
-              </p>
+            <div className="jarvis-quota mb-2.5">
+              <Zap className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] font-semibold leading-snug text-amber-200">
+                  {tier === "free" ? t("credits.exhausted") : t("credits.exhaustedPro")}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-slate-400">
+                  {tier === "free" ? t("credits.freePitch") : t("credits.exhaustedBody")}
+                </p>
+              </div>
+              <button
+                onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
+                className="jarvis-upgrade jarvis-upgrade-hot shrink-0"
+              >
+                {tier === "free" ? t("credits.upgrade") : t("credits.upgradePro")}
+              </button>
             </div>
-            <button
-              onClick={() => window.dispatchEvent(new CustomEvent("tv:upgrade"))}
-              className="jarvis-upgrade jarvis-upgrade-hot shrink-0"
-            >
-              {tier === "free" ? t("credits.upgrade") : t("credits.upgradePro")}
-            </button>
-          </div>
-        )}
-        {/* LE MICRO ET LE CHAMP NE FONT PLUS DEUX BLOCS. Le micro vivait à
+          )}
+          {/* LE MICRO ET LE CHAMP NE FONT PLUS DEUX BLOCS. Le micro vivait à
             GAUCHE du champ, dans sa propre boîte, et le champ avait en plus un
             bouton qui faisait tourner un placeholder animé : trois contrôles
             sur une ligne pour écrire une phrase. Tout est dans le compositeur
-            maintenant, à sa place — micro à gauche, envoi à droite. */}
-        {voiceTurn !== "off" ? (
-          <VoiceBar
-            state={voiceOrbState}
-            interim={talkInterim}
-            onOrb={onVoiceOrb}
-            onEnd={endVoice}
-          />
-        ) : (
-          <Composer
-            value={question}
-            onChange={setQuestion}
-            onSubmit={() => {
-              followRef.current = true;
-              setShowLatest(false);
-              void ask(question);
-            }}
-            disabled={loading}
-            listening={listening}
-            onMic={toggleMic}
-            micAvailable={!!SpeechRecognitionCtor}
-            onVoice={talk.supported ? startVoice : undefined}
-          />
-        )}
+            maintenant, à sa place - micro à gauche, envoi à droite. */}
+          {voiceTurn !== "off" ? (
+            <VoiceBar
+              state={voiceOrbState}
+              interim={talkInterim}
+              onOrb={onVoiceOrb}
+              onEnd={endVoice}
+            />
+          ) : listening ? (
+            /* La dictée garde son design : le monticule de voix et les lettres
+               blanches qui apparaissent une par une pendant qu'on parle. */
+            <Composer
+              value={question}
+              onChange={setQuestion}
+              onSubmit={() => {
+                followRef.current = true;
+                setShowLatest(false);
+                void ask(resolveCommand(question));
+              }}
+              disabled={loading}
+              listening={listening}
+              heard={heard}
+              closing={dictationClosing}
+              onMic={toggleMic}
+              micAvailable={!!SpeechRecognitionCtor}
+            />
+          ) : (
+            <PromptBar
+              placeholder={t("jarvis.composerPlaceholder")}
+              value={question}
+              onValueChange={setQuestion}
+              sources={JARVIS_SOURCES}
+              commands={JARVIS_COMMANDS}
+              models={jarvisModels}
+              defaultModel={modelChoice}
+              onModelChange={pickModel}
+              efforts={JARVIS_EFFORTS}
+              busy={loading}
+              onSend={(text, meta) => {
+                followRef.current = true;
+                setShowLatest(false);
+                const chosen = meta?.model?.key ?? modelChoiceRef.current;
+                void ask(resolveCommand(text), "text", chosen);
+              }}
+              onDictate={
+                SpeechRecognitionCtor
+                  ? () => {
+                      toggleMic();
+                      return "";
+                    }
+                  : undefined
+              }
+              background="var(--tv-plate-0)"
+              color="#f4f5f6"
+              menuBackground="var(--tv-plate-1)"
+              sparkColor="#d7dde5"
+              sparkBoost={1}
+              width={860}
+              radius={22}
+              maxRows={5}
+            />
+          )}
+        </div>
       </div>
     </div>
   );

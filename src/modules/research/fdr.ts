@@ -1,5 +1,5 @@
 /**
- * TESTS MULTIPLES — Benjamini-Hochberg (lot 2).
+ * TESTS MULTIPLES - Benjamini-Hochberg (lot 2).
  *
  * Balayer dix setups et en retenir un « significatif » à 5 %, c'est presque
  * garantir d'en trouver un par hasard. La correction de Benjamini-Hochberg

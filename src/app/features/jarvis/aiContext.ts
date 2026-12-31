@@ -11,7 +11,7 @@ import { loadOnboarding, loadJarvisProfile, type OnboardingData } from "@/app/st
 import type { AIUserContext } from "@/modules/ai/context";
 
 /**
- * Coach context builder — the glue that turns the coach from a stateless Q&A
+ * Coach context builder - the glue that turns the coach from a stateless Q&A
  * box into a mentor that KNOWS the trader. It assembles the grounded context
  * the rich `aiChat` server function expects:
  *
@@ -47,7 +47,7 @@ export interface CoachTurn {
 const round = (n: number) => Math.round(n * 100) / 100;
 
 /**
- * Instantané scalaire que le coach peut citer — ni tableaux ni maps (schéma + taille).
+ * Instantané scalaire que le coach peut citer - ni tableaux ni maps (schéma + taille).
  *
  * Reçoit les stats DÉJÀ calculées : les recalculer ici en faisait la troisième
  * exécution de `computeStats` pour une seule question, sur le thread principal.
@@ -55,7 +55,8 @@ const round = (n: number) => Math.round(n * 100) / 100;
 function compactStats(s: TradeStats): Record<string, number | string | null> {
   return {
     totalPnl: round(s.totalPnl),
-    winRatePct: round(s.winRate * 100),
+    // Aucun trade décidé : inconnu, pas zéro.
+    winRatePct: s.wins + s.losses > 0 ? round(s.winRate * 100) : null,
     totalTrades: s.totalTrades,
     wins: s.wins,
     losses: s.losses,
@@ -73,7 +74,7 @@ function compactStats(s: TradeStats): Record<string, number | string | null> {
 
 /**
  * Seed a one-line `profile` memory from the onboarding answers so the coach
- * "knows" the trader from the very first message — deterministic, zero AI cost,
+ * "knows" the trader from the very first message - deterministic, zero AI cost,
  * idempotent (only writes if no profile memory exists yet). Best-effort.
  */
 /** Input shape for the AI Coach V1 server function (`askCoach`). */
@@ -81,19 +82,19 @@ export interface CoachV1Payload {
   stats?: Record<string, number | string | null>;
   trades?: ReturnType<typeof toInsightTradesPayload>;
   mistakes?: { name: string; count: number; totalPnl: number }[];
-  /** Deterministic behaviour signals — the evidence behind a real diagnosis. */
+  /** Deterministic behaviour signals - the evidence behind a real diagnosis. */
   signals?: Record<string, unknown>;
   /** The rules the trader wrote for themselves, so the coach can enforce them. */
   rules?: { kind: string; text: string; enabled: boolean }[];
   /**
    * Objectifs actifs et progression MESURÉE. Lus depuis `goal_plans` (source de
-   * vérité unique) — jamais mémorisés : un objectif atteint à 40 % hier ne l'est
+   * vérité unique) - jamais mémorisés : un objectif atteint à 40 % hier ne l'est
    * plus aujourd'hui.
    */
   goals?: { kind: string; target: number; current: number }[];
   /**
    * Tenue des règles sur la fenêtre récente. C'est ce qui permet à Jarvis de
-   * dire « tu l'as tenue 11 fois sur 12 » au lieu de « tu as violé ta règle » —
+   * dire « tu l'as tenue 11 fois sur 12 » au lieu de « tu as violé ta règle » -
    * la différence entre un outil qui gronde et un coach qui accompagne.
    */
   adherence?: { text: string; kept: number; applicable: number; ratePct: number }[];
@@ -115,7 +116,7 @@ export interface CoachV1Payload {
   conversation?: { role: "user" | "assistant"; content: string }[];
   profile?: string;
   /**
-   * Souvenirs SÉLECTIONNÉS pour cette question précise — jamais l'historique
+   * Souvenirs SÉLECTIONNÉS pour cette question précise - jamais l'historique
    * complet. Le tri et le budget de tokens sont appliqués par
    * `modules/ai/memory-select`, sous contrainte dure.
    */
@@ -137,7 +138,7 @@ export interface CoachV1Payload {
    *
    * RÈGLE ABSOLUE : Jarvis LIT ce bloc, il ne simule jamais. Un modèle de
    * langage ne sait pas rééchantillonner 2 000 trajectoires ; s'il produit un
-   * pourcentage de sa propre initiative, ce pourcentage est inventé — et il
+   * pourcentage de sa propre initiative, ce pourcentage est inventé - et il
    * aura l'air aussi assuré qu'un vrai. Le champ `method` et `engineVersion`
    * voyagent avec le chiffre pour que la réponse puisse dire d'où il vient.
    *
@@ -162,7 +163,7 @@ export interface CoachV1Payload {
 
 /**
  * One-line trader profile from the onboarding answers + the Jarvis remembered
- * profile — sent with every coach call so the coaching addresses THIS trader
+ * profile - sent with every coach call so the coaching addresses THIS trader
  * (their name, style, declared weakness, strength, goal and target) instead of
  * sounding generic. Pure, sync, no IO.
  */
@@ -189,11 +190,11 @@ export function describeProfile(
   if (typeof onb?.monthlyTarget === "number" && onb.monthlyTarget > 0)
     parts.push(`monthly target: ${onb.monthlyTarget}%`);
   if (!parts.length) return undefined;
-  return `Trader profile — ${parts.join("; ")}.`;
+  return `Trader profile - ${parts.join("; ")}.`;
 }
 
 /**
- * Build the grounded payload for AI Coach V1 — stats, trades, recurring
+ * Build the grounded payload for AI Coach V1 - stats, trades, recurring
  * mistakes (derived from the same deterministic engine), the running
  * conversation and the language. No long-term memory (V1 scope): synchronous,
  * no DB read, so it never blocks the coach.
@@ -204,7 +205,7 @@ export function describeProfile(
  * rejetée (400) → « une erreur est survenue ». On borne les buckets et on
  * retire en dernier les sections les moins critiques.
  */
-/* La sélection des signaux vit dans `signalContext.ts` — module pur, testable
+/* La sélection des signaux vit dans `signalContext.ts` - module pur, testable
    sans dépendance DB. Voir ce fichier pour la stratégie de conservation. */
 
 export function buildCoachV1Payload(opts: {
@@ -212,7 +213,7 @@ export function buildCoachV1Payload(opts: {
   conversation?: CoachTurn[];
   language?: string;
   maxTurns?: number;
-  /** Onboarding answers — makes the coaching personal on every single call. */
+  /** Onboarding answers - makes the coaching personal on every single call. */
   onboarding?: (OnboardingData & { monthlyTarget?: number | null }) | null;
   /** The Jarvis remembered profile (first name, strength, goal…). */
   jarvisProfile?: {
@@ -224,12 +225,12 @@ export function buildCoachV1Payload(opts: {
   } | null;
   /** The trader's own rules, so the coach holds them to their own standard. */
   rules?: TradingRule[];
-  /** Objectifs déjà mesurés par `useGoalProgress` — recalculés, jamais stockés. */
+  /** Objectifs déjà mesurés par `useGoalProgress` - recalculés, jamais stockés. */
   goals?: { kind: string; target: number; current: number }[];
-  /** Adhérence déjà mesurée par `computeRuleAdherence` — recalculée à chaque fois. */
+  /** Adhérence déjà mesurée par `computeRuleAdherence` - recalculée à chaque fois. */
   adherence?: { text: string; kept: number; applicable: number; ratePct: number }[];
   /**
-   * La question posée — nécessaire pour choisir les souvenirs UTILES à
+   * La question posée - nécessaire pour choisir les souvenirs UTILES à
    * celle-ci plutôt que d'envoyer toute la mémoire.
    */
   question?: string;
@@ -244,7 +245,7 @@ export function buildCoachV1Payload(opts: {
   /**
    * Edge Score déjà calculé (hook `useEdgeScore`).
    *
-   * C'est l'indicateur de TÊTE du tableau de bord — le premier chiffre que le
+   * C'est l'indicateur de TÊTE du tableau de bord - le premier chiffre que le
    * trader voit. Jusqu'ici Jarvis l'ignorait : « pourquoi mon Edge Score
    * baisse ? » recevait la réponse d'un coach qui ne savait pas ce qu'est ce
    * score. Il n'est PAS recalculé ici (une seule définition, cf. `useEdgeScore`).
@@ -260,7 +261,7 @@ export function buildCoachV1Payload(opts: {
   /** Réflexions APRÈS les trades récents (bulk-loaded par l'appelant). */
   reflection?: AIUserContext["reflection"] | null;
   /** Session du jour (état chargé par l'appelant ; les dérivés du jour sont
-   *  calculés ici depuis les trades qu'on a déjà — une représentation, pas un
+   *  calculés ici depuis les trades qu'on a déjà - une représentation, pas un
    *  nouveau moteur). */
   session?: {
     date: string;
@@ -273,7 +274,7 @@ export function buildCoachV1Payload(opts: {
    * telle quelle : rien n'est recalculé ici, et surtout pas par le modèle.
    */
   simulation?: CoachV1Payload["simulation"];
-  /** Calibration du compte actif — omise quand l'historique est à son échelle
+  /** Calibration du compte actif - omise quand l'historique est à son échelle
    *  d'origine, ce qui est le cas de l'immense majorité des comptes. */
   calibration?: { originalBalance: number; currentBalance: number; scale: number } | null;
 }): CoachV1Payload {
@@ -314,7 +315,7 @@ export function buildCoachV1Payload(opts: {
   // you lose on Fridays". Computed deterministically, never by the model.
   const baseSignals = providedSignals ?? computeBehaviorSignals(trades);
   // Session du jour : les DÉRIVÉS (trades/PnL du jour) sont calculés ici depuis
-  // les trades qu'on a déjà — une représentation de données existantes, pas un
+  // les trades qu'on a déjà - une représentation de données existantes, pas un
   // nouveau moteur de métrique.
   const session = sessionInput
     ? {
@@ -333,7 +334,7 @@ export function buildCoachV1Payload(opts: {
     //
     // `slice(0, 25)`, PAS `slice(-25)` : le journal est trié du plus RÉCENT au
     // plus ancien (`app/store/trades.ts`, `trading/tradeOrder.ts`). La fin du
-    // tableau, ce sont les trades les plus ANCIENS — Jarvis recevait sous le
+    // tableau, ce sont les trades les plus ANCIENS - Jarvis recevait sous le
     // titre « RECENT TRADES » le début de l'historique (bug B1).
     trades: toInsightTradesPayload(recentTrades(trades)),
     stats: stats ? compactStats(stats) : undefined,
@@ -384,7 +385,7 @@ export function buildCoachV1Payload(opts: {
 
 /**
  * Retire les souvenirs de type `profile` quand le profil est déjà envoyé dans
- * son champ dédié — une information, un seul endroit du prompt.
+ * son champ dédié - une information, un seul endroit du prompt.
  */
 export function withoutProfileWhenSent<T extends { kind: string }>(
   memory: T[],
@@ -397,7 +398,7 @@ export async function seedProfileMemory(userId: string): Promise<void> {
   try {
     // Plus de garde « écrire une seule fois » : elle figeait le profil à vie.
     // Si le trader corrige sa faiblesse déclarée ou sa cible mensuelle, le
-    // souvenir doit suivre. L'upsert par clé rend l'opération idempotente —
+    // souvenir doit suivre. L'upsert par clé rend l'opération idempotente -
     // réécrire le même contenu ne crée pas de doublon.
     const [onb, jarvis] = await Promise.all([
       loadOnboarding(userId).catch(() => null),
@@ -414,12 +415,12 @@ export async function seedProfileMemory(userId: string): Promise<void> {
     if (onb?.usesIct) parts.push("uses ICT concepts");
     if (!parts.length) return;
 
-    await remember(userId, "profile", `Trader profile — ${parts.join("; ")}.`, {
+    await remember(userId, "profile", `Trader profile - ${parts.join("; ")}.`, {
       // Clé stable : il n'existe qu'UN profil par trader, par construction.
       key: "trader_profile",
       // Importance maximale : c'est l'identité, elle cadre toute réponse.
       importance: 5,
-      // Confiance élevée mais pas totale — le trader s'est décrit lui-même,
+      // Confiance élevée mais pas totale - le trader s'est décrit lui-même,
       // et une auto-description peut être optimiste.
       confidence: 0.9,
       source: "onboarding",

@@ -1,14 +1,14 @@
 /**
- * Tool Calling — provider-agnostic function calling for agents.
+ * Tool Calling - provider-agnostic function calling for agents.
  *
  * A Tool is a named, schema-described capability the model may invoke
  * (read the trader's stats, search memory, assess a trade's risk…). The
- * runtime — not the agent, and not the vendor SDK — executes the call and
+ * runtime - not the agent, and not the vendor SDK - executes the call and
  * feeds the result back. This keeps tool execution auditable, permissioned,
  * and identical whether the underlying model is Gemini, Claude, or an MCP-
  * bridged external tool.
  *
- * CE MODULE NE CONTIENT QUE LES CONTRATS ET LE REGISTRE — délibérément vide au
+ * CE MODULE NE CONTIENT QUE LES CONTRATS ET LE REGISTRE - délibérément vide au
  * chargement. Les outils réels vivent côté serveur (`backend/ai-tools/`), parce
  * qu'ils lisent la base avec le client de service : les mettre ici les
  * rendrait importables depuis le navigateur, où ils n'auraient aucune raison
@@ -32,7 +32,7 @@ export interface ToolContext {
    * le modèle ne doit pas pouvoir changer de compte, pas plus qu'il ne peut
    * changer d'utilisateur. Un outil qui répondrait sur le compte prop alors que
    * le trader regarde son compte perso citerait des chiffres réels, vrais, et
-   * faux pour lui — la pire sorte d'erreur dans un produit d'analyse.
+   * faux pour lui - la pire sorte d'erreur dans un produit d'analyse.
    *
    * `null`/absent = tous les comptes, ce qui est la règle de lecture du
    * journal côté client (`app/store/trades.ts`).
@@ -49,7 +49,7 @@ export interface ToolDefinition<Input = Record<string, unknown>, Output = unknow
   /** true = the tool mutates state (write); false = pure read. The runtime
    *  can require confirmation / stricter auth for side-effecting tools. */
   readonly sideEffect: boolean;
-  /** Where the tool lives — a local server function, or a bridged MCP tool. */
+  /** Where the tool lives - a local server function, or a bridged MCP tool. */
   readonly source: "local" | "mcp";
   execute(input: Input, ctx: ToolContext): Promise<Output>;
 }
@@ -83,7 +83,7 @@ export function getTool(name: ToolName): ToolDefinition | undefined {
   return registry.get(name);
 }
 
-/** The tool schemas an agent is allowed to use — handed to the provider as its
+/** The tool schemas an agent is allowed to use - handed to the provider as its
  *  function-calling manifest. Unknown/unregistered names are skipped. */
 export function toolManifest(names: readonly ToolName[]): ToolDefinition[] {
   return names.map((n) => registry.get(n)).filter((t): t is ToolDefinition => !!t);

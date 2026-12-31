@@ -2,7 +2,7 @@
  * In-memory IP rate limiter for raw HTTP endpoints.
  *
  * Prevents rapid-fire abuse on billing, crypto, and email endpoints.
- * Per-VM on Vercel — not a cross-instance barrier, but catches the most
+ * Per-VM on Vercel - not a cross-instance barrier, but catches the most
  * common attack pattern (bursts of sequential requests).
  *
  * Upgrade path: replace with a DB-backed counter (e.g. Supabase table
@@ -42,7 +42,7 @@ export function checkRateLimit(request: Request): { allowed: boolean; retryAfter
   return { allowed: true };
 }
 
-/** Prevent unbounded memory growth — purge stale buckets periodically. */
+/** Prevent unbounded memory growth - purge stale buckets periodically. */
 setInterval(() => {
   const now = Date.now();
   for (const [ip, bucket] of buckets) {

@@ -1,9 +1,9 @@
 /**
- * SEO metadata — one builder for every public route.
+ * SEO metadata - one builder for every public route.
  *
  * Two things this fixes, both of which are invisible until they matter:
  *
- *  1. **Absolute URLs.** Open Graph and Twitter cards ignore relative paths —
+ *  1. **Absolute URLs.** Open Graph and Twitter cards ignore relative paths -
  *     a scraper has no base to resolve `/icon-512.png` against, so the preview
  *     image silently never renders. Canonical links have the same requirement.
  *  2. **Domain independence.** Every absolute URL is derived from `SITE_URL`,
@@ -21,12 +21,12 @@ import { SALE_PLANS, planPrice } from "@/domain/plans";
 
 export const SITE_NAME = "TradeVault";
 
-/** L'adresse de support réelle — celle qui répond. Elle vit ici parce que le
+/** L'adresse de support réelle - celle qui répond. Elle vit ici parce que le
  *  graphe schema.org et la page `/contact` doivent annoncer la MÊME. */
 export const SUPPORT_EMAIL = "tradevault@outlook.fr";
 
 /**
- * L'aperçu social par défaut — un PNG 1200×630.
+ * L'aperçu social par défaut - un PNG 1200×630.
  *
  * Il pointait sur `/icon-512.png`, une icône CARRÉE, alors que le document
  * déclare `twitter:card: summary_large_image`, qui attend un rapport de 1,91:1.
@@ -34,7 +34,7 @@ export const SUPPORT_EMAIL = "tradevault@outlook.fr";
  * chaque partage du lien.
  *
  * Un `og-image.svg` aux bonnes dimensions dormait dans `public/` sans être
- * référencé nulle part — et il ne l'aurait pas sauvée : AUCUN moissonneur
+ * référencé nulle part - et il ne l'aurait pas sauvée : AUCUN moissonneur
  * social ne rend le SVG (ni Facebook, ni LinkedIn, ni X, ni Slack, ni Discord).
  * Le PNG qui le remplace est produit depuis ce même SVG, source conservée à
  * côté pour pouvoir le régénérer.
@@ -48,7 +48,7 @@ export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
 export interface PageSeo {
-  /** Full <title>. Include the brand — this is not auto-suffixed. */
+  /** Full <title>. Include the brand - this is not auto-suffixed. */
   title: string;
   description: string;
   /** Route path, e.g. "/privacy". Used for canonical + og:url. */
@@ -57,20 +57,25 @@ export interface PageSeo {
   image?: string;
   /** `false` on pages that must never be indexed. */
   index?: boolean;
-  /** og:type — "website" for marketing pages, "article" for legal docs. */
+  /** og:type - "website" for marketing pages, "article" for legal docs. */
   type?: "website" | "article";
   /** La langue de CETTE page, si elle diffère de celle servie par défaut.
    *  Seule `/fr` s'en sert. Pilote `og:locale`. */
   lang?: SiteLang;
   /** Les deux adresses de la même page, quand elle existe en deux langues.
-   *  Émet la grappe `hreflang` — voir `hreflangLinks`. */
+   *  Émet la grappe `hreflang` - voir `hreflangLinks`. */
   alternates?: { en: string; fr: string };
 }
 
 /** Les deux adresses de la vitrine. Une seule paire existe dans le produit :
  *  la déclarer ici évite qu'un des deux côtés de la réciprocité `hreflang` soit
- *  écrit à la main — et donc oublié. */
+ *  écrit à la main - et donc oublié. */
 export const LANDING_ALTERNATES = { en: "/", fr: FR_PREFIX } as const;
+/** L'outil public « combien tes erreurs t'ont coûté ». */
+export const MISTAKE_COST_PATHS = {
+  en: "/mistake-cost",
+  fr: `${FR_PREFIX}/cout-erreurs`,
+} as const;
 
 /** Absolute URL for a route path, without a duplicate slash or trailing one. */
 export function absoluteUrl(path = "/"): string {
@@ -83,15 +88,15 @@ export function absoluteUrl(path = "/"): string {
  * and the OAuth consent screen copy.
  *
  * English on purpose: this string is read by machines and by Google's brand
- * reviewers, not by visitors — the visible page stays French. Keeping it here
+ * reviewers, not by visitors - the visible page stays French. Keeping it here
  * means the schema.org description, the manifest and the consent screen can
  * never drift apart into three different claims about what the product is.
  */
 export const PRODUCT_DESCRIPTION_EN =
-  "TradeVault is an AI trading journal and trading coach that turns your trading history into clear performance analytics — equity curve, drawdown, expectancy, recurring mistakes — so you understand and improve your own trading.";
+  "TradeVault is an AI trading journal and trading coach that turns your trading history into clear performance analytics - equity curve, drawdown, expectancy, recurring mistakes - so you understand and improve your own trading.";
 
 /** L'étiquette BCP-47 de la langue SERVIE. Cinquième déclaration de langue du
- *  document, après `<html lang>`, le corps rendu, le titre et `og:locale` —
+ *  document, après `<html lang>`, le corps rendu, le titre et `og:locale` -
  *  et la seule qui avait été oubliée : le graphe schema.org affirmait
  *  `fr-FR` EN DUR pendant que les quatre autres disaient « en ». */
 export const SITE_LOCALE = SSR_LANG === "fr" ? "fr-FR" : "en-US";
@@ -112,20 +117,20 @@ export const SITE_LOCALE = SSR_LANG === "fr" ? "fr-FR" : "en-US";
  * ceci ». Trois règles en découlent, et elles ont chacune corrigé un défaut
  * réel ici :
  *
- *   • `inLanguage` suit `SSR_LANG`. Il valait `fr-FR` en dur — corrigé sur
+ *   • `inLanguage` suit `SSR_LANG`. Il valait `fr-FR` en dur - corrigé sur
  *     `main` en parallèle ; `SITE_LOCALE` nomme simplement la même expression
  *     pour qu'elle ne soit plus recopiée à deux endroits.
  *   • Les prix sortent du CATALOGUE (`domain/plans`), pas d'une constante
  *     recopiée. Le graphe annonçait `price: "0"` et une vague « offre Premium
  *     optionnelle » pendant que la grille tarifaire de la page affichait trois
  *     paliers chiffrés. C'est exactement le genre d'écart qui fait rejeter des
- *     données structurées — et il grandit tout seul à chaque changement de
+ *     données structurées - et il grandit tout seul à chaque changement de
  *     tarif.
  *   • `sameAs` ne liste que des profils qui EXISTENT, et il les lit dans la
  *     MÊME table que le pied de page (`shared/socials.ts`). Les cinq icônes
  *     qui pointaient vers `#` avaient été retirées faute de comptes ; deux
  *     comptes existent désormais (TikTok, X) et arrivent ici tout seuls. Les
- *     trois autres attendent leur `url` dans la table — tant qu'elle est
+ *     trois autres attendent leur `url` dans la table - tant qu'elle est
  *     nulle, ni la page ni le graphe ne les mentionnent.
  *
  * Ce qui n'y figure PAS, volontairement : aucun `aggregateRating`, aucun
@@ -135,7 +140,7 @@ export const SITE_LOCALE = SSR_LANG === "fr" ? "fr-FR" : "en-US";
 export function structuredData(): string {
   // `AggregateOffer` plutôt qu'un `Offer` unique : la page de tarifs affiche
   // les TROIS paliers du catalogue (Free, Pro, Elite). L'agrégat est la seule
-  // forme qui décrive honnêtement une grille — un `Offer` isolé à 0 € aurait
+  // forme qui décrive honnêtement une grille - un `Offer` isolé à 0 € aurait
   // laissé croire que le produit est intégralement gratuit.
 
   return JSON.stringify({
@@ -162,7 +167,7 @@ export function structuredData(): string {
         "@id": `${SITE_URL}/#website`,
         name: SITE_NAME,
         url: `${SITE_URL}/`,
-        // Aligné sur `SSR_LANG` (english default) — la langue du document servi.
+        // Aligné sur `SSR_LANG` (english default) - la langue du document servi.
         inLanguage: SITE_LOCALE,
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
@@ -182,7 +187,7 @@ export function structuredData(): string {
         inLanguage: ["en", "fr"],
         author: { "@id": `${SITE_URL}/#organization` },
         // Trois offres réelles : le gratuit, le mensuel et la licence à vie.
-        // Les montants sortent du catalogue — rien n'est recopié ici.
+        // Les montants sortent du catalogue - rien n'est recopié ici.
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "EUR",
@@ -199,8 +204,8 @@ export function structuredData(): string {
  * `FAQPage`, construit À PARTIR DES MÊMES CHAÎNES que l'accordéon visible.
  *
  * La landing affiche quatre questions/réponses réelles et ne les balisait pas :
- * le contenu le plus directement extractible du site — par Google comme par un
- * moteur de réponse — restait un empilement de `<button>` et de `<div>`.
+ * le contenu le plus directement extractible du site - par Google comme par un
+ * moteur de réponse - restait un empilement de `<button>` et de `<div>`.
  *
  * Le paramètre est délibérément la liste DÉJÀ RENDUE, pas une copie déclarée
  * ici. Une seconde liste aurait pu dériver de la première sans que rien ne le
@@ -224,7 +229,7 @@ export function faqPageJsonLd(entries: readonly { q: string; a: string }[]): str
  * `BreadcrumbList` pour les pages publiques secondaires.
  *
  * Sans lui, un résultat de recherche pour `/privacy` affiche l'URL brute. Avec
- * lui, il affiche « TradeVault › Privacy » — et le moteur comprend que la page
+ * lui, il affiche « TradeVault › Privacy » - et le moteur comprend que la page
  * est une feuille rattachée à l'accueil, pas une racine concurrente.
  */
 export function breadcrumbJsonLd(name: string, path: string): string {
@@ -264,38 +269,38 @@ export function pageSeo(seo: PageSeo) {
       { property: "og:image", content: image },
       // Dimensions et texte alternatif de l'aperçu. Sans les dimensions,
       // plusieurs moissonneurs téléchargent l'image avant de décider s'ils
-      // l'affichent — et certains renoncent en route.
+      // l'affichent - et certains renoncent en route.
       { property: "og:image:width", content: String(OG_IMAGE_WIDTH) },
       { property: "og:image:height", content: String(OG_IMAGE_HEIGHT) },
-      { property: "og:image:alt", content: `${SITE_NAME} — ${seo.title}` },
+      { property: "og:image:alt", content: `${SITE_NAME} - ${seo.title}` },
       // Aligné sur la langue de la page : `og:locale` annonçait `fr_FR` pour un
       // corps rendu en anglais. Les cinq déclarations de langue du document
       // (`<html lang>`, le corps servi, le titre, celle-ci et `inLanguage` du
-      // graphe schema.org) doivent dire la même chose — voir `shared/lang.ts`.
+      // graphe schema.org) doivent dire la même chose - voir `shared/lang.ts`.
       { property: "og:locale", content: lang === "fr" ? "fr_FR" : "en_US" },
 
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: seo.title },
       { name: "twitter:description", content: seo.description },
       { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: `${SITE_NAME} — ${seo.title}` },
+      { name: "twitter:image:alt", content: `${SITE_NAME} - ${seo.title}` },
     ],
     links: [{ rel: "canonical", href: url }, ...hreflangLinks(seo.alternates)],
   };
 }
 
 /**
- * `hreflang` — les deux versions d'une même page se déclarent MUTUELLEMENT.
+ * `hreflang` - les deux versions d'une même page se déclarent MUTUELLEMENT.
  *
  * Trois règles, et les trois comptent :
  *
  *  1. **La déclaration doit être réciproque.** `/` doit citer `/fr` ET `/fr`
- *     doit citer `/`. Un lien à sens unique est ignoré en bloc par Google — la
+ *     doit citer `/`. Un lien à sens unique est ignoré en bloc par Google - la
  *     grappe entière, pas seulement le lien manquant.
  *  2. **Chaque page se cite elle-même.** Une grappe `hreflang` inclut toujours
  *     la page courante ; l'omettre est l'erreur d'implémentation la plus
  *     fréquente.
- *  3. **`x-default` désigne la version servie à qui n'a rien choisi** — ici
+ *  3. **`x-default` désigne la version servie à qui n'a rien choisi** - ici
  *     l'anglais, exactement ce que fait `SSR_LANG`.
  *
  * Rendu vide pour toute page qui n'existe que dans une langue (les pages

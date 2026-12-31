@@ -1,4 +1,7 @@
-import { createClient } from "@supabase/supabase-js";
+import { serviceClient } from "./billing.server";
+import { effectAllowed } from "./cron-tasks";
+import { runCronTask, safeError, type CronResult } from "./cron-runner.server";
+import { json } from "../shared/response";
 import { sendWebPush, type PushSubRow } from "./push-crypto.server";
 
 // Goal-plan push reminders. Piggybacks on the DAILY lifecycle cron (8:00 UTC,
@@ -35,111 +38,110 @@ function expectedTaskCount(goals: GoalRow[]): number {
   return n;
 }
 
-const COPY: Record<string, { title: string; body: string }> = {
+/** Le pluriel s'accorde : « 1 action(s) … encore ouvertes » ne se dit pas. */
+const COPY: Record<string, { title: string; body: (n: number, month: number) => string }> = {
   en: {
-    title: "Your action plan this week 🎯",
-    body: "{n} action(s) from month {m} still open. Small steps, big edge — tick one off today.",
+    title: "Your action plan this week",
+    body: (n, m) =>
+      `${n} ${n === 1 ? "action" : "actions"} from month ${m} still open. Tick one off today.`,
   },
   fr: {
-    title: "Ton plan d'action cette semaine 🎯",
-    body: "{n} action(s) du mois {m} encore ouvertes. Petits pas, gros edge — coche-en une aujourd'hui.",
+    title: "Ton plan d'action cette semaine",
+    body: (n, m) =>
+      `${n} ${n === 1 ? "action du mois" : "actions du mois"} ${m} encore ${n === 1 ? "ouverte" : "ouvertes"}. Coche-en une aujourd'hui.`,
   },
   es: {
-    title: "Tu plan de acción esta semana 🎯",
-    body: "{n} acción(es) del mes {m} siguen abiertas. Marca una hoy.",
+    title: "Tu plan de acción esta semana",
+    body: (n, m) =>
+      `${n} ${n === 1 ? "acción" : "acciones"} del mes ${m} por completar. Marca una hoy.`,
   },
   pt: {
-    title: "O seu plano de ação esta semana 🎯",
-    body: "{n} ação(ões) do mês {m} ainda abertas. Conclua uma hoje.",
+    title: "O seu plano de ação esta semana",
+    body: (n, m) =>
+      `${n} ${n === 1 ? "ação" : "ações"} do mês ${m} por concluir. Conclua uma hoje.`,
   },
   de: {
-    title: "Dein Aktionsplan diese Woche 🎯",
-    body: "{n} Aktion(en) aus Monat {m} noch offen. Hak heute eine ab.",
+    title: "Dein Aktionsplan diese Woche",
+    body: (n, m) =>
+      `${n} ${n === 1 ? "Aktion" : "Aktionen"} aus Monat ${m} noch offen. Hak heute eine ab.`,
   },
 };
 
 export async function handleGoalRemindersCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
-  }
+  if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
+  return runCronTask("goal-reminders", ({ dry }) => remindGoals(dry, new Date()));
+}
 
-  const now = new Date();
-  // Weekly cadence: Mondays only (the cron itself fires daily).
-  if (now.getUTCDay() !== 1) {
-    return new Response(JSON.stringify({ skipped: "not monday" }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    });
-  }
+/** Comptes traités par requête : sans borne, PostgREST tronque en silence. */
+const PAGE = 500;
 
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    return new Response(JSON.stringify({ error: "supabase service credentials missing" }), {
-      status: 500,
-      headers: { "content-type": "application/json" },
-    });
-  }
-  const sb = createClient(url, serviceKey, { auth: { persistSession: false } });
+async function remindGoals(dry: boolean, now: Date): Promise<CronResult> {
+  // Un rappel par semaine : le lundi seulement, bien que le passage soit quotidien.
+  if (now.getUTCDay() !== 1) return { skipped: "not monday" };
+  const sb = serviceClient();
+  if (!sb) return { error: "supabase service credentials missing" };
+  const silent = dry || !effectAllowed("goal-push");
 
-  const { data: plans, error } = await sb
-    .from("goal_plans")
-    .select("user_id, goals, tasks_done, started_at, horizon_months");
-  if (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
-      status: 500,
-      headers: { "content-type": "application/json" },
-    });
-  }
-
+  let plans = 0;
   let notified = 0;
-  for (const plan of (plans ?? []) as PlanRow[]) {
-    try {
-      const goals = Array.isArray(plan.goals) ? plan.goals : [];
-      if (goals.length === 0) continue;
-      const horizon = Number(plan.horizon_months) || 6;
-      const i = monthIndex(plan.started_at, horizon, now);
-      const done = Object.entries(plan.tasks_done ?? {}).filter(
-        ([k, v]) => v && k.startsWith(`${i}:`),
-      ).length;
-      const pending = expectedTaskCount(goals) - done;
-      if (pending <= 0) continue;
+  let waiting = 0;
+  let failed = 0;
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await sb
+      .from("goal_plans")
+      .select("user_id, goals, tasks_done, started_at, horizon_months")
+      .order("user_id", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) return { error: error.message, plans, notified };
+    const page = (data ?? []) as PlanRow[];
+    plans += page.length;
 
-      const [{ data: subs }, { data: prof }] = await Promise.all([
-        sb
-          .from("push_subscriptions")
-          .select("id, endpoint, p256dh, auth")
-          .eq("user_id", plan.user_id),
-        sb.from("profiles").select("language").eq("id", plan.user_id).maybeSingle(),
-      ]);
-      if (!subs || subs.length === 0) continue;
+    for (const plan of page) {
+      try {
+        const goals = Array.isArray(plan.goals) ? plan.goals : [];
+        if (goals.length === 0) continue;
+        const i = monthIndex(plan.started_at, Number(plan.horizon_months) || 6, now);
+        const done = Object.entries(plan.tasks_done ?? {}).filter(
+          ([k, v]) => v && k.startsWith(`${i}:`),
+        ).length;
+        const pending = expectedTaskCount(goals) - done;
+        if (pending <= 0) continue;
 
-      const copy = COPY[(prof?.language as string) ?? "en"] ?? COPY.en;
-      await sendWebPush(
-        subs as PushSubRow[],
-        {
-          title: copy.title,
-          body: copy.body.replace("{n}", String(pending)).replace("{m}", String(i + 1)),
-          url: "/",
-          icon: "/icon-512.png",
-        },
-        async (id) => {
-          await sb.from("push_subscriptions").delete().eq("id", id);
-        },
-      );
-      notified++;
-    } catch (e) {
-      console.error("[goal-reminders] failed for", plan.user_id, e);
+        const [{ data: subs }, { data: prof }] = await Promise.all([
+          sb
+            .from("push_subscriptions")
+            .select("id, endpoint, p256dh, auth")
+            .eq("user_id", plan.user_id),
+          sb.from("profiles").select("language").eq("id", plan.user_id).maybeSingle(),
+        ]);
+        if (!subs || subs.length === 0) continue;
+        if (silent) {
+          waiting++;
+          continue;
+        }
+
+        const copy = COPY[(prof?.language as string) ?? "en"] ?? COPY.en;
+        await sendWebPush(
+          subs as PushSubRow[],
+          {
+            title: copy.title,
+            body: copy.body(pending, i + 1),
+            url: "/",
+            icon: "/icon-512.png",
+          },
+          async (id) => {
+            await sb.from("push_subscriptions").delete().eq("id", id);
+          },
+        );
+        notified++;
+      } catch (e) {
+        failed++;
+        console.error("[goal-reminders] un rappel a échoué", safeError(e));
+      }
     }
+    if (page.length < PAGE) break;
   }
-
-  return new Response(JSON.stringify({ plans: (plans ?? []).length, notified }), {
-    status: 200,
-    headers: { "content-type": "application/json" },
-  });
+  return { plans, notified, waiting, failed };
 }

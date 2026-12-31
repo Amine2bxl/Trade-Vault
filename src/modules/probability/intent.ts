@@ -1,5 +1,5 @@
 /**
- * Intention « et si… ? » — module PUR.
+ * Intention « et si… ? » - module PUR.
  *
  * POURQUOI. Jarvis lit la dernière simulation enregistrée. C'est déjà mieux que
  * d'inventer un chiffre, mais ça ne répond pas à la question posée : « et si je
@@ -15,7 +15,7 @@
  * serait le pire des deux mondes : le trader poserait une question, recevrait
  * un chiffre calculé sur une intention qu'il n'a pas exprimée, et le croirait.
  * Quand le doute existe, on rend `null` et Jarvis répond avec le scénario
- * enregistré — ou dit qu'il n'en a pas.
+ * enregistré - ou dit qu'il n'en a pas.
  */
 
 import type { Lever } from "./sensitivity";

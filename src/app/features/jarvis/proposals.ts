@@ -2,12 +2,12 @@ import { supabase } from "@/integrations/supabase/client";
 import { acceptProposal } from "@/backend/proposals.functions";
 
 /**
- * Les propositions de Jarvis, côté client — LECTURE et DÉCISION, jamais plus.
+ * Les propositions de Jarvis, côté client - LECTURE et DÉCISION, jamais plus.
  *
  * Ce module ne crée aucune proposition : la politique RLS ne donne au
  * navigateur que `select` et `update`, et c'est exactement ce qu'on utilise
  * ici. L'objet réel n'est créé qu'à l'acceptation, côté serveur, par
- * `acceptProposal` — ce module se contente de l'appeler et de rendre son
+ * `acceptProposal` - ce module se contente de l'appeler et de rendre son
  * verdict tel quel.
  *
  * REFUSER EST UNE DÉCISION, PAS UNE ABSENCE. `dismissProposal` écrit
@@ -26,7 +26,7 @@ export interface PendingProposal {
   rationale: string;
   createdAt: string;
   expiresAt: string;
-  /** Ce que le motif a mesuré — affiché avec la proposition, jamais séparé. */
+  /** Ce que le motif a mesuré - affiché avec la proposition, jamais séparé. */
   evidence: {
     n: number;
     comparisons: number;
@@ -81,7 +81,7 @@ export async function loadPendingProposals(userId: string): Promise<PendingPropo
   }));
 }
 
-/** Refus explicite. Rend `false` si l'écriture échoue — l'appelant le dit. */
+/** Refus explicite. Rend `false` si l'écriture échoue - l'appelant le dit. */
 export async function dismissProposal(id: string): Promise<boolean> {
   const { error } = await supabase
     .from("agent_proposals")
@@ -96,7 +96,7 @@ export interface AcceptOutcome {
 }
 
 /**
- * Accepte — et c'est le SERVEUR qui crée l'objet.
+ * Accepte - et c'est le SERVEUR qui crée l'objet.
  *
  * Le client n'écrit ni la règle ni l'item de checklist : il demande, le serveur
  * revalide, crée, et écrit `applied_ref`. Un chemin client qui créerait l'objet

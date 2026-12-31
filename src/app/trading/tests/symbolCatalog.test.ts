@@ -30,7 +30,7 @@ describe("symbolLogoFor", () => {
     expect(symbolLogoFor("CL")).toEqual(single("oil"));
   });
 
-  test("un symbole inconnu n'a pas de logo — on ne devine pas", () => {
+  test("un symbole inconnu n'a pas de logo - on ne devine pas", () => {
     for (const s of ["", "TSLA", "ESTC", "NQX", "ABCDEF"]) expect(symbolLogoFor(s)).toBeNull();
   });
 });

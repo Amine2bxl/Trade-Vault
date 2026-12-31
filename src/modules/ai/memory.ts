@@ -2,18 +2,18 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateId } from "@/domain";
 
 /**
- * Mémoire persistante de Jarvis (table `ai_memory`) — ce qui fait la différence
+ * Mémoire persistante de Jarvis (table `ai_memory`) - ce qui fait la différence
  * entre un assistant qui redécouvre le trader à chaque session et un coach qui
  * se souvient de ce qu'il lui a dit.
  *
  * PRINCIPE DIRECTEUR : on ne mémorise QUE ce qui ne peut pas être recalculé.
  * Les règles vivent dans `profiles`, les objectifs dans `goal_plans`, les
  * habitudes sont recalculées depuis les trades à chaque appel. Les dupliquer
- * ici créerait deux sources de vérité qui divergeraient — et un souvenir
+ * ici créerait deux sources de vérité qui divergeraient - et un souvenir
  * périmé est pire que pas de souvenir du tout.
  *
  * Catégories :
- *  - profile      : qui est le trader (niveau, marché, style) — upserté
+ *  - profile      : qui est le trader (niveau, marché, style) - upserté
  *  - fact         : observation durable non recalculable
  *  - lesson       : leçon émise par le coach et acceptée par le trader
  *  - decision     : ENGAGEMENT pris par le trader (le signal le plus fort)
@@ -23,7 +23,7 @@ import { generateId } from "@/domain";
 
 export type MemoryKind = "profile" | "fact" | "lesson" | "conversation" | "preference" | "decision";
 
-/** D'où vient ce que Jarvis croit savoir — conditionne la confiance accordée. */
+/** D'où vient ce que Jarvis croit savoir - conditionne la confiance accordée. */
 export type MemorySource = "onboarding" | "rule_accepted" | "conversation" | "detector" | "unknown";
 
 export interface MemoryEntry {
@@ -31,21 +31,21 @@ export interface MemoryEntry {
   kind: MemoryKind;
   content: string;
   createdAt: string;
-  /** Identité sémantique — deux souvenirs de même clé se remplacent. */
+  /** Identité sémantique - deux souvenirs de même clé se remplacent. */
   key?: string | null;
-  /** 1–5. Arbitre la sélection quand la récence ne suffit pas. */
+  /** 1-5. Arbitre la sélection quand la récence ne suffit pas. */
   importance: number;
-  /** 0–1. Sous le seuil, le souvenir n'atteint plus le LLM (sans être détruit). */
+  /** 0-1. Sous le seuil, le souvenir n'atteint plus le LLM (sans être détruit). */
   confidence: number;
   source: MemorySource;
-  /** Dernière CONFIRMATION — distincte de la naissance (`createdAt`). */
+  /** Dernière CONFIRMATION - distincte de la naissance (`createdAt`). */
   updatedAt: string;
 }
 
 /**
  * Seuil d'autorité. En dessous, un souvenir est une croyance contestée : il
- * reste en base — pour que Jarvis puisse un jour dire « je croyais X, tes
- * données montrent le contraire » — mais il ne pèse plus sur ses réponses.
+ * reste en base - pour que Jarvis puisse un jour dire « je croyais X, tes
+ * données montrent le contraire » - mais il ne pèse plus sur ses réponses.
  */
 export const MIN_CONFIDENCE_TO_USE = 0.3;
 
@@ -113,7 +113,7 @@ export interface RememberOptions {
 }
 
 /**
- * Enregistre — ou MET À JOUR — un souvenir.
+ * Enregistre - ou MET À JOUR - un souvenir.
  *
  * Avec une `key`, l'écriture est un upsert sur `(user_id, kind, key)` :
  * réapprendre le même fait rafraîchit son contenu et son `updated_at` au lieu
@@ -149,15 +149,15 @@ export async function remember(
 }
 
 /**
- * Ajuste la confiance d'un souvenir — le mécanisme d'AUTO-CORRECTION.
+ * Ajuste la confiance d'un souvenir - le mécanisme d'AUTO-CORRECTION.
  *
  * Une confirmation par les données monte la confiance, une contradiction la
  * baisse. Ce chemin ne supprime jamais : passer sous le seuil rend le souvenir
- * inaudible, ce qui suffit, et conserve la trace de ce que Jarvis a cru —
+ * inaudible, ce qui suffit, et conserve la trace de ce que Jarvis a cru -
  * matière première de la remise en question (PR-3).
  */
 export async function adjustConfidence(userId: string, id: string, delta: number): Promise<void> {
-  // ATOMIQUE — l'ajustement se fait EN BASE, dans une seule instruction.
+  // ATOMIQUE - l'ajustement se fait EN BASE, dans une seule instruction.
   //
   // La version précédente lisait `confidence`, calculait la nouvelle valeur en
   // JavaScript, puis l'écrivait. Deux ajustements concurrents (le détecteur de
@@ -173,7 +173,7 @@ export async function adjustConfidence(userId: string, id: string, delta: number
   if (!error) return;
 
   // Repli tant que la migration n'est pas appliquée. Il garde la course qu'il a
-  // toujours eue — mais il est nommé, borné dans le temps, et il journalise.
+  // toujours eue - mais il est nommé, borné dans le temps, et il journalise.
   console.warn("[memory] adjust_memory_confidence unavailable, falling back", error);
   const { data, error: readError } = await supabase
     .from("ai_memory")

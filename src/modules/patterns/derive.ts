@@ -1,9 +1,9 @@
-import type { MistakeClusterId } from "@/app/trading/mistakeClusters";
+import type { MistakeClusterId } from "@/domain/mistakeClusters";
 import type { DetectedPattern } from "./detectors";
 import type { ProposalActionType } from "./proposalSchemas";
 
 /**
- * Du motif observé à l'action proposée — DÉTERMINISTE.
+ * Du motif observé à l'action proposée - DÉTERMINISTE.
  *
  * C'est le point exact où `docs/AI.md` interdit au LLM d'intervenir :
  * *« le moteur trouve les motifs, le LLM ne fait que les phraser. Le LLM ne
@@ -12,7 +12,7 @@ import type { ProposalActionType } from "./proposalSchemas";
  *
  * Ce fichier est cette frontière. Chaque motif connu a UNE action candidate,
  * écrite ici en toutes lettres. Un motif dont la traduction en action n'est pas
- * prévue ne produit rien — pas une action approximative, pas une action
+ * prévue ne produit rien - pas une action approximative, pas une action
  * « générique ». Rien.
  *
  * ── LES SEUILS VIENNENT DU MOTIF, PAS D'UNE INVENTION ──────────────────────
@@ -22,7 +22,7 @@ import type { ProposalActionType } from "./proposalSchemas";
  * de chiffre juste-en-apparence que `docs/ROADMAP.md` recense.
  *
  * ── LA JUSTIFICATION NE CONTIENT QUE DES FAITS ─────────────────────────────
- * `rationaleFacts` rend les chiffres bruts — valeur, référence, tailles de
+ * `rationaleFacts` rend les chiffres bruts - valeur, référence, tailles de
  * groupe, nombre de comparaisons. La mise en phrase viendra ensuite, et le
  * filtre de causalité (`language.ts`) s'appliquera à ce qu'elle produit. Ici,
  * aucune prose.
@@ -31,19 +31,19 @@ import type { ProposalActionType } from "./proposalSchemas";
 export interface CandidateAction {
   actionType: ProposalActionType;
   /**
-   * Les champs du payload que LE MOTEUR fixe — jamais complet.
+   * Les champs du payload que LE MOTEUR fixe - jamais complet.
    *
    * Il manque toujours `text` : la formulation lisible est la seule part que le
    * rédacteur (humain ou modèle) apporte. Le nom dit « brouillon » pour qu'on ne
    * l'insère pas tel quel : `validateProposal` le refuse sans `text`, et c'est
-   * voulu — un payload complet sorti d'ici laisserait croire que le moteur sait
+   * voulu - un payload complet sorti d'ici laisserait croire que le moteur sait
    * écrire, un payload complété ailleurs qu'ici laisse le moteur seul maître des
    * chiffres.
    */
   payloadDraft: Record<string, unknown>;
   /**
    * Les faits que la justification devra citer, et RIEN d'autre.
-   * Un rédacteur — humain ou modèle — n'a pas le droit d'y ajouter un chiffre.
+   * Un rédacteur - humain ou modèle - n'a pas le droit d'y ajouter un chiffre.
    */
   rationaleFacts: {
     kind: string;
@@ -86,7 +86,7 @@ export function deriveAction(pattern: DetectedPattern): CandidateAction | null {
       // REGARDE la famille en cause avant d'entrer, pas qu'il s'impose un
       // plafond chiffré qu'aucune donnée ne fixe.
       // Aucun champ machine : ni la position ni le libellé ne se déduisent des
-      // données. `payloadDraft` est vide, et c'est exact — le moteur n'a ici
+      // données. `payloadDraft` est vide, et c'est exact - le moteur n'a ici
       // rien à imposer d'autre que la famille, qui voyage dans les faits.
       if (!pattern.clusterId) return null;
       return {
@@ -98,7 +98,7 @@ export function deriveAction(pattern: DetectedPattern): CandidateAction | null {
 
     case "after_loss": {
       // Le seul seuil honnête ici est 1 : « après une perte, un seul trade de
-      // plus ». Il ne sort pas d'une bonne pratique, il sort du motif — c'est
+      // plus ». Il ne sort pas d'une bonne pratique, il sort du motif - c'est
       // le trade suivant une perte qui se dégrade.
       return {
         actionType: "create_rule",

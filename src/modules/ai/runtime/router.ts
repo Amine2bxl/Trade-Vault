@@ -22,13 +22,13 @@ import { isTransientType, normalizeError, type RuntimeError } from "./errors";
  */
 
 /**
- * Timeout (ms) par provider — configurable, valeurs par défaut saines.
+ * Timeout (ms) par provider - configurable, valeurs par défaut saines.
  *
  * Gemini a une marge plus large que les autres, et c'est délibéré : c'est le
  * provider PRIMAIRE, et abandonner à 10 s une génération qui aboutissait à
  * 10,5 s jette le travail déjà payé pour servir un repli déterministe
  * générique. Le trader ne perçoit pas « c'était lent », il perçoit « il a
- * répondu à côté » — le coût de crédibilité est bien plus élevé que les 4 s
+ * répondu à côté » - le coût de crédibilité est bien plus élevé que les 4 s
  * supplémentaires. Le budget de *thinking* étant coupé côté provider, une
  * réponse normale arrive très en dessous de ce plafond : cette marge ne sert
  * qu'aux pics réseau, elle n'allonge pas le cas courant.
@@ -49,13 +49,13 @@ export interface RouteOptions {
    * la plateforme ne rend ni réponse honnête ni télémétrie.
    */
   deadline?: number;
-  /** Override explicite (tests/routage) — ce provider uniquement. */
+  /** Override explicite (tests/routage) - ce provider uniquement. */
   provider?: AIProvider;
-  /** Chaîne explicite (tests) — sinon les fournisseurs configurés. */
+  /** Chaîne explicite (tests) - sinon les fournisseurs configurés. */
   providers?: AIProvider[];
   /** Contexte d'audit pour les logs (jamais de contenu sensible). */
   meta?: { trades?: number };
-  /** Télémétrie — une fois par appel provider (compatible UsageEvent). */
+  /** Télémétrie - une fois par appel provider (compatible UsageEvent). */
   onUsage?: (e: {
     provider: string;
     model: string;
@@ -76,7 +76,7 @@ const THINKING_PROVIDERS: ReadonlySet<string> = new Set(["gemini", "anthropic"])
  * Le délai d'UN appel.
  *
  * 1. Le niveau de difficulté fixe son propre délai (`runtime/tiers.ts`) : il
- *    prime — une revue profonde n'a pas le délai d'un « salut ».
+ *    prime - une revue profonde n'a pas le délai d'un « salut ».
  * 2. Sinon, le délai du fournisseur, plus 20 s quand on lui demande de
  *    réfléchir : couper la réflexion à mi-chemin rendrait une panne là où il
  *    suffisait d'attendre. SEULEMENT pour un fournisseur qui réfléchit (bug
@@ -97,7 +97,7 @@ export function callTimeoutMs(provider: AIProvider, req?: AIRequest): number {
  * Un 429 dit combien de temps attendre. Tant qu'un autre fournisseur reste à
  * essayer, on y passe tout de suite : attendre 18 s un Gemini saturé pendant
  * que Groq répond en 2 s faisait patienter le trader pour rien. Ce n'est
- * qu'en DERNIER RECOURS — tous ont échoué — qu'on attend le plus court des
+ * qu'en DERNIER RECOURS - tous ont échoué - qu'on attend le plus court des
  * délais annoncés, puis qu'on réessaie ce fournisseur : une réponse un peu
  * plus lente vaut mieux qu'une panne. La fonction serveur a 300 s ; ce budget
  * en prend 30 au plus.
@@ -163,7 +163,7 @@ export async function routeCompletion(
     let attempts = 0;
     while (true) {
       // L'échéance de la question : plus le temps d'une vraie tentative, on
-      // s'arrête — l'appelant sert alors la réponse honnête « indisponible ».
+      // s'arrête - l'appelant sert alors la réponse honnête « indisponible ».
       const left = timeLeft();
       if (left < MIN_ATTEMPT_MS) {
         lastErr ??= {
@@ -288,14 +288,14 @@ export async function routeCompletion(
         }
         if (daily) {
           // Quota JOURNALIER épuisé : inutile de le redemander à chaque
-          // question pendant des heures — le fournisseur est écarté un moment.
+          // question pendant des heures - le fournisseur est écarté un moment.
           circuit.pause(provider.id, DAILY_QUOTA_PAUSE_MS);
         } else if (wait !== undefined && !isLastResort) {
           deferred.push({ provider, wait, at: Date.now() });
         }
         // Un quota n'est pas une panne : il n'ouvre pas le circuit. Une requête
         // refusée pour sa TAILLE (413) ou sa forme (4xx) non plus : elle tient à
-        // CETTE question, pas à la santé du fournisseur — mesuré en production,
+        // CETTE question, pas à la santé du fournisseur - mesuré en production,
         // deux 413 de Groq fermaient Groq à toutes les questions suivantes.
         if (err.type !== "quota" && err.type !== "invalid_payload")
           circuit.recordFailure(provider.id);
@@ -325,7 +325,7 @@ export async function routeCompletion(
   /* TOUS LES CIRCUITS OUVERTS : on essaie quand même. Le disjoncteur sert à
      ne pas PERDRE de temps sur un fournisseur en panne quand un autre répond ;
      quand aucun ne reste, sauter tout le monde rendait une erreur en 0 ms
-     (« no provider available ») sans qu'aucune requête ne soit partie — alors
+     (« no provider available ») sans qu'aucune requête ne soit partie - alors
      qu'une saturation de la minute précédente était souvent déjà levée. */
   const usable = healthy.length > 0 ? healthy : providers;
 
@@ -336,7 +336,7 @@ export async function routeCompletion(
 
   /* DERNIER RECOURS : tous les fournisseurs ont échoué, mais certains ont dit
      « quota, réessaie dans N secondes ». On attend le plus court de ces délais
-     (dans le budget) et on retente celui-là — une réponse un peu plus lente
+     (dans le budget) et on retente celui-là - une réponse un peu plus lente
      vaut mieux qu'une panne. */
   deferred.sort((x, y) => x.wait - y.wait);
   for (const d of deferred) {

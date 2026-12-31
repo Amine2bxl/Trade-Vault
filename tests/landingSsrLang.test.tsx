@@ -4,15 +4,15 @@ import { LandingLangProvider, useLandingT, tr } from "../src/app/public/landing/
 import { SSR_LANG } from "../src/shared/lang";
 
 /**
- * `/fr` DOIT RENDRE DU FRANÇAIS AU PREMIER RENDU — celui du SERVEUR.
+ * `/fr` DOIT RENDRE DU FRANÇAIS AU PREMIER RENDU - celui du SERVEUR.
  *
  * C'est l'invariant dont dépend toute l'ouverture du site au français, et le
  * seul que les tests de structure ne peuvent pas atteindre : ils lisent la
  * source, pas le rendu.
  *
  * Le mode d'échec est particulièrement vicieux, parce qu'un humain ne le voit
- * jamais. Si `pinned` n'était pas appliqué à l'ÉTAT INITIAL — s'il n'arrivait
- * que dans un effet, par exemple — alors :
+ * jamais. Si `pinned` n'était pas appliqué à l'ÉTAT INITIAL - s'il n'arrivait
+ * que dans un effet, par exemple - alors :
  *
  *   • un visiteur verrait quand même du français, l'effet s'exécutant avant la
  *     première peinture. La page paraîtrait parfaite.
@@ -21,7 +21,7 @@ import { SSR_LANG } from "../src/shared/lang";
  *
  * Autrement dit : deux pages anglaises identiques déclarées comme des
  * traductions l'une de l'autre. C'est du contenu dupliqué revendiqué comme du
- * multilingue — strictement pire que de n'avoir jamais créé `/fr`.
+ * multilingue - strictement pire que de n'avoir jamais créé `/fr`.
  *
  * `renderToStaticMarkup` rend exactement ce que le serveur envoie : pas
  * d'effet, pas de `useLayoutEffect`, pas d'hydratation. C'est donc précisément
@@ -45,7 +45,7 @@ const render = (pinned?: "en" | "fr") =>
   );
 
 /** Le texte tel qu'il ATTERRIT dans le HTML. React échappe les apostrophes en
- *  `&#x27;` — et le français en est plein (« c'est », « l'offre »). Comparer la
+ *  `&#x27;` - et le français en est plein (« c'est », « l'offre »). Comparer la
  *  chaîne brute du dictionnaire au balisage rendu échouerait donc sur la
  *  moitié des clés, pour une raison qui n'a rien à voir avec la langue. */
 const escaped = (lang: "en" | "fr", key: Parameters<typeof tr>[1]) =>

@@ -12,7 +12,7 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  * LE JOURNAL QUI SE REMPLIT TOUT SEUL.
  *
  * Tant que l'app est ouverte et qu'une connexion broker est active, ce hook
- * demande une synchronisation au serveur environ toutes les minutes — et
+ * demande une synchronisation au serveur environ toutes les minutes - et
  * immédiatement quand l'onglet redevient visible. Chaque trade clôturé chez
  * Tradovate arrive dans le journal (cache React Query corrigé sur place, sans
  * rechargement) et OUVRE son formulaire : tout le structurel est déjà rempli,
@@ -23,7 +23,7 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  *   • aucun appel tant qu'aucune connexion n'existe (une seule lecture
  *     `count` au démarrage, relue quand la page Brokers annonce un
  *     changement) ;
- *   • rien quand l'onglet est caché — le cron quotidien rattrape ;
+ *   • rien quand l'onglet est caché - le cron quotidien rattrape ;
  *   • le serveur ignore une connexion synchronisée il y a moins de 30 s,
  *     donc deux onglets ne doublent pas le trafic chez Tradovate.
  */
@@ -129,7 +129,7 @@ export function useBrokerSync(opts: {
     } catch {
       // Réseau ou serveur indisponible : silencieux, on réessaie au tour
       // suivant. L'erreur durable (jeton refusé…) est signalée une fois par
-      // `onActionNeeded`, puis affichée sur la page Brokers — jamais en toast
+      // `onActionNeeded`, puis affichée sur la page Brokers - jamais en toast
       // toutes les minutes.
     } finally {
       inFlight.current = false;

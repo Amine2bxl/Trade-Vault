@@ -23,7 +23,7 @@ function session(date: string, continued: boolean, extraPnl = 50): ScenarioTrade
 describe("expérience « pause après N pertes »", () => {
   const p = draftExperiment({ maxLosses: 2, targetSessions: 5 }, "2026-11-02");
 
-  test("le protocole est borné et daté du jour — jamais dans le passé", () => {
+  test("le protocole est borné et daté du jour - jamais dans le passé", () => {
     expect(p).toMatchObject({ rule: "stop_after_losses", maxLosses: 2, targetSessions: 5 });
     expect(p.startDay).toBe("2026-11-02");
     expect(draftExperiment({ maxLosses: 9, targetSessions: 999 }, "2026-11-02")).toMatchObject({

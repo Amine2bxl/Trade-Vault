@@ -3,8 +3,8 @@ import "./shared/error-capture";
 import { consumeLastCapturedError } from "./shared/error-capture";
 import { renderErrorPage } from "./shared/error-page";
 import { SITE_URL } from "./shared/site";
+import { LANDING_ALTERNATES, MISTAKE_COST_PATHS, absoluteUrl } from "./shared/seo";
 import { checkRateLimit } from "./backend/rate-limit.server";
-import { logger } from "./shared/logger";
 
 /**
  * Public routes worth indexing. The authenticated app is behind `/` and is
@@ -26,30 +26,37 @@ const PUBLIC_ROUTES = [
      qu'on garde ouverte dans un onglet et qu'un moteur doit pouvoir
      servir directement sur une requête « prix ». */
   { path: "/pricing", priority: "0.8", changefreq: "monthly" },
+  /* L'outil gratuit, une adresse par langue. */
+  { path: "/mistake-cost", priority: "0.8", changefreq: "monthly" },
+  { path: "/fr/cout-erreurs", priority: "0.8", changefreq: "monthly" },
   { path: "/contact", priority: "0.5", changefreq: "monthly" },
 ] as const;
 
 /**
- * `lastmod` — L'HORODATAGE DU BUILD, PAS CELUI DE LA REQUÊTE.
+ * `lastmod` - L'HORODATAGE DU BUILD, PAS CELUI DE LA REQUÊTE.
  *
  * Il valait `new Date()`, évalué à chaque appel : le sitemap déclarait donc
- * CHAQUE URL modifiée aujourd'hui, TOUS LES JOURS — y compris des CGU
+ * CHAQUE URL modifiée aujourd'hui, TOUS LES JOURS - y compris des CGU
  * inchangées depuis des mois. Google mesure cet écart, en conclut que le
  * `lastmod` du site n'est pas fiable, et cesse alors de le lire pour toutes
  * les URL, y compris celles qui changent vraiment.
  *
  * Le déploiement est le seul moment où le contenu de ces pages peut changer :
- * c'est donc la bonne date. Figée à l'évaluation du module — une fois par
- * démarrage de la fonction, pas une fois par requête.
+ * c'est donc la bonne date. Écrite dans le bundle par `vite.config.ts` : lue au
+ * démarrage de la fonction, elle avançait à chaque démarrage à froid, donc
+ * presque tous les jours. Le repli ne sert qu'au serveur de développement.
  *
  * UTC est ICI le bon choix, contrairement au reste du produit : le `lastmod`
  * d'un sitemap n'appartient à personne en particulier, et le serveur n'a aucun
  * fuseau « local » qui voudrait dire quelque chose. (`tests/calendarDate.test.ts`
- * s'accroche à cette phrase — elle marque une exception délibérée à la règle
+ * s'accroche à cette phrase - elle marque une exception délibérée à la règle
  * « aucune date métier ne repasse par UTC », pour qu'on ne la « corrige » pas
  * par symétrie.)
  */
-const BUILD_DATE = new Date().toISOString().slice(0, 10);
+declare const __BUILD_DATE__: string | undefined;
+
+const BUILD_DATE =
+  typeof __BUILD_DATE__ === "string" ? __BUILD_DATE__ : new Date().toISOString().slice(0, 10);
 
 /**
  * `robots.txt` et `sitemap.xml`, GÉNÉRÉS plutôt que livrés en fichiers
@@ -66,7 +73,7 @@ const BUILD_DATE = new Date().toISOString().slice(0, 10);
  * `public/robots.txt` et `public/sitemap.xml` existaient AUSSI en fichiers
  * statiques. Sur Vercel, le CDN sert `public/` avant d'atteindre la fonction :
  * ces deux gestionnaires n'étaient donc jamais appelés, et la protection des
- * préversions ne s'est jamais appliquée — chaque déploiement de préversion
+ * préversions ne s'est jamais appliquée - chaque déploiement de préversion
  * était indexable avec `Allow: /`. Le sitemap statique, tenu à la main, avait
  * en plus divergé de `PUBLIC_ROUTES` (il ignorait `/contact`).
  *
@@ -84,7 +91,7 @@ function isCanonicalHost(request: Request): boolean {
 function robotsTxt(request: Request): Response {
   // `Disallow: /api/` : ces chemins ne rendent jamais de HTML (webhooks, crons,
   // facturation). Les faire explorer ne peut rien indexer et gaspille le budget
-  // de crawl — quand ça ne déclenche pas un 405 ou une limitation de débit.
+  // de crawl - quand ça ne déclenche pas un 405 ou une limitation de débit.
   //
   // Le reste du site reste EXPLORABLE, y compris les écrans authentifiés. C'est
   // délibéré et c'est le point que la plupart des configurations ratent : un
@@ -105,10 +112,9 @@ function robotsTxt(request: Request): Response {
   });
 }
 
-/** Les deux adresses de la vitrine. Doit rester aligné sur
- *  `LANDING_ALTERNATES` (`shared/seo.ts`) — la grappe `hreflang` du `<head>` et
- *  celle du sitemap doivent décrire la MÊME paire, sinon Google en ignore une. */
-const LANDING_PATHS: Record<string, string> = { "/": `${SITE_URL}/`, "/fr": `${SITE_URL}/fr` };
+/** Les pages qui ont une adresse par langue. Les mêmes paires que le `<head>` :
+ *  si le sitemap et `hreflang` divergent, Google en ignore un. */
+const LANGUAGE_PAIRS = [LANDING_ALTERNATES, MISTAKE_COST_PATHS];
 
 function sitemapXml(): Response {
   const urls = PUBLIC_ROUTES.map(({ path, priority, changefreq }) => {
@@ -116,12 +122,12 @@ function sitemapXml(): Response {
     // Les alternatives de langue sont déclarées DANS le sitemap en plus du
     // `<head>`. Ce n'est pas une redondance : Google accepte les deux canaux,
     // et un sitemap est lu même quand le rendu de la page échoue.
-    const alt =
-      path in LANDING_PATHS
-        ? `\n    <xhtml:link rel="alternate" hreflang="en" href="${LANDING_PATHS["/"]}"/>` +
-          `\n    <xhtml:link rel="alternate" hreflang="fr" href="${LANDING_PATHS["/fr"]}"/>` +
-          `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${LANDING_PATHS["/"]}"/>`
-        : "";
+    const pair = LANGUAGE_PAIRS.find((p) => p.en === path || p.fr === path);
+    const alt = pair
+      ? `\n    <xhtml:link rel="alternate" hreflang="en" href="${absoluteUrl(pair.en)}"/>` +
+        `\n    <xhtml:link rel="alternate" hreflang="fr" href="${absoluteUrl(pair.fr)}"/>` +
+        `\n    <xhtml:link rel="alternate" hreflang="x-default" href="${absoluteUrl(pair.en)}"/>`
+      : "";
     return `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${BUILD_DATE}</lastmod>\n    <changefreq>${changefreq}</changefreq>\n    <priority>${priority}</priority>${alt}\n  </url>`;
   }).join("\n");
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls}\n</urlset>\n`;
@@ -149,7 +155,7 @@ async function getServerEntry(): Promise<ServerEntry> {
 }
 
 // h3 swallows in-handler throws into a normal 500 Response with body
-// {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
+// {"unhandled":true,"message":"HTTPError"} - try/catch alone never fires for those.
 async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
@@ -172,7 +178,7 @@ export default {
     try {
       const { pathname } = new URL(request.url);
 
-      // Health check — no auth, no rate limit.
+      // Health check - no auth, no rate limit.
       if (pathname === "/api/health") {
         return new Response(JSON.stringify({ status: "ok" }), {
           headers: { "content-type": "application/json" },
@@ -203,43 +209,15 @@ export default {
       }
       if (pathname === "/api/cron/lifecycle-emails" && isCronMethod(request.method)) {
         const { handleLifecycleCron } = await import("./backend/lifecycle-emails.server");
-        // Same daily tick also drives the weekly goal-plan push reminders
-        // (Mondays only — the handler itself gates the day). Best-effort:
-        // a reminder failure must never block the email run.
         const response = await handleLifecycleCron(request);
-        if (response.ok) {
-          try {
-            const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
-            await handleGoalRemindersCron(request);
-          } catch (e) {
-            console.error("[goal-reminders] cron failed", e);
-          }
-          // Rétention de la télémétrie IA (90 jours). Greffée sur ce même tick
-          // quotidien plutôt que sur un cron dédié : `ai_agent_runs` croissait
-          // linéairement sans jamais rien supprimer. Best-effort — une purge
-          // ratée ne doit jamais faire échouer l'envoi des emails.
-          try {
-            const { purgeOldAgentRuns } = await import("./backend/telemetry.server");
-            await purgeOldAgentRuns();
-          } catch (e) {
-            console.error("[telemetry] purge cron failed", e);
-          }
-          // Propositions échues. Greffé sur le même tick quotidien : une
-          // proposition de plus de quatorze jours s'appuie sur des données que
-          // le trader a dépassées, et tant qu'elle reste `pending` elle occupe
-          // une place du budget d'intervention sans rien proposer.
-          // Best-effort, comme les deux au-dessus.
-          try {
-            const { serviceClient } = await import("./backend/billing.server");
-            const { expireStaleProposals } = await import("./backend/proposals.functions");
-            const sb = serviceClient();
-            if (sb) {
-              const expired = await expireStaleProposals(sb);
-              if (expired > 0) console.log("[proposals] expired", expired);
-            }
-          } catch (e) {
-            console.error("[proposals] expiry sweep failed", e);
-          }
+        // Le même passage quotidien porte deux autres tâches, chacune avec son
+        // interrupteur et sa trace : les rappels d'objectifs (le lundi) et
+        // l'entretien de la base. L'échec de l'une n'arrête pas les autres.
+        if (response.status !== 401) {
+          const { handleGoalRemindersCron } = await import("./backend/goal-reminders.server");
+          await handleGoalRemindersCron(request);
+          const { handleMaintenanceCron } = await import("./backend/maintenance.server");
+          await handleMaintenanceCron(request);
         }
         return response;
       }
@@ -292,7 +270,7 @@ export default {
         const { handleCryptoCheckout } = await import("./backend/crypto-pay.server");
         return await handleCryptoCheckout(request);
       }
-      // Accès offert — réservé aux adresses listées dans `ADMIN_EMAILS`.
+      // Accès offert - réservé aux adresses listées dans `ADMIN_EMAILS`.
       if (pathname === "/api/admin/me" && request.method === "GET") {
         const { handleAdminMe } = await import("./backend/admin.server");
         return await handleAdminMe(request);
@@ -313,7 +291,7 @@ export default {
         const { handleRevokeGrant } = await import("./backend/admin.server");
         return await handleRevokeGrant(request);
       }
-      // Codes promo gérés par l'app — réservés aux adresses `ADMIN_EMAILS`.
+      // Codes promo gérés par l'app - réservés aux adresses `ADMIN_EMAILS`.
       if (pathname === "/api/admin/promos" && request.method === "GET") {
         const { handleListPromos } = await import("./backend/promo.server");
         return await handleListPromos(request);
@@ -338,7 +316,7 @@ export default {
         const { handleRevokePromoRedemption } = await import("./backend/promo.server");
         return await handleRevokePromoRedemption(request);
       }
-      // Extension de synchro des backtests — jeton d'extension, voir
+      // Extension de synchro des backtests - jeton d'extension, voir
       // `backend/platform-ingest.server.ts` et `docs/BACKTEST_SYNC.md`.
       if (pathname === "/api/platforms/pair" && request.method === "POST") {
         const { handlePlatformPair } = await import("./backend/platform-ingest.server");

@@ -4,7 +4,7 @@ import { compareChronological, verifiedPriorClosedTrade } from "@/domain/tradeOr
 import { localDateOf } from "@/shared/calendar-date";
 
 /**
- * FILTRE UNIFIÉ — la SEULE façon de filtrer les trades dans tout le produit.
+ * FILTRE UNIFIÉ - la SEULE façon de filtrer les trades dans tout le produit.
  *
  * Journal, Analytics, Missed, Monte Carlo, Weekly Review et les deep-links de
  * Jarvis passent tous par ici. Une seule définition, une seule implémentation :
@@ -17,7 +17,7 @@ import { localDateOf } from "@/shared/calendar-date";
  *
  * Le filtre est volontairement PAUVRE en logique métier : `applyFilter` ne fait
  * que répondre « ce trade correspond-il ? ». Les métriques dérivées (win rate,
- * expectancy…) restent dans `computeStats`, appliquées AU SOUS-ENSEMBLE filtré —
+ * expectancy…) restent dans `computeStats`, appliquées AU SOUS-ENSEMBLE filtré -
  * jamais recalculées ici.
  */
 
@@ -50,7 +50,7 @@ export interface UnifiedFilter {
   trades?: string[];
 }
 
-/** Seuil « A+ » — même définition que le badge émeraude du formulaire. */
+/** Seuil « A+ » - même définition que le badge émeraude du formulaire. */
 export const APLUS_SETUP_QUALITY = 5;
 
 const PERIODS = new Set(["all", "7d", "30d", "90d", "1y"]);
@@ -103,7 +103,7 @@ function weekdayOf(date: string): number | null {
 }
 
 /**
- * Filtre la liste. Seule fonction publique de filtrage — pas de seconde
+ * Filtre la liste. Seule fonction publique de filtrage - pas de seconde
  * implémentation ailleurs.
  */
 export function applyFilter(trades: Trade[], input: Partial<UnifiedFilter>): Trade[] {
@@ -114,7 +114,7 @@ export function applyFilter(trades: Trade[], input: Partial<UnifiedFilter>): Tra
 
   // Contextes séquentiels : précalculer l'ensemble des ids "après perte/gain".
   // Même règle que `computeBehaviorSignals` : le trade IMMÉDIATEMENT précédent
-  // (dans l'ordre date, stable) — un BE précédent ne « colore » pas.
+  // (dans l'ordre date, stable) - un BE précédent ne « colore » pas.
   let afterLoss: Set<string> | null = null;
   let afterWin: Set<string> | null = null;
   if (f.context) {
@@ -151,7 +151,7 @@ export function applyFilter(trades: Trade[], input: Partial<UnifiedFilter>): Tra
     if (f.mistake && !t.mistakes.includes(f.mistake)) return false;
     if (f.session && getSessionForTrade(t) !== f.session) return false;
     if (f.hour !== undefined) {
-      // L'heure Eastern ÉTABLIE (instant prouvé ou convention du journal) — la
+      // L'heure Eastern ÉTABLIE (instant prouvé ou convention du journal) - la
       // même que le graphique horaire, jamais l'heure brute d'un import.
       const minute = easternEntryMinute(t);
       if (minute === null || Math.floor(minute / 60) !== f.hour) return false;

@@ -5,7 +5,7 @@ import type { DisciplineViolation, TradingRule } from "@/modules/discipline";
 /**
  * Automation pipeline contract. A step is a named unit of work executed
  * in order after each trade save. Steps read/enrich the shared context;
- * a failed step logs and is skipped — the pipeline never dies mid-run.
+ * a failed step logs and is skipped - the pipeline never dies mid-run.
  */
 
 export interface AutomationContext {

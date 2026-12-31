@@ -1,5 +1,5 @@
 // ============================================================
-//  Provider d'HISTORIQUE — pages hebdomadaires de Forex Factory.
+//  Provider d'HISTORIQUE - pages hebdomadaires de Forex Factory.
 // ------------------------------------------------------------
 //  L'export officiel (`forex-factory.ts`) ne publie que la semaine en
 //  cours : un trade d'il y a trois mois ne trouvait donc aucune annonce

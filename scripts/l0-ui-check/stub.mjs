@@ -1,5 +1,5 @@
 /**
- * VÉRIFICATION DE RENDU DU LOT 0 — doublure Supabase EN MÉMOIRE.
+ * VÉRIFICATION DE RENDU DU LOT 0 - doublure Supabase EN MÉMOIRE.
  *
  * USAGE (depuis la racine du dépôt)
  *   node scripts/l0-ui-check/seed.mjs /tmp/l0-seed.json
@@ -8,6 +8,7 @@
  *   SUPABASE_URL=http://127.0.0.1:5199 SUPABASE_PUBLISHABLE_KEY=stub \
  *     bunx vite dev --host 127.0.0.1 --port 5181 &
  *   node scripts/l0-ui-check/render.mjs /tmp/l0-shots   # pages, bureau + mobile
+ *   node scripts/l0-ui-check/pages.mjs /tmp/l0-pages fr  # toutes les pages, 1440 et 390
  *   curl http://127.0.0.1:5199/__reset
  *   node scripts/l0-ui-check/flow.mjs /tmp/l0-shots     # import CSV → relecture → rapports
  *
@@ -15,7 +16,7 @@
  * fonctions serveur, écritures REST) rend les bons états sur des données dont
  * les chiffres sont calculés à la main dans `seed.mjs`.
  * Ce qu'il NE PROUVE PAS : le comportement contre la vraie base (RLS, triggers,
- * auth réelle). C'est un contrôle de rendu, pas un E2E authentifié — ce
+ * auth réelle). C'est un contrôle de rendu, pas un E2E authentifié - ce
  * dernier exige un accès réseau à Supabase depuis le poste qui l'exécute.
  *
  * N'est PAS un E2E authentifié : aucune requête ne quitte la machine.
@@ -115,7 +116,19 @@ const server = createServer((req, res) => {
   let raw = "";
   req.on("data", (c) => (raw += c));
   req.on("end", () => {
-    const body = raw ? JSON.parse(raw) : null;
+    // Les envois Storage sont des multipart/form-data : pas du JSON. On répond
+    // avant de parser, pour ne pas faire tomber la doublure (D-051).
+    if (p.startsWith("/storage/v1/")) {
+      if (req.method === "POST" || req.method === "PUT")
+        return send(200, { Key: `stub/${Date.now()}`, Id: `stub-${Date.now()}` });
+      return send(200, []);
+    }
+    let body = null;
+    try {
+      body = raw ? JSON.parse(raw) : null;
+    } catch {
+      return send(400, { message: "stub: invalid JSON" });
+    }
     if (p === "/__state") return send(200, TABLES);
     if (p === "/__reset") {
       SEED = JSON.parse(readFileSync(SEED_PATH, "utf-8"));

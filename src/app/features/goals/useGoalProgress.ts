@@ -22,11 +22,11 @@ import { useLiveTable } from "@/app/hooks/useLiveTable";
  * vivait uniquement dans la page Goals. Or Jarvis en a besoin lui aussi : le
  * pipeline du coach accepte des `goals` depuis le début (`CoachInput.goals`,
  * schéma Zod, `withGoals()`, bloc ACTIVE GOALS du prompt) mais RIEN ne les lui
- * envoyait — Jarvis était donc structurellement incapable de parler des
+ * envoyait - Jarvis était donc structurellement incapable de parler des
  * objectifs du trader, alors que tout le tuyau existait.
  *
  * La recopier dans le workspace aurait créé une seconde définition de « où en
- * est cet objectif » — deux réponses possibles à la même question, qui
+ * est cet objectif » - deux réponses possibles à la même question, qui
  * divergeraient au premier changement de formule. D'où un hook unique.
  *
  * Lecture seule et best-effort : un échec dégrade vers « pas d'objectifs »,
@@ -49,7 +49,7 @@ export interface GoalProgress {
 export function useGoalProgress(
   trades: Trade[],
   userId: string | undefined,
-  /** Change quand le sous-compte actif change — force le rechargement. */
+  /** Change quand le sous-compte actif change - force le rechargement. */
   accountId?: string | null,
 ): GoalProgress {
   const [plan, setPlan] = useState<GoalPlan | null>(null);

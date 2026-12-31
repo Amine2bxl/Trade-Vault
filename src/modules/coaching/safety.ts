@@ -1,5 +1,5 @@
 /**
- * Sécurité statistique — le droit de conclure.
+ * Sécurité statistique - le droit de conclure.
  *
  * `docs/AI.md` §1 en fait une exigence dure : un
  * trader qui change de comportement sur la foi d'un échantillon de 2-3 trades
@@ -25,7 +25,7 @@ export interface SampleVerdict {
 
 /**
  * Verdict d'échantillon. Un `n` sous le seuil n'interdit pas de PARLER : il
- * interdit d'AFFIRMER. L'appelant doit dire « signal faible, N trades » — c'est
+ * interdit d'AFFIRMER. L'appelant doit dire « signal faible, N trades » - c'est
  * la seule information actionnable à ce stade.
  */
 export function sampleVerdict(n: number, required: number = MIN_SAMPLE): SampleVerdict {

@@ -1,13 +1,13 @@
 import { supabase } from "@/integrations/supabase/client";
 
 /**
- * Connexions broker — lecture et réglages, côté client.
+ * Connexions broker - lecture et réglages, côté client.
  *
  * Le navigateur ne lit QUE les colonnes publiques d'une connexion : jamais
  * `token_ciphertext` (chiffré de toute façon, et sans aucune utilité ici). Il
  * n'existe aucun mot de passe broker à lire : le trader se connecte chez
- * Tradovate, pas chez TradeVault. Tout ce qui touche au broker lui-même — authentifier,
- * synchroniser — passe par les server functions de
+ * Tradovate, pas chez TradeVault. Tout ce qui touche au broker lui-même - authentifier,
+ * synchroniser - passe par les server functions de
  * `backend/brokers.functions.ts`.
  *
  * Les tables arrivent par la migration `broker_sync` : tant qu'elle n'a pas

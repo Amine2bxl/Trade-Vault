@@ -3,9 +3,9 @@ import type { LedgerEntry } from "./ledger";
 /**
  * Persistance DURABLE du registre (IndexedDB) : elle survit au redémarrage du
  * service worker, du navigateur et à une coupure réseau. Trois magasins :
- *   positions — une entrée par position (`ledger.ts`)
- *   shots     — captures en attente d'envoi (Blob JPEG)
- *   events    — journal des derniers événements, pour la fenêtre
+ *   positions - une entrée par position (`ledger.ts`)
+ *   shots     - captures en attente d'envoi (Blob JPEG)
+ *   events    - journal des derniers événements, pour la fenêtre
  */
 
 export interface PendingShot {

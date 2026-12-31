@@ -1,18 +1,21 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
-import { AlertTriangle, ClipboardCheck, Images, Plus, Search } from "@/shared/ui/icons";
+import { AlertTriangle, ClipboardCheck, Images, Search, Plus } from "@/shared/ui/icons";
 import { isBreakEven, type Trade } from "@/app/types";
 import { measuredR } from "@/domain/trade";
 import { formatPnl, directionLabel, directionBadgeClass } from "@/domain/tradeCalcs";
 import { compareChronological } from "@/app/trading/tradeOrder";
 import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { useTradeFilter } from "@/app/features/journal/useTradeFilter";
+import { linkedFilterParts } from "@/app/features/journal/linkedFilter";
+import { LinkedFilterBanner } from "@/app/features/journal/LinkedFilterBanner";
 import { useScreenshotUrls } from "@/app/hooks/useScreenshotUrls";
 import { ScreenshotImage } from "@/app/components/ScreenshotImage";
 import TradeDetailModal from "@/app/features/journal/TradeDetailModal";
-import { useAvailableHeight } from "@/app/hooks/useAvailableHeight";
 import { useT } from "@/app/i18n/LanguageContext";
 import { intlLocale } from "@/app/i18n/locale";
 import { stripRichText } from "@/shared/richText";
+import { weekdayNames } from "@/shared/weekday";
 import { cn } from "@/shared/ui/cn";
 import {
   Button,
@@ -28,18 +31,20 @@ import {
   rangeBounds,
   type RangeValue,
 } from "@/shared/ui";
-import LibraryHoverPreview, { type HoverAnchor } from "./LibraryHoverPreview";
 import { FavoriteButton } from "@/app/features/favorites/FavoriteButton";
 import { FavoriteFilterToggle } from "@/app/features/favorites/FavoriteFilterToggle";
 import { useFavoriteIds } from "@/app/features/favorites/useFavoriteIds";
 import { TRADE_FAVORITES_PREF } from "@/app/features/favorites/favoriteIds";
+import "./library.css";
 
 interface LibraryPageProps {
   trades: Trade[];
   /** Supprime un trade depuis la fiche ouverte (confirmation gérée par l'appelant). */
   onDelete?: (id: string) => void;
-  /** Ouvre le formulaire de saisie depuis l'état vide. */
+  /** Ouvre le formulaire de saisie depuis l'état vide ou la barre. */
   onAdd?: () => void;
+  /** Ouvre le formulaire du trade affiché pour le corriger sur place. */
+  onEditTrade?: (trade: Trade) => void;
 }
 
 type PeriodPreset = "all" | "7d" | "30d" | "90d" | "1y";
@@ -61,8 +66,6 @@ type SortChoice =
   | "rMultiple-desc"
   | "symbol-asc";
 
-const PAGE_SIZE = 24;
-
 const PERIOD_PRESETS: {
   value: PeriodPreset;
   labelKey: "common.all" | "common.7d" | "common.30d" | "common.90d" | "common.1y";
@@ -75,18 +78,18 @@ const PERIOD_PRESETS: {
 ];
 
 /**
- * LA BIBLIOTHÈQUE DES TRADES — toutes les journées de trading en cartes.
+ * LA BIBLIOTHÈQUE DES TRADES - toutes les journées de trading en cartes.
  *
  * Chaque carte montre la première capture en couverture (ou le symbole quand
  * le trade n'en a pas), le résultat, le R mesuré et le setup. Sur ordinateur,
  * le survol ouvre un aperçu agrandi qui affiche la capture directement ; un
  * clic ouvre la fiche complète, avec passage au trade précédent/suivant.
- * Seules les captures de la page visible sont signées, et les suivantes se
- * chargent au défilement.
+ * Toute la bibliothèque est montrée d'un coup, sans bouton « afficher plus » :
+ * toutes les captures de couverture sont signées et chargées à l'ouverture, et
+ * les cartes entrent ensemble dans une seule vague courte (`lib-item`).
  */
-export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProps) {
+export default function LibraryPage({ trades, onDelete, onAdd, onEditTrade }: LibraryPageProps) {
   const { t, lang } = useT();
-  const { boxRef, height } = useAvailableHeight();
   const {
     filtered: deepLinked,
     filter: deepFilter,
@@ -105,9 +108,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   } = useFavoriteIds(TRADE_FAVORITES_PREF);
   const [sortKey, setSortKey] = useState<SortKey>("date");
   const [sortDir, setSortDir] = useState<SortDir>("desc");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [viewingId, setViewingId] = useState<string | null>(null);
-  const [hovered, setHovered] = useState<{ trade: Trade; anchor: HoverAnchor } | null>(null);
 
   const dayFmt = useMemo(
     () =>
@@ -118,10 +119,6 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
       }),
     [lang],
   );
-
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [deepLinked, searchQuery, period, strategies, resultFilter, sortKey, sortDir, favoritesOnly]);
 
   const filtered = useMemo(() => {
     let list = [...deepLinked];
@@ -159,7 +156,13 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
       }
       return sortDir === "desc" ? -cmp : cmp;
     });
-    return list;
+    // LES CAPTURES D'ABORD. La page montre des graphiques : les trades qui n'en
+    // ont pas suivent en lignes, au lieu d'occuper une grande case vide. Le tri
+    // choisi reste vrai dans chaque famille, et la fiche suit le même ordre.
+    return [
+      ...list.filter((tr) => tr.screenshots.length > 0),
+      ...list.filter((tr) => tr.screenshots.length === 0),
+    ];
   }, [
     deepLinked,
     favoritesOnly,
@@ -194,54 +197,39 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
       .map(([n, c]) => ({ value: n, label: n, count: c }));
   }, [trades, strategies]);
 
-  const shown = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
-  const hasMore = filtered.length > visibleCount;
+  const withShot = filtered.filter((tr) => tr.screenshots.length > 0);
+  const withoutShot = filtered.filter((tr) => tr.screenshots.length === 0);
 
-  /* Seules les premières captures de la page visible sont signées : ouvrir la
-     bibliothèque ne déclenche pas une requête par trade sur tout le compte. */
+  /* Toutes les couvertures sont signées ensemble : la bibliothèque montre tout
+     d'un coup, sans chargement à la demande. */
   const coverPaths = useMemo(() => {
     const paths = new Set<string>();
-    for (const tr of shown) {
+    for (const tr of filtered) {
       const first = tr.screenshots[0];
       if (first) paths.add(first);
     }
     return [...paths];
-  }, [shown]);
+  }, [filtered]);
   const screenshotUrls = useScreenshotUrls(coverPaths);
 
   const viewingIdx = viewingId ? filtered.findIndex((tr) => tr.id === viewingId) : -1;
   const viewing = viewingIdx >= 0 ? filtered[viewingIdx] : null;
 
-  // L'aperçu flottant ne doit jamais rester figé pendant qu'on fait défiler
-  // ou qu'on redimensionne (que le défilement soit dans la grille ou la page).
-  useEffect(() => {
-    if (!hovered) return;
-    const clear = () => setHovered(null);
-    window.addEventListener("scroll", clear, true);
-    window.addEventListener("resize", clear);
-    return () => {
-      window.removeEventListener("scroll", clear, true);
-      window.removeEventListener("resize", clear);
-    };
-  }, [hovered]);
-
-  const onGridScroll = (e: React.UIEvent<HTMLDivElement>) => {
-    setHovered(null);
-    const el = e.currentTarget;
-    if (hasMore && el.scrollTop + el.clientHeight >= el.scrollHeight - 240)
-      setVisibleCount((c) => c + PAGE_SIZE);
-  };
-
+  const linkedParts = useMemo(
+    () => linkedFilterParts(deepFilter, t, weekdayNames(intlLocale(lang))),
+    [deepFilter, t, lang],
+  );
   const periodActive = period.kind === "custom" || period.preset !== "all";
   const activeFilterCount =
     (periodActive ? 1 : 0) +
     (strategies.length > 0 ? 1 : 0) +
     (resultFilter !== "all" ? 1 : 0) +
-    (favoritesOnly ? 1 : 0);
+    (favoritesOnly ? 1 : 0) +
+    (linkedParts.length > 0 ? 1 : 0);
   const periodPresets = PERIOD_PRESETS.map((p) => ({ value: p.value, label: t(p.labelKey) }));
   const periodLabel =
     period.kind === "custom"
-      ? `${period.from} – ${period.to}`
+      ? `${period.from} - ${period.to}`
       : periodPresets.find((p) => p.value === period.preset)?.label;
   const resultLabel = resultFilter === "all" ? t("common.all") : t(`common.${resultFilter}`);
   const strategySummary = strategies.length ? strategies.join(", ") : t("common.all");
@@ -252,6 +240,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
     setResultFilter("all");
     setFavoritesOnly(false);
     setSearchQuery("");
+    setDeepFilter({});
   };
 
   const pickerText = {
@@ -285,28 +274,15 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
   };
 
   const openTrade = (id: string) => {
-    setHovered(null);
     setViewingId(id);
   };
 
-  const loadMore = hasMore && (
-    <div className="py-3 text-center">
-      <button
-        type="button"
-        onClick={() => setVisibleCount((c) => c + PAGE_SIZE)}
-        className="tv-num rounded-xl border border-white/[0.08] bg-white/[0.04] px-5 py-2.5 text-xs font-semibold text-slate-300 transition hover:bg-white/[0.08]"
-      >
-        {t("journal.loadMore")} ({filtered.length - visibleCount})
-      </button>
-    </div>
-  );
-
   return (
-    <PageContainer ref={boxRef} fit height={height} className="flex flex-col">
-      {/* Barre de recherche et filtres — une seule rangée légère, comme au journal. */}
+    <PageContainer className="flex flex-col">
+      {/* Barre de recherche et filtres - une seule rangée légère, comme au journal. */}
       <div className="dash-arrive mb-2.5 flex shrink-0 flex-wrap items-center gap-2 md:mb-3">
-        <div className="relative min-w-0 flex-1 md:max-w-sm">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+        <div className="relative min-w-0 flex-1 max-sm:basis-full md:max-w-sm">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/55" />
           <input
             type="text"
             value={searchQuery}
@@ -322,6 +298,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           label={t("common.filters")}
           count={activeFilterCount}
           summary={[
+            ...linkedParts.map((part) => part.value),
             favoritesOnly ? t("favorites.only") : "",
             periodActive ? periodLabel : "",
             resultFilter !== "all" ? resultLabel : "",
@@ -387,38 +364,28 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           </FilterSection>
         </FilterControls>
         <span className="tv-num ml-auto shrink-0 text-xs text-slate-500" aria-live="polite">
-          {filtered.length} {t("common.trades")}
+          {fill(t("count.trades"), { n: filtered.length })}
         </span>
+        {onAdd && (
+          <Button variant="accent" size="sm" onClick={onAdd} className="shrink-0">
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            {t("common.addTrade")}
+          </Button>
+        )}
       </div>
 
-      {deepFilter.trades && deepFilter.trades.length > 0 && (
-        <div className="mb-2.5 flex shrink-0 items-center gap-2 rounded-xl border border-[var(--tv-border-accent)] bg-[var(--tv-plate-2)] px-3 py-2 text-xs md:mb-3">
-          <span className="tv-num font-semibold text-[var(--tv-highlight)]">
-            {deepFilter.trades.length} {t("common.trades")} · {t("journal.fromJarvis")}
-          </span>
-          <button
-            type="button"
-            onClick={() => setDeepFilter({})}
-            className="ml-auto font-semibold text-slate-400 transition-colors hover:text-white"
-          >
-            {t("common.clear")}
-          </button>
-        </div>
-      )}
+      <LinkedFilterBanner
+        parts={linkedParts}
+        count={deepLinked.length}
+        onClear={() => setDeepFilter({})}
+      />
 
-      <ScrollArea onScroll={onGridScroll} className="tv-grow px-0.5 pb-1">
+      <ScrollArea className="px-0.5 pb-1">
         {trades.length === 0 ? (
           <EmptyState
             icon={<Images className="h-7 w-7" />}
             title={t("library.emptyTitle")}
             description={t("library.emptySubtitle")}
-            action={
-              onAdd ? (
-                <Button variant="accent" size="sm" onClick={onAdd}>
-                  <Plus className="h-3.5 w-3.5" /> {t("empty.cta")}
-                </Button>
-              ) : undefined
-            }
           />
         ) : filtered.length === 0 ? (
           <EmptyState
@@ -431,8 +398,9 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {shown.map((trade, i) => {
+            {/* Six colonnes en très large : toute la bibliothèque tient ici, sans pagination. */}
+            <div className="grid empty:hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+              {withShot.map((trade, i) => {
                 const be = isBreakEven(trade);
                 const r = measuredR(trade);
                 const firstShot = trade.screenshots[0] ?? "";
@@ -444,8 +412,8 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                     key={trade.id}
                     variant="plain"
                     hover
-                    className="pm-item group relative overflow-hidden"
-                    style={{ "--d": `${Math.min(i, 8) * 0.035}s` } as CSSProperties}
+                    className="lib-item relative overflow-hidden"
+                    style={{ "--d": `${Math.min(i, 12) * 35}ms` } as CSSProperties}
                   >
                     <FavoriteButton
                       active={isTradeFavorite(trade.id)}
@@ -455,45 +423,23 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                     <button
                       type="button"
                       onClick={() => openTrade(trade.id)}
-                      onPointerEnter={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        const rect = e.currentTarget.getBoundingClientRect();
-                        setHovered({
-                          trade,
-                          anchor: { left: rect.left, right: rect.right, top: rect.top },
-                        });
-                      }}
-                      onPointerLeave={(e) => {
-                        if (e.pointerType !== "mouse") return;
-                        setHovered((prev) => (prev?.trade.id === trade.id ? null : prev));
-                      }}
                       aria-label={`${t("library.openTrade")} ${trade.symbol} · ${dayFmt.format(
                         new Date(`${trade.date}T12:00:00`),
                       )}`}
                       className="flex h-full w-full flex-col text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--tv-border-accent)]"
                     >
-                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/35">
-                        {firstShot ? (
-                          <ScreenshotImage
-                            path={firstShot}
-                            url={screenshotUrls[firstShot] ?? ""}
-                            alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
-                            boxClassName="absolute inset-0 h-full w-full"
-                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                          />
-                        ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-500">
-                            <SymbolLogo symbol={trade.symbol} size="lg" />
-                            <span className="flex items-center gap-1.5 text-[11px] font-medium">
-                              <Images className="h-3.5 w-3.5" />
-                              {t("library.noScreenshot")}
-                            </span>
-                          </div>
-                        )}
+                      <div className="relative aspect-[16/10] w-full overflow-hidden bg-white/[0.025]">
+                        <ScreenshotImage
+                          path={firstShot}
+                          url={screenshotUrls[firstShot] ?? ""}
+                          alt={`${trade.symbol} · ${t("tradeDetail.chartScreenshots")}`}
+                          boxClassName="absolute inset-0 h-full w-full"
+                          className="h-full w-full object-cover"
+                        />
                         {(trade.isExample || trade.source === "backtest") && (
                           <div className="absolute left-2 top-2 flex items-center gap-1.5">
                             {trade.isExample && (
-                              <span className="rounded-md border border-amber-500/25 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">
+                              <span className="rounded-md border border-white/15 bg-black/60 px-1.5 py-0.5 text-[10px] font-bold text-slate-200">
                                 {t("journal.exampleBadge")}
                               </span>
                             )}
@@ -541,20 +487,11 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                             >
                               {formatPnl(trade.pnl)}
                             </div>
-                            <div
-                              className={cn(
-                                "tv-figure tv-figure-secondary text-[11px]",
-                                r === null
-                                  ? "text-slate-500"
-                                  : be
-                                    ? "text-slate-400"
-                                    : r >= 0
-                                      ? "text-[var(--tv-chart-green)]/70"
-                                      : "text-[var(--tv-chart-red)]/70",
-                              )}
-                            >
-                              {r === null ? "—" : `${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
-                            </div>
+                            {r !== null && (
+                              <div className="tv-figure tv-figure-secondary text-[11px] text-slate-400">
+                                {`${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -577,7 +514,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                         )}
 
                         {(quality > 0 || trade.mistakes.length > 0 || trade.reviewPending) && (
-                          <div className="mt-auto flex items-center gap-3 pt-0.5 text-[10px] text-slate-500">
+                          <div className="mt-auto flex h-4 items-center gap-3 text-[10px] text-slate-500">
                             {quality > 0 && (
                               <span
                                 className="inline-flex items-center gap-0.5"
@@ -607,7 +544,7 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                             )}
                             {trade.reviewPending && (
                               <span
-                                className="ml-auto inline-flex items-center gap-1 text-amber-300/80"
+                                className="ml-auto inline-flex items-center gap-1 text-slate-400"
                                 title={t("journal.reviewNow")}
                               >
                                 <ClipboardCheck className="h-3 w-3" aria-hidden />
@@ -621,12 +558,85 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                 );
               })}
             </div>
-            {loadMore}
+            {withoutShot.length > 0 && (
+              <section className={cn("glass lib-list", withShot.length > 0 && "mt-4")}>
+                <h2 className="lib-list-head">
+                  <Images className="h-3.5 w-3.5" aria-hidden />
+                  {t("library.noScreenshot")}
+                  <span className="tv-num">{withoutShot.length}</span>
+                </h2>
+                <ul>
+                  {withoutShot.map((trade, i) => {
+                    const r = measuredR(trade);
+                    const be = isBreakEven(trade);
+                    return (
+                      <li
+                        key={trade.id}
+                        className="lib-item"
+                        style={
+                          { "--d": `${Math.min(withShot.length + i, 12) * 35}ms` } as CSSProperties
+                        }
+                      >
+                        <button
+                          type="button"
+                          onClick={() => openTrade(trade.id)}
+                          className="lib-row"
+                          aria-label={`${t("library.openTrade")} ${trade.symbol} · ${dayFmt.format(
+                            new Date(`${trade.date}T12:00:00`),
+                          )}`}
+                        >
+                          <SymbolLogo symbol={trade.symbol} size="sm" />
+                          <span className="lib-row-id">
+                            <b>{trade.symbol}</b>
+                            <span
+                              className={cn(
+                                "rounded-md px-1.5 py-0.5 text-[10px] font-bold",
+                                directionBadgeClass(trade.direction),
+                              )}
+                            >
+                              {directionLabel(trade.direction)}
+                            </span>
+                            {trade.isExample && (
+                              <span className="lib-tag">{t("journal.exampleBadge")}</span>
+                            )}
+                            {trade.source === "backtest" && (
+                              <span className="lib-tag">{t("journal.backtestBadge")}</span>
+                            )}
+                          </span>
+                          <span className="lib-row-date tv-num">
+                            {dayFmt.format(new Date(`${trade.date}T12:00:00`))}
+                          </span>
+                          <span className="lib-row-setup">{trade.strategy}</span>
+                          <span className="lib-row-r tv-figure tv-figure-secondary">
+                            {r === null ? "" : `${r > 0 ? "+" : ""}${r.toFixed(1)}R`}
+                          </span>
+                          <span
+                            className={cn(
+                              "lib-row-pnl tv-figure",
+                              be
+                                ? "text-slate-300"
+                                : trade.pnl >= 0
+                                  ? "text-[var(--tv-chart-green)]"
+                                  : "text-[var(--tv-chart-red)]",
+                            )}
+                          >
+                            {formatPnl(trade.pnl)}
+                          </span>
+                        </button>
+                        <FavoriteButton
+                          active={isTradeFavorite(trade.id)}
+                          onToggle={() => toggleTradeFavorite(trade.id)}
+                          className="lib-row-fav"
+                        />
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            )}
           </>
         )}
       </ScrollArea>
-
-      {hovered && <LibraryHoverPreview trade={hovered.trade} anchor={hovered.anchor} />}
 
       {viewing && (
         <TradeDetailModal
@@ -641,10 +651,17 @@ export default function LibraryPage({ trades, onDelete, onAdd }: LibraryPageProp
                 }
               : undefined
           }
+          onEdit={
+            onEditTrade
+              ? (tr) => {
+                  setViewingId(null);
+                  onEditTrade(tr);
+                }
+              : undefined
+          }
           onNavigate={(dir) => {
             const next = viewingIdx + dir;
             if (next < 0 || next >= filtered.length) return;
-            if (next >= visibleCount) setVisibleCount((c) => c + PAGE_SIZE);
             setViewingId(filtered[next].id);
           }}
           hasPrev={viewingIdx > 0}

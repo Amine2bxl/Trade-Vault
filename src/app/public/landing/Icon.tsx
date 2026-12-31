@@ -1,4 +1,4 @@
-/* Icônes SVG partagées de la landing. Extrait de Landing.tsx (Phase D) — aucun changement de comportement. */
+/* Icônes SVG partagées de la landing. Extrait de Landing.tsx (Phase D) - aucun changement de comportement. */
 
 export type IName =
   | "arrow"

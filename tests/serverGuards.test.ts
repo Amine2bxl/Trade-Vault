@@ -8,12 +8,12 @@ import { readSource, stripComments } from "./helpers/source";
  * Une server function est un point d'entrée HTTP. Cacher la page qui l'appelle
  * ne la protège pas : `/dev/ai` n'était « protégée » que par l'absence de lien
  * et une balise `noindex`, pendant que ses deux server functions répondaient à
- * n'importe qui — dont l'une en déclenchant un appel modèle facturé.
+ * n'importe qui - dont l'une en déclenchant un appel modèle facturé.
  *
  * Deux niveaux de test ici :
  *   • la DÉCISION d'admin est une fonction pure : elle est exécutée pour de vrai ;
  *   • le CÂBLAGE des middlewares est vérifié sur la source, parce qu'un
- *     middleware TanStack Start ne s'exécute pas hors de son runtime — et
+ *     middleware TanStack Start ne s'exécute pas hors de son runtime - et
  *     qu'une garde retirée par mégarde ne casserait aucun autre test.
  */
 
@@ -23,7 +23,7 @@ afterEach(() => {
   else process.env.ADMIN_EMAILS = ENV;
 });
 
-describe("isAdminEmail — fermé par défaut", () => {
+describe("isAdminEmail - fermé par défaut", () => {
   test("sans ADMIN_EMAILS, PERSONNE n'est administrateur", () => {
     delete process.env.ADMIN_EMAILS;
     expect(adminEmails()).toEqual([]);
@@ -70,7 +70,7 @@ describe("isAdminEmail — fermé par défaut", () => {
 
 const read = (p: string) => readSource(import.meta.dir, p);
 
-describe("câblage des gardes — /dev/ai", () => {
+describe("câblage des gardes - /dev/ai", () => {
   const cases: [string, string][] = [
     ["aiRuntimeStatus", "../src/modules/ai/runtime/status.ts"],
     ["aiRuntimeProbe", "../src/modules/ai/runtime/probe.ts"],
@@ -93,18 +93,18 @@ describe("câblage des gardes — /dev/ai", () => {
     expect(guard).toContain("if (!isAdminEmail(email)) throw new AdminRequiredError();");
   });
 
-  test("la page ne se protège pas elle-même — elle reflète le refus du serveur", () => {
+  test("la page ne se protège pas elle-même - elle reflète le refus du serveur", () => {
     const page = read("../src/routes/dev.ai.tsx");
     expect(page).toContain("setForbidden(true)");
     // Aucune décision d'accès prise dans le composant : pas de liste
     // d'adresses côté client, qui serait à la fois inefficace et une fuite.
-    // Hors commentaires — l'en-tête du fichier EXPLIQUE que la garde repose sur
+    // Hors commentaires - l'en-tête du fichier EXPLIQUE que la garde repose sur
     // `ADMIN_EMAILS`, et cette explication ne doit pas faire échouer le test.
     expect(stripComments(page).includes("ADMIN_EMAILS")).toBe(false);
   });
 });
 
-describe("câblage des gardes — synthèse vocale", () => {
+describe("câblage des gardes - synthèse vocale", () => {
   const tts = read("../src/backend/tts.functions.ts");
 
   test("ttsSpeak exige une authentification", () => {
@@ -136,7 +136,7 @@ describe("câblage des gardes — synthèse vocale", () => {
   });
 });
 
-describe("câblage des gardes — quotas IA", () => {
+describe("câblage des gardes - quotas IA", () => {
   const requirePro = read("../src/backend/require-pro.ts");
 
   test("le quota quotidien est compté EN BASE, à partir du palier lu en base", () => {
@@ -152,7 +152,7 @@ describe("câblage des gardes — quotas IA", () => {
   });
 
   test("le quota commercial échoue FERMÉ, le garde-fou de coût échoue OUVERT", () => {
-    // Deux natures différentes, deux décisions différentes — et c'est pour ça
+    // Deux natures différentes, deux décisions différentes - et c'est pour ça
     // que `consumeQuota` distingue `false` de `null`.
     expect(requirePro).toContain("if (allowed !== true) throw new DailyQuotaError();");
     expect(requirePro).toContain("if (withinHourly === false) throw new RateLimitError();");
@@ -167,7 +167,7 @@ describe("outils IA à effet de bord", () => {
   test("un outil qui écrit n'est jamais exécuté sans autorisation explicite", () => {
     // Le contenu utilisateur (notes, mémoire, conversation) est une donnée non
     // fiable qui atteint le modèle. La barrière n'est pas de filtrer ce
-    // contenu — c'est que rien d'irréversible ne parte d'une décision du modèle
+    // contenu - c'est que rien d'irréversible ne parte d'une décision du modèle
     // seul.
     const runtime = read("../src/modules/ai/tools/runtime.ts");
     expect(runtime).toContain("tool.sideEffect && !opts.allowSideEffects");
@@ -178,4 +178,23 @@ describe("outils IA à effet de bord", () => {
     expect(proposals).toContain("validateProposal({");
     expect(proposals).toContain(".middleware([requireSupabaseAuth])");
   });
+});
+
+describe("câblage des gardes - fonctions de l'accès complet", () => {
+  // Le mur d'une page se contourne en appelant la fonction serveur directement.
+  const cases: [string, string, string][] = [
+    ["le rapport mensuel", "../src/backend/reports.functions.ts", "generateMyMonthlyReport"],
+    [
+      "la saisonnalité des marchés",
+      "../src/backend/market-history.functions.ts",
+      "fetchMarketSeasonality",
+    ],
+  ];
+  for (const [name, path, fn] of cases) {
+    test(`${name} exige l'accès complet, côté serveur`, () => {
+      const source = read(path);
+      const body = source.slice(source.indexOf(`export const ${fn}`));
+      expect(body).toContain(".middleware([requireProPlan])");
+    });
+  }
 });

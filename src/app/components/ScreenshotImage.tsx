@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties, type Ref } from "react";
 import { ImageOff, RotateCw } from "@/shared/ui/icons";
 import { cn } from "@/shared/ui/cn";
 import { useT } from "../i18n/LanguageContext";
@@ -9,7 +9,7 @@ import {
 } from "../store/screenshotUrls";
 
 /**
- * UNE CAPTURE, TOUJOURS VISIBLE — ou dite indisponible, jamais cassée.
+ * UNE CAPTURE, TOUJOURS VISIBLE - ou dite indisponible, jamais cassée.
  *
  * Trois états, et aucun n'est l'icône cassée du navigateur :
  *   • lien pas encore prêt (signature, nouvelle tentative) : un indicateur ;
@@ -27,6 +27,9 @@ export function ScreenshotImage({
   alt,
   className,
   boxClassName,
+  imgRef,
+  style,
+  onLoad,
 }: {
   path: string;
   url: string;
@@ -35,6 +38,12 @@ export function ScreenshotImage({
   className?: string;
   /** Classes de l'emplacement affiché pendant le chargement ou l'indisponibilité. */
   boxClassName?: string;
+  /** Accès à l'élément `<img>` (zoomeur du plein écran : taille réelle). */
+  imgRef?: Ref<HTMLImageElement>;
+  /** Style en ligne de l'image (largeur/hauteur calculées au zoom). */
+  style?: CSSProperties;
+  /** Appelé quand l'image est chargée, avec ses dimensions réelles. */
+  onLoad?: (img: HTMLImageElement) => void;
 }) {
   const { t } = useT();
   const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
@@ -83,12 +92,18 @@ export function ScreenshotImage({
       {url !== "" && (
         <img
           key={url}
+          ref={imgRef}
           src={url}
           alt={alt}
           decoding="async"
-          onLoad={() => setLoadedSrc(url)}
+          draggable={false}
+          style={style}
+          onLoad={(e) => {
+            setLoadedSrc(url);
+            onLoad?.(e.currentTarget);
+          }}
           onError={() => reportBrokenScreenshot(path)}
-          className={cn(className, !loaded && "hidden")}
+          className={cn(className, "tv-shot-img", !loaded && "hidden")}
         />
       )}
     </>

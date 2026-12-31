@@ -1,10 +1,10 @@
 /**
- * CE QU'UNE SÉRIE DOIT PROUVER AVANT D'ÊTRE GARDÉE — pur, testé.
+ * CE QU'UNE SÉRIE DOIT PROUVER AVANT D'ÊTRE GARDÉE - pur, testé.
  *
  *   • assez d'histoire (trois ans) ;
  *   • des mois qui se suivent sans trou ;
  *   • aucun mouvement mensuel aberrant (une erreur de cotation, un split mal
- *     ajusté) — le seuil est plus large pour la crypto ;
+ *     ajusté) - le seuil est plus large pour la crypto ;
  *   • et, quand une seconde source répond, des clôtures qui CONCORDENT avec
  *     elle sur les deux dernières années : c'est le « vérifié ».
  */

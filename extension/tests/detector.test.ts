@@ -66,7 +66,7 @@ describe("lecture d'un événement d'ordre, sur n'importe quel site", () => {
   });
 
   test("refus, annulation, attente : statuts distincts", () => {
-    expect(parseOrderText("Order rejected: Buy 5 ES — insufficient margin")?.status).toBe(
+    expect(parseOrderText("Order rejected: Buy 5 ES - insufficient margin")?.status).toBe(
       "rejected",
     );
     expect(parseOrderText("Sell Stop 11990 NQ cancelled")?.status).toBe("cancelled");
@@ -78,7 +78,7 @@ describe("lecture d'un événement d'ordre, sur n'importe quel site", () => {
   });
 
   test("clôture annonçant son P&L, perte sans signe", () => {
-    expect(parseOrderText("Position closed — P&L: -$125.50")).toMatchObject({
+    expect(parseOrderText("Position closed - P&L: -$125.50")).toMatchObject({
       status: "closed",
       pnl: -125.5,
     });
@@ -99,7 +99,7 @@ describe("lecture d'un événement d'ordre, sur n'importe quel site", () => {
   });
 });
 
-describe("des exécutions aux trades — un trade par ordre d'entrée", () => {
+describe("des exécutions aux trades - un trade par ordre d'entrée", () => {
   let now = Date.parse("2026-11-29T15:00:00Z");
   const ctx = (): TrackContext => ({
     site: "app.example.com",
@@ -141,7 +141,7 @@ describe("des exécutions aux trades — un trade par ordre d'entrée", () => {
     expect(r.closed).toEqual([a.externalId]);
     r = feed(r.state, "Sell Stop 12002 NQ working");
     expect(byId(r, b.externalId)).toMatchObject({ initialStopLoss: 12002, currentStopLoss: 12002 });
-    r = feed(r.state, "Sell 1 NQ filled @ 12030 — P&L +$46.00");
+    r = feed(r.state, "Sell 1 NQ filled @ 12030 - P&L +$46.00");
     expect(byId(r, b.externalId)).toMatchObject({ status: "closed", netPnl: 46 });
     expect(r.closed).toEqual([b.externalId]);
     expect(r.state.executions).toHaveLength(4);
@@ -162,7 +162,7 @@ describe("des exécutions aux trades — un trade par ordre d'entrée", () => {
     r = feed(r.state, "Buy 2 MES filled @ 4004");
     expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: null });
     expect(r.observations[0].provenance?.netPnl).toBe("calculated");
-    r = feed(r.state, "Position closed — P&L: -$41.24");
+    r = feed(r.state, "Position closed - P&L: -$41.24");
     expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: -41.24 });
     // MES : 5 $ le point, 4 pts × 2 = −40 $ calculé ; la plateforme dit −41,24 $.
     expect(r.observations[0].discrepancies).toEqual([
@@ -279,7 +279,7 @@ describe("vocabulaire des plateformes de rejeu", () => {
 
   test("« Position closed @ prix » : la sortie de TOUTE la position, avec son P&L", () => {
     let r = feed(emptyTracker(), "Long position opened: 2 NQ @ 12,000.00");
-    r = feed(r.state, "Long position closed NQ @ 12,010.00 — P&L +$400.00");
+    r = feed(r.state, "Long position closed NQ @ 12,010.00 - P&L +$400.00");
     expect(r.observations[0]).toMatchObject({ status: "closed", netPnl: 400 });
     expect(r.observations[0].legs.map((l) => [l.side, l.quantity])).toEqual([
       ["buy", 2],

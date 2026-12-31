@@ -7,7 +7,7 @@ import type { ReviewCard } from "../review/card";
 import { ReviewOverlay } from "./overlay";
 
 /**
- * LE DÉTECTEUR DE LA PAGE — content script injecté UNIQUEMENT sur les sites que
+ * LE DÉTECTEUR DE LA PAGE - content script injecté UNIQUEMENT sur les sites que
  * le trader a activés depuis le panneau de l'extension.
  *
  * Sources, de la plus sûre à la moins sûre :

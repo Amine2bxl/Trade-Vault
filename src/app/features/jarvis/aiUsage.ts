@@ -1,12 +1,12 @@
 /**
- * Jarvis daily AI usage — a lightweight, LOCAL counter (no backend, no tokens).
+ * Jarvis daily AI usage - a lightweight, LOCAL counter (no backend, no tokens).
  *
  * La limite dépend du palier (`LIMITS.<tier>.jarvisPerDay` : 3 en gratuit, 20
- * en Pro, aucune en Elite) et elle est donc passée en paramètre — la coder en
+ * en Pro, aucune en Elite) et elle est donc passée en paramètre - la coder en
  * dur ici la ferait diverger du catalogue au premier changement d'offre.
  *
  * Le compteur vit dans localStorage : il survit aux rechargements et se remet à
- * zéro à minuit. C'est un garde-fou de CONFORT — il sert à AFFICHER « il te
+ * zéro à minuit. C'est un garde-fou de CONFORT - il sert à AFFICHER « il te
  * reste 2 analyses aujourd'hui » sans aller interroger le serveur, pas à
  * empêcher quoi que ce soit : un compteur navigateur s'efface en trois clics.
  *
@@ -18,7 +18,7 @@
  * renvoyait ici vers le serveur décrivait une protection qui n'existait pas.
  *
  * Comme le quota quotidien fait partie de l'OFFRE (3 / 20 / illimité), il n'est
- * appliqué que lorsque la monétisation est active (`AI_REQUIRE_PRO`) —
+ * appliqué que lorsque la monétisation est active (`AI_REQUIRE_PRO`) -
  * exactement comme le paywall. Le plafond horaire anti-abus, lui, tourne
  * toujours.
  */

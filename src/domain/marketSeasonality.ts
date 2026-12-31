@@ -1,5 +1,5 @@
 /**
- * LA SAISONNALITÉ D'UN MARCHÉ, MESURÉE — module PUR (client et serveur).
+ * LA SAISONNALITÉ D'UN MARCHÉ, MESURÉE - module PUR (client et serveur).
  *
  * À partir des clôtures de fin de mois : le rendement de chaque mois complet,
  * puis, par mois du calendrier, sa moyenne, la part d'années positives et le

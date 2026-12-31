@@ -1,5 +1,5 @@
 /**
- * Page ↔ URL — module PUR.
+ * Page ↔ URL - module PUR.
  *
  * Chaque écran authentifié a désormais sa propre URL : `/journal`,
  * `/settings`, `/analytics`… Le tableau de bord vit à la racine `/`.
@@ -12,13 +12,13 @@
  *
  * COMPATIBILITÉ ASCENDANTE. Les anciennes URL `?p=xxx` continuent de
  * fonctionner : elles sont reconnues puis RÉÉCRITES en chemin propre, sans
- * ajouter d'entrée d'historique (`replaceState`) — un lien partagé hier ne
+ * ajouter d'entrée d'historique (`replaceState`) - un lien partagé hier ne
  * doit pas se transformer en aller-retour aujourd'hui.
  */
 
 import { isPage, type Page } from "../types";
 
-/** Page par défaut — le tableau de bord est l'écran d'accueil, servi à `/`. */
+/** Page par défaut - le tableau de bord est l'écran d'accueil, servi à `/`. */
 export const DEFAULT_PAGE: Page = "dashboard";
 
 /** Ancien paramètre, conservé UNIQUEMENT pour la reconnaissance des liens. */
@@ -38,7 +38,7 @@ export function pathForPage(page: Page): string {
 /**
  * Lit la page depuis un chemin.
  *
- * Renvoie `null` si le chemin ne correspond à aucune page — la route se charge
+ * Renvoie `null` si le chemin ne correspond à aucune page - la route se charge
  * alors d'afficher un 404 plutôt qu'un écran vide.
  */
 export function pageFromPath(pathname: string): Page | null {
@@ -62,7 +62,7 @@ export function pageFromLegacySearch(search: string): Page | null {
  *
  * Essentiel : les liens de campagne (`?upgrade=1&promo=…`) et de notification
  * (`?report=2026-07`) portent des paramètres que la navigation ne doit pas
- * effacer — les perdre casserait l'attribution marketing et le lien profond au
+ * effacer - les perdre casserait l'attribution marketing et le lien profond au
  * moment précis où l'utilisateur s'en sert. Seul `p` est retiré, puisqu'il est
  * remplacé par le chemin.
  */
@@ -78,7 +78,7 @@ export function buildPageUrl(page: Page, search: string): string {
  * Résout l'URL d'arrivée depuis une adresse quelconque.
  *
  * Rend la page à afficher, et `redirectTo` quand l'URL doit être réécrite
- * (ancien format `?p=`). `null` en page signifie « aucune correspondance » —
+ * (ancien format `?p=`). `null` en page signifie « aucune correspondance » -
  * la route affichera un 404.
  */
 export function resolveLocation(
@@ -97,7 +97,7 @@ export function resolveLocation(
 /**
  * LES ADRESSES DE CONNEXION QU'UN TRADER TAPE DE MÉMOIRE.
  *
- * `/login`, `/signup`, `/register`, `/app`… répondaient 404 — l'écran
+ * `/login`, `/signup`, `/register`, `/app`… répondaient 404 - l'écran
  * « This page slipped the market » au moment précis où quelqu'un essaie
  * d'entrer. Elles mènent maintenant à `/`, avec le formulaire déjà ouvert
  * (`?auth=…`, lu par la vitrine). Un trader déjà connecté arrive simplement

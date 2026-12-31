@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { formatMoney } from "@/shared/currency";
+import { formatAxisMoney } from "@/app/trading/chartTheme";
 import type { ProjectionBand, StrategyProjection } from "@/modules/probability/strategy";
 import { InfoTip } from "@/shared/ui";
+import { fanScale, sliceAt, type ProjectionView } from "./monteCarloViz";
 
-export type ProjectionView = "capital" | "drawdown" | "objective";
 export interface ProjectionBaseline {
   capital: ProjectionBand[];
   drawdowns: ProjectionBand[];
@@ -17,29 +18,29 @@ export interface ProjectionBaseline {
   passProbability: number;
 }
 
-const PAD = { left: 64, right: 18, top: 22, bottom: 34 };
-const PLOT_HEIGHT = 360;
+const PAD = { left: 62, top: 14, bottom: 30 };
+const PLOT_HEIGHT = 400;
+const SLICE_BINS = 44;
+/** La tranche : le vide avant elle, ses barres, puis la place des montants. */
+const SLICE = { gap: 10, bars: 124, labels: 74 };
+const SLICE_NARROW = { gap: 6, bars: 46, labels: 0 };
 
-/** Domaine commun aux scénarios comparés ; P5/P95 de toute la projection pour ne
- * pas laisser un seul tirage extrême écraser 9 999 autres. Les trajectoires
- * hors cadre sont rognées, jamais les calculs ; l'UI le dit dans la méthode. */
-function plotDomain(
-  bands: ProjectionBand[],
-  baseline: ProjectionBand[] | undefined,
-  start: number,
-  target: number,
-  floor: number,
-  drawdown: boolean,
-): [number, number] {
-  const all = [...bands, ...(baseline ?? [])];
-  let lo = drawdown ? 0 : Math.min(start, floor, ...all.map((p) => p.p5));
-  let hi = Math.max(drawdown ? target : start + target, ...all.map((p) => p.p95));
-  const span = Math.max(hi - lo, target * 0.1, 1);
-  if (!drawdown) lo -= span * 0.06;
-  hi += span * 0.08;
-  return [lo, hi];
+/** Trois montants au bord de l'éventail, écartés s'ils se touchent. */
+function edgeLabels(rows: { key: string; y: number }[]) {
+  const [high, mid, low] = rows;
+  const clear = 17;
+  return {
+    [high.key]: Math.min(high.y, mid.y - clear),
+    [mid.key]: mid.y,
+    [low.key]: Math.max(low.y, mid.y + clear),
+  };
 }
 
+/**
+ * L'ÉVENTAIL ET SA TRANCHE (TV-028). À gauche, les 10 000 trajectoires et leur
+ * médiane ; à droite, sur le MÊME axe, combien d'entre elles passent à chaque
+ * montant au trade pointé. Une perte est hachurée, un gain est plein.
+ */
 export function StrategyChart({
   result,
   view,
@@ -53,6 +54,7 @@ export function StrategyChart({
 }) {
   const { t } = useT();
   const { active } = useTheme();
+  const uid = useId().replace(/:/g, "");
   const root = useRef<HTMLDivElement>(null),
     cloudImage = useRef<HTMLImageElement>(null);
   const [width, setWidth] = useState(700),
@@ -68,21 +70,26 @@ export function StrategyChart({
           ? baseline.drawdowns
           : baseline.objectives
       : undefined;
-  const [lo, hi] = useMemo(
-    () =>
-      plotDomain(
-        bands,
-        baseBands,
-        c.balance,
-        dd ? c.lossLimit : view === "objective" ? c.target : 0,
-        view === "objective" ? c.balance - c.lossLimit : c.balance,
-        dd,
-      ),
-    [bands, baseBands, c, dd, view],
-  );
-  const left = width < 420 ? 52 : PAD.left;
-  const plotWidth = Math.max(1, width - left - PAD.right),
+  const {
+    top: hi,
+    bottom: lo,
+    ticks,
+  } = useMemo(() => {
+    const all = [...bands, ...(baseBands ?? [])];
+    const limits = dd
+      ? [c.lossLimit]
+      : view === "objective"
+        ? [c.balance, c.balance + c.target, c.balance - c.lossLimit]
+        : [c.balance];
+    return fanScale([...limits, ...all.map((p) => p.p5), ...all.map((p) => p.p95)], view);
+  }, [bands, baseBands, c, dd, view]);
+  const narrow = width < 560;
+  const left = narrow ? 48 : PAD.left;
+  const side = narrow ? SLICE_NARROW : SLICE;
+  const plotWidth = Math.max(1, width - left - side.gap - side.bars - side.labels),
     plotHeight = PLOT_HEIGHT - PAD.top - PAD.bottom;
+  const plotRight = left + plotWidth,
+    sliceLeft = plotRight + side.gap;
   const x = useCallback(
     (step: number) => left + (step / c.trades) * plotWidth,
     [left, c.trades, plotWidth],
@@ -123,9 +130,7 @@ export function StrategyChart({
       el.style.visibility = "visible";
     };
     // Le navigateur résout aussi bien une couleur hex que les tokens oklch.
-    ctx.fillStyle = getComputedStyle(el)
-      .getPropertyValue(dd ? "--tv-chart-red" : "--tv-accent")
-      .trim();
+    ctx.fillStyle = getComputedStyle(el).getPropertyValue("--tv-accent").trim();
     ctx.fillRect(0, 0, 1, 1);
     const color = Array.from(ctx.getImageData(0, 0, 1, 1).data);
     ctx.clearRect(0, 0, pixelWidth, pixelHeight);
@@ -169,15 +174,11 @@ export function StrategyChart({
 
   const selected = at === null ? bands.length - 1 : Math.min(at, bands.length - 1),
     point = bands[selected];
-  let count = 0;
-  for (let i = 0; i < result.runs; i++) {
-    if (view === "objective") {
-      if (result.outcomes[i] === 1 && result.objectiveStops[i] <= point.step) count++;
-    } else if (dd) {
-      if (result.drawdownPaths[i * points.length + selected] >= c.lossLimit) count++;
-    } else if (result.paths[i * points.length + selected] > c.balance) count++;
-  }
-  const pct = ((count / result.runs) * 100).toFixed(1) + "%";
+  const slice = useMemo(
+    () => sliceAt(result, view, selected, { top: hi, bottom: lo }, SLICE_BINS),
+    [result, view, selected, hi, lo],
+  );
+  const pct = (slice.share * 100).toFixed(1) + "%";
   const selectAt = (clientX: number) => {
     const box = root.current?.getBoundingClientRect();
     if (!box) return;
@@ -189,24 +190,45 @@ export function StrategyChart({
   };
   const label =
     view === "objective" ? t("lab.reachedBy") : dd ? t("lab.currentDip") : t("lab.positiveAt");
+  const labels = edgeLabels(
+    dd
+      ? [
+          { key: "p5", y: y(point.p5) },
+          { key: "p50", y: y(point.p50) },
+          { key: "p95", y: y(point.p95) },
+        ]
+      : [
+          { key: "p95", y: y(point.p95) },
+          { key: "p50", y: y(point.p50) },
+          { key: "p5", y: y(point.p5) },
+        ],
+  );
+  const caption = t(
+    view === "capital"
+      ? "lab.capitalCaption"
+      : dd
+        ? "lab.ddCaption"
+        : c.drawdownType === "static"
+          ? "lab.objectiveCaption"
+          : "lab.trailingCaption",
+  );
   return (
-    <div className="strategy-chart-shell">
-      <div className="strategy-chart-readout" aria-live="off">
-        <span className="tv-label text-slate-500">
+    <div className="mc-chart-shell">
+      <div className="mc-readout" aria-live="off">
+        <span className="tv-figure mc-readout-step">
           {t("lab.tradeAt").replace("{n}", String(point.step))}
         </span>
         <span>
-          <span className="strategy-swatch" />
           {t("lab.median")} <strong className="tv-figure">{formatMoney(point.p50)}</strong>
         </span>
-        <span className="strategy-readout-prob">
+        <span>
           {label} <strong className="tv-figure">{pct}</strong>
         </span>
       </div>
-      <div ref={root} className="strategy-chart" style={{ height: PLOT_HEIGHT }}>
-        <img ref={cloudImage} alt="" aria-hidden="true" className="strategy-cloud" />
+      <div ref={root} className="mc-chart" style={{ height: PLOT_HEIGHT }}>
+        <img ref={cloudImage} alt="" aria-hidden="true" className="mc-cloud" />
         <svg
-          className="strategy-chart-svg"
+          className="mc-chart-svg"
           viewBox={`0 0 ${width} ${PLOT_HEIGHT}`}
           width="100%"
           height={PLOT_HEIGHT}
@@ -216,7 +238,7 @@ export function StrategyChart({
           aria-valuemin={0}
           aria-valuemax={c.trades}
           aria-valuenow={point.step}
-          aria-valuetext={`${point.step}: ${formatMoney(point.p5)} — ${formatMoney(point.p50)} — ${formatMoney(point.p95)}`}
+          aria-valuetext={`${point.step}: ${formatMoney(point.p5)} - ${formatMoney(point.p50)} - ${formatMoney(point.p95)}`}
           onPointerMove={(e) => selectAt(e.clientX)}
           onPointerDown={(e) => selectAt(e.clientX)}
           onPointerLeave={() => setAt(null)}
@@ -239,31 +261,53 @@ export function StrategyChart({
           }}
         >
           <defs>
-            <clipPath id={`strategy-clip-${view}`}>
+            <clipPath id={`${uid}-clip`}>
               <rect x={left} y={PAD.top} width={plotWidth} height={plotHeight} />
             </clipPath>
+            {/* En unités du dessin : une médiane parfaitement plate n'a pas de
+                boîte, et un dégradé relatif ne la peindrait pas. */}
+            <linearGradient
+              id={`${uid}-metal`}
+              gradientUnits="userSpaceOnUse"
+              x1={left}
+              x2={plotRight}
+              y1={0}
+              y2={0}
+            >
+              <stop offset="0%" stopColor="#8b9199" />
+              <stop offset="38%" stopColor="#f6f7f9" />
+              <stop offset="62%" stopColor="#b4bac2" />
+              <stop offset="100%" stopColor="#ffffff" />
+            </linearGradient>
+            <radialGradient id={`${uid}-bead`} cx="0.36" cy="0.3" r="0.8">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="45%" stopColor="#c3c8cf" />
+              <stop offset="78%" stopColor="#5d636b" />
+              <stop offset="100%" stopColor="#d9dde2" />
+            </radialGradient>
+            <pattern
+              id={`${uid}-hatch`}
+              width={4}
+              height={4}
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width={4} height={4} className="mc-hatch-ground" />
+              <rect width={2} height={4} className="mc-hatch-line" />
+            </pattern>
           </defs>
-          {[0, 1, 2, 3, 4].map((i) => {
-            const value = lo + ((hi - lo) * i) / 4;
-            return (
-              <g key={i}>
-                <line
-                  className="strategy-grid"
-                  x1={left}
-                  x2={width - PAD.right}
-                  y1={y(value)}
-                  y2={y(value)}
-                />
-                <text className="strategy-axis" x={left - 9} y={y(value) + 4} textAnchor="end">
-                  {formatMoney(value, hi - lo < 1000 ? { whole: true } : { compact: true })}
-                </text>
-              </g>
-            );
-          })}
-          {[0, 0.25, 0.5, 0.75, 1].map((q) => (
+          {ticks.map((value) => (
+            <g key={value}>
+              <line className="mc-grid" x1={left} x2={plotRight} y1={y(value)} y2={y(value)} />
+              <text className="mc-axis" x={left - 9} y={y(value) + 4} textAnchor="end">
+                {narrow ? formatAxisMoney(value) : formatMoney(value, { whole: true })}
+              </text>
+            </g>
+          ))}
+          {(narrow ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((q) => (
             <text
               key={q}
-              className="strategy-axis"
+              className="mc-axis"
               x={x(c.trades * q)}
               y={PLOT_HEIGHT - 8}
               textAnchor="middle"
@@ -271,94 +315,129 @@ export function StrategyChart({
               {Math.round(c.trades * q)}
             </text>
           ))}
-          <g clipPath={`url(#strategy-clip-${view})`}>
-            <path d={area("p5", "p95")} className="strategy-band-90" />
-            <path d={area("p25", "p75")} className="strategy-band-50" />
+          <g clipPath={`url(#${uid}-clip)`}>
+            <path d={area("p5", "p95")} className="mc-band-90" />
+            <path d={area("p25", "p75")} className="mc-band" />
+            <path d={path("p5")} className="mc-edge" />
+            <path d={path("p95")} className="mc-edge" />
             {!dd && (
               <line
                 x1={left}
-                x2={width - PAD.right}
+                x2={plotRight}
                 y1={y(c.balance)}
                 y2={y(c.balance)}
-                className="strategy-start"
+                className="mc-start"
               />
             )}
             {(dd || (view === "objective" && c.drawdownType === "static")) && (
               <line
                 x1={left}
-                x2={width - PAD.right}
+                x2={plotRight}
                 y1={y(dd ? c.lossLimit : c.balance - c.lossLimit)}
                 y2={y(dd ? c.lossLimit : c.balance - c.lossLimit)}
-                className="strategy-limit"
+                className="mc-limit"
               />
             )}
             {view === "objective" && (
               <line
                 x1={left}
-                x2={width - PAD.right}
+                x2={plotRight}
                 y1={y(c.balance + c.target)}
                 y2={y(c.balance + c.target)}
-                className="strategy-target"
+                className="mc-target"
               />
             )}
-            {baseBands && <path d={path("p50", baseBands)} className="strategy-baseline" />}
-            <path d={path("p50")} className="strategy-median" />
-            {at !== null && (
-              <>
-                <line
-                  x1={x(point.step)}
-                  x2={x(point.step)}
-                  y1={PAD.top}
-                  y2={PLOT_HEIGHT - PAD.bottom}
-                  className="strategy-crosshair"
-                />
-                <circle cx={x(point.step)} cy={y(point.p50)} r={4} className="strategy-cross-dot" />
-              </>
-            )}
+            {baseBands && <path d={path("p50", baseBands)} className="mc-baseline" />}
+            <path d={path("p50")} className="mc-median" stroke={`url(#${uid}-metal)`} />
+          </g>
+          {at !== null && (
+            <line
+              x1={x(point.step)}
+              x2={x(point.step)}
+              y1={PAD.top}
+              y2={PLOT_HEIGHT - PAD.bottom}
+              className="mc-crosshair"
+            />
+          )}
+          <circle cx={x(point.step)} cy={y(point.p50)} r={5} fill={`url(#${uid}-bead)`} />
+          {/* La tranche au trade pointé. */}
+          <g className="mc-slice">
+            <line
+              x1={sliceLeft}
+              x2={sliceLeft}
+              y1={PAD.top}
+              y2={PLOT_HEIGHT - PAD.bottom}
+              className="mc-slice-axis"
+            />
+            {slice.bins.map((bin) => {
+              const top = Math.min(y(bin.from), y(bin.to)),
+                height = Math.max(1, Math.abs(y(bin.from) - y(bin.to)) - 1.5);
+              let from = sliceLeft + 1;
+              return (["loss", "neutral", "gain"] as const).map((tone) => {
+                if (!bin[tone]) return null;
+                const w = Math.max(1, (bin[tone] / slice.peak) * (side.bars - 1));
+                const start = from;
+                from += w;
+                return (
+                  <rect
+                    key={`${bin.from}-${tone}`}
+                    x={start}
+                    y={top}
+                    width={w}
+                    height={height}
+                    className={`is-${tone}`}
+                    fill={tone === "loss" ? `url(#${uid}-hatch)` : undefined}
+                  />
+                );
+              });
+            })}
+            {side.labels > 0 &&
+              (["p95", "p50", "p5"] as const).map((key) => (
+                <text
+                  key={key}
+                  x={width - 2}
+                  y={labels[key] + 4}
+                  textAnchor="end"
+                  className={key === "p50" ? "mc-slice-mid" : "mc-slice-end"}
+                >
+                  {formatMoney(point[key], { whole: true })}
+                </text>
+              ))}
           </g>
         </svg>
       </div>
-      <div className="strategy-chart-legend">
+      <div className="mc-legend">
         <span>
-          <i className="strategy-swatch" />
+          <i className="mc-key-line" />
           {t("lab.median")}
         </span>
         <span>
-          <i className="strategy-legend-50" />
+          <i className="mc-key-band" />
           {t("lab.middle50")}
         </span>
         <span>
-          <i className="strategy-legend-90" />
+          <i className="mc-key-edge" />
           {t("lab.middle90")}
         </span>
         {baseBands && (
           <span>
-            <i className="strategy-legend-baseline" />
+            <i className="mc-key-baseline" />
             {t("lab.reference")}
           </span>
         )}
-        {/* La lecture du graphe, en infobulle au bout de la légende : elle
-            occupait une ligne de texte sous chaque vue. */}
-        <InfoTip
-          text={t(
-            view === "capital"
-              ? "lab.capitalCaption"
-              : dd
-                ? "lab.ddCaption"
-                : c.drawdownType === "static"
-                  ? "lab.objectiveCaption"
-                  : "lab.trailingCaption",
-          )}
-        />
+        {/* La lecture du graphe, en infobulle au bout de la légende. */}
+        <InfoTip text={caption} />
       </div>
-      <div className="strategy-chart-range">
-        <span>
-          {t("lab.lower5")} <strong className="tv-figure">{formatMoney(point.p5)}</strong>
-        </span>
-        <span>
-          {t("lab.upper5")} <strong className="tv-figure">{formatMoney(point.p95)}</strong>
-        </span>
-      </div>
+      {narrow && (
+        <div className="mc-range">
+          <span>
+            {t("lab.lower5")} <strong className="tv-figure">{formatMoney(point.p5)}</strong>
+          </span>
+          <span>
+            {t("lab.upper5")} <strong className="tv-figure">{formatMoney(point.p95)}</strong>
+          </span>
+        </div>
+      )}
     </div>
   );
 }

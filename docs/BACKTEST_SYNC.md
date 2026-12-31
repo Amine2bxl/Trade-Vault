@@ -1,19 +1,19 @@
-# Synchro des backtests — extension Chrome « TradeVault Backtest Sync »
+# Synchro des backtests - extension Chrome « TradeVault Backtest Sync »
 
 Faire arriver dans TradeVault, sans saisie, les trades pris en backtest sur une
 plateforme de rejeu (cible : **Alltra Optimizer**), dans un **compte de
 backtest** séparé de la performance réelle.
 
-## 0. État — à lire en premier
+## 0. État - à lire en premier
 
 | Élément | État |
 | --- | --- |
 | Domaine, base, ingestion serveur, appairage, écran Réglages → Plateformes connectées | **Livré et testé** |
 | **Un trade par ordre d'entrée** (moteur pur `executions.ts`) : fills partiels groupés, sorties liées puis FIFO, retournements séparés, doublons et désordre absorbés | **Livré**, tests unitaires des scénarios d'exécution |
 | **Adaptateurs** Alltra, TradingView, générique : tableaux d'ordres lus par colonnes nommées, puis texte des notifications ; Strategy Tester ignoré | **Livré, NON vérifié sur les vraies plateformes** (aucun accès connecté ; le panneau le dit) |
-| **Revue dans la page** (verre, racine fantôme) : qualité 1–5, plan oui / non, notes ; file ; hors ligne d'abord | **Livré**, E2E Chromium (`bun run ext:e2e`, 62 vérifications sur pages de TEST) |
+| **Revue dans la page** (verre, racine fantôme) : qualité 1-5, plan oui / non, notes ; file ; hors ligne d'abord | **Livré**, E2E Chromium (`bun run ext:e2e`, 62 vérifications sur pages de TEST) |
 | Panneau latéral : Overview (compte, synchro, plateformes), Journal, Calendar, réglages | **Livré**, mêmes tests E2E |
-| Validation sur une VRAIE plateforme (Alltra, TradingView) | **Non faite** — à faire avec des pages réelles du propriétaire (§10) |
+| Validation sur une VRAIE plateforme (Alltra, TradingView) | **Non faite** - à faire avec des pages réelles du propriétaire (§10) |
 
 **Décision D-005 (2026-11-29, propriétaire)** : l'extension lit les sites de
 backtest sans attendre de permission d'Alltra (remplace D-001). Risque connu et
@@ -21,7 +21,7 @@ accepté par le propriétaire : les conditions d'utilisation d'Alltra (§4, « n
 automated tools (bots, scrapers, crawlers) without written permission »)
 exposent le compte Alltra de l'utilisateur à une suspension. L'adaptateur
 « Alltra » ne contient AUCUN sélecteur propre à Alltra : il applique la lecture
-générique (colonnes nommées, texte) à son domaine — rien n'a été inspecté sur
+générique (colonnes nommées, texte) à son domaine - rien n'a été inspecté sur
 le site réel.
 
 ## 1. Architecture
@@ -53,12 +53,12 @@ tradevault.be ── pont (content script pairing.ts) ── code d'appairage �
 **Une position ouverte n'entre jamais dans `trades`.** Elle vit dans
 `platform_positions` ; la ligne de journal naît à la clôture, une seule fois.
 Aucun moteur, aucun cron, aucune statistique ne peut donc compter un trade
-ouvert comme un break-even — par construction, sans filtre à ajouter partout.
+ouvert comme un break-even - par construction, sans filtre à ajouter partout.
 
 ## 2. Installation (développeur / bêta)
 
 ```bash
-bun run ext:build        # extension/dist — « Charger l'extension non empaquetée »
+bun run ext:build        # extension/dist - « Charger l'extension non empaquetée »
 bun run ext:zip          # extension/release/tradevault-backtest-sync-<version>.zip
 bun run ext:build --dev  # build de dev : accepte aussi localhost:8080 / :4173
 ```
@@ -93,12 +93,12 @@ de captures. Aucune clé de service ne quitte le serveur.
 À l'installation : `storage`, `alarms`, `activeTab`, `scripting`, `sidePanel` ; hôtes
 `https://tradevault.be/*` et `https://www.tradevault.be/*`. Optionnel
 (`optional_host_permissions: <all_urls>`) : demandé UNE fois, quand le trader
-active son premier site (« Track trades on this site ») — c'est ce qui rend les
+active son premier site (« Track trades on this site ») - c'est ce qui rend les
 captures automatiques (D-006). Le détecteur ne tourne QUE sur les sites
 activés. Vérifié au build (`scripts/manifest.ts`) et par
 `extension/tests/manifest.test.ts`.
 
-**Captures** — constat dans Chromium : une permission d'hôte ciblée ne suffit
+**Captures** - constat dans Chromium : une permission d'hôte ciblée ne suffit
 PAS à `captureVisibleTab` (« Either the '<all_urls>' or 'activeTab' permission
 is required »). D'où `<all_urls>` à l'activation : aucun clic par onglet.
 Une installation qui ne l'a pas (site activé avec une version antérieure) le
@@ -107,7 +107,7 @@ voit dans Settings → « Allow automatic screenshots ».
 ## 4 bis. Adaptateurs et lecture de la page
 
 1. Panneau → roue → « Track trades on this site » : Chrome demande l'accès
-   (`<all_urls>`, une fois, pour les captures — §4) ; `detector.js` est
+   (`<all_urls>`, une fois, pour les captures - §4) ; `detector.js` est
    enregistré pour ce site et démarre. Adaptateur choisi par le domaine
    (`adapters/registry.ts`) : `alltra.app` → Alltra, `tradingview.com` →
    TradingView, sinon générique. **Aucun n'est vérifié** (`verified: false`,
@@ -115,20 +115,20 @@ voit dans Settings → « Allow automatic screenshots ».
 2. Sources, de la plus sûre à la moins sûre :
    - **tableaux** d'ordres / d'exécutions lus par COLONNES NOMMÉES
      (`shared/columns.ts` : Symbol, Side, Type, Qty, Filled Qty, Avg Fill
-     Price, Status, Time, Order ID, Fill ID, Parent ID, P&L, Commission —
+     Price, Status, Time, Order ID, Fill ID, Parent ID, P&L, Commission -
      synonymes FR/EN) : identité d'ordre et de fill, cumul exécuté et prix
      moyen là où la plateforme les met ;
    - **texte** des notifications (`detector/parse.ts`) : statut, sens,
      quantité, instrument, prix, P&L, identifiants « Order #… » / « fill id … »,
      « to close » ; EN / FR / ES / DE.
    - Tableaux de **résultats de stratégie** (Trade #, Signal, Drawdown…) :
-     jamais lus — des simulations, pas des fills (toutes les plateformes).
+     jamais lus - des simulations, pas des fills (toutes les plateformes).
    - Pas d'état interne des applications (MAIN world) ni d'OCR : non
      disponibles sans inspection des vraies plateformes.
 3. Ce qui était affiché au chargement est de l'histoire, jamais rejoué.
    `MutationObserver` regroupé par image, aucun sondage. Lu PARTOUT où la
    plateforme peut afficher ses ordres : la page, ses iframes du même site
-   (about:blank, blob, srcdoc compris — `allFrames`, `matchOriginAsFallback`)
+   (about:blank, blob, srcdoc compris - `allFrames`, `matchOriginAsFallback`)
    et les Shadow DOM OUVERTS. Restent invisibles : une iframe d'un AUTRE
    domaine, un Shadow DOM fermé, un texte dessiné dans un canvas.
    Vocabulaire des plateformes de rejeu : « Position opened » / « Entered
@@ -139,7 +139,7 @@ voit dans Settings → « Allow automatic screenshots ».
    l'heure réelle (provenance `unknown`).
 5. Santé remontée au panneau, cadre par cadre : tableaux reconnus /
    ignorés, événements lus, horloge lisible, sorties orphelines, et « What
-   the page shows » — les derniers textes VUS mais non reconnus, à copier :
+   the page shows » - les derniers textes VUS mais non reconnus, à copier :
    c'est ce qu'il faut pour régler la lecture d'une plateforme réelle.
 
 Plateforme d'un trade = nom d'hôte du site ; connexion = `web`.
@@ -155,7 +155,7 @@ Plateforme d'un trade = nom d'hôte du site ; connexion = `web`.
   sens, quantité, entrée / sortie (prix, heures), P&L net, risque et R (ou
   « Risk unknown »), un écart entre sources s'il y en a, les deux captures
   (agrandissables, dessinées dans un canvas : aucune CSP `img-src`). Le trader
-  donne **trois réponses** : qualité 1–5, plan respecté oui / non, notes
+  donne **trois réponses** : qualité 1-5, plan respecté oui / non, notes
   (facultatives) → « Validate trade ». Plusieurs trades clos : une file
   (« 1 of 3 »), la carte en cours et son brouillon ne sont jamais écrasés
   (tant que la page n'est pas rechargée). Fermer (×) : le trade reste « à
@@ -164,7 +164,7 @@ Plateforme d'un trade = nom d'hôte du site ; connexion = `web`.
   (`reviews`), envoyée par identité de POSITION (elle peut précéder
   l'écriture du trade : 409 `trade_not_ready`, nouvel essai). Relue entre-temps
   dans TradeVault : 409 `conflict`, la version de TradeVault fait foi.
-- **Panneau** (icône) : *Overview* (compte au choix — D-007 —, synchro :
+- **Panneau** (icône) : *Overview* (compte au choix - D-007 -, synchro :
   en attente / en échec / à valider, dernière synchro ; plateformes suivies,
   adaptateur, vérifié ou non, santé), *Journal* (trades ouverts locaux, clos
   pas encore synchronisés, puis TradeVault ; état de revue de chacun ; un clic
@@ -213,17 +213,17 @@ Identité au journal : `external_id = <site>:<séance>:<trade>`.
 
 | Champ TradeVault | Source | Règle |
 | --- | --- | --- |
-| Symbole, sens | instrument, sens de la position | — |
+| Symbole, sens | instrument, sens de la position | - |
 | Date, heure d'entrée / sortie | 1re exécution / dernière | date de MARCHÉ dans le fuseau de la plateforme ; instants UTC dans `entry_at`/`exit_at` |
 | Prix d'entrée / sortie | exécutions | moyennes pondérées |
 | Quantité | exécutions | taille maximale atteinte |
 | P&L | P&L net affiché | sinon brut − frais ; sinon brut des exécutions × valeur du point ; frais inconnus → `fees` NULL |
-| Frais | frais simulés | — |
+| Frais | frais simulés | - |
 | Risque | stop INITIAL | `|entrée moyenne de l'ORDRE − stop initial| × contrats de l'ordre × valeur du point` (`model: entry_order`) ; stop du mauvais côté ou absent → inconnu, jamais demandé au trader |
 | R | P&L / risque | mesuré seulement une fois le trade relu (`domain/trade.measuredR`) |
 | Stop / objectif initial et courant | niveaux | colonnes `initial_*` / `current_*` ; l'initial connu n'est jamais écrasé |
 | MAE / MFE | valeurs de la plateforme | en $ |
-| Slippage | — | inconnu (un backtest simulé n'en donne pas) |
+| Slippage | - | inconnu (un backtest simulé n'en donne pas) |
 | Qualité du setup, plan respecté, notes | **le trader**, dans la revue | les trois seules réponses demandées ; plan → `trade_reflection` |
 | Stratégie, confluences, erreurs, confiance, émotion | non disponibles | jamais inventés : valeurs de compatibilité ; l'app les gère (« Open in TradeVault ») |
 | Captures | extension | entrée et sortie (≤ 3 au formulaire) |
@@ -235,10 +235,10 @@ plateforme implique `source = backtest`.
 ## 7. Captures
 
 - Prises dans le service worker à l'événement, AVANT toute écriture : la
-  première entrée d'un trade, puis sa clôture complète — avant d'afficher la
+  première entrée d'un trade, puis sa clôture complète - avant d'afficher la
   revue. La revue de la page se masque le temps de la capture.
 - `captureVisibleTab` photographie la PAGE (sans l'interface du navigateur) de
-  l'onglet actif d'une fenêtre : exigé — l'onglet de l'événement est l'onglet
+  l'onglet actif d'une fenêtre : exigé - l'onglet de l'événement est l'onglet
   actif de SA fenêtre, fenêtre non réduite (le focus n'est plus exigé).
   Image uniforme (fenêtre masquée, rendu suspendu) refusée. Jamais l'image
   d'un autre onglet : sinon AUCUNE image, et la raison est gardée et affichée
@@ -253,7 +253,7 @@ plateforme implique `source = backtest`.
 
 ## 8. Reprise sur erreur
 
-- File durable (IndexedDB) : trades, captures, revues — survit au
+- File durable (IndexedDB) : trades, captures, revues - survit au
   redémarrage du service worker, du navigateur, au rechargement de la page.
 - **Aucun abandon** : recul 30 s → 30 min plafonné, `retry-after` respecté ;
   réessais au démarrage, à chaque événement, à l'alarme. Seul un refus net
@@ -304,9 +304,9 @@ plateforme implique `source = backtest`.
 - Panneau et revue en anglais seulement.
 - CGU d'Alltra : voir §0 (D-005).
 
-## 11. Demande d'autorisation à Alltra (modèle — facultative depuis D-005)
+## 11. Demande d'autorisation à Alltra (modèle - facultative depuis D-005)
 
-> Subject: Written permission request — read-only browser extension for Alltra Optimizer users
+> Subject: Written permission request - read-only browser extension for Alltra Optimizer users
 >
 > Hello Alltra team,
 >

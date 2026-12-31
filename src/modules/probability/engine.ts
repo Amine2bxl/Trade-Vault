@@ -1,5 +1,5 @@
 /**
- * Moteur Monte Carlo — module PUR, sans React, sans IO, seedable.
+ * Moteur Monte Carlo - module PUR, sans React, sans IO, seedable.
  *
  * ── LA MÉTHODE : BOOTSTRAP, PAS SIMULATION PARAMÉTRIQUE ────────────────────
  * On rééchantillonne AVEC REMISE les résultats réels du trader, en tirant
@@ -10,12 +10,12 @@
  * normale : elle est asymétrique, à queue épaisse, et le trader a souvent
  * deux ou trois résultats extrêmes qui portent l'essentiel de son
  * expectancy. Tirer dans une gaussienne calibrée sur la moyenne et l'écart
- * type effacerait précisément ces extrêmes — ceux qui déterminent s'il touche
+ * type effacerait précisément ces extrêmes - ceux qui déterminent s'il touche
  * son drawdown. Le bootstrap les conserve, avec leur fréquence réelle.
  *
  * Ce que le bootstrap suppose, en revanche, et qu'il faut dire au trader :
  * que ses trades futurs ressembleront aux passés, et qu'ils sont
- * indépendants. La seconde hypothèse est la plus discutable — un trader en
+ * indépendants. La seconde hypothèse est la plus discutable - un trader en
  * tilt enchaîne les pertes, ce que le tirage aléatoire disperse. La
  * simulation tend donc à SOUS-ESTIMER les séries de pertes d'un trader
  * indiscipliné. C'est documenté dans l'UI, pas caché.
@@ -46,14 +46,14 @@ export interface SimulationConfig {
   rules: AccountRules;
   /** Nombre de trades joués par trajectoire, au maximum. */
   tradesPerPath: number;
-  /** Trades par jour de bourse — découpe la trajectoire en journées, ce dont
+  /** Trades par jour de bourse - découpe la trajectoire en journées, ce dont
    *  dépendent la perte journalière et le trailing EOD. */
   tradesPerDay: number;
   /** Nombre de trajectoires. */
   runs: number;
   /** Multiplicateur de risque : 0,5 = « je risque la moitié ». */
   riskMultiplier?: number;
-  /** Arrête la journée après N pertes — la règle « stop après 2 pertes »,
+  /** Arrête la journée après N pertes - la règle « stop après 2 pertes »,
    *  simulée telle qu'elle est écrite dans le Risk Guard. */
   stopAfterLosses?: number | null;
   /** Graine. Deux appels avec la même graine donnent le même résultat. */
@@ -67,16 +67,16 @@ export interface SimulationResult {
   /** Taille de l'échantillon historique rééchantillonné. */
   sampleSize: number;
 
-  /** 0..1 — part des trajectoires ayant atteint l'objectif. */
+  /** 0..1 - part des trajectoires ayant atteint l'objectif. */
   passProbability: number;
-  /** 0..1 — part ayant enfreint une règle. */
+  /** 0..1 - part ayant enfreint une règle. */
   failProbability: number;
-  /** 0..1 — part encore ouverte à la fin de l'horizon (ni gagné ni perdu). */
+  /** 0..1 - part encore ouverte à la fin de l'horizon (ni gagné ni perdu). */
   openProbability: number;
-  /** 0..1 — part ayant touché le drawdown maximal. Sous-ensemble des échecs :
+  /** 0..1 - part ayant touché le drawdown maximal. Sous-ensemble des échecs :
    *  un échec pour perte journalière ou délai n'est PAS une ruine. */
   riskOfRuin: number;
-  /** Décompte par cause d'échec — dit au trader CE QUI le fait échouer. */
+  /** Décompte par cause d'échec - dit au trader CE QUI le fait échouer. */
   failReasons: Record<Exclude<FailReason, null>, number>;
 
   /** Distribution du P&L final, en devise. */
@@ -213,7 +213,7 @@ export function runSimulation(dataset: SimDataset, config: SimulationConfig): Si
 
       inDay++;
       // Fin de journée : par nombre de trades, ou parce que la règle « stop
-      // après N pertes » a été atteinte — dans ce cas le trader arrête, il ne
+      // après N pertes » a été atteinte - dans ce cas le trader arrête, il ne
       // continue pas jusqu'au quota du jour.
       const dayOver = inDay >= perDay || (stopAfter !== null && lossesToday >= stopAfter);
       if (dayOver) {

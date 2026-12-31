@@ -1,5 +1,5 @@
 /**
- * Dataset de simulation — le contrat d'ENTRÉE du moteur probabiliste.
+ * Dataset de simulation - le contrat d'ENTRÉE du moteur probabiliste.
  *
  * POURQUOI CETTE COUCHE. Le moteur ne doit connaître ni `Trade`, ni Supabase,
  * ni le format du CSV d'origine. Il consomme une série de résultats et rien
@@ -19,7 +19,7 @@
  * Un trade sans risque renseigné n'a PAS de R. On ne le fabrique pas : le
  * champ reste `null` et toute analyse qui en dépend se désactive en le
  * disant. Inventer un R à partir d'un risque supposé produirait des
- * probabilités qui ont l'air rigoureuses et ne le sont pas — c'est exactement
+ * probabilités qui ont l'air rigoureuses et ne le sont pas - c'est exactement
  * le genre de chiffre qui détruit la confiance quand le trader s'en aperçoit.
  *
  * ── CE QU'ON NE FAIT PAS ───────────────────────────────────────────────────
@@ -35,7 +35,7 @@ export interface SimTrade {
   pnl: number;
   /** Résultat en R. `null` quand le risque n'était pas renseigné. */
   r: number | null;
-  /** Jour de bourse (`YYYY-MM-DD`) — sert à reconstruire les pertes
+  /** Jour de bourse (`YYYY-MM-DD`) - sert à reconstruire les pertes
    *  journalières et la fréquence de trading. */
   day: string;
 }
@@ -45,7 +45,7 @@ export interface SimDataset {
   trades: SimTrade[];
   /** Nombre de jours de bourse distincts couverts par l'historique. */
   tradingDays: number;
-  /** Trades par jour de bourse — sert à convertir « 30 jours » en nombre de
+  /** Trades par jour de bourse - sert à convertir « 30 jours » en nombre de
    *  trades. `null` si l'historique ne couvre aucun jour. */
   tradesPerDay: number | null;
   /** Part des trades qui portent un R exploitable. En dessous de 1, les
@@ -98,7 +98,7 @@ export function buildDataset(trades: readonly TradeLike[]): SimDataset {
  * Applique un changement de risque à un résultat.
  *
  * `riskMultiplier` de 0,5 signifie « je risque la moitié ». Le résultat en
- * dollars est mis à l'échelle ; le R, lui, NE CHANGE PAS — c'est un ratio.
+ * dollars est mis à l'échelle ; le R, lui, NE CHANGE PAS - c'est un ratio.
  * Risquer 250 pour gagner 500 ou 125 pour gagner 250, c'est le même trade :
  * 2R. C'est précisément ce qui rend la question « et si je risquais moins ? »
  * simulable honnêtement : le comportement est supposé identique, seule la
@@ -106,7 +106,7 @@ export function buildDataset(trades: readonly TradeLike[]): SimDataset {
  *
  * LIMITE ASSUMÉE, à dire au trader : ce modèle suppose que réduire le risque
  * ne change pas la qualité des décisions. C'est faux pour beaucoup de traders
- * — certains tiennent mieux leurs stops quand l'enjeu est plus petit. La
+ * - certains tiennent mieux leurs stops quand l'enjeu est plus petit. La
  * simulation répond « à comportement identique », jamais « ce qui va se
  * passer ».
  */

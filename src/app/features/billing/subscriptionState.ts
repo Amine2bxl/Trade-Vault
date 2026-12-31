@@ -1,5 +1,5 @@
 /**
- * L'ÉTAT D'UN ABONNEMENT, ET CE QUE LA PAGE DOIT EN FAIRE — logique pure.
+ * L'ÉTAT D'UN ABONNEMENT, ET CE QUE LA PAGE DOIT EN FAIRE - logique pure.
  *
  * La page Abonnement répondait à « où en est cet abonnement ? » à l'intérieur
  * de son JSX, et le bloc d'achat y répondait une seconde fois avec ses propres
@@ -28,7 +28,7 @@ export type EtatId =
  * L'ÉTAT, CALCULÉ UNE FOIS.
  *
  * L'ordre des tests compte : `cancelAtPeriodEnd` est éprouvé AVANT `active`,
- * parce qu'un abonnement annulé est bien encore actif — c'est précisément ce
+ * parce qu'un abonnement annulé est bien encore actif - c'est précisément ce
  * qui le rendait invisible. Une licence se reconnaît à son PLAN, pas à
  * l'absence d'échéance : un accès offert sans date n'est pas une licence.
  */
@@ -46,10 +46,10 @@ export function etatAbonnement(sub: Subscription | null): EtatId {
 /**
  * CE QUE LA PAGE PROPOSE D'ACHETER.
  *
- *  • `choose`  — gratuit, essai, abonnement terminé : les deux offres.
- *  • `upgrade` — mensuel en cours : la licence reste ouverte (le webhook coupe
+ *  • `choose`  - gratuit, essai, abonnement terminé : les deux offres.
+ *  • `upgrade` - mensuel en cours : la licence reste ouverte (le webhook coupe
  *                alors le renouvellement du mensuel), le mensuel est marqué.
- *  • `none`    — licence possédée : il n'y a plus rien à vendre.
+ *  • `none`    - licence possédée : il n'y a plus rien à vendre.
  */
 export type OfferMode = "choose" | "upgrade" | "none";
 
@@ -67,6 +67,14 @@ export function offerMode(sub: Subscription | null, etat: EtatId): OfferMode {
     return sub && tierOf(sub.plan) !== "free" ? "upgrade" : "choose";
   }
   return "choose";
+}
+
+/**
+ * UN ACCÈS OFFERT (accordé à la main, ou par un code permanent) n'a ni prix ni
+ * facture : la page dit « Offert » et sa date de fin, jamais le tarif du plan.
+ */
+export function estOffert(sub: Subscription | null): boolean {
+  return sub?.source === "comp" || sub?.source === "promo";
 }
 
 /**

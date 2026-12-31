@@ -1,5 +1,5 @@
 /**
- * LES ANNONCES ÉCONOMIQUES DE LA JOURNÉE D'UN TRADE — module PUR.
+ * LES ANNONCES ÉCONOMIQUES DE LA JOURNÉE D'UN TRADE - module PUR.
  *
  * Un trade est daté (jour civil du trader) et porte un symbole ; le calendrier
  * publie des annonces datées à l'instant près, par devise. Ce module relie les
@@ -7,8 +7,8 @@
  * ce jour-là, et lesquelles tombaient pendant qu'il était en position.
  *
  * Il sert deux surfaces :
- *   • TradeModal — une ligne discrète : « USD · CPI 14:30 · FOMC 20:00 » ;
- *   • Analytics — les résultats des jours d'annonce face aux jours calmes,
+ *   • TradeModal - une ligne discrète : « USD · CPI 14:30 · FOMC 20:00 » ;
+ *   • Analytics - les résultats des jours d'annonce face aux jours calmes,
  *     chacun avec son `n`, rien sous l'échantillon minimum, aucune causalité.
  *
  * Semaine du calendrier : du DIMANCHE au samedi, la convention de la source.
@@ -78,7 +78,7 @@ export function previousWeekStarts(now: Date, count: number): string[] {
 export interface TradeLike {
   symbol: string;
   date: string;
-  /** `HH:MM`, heure locale — facultatif. */
+  /** `HH:MM`, heure locale - facultatif. */
   entryTime?: string;
   exitTime?: string;
   broker?: string | null;

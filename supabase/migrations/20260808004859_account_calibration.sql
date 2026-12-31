@@ -11,7 +11,7 @@
 -- `starting_balance` conserve exactement son sens actuel : le solde auquel le
 -- compte est représenté aujourd'hui. Tous les moteurs existants (Edge Score,
 -- Risk Guard, drawdown %, objectifs) continuent de s'en servir sans changer
--- d'une ligne — c'est ce qui rend les pourcentages invariants au recalibrage.
+-- d'une ligne - c'est ce qui rend les pourcentages invariants au recalibrage.
 --
 -- MIGRATION ADDITIVE ET IDEMPOTENTE :
 --   - deux colonnes nullables, aucune contrainte sur l'existant ;
@@ -23,12 +23,12 @@
 -- Aucune donnée existante n'est lue, réécrite ni supprimée.
 --
 -- APPLIQUÉE le 2026-08-08 sur le projet de production, sous la version
--- enregistrée `20260808004859` — d'où le nom de ce fichier. Le nom DOIT suivre
+-- enregistrée `20260808004859` - d'où le nom de ce fichier. Le nom DOIT suivre
 -- la version en base : une divergence entre les deux est précisément ce qui
 -- avait désynchronisé l'historique de migrations par le passé.
 --
 -- Vérifié avant et après : 10 comptes, 10 utilisateurs, 325 000 de capital
--- cumulé — identiques. Les 4 politiques RLS owner-only sont intactes, et les
+-- cumulé - identiques. Les 4 politiques RLS owner-only sont intactes, et les
 -- 10 comptes sont à l'échelle neutre (scale = 1, original_balance NULL).
 
 alter table public.accounts
@@ -57,5 +57,5 @@ comment on column public.accounts.calibrated_at is
   'Date du dernier recalibrage, pour l''affichage et le contexte fourni à Jarvis.';
 
 -- RLS : aucune politique nouvelle. Les colonnes héritent des politiques
--- owner-only déjà en place sur `accounts` — un utilisateur ne peut donc lire
+-- owner-only déjà en place sur `accounts` - un utilisateur ne peut donc lire
 -- ni écrire la calibration d'un compte qui n'est pas le sien.

@@ -8,12 +8,12 @@ import {
 } from "./balanceAtEntry";
 
 /**
- * QUALITÉ DES DONNÉES DU JOURNAL — module pur (lot 1).
+ * QUALITÉ DES DONNÉES DU JOURNAL - module pur (lot 1).
  *
  * Chaque statistique du produit écarte ce qu'elle ne peut pas prouver : un R
  * sans risque mesuré, une heure Eastern non établie, un solde historique non
  * reconstruit. Ce rapport COMPTE ces exclusions, pour que le trader voie ce
- * qui manque et puisse le compléter — au lieu de chiffres silencieusement
+ * qui manque et puisse le compléter - au lieu de chiffres silencieusement
  * calculés sur moins de trades qu'il ne le croit. Il ne corrige rien.
  */
 

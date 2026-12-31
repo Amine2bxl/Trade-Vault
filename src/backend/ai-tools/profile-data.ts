@@ -1,7 +1,9 @@
+import { planWithRules } from "@/domain/planRules";
+import type { TradingRule } from "@/domain/ruleCheck";
 import type { AnyClient } from "./trades";
 
 /**
- * LE PLAN, LES RÈGLES ET LES OBJECTIFS — lus côté serveur, sous leur VRAIE forme.
+ * LE PLAN, LES RÈGLES ET LES OBJECTIFS - lus côté serveur, sous leur VRAIE forme.
  *
  * ── LE BUG QUE CE MODULE CORRIGE (B3) ──────────────────────────────────────
  * `get_profile` lisait `profiles.trading_rules` et `profiles.trading_plan` avec
@@ -14,7 +16,7 @@ import type { AnyClient } from "./trades";
  *
  * Les formes sont celles qu'écrit le client (`app/trading/tradingRules.ts`,
  * `app/trading/tradingPlan.ts`, `app/features/goals/goalPlan.ts`). On ne les
- * importe pas — ces fichiers importent le client Supabase du navigateur — mais
+ * importe pas - ces fichiers importent le client Supabase du navigateur - mais
  * on les lit avec la même tolérance : un champ absent ou d'un ancien format est
  * ignoré, jamais fatal.
  *
@@ -162,7 +164,7 @@ export function compactTradingPlan(raw: unknown): CompactPlan | null {
 }
 
 /**
- * Le risque max par trade du plan, en % — la même lecture que le tableau de
+ * Le risque max par trade du plan, en % - la même lecture que le tableau de
  * bord (`useEdgeScore` : `parseFloat(plan.risk.maxRiskPerTradePct)`, strictement
  * positif). Sans elle, l'Edge Score serveur divergeait de celui affiché.
  */
@@ -238,8 +240,14 @@ export function compactGoalPlan(row: unknown): CompactGoalPlan | null {
 export interface ProfilePlanData {
   rules: CompactRule[];
   plan: CompactPlan | null;
-  /** Le jsonb brut du plan — pour `planMaxRiskPct`, sans relire la base. */
+  /** Le jsonb brut du plan - pour `planMaxRiskPct`, sans relire la base. */
   rawPlan: unknown;
+}
+
+/** Le plan brut avec les limites des règles actives, comme l'écran l'affiche. */
+export function enforcedPlan(plan: unknown, rules: unknown): unknown {
+  if (!plan || typeof plan !== "object" || Array.isArray(plan)) return plan ?? null;
+  return planWithRules(plan, Array.isArray(rules) ? (rules as TradingRule[]) : []);
 }
 
 /** Règles + plan du trader (ils sont rattachés à l'UTILISATEUR, pas au compte). */
@@ -253,8 +261,8 @@ export async function loadRulesAndPlan(sb: AnyClient, userId: string): Promise<P
   const row = (data ?? {}) as { trading_rules?: unknown; trading_plan?: unknown };
   return {
     rules: parseTradingRules(row.trading_rules),
-    plan: compactTradingPlan(row.trading_plan),
-    rawPlan: row.trading_plan ?? null,
+    plan: compactTradingPlan(enforcedPlan(row.trading_plan, row.trading_rules)),
+    rawPlan: enforcedPlan(row.trading_plan, row.trading_rules),
   };
 }
 
@@ -279,7 +287,7 @@ export async function loadGoalPlanFor(
 }
 
 /**
- * Le solde de départ — la même règle que le tableau de bord
+ * Le solde de départ - la même règle que le tableau de bord
  * (`app/store/profile.ts` `loadStartingBalance`) : celui du compte actif, à
  * défaut celui du profil, à défaut 25 000. Le compte est lu SOUS `user_id` :
  * un identifiant de compte forgé ne renvoie rien.

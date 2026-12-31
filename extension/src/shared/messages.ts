@@ -69,7 +69,7 @@ export interface PairingInfo {
   pairedAt: string;
 }
 
-/** L'état public de l'appairage — JAMAIS le jeton. */
+/** L'état public de l'appairage - JAMAIS le jeton. */
 export interface PairingStatus {
   paired: boolean;
   version: string;
@@ -77,7 +77,7 @@ export interface PairingStatus {
   accountName: string | null;
   apiBase: string | null;
   authError: string | null;
-  /** Sites de backtest activés (noms d'hôte) — jamais le jeton. */
+  /** Sites de backtest activés (noms d'hôte) - jamais le jeton. */
   sites: string[];
 }
 

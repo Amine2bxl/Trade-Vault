@@ -1,5 +1,5 @@
 /**
- * Voice engine contract — the same provider-agnostic shape the AI layer uses.
+ * Voice engine contract - the same provider-agnostic shape the AI layer uses.
  *
  * The product has ONE voice (Jarvis). *How* that voice is produced is an
  * implementation detail: a hosted neural provider when one is configured, the
@@ -11,7 +11,7 @@ export type VoiceProviderId = "local" | "hosted";
 /** A single spoken chunk with the pause that follows it, in milliseconds. */
 export interface SpeechSegment {
   text: string;
-  /** Silence after this segment — this is what gives the delivery its cadence. */
+  /** Silence after this segment - this is what gives the delivery its cadence. */
   pauseMs: number;
 }
 

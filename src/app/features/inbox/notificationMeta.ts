@@ -10,7 +10,7 @@ import { encodeFilter, type UnifiedFilter } from "@/app/trading/tradeFilter";
    chaque catégorie, la raison d'être de chaque kind, et la destination d'une
    notification. */
 
-/** Le libellé de chaque catégorie — partagé avec la boîte de réception. */
+/** Le libellé de chaque catégorie - partagé avec la boîte de réception. */
 export const CATEGORY_LABEL: Record<NotificationCategory, TKey> = {
   discipline: "inbox.filterDiscipline",
   goals: "inbox.filterGoals",
@@ -22,7 +22,7 @@ export const CATEGORY_LABEL: Record<NotificationCategory, TKey> = {
 };
 
 /**
- * POURQUOI CETTE NOTIFICATION EXISTE — la règle qui l'a émise, en une ligne.
+ * POURQUOI CETTE NOTIFICATION EXISTE - la règle qui l'a émise, en une ligne.
  * « On ne comprend pas pourquoi elles apparaissent » : chaque kind porte
  * désormais sa raison, affichée sous le texte.
  */
@@ -46,7 +46,6 @@ function pageFrom(n: AppNotification): string {
   if (
     [
       "dashboard",
-      "inbox",
       "journal",
       "checklist",
       "calendar",
@@ -72,7 +71,6 @@ function pageFrom(n: AppNotification): string {
   if (url.startsWith("/mistakes")) return "mistakes";
   if (url.startsWith("/checklist")) return "checklist";
   if (url.startsWith("/reports")) return "reports";
-  if (url.startsWith("/inbox")) return "inbox";
   return "dashboard";
 }
 

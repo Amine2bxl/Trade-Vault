@@ -4,7 +4,7 @@ import { todayLocalDate } from "../src/app/utils/sessionDate";
 // La date d'une séance décide à quelle journée les trades se rattachent. Si
 // elle vient d'UTC, un trader à l'est de Greenwich qui ouvre sa séance après
 // minuit local la voit datée de la veille, et ses trades du matin partent dans
-// la mauvaise journée — un décalage invisible qui fausserait ensuite chaque
+// la mauvaise journée - un décalage invisible qui fausserait ensuite chaque
 // corrélation calculée sur les séances.
 
 test("uses the trader's local calendar day, not UTC", () => {

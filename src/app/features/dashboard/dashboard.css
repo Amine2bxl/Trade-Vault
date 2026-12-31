@@ -1,0 +1,817 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * LE TABLEAU DE BORD - l'ancien dessin (avant la refonte D-042), remis par
+ * choix du propriétaire (D-044, TV-032).
+ *
+ * Le chiffre héros et son horizon de Terre en particules, la courbe d'equity
+ * verte, les quatre tuiles de ratio, l'objectif du mois et les derniers
+ * trades. Le thème commun de D-042 (fond, feuilles, boutons, barre) reste
+ * celui de l'application ; ce fichier ne porte que la composition propre au
+ * Dashboard, reprise de `styles.css` et `theme/argent.css` d'avant la refonte.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ══ L'ACCUEIL FAÇON REVOLUT (Dashboard) ══
+ * Le P&L de la période, seul et énorme, centré ; sa fenêtre en mots ; le
+ * choix de la période ; la rangée d'actions rondes. Rien d'autre au-dessus de
+ * la courbe. */
+.dash-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 0 24px;
+  text-align: center;
+}
+.dash-hero-figure {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--tv-t-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+/* Le signe et la devise gardent la couleur du P&L (vert ou rouge). Sur
+   ordinateur, le tambour est un peu moins haut pour que le tableau tienne
+   sans défilement sous le héros. */
+.dash-hero-figure .tv-odo-pre {
+  color: inherit;
+}
+@media (min-width: 1024px) {
+  .dash-hero-figure .tv-odo {
+    height: 1.2em;
+  }
+}
+@media (max-width: 380px) {
+  .dash-hero-figure {
+    font-size: 38px;
+  }
+}
+.dash-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: var(--tv-t-body-sm);
+  color: var(--tv-text-secondary);
+  border-radius: 9999px;
+  /* Posé sur les arcs du globe, comme les libellés d'action. */
+  background: rgb(5 6 7 / 0.72);
+}
+.dash-hero-pct {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+}
+.dash-hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+@media (min-width: 640px) {
+  .dash-hero-actions {
+    gap: 26px;
+  }
+}
+
+/* Les libellés sont posés sur le globe : chacun porte son fond, sinon les
+   particules passent derrière les lettres. */
+.dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(5 6 7 / 0.86);
+  color: var(--tv-text-primary);
+}
+
+/* La légende de la courbe, posée dans l'en-tête de sa carte. */
+.dash-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--tv-text-secondary);
+  white-space: nowrap;
+}
+.dash-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+}
+
+/* ══ LE TABLEAU DE BORD - trois panneaux d'une même matière ══════════════
+ * La courbe coiffée de ses quatre chiffres (deux tiers), le mois puis les
+ * derniers trades (un tiers). Une plaque, un rayon, un en-tête : les blocs se
+ * lisent comme une seule surface, aucun ne s'étire autour d'un chiffre.
+ * Hauteur FIXE en CSS (D-025) : la page défile, le tableau garde une hauteur
+ * lisible et la courbe (`height: 100%`) un parent défini. */
+/* Le point du jour : une ligne entre le chiffre et le tableau. */
+.dash-focus {
+  display: flex;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 10px;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+  padding: 10px 16px;
+}
+.dash-focus-label {
+  flex-shrink: 0;
+  color: var(--tv-text-muted);
+}
+.dash-focus-text {
+  min-width: 0;
+  flex: 1;
+  font-size: var(--tv-t-body-sm);
+  line-height: 1.5;
+  color: var(--tv-text-primary);
+}
+.dash-focus-link {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  font-size: var(--tv-t-caption);
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.dash-focus-link:hover {
+  color: var(--tv-text-primary);
+}
+@media (max-width: 767px) {
+  .dash-focus {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .dash-focus-link {
+    min-height: 44px;
+    margin-block: -6px;
+  }
+}
+.dash-board {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.dash-main {
+  flex: 1 1 0;
+}
+@media (min-width: 1024px) {
+  .dash-board {
+    display: grid;
+    /* Le tableau entier (courbe, mois, derniers trades) reste sous le héros
+       dans la même fenêtre : hauteur réduite, plancher bas pour les écrans
+       de portable. */
+    height: clamp(300px, 50vh, 560px);
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+.dash-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--tv-border);
+  border-radius: var(--radius-2xl);
+  background: var(--tv-plate-1);
+  padding: 12px 14px;
+}
+.dash-panel-head {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.dash-panel-title {
+  font-size: var(--tv-t-body-sm);
+  font-weight: 600;
+  letter-spacing: -0.005em;
+  color: var(--tv-text-primary);
+  white-space: nowrap;
+}
+.dash-empty {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  min-height: 64px;
+  font-size: var(--tv-t-body-sm);
+  color: var(--tv-text-muted);
+}
+
+/* Les quatre chiffres : quatre micro-panneaux égaux, chacun avec son anneau
+   de progression et son icône. Intégrés au panneau de la courbe sans filet
+   qui les coupe, ils se lisent comme un tableau de bord d'instruments :
+   la valeur domine, l'anneau donne la proportion d'un coup d'œil. */
+.dash-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.dash-kpi {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 4px;
+  padding: 9px 11px 10px;
+  border: 1px solid var(--tv-border);
+  border-radius: 16px;
+  background: rgb(255 255 255 / 0.028);
+  transition:
+    background-color var(--tv-dur-2) var(--tv-ease),
+    border-color var(--tv-dur-2) var(--tv-ease),
+    transform var(--tv-dur-2) var(--tv-spring);
+}
+@media (hover: hover) {
+  .dash-kpi:hover {
+    border-color: var(--tv-border-strong);
+    background: rgb(255 255 255 / 0.048);
+    transform: translateY(-1px);
+  }
+}
+.dash-kpi-label {
+  overflow: hidden;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dash-kpi-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dash-kpi-figures {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.dash-kpi-value {
+  font-size: var(--tv-t-h2);
+  line-height: 1.08;
+  color: var(--tv-text-primary);
+}
+.dash-kpi-sub {
+  overflow: hidden;
+  font-size: var(--tv-t-micro);
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dash-kpi-ring {
+  position: relative;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--kpi-color, var(--tv-accent));
+}
+.dash-kpi-ring svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.dash-kpi-ring-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.07);
+  stroke-width: 3.2;
+}
+.dash-kpi-ring-fill {
+  fill: none;
+  stroke: var(--kpi-color, var(--tv-accent));
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  transition: stroke-dasharray 520ms var(--tv-spring);
+}
+.dash-kpi-ring-icon {
+  width: 15px;
+  height: 15px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dash-kpi,
+  .dash-kpi-ring-fill {
+    transition: none;
+  }
+  .dash-kpi:hover {
+    transform: none;
+  }
+}
+.dash-chart {
+  position: relative;
+  min-height: 120px;
+  flex: 1 1 0;
+}
+/* Téléphone : quatre cases sur UNE ligne (libellés courts), la courbe et
+   les derniers trades se partagent la hauteur ; le mois tient en une ligne
+   - son P&L est déjà le chiffre héros quand la période est « Mois ». */
+@media (max-width: 639px) {
+  .dash-panel {
+    padding: 10px 12px;
+  }
+  .dash-kpis {
+    gap: 6px;
+    margin: 0 0 8px;
+  }
+  .dash-kpi {
+    gap: 2px;
+    padding: 7px 8px 8px;
+    border-radius: 14px;
+  }
+  .dash-kpi-value {
+    font-size: var(--tv-t-body);
+  }
+  .dash-kpi-row {
+    display: block;
+  }
+  .dash-kpi-ring {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 16%, transparent);
+  }
+  .dash-kpi-ring svg {
+    display: none;
+  }
+  .dash-kpi-ring-icon {
+    width: 11px;
+    height: 11px;
+  }
+  .dash-kpi-label {
+    padding-right: 20px;
+  }
+  .dash-chart {
+    min-height: 90px;
+  }
+}
+
+/* La colonne de droite : le mois (hauteur de son contenu), puis les
+   derniers trades qui prennent le reste. */
+.dash-side {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: 10px;
+}
+.dash-month-pct {
+  margin-left: auto;
+  font-size: var(--tv-t-h2);
+  line-height: 1;
+  color: var(--tv-text-primary);
+}
+.dash-month-track {
+  display: block;
+  overflow: hidden;
+  height: 4px;
+  margin-bottom: 6px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.07);
+}
+.dash-month-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+}
+.dash-month-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 10px -14px -12px;
+  border-top: 1px solid var(--tv-border);
+}
+.dash-month-stats > span {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 14px 10px;
+}
+.dash-month-stats > span + span {
+  border-left: 1px solid var(--tv-border);
+}
+.dash-month-stats small {
+  overflow: hidden;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dash-month-stats b {
+  font-size: var(--tv-t-body);
+  color: var(--tv-text-primary);
+}
+.dash-recent {
+  flex: 1 1 0;
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  .dash-side {
+    flex: 0 1 auto;
+  }
+  /* Deux lignes entières : la courbe garde le reste de l'écran. */
+  .dash-recent {
+    flex: 0 0 auto;
+    height: 10.75rem;
+  }
+}
+/* Téléphone : le mois en une ligne (titre, part de l'objectif, jauge). */
+@media (max-width: 639px) {
+  .dash-month .dash-month-stats,
+  .dash-month .dash-kpi-sub {
+    display: none;
+  }
+  .dash-month .dash-month-track {
+    margin-bottom: 0;
+  }
+  .dash-recent .dash-row {
+    padding: 5px 0;
+  }
+}
+/* Petit téléphone (hauteur < 760 px) : la courbe passe avant la liste -
+   les derniers trades restent à un appui, dans le Journal. */
+@media (max-width: 639px) and (max-height: 759px) {
+  .dash-recent {
+    display: none;
+  }
+}
+
+/* Les derniers trades : la liste de transactions de Revolut. Seules les
+   lignes ENTIÈRES restent visibles (voir Dashboard.tsx). */
+.dash-recent-list {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dash-recent-list > [hidden] {
+  display: none;
+}
+.dash-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--tv-border);
+  text-align: left;
+}
+.dash-row:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.dash-row-action {
+  cursor: pointer;
+  border-radius: 12px;
+  transition: background-color var(--tv-dur-1) var(--tv-ease);
+}
+.dash-row-action:hover {
+  background: rgb(255 255 255 / 0.03);
+}
+.dash-row-action:focus-visible {
+  outline: 2px solid rgb(var(--tv-accent-rgb) / 0.7);
+  outline-offset: 2px;
+}
+.dash-row-main {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.dash-row-title {
+  overflow: hidden;
+  font-size: var(--tv-t-body);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tv-text-primary);
+}
+.dash-row-sub {
+  overflow: hidden;
+  font-size: var(--tv-t-caption);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--tv-text-muted);
+}
+.dash-row-end {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+.dash-row-pnl {
+  font-size: var(--tv-t-body);
+}
+
+/* SUR ORDINATEUR, UN HÉROS PLUS SOBRE. La courbe est l'objet de l'écran : le
+   bloc du compte (pilule, chiffre, actions) rend environ 50px à la rangée de
+   l'equity, dans les mêmes proportions - chiffre 38, disques 46. */
+@media (min-width: 1024px) {
+  .dash-hero {
+    gap: 4px;
+    padding-bottom: 14px;
+  }
+  .dash-hero .tv-account-pill {
+    height: 30px;
+    padding: 0 12px;
+    font-size: 12.5px;
+  }
+  .dash-hero-figure {
+    font-size: 38px;
+  }
+  .dash-hero-actions {
+    margin-top: 6px;
+    gap: 22px;
+  }
+  .dash-hero .tv-action {
+    gap: 6px;
+  }
+  .dash-hero .tv-action-disc {
+    width: 46px;
+    height: 46px;
+  }
+  .dash-hero .tv-action-disc > svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* La jauge des tuiles de chiffres (`Metric`). */
+.metric-track {
+  display: block;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.07);
+}
+.metric-track {
+  height: 5px;
+  margin-top: 8px;
+}
+
+/* Le héros du tableau de bord et ses disques d'action (application). */
+html.tv-app .dash-hero {
+  gap: 6px;
+  padding: 0 0 12px;
+}
+@media (min-width: 1024px) {
+  /* Le P&L héros roule sur l'Odometer : on resserre les écarts de 2 px pour
+     garder exactement la même hauteur de héros qu'avec l'ancien chiffre. */
+  html.tv-app .dash-hero {
+    gap: 4px;
+  }
+}
+html.tv-app .dash-hero-actions {
+  margin-top: 4px;
+}
+html.tv-app .tv-action {
+  gap: 5px;
+  min-width: 56px;
+}
+/* Le globe de points passe derrière ces libellés : une pastille du fond de page
+   les garde lisibles, quel que soit le thème. */
+html.tv-app .dash-hero .tv-action-label {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgb(var(--tv-bg-rgb) / 0.82);
+  color: var(--tv-text-primary);
+}
+
+/* Cartes rapprochées : la liste des derniers trades. */
+html.tv-app .dash-row {
+  gap: 10px;
+  padding: 7px 0;
+}
+
+@media (max-width: 767px) {
+  /* Le compte vit dans la barre d'app mobile : pas une seconde pastille
+     au-dessus du chiffre héros. */
+  html.tv-app .dash-hero .tv-account-pill {
+    display: none;
+  }
+  /* Le héros du tableau de bord, resserré : le tableau dessous a besoin
+     de la hauteur pour tenir sans défiler. */
+  html.tv-app .dash-hero {
+    gap: 4px;
+    padding-bottom: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  html.tv-app .dash-hero-figure {
+    font-size: 28px;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   KPI DU DASHBOARD - tuiles d'instruments
+   ══════════════════════════════════════════════════════════════════════════
+   Chaque case porte une pastille d'icône teintée, sa valeur, et un anneau de
+   proportion séparé. Le liseré gauche reprend la couleur de la mesure : les
+   quatre cases se lisent comme une seule rangée d'instruments. */
+.dash-kpi {
+  gap: 7px;
+  padding: 10px 11px 10px 12px;
+  border-color: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 16%, var(--tv-border));
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 5%, var(--tv-plate-1));
+  box-shadow:
+    inset 2px 0 0 color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 65%, transparent),
+    inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.dash-kpi-top {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.dash-kpi-chip {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 24%, transparent);
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 13%, transparent);
+  color: var(--kpi-color, var(--tv-accent));
+}
+.dash-kpi-chip-icon {
+  width: 12px;
+  height: 12px;
+}
+.dash-kpi-row {
+  align-items: flex-end;
+}
+.dash-kpi-ring {
+  width: 40px;
+  height: 40px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, var(--kpi-color, var(--tv-accent)) 8%, transparent);
+}
+@media (max-width: 639px) {
+  .dash-kpi {
+    padding: 7px 7px 8px 9px;
+  }
+  .dash-kpi-top {
+    gap: 5px;
+  }
+  /* Quatre cases sur 390 px : la place va au libellé entier, pas à l'icône. */
+  .dash-kpi-chip,
+  .dash-kpi-ring {
+    display: none;
+  }
+  .dash-kpi-label.tv-label {
+    padding-right: 0;
+    font-size: 11px;
+    letter-spacing: 0;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+}
+
+/* ── LA SURFACE DU TABLEAU ET LES TUILES À PLAT (argent.css d'avant) ──── */
+.dash-panel .dash-kpi {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 4px 14px 6px;
+}
+@media (max-width: 639px) {
+  .dash-panel .dash-kpi {
+    padding-inline: 8px 4px;
+  }
+}
+.dash-panel .dash-kpi + .dash-kpi {
+  box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.07);
+}
+@media (hover: hover) {
+  .dash-panel .dash-kpi:hover {
+    background: transparent;
+    transform: none;
+  }
+}
+.dash-panel .dash-kpi-chip {
+  border-color: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.04);
+  color: rgb(255 255 255 / 0.75);
+}
+/* Le Dashboard garde exactement sa surface : le voile discret du thème. */
+html .app-main :is(.dash-panel, .dash-main) {
+  border: 1px solid transparent !important;
+  background: var(--lu-veil) !important;
+  box-shadow: var(--lu-veil-edge) !important;
+}
+html .app-main .dash-main {
+  border-radius: 26px;
+}
+
+/* ── LE CHIFFRE HÉROS ET SON HORIZON (modèle Orbita) ──────────────────────
+   Le globe en particules se lève sous le P&L : le bandeau grandit, le globe
+   est posé bas et plus large que le contenu, si bien qu'on n'en voit que la
+   calotte - un horizon. Fondu en bas et sur les côtés : il entre dans la
+   page au lieu d'y être posé. Le texte passe devant (ordre d'empilement). */
+.dash-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Le héros prend la hauteur de son contenu : le tableau tient sous lui
+     dans le même écran, sans défilement sur ordinateur. */
+  min-height: 0;
+  justify-content: center;
+}
+/* L'en-tête du tableau de bord est déjà son chiffre héros : on resserre
+   l'en-tête de page au-dessus pour que tout tienne sans défilement. */
+html .app-main:has(.dash-hero) .app-page-head {
+  padding-top: 10px;
+}
+html .app-main:has(.dash-hero) .app-page-titlebar {
+  min-height: 0;
+}
+html .app-main:has(.dash-hero) .app-page-lead {
+  margin-top: 6px;
+}
+html .app-main:has(.dash-hero) .dash-lead {
+  margin: 0;
+}
+.dash-hero > :not(.dash-hero-globe) {
+  position: relative;
+  z-index: 1;
+}
+.dash-hero-globe {
+  /* L'HORIZON (modèle Orbita) : seule la calotte d'un grand globe se lève
+     sous le chiffre, rognée par le héros (`overflow: hidden`). La sphère a un
+     rayon de 0,32 × la boîte (`ParticleGlobe`) : son sommet est à 0,18 × la
+     boîte sous le bord haut - on cale ce sommet à 74 % du héros, sous les
+     actions, et on fond la calotte 120 px plus bas. Le globe entier
+     agrandissait la zone de défilement d'un grand vide noir. */
+  --g: min(1700px, 160vw);
+  position: absolute;
+  left: 50%;
+  top: calc(74% - var(--g) * 0.18);
+  z-index: 0;
+  width: var(--g);
+  aspect-ratio: 1 / 1;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  opacity: 0.95;
+  mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 calc(var(--g) * 0.18 + 50px),
+    transparent calc(var(--g) * 0.18 + 120px)
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0,
+    #000 calc(var(--g) * 0.18 + 50px),
+    transparent calc(var(--g) * 0.18 + 120px)
+  );
+}
+
+/* Tableau de bord empilé (sous 1024 px) : la courbe garde une hauteur
+   lisible, les deux autres panneaux la leur (au-dessus, `.dash-board` a une
+   hauteur fixe en CSS, D-025). */
+@media (max-width: 1023px) {
+  .app-main .dash-board .dash-main {
+    flex: none;
+    height: clamp(340px, 56vh, 480px);
+  }
+}
+
+/* Le point de fin de la courbe d'equity : un anneau qui respire. */
+.eq-end-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eq-pulse 2.8s ease-out infinite;
+}
+@keyframes eq-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq-end-ring {
+    animation: none;
+  }
+}

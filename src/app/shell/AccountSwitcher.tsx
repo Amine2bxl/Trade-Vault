@@ -1,4 +1,5 @@
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import {
   Check,
   ChevronDown,
@@ -31,15 +32,15 @@ import { currencySymbol, formatMoney, useCurrency } from "@/shared/currency";
 
 // Chargée à la demande : la modale de transfert n'a rien à faire dans le
 // premier rendu du rail.
-const TransferTradesModal = lazy(() => import("./TransferTradesModal"));
+const TransferTradesModal = lazyPage(() => import("./TransferTradesModal"));
 
 /**
- * LA TEINTE D'UN COMPTE — celle du THÈME, pas une couleur figée.
+ * LA TEINTE D'UN COMPTE - celle du THÈME, pas une couleur figée.
  *
  * Chaque compte porte un champ `color` en base, dont la valeur par défaut est
  * `#22d3ee` : un cyan hérité de l'ancienne identité néon. Comme aucun écran du
  * produit ne permet d'en choisir une autre, TOUS les comptes portaient ce
- * cyan — sur le thème émeraude comme sur n'importe quel autre. Le disque du
+ * cyan - sur le thème émeraude comme sur n'importe quel autre. Le disque du
  * sélecteur était donc, littéralement, la seule pièce de l'interface qui
  * ignorait le thème.
  *
@@ -63,7 +64,7 @@ export default function AccountSwitcher({
 }: {
   /** Version resserrée. Sur la variante `bar` elle réduit les marges ; sur la
    *  variante `card` (le rail), elle réduit le sélecteur au seul disque de
-   *  couleur du compte — l'état du rail plié. */
+   *  couleur du compte - l'état du rail plié. */
   compact?: boolean;
   variant?: "bar" | "card" | "pill";
   balance?: number;
@@ -104,19 +105,19 @@ export default function AccountSwitcher({
   // Le renommage EN LIGNE a été retiré ici. Il coexistait avec le formulaire
   // complet : selon la variante d'affichage, le même crayon donnait soit un
   // champ « nom » soit quatre champs. Depuis que les trois crayons ouvrent le
-  // formulaire complet, ces branches étaient devenues inatteignables — ~150
+  // formulaire complet, ces branches étaient devenues inatteignables - ~150
   // lignes de JSX réparties sur trois rendus, plus leur état et leur
   // enregistrement. Un seul geste d'édition, un seul chemin de code.
 
   /**
-   * AccountSheet — sélecteur de comptes dans un Modal PARTAGÉ (portal vers
+   * AccountSheet - sélecteur de comptes dans un Modal PARTAGÉ (portal vers
    * document.body). C'est ce qui rend le changement de compte fiable partout :
    * un dropdown `absolute`/`fixed` rendu dans le panneau du Modal Jarvis
-   * (transform + overflow-hidden) était clippé/invisible — le bug « le sous-
+   * (transform + overflow-hidden) était clippé/invisible - le bug « le sous-
    * compte ne s'ouvre pas ». Le portal n'est jamais contenu ni clippé.
    */
   const AccountSheet = ({ open, onClose }: { open: boolean; onClose: () => void }) => {
-    // LE COMPTE PRINCIPAL D'ABORD — la référence, « le chef » — puis les
+    // LE COMPTE PRINCIPAL D'ABORD - la référence, « le chef » - puis les
     // sous-comptes. L'ordre de création ne dit rien de l'importance d'un
     // compte ; la couronne, si.
     const subs = accounts.filter((a) => a.id !== mainAccount?.id);
@@ -322,7 +323,7 @@ export default function AccountSwitcher({
     </>
   );
 
-  /* LA PILULE DU TABLEAU DE BORD (Liquid) — le compte au-dessus du chiffre
+  /* LA PILULE DU TABLEAU DE BORD (Liquid) - le compte au-dessus du chiffre
      héros, façon Revolut : son nom et un chevron, rien d'autre. Elle ouvre la
      MÊME feuille que le rail. */
   if (variant === "pill") {
@@ -332,7 +333,7 @@ export default function AccountSwitcher({
         <button
           type="button"
           onClick={() => setOpen((v) => !v)}
-          aria-label={`${activeAccount.name} — ${fmtBalance} — ${t("account.switch")}`}
+          aria-label={`${activeAccount.name} - ${fmtBalance} - ${t("account.switch")}`}
           aria-haspopup="dialog"
           aria-expanded={open}
           className={cn("tv-account-pill", compact && "tv-account-pill-sm")}
@@ -346,13 +347,13 @@ export default function AccountSwitcher({
     );
   }
 
-  // Trading Account — carte premium (footer/sidebar Jarvis).
+  // Trading Account - carte premium (footer/sidebar Jarvis).
   // Même langue visuelle que le coach : surface élevée, liseré accent,
   // icône teintée compte, solde en chiffres tabulaires.
   if (variant === "card") {
     // Le shell n'est rendu qu'une fois les comptes résolus (gate `accountsReady`
     // dans App.tsx) : ici `activeAccount` est donc prêt, sans squelette ni
-    // « pop » — le compte s'affiche dès la première frame, même au F5.
+    // « pop » - le compte s'affiche dès la première frame, même au F5.
     if (!activeAccount) return null;
     const ActiveIcon = getAccountIcon(activeAccount);
     return (
@@ -362,7 +363,7 @@ export default function AccountSwitcher({
       <div className={cn("relative", compact ? "mx-auto w-[36px]" : "w-full")}>
         {/* ── LE SÉLECTEUR DE COMPTE ──
             Une pilule qui se lit d'un coup, et qui existe DANS LES DEUX ÉTATS
-            du rail — plié, elle se réduit au disque de couleur du compte, on
+            du rail - plié, elle se réduit au disque de couleur du compte, on
             n'a jamais à déplier la barre pour changer de compte.
 
             Ce qui a sauté, et pourquoi :
@@ -374,7 +375,7 @@ export default function AccountSwitcher({
                 elle ne faisait que voler de la place au nom.
               • le CRAYON qui n'apparaissait qu'au survol. Une commande
                 invisible tant qu'on ne passe pas dessus n'est pas une
-                commande — l'édition vit dans la feuille qui s'ouvre. */}
+                commande - l'édition vit dans la feuille qui s'ouvre. */}
         <button
           onClick={() => setOpen((v) => !v)}
           /* Plié, l'infobulle porte AUSSI le solde : c'est la seule chose que
@@ -382,10 +383,10 @@ export default function AccountSwitcher({
              barre pour la lire. */
           title={
             compact
-              ? `${activeAccount.name} · ${fmtBalance} — ${t("account.switch")}`
-              : `${activeAccount.name} — ${t("account.switch")}`
+              ? `${activeAccount.name} · ${fmtBalance} - ${t("account.switch")}`
+              : `${activeAccount.name} - ${t("account.switch")}`
           }
-          aria-label={`${activeAccount.name} — ${fmtBalance} — ${t("account.switch")}`}
+          aria-label={`${activeAccount.name} - ${fmtBalance} - ${t("account.switch")}`}
           className={cn(
             // Une ligne du pied, comme les entrées du rail : ni carte, ni
             // bordure. Pliée, elle se réduit au disque du compte.
@@ -396,7 +397,7 @@ export default function AccountSwitcher({
           <span className="rail-account-icon">
             <ActiveIcon className="h-[14px] w-[14px]" />
           </span>
-          {/* Plié, le chevron ne disparaît pas — il se pose en pastille sur
+          {/* Plié, le chevron ne disparaît pas - il se pose en pastille sur
               l'angle du disque. Sans lui, le disque se lit comme un badge
               décoratif et non comme une commande : rien n'indiquerait qu'on
               peut changer de compte sans déplier la barre. */}
@@ -431,7 +432,7 @@ export default function AccountSwitcher({
   }
 
   // Sidebar (bar) variant. Before accounts resolve the rail must reserve the
-  // exact slot (same height as the pill) — otherwise the account pill pops in
+  // exact slot (same height as the pill) - otherwise the account pill pops in
   // after mount and shifts the whole nav/perf/user column on F5.
   if (!activeAccount) {
     return (
@@ -441,7 +442,7 @@ export default function AccountSwitcher({
       >
         {/* Reserved, not shimmering. The account resolves in a few dozen ms from
             cache; a pulsing placeholder in that window is a loading animation
-            that outlives the load it describes — the rail looked busy on every
+            that outlives the load it describes - the rail looked busy on every
             single refresh. Flat blocks hold the exact same box, silently. */}
         <div className="w-8 h-8 rounded-lg bg-white/[0.05] shrink-0" />
         <div className="flex-1 min-w-0 space-y-1.5">
@@ -462,7 +463,7 @@ export default function AccountSwitcher({
           className={cn(
             "flex-1 flex items-center gap-2.5 rounded-2xl border transition",
             compact ? "px-2.5 py-1.5" : "px-3 py-2.5",
-            "bg-white/[0.04] border-white/[0.08] hover:border-cyan-500/30 hover:bg-white/[0.06]",
+            "bg-white/[0.04] border-white/[0.08] hover:border-white/15 hover:bg-white/[0.06]",
           )}
         >
           <span
@@ -492,7 +493,7 @@ export default function AccountSwitcher({
               {fmtBalance} · {t(TYPE_LABEL_KEY[activeAccount.type])}
             </span>
           </span>
-          <span className="tv-label flex items-center gap-1 text-cyan-400/80 shrink-0">
+          <span className="tv-label flex items-center gap-1 text-white/80 shrink-0">
             {t("account.switchShort")}
             <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", open && "rotate-180")} />
           </span>
@@ -517,7 +518,7 @@ export default function AccountSwitcher({
 }
 
 /** Two-step destructive confirmation: a first "I understand" gate, then the
- *  actual red delete — trades and history go with the account (FK cascade). */
+ *  actual red delete - trades and history go with the account (FK cascade). */
 export function DeleteAccountModal({
   account,
   onConfirm,
@@ -605,12 +606,12 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
   const [type, setType] = useState<AccountType>(edit?.type ?? "prop");
   const [selectedIcon, setSelectedIcon] = useState<string | null>(edit?.icon ?? null);
   /**
-   * Capital de départ — pré-rempli avec la valeur RÉELLE du compte en édition.
+   * Capital de départ - pré-rempli avec la valeur RÉELLE du compte en édition.
    *
    * L'expression précédente était `String((edit?.startingBalance ?? edit) ? 0 : "50000")`,
    * dont le résultat était inversé : un compte à 50 000 s'affichait à **0**, et
    * un compte à 0 s'affichait à **50 000**. Comme le champ est renvoyé tel quel
-   * à l'enregistrement, **chaque édition écrasait le capital du compte** —
+   * à l'enregistrement, **chaque édition écrasait le capital du compte** -
    * silencieusement, sans erreur.
    *
    * La portée était large : `startingBalance` est le dénominateur de la
@@ -646,12 +647,12 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
       onClose();
     } catch (e) {
       // Limite de comptes atteinte : ce n'est pas un échec technique, c'est un
-      // moment de vente — on le dit et on emmène vers l'offre.
+      // moment de vente - on le dit et on emmène vers l'offre.
       if (isPlanLimitError(e)) {
         toast(
           lang === "fr"
-            ? "Ton offre autorise un seul compte — passe à Pro pour en ouvrir jusqu'à 3."
-            : "Your plan allows one account — go Pro for up to 3.",
+            ? "Ton offre autorise un seul compte - passe à Pro pour en ouvrir jusqu'à 3."
+            : "Your plan allows one account - go Pro for up to 3.",
           "info",
         );
         window.dispatchEvent(new CustomEvent("tv:upgrade"));
@@ -679,7 +680,7 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
     >
       <div className="flex items-center justify-between px-6 py-4 border-b border-white/[0.06]">
         <h2 id="create-account-title" className="tv-title flex items-center gap-2.5">
-          <Layers className="w-4.5 h-4.5 text-cyan-400 shrink-0" />
+          <Layers className="w-4.5 h-4.5 text-white/70 shrink-0" />
           {edit ? t("account.editTitle") : t("account.new")}
         </h2>
         <button
@@ -706,7 +707,7 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
 
         <div>
           <label className={label}>{t("account.type")}</label>
-          {/* The one chip of the design system — identical to the Mistakes and
+          {/* The one chip of the design system - identical to the Mistakes and
               Confluences bubbles in the Add Trade modal. */}
           <div className={CHIP_ROW}>
             {types.map((tp) => {
@@ -734,7 +735,7 @@ export function CreateAccountModal({ onClose, edit }: { onClose: () => void; edi
                   className={cn(
                     "h-10 rounded-lg flex items-center justify-center transition",
                     selected
-                      ? "bg-cyan-500/15 border border-cyan-400/60 text-cyan-300"
+                      ? "bg-white/15 border border-white/30 text-white"
                       : "bg-white/[0.04] border border-white/[0.06] text-slate-400 hover:border-white/15 hover:text-white hover:bg-white/[0.06]",
                   )}
                 >

@@ -9,7 +9,7 @@ import { TradesSchema } from "../src/backend/ai-payload";
 import type { Trade } from "../src/app/types";
 
 /*
- * « Analyse hors ligne » — les causes relevées dans les journaux de prod :
+ * « Analyse hors ligne » - les causes relevées dans les journaux de prod :
  *   1. une note de trade > 1 500 caractères faisait rejeter tout le contexte ;
  *   2. chaque question payait un appel perdu à 2.5 Pro (404) ;
  *   3. un 429 de Gemini faisait abandonner Gemini au lieu d'attendre ;

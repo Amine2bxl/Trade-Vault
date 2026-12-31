@@ -6,12 +6,12 @@ import { readSource } from "./helpers/source";
 /**
  * L'ORDRE D'EMPILEMENT.
  *
- * `styles.css` déclarait six jetons `--tv-z-*` — utilisés ZÉRO fois. Onze
+ * `styles.css` déclarait six jetons `--tv-z-*` - utilisés ZÉRO fois. Onze
  * composants choisissaient à la place leur propre nombre entre 50 et 200, et
  * l'ordre réel du produit n'était donc écrit nulle part : il fallait le
  * reconstituer en relevant les classes une par une.
  *
- * Ce n'est pas une question de style. Le TOAST était à 100 — sous la
+ * Ce n'est pas une question de style. Le TOAST était à 100 - sous la
  * confirmation (110), sous la modale de mise à niveau (110), sous la
  * célébration (120), sous la visionneuse et la modale d'inscription (200). Un
  * toast est un retour éphémère : caché, il n'est pas retardé, il est perdu.
@@ -92,7 +92,7 @@ describe("l'échelle est déclarée en un seul endroit", () => {
 
   test("aucun jeton déclaré n'est décoratif", () => {
     // C'était l'état de départ : six jetons déclarés, aucun utilisé. Une
-    // échelle que personne n'emploie ne documente rien — elle ment.
+    // échelle que personne n'emploie ne documente rien - elle ment.
     const code = tsxFiles(src)
       .map((f) => readSource(import.meta.dir, relative(import.meta.dir, f)))
       .join("\n");
@@ -106,7 +106,7 @@ describe("plus personne ne devine un nombre", () => {
   test("aucun composant ne réinvente une couche de superposition", () => {
     // Sous 30, `z-index` sert à empiler des éléments DANS une carte (un badge
     // au-dessus d'une image) : ce n'est pas de l'ordre d'application, et le
-    // centraliser n'apporterait rien. Au-dessus, c'est une couche du produit —
+    // centraliser n'apporterait rien. Au-dessus, c'est une couche du produit -
     // et elle doit venir de l'échelle.
     const offenders: string[] = [];
     for (const file of tsxFiles(src)) {

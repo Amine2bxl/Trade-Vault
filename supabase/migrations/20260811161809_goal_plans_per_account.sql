@@ -2,7 +2,7 @@
 --
 -- L'INCOHÉRENCE CORRIGÉE. Les trades sont scopés par sous-compte : le journal,
 -- les statistiques, le simulateur, tout est lu compte par compte. Les
--- objectifs, eux, étaient GLOBAUX — une seule ligne par utilisateur, clé
+-- objectifs, eux, étaient GLOBAUX - une seule ligne par utilisateur, clé
 -- primaire sur `user_id`.
 --
 -- Un trader avec un compte perso à 25 000 $ et un compte financé à 50 000 $
@@ -14,7 +14,7 @@
 -- ── CE QUE FAIT CETTE MIGRATION ────────────────────────────────────────────
 -- Additif et non destructif : aucune ligne n'est supprimée, aucun objectif
 -- n'est perdu. Le plan existant de chaque utilisateur est RATTACHÉ à son
--- compte par défaut — celui sur lequel il l'a très probablement défini, et le
+-- compte par défaut - celui sur lequel il l'a très probablement défini, et le
 -- seul choix qui ne perde l'information pour personne.
 --
 -- La clé primaire passe de (user_id) à (user_id, account_id) : un plan par

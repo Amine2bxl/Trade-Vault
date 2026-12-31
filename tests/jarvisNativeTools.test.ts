@@ -11,11 +11,11 @@ import { registerTool } from "../src/modules/ai/tools/types";
 import type { AIMessage, AIProvider, AIRequest, AIResponse } from "../src/modules/ai-provider";
 
 /**
- * LOT 2 — LES APPELS D'OUTILS NATIFS.
+ * LOT 2 - LES APPELS D'OUTILS NATIFS.
  *
  * Jusqu'ici, un appel d'outil revenait au modèle en TEXTE (« TOOL RESULTS… ») :
- * le fournisseur perdait le lien entre son appel et le résultat, et — pour les
- * modèles qui réfléchissent — la réflexion signée du tour précédent. Chaque
+ * le fournisseur perdait le lien entre son appel et le résultat, et - pour les
+ * modèles qui réfléchissent - la réflexion signée du tour précédent. Chaque
  * adaptateur rejoue désormais le tour d'outils dans SA forme native, en
  * gardant le texte pour les autres. Ces tests figent le format envoyé sur le
  * fil, fournisseur par fournisseur, et le comportement de la boucle.

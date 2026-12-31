@@ -51,18 +51,18 @@ interface MistakeRow {
    * Cette erreur recule-t-elle ?
    *
    * La tendance AGRÉGÉE existait déjà (`weeklyTrend`), mais elle ne dit pas
-   * LAQUELLE des erreurs s'améliore — or c'est ça que le trader veut savoir,
+   * LAQUELLE des erreurs s'améliore - or c'est ça que le trader veut savoir,
    * et c'est la meilleure raison de revenir sur cette page. `null` tant que la
    * fenêtre précédente est vide : annoncer « −100 % » pour une erreur qui
    * vient d'apparaître serait faux.
    */
   trend: MistakeTrend | null;
   /**
-   * LA DÉGRESSION, SEMAINE PAR SEMAINE — le seul affichage qui récompense.
+   * LA DÉGRESSION, SEMAINE PAR SEMAINE - le seul affichage qui récompense.
    *
    * `trend` compare deux fenêtres et rend un pourcentage : c'est un verdict,
    * et un verdict ne se ressent pas. Ce que le trader veut voir, c'est la
-   * PENTE — six barres qui descendent, puis une septième plus basse que lui
+   * PENTE - six barres qui descendent, puis une septième plus basse que lui
    * doit à son propre travail. C'est ce qui donne envie de continuer, là où
    * « −40 % » se lit et s'oublie.
    *
@@ -84,15 +84,15 @@ interface BehavioralReport {
   cleanTrades: number;
   cleanWinRate: number | null;
   mistakeWinRate: number | null;
-  /** 0–100; 100 = flawless discipline, penalized by severity-weighted incidents */
+  /** 0-100; 100 = flawless discipline, penalized by severity-weighted incidents */
   /**
-   * Score d'EXÉCUTION, 0–100, dérivé uniquement des erreurs que le trader a
+   * Score d'EXÉCUTION, 0-100, dérivé uniquement des erreurs que le trader a
    * lui-même cochées, pondérées par gravité.
    *
    * Ce n'est PAS un score de discipline, et il s'appelait ainsi. La différence
    * est décisive : un trader qui ne coche rien obtient 100, et la page le
-   * félicitait (« Aucune erreur — excellente discipline ! »). Le produit
-   * récompensait donc le fait de NE PAS journaliser — alors que la
+   * félicitait (« Aucune erreur - excellente discipline ! »). Le produit
+   * récompensait donc le fait de NE PAS journaliser - alors que la
    * journalisation honnête est l'effort le plus pénible qu'il demande et la
    * source de toute sa valeur analytique.
    *
@@ -100,7 +100,7 @@ interface BehavioralReport {
    * `ruleAdherence.ts`, et nulle part ailleurs.
    *
    * NOM : ni `disciplineScore` (il ne mesure pas la discipline), ni
-   * `executionScore` — ce dernier existe DÉJÀ dans
+   * `executionScore` - ce dernier existe DÉJÀ dans
    * `modules/trading/analysis/engine.ts` où il désigne l'efficacité de sortie
    * calculée depuis MAE/MFE. Deux choses différentes portant le même nom, c'est
    * précisément le défaut que cette série de corrections élimine.
@@ -197,7 +197,7 @@ export function computeBehavioral(trades: Trade[]): BehavioralReport {
     }
   }
 
-  /* L'AXE DES SEMAINES — calculé une fois, partagé par tout le monde.
+  /* L'AXE DES SEMAINES - calculé une fois, partagé par tout le monde.
      Les huit dernières semaines PRÉSENTES dans les données. C'est le même axe
      pour la tendance globale et pour la pente de chaque erreur : sans cela,
      deux séries voisines sur le même écran couvriraient des périodes
@@ -245,7 +245,7 @@ export function computeBehavioral(trades: Trade[]): BehavioralReport {
       ? null
       : Math.max(0, Math.min(100, Math.round(100 - (weightedInfractions / trades.length) * 22)));
 
-  // Le même axe que la pente de chaque erreur — voir `axeSemaines`.
+  // Le même axe que la pente de chaque erreur - voir `axeSemaines`.
   const weeklyTrend = axeSemaines.map((week) => ({
     week: week.slice(5),
     count: weekMap[week].count,

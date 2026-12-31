@@ -8,7 +8,7 @@ import type { JarvisMessage } from "./blocks";
  *
  * Le problème qu'il résout : l'affichage lit le premier bloc `markdown`, mais
  * depuis que les réponses sont découpées en blocs, le PLAN vit dans un bloc
- * `mission`. L'historique perdait donc exactement ce que Jarvis avait promis —
+ * `mission`. L'historique perdait donc exactement ce que Jarvis avait promis -
  * il se répétait ou se contredisait au tour suivant.
  */
 
@@ -19,12 +19,12 @@ export const HISTORY_CHARS = 900;
 /**
  * Choix de CONTENU (qualité du contexte, pas seulement sa taille) :
  *
- *  - INCLUS — l'analyse, le nom du pattern, le plan et l'action proposée : rien
+ *  - INCLUS - l'analyse, le nom du pattern, le plan et l'action proposée : rien
  *    d'autre ne transporte ces informations d'un tour à l'autre.
- *  - EXCLU — les valeurs chiffrées des blocs `insight` : elles sont recalculées
+ *  - EXCLU - les valeurs chiffrées des blocs `insight` : elles sont recalculées
  *    et renvoyées à chaque appel dans le bloc BEHAVIOUR SIGNALS ; les recopier
  *    reviendrait à payer deux fois la même information.
- *  - EXCLU — les blocs `alert` : ce sont des notices d'INTERFACE (ex. « analyse
+ *  - EXCLU - les blocs `alert` : ce sont des notices d'INTERFACE (ex. « analyse
  *    hors ligne »), pas des propos de Jarvis. Les renvoyer ferait croire au
  *    modèle qu'il les a prononcées et polluerait les tours suivants.
  */

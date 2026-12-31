@@ -1,5 +1,5 @@
 /**
- * Plateformes de backtest — contrat partagé par l'extension Chrome et le
+ * Plateformes de backtest - contrat partagé par l'extension Chrome et le
  * serveur d'ingestion. Voir `docs/BACKTEST_SYNC.md`.
  */
 export * from "./types";
