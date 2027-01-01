@@ -1,4 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_PRESS, TextMorph } from "@/components/ui/beui-lock-toggle";
 import { InfoTip } from "./InfoTip";
 import { ChevronRight } from "./icons";
 import { cn } from "./cn";
@@ -90,11 +92,18 @@ export function SettingsAction({
   disabled?: boolean;
   danger?: boolean;
 }) {
+  const reduce = useReducedMotion();
   const body = (
     <>
       {icon != null && <span className="tv-set-action-icon">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className="tv-set-label">{label}</span>
+        <span className="tv-set-label">
+          {typeof label === "string" && label.trim().length > 0 ? (
+            <TextMorph>{label}</TextMorph>
+          ) : (
+            label
+          )}
+        </span>
         {hint != null && <span className="tv-set-hint block">{hint}</span>}
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-slate-600" aria-hidden />
@@ -102,21 +111,29 @@ export function SettingsAction({
   );
   if (href) {
     return (
-      <a href={href} className="tv-set-row tv-set-action" data-danger={danger}>
+      <motion.a
+        href={href}
+        className="tv-set-row tv-set-action"
+        data-danger={danger}
+        whileTap={reduce ? undefined : { scale: 0.985 }}
+        transition={SPRING_PRESS}
+      >
         {body}
-      </a>
+      </motion.a>
     );
   }
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
       disabled={disabled}
       className="tv-set-row tv-set-action"
       data-danger={danger}
+      whileTap={reduce || disabled ? undefined : { scale: 0.985 }}
+      transition={SPRING_PRESS}
     >
       {body}
-    </button>
+    </motion.button>
   );
 }
 

@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "motion/react";
 import { Check, Download } from "@/shared/ui/icons";
+import { TextMorph } from "@/components/ui/beui-lock-toggle";
 import { cn } from "./cn";
 import "./download-button.css";
 
@@ -130,7 +131,9 @@ export function DownloadButton({ onDownload, labels, className }: DownloadButton
       >
         <Download className="h-3.5 w-3.5" />
       </motion.span>
-      <span className="tv-dl-text">{working ? text.downloading : text.download}</span>
+      <span className="tv-dl-text">
+        <TextMorph>{working ? text.downloading : text.download}</TextMorph>
+      </span>
       {working && (
         <span className="tv-dl-pct tv-figure" aria-hidden>
           {pct}%
@@ -144,6 +147,7 @@ export function DownloadButton({ onDownload, labels, className }: DownloadButton
       type="button"
       layout
       onClick={run}
+      whileTap={reduce ? undefined : { scale: 0.95 }}
       data-phase={phase}
       aria-busy={working || undefined}
       aria-label={done ? text.downloaded : undefined}
@@ -206,7 +210,9 @@ export function DownloadButton({ onDownload, labels, className }: DownloadButton
               >
                 <Download className="h-3.5 w-3.5" />
               </motion.span>
-              <span className="tv-dl-text">{working ? text.downloading : text.download}</span>
+              <span className="tv-dl-text">
+                <TextMorph>{working ? text.downloading : text.download}</TextMorph>
+              </span>
               {working && (
                 <span className="tv-dl-pct tv-figure" aria-hidden>
                   {pct}%

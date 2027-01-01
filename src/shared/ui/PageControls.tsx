@@ -1,4 +1,6 @@
 import { useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_PRESS, TextMorph } from "@/components/ui/beui-lock-toggle";
 import { SlidersHorizontal } from "./icons";
 import { SelectionPanel } from "./SelectionPanel";
 
@@ -21,20 +23,25 @@ export function PageControls({
 }) {
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   return (
     <div ref={anchor} className="shrink-0">
-      <button
+      <motion.button
         type="button"
         className="tv-page-controls-trigger"
         aria-label={label}
         aria-haspopup="dialog"
         aria-expanded={open}
+        whileTap={reduce ? undefined : { scale: 0.95 }}
+        transition={SPRING_PRESS}
         onClick={() => setOpen((v) => !v)}
       >
         {icon ?? <SlidersHorizontal className="h-4 w-4" />}
-        <span className={iconOnly ? "sr-only" : undefined}>{label}</span>
+        <span className={iconOnly ? "sr-only" : undefined}>
+          {iconOnly ? label : <TextMorph>{label}</TextMorph>}
+        </span>
         {count > 0 && <span className="tv-figure tv-page-controls-count">{count}</span>}
-      </button>
+      </motion.button>
       <SelectionPanel
         open={open}
         onClose={() => setOpen(false)}
