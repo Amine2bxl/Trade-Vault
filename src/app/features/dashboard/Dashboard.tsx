@@ -1,66 +1,55 @@
+import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { withFrenchFirst } from "@/shared/calendar-date";
-import "./dashboard.css";
-import { fill } from "@/shared/plural";
-import { SymbolLogo } from "@/app/trading/SymbolLogo";
 import { lazyPage } from "@/shared/lazy-page";
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  Suspense,
-  type CSSProperties,
-} from "react";
-import {
-  Bot,
-  ChevronRight,
-  ClipboardCheck,
-  Target,
-  TrendingUp,
-  Gauge,
-  ShieldCheck,
-  Upload,
-} from "@/shared/ui/icons";
-import { Trade, isBreakEven } from "@/app/types";
-import { measuredR } from "@/domain/trade";
-import {
-  computeStats,
-  formatPnl,
-  formatPct,
-  formatWinRate,
-  formatShortDate,
-} from "@/domain/tradeCalcs";
+import { ChevronRight, ArrowUpRight, CalendarDays } from "@/shared/ui/icons";
+import { Trade } from "@/app/types";
+import { computeStats, formatPnl } from "@/domain/tradeCalcs";
+import { monthlyObjective } from "@/domain/monthlyObjective";
+import { computeQuantStats } from "@/domain/quantStats";
 import { CHART_GREEN, CHART_RED } from "@/app/trading/chartTheme";
-
-/* Les cases de ratio (taux de réussite, PF, R moyen, discipline) sont à
-   l'encre blanche, anneau compris : le vert et le rouge restent aux MONTANTS
-   de P&L - le chiffre héros et le P&L du mois - pour qu'ils gardent leur
-   poids (2026-12-20). */
-const KPI_INK = "#f4f5f6";
-import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
-import { useToast } from "@/app/contexts/ToastContext";
-import { nsKey, useHasTradeDraft, usePersistedValue, writeJSON } from "@/app/utils/persistence";
+import { useHasTradeDraft, usePersistedValue, writeJSON, nsKey } from "@/app/utils/persistence";
+import { PageContainer, Odometer, cn } from "@/shared/ui";
+import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
+import { useT } from "@/app/i18n/LanguageContext";
+import { formatMoney } from "@/shared/currency";
+import { navigateTo } from "@/app/utils/navigate";
+import { useLiveTable } from "@/app/hooks/useLiveTable";
+import { loadOnboarding, MONTHLY_TARGET_EVENT } from "@/app/store/profile";
 import { recentChecklistPeriods } from "@/app/features/checklist/checklistStreak";
+import AccountSwitcher from "@/app/shell/AccountSwitcher";
 import { ExamplesNotice, FirstRun, FirstSteps } from "./FirstRun";
 import { firstSteps } from "./firstSteps";
-import { PageContainer, Odometer, ActionButton, density } from "@/shared/ui";
-import { usePageActions, usePageLead } from "@/app/contexts/PageActionsContext";
-import { DeferredFallback } from "@/app/shell/PageTransition";
-import { cn } from "@/shared/ui/cn";
-import { useT } from "@/app/i18n/LanguageContext";
-import type { TKey } from "@/app/i18n/translations";
-import { newestFirst } from "@/app/trading/tradeOrder";
-import { formatMoney, useMoneyDisplay } from "@/shared/currency";
-import { useLiveTable } from "@/app/hooks/useLiveTable";
-import AccountSwitcher from "@/app/shell/AccountSwitcher";
-import { monthlyObjective } from "@/domain/monthlyObjective";
+import {
+  addDays,
+  computeBehavior,
+  computeLiquidScore,
+  computeThisWeek,
+  filterByRange,
+  localDateStr,
+  parseCivilDate,
+  rangeForPeriod,
+  type CustomRange,
+  type PeriodKey,
+} from "@/domain/journalAnalytics";
+import {
+  AvgRrCard,
+  AvgWinLossCard,
+  BehaviorCard,
+  BestWorstCard,
+  HidePnlButton,
+  JournalEmpty,
+  JournalPanel,
+  LiquidScoreRadar,
+  PnlCalendar,
+  ProfitFactorCard,
+  WeeklyPnlCard,
+  WinRateCard,
+  signedPercent,
+  usePnlPrivacy,
+} from "../analytics/JournalUI";
 
-// recharts (~150-200 KB) is loaded on demand: the Dashboard shell is eager
-// (landing page), but the equity chart - below the fold - is code-split so it
-// no longer weighs on the initial bundle.
 const EquityChart = lazyPage(() => import("@/app/trading/EquityChartLegacy"));
 
 interface DashboardProps {
@@ -68,84 +57,61 @@ interface DashboardProps {
   onAddTrade: () => void;
   tradesLoading?: boolean;
   onOpenChecklist?: () => void;
-  /** Ouvre le plan de trading sur « Risque », où se règle l'objectif mensuel. */
   onSetObjective?: () => void;
   onOpenImport?: () => void;
-  /** Charge, puis retire, les trades d'exemple. */
   onLoadExamples?: () => void;
   onRemoveExamples?: () => void;
-  /** Ouvre un trade récent en édition. La liste affichait déjà un état `hover`
-   *  qui promettait cette interaction sans la fournir. */
   onEditTrade?: (trade: Trade) => void;
-  /** « Tout voir » - la liste est tronquée à 4, il faut un accès au reste. */
   onOpenJournal?: () => void;
 }
 
-/* 7J · 30J · 1A · TOUT. « YTD » (depuis le 1er janvier) laissait en janvier
-   une courbe de quelques jours sous un bouton qui promettait l'année : 1A est
-   une fenêtre glissante, toujours pleine. Un « ytd » mémorisé devient « 1y ». */
-/* LES PÉRIODES DU TABLEAU DE BORD SONT CALENDAIRES (maquette Liquid v1) :
-   « Mois » veut dire le mois en cours - « P&L net · octobre » -, pas les
-   trente derniers jours. Les anciens choix enregistrés (fenêtres glissantes)
-   sont convertis vers leur équivalent calendaire à la lecture. */
-type Period = "day" | "week" | "month" | "year" | "all";
-const PERIODS: Period[] = ["day", "week", "month", "year", "all"];
-const PERIOD_STORAGE_KEY = "tv.dashboard.period";
-const LEGACY_PERIOD: Record<string, Period> = {
-  "7d": "week",
-  "30d": "month",
-  "1y": "year",
-  ytd: "year",
-};
-const PERIOD_SHORT: Record<Period, TKey> = {
-  day: "dashboard.pDay",
-  week: "dashboard.pWeek",
-  month: "dashboard.pMonth",
-  year: "dashboard.pYear",
-  all: "common.all",
-};
-const PERIOD_LONG: Record<Exclude<Period, "month">, TKey> = {
-  day: "dashboard.pLongDay",
-  week: "dashboard.pLongWeek",
-  year: "dashboard.pLongYear",
-  all: "dashboard.pLongAll",
-};
+const PERIOD_OPTIONS: { key: PeriodKey; label: string }[] = [
+  { key: "day", label: "Day" },
+  { key: "week", label: "Week" },
+  { key: "month", label: "Month" },
+  { key: "year", label: "Year" },
+  { key: "all", label: "All" },
+  { key: "custom", label: "Custom" },
+];
 
-/** Date locale `YYYY-MM-DD` - jamais `toISOString()` (UTC), qui décale le filtre
- *  d'un jour selon le fuseau et fait disparaître la journée la plus récente. */
-function localDateStr(d: Date): string {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${day}`;
+const QUICK_CUSTOM: { days: number; label: string }[] = [
+  { days: 7, label: "7D" },
+  { days: 30, label: "30D" },
+  { days: 90, label: "90D" },
+];
+
+const PERIOD_KEYS = new Set(PERIOD_OPTIONS.map((p) => p.key));
+
+function shortDate(date: string): string {
+  const d = parseCivilDate(date);
+  if (Number.isNaN(d.getTime())) return date;
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-/* Mesure avant la peinture côté client ; repli silencieux côté serveur. */
-const useIsoLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
-
-function periodCutoff(period: Period): string | null {
+function formatRangeLabel(period: PeriodKey, from: string | null, to: string | null): string {
   const now = new Date();
-  if (period === "day") return localDateStr(now);
-  if (period === "week") {
-    // La semaine de trading commence le lundi.
-    const d = new Date(now);
-    d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
-    return localDateStr(d);
+  switch (period) {
+    case "day":
+      return shortDate(localDateStr(now));
+    case "week":
+      return from && to ? `${shortDate(from)} – ${shortDate(to)}` : "This week";
+    case "month":
+      return now.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+    case "year":
+      return String(now.getFullYear());
+    case "all":
+      return "All time";
+    case "7d":
+      return "Last 7 days";
+    case "30d":
+      return "Last 30 days";
+    case "90d":
+      return "Last 90 days";
+    case "custom":
+      return from && to ? `${shortDate(from)} – ${shortDate(to)}` : "Custom range";
+    default:
+      return "This week";
   }
-  if (period === "month") return localDateStr(new Date(now.getFullYear(), now.getMonth(), 1));
-  if (period === "year") return localDateStr(new Date(now.getFullYear(), 0, 1));
-  return null;
-}
-
-/** Jours ouvrés (lun.-ven.) qui restent dans le mois APRÈS aujourd'hui. */
-function tradingDaysLeftInMonth(now = new Date()): number {
-  const last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  let n = 0;
-  for (let day = now.getDate() + 1; day <= last; day++) {
-    const wd = new Date(now.getFullYear(), now.getMonth(), day).getDay();
-    if (wd !== 0 && wd !== 6) n++;
-  }
-  return n;
 }
 
 export default function Dashboard({
@@ -154,48 +120,27 @@ export default function Dashboard({
   tradesLoading,
   onOpenChecklist,
   onSetObjective,
-  // Déclaré dans `DashboardProps` et UTILISÉ dans l'état vide, mais il n'était
-  // pas destructuré : la référence levait un ReferenceError au rendu du premier
-  // écran d'un nouvel utilisateur. Vite ne typecheckant pas au build, le défaut
-  // passait la CI.
   onOpenImport,
   onLoadExamples,
   onRemoveExamples,
   onEditTrade,
-  onOpenJournal,
 }: DashboardProps) {
   const { t, lang } = useT();
-  const moneyDisplay = useMoneyDisplay();
-  const { toast } = useToast();
   const { user } = useAuth();
   const { activeAccount } = useAccounts();
-  const [period, setPeriod] = useState<Period>(() => {
-    try {
-      const raw = localStorage.getItem(PERIOD_STORAGE_KEY) ?? "";
-      const saved = LEGACY_PERIOD[raw] ?? raw;
-      return PERIODS.includes(saved as Period) ? (saved as Period) : "month";
-    } catch {
-      return "month";
-    }
-  });
-  // Le solde de départ vient DU COMPTE ACTIF déjà chargé (AccountContext), pas
-  // d'un `loadStartingBalance` séparé : cet aller-retour Supabase redondant se
-  // résolvait APRÈS le premier rendu et re-peignait les chiffres (expectancy,
-  // % de période, objectif) une seconde plus tard - le « chargement en deux
-  // temps » du tableau de bord. La valeur est la même (même colonne `starting_balance`).
+  const hasDraft = useHasTradeDraft(user?.id);
+  const { hidden, toggle } = usePnlPrivacy(user?.id);
   const startingBalance = activeAccount?.startingBalance ?? 0;
+
+  /* Objectif mensuel et étapes de départ : repris de la PR #276. */
   const [monthlyTarget, setMonthlyTarget] = useState<number | null>(null);
   const [targetLoaded, setTargetLoaded] = useState(false);
-  const hasDraft = useHasTradeDraft(user?.id);
-  // L'événement MONTHLY_TARGET_EVENT suit déjà les changements (ici ou ailleurs) ;
-  // ceci couvre le rattrapage après une coupure, où aucun événement n'arrive.
   useLiveTable("profiles", () => {
     if (!user?.id) return;
     loadOnboarding(user.id)
       .then((o) => setMonthlyTarget(o.monthlyTarget ?? null))
       .catch(() => {});
   });
-
   useEffect(() => {
     if (!user?.id) return;
     let active = true;
@@ -206,9 +151,8 @@ export default function Dashboard({
         setTargetLoaded(true);
       })
       .catch(() => {
-        if (active) toast(t("dashboard.loadError"), "error");
+        if (active) setTargetLoaded(true);
       });
-    // Réglé depuis le plan de trading ou les préférences : la jauge suit.
     const onTarget = (e: Event) => {
       const v = (e as CustomEvent<number | null>).detail;
       setMonthlyTarget(typeof v === "number" ? v : null);
@@ -218,79 +162,7 @@ export default function Dashboard({
       active = false;
       window.removeEventListener(MONTHLY_TARGET_EVENT, onTarget);
     };
-  }, [user?.id, toast, t]);
-
-  const changePeriod = (p: Period) => {
-    setPeriod(p);
-    try {
-      localStorage.setItem(PERIOD_STORAGE_KEY, p);
-    } catch {
-      /* best-effort persistence - ignore */
-    }
-  };
-
-  const cutoff = periodCutoff(period);
-  const { filtered, pnlBefore } = useMemo(() => {
-    if (!cutoff) return { filtered: trades, pnlBefore: 0 };
-    let before = 0;
-    const list: Trade[] = [];
-    for (const tr of trades) {
-      if (tr.date >= cutoff) list.push(tr);
-      else before += tr.pnl;
-    }
-    return { filtered: list, pnlBefore: before };
-  }, [trades, cutoff]);
-
-  const stats = useMemo(() => computeStats(filtered), [filtered]);
-  const recentTrades = useMemo(() => [...filtered].sort(newestFirst).slice(0, 12), [filtered]);
-
-  /* ── LA PAGE COULE (D-025, 2026-12-20) ──────────────────────────────────
-     Le tableau de bord ne se loge plus dans ce que la fenêtre laisse : il
-     défile avec la page, comme toutes les autres. Le tableau (courbe +
-     chiffres, mois + derniers trades) garde une hauteur FIXE posée en CSS
-     (`.dash-board`) : un graphe en `height: 100%` ne se dessine que si son
-     parent a une hauteur définie (voir tests/fullScreenPages.test.ts). */
-  const hasTrades = trades.length > 0 && !tradesLoading;
-
-  // Combien de derniers trades tiennent ENTIERS dans leur panneau.
-  const recentRef = useRef<HTMLDivElement | null>(null);
-  const [recentFit, setRecentFit] = useState(4);
-  useIsoLayoutEffect(() => {
-    const box = recentRef.current;
-    if (!box || typeof ResizeObserver === "undefined") return;
-    const count = () => {
-      const rows = Array.from(box.children) as HTMLElement[];
-      const first = rows[0];
-      if (!first) return;
-      const wasHidden = first.hidden;
-      first.hidden = false;
-      const rowH = first.offsetHeight || 1;
-      first.hidden = wasHidden;
-      const n = Math.max(1, Math.floor((box.clientHeight + 1) / rowH));
-      setRecentFit((prev) => (prev === n ? prev : n));
-    };
-    count();
-    const ro = new ResizeObserver(count);
-    ro.observe(box);
-    return () => ro.disconnect();
-  }, [hasTrades]);
-
-  const baseline = startingBalance + pnlBefore;
-  const periodPct = baseline > 0 ? stats.totalPnl / baseline : null;
-
-  /* LE TABLEAU DE BORD TIENT EN UN ÉCRAN (retour du propriétaire) : le
-     copilote Jarvis et la série de checklist ont quitté la page - Jarvis
-     reste à un appui (action ronde), la série vit sur la page Checklist. */
-  const today = localDateStr(new Date());
-
-  const objective = useMemo(() => {
-    const now = new Date();
-    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-    return monthlyObjective(trades, startingBalance, monthlyTarget, month);
-  }, [trades, startingBalance, monthlyTarget]);
-  const daysLeft = tradingDaysLeftInMonth();
-
-  /* LE DÉBUT : les étapes qui restent, et les exemples qu'on peut retirer. */
+  }, [user?.id]);
   const examples = useMemo(() => trades.filter((tr) => tr.isExample).length, [trades]);
   const stepsKey = nsKey(user?.id, "firstSteps.closed");
   const stepsClosed = usePersistedValue(stepsKey, false);
@@ -302,97 +174,83 @@ export default function Dashboard({
       recentChecklistPeriods(window.localStorage, user.id, 30).length > 0,
     );
   }, [trades, monthlyTarget, targetLoaded, stepsClosed, user?.id]);
+
+  const now = useMemo(() => new Date(), []);
+  const today = useMemo(() => localDateStr(now), [now]);
+  const defaultCustom = useMemo<CustomRange>(
+    () => ({ from: addDays(today, -29), to: today }),
+    [today],
+  );
+
+  /* Période : la SEMAINE en natif, mémorisée par utilisateur. Le choix
+     personnalisé garde ses propres bornes, donc revenir sur « Custom »
+     retrouve exactement la fenêtre que le trader avait choisie. */
+  const periodKey = nsKey(user?.id, "dashboard.period.v2");
+  const storedPeriod = usePersistedValue<string>(periodKey, "week");
+  const period: PeriodKey = PERIOD_KEYS.has(storedPeriod as PeriodKey)
+    ? (storedPeriod as PeriodKey)
+    : "week";
+  const customKey = nsKey(user?.id, "dashboard.customRange");
+  const customRange = usePersistedValue<CustomRange>(customKey, defaultCustom);
+  const accountSizeKey = nsKey(user?.id, "journal.accountSize");
+  const storedAccountSize = usePersistedValue<number>(accountSizeKey, 25000);
+  const accountSize =
+    Number.isFinite(storedAccountSize) && storedAccountSize >= 0 ? storedAccountSize : 25000;
+
+  const setPeriod = (next: PeriodKey) => writeJSON(periodKey, next);
+  const setCustomRange = (next: CustomRange) => writeJSON(customKey, next);
+
+  const range = useMemo(() => rangeForPeriod(period, customRange, now), [period, customRange, now]);
+  const filtered = useMemo(() => filterByRange(trades, range), [trades, range]);
+  const pnlBefore = useMemo(() => {
+    if (!range.from) return 0;
+    let before = 0;
+    for (const tr of trades) if (tr.date < range.from) before += tr.pnl;
+    return before;
+  }, [trades, range.from]);
+
+  const stats = useMemo(() => computeStats(filtered), [filtered]);
+  const objective = useMemo(() => {
+    const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    return monthlyObjective(trades, startingBalance, monthlyTarget, month);
+  }, [trades, startingBalance, monthlyTarget, now]);
   const hasObjective = objective.targetAmount !== null;
-  const objectiveShare = objective.share;
+  const baseline = startingBalance + pnlBefore;
+  const quant = useMemo(
+    () => computeQuantStats(filtered, Math.max(0, baseline)),
+    [filtered, baseline],
+  );
+  const behavior = useMemo(() => computeBehavior(filtered), [filtered]);
+  const score = useMemo(
+    () => computeLiquidScore(stats, quant.consistencyScore, behavior.cleanRate),
+    [stats, quant.consistencyScore, behavior.cleanRate],
+  );
+  const week = useMemo(() => computeThisWeek(trades, now), [trades, now]);
 
-  /* LES QUATRE CHIFFRES - chacun dit sur sa seconde ligne d'où il vient,
-     en données, pas en phrase : 13G · 7P, ce qui a été gagné / perdu, le
-     nombre de trades au risque connu, les trades sans erreur. C'est aussi leur `n`. */
-  const kpis = useMemo(() => {
-    const decided = stats.wins + stats.losses;
-    const clean = filtered.filter((tr) => !tr.mistakes?.length).length;
-    return [
-      {
-        label: t("stats.winRate"),
-        short: t("dashboard.winRateShort"),
-        subShort: t("dashboard.winLoss")
-          .replace("{w}", String(stats.wins))
-          .replace("{l}", String(stats.losses)),
-        value: formatWinRate(stats),
-        odoDigits: 3,
-        sub: t("dashboard.winLoss")
-          .replace("{w}", String(stats.wins))
-          .replace("{l}", String(stats.losses)),
-        tone: "",
-        pct: stats.winRate,
-        color: KPI_INK,
-        icon: Target,
-      },
-      {
-        label: t("dashboard.profitFactor"),
-        short: "PF",
-        subShort: fill(t("count.trades"), { n: stats.totalTrades }),
-        value: stats.profitFactor === null ? "-" : stats.profitFactor.toFixed(2),
-        odoDigits: 2,
-        sub:
-          decided > 0
-            ? `${formatMoney(stats.grossProfit, { whole: true })} / ${formatMoney(-stats.grossLoss, { whole: true })}`
-            : "-",
-        tone: "",
-        pct: stats.profitFactor === null ? 0 : stats.profitFactor / 3,
-        color: KPI_INK,
-        icon: TrendingUp,
-      },
-      {
-        label: t("dashboard.avgR"),
-        short: t("dashboard.avgR"),
-        subShort: `${stats.rSampleSize} / ${stats.totalTrades}`,
-        value:
-          stats.avgRR === null
-            ? "-"
-            : `${stats.avgRR >= 0 ? "+" : "−"}${Math.abs(stats.avgRR).toFixed(2)} R`,
-        odoDigits: 2,
-        sub: t("dashboard.rKnown")
-          .replace("{n}", String(stats.rSampleSize))
-          .replace("{total}", String(stats.totalTrades)),
-        tone: "",
-        pct: stats.avgRR === null ? 0 : Math.abs(stats.avgRR) / 2,
-        color: KPI_INK,
-        icon: Gauge,
-      },
-      {
-        /* Les trades sans aucune erreur cochée. L'ancien score de discipline
-           exige des preuves que le journal ne collecte pas encore : la case
-           restait vide pour tout le monde. */
-        label: t("dashboard.cleanTrades"),
-        short: t("dashboard.cleanShort"),
-        subShort: `${clean} / ${filtered.length}`,
-        value: filtered.length > 0 ? formatPct(clean / filtered.length) : "-",
-        odoDigits: 3,
-        sub: `${clean} / ${filtered.length}`,
-        tone: "",
-        pct: filtered.length > 0 ? clean / filtered.length : 0,
-        color: KPI_INK,
-        icon: ShieldCheck,
-      },
-    ];
-  }, [filtered, stats, t, moneyDisplay]);
-  /* Le libellé de la période : « octobre » pour le mois en cours (le nom du
-     mois dans la langue de l'app), sinon la période en toutes lettres. */
-  const periodLabel =
-    period === "month"
-      ? new Date().toLocaleDateString(lang, { month: "long" })
-      : t(PERIOD_LONG[period]);
+  const grossProfit = stats.avgWin * stats.wins;
+  const grossLoss = Math.abs(stats.avgLoss) * stats.losses;
+  const periodPct = baseline > 0 ? stats.totalPnl / baseline : null;
+  const periodLabel = formatRangeLabel(period, range.from, range.to);
+  const hasTrades = trades.length > 0 && !tradesLoading;
 
-  const gain = stats.totalPnl >= 0;
-  /* `streakLabel` / `streakColor` ont été supprimés : la série s'affichait en
-     pied de tuile, dans la grille de détail ET dans la carte de série - trois
-     fois sur le même écran. Elle ne vit plus que dans la carte qui lui est
-     consacrée. */
+  /* Calendrier : il garde tout l'historique pour permettre de naviguer d'un
+     mois à l'autre, même quand la période du tableau de bord est « Week ». */
+  const [calMonth, setCalMonth] = useState(() => {
+    const d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() };
+  });
+  const shiftMonth = (delta: number) =>
+    setCalMonth((prev) => {
+      const d = new Date(prev.year, prev.month + delta, 1);
+      return { year: d.getFullYear(), month: d.getMonth() };
+    });
 
-  /* La recherche, la cloche et l'ajout vivent désormais dans la barre du haut
-     (`TopNav`) : l'en-tête du tableau de bord ne les répète plus. Il ne garde
-     que le brouillon en cours, qui n'a pas d'équivalent dans la barre. */
+  /* Le lundi de la semaine en cours sert de raccourci dans la fenêtre Custom. */
+  const quickCustom = (days: number) => {
+    setCustomRange({ from: addDays(today, -(days - 1)), to: today });
+    setPeriod("custom");
+  };
+
   const headerActions = useMemo(
     () =>
       hasDraft ? (
@@ -405,18 +263,10 @@ export default function Dashboard({
   );
   usePageActions(headerActions);
 
-  /* ── LE RÉSUMÉ DU JOUR ──
-     La barre de tête du Tableau de bord n'a pas d'onglets : sa moitié gauche
-     était une bande vide au-dessus de la courbe. Elle porte maintenant la
-     seule chose qu'un trader cherche avant tout le reste en ouvrant son
-     journal - où en est LA JOURNÉE. Trois faits, une ligne, aucune phrase :
-     la date, le P&L du jour, le nombre de trades. Rien qui ne soit déjà une
-     donnée : ce n'est pas un message d'accueil. */
   const jour = useMemo(() => {
-    const duJour = trades.filter((t) => t.date === today);
-    return { pnl: duJour.reduce((s, t) => s + t.pnl, 0), n: duJour.length };
+    const duJour = trades.filter((tr) => tr.date === today);
+    return { pnl: duJour.reduce((s, tr) => s + tr.pnl, 0), n: duJour.length };
   }, [trades, today]);
-
   const dateLongue = useMemo(
     () =>
       withFrenchFirst(
@@ -429,12 +279,8 @@ export default function Dashboard({
       ),
     [lang],
   );
-
   const lead = useMemo(
     () => (
-      /* Le SOUS-TITRE du grand titre : la date, puis où en est la journée -
-         le P&L du jour et le nombre de trades, ou l'absence de trade. Rien
-         qui ne soit déjà une donnée : ce n'est pas un message d'accueil. */
       <p className="dash-lead">
         <span className="dash-lead-date">{dateLongue}</span>
         <span aria-hidden>·</span>
@@ -452,434 +298,319 @@ export default function Dashboard({
         )}
       </p>
     ),
-    [dateLongue, jour.n, jour.pnl, t, moneyDisplay],
+    [dateLongue, jour.n, jour.pnl, t],
   );
   usePageLead(lead);
 
+  const gain = stats.totalPnl >= 0;
+  const showCustomPanel = period === "custom" && hasTrades;
+  const activePeriodLabel = PERIOD_OPTIONS.find((p) => p.key === period)?.label ?? "Week";
+
   return (
     <PageContainer>
-      <div>
-        {/* Le « Bonjour » horodaté a été retiré. C'était la PREMIÈRE chose que
-          l'œil rencontrait sur la page la plus consultée du produit, et il ne
-          portait aucune information : ni un chiffre, ni un état, ni une action.
-          Le premier objet de la page est désormais le seul qui compte à
-          l'ouverture - le P&L. */}
-        {/* Frame paints instantly; data sections show a skeleton only while the
-          first trades load. The skeleton is deferred (>320 ms) so it never
-          flashes for the 50 ms it takes the React Query cache to re-read. */}
-        {tradesLoading ? (
-          <DeferredFallback reserve="min-h-[420px]">
-            {/* Le squelette suit la MÊME hiérarchie que la page : le hero
-              d'abord, les quatre tuiles ensuite. Il annonçait l'ordre inverse
-              - c'est-à-dire qu'il promettait une mise en page qui n'existe
-              plus, et le contenu réel sautait par-dessus en arrivant. */}
-            <div className={cn(density.sectionGap)}>
-              <div className="stat-card h-60 skeleton md:h-72" />
-            </div>
-            <div className={cn("grid grid-cols-2 md:grid-cols-4", density.gridGap)}>
+      {!hasTrades ? (
+        tradesLoading ? (
+          <div className="lj-dash space-y-3">
+            <div className="lj-panel h-56 skeleton" />
+            <div className="lj-kpi-grid">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="stat-card h-28 skeleton" />
+                <div key={i} className="lj-kpi h-32 skeleton" />
               ))}
             </div>
-          </DeferredFallback>
+            <div className="lj-grid-12">
+              <div className="lj-panel h-80 skeleton lg:col-span-7" />
+              <div className="lj-panel h-80 skeleton lg:col-span-5" />
+            </div>
+          </div>
         ) : (
-          <>
-            {/* ══════════════════════════════════════════════════════════════
-              LA HIÉRARCHIE DE LA PAGE - quatre niveaux, dans cet ordre.
-
-              Avant, la page ouvrait sur un « Bonjour » puis quatre tuiles, et
-              le P&L du mois - la seule chose qu'un trader vient vérifier en
-              ouvrant son journal - apparaissait DEUX FOIS : en petit dans la
-              première tuile, puis en grand au tiers de la page. Le win rate y
-              était aussi deux fois, le R:R deux fois, la série trois fois. Une
-              vingtaine de chiffres se disputaient le même rang.
-
-                1. LE CHIFFRE - le P&L de la période et sa courbe, pleine
-                   largeur, seul en haut. Rien ne le concurrence.
-                2. LES QUATRE AUTRES - ce que le hero ne dit PAS : win rate,
-                   profit factor, R:R, drawdown max. Un chiffre par tuile, et
-                   aucun qui soit déjà affiché ailleurs.
-                3. LA DISCIPLINE - le focus du jour et la série. C'est de la
-                   conduite, pas de la performance : ça vient après.
-                4. LE DÉTAIL - les statistiques secondaires et les derniers
-                   trades. On y descend quand on cherche, pas quand on ouvre.
-              ══════════════════════════════════════════════════════════════ */}
-            {trades.length === 0 ? (
-              <FirstRun
-                onAddTrade={onAddTrade}
-                onOpenImport={onOpenImport}
-                onLoadExamples={onLoadExamples}
-              />
-            ) : (
-              <>
-                {examples > 0 && onRemoveExamples && (
-                  <ExamplesNotice count={examples} onRemove={onRemoveExamples} />
-                )}
-                {/* ══ LA MAQUETTE LIQUID v1 ══
-                  1. le compte, le P&L de la période, sa fenêtre, la période,
-                     les quatre actions rondes ;
-                  2. la courbe d'equity (deux tiers) et quatre widgets qui
-                     portent chacun leur échantillon ;
-                  3. les derniers trades (deux tiers) et l'objectif du mois ;
-                  4. la discipline (copilote, série) en dessous. */}
-                <section className="dash-hero dash-arrive" aria-label={t("dashboard.netPnl")}>
-                  <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
-                  <span
-                    className={cn(
-                      "tv-figure dash-hero-figure",
-                      gain ? "text-emerald-400" : "text-red-400",
-                    )}
-                  >
-                    {/* Le P&L héros roule aussi sur l'Odometer, avec la même
-                        ponctuation que `formatPnl` (virgule des milliers). */}
-                    <Odometer value={formatPnl(stats.totalPnl)} digits={7} />
+          <FirstRun
+            onAddTrade={onAddTrade}
+            onOpenImport={onOpenImport}
+            onLoadExamples={onLoadExamples}
+          />
+        )
+      ) : (
+        <>
+          {examples > 0 && onRemoveExamples && (
+            <ExamplesNotice count={examples} onRemove={onRemoveExamples} />
+          )}
+          {steps && (
+            <FirstSteps
+              steps={steps}
+              onRun={(id) =>
+                id === "trade"
+                  ? onAddTrade()
+                  : id === "goal"
+                    ? onSetObjective?.()
+                    : onOpenChecklist?.()
+              }
+              onDismiss={() => writeJSON(stepsKey, true)}
+            />
+          )}
+          <div className="lj-dash">
+            {/* ── LE HÉROS ─────────────────────────────────────────────────── */}
+            <section className="lj-hero dash-arrive" aria-label="Period result">
+              <AccountSwitcher variant="pill" balance={startingBalance + stats.totalPnl} />
+              <div className="lj-hero-label">
+                Total P&amp;L
+                <span className="lj-hero-period">{periodLabel}</span>
+              </div>
+              <div
+                className="lj-hero-figure"
+                style={{
+                  color: hidden ? "var(--tv-text-secondary)" : gain ? CHART_GREEN : CHART_RED,
+                }}
+              >
+                <Odometer
+                  value={
+                    hidden ? "••••" : formatMoney(stats.totalPnl, { signed: true, whole: true })
+                  }
+                  digits={7}
+                />
+              </div>
+              <div className="lj-hero-chips">
+                {periodPct !== null && (
+                  <span className={cn("lj-chip is-strong", periodPct >= 0 ? "is-pos" : "is-neg")}>
+                    {hidden ? "••" : signedPercent(periodPct, 1)} in {periodLabel}
                   </span>
-                  {/* Ce que le chiffre couvre, en mots : la période et
-                    l'échantillon. Un P&L sans sa fenêtre ne se lit pas. */}
-                  <p className="dash-hero-meta">
-                    <span>{t("dashboard.netPnl")}</span>
-                    <span aria-hidden>·</span>
-                    <span>{periodLabel}</span>
-                    <span aria-hidden>·</span>
-                    <span className="tv-num">
-                      {fill(t("dashboard.periodTrades"), { n: stats.totalTrades })}
-                    </span>
-                    {periodPct !== null && (
-                      <span
-                        className={cn(
-                          "tv-figure tv-figure-secondary dash-hero-pct",
-                          gain ? "bg-white/[0.06] text-emerald-400" : "bg-red-500/10 text-red-400",
-                        )}
-                      >
-                        {periodPct >= 0 ? "+" : ""}
-                        {(periodPct * 100).toFixed(2)}%
-                      </span>
-                    )}
-                  </p>
-                  <div className="dash-period" role="group" aria-label={t("dashboard.periodAria")}>
-                    {PERIODS.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => changePeriod(p)}
-                        aria-pressed={period === p}
-                        className="dash-period-btn"
-                      >
-                        {t(PERIOD_SHORT[p])}
-                      </button>
-                    ))}
+                )}
+                <span className="lj-chip">
+                  {stats.wins}W / {stats.losses}L
+                </span>
+                <span className="lj-chip">
+                  {stats.totalTrades} trade{stats.totalTrades === 1 ? "" : "s"}
+                </span>
+              </div>
+              {hasObjective && (
+                <div className="lj-hero-goal">
+                  <span className="lj-hero-goal-label">Monthly objective</span>
+                  <span className="lj-hero-goal-track" aria-hidden="true">
+                    <span
+                      style={{
+                        width: `${Math.round(Math.min(1, objective.share) * 100)}%`,
+                        background: hidden
+                          ? "var(--tv-text-secondary)"
+                          : objective.monthPnl >= 0
+                            ? CHART_GREEN
+                            : CHART_RED,
+                      }}
+                    />
+                  </span>
+                  <span className="lj-hero-goal-value">
+                    {hidden ? "••" : `${Math.round(objective.share * 100)}%`}
+                    <span className="lj-hero-goal-sep">·</span>
+                    {hidden
+                      ? "••••"
+                      : formatMoney(objective.monthPnl, { signed: true, whole: true })}
+                    {" / "}
+                    {hidden
+                      ? "••••"
+                      : formatMoney(objective.targetAmount as number, { whole: true })}
+                  </span>
+                </div>
+              )}
+              <div className="lj-hero-actions">
+                <button
+                  type="button"
+                  className="lj-soft-btn is-primary-soft"
+                  onClick={() => navigateTo({ page: "analytics" })}
+                >
+                  Full analytics
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+                <HidePnlButton hidden={hidden} onToggle={toggle} />
+              </div>
+            </section>
+
+            {/* ── SÉLECTEUR DE PÉRIODE ─────────────────────────────────────── */}
+            <div className="lj-period-block dash-arrive" style={{ "--d": "40ms" } as CSSProperties}>
+              <div className="lj-period-row">
+                <div className="lj-seg lj-period-seg" role="group" aria-label="Dashboard period">
+                  {PERIOD_OPTIONS.map((p) => (
+                    <button
+                      key={p.key}
+                      type="button"
+                      className={cn("lj-seg-btn", period === p.key && "is-active")}
+                      onClick={() => setPeriod(p.key)}
+                      aria-pressed={period === p.key}
+                    >
+                      {p.label}
+                    </button>
+                  ))}
+                </div>
+                <div className="lj-period-quick" role="group" aria-label="Quick custom ranges">
+                  {QUICK_CUSTOM.map((q) => (
+                    <button
+                      key={q.days}
+                      type="button"
+                      className="lj-quick-btn"
+                      onClick={() => quickCustom(q.days)}
+                      title={`Last ${q.days} days, including today`}
+                    >
+                      {q.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {showCustomPanel && (
+                <div className="lj-period-panel dash-arrive">
+                  <label className="lj-period-field">
+                    <span>From</span>
+                    <input
+                      type="date"
+                      className="lj-date-input"
+                      value={customRange.from || ""}
+                      max={today}
+                      onChange={(e) =>
+                        setCustomRange({ from: e.target.value, to: customRange.to || today })
+                      }
+                    />
+                  </label>
+                  <label className="lj-period-field">
+                    <span>To</span>
+                    <input
+                      type="date"
+                      className="lj-date-input"
+                      value={customRange.to || ""}
+                      max={today}
+                      onChange={(e) =>
+                        setCustomRange({ from: customRange.from || today, to: e.target.value })
+                      }
+                    />
+                  </label>
+                  <span className="lj-period-hint">
+                    Exact window · {filtered.length} trade{filtered.length === 1 ? "" : "s"} in
+                    range
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* ── KPI ──────────────────────────────────────────────────────── */}
+            <div className="lj-kpi-grid lj-kpi-grid-4">
+              <div className="dash-arrive" style={{ "--d": "70ms" } as CSSProperties}>
+                <AvgRrCard
+                  avgRR={stats.avgRR}
+                  rCount={stats.rSampleSize}
+                  total={stats.totalTrades}
+                  profitFactor={stats.profitFactor}
+                />
+              </div>
+              <div className="dash-arrive" style={{ "--d": "95ms" } as CSSProperties}>
+                <WinRateCard
+                  wins={stats.wins}
+                  losses={stats.losses}
+                  breakEven={stats.breakEven}
+                  winRate={stats.wins + stats.losses > 0 ? stats.winRate : null}
+                  hidden={hidden}
+                />
+              </div>
+              <div className="dash-arrive" style={{ "--d": "120ms" } as CSSProperties}>
+                <ProfitFactorCard
+                  profitFactor={stats.profitFactor}
+                  grossProfit={grossProfit}
+                  grossLoss={grossLoss}
+                />
+              </div>
+              <div className="dash-arrive" style={{ "--d": "145ms" } as CSSProperties}>
+                <AvgWinLossCard avgWin={stats.avgWin} avgLoss={stats.avgLoss} hidden={hidden} />
+              </div>
+            </div>
+
+            {/* ── COURBE + SEMAINE ─────────────────────────────────────────── */}
+            <div className="lj-grid-12">
+              <JournalPanel
+                className="lg:col-span-7 lj-equity-panel"
+                title="Cumulative P&L"
+                subtitle={periodLabel}
+                action={
+                  <span className={cn("lj-panel-metric", gain ? "is-pos" : "is-neg")}>
+                    {hidden ? "••••" : formatMoney(stats.totalPnl, { signed: true, whole: true })}
+                  </span>
+                }
+                delay={170}
+              >
+                {stats.equityCurve.length > 0 ? (
+                  <div className="lj-chart-frame">
+                    <Suspense
+                      fallback={<div className="lj-chart-skeleton skeleton" aria-hidden="true" />}
+                    >
+                      <EquityChart data={stats.equityCurve} legend={false} />
+                    </Suspense>
                   </div>
-                  <div className="dash-hero-actions">
-                    {onOpenImport && (
-                      <ActionButton
-                        icon={<Upload />}
-                        label={t("dashboard.actionImport")}
-                        onClick={onOpenImport}
-                      />
-                    )}
-                    {onOpenChecklist && (
-                      <ActionButton
-                        icon={<ClipboardCheck />}
-                        label={t("dashboard.actionChecklist")}
-                        onClick={onOpenChecklist}
-                      />
-                    )}
-                    <ActionButton
-                      icon={<Bot />}
-                      label={t("nav.jarvis")}
-                      onClick={() => window.dispatchEvent(new CustomEvent("tv:open-jarvis"))}
+                ) : (
+                  <div className="lj-chart-frame">
+                    <JournalEmpty
+                      icon={<CalendarDays className="h-4 w-4" />}
+                      title="No closed trade in this window"
+                      body="Pick another period, or log a trade to start the curve."
                     />
                   </div>
-                </section>
-
-                {/* ── 2. LE TABLEAU - trois panneaux d'une même matière ──
-                   À gauche, la courbe coiffée de ses quatre chiffres ; à
-                   droite, le mois en cours puis les derniers trades. Même
-                   plaque, même rayon, même en-tête : rien ne s'étire autour
-                   d'un chiffre isolé, la page ne défile pas. */}
-                {steps && (
-                  <FirstSteps
-                    steps={steps}
-                    onRun={(id) =>
-                      id === "trade"
-                        ? onAddTrade()
-                        : id === "goal"
-                          ? onSetObjective?.()
-                          : onOpenChecklist?.()
-                    }
-                    onDismiss={() => writeJSON(stepsKey, true)}
-                  />
                 )}
-                <div className="dash-board">
-                  <section
-                    className="dash-panel dash-main dash-arrive"
-                    style={{ "--d": "0.04s" } as CSSProperties}
-                    aria-label={t("dashboard.equityCurve")}
-                  >
-                    <div className="dash-kpis">
-                      {kpis.map((k, i) => {
-                        const share = Math.max(0, Math.min(1, k.pct));
-                        const ringLen = 87.96; // 2π × rayon 14 (viewBox 36)
-                        const Icon = k.icon;
-                        return (
-                          <div
-                            key={k.label}
-                            className="dash-kpi pm-item"
-                            style={
-                              {
-                                "--kpi-color": k.color,
-                                "--d": `${0.1 + i * 0.05}s`,
-                              } as CSSProperties
-                            }
-                          >
-                            {/* Une tuile d'instrument : la pastille d'icône
-                                porte la couleur, la valeur domine, l'anneau
-                                donne la proportion sans mélanger les deux. */}
-                            <div className="dash-kpi-top">
-                              <span className="dash-kpi-chip" aria-hidden>
-                                <Icon className="dash-kpi-chip-icon" strokeWidth={2.1} />
-                              </span>
-                              {/* Téléphone : libellé et provenance courts - quatre
-                                  cases tiennent sur une ligne, chacune garde son n. */}
-                              <span className="tv-label dash-kpi-label">
-                                <span className="max-sm:hidden">{k.label}</span>
-                                <span className="sm:hidden">{k.short}</span>
-                              </span>
-                            </div>
-                            <div className="dash-kpi-row">
-                              <div className="dash-kpi-figures">
-                                <Odometer
-                                  className={cn("tv-figure dash-kpi-value", k.tone)}
-                                  value={k.value}
-                                  digits={k.odoDigits}
-                                />
-                                <span className="dash-kpi-sub tv-num">
-                                  <span className="max-sm:hidden">{k.sub}</span>
-                                  <span className="sm:hidden">{k.subShort}</span>
-                                </span>
-                              </div>
-                              <span className="dash-kpi-ring" title={k.sub}>
-                                <svg viewBox="0 0 36 36" focusable="false" aria-hidden>
-                                  <circle className="dash-kpi-ring-track" cx="18" cy="18" r="14" />
-                                  <circle
-                                    className="dash-kpi-ring-fill"
-                                    cx="18"
-                                    cy="18"
-                                    r="14"
-                                    strokeDasharray={`${share * ringLen} ${ringLen}`}
-                                  />
-                                </svg>
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    <div className="dash-panel-head">
-                      <h2 className="dash-panel-title">{t("dashboard.equityCurve")}</h2>
-                      <span className="dash-legend" aria-hidden>
-                        <i style={{ background: CHART_RED }} />
-                        {t("chart.breakEven")}
-                      </span>
-                      <button
-                        type="button"
-                        className="dash-link ml-auto"
-                        onClick={() =>
-                          window.dispatchEvent(
-                            new CustomEvent("tv:navigate", { detail: { page: "analytics" } }),
-                          )
-                        }
-                      >
-                        {t("common.viewAll")}
-                        <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                      </button>
-                    </div>
-                    <div className="dash-chart chart-draw">
-                      {stats.equityCurve.length > 0 ? (
-                        <Suspense
-                          fallback={
-                            <div className="h-full w-full animate-pulse rounded-lg bg-white/[0.03]" />
-                          }
-                        >
-                          <EquityChart data={stats.equityCurve} legend={false} />
-                        </Suspense>
-                      ) : (
-                        <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
-                      )}
-                    </div>
-                  </section>
+              </JournalPanel>
 
-                  <div className="dash-side">
-                    {/* LE MOIS - l'objectif, sa jauge, puis trois chiffres du
-                        mois en cours, sur une ligne. */}
-                    <section
-                      className="dash-panel dash-month dash-arrive"
-                      style={{ "--d": "0.18s" } as CSSProperties}
-                    >
-                      <div className="dash-panel-head">
-                        <h2 className="dash-panel-title">{t("copilot.objTitle")}</h2>
-                        {hasObjective ? (
-                          <span className="tv-figure dash-month-pct">
-                            {formatPct(objectiveShare)}
-                          </span>
-                        ) : (
-                          onSetObjective && (
-                            <button
-                              type="button"
-                              className="dash-link ml-auto"
-                              onClick={onSetObjective}
-                            >
-                              <Target className="h-3.5 w-3.5" aria-hidden />
-                              {t("copilot.objNone")}
-                            </button>
-                          )
-                        )}
-                      </div>
-                      {hasObjective && (
-                        <>
-                          <span className="dash-month-track" aria-hidden>
-                            <span
-                              style={{
-                                width: `${Math.round(Math.min(1, objectiveShare) * 100)}%`,
-                                background: objective.monthPnl >= 0 ? CHART_GREEN : CHART_RED,
-                              }}
-                            />
-                          </span>
-                          <span className="dash-kpi-sub tv-num">
-                            {t("dashboard.objOf")
-                              .replace("{a}", formatMoney(objective.monthPnl, { whole: true }))
-                              .replace(
-                                "{b}",
-                                formatMoney(objective.targetAmount as number, { whole: true }),
-                              )}
-                          </span>
-                        </>
-                      )}
-                      <div className="dash-month-stats">
-                        <span>
-                          <small className="tv-label">{t("dashboard.monthPnl")}</small>
-                          <b
-                            className={cn(
-                              "tv-figure",
-                              objective.monthTrades === 0
-                                ? "text-slate-400"
-                                : objective.monthPnl >= 0
-                                  ? "text-emerald-400"
-                                  : "text-red-400",
-                            )}
-                          >
-                            {objective.monthTrades > 0
-                              ? formatMoney(objective.monthPnl, { whole: true, signed: true })
-                              : "-"}
-                          </b>
-                        </span>
-                        <span>
-                          <small className="tv-label">{t("dashboard.ddShort")}</small>
-                          <b className="tv-figure">
-                            {objective.monthTrades > 0
-                              ? formatMoney(objective.monthDrawdown, { whole: true })
-                              : "-"}
-                          </b>
-                        </span>
-                        <span>
-                          <small className="tv-label">{t("dashboard.daysShort")}</small>
-                          <b className="tv-figure">{daysLeft}</b>
-                        </span>
-                      </div>
-                    </section>
+              <JournalPanel className="lg:col-span-5 lj-week-panel" delay={195}>
+                <WeeklyPnlCard week={week} hidden={hidden} />
+              </JournalPanel>
+            </div>
 
-                    {/* LES DERNIERS TRADES - autant de lignes ENTIÈRES que le
-                        panneau en contient : jamais une ligne coupée, jamais
-                        de défilement. */}
-                    <section
-                      className="dash-panel dash-recent dash-arrive"
-                      style={{ "--d": "0.26s" } as CSSProperties}
-                    >
-                      <div className="dash-panel-head">
-                        <h2 className="dash-panel-title">{t("dashboard.recentTrades")}</h2>
-                        {onOpenJournal && (
-                          <button
-                            type="button"
-                            className="dash-link ml-auto"
-                            onClick={onOpenJournal}
-                          >
-                            {t("common.viewAll")}
-                            <ChevronRight className="h-3.5 w-3.5" aria-hidden />
-                          </button>
-                        )}
-                      </div>
-                      {recentTrades.length === 0 ? (
-                        <div className="dash-empty">{t("dashboard.noTradesInPeriod")}</div>
-                      ) : (
-                        <div ref={recentRef} className="dash-recent-list">
-                          {recentTrades.map((trade, i) => {
-                            const be = isBreakEven(trade);
-                            const RowTag = onEditTrade ? "button" : "div";
-                            const side =
-                              trade.direction === "long"
-                                ? t("common.long")
-                                : trade.direction === "short"
-                                  ? t("common.short")
-                                  : "BE";
-                            // R MESURÉ seulement : « +0.0 R » pour un risque
-                            // inconnu se lisait comme un trade neutre.
-                            const r = measuredR(trade);
-                            return (
-                              <RowTag
-                                key={trade.id}
-                                hidden={i >= recentFit || undefined}
-                                {...(onEditTrade
-                                  ? {
-                                      type: "button" as const,
-                                      onClick: () => onEditTrade(trade),
-                                      "aria-label": `${t("common.edit")} ${trade.symbol} ${formatShortDate(trade.date, lang)} · ${formatPnl(trade.pnl)}`,
-                                    }
-                                  : {})}
-                                className={cn("dash-row pm-item", onEditTrade && "dash-row-action")}
-                                style={{ "--d": `${0.3 + i * 0.035}s` } as CSSProperties}
-                              >
-                                <SymbolLogo symbol={trade.symbol} size="md" />
-                                <span className="dash-row-main">
-                                  <span className="dash-row-title">
-                                    {trade.symbol} · {side}
-                                  </span>
-                                  <span className="dash-row-sub tv-num">
-                                    {formatShortDate(trade.date, lang)}
-                                    {trade.entryTime ? ` · ${trade.entryTime}` : ""}
-                                  </span>
-                                </span>
-                                <span className="dash-row-end">
-                                  <span
-                                    className={cn(
-                                      "tv-figure dash-row-pnl",
-                                      be
-                                        ? "text-slate-300"
-                                        : trade.pnl >= 0
-                                          ? "text-emerald-400"
-                                          : "text-red-400",
-                                    )}
-                                  >
-                                    {formatPnl(trade.pnl)}
-                                  </span>
-                                  {r !== null && (
-                                    <span className="dash-row-sub tv-num">
-                                      {`${r >= 0 ? "+" : "−"}${Math.abs(r).toFixed(1)} R`}
-                                    </span>
-                                  )}
-                                </span>
-                              </RowTag>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </section>
-                  </div>
-                </div>
-              </>
-            )}
-          </>
-        )}
-      </div>
+            {/* ── COMPORTEMENT + SCORE ─────────────────────────────────────── */}
+            <div className="lj-grid-12">
+              <JournalPanel
+                className="lg:col-span-7"
+                title="Trader behavior"
+                subtitle="What you do around your trades"
+                action={<span className="lj-mini-chip">{activePeriodLabel}</span>}
+                delay={220}
+              >
+                <BehaviorCard behavior={behavior} hidden={hidden} />
+              </JournalPanel>
+
+              <JournalPanel className="lg:col-span-5 lj-score-panel" delay={245}>
+                <LiquidScoreRadar score={score} trades={stats.totalTrades} hidden={hidden} />
+              </JournalPanel>
+            </div>
+
+            {/* ── CALENDRIER P&L ───────────────────────────────────────────── */}
+            <JournalPanel className="lj-cal-panel" delay={270}>
+              <PnlCalendar
+                trades={trades}
+                year={calMonth.year}
+                month={calMonth.month}
+                onMonthChange={shiftMonth}
+                accountSize={accountSize}
+                onAccountSizeChange={(v) => writeJSON(accountSizeKey, v)}
+                hidden={hidden}
+                onEditTrade={onEditTrade}
+              />
+            </JournalPanel>
+
+            {/* ── MEILLEUR / PIRE TRADE + LIEN ANALYTICS ───────────────────── */}
+            <div className="lj-bottom-row dash-arrive" style={{ "--d": "290ms" } as CSSProperties}>
+              <div className="lj-kpi-grid lj-kpi-grid-2 lj-flex-1">
+                <BestWorstCard kind="best" trade={stats.bestTrade} hidden={hidden} />
+                <BestWorstCard kind="worst" trade={stats.worstTrade} hidden={hidden} />
+              </div>
+              <button
+                type="button"
+                className="lj-analytics-cta"
+                onClick={() => navigateTo({ page: "analytics" })}
+              >
+                <span className="lj-analytics-cta-copy">
+                  <span className="lj-analytics-cta-label">Go deeper</span>
+                  <span className="lj-analytics-cta-title">Full analytics</span>
+                  <span className="lj-analytics-cta-sub">
+                    Performance, time, habits, psychology, insights &amp; risk.
+                  </span>
+                </span>
+                <span className="lj-analytics-cta-arrow">
+                  <ChevronRight className="h-4 w-4" />
+                </span>
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </PageContainer>
   );
 }
