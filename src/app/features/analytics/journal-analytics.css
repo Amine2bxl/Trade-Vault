@@ -66,7 +66,7 @@
   cursor: pointer;
   transition:
     color 0.18s ease,
-    background 0.18s ease;
+    background-color 0.18s ease;
 }
 .lj-tab:hover {
   color: var(--tv-text-primary);
@@ -1217,7 +1217,7 @@
     grid-template-columns: 1fr;
   }
   .lj-rules,
-  .lj-rules-results {
+  .lj-rules-result {
     grid-template-columns: 1fr;
   }
   .lj-insights-grid,
