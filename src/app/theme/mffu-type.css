@@ -45,10 +45,11 @@
   --font-figure:
     "Lexend", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial,
     sans-serif;
-  /* Le technique rare (codes, heures) : la pile monospace du site. */
+  /* Le technique rare (codes, heures) : Roboto Mono, la monospace chargée
+     par la vitrine MFFU à côté de Lexend. */
   --font-mono:
-    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
-    monospace;
+    "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+    "Courier New", monospace;
   /* Échelle d'écriture du site, exposée pour les nouveaux composants. */
   --mffu-tracking-hero: -0.02em;
   --mffu-tracking-section: -0.035em;
@@ -65,9 +66,27 @@
 html,
 html body,
 html body.tv-app-type,
-html .landing-root {
+html .landing-root,
+html body .landing-root,
+html body .public-shell {
   font-family: var(--font-mffu);
   text-rendering: optimizeLegibility;
+}
+
+/* La vitrine et les pages publiques sont chargées APRÈS cette couche :
+   `landing.css` posait encore `Inter` sur `.landing-root`. On garde la voix
+   MFFU sur tout le site, app connectée, vitrine, pricing, mentions légales
+   et pages publiques comprises. */
+html body .landing-root,
+html body .public-shell {
+  font-feature-settings: normal;
+  letter-spacing: 0;
+}
+
+/* Tout le texte de l'interface suit la famille MFFU. Seuls les blocs
+   techniques (code, terminal) gardent la pile monospace du site. */
+html body :is(p, span, a, li, label, legend, dt, dd, blockquote, figcaption, caption, th, td, summary, small, strong, em, time, option, button, input, select, textarea) {
+  font-family: inherit;
 }
 
 html body {
@@ -203,6 +222,12 @@ html body.tv-app-type :is(.tv-figure, .tabular-nums) {
   letter-spacing: -0.01em;
 }
 
+/* ── Mono technique : la pile MFFU (Roboto Mono) ────────────────────── */
+html body :is(code, pre, kbd, samp, .font-mono, .tv-terminal-label),
+html body.tv-app-type :is(code, pre, kbd, samp, .font-mono, .tv-terminal-label) {
+  font-family: var(--font-mono);
+}
+
 /* ── La vitrine : mêmes règles que le site ──────────────────────────── */
 html .landing-root {
   letter-spacing: 0;
@@ -222,8 +247,38 @@ html .landing-root .lq-h2 {
 
 /* ── La barre du haut : le nom de marque suit la même règle ─────────── */
 html body .top-nav-wordmark,
-html body.tv-app-type .top-nav-wordmark {
+html body.tv-app-type .top-nav-wordmark,
+html body .tradevault-intro__word,
+html body .tradevault-intro__pct {
   font-family: var(--font-mffu);
   font-weight: 600;
   letter-spacing: -0.04em;
+}
+
+/* ── Navigation, onglets, filtres : la même voix que la vitrine ─────── */
+html body :is(
+  .tv-subnav-item,
+  .pill-nav__item,
+  .top-nav-dock-item,
+  .top-nav-menu-item,
+  .top-nav-scope-btn,
+  .top-nav-panel-btn,
+  .bottom-nav-item,
+  .lj-tab,
+  .tv-tab,
+  .lj-filter-btn,
+  .lj-period-btn
+) {
+  font-family: var(--font-mffu);
+  letter-spacing: 0;
+}
+
+/* ── Terminal / checklist : la pile monospace MFFU, pas le monospace système ── */
+html body .tv-terminal-label,
+html body .font-mono,
+html body code,
+html body pre,
+html body kbd,
+html body samp {
+  font-family: var(--font-mono);
 }
