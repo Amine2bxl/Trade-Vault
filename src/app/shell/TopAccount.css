@@ -938,9 +938,8 @@ html.tv-swap .app-main *::after {
    vitrine : la tuile graphite `#24262b → #15161a` (`--tv-tile-active`),
    filet de blanc à 8 %, arête haute à 13 %, ombre courte. Ces règles vivent
    ici, chargées après `TopNavDock.css`, `instrument.css` et
-   `button-liquid.css` : le dock (île du haut à droite), sa pastille active
-   et le mini CTA d'un panneau suivent exactement la même tuile que
-   « Add trade », sans changer de famille. */
+   `button-liquid.css` : la barre du haut, le dock et le CTA suivent
+   exactement la même tuile que « Add trade », sans changer de famille. */
 html .top-nav .top-nav-tools .top-nav-tool-phone {
   border: 1px solid var(--tv-tile-edge);
   background: var(--tv-tile-active);
@@ -1017,10 +1016,13 @@ html .onb-cta.tv-accent-fill:hover {
    `opacité` seulement : aucune capture d'écran (View Transitions retiré, il
    figeait et saccadait sur les pages chargées), aucun filtre, aucun halo,
    aucun mélange additif. Léger, composité sur le GPU, 380 ms. */
-.tv-switch[data-nav-dir="next"] {
+/* `tv-page-switch`, PAS `tv-switch` : cette dernière classe est celle de
+   l'interrupteur des réglages (`styles.css`, 46 × 28 px, inline-flex). La
+   collision repliait toute la page dans une colonne de 46 px à gauche. */
+.tv-page-switch[data-nav-dir="next"] {
   animation: tv-page-next 380ms cubic-bezier(0.22, 1.24, 0.36, 1) backwards;
 }
-.tv-switch[data-nav-dir="prev"] {
+.tv-page-switch[data-nav-dir="prev"] {
   animation: tv-page-prev 380ms cubic-bezier(0.22, 1.24, 0.36, 1) backwards;
 }
 @keyframes tv-page-next {
@@ -1044,7 +1046,7 @@ html .onb-cta.tv-accent-fill:hover {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tv-switch[data-nav-dir] {
+  .tv-page-switch[data-nav-dir] {
     animation: none;
   }
 }

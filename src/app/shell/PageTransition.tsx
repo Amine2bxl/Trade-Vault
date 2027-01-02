@@ -70,7 +70,7 @@ export function DeferredFallback({
  *
  * Bascule entre deux pages de la barre du haut : la nouvelle page glisse dans
  * le sens du déplacement de la pilule (droite si la pilule est à droite,
- * gauche sinon) avec un fin retour élastique (`tv-switch`, `TopAccount.css`),
+ * gauche sinon) avec un fin retour élastique (`tv-page-switch`, `TopAccount.css`),
  * en `transform` + `opacité` seulement - pas de capture d'écran, pas de flou,
  * pas de halo. Hors barre (réglages, compte), le geste par espace d'avant
  * (`.page-in`, `data-enter`) reste.
@@ -161,13 +161,13 @@ export function PageTransition({ page, children }: { page: string; children: Rea
     const to = ALL_NAV_PAGES.indexOf(page as (typeof ALL_NAV_PAGES)[number]);
     previous.current = page;
     if (from >= 0 && to >= 0 && from !== to) {
-      el.classList.remove("page-in", "tv-switch");
+      el.classList.remove("page-in", "tv-page-switch");
       el.dataset.navDir = to < from ? "prev" : "next";
       void el.offsetWidth;
-      el.classList.add("tv-switch");
+      el.classList.add("tv-page-switch");
       return;
     }
-    el.classList.remove("tv-switch");
+    el.classList.remove("tv-page-switch");
     delete el.dataset.navDir;
     el.classList.remove("page-in");
     // Reading a layout property flushes the style change, so re-adding the class
