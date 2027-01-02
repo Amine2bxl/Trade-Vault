@@ -86,9 +86,9 @@ function starSprite(rgb: string): HTMLCanvasElement | null {
   if (!g) return null;
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.16, `rgba(${rgb},0.95)`);
-  grad.addColorStop(0.32, `rgba(${rgb},0.22)`);
-  grad.addColorStop(0.58, `rgba(${rgb},0.05)`);
+  grad.addColorStop(0.14, `rgba(${rgb},0.9)`);
+  grad.addColorStop(0.24, `rgba(${rgb},0.16)`);
+  grad.addColorStop(0.46, `rgba(${rgb},0.03)`);
   grad.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -274,7 +274,7 @@ export function AmbientField({
         const sprite = g.cool ? coolSprite : whiteSprite;
         const twinkle = 0.68 + 0.32 * Math.sin(g.tw);
         ctx.globalAlpha = Math.min(1, g.a * twinkle);
-        const size = g.r * 7;
+        const size = g.r * 5.2;
         const gx = g.x - px * 30 * g.depth;
         const gy = g.y - py * 20 * g.depth;
         if (sprite) ctx.drawImage(sprite, gx - size / 2, gy - size / 2, size, size);
