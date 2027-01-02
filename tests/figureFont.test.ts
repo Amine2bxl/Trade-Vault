@@ -5,11 +5,15 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("figure typeface — Lexend for numbers, Inter for text", () => {
-  test("the figure token is Lexend with Inter as immediate fallback", () => {
+describe("typeface - Lexend partout (voix MyFundedFutures)", () => {
+  test("the figure token is Lexend, and the MyFundedFutures layer sets Lexend everywhere", () => {
     const styles = read("src/styles.css");
     expect(styles).toMatch(/--font-figure:\s*\n?\s*"Lexend",\s*"Inter"/);
-    expect(styles).toMatch(/--font-lucid:\s*\n?\s*"Inter"/);
+    const mffu = read("src/app/theme/mffu-type.css");
+    expect(mffu).toMatch(/--font-sans:\s*\n?\s*"Lexend"/);
+    expect(mffu).toMatch(/--font-display:\s*\n?\s*"Lexend"/);
+    expect(mffu).toMatch(/--font-lucid:\s*\n?\s*"Lexend"/);
+    expect(read("src/routes/__root.tsx")).toContain("../app/theme/mffu-type.css");
   });
 
   test("numeric classes still resolve through the figure token", () => {
@@ -19,10 +23,10 @@ describe("figure typeface — Lexend for numbers, Inter for text", () => {
     expect(styles).toMatch(/\.tv-label\s*\{[^}]*font-family:\s*var\(--font-lucid\)/s);
   });
 
-  test("Lexend is loaded from Google Fonts alongside Inter", () => {
+  test("Lexend is loaded from Google Fonts as a variable face, Inter is no longer loaded", () => {
     const root = read("src/routes/__root.tsx");
-    expect(root).toContain("family=Lexend:wght@400;500;600;700;800");
-    expect(root).toContain("family=Inter:wght@400;500;600;700;800");
+    expect(root).toContain("family=Lexend:wght@300..800");
+    expect(root).not.toContain("family=Inter");
   });
 
   test("the design docs record the split", () => {

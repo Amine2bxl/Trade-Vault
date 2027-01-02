@@ -47,10 +47,10 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
     <meta name="theme-color" content="${FOND}" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" />
     <style>
       :root { --bg:${FOND}; --accent:${ACCENT};
-        --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif; }
+        --font-body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }
       html,body { margin:0; height:100%; }
       body {

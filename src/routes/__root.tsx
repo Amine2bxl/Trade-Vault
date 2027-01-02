@@ -19,6 +19,8 @@ import "../shared/ui/button-liquid.css";
 import "../app/theme/argent.css";
 // L'instrument (D-042) : la direction en vigueur, par-dessus l'argent.
 import "../app/theme/instrument.css";
+// La voix MyFundedFutures : Lexend partout, titres 600, surtitres espacés.
+import "../app/theme/mffu-type.css";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME, structuredData } from "../shared/seo";
 import { initAnalytics } from "@/app/utils/analytics";
 import { reportAppError, installGlobalErrorReporting } from "../shared/error-reporting";
@@ -33,11 +35,11 @@ const ROOT_TITLE = "TradeVault";
 const ROOT_DESCRIPTION =
   "TradeVault reads every trade you log, prices the mistakes that cost you most and helps you keep to your rules. Journal, performance analytics and pre-market checklist.";
 
-/** Google Fonts - les polices de la production (main), chargées en
- *  non-bloquant : Inter porte le texte et l'interface, Lexend porte les
- *  CHIFFRES, Roboto Mono les données techniques. */
+/** Google Fonts - la voix du site de référence (myfundedfutures.com),
+ *  chargée en non-bloquant : Lexend (variable, 300-800) porte TOUT - texte,
+ *  titres et chiffres ; Roboto Mono garde les rares données techniques. */
 const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lexend:wght@400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";
