@@ -10,6 +10,8 @@
  * modifier côté appelants.
  */
 
+import "../../app/theme/da-2027.css";
+
 const TARGET = ".btn-primary, .btn-ghost, .btn-fill";
 
 function isDisabled(el: HTMLElement): boolean {
