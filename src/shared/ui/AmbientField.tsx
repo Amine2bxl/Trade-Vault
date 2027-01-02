@@ -47,7 +47,7 @@ interface Grain {
   tw: number;
   ts: number;
   depth: number;
-  /** Grain teinté du cyan glacé de TradeVault (#9CE1FF). */
+  /** Grain teinté du lavande pâle du ciel (#BAB2FF). */
   cool: boolean;
 }
 
@@ -70,11 +70,30 @@ const SKY_TILE = 720;
 const SCENE_RATE = 0.06;
 const SCENE_MAX = 48;
 
-/** Les étoiles filantes : une toutes les 9 à 13 s, ~1,7 s de vol - un peu
- *  plus longues, aussi discrètes (même luminosité, traînée en fondu doux). */
-const METEOR_EVERY = 9000;
-const METEOR_JITTER = 4000;
-const METEOR_LIFE = 1700;
+/** Les étoiles filantes : une toutes les 5 à 8 s, ~1,9 s de vol, traînée
+ *  en fondu doux et tête lumineuse (2027-01-02). */
+const METEOR_EVERY = 5200;
+const METEOR_JITTER = 2800;
+const METEOR_LIFE = 1900;
+
+/** Une étoile dessinée : un cœur net et un halo doux, pré-peint une fois. */
+function starSprite(rgb: string): HTMLCanvasElement | null {
+  const size = 64;
+  const c = document.createElement("canvas");
+  c.width = size;
+  c.height = size;
+  const g = c.getContext("2d");
+  if (!g) return null;
+  const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.16, `rgba(${rgb},0.95)`);
+  grad.addColorStop(0.34, `rgba(${rgb},0.28)`);
+  grad.addColorStop(0.62, `rgba(${rgb},0.07)`);
+  grad.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grad;
+  g.fillRect(0, 0, size, size);
+  return c;
+}
 
 /* Le décalage du ciel survit au changement de page (le champ est remonté
    avec l'en-tête de chaque page) : les étoiles ne sautent pas. */
@@ -122,8 +141,12 @@ export function AmbientField({
     let h = 0;
     const dpr = Math.min(window.devicePixelRatio || 1, budget.dprCap, 1.5);
     let grains: Grain[] = [];
+    let whiteSprite: HTMLCanvasElement | null = null;
+    let lavenderSprite: HTMLCanvasElement | null = null;
 
     const seed = () => {
+      whiteSprite = starSprite("255,255,255");
+      lavenderSprite = starSprite("198,190,255");
       const rand = mulberry32(20261219);
       const sceneDust = SCENE_DUST[root.dataset.scene ?? "cosmos"] ?? 1;
       const count = Math.round(
@@ -135,8 +158,8 @@ export function AmbientField({
       grains = Array.from({ length: count }, () => ({
         x: rand() * w,
         y: rand() * h,
-        r: 0.4 + rand() * 1.5,
-        a: 0.07 + rand() * 0.42,
+        r: 0.5 + rand() * rand() * 1.9,
+        a: 0.16 + rand() * 0.58,
         vx: (rand() - 0.5) * 0.05,
         vy: -(0.015 + rand() * 0.075),
         tw: rand() * Math.PI * 2,
@@ -177,7 +200,7 @@ export function AmbientField({
     /* LES ÉTOILES FILANTES. Petites (60 à 110 px), lentes, rares ; jamais
        sur un fond personnel sans étoiles, ni avec un appareil modeste. */
     let meteor: Meteor | null = null;
-    let nextMeteor = performance.now() + 4000 + Math.random() * 3000;
+    let nextMeteor = performance.now() + 1600 + Math.random() * 2400;
     const starLevel = () => {
       if (
         root.classList.contains("tv-wallpaper-on") &&
@@ -194,16 +217,16 @@ export function AmbientField({
       if (level < 0.5) return;
       // Vers le bas et la gauche, 18 à 30° sous l'horizon. La vitesse baisse
       // avec la durée : la course reste courte et l'étoile glisse doucement.
-      const angle = ((18 + Math.random() * 12) * Math.PI) / 180;
-      const speed = 0.13 + Math.random() * 0.055; // px par ms
+      const angle = ((20 + Math.random() * 14) * Math.PI) / 180;
+      const speed = 0.18 + Math.random() * 0.075; // px par ms
       meteor = {
-        x: w * (0.3 + Math.random() * 0.65),
-        y: h * (0.04 + Math.random() * 0.34),
+        x: w * (0.25 + Math.random() * 0.7),
+        y: h * (0.03 + Math.random() * 0.36),
         dx: -Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        len: 66 + Math.random() * 54,
+        len: 90 + Math.random() * 80,
         born: now,
-        alpha: 0.55 * Math.min(1, level),
+        alpha: 0.92 * Math.min(1, level),
       };
     };
     const paintMeteor = (now: number) => {
@@ -226,28 +249,39 @@ export function AmbientField({
       // sans cassure - plus longue à regarder, toujours discrète.
       const grad = ctx.createLinearGradient(hx, hy, tx, ty);
       grad.addColorStop(0, `rgba(255,255,255,${(m.alpha * fade).toFixed(3)})`);
-      grad.addColorStop(0.45, `rgba(255,255,255,${(m.alpha * fade * 0.32).toFixed(3)})`);
-      grad.addColorStop(1, "rgba(255,255,255,0)");
+      grad.addColorStop(0.22, `rgba(226,222,255,${(m.alpha * fade * 0.55).toFixed(3)})`);
+      grad.addColorStop(0.6, `rgba(198,190,255,${(m.alpha * fade * 0.2).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(198,190,255,0)");
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1;
+      ctx.lineWidth = 1.6;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(hx, hy);
       ctx.lineTo(tx, ty);
       ctx.stroke();
+      // La tête : un point net et son halo, pour une étoile filante lisible.
+      if (whiteSprite) {
+        const s = 26 * (0.7 + 0.3 * fade);
+        ctx.globalAlpha = fade;
+        ctx.drawImage(whiteSprite, hx - s / 2, hy - s / 2, s, s);
+        ctx.globalAlpha = 1;
+      }
     };
 
     const paint = (dt: number, now: number) => {
       ctx.clearRect(0, 0, w, h);
-      for (let pass = 0; pass < 2; pass++) {
-        const cool = pass === 1;
-        ctx.fillStyle = cool ? "rgb(156,225,255)" : "rgb(255,255,255)";
-        for (const g of grains) {
-          if (g.cool !== cool) continue;
-          const twinkle = 0.62 + 0.38 * Math.sin(g.tw);
-          ctx.globalAlpha = g.a * twinkle;
+      for (const g of grains) {
+        const sprite = g.cool ? lavenderSprite : whiteSprite;
+        const twinkle = 0.68 + 0.32 * Math.sin(g.tw);
+        ctx.globalAlpha = Math.min(1, g.a * twinkle);
+        const size = g.r * 7;
+        const gx = g.x - px * 30 * g.depth;
+        const gy = g.y - py * 20 * g.depth;
+        if (sprite) ctx.drawImage(sprite, gx - size / 2, gy - size / 2, size, size);
+        else {
+          ctx.fillStyle = g.cool ? "rgb(198,190,255)" : "rgb(255,255,255)";
           ctx.beginPath();
-          ctx.arc(g.x - px * 30 * g.depth, g.y - py * 20 * g.depth, g.r, 0, Math.PI * 2);
+          ctx.arc(gx, gy, g.r, 0, Math.PI * 2);
           ctx.fill();
         }
       }
