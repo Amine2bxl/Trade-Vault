@@ -15,7 +15,7 @@ import { deviceBudget } from "./deviceBudget";
  *  - la POUSSIÈRE d'argent (canvas 2D) dérive lentement, plus ou moins dense
  *    selon la scène (aucune sur Obsidienne) et selon l'appareil, et glisse
  *    avec le ciel selon sa profondeur ;
- *  - une ÉTOILE FILANTE, petite et lente, toutes les dix secondes environ,
+ *  - une ÉTOILE FILANTE, petite et lente, toutes les six à dix secondes,
  *    seulement dans les scènes étoilées.
  *
  * Performance : la boucle ne tourne que s'il y a de la poussière à animer, une
@@ -47,7 +47,7 @@ interface Grain {
   tw: number;
   ts: number;
   depth: number;
-  /** Grain teinté du lavande pâle du ciel (#BAB2FF). */
+  /** Grain gris froid (#D6DBE2), plus discret que le blanc pur. */
   cool: boolean;
 }
 
@@ -70,11 +70,11 @@ const SKY_TILE = 720;
 const SCENE_RATE = 0.06;
 const SCENE_MAX = 48;
 
-/** Les étoiles filantes : une toutes les 5 à 8 s, ~1,9 s de vol, traînée
- *  en fondu doux et tête lumineuse (2027-01-02). */
-const METEOR_EVERY = 5200;
-const METEOR_JITTER = 2800;
-const METEOR_LIFE = 1900;
+/** Les étoiles filantes : une toutes les 6 à 10 s, ~2 s de vol, traînée
+ *  d'argent fine en fondu doux et tête lumineuse (2027-01-02). */
+const METEOR_EVERY = 6800;
+const METEOR_JITTER = 3400;
+const METEOR_LIFE = 2000;
 
 /** Une étoile dessinée : un cœur net et un halo doux, pré-peint une fois. */
 function starSprite(rgb: string): HTMLCanvasElement | null {
@@ -87,8 +87,8 @@ function starSprite(rgb: string): HTMLCanvasElement | null {
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   grad.addColorStop(0, "rgba(255,255,255,1)");
   grad.addColorStop(0.16, `rgba(${rgb},0.95)`);
-  grad.addColorStop(0.34, `rgba(${rgb},0.28)`);
-  grad.addColorStop(0.62, `rgba(${rgb},0.07)`);
+  grad.addColorStop(0.32, `rgba(${rgb},0.22)`);
+  grad.addColorStop(0.58, `rgba(${rgb},0.05)`);
   grad.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = grad;
   g.fillRect(0, 0, size, size);
@@ -142,11 +142,11 @@ export function AmbientField({
     const dpr = Math.min(window.devicePixelRatio || 1, budget.dprCap, 1.5);
     let grains: Grain[] = [];
     let whiteSprite: HTMLCanvasElement | null = null;
-    let lavenderSprite: HTMLCanvasElement | null = null;
+    let coolSprite: HTMLCanvasElement | null = null;
 
     const seed = () => {
       whiteSprite = starSprite("255,255,255");
-      lavenderSprite = starSprite("198,190,255");
+      coolSprite = starSprite("214,219,226");
       const rand = mulberry32(20261219);
       const sceneDust = SCENE_DUST[root.dataset.scene ?? "cosmos"] ?? 1;
       const count = Math.round(
@@ -165,7 +165,7 @@ export function AmbientField({
         tw: rand() * Math.PI * 2,
         ts: 0.0006 + rand() * 0.0018,
         depth: 0.35 + rand() * 0.65,
-        cool: rand() < 0.24,
+        cool: rand() < 0.18,
       }));
     };
 
@@ -197,8 +197,8 @@ export function AmbientField({
     let sceneShown = 0;
     let pendingDust = 0;
 
-    /* LES ÉTOILES FILANTES. Petites (60 à 110 px), lentes, rares ; jamais
-       sur un fond personnel sans étoiles, ni avec un appareil modeste. */
+    /* LES ÉTOILES FILANTES. Petites et fines, rares ; jamais sur un fond
+       personnel sans étoiles, ni avec un appareil modeste. */
     let meteor: Meteor | null = null;
     let nextMeteor = performance.now() + 1600 + Math.random() * 2400;
     const starLevel = () => {
@@ -224,7 +224,7 @@ export function AmbientField({
         y: h * (0.03 + Math.random() * 0.36),
         dx: -Math.cos(angle) * speed,
         dy: Math.sin(angle) * speed,
-        len: 90 + Math.random() * 80,
+        len: 110 + Math.random() * 90,
         born: now,
         alpha: 0.92 * Math.min(1, level),
       };
@@ -249,11 +249,11 @@ export function AmbientField({
       // sans cassure - plus longue à regarder, toujours discrète.
       const grad = ctx.createLinearGradient(hx, hy, tx, ty);
       grad.addColorStop(0, `rgba(255,255,255,${(m.alpha * fade).toFixed(3)})`);
-      grad.addColorStop(0.22, `rgba(226,222,255,${(m.alpha * fade * 0.55).toFixed(3)})`);
-      grad.addColorStop(0.6, `rgba(198,190,255,${(m.alpha * fade * 0.2).toFixed(3)})`);
-      grad.addColorStop(1, "rgba(198,190,255,0)");
+      grad.addColorStop(0.22, `rgba(228,231,236,${(m.alpha * fade * 0.55).toFixed(3)})`);
+      grad.addColorStop(0.6, `rgba(206,210,216,${(m.alpha * fade * 0.2).toFixed(3)})`);
+      grad.addColorStop(1, "rgba(206,210,216,0)");
       ctx.strokeStyle = grad;
-      ctx.lineWidth = 1.6;
+      ctx.lineWidth = 1.4;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(hx, hy);
@@ -271,7 +271,7 @@ export function AmbientField({
     const paint = (dt: number, now: number) => {
       ctx.clearRect(0, 0, w, h);
       for (const g of grains) {
-        const sprite = g.cool ? lavenderSprite : whiteSprite;
+        const sprite = g.cool ? coolSprite : whiteSprite;
         const twinkle = 0.68 + 0.32 * Math.sin(g.tw);
         ctx.globalAlpha = Math.min(1, g.a * twinkle);
         const size = g.r * 7;
@@ -279,7 +279,7 @@ export function AmbientField({
         const gy = g.y - py * 20 * g.depth;
         if (sprite) ctx.drawImage(sprite, gx - size / 2, gy - size / 2, size, size);
         else {
-          ctx.fillStyle = g.cool ? "rgb(198,190,255)" : "rgb(255,255,255)";
+          ctx.fillStyle = g.cool ? "rgb(214,219,226)" : "rgb(255,255,255)";
           ctx.beginPath();
           ctx.arc(gx, gy, g.r, 0, Math.PI * 2);
           ctx.fill();

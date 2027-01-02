@@ -11,6 +11,7 @@
  */
 
 import "../../app/theme/da-2027.css";
+import "../../app/theme/sky-2027.css";
 
 const TARGET = ".btn-primary, .btn-ghost, .btn-fill";
 
