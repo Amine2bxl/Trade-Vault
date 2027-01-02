@@ -45,10 +45,11 @@ export function renderErrorPage(status = 500, title?: string, message?: string):
     <title>${code} · TradeVault</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="${FOND}" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&display=swap" />
     <style>
+      @font-face { font-family:'Lexend'; font-style:normal; font-weight:100 900; font-display:swap;
+        src:url('/fonts/lexend-latin.woff2') format('woff2'); }
+      @font-face { font-family:'Lexend'; font-style:normal; font-weight:100 900; font-display:swap;
+        src:url('/fonts/lexend-latin-ext.woff2') format('woff2'); }
       :root { --bg:${FOND}; --accent:${ACCENT};
         --font-body:'Lexend',system-ui,-apple-system,'Segoe UI',sans-serif; }
       * { box-sizing: border-box; }

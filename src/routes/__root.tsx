@@ -35,11 +35,10 @@ const ROOT_TITLE = "TradeVault";
 const ROOT_DESCRIPTION =
   "TradeVault reads every trade you log, prices the mistakes that cost you most and helps you keep to your rules. Journal, performance analytics and pre-market checklist.";
 
-/** Google Fonts - la voix du site de référence (myfundedfutures.com),
- *  chargée en non-bloquant : Lexend (variable, 300-800) porte TOUT - texte,
- *  titres et chiffres ; Roboto Mono garde les rares données techniques. */
-const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Lexend:wght@300..800&family=Roboto+Mono:wght@400;500;600;700&display=swap";
+/** Polices auto-hebergees (/fonts, fichiers woff2 de myfundedfutures.com) :
+ *  Lexend (variable, 100-900) porte TOUT - texte, titres et chiffres. La CSP
+ *  de production (font-src 'self' data:) bloquait Google Fonts. */
+const FONT_PRELOAD = "/fonts/lexend-latin.woff2";
 
 import { PAGES } from "@/app/types";
 import { pageFromPath } from "@/app/utils/pageUrl";
@@ -311,15 +310,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "/branding/tradevault-mark.webp",
         type: "image/webp",
       },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Polices Google chargées en NON-BLOQUANT : préchargées puis basculées
-      // en feuille de style dès l'analyse du document (script ci-dessous).
-      {
-        rel: "preload",
-        as: "style",
-        href: GOOGLE_FONTS_URL,
-      },
+      { rel: "preload", as: "font", href: FONT_PRELOAD, type: "font/woff2", crossOrigin: "anonymous" },
     ],
   }),
   shellComponent: RootShell,
@@ -364,16 +355,6 @@ function RootShell({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: STORAGE_FALLBACK_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: WALLPAPER_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: SESSION_VEIL_SCRIPT }} />
-        {/* Bascule des polices AU PLUS TÔT : le preload as=style devient une
-            feuille de style dès que le CSS arrive, avant l'hydratation. */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html:
-              '(function(){var l=document.querySelector(\'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]\');' +
-              'if(!l)return;var s=function(){l.rel="stylesheet"};' +
-              'if(l.sheet){s();return}l.addEventListener("load",s,{once:true})})()',
-          }}
-        />
       </head>
       <body>
         {children}
@@ -393,15 +374,6 @@ function RootComponent() {
   // GA4 - injecté uniquement si VITE_GA4_MEASUREMENT_ID est défini (sinon no-op).
   useEffect(() => {
     initAnalytics();
-  }, []);
-
-  // Polices : bascule le <link rel="preload" as="style"> en feuille de style
-  // après le premier rendu - filet idempotent du script inline.
-  useEffect(() => {
-    const preload = document.querySelector<HTMLLinkElement>(
-      'link[rel="preload"][as="style"][href*="fonts.googleapis.com"]',
-    );
-    if (preload) preload.rel = "stylesheet";
   }, []);
 
   // Erreurs non capturées du navigateur → même entonnoir que les boundaries.
