@@ -1,4 +1,4 @@
-/* LA BANDE-SON DE L'ÉTAPE 1, calculée — aucun fichier externe.
+/* LA BANDE-SON DE L'ÉTAPE 1, calculée - aucun fichier externe.
    Musique et SFX lisent la même grille que l'image (src/beats.ts) et les
    événements du montage (src/events.ts) : rien ne peut se décaler.
    Sortie : public/audio/synth.wav + TIMECODES.md.   `bun run audio` */
@@ -364,7 +364,7 @@ const snap = (t0: number, n: number, g = 1) => {
   }
 };
 
-/* ── ARRANGEMENT — fa mineur : Fm, Db, Ab, Eb ─────────────────────────── */
+/* ── ARRANGEMENT - fa mineur : Fm, Db, Ab, Eb ─────────────────────────── */
 const DROP = SCENES.find((s) => s.impact)?.beat ?? 4;
 const BUILD = MONTAGE.beat;
 const STOP = SILENCE.beat;
@@ -535,7 +535,7 @@ for (let k = 0; k < LEN; k++)
 mkdirSync("public/audio", { recursive: true });
 writeFileSync("public/audio/synth.wav", buf);
 
-// Contrôle de niveau par section (RMS en dBFS) — sans écouter, on vérifie l'équilibre.
+// Contrôle de niveau par section (RMS en dBFS) - sans écouter, on vérifie l'équilibre.
 const rms = (a: number, b: number) => {
   let s = 0;
   const i0 = Math.round(sec(a) * SR);
@@ -575,7 +575,7 @@ for (let i = 0; i < EVENTS.length; i++) {
 }
 writeFileSync(
   "TIMECODES.md",
-  `# TIMECODES\n\n> Généré par \`bun run audio\` depuis \`src/scenes.ts\` — ne pas éditer à la main.\n\n` +
+  `# TIMECODES\n\n> Généré par \`bun run audio\` depuis \`src/scenes.ts\` - ne pas éditer à la main.\n\n` +
     `${BPM} BPM · ${FPS} fps · 1 temps = ${FPB} frames = ${SPB} s · TC = mm:ss:frames\n\n` +
     `| Temps | Frame | TC | Événement | Note |\n|---|---|---|---|---|\n${rows.join("\n")}\n`,
 );

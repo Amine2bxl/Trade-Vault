@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 
 /**
- * LE PRIX QUI ROULE — les trois choses qui le cassent en silence.
+ * LE PRIX QUI ROULE - les trois choses qui le cassent en silence.
  *
  * La bascule mensuel / annuel est le geste le plus commercial de la page :
  * c'est lui qui montre l'économie. Il remplaçait un chiffre par un autre
@@ -13,7 +13,7 @@ import { readFileSync } from "node:fs";
  *   1. quelqu'un remet `{price}` en clair dans la colonne, et l'animation
  *      disparaît sans que rien ne casse ;
  *   2. la valeur sortante est retirée sur une minuterie plutôt qu'à la fin
- *      de son animation — les deux durées divergent tôt ou tard et un
+ *      de son animation - les deux durées divergent tôt ou tard et un
  *      chiffre fantôme reste empilé derrière le bon ;
  *   3. l'animation touche une propriété de mise en page, ce que la loi de
  *      mouvement interdit (`transform` et `opacity`, rien d'autre).

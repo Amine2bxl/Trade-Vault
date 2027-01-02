@@ -8,7 +8,7 @@ import { writeJSON, removeKey } from "../utils/persistence";
  * un clic à côté / une coupure réseau / un onglet fermé, et TOUT est perdu.
  * Ce qu'on écrit ne se réécrit jamais pareil, donc le brouillon est écrit en
  * continu (débounce court) ET immédiatement quand la page part en arrière-plan
- * ou se ferme — les deux moments où un `setTimeout` en attente ne s'exécuterait
+ * ou se ferme - les deux moments où un `setTimeout` en attente ne s'exécuterait
  * jamais.
  *
  * `dirty` arme en plus l'avertissement natif « quitter le site ? » : fermer
@@ -98,7 +98,7 @@ export function useDraftAutosave<T extends object>(
   }, [key]);
 }
 
-/** Efface un brouillon — à appeler après un enregistrement réussi. */
+/** Efface un brouillon - à appeler après un enregistrement réussi. */
 export function clearDraft(key: string | null): void {
   if (key) removeKey(key);
 }

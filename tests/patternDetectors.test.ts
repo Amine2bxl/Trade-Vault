@@ -101,7 +101,7 @@ test("time of day works once three slots are populated", () => {
 
 // ── Préparation : une association, jamais une cause ────────────────────────
 
-test("readiness needs 20 SCORED sessions — backfilled ones do not count", () => {
+test("readiness needs 20 SCORED sessions - backfilled ones do not count", () => {
   const backfilled = Array.from({ length: 40 }, (_, i) => ({
     sessionDate: `2026-03-${String((i % 28) + 1).padStart(2, "0")}`,
     readinessScore: null,
@@ -214,7 +214,7 @@ test("the cluster baseline is a constant, not a value read from the data", () =>
 
 test("after-loss never uses a loss that closed AFTER the next entry", () => {
   // Chaque jour : une perte ouverte à 09:30 et clôturée à 11:00, puis un trade
-  // ouvert à 10:00 — PENDANT la perte. Ce trade ne « suit » pas une perte :
+  // ouvert à 10:00 - PENDANT la perte. Ce trade ne « suit » pas une perte :
   // il n'en connaissait pas l'issue. Aucun groupe « après perte » ne doit naître.
   const overlapping: TradeLike[] = Array.from({ length: 80 }, (_, i) => {
     const date = day(Math.floor(i / 2));

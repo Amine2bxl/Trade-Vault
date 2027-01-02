@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { cn } from "./cn";
 
 /**
- * UN CHIFFRE QUI ROULE QUAND IL CHANGE — l'effet « compteur » de Lucid.
+ * UN CHIFFRE QUI ROULE QUAND IL CHANGE - l'effet « compteur » de Lucid.
  *
  * Sur le tableau de bord Lucid, un solde ou un P&L qui se met à jour ne
  * remplace pas un nombre par un autre d'une frame à l'autre : la nouvelle
@@ -13,7 +13,7 @@ import { cn } from "./cn";
  *
  * Ce n'est pas un neuvième geste : c'est la mécanique déjà en place pour le
  * prix de la page d'abonnement (`PrixAnime`), généralisée à toute donnée
- * chiffrée — mêmes keyframes (`prix-entre` / `prix-sort`), `transform` et
+ * chiffrée - mêmes keyframes (`prix-entre` / `prix-sort`), `transform` et
  * `opacity` uniquement, sortie à 70 % de l'entrée, rien sous
  * `prefers-reduced-motion`.
  *
@@ -25,7 +25,7 @@ function figureValue(text: string): number {
   const negative = /[-−]/.test(text) || /^\(.*\)$/.test(text.trim());
   const digits = text.replace(/[^\d.,]/g, "");
   // « 1,234.56 » comme « 1.234,56 » : le DERNIER séparateur est la décimale
-  // — sauf s'il est suivi de trois chiffres exactement, auquel cas c'est un
+  // - sauf s'il est suivi de trois chiffres exactement, auquel cas c'est un
   // séparateur de milliers (« $54,936 » vaut cinquante-quatre mille).
   const lastSep = Math.max(digits.lastIndexOf("."), digits.lastIndexOf(","));
   const isDecimal = lastSep !== -1 && digits.length - lastSep - 1 !== 3;

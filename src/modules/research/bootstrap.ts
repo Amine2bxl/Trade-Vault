@@ -1,11 +1,11 @@
 import { makeRng, randomIndex } from "@/modules/probability/rng";
 
 /**
- * BOOTSTRAP PAR SÉANCES — module pur (lot 2).
+ * BOOTSTRAP PAR SÉANCES - module pur (lot 2).
  *
  * Les trades d'une même séance ne sont pas indépendants : même humeur, même
  * marché, même fatigue. Rééchantillonner les trades un par un ferait comme
- * s'ils l'étaient, et rendrait des intervalles trop étroits — une fausse
+ * s'ils l'étaient, et rendrait des intervalles trop étroits - une fausse
  * précision. On rééchantillonne donc des SÉANCES entières (blocs), avec
  * remise, et on recalcule l'espérance par trade sur les trades tirés.
  *
@@ -28,7 +28,7 @@ export interface BootstrapResult {
   /**
    * p bilatéral de « l'espérance vaut 0 », lu sur la distribution
    * rééchantillonnée (2 × la plus petite queue). Approximation du bootstrap,
-   * pas un test exact — dit comme tel.
+   * pas un test exact - dit comme tel.
    */
   p: number;
   iterations: number;

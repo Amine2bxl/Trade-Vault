@@ -40,7 +40,7 @@ import {
 } from "./terminalPrefs";
 
 /**
- * LE MODE TERMINAL — la checklist d'origine, rendue (2026-11-22).
+ * LE MODE TERMINAL - la checklist d'origine, rendue (2026-11-22).
  *
  * Même moteur que la page (`sessionPlan`, `sessionState`) : ce n'est qu'une
  * autre peau, plein écran, pour la séance qu'on garde ouverte à côté du
@@ -71,7 +71,7 @@ interface Props {
   windowLine: string;
   /** Heure de la séance, `HH:MM`, dans son fuseau. */
   clock: string;
-  /** Heure locale (0-23) dans le fuseau de la séance — choisit la salutation. */
+  /** Heure locale (0-23) dans le fuseau de la séance - choisit la salutation. */
   hour: number;
   onLock: () => void;
   onLogTrade: () => void;
@@ -149,7 +149,7 @@ export default function TerminalMode(props: Props) {
     [say],
   );
 
-  /* ══ L'allumage — au clic qui a ouvert le terminal (un geste : l'audio est permis) ══ */
+  /* ══ L'allumage - au clic qui a ouvert le terminal (un geste : l'audio est permis) ══ */
   useEffect(() => {
     if (!open) return;
     unlockAudio();
@@ -236,7 +236,7 @@ export default function TerminalMode(props: Props) {
         <div className="flex min-w-0 items-center gap-3">
           <span id="tv-terminal-title" className="tv-terminal-label text-[var(--tv-highlight)]">
             <span className="sm:hidden">{t("term.openShort")}</span>
-            <span className="hidden sm:inline">{t("term.title")}</span>
+            <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">{t("term.title")}</span>
           </span>
           <span className="tv-figure hidden text-sm text-slate-200 sm:inline">{props.clock}</span>
           <span className="hidden truncate text-xs text-slate-500 md:inline">
@@ -377,7 +377,7 @@ export default function TerminalMode(props: Props) {
                 <div key={k} className="tv-terminal-row">
                   <dt className="tv-terminal-label text-slate-500">{t(k)}</dt>
                   <dd className="tv-figure truncate text-right text-slate-100">
-                    {v.trim() || "—"}
+                    {v.trim() || "-"}
                   </dd>
                 </div>
               ))}

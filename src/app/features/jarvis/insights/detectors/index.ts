@@ -5,7 +5,7 @@ import { costliestMistakeDetector } from "./costliestMistake";
 import { disciplineStreakDetector } from "./disciplineStreak";
 import { ruleKeptDetector } from "./ruleKept";
 
-/** Tous les détecteurs Phase 1 — un détecteur = un fichier, testable seul. */
+/** Tous les détecteurs Phase 1 - un détecteur = un fichier, testable seul. */
 export const DETECTORS: Detector[] = [
   riskAfterLossDetector,
   overtradingDetector,

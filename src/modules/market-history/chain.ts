@@ -1,5 +1,5 @@
 /**
- * LA CHAÎNE DE FOURNISSEURS — l'utilisateur ne voit jamais une panne.
+ * LA CHAÎNE DE FOURNISSEURS - l'utilisateur ne voit jamais une panne.
  *
  * Yahoo, puis Stooq, puis FRED. La première série VALIDE est retenue ; la
  * suivante qui répond sert de témoin : si elles concordent, la série est

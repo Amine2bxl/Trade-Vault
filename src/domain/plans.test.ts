@@ -14,13 +14,11 @@ import {
   isPaidPlan,
   isSalePlan,
   lifetimeBreakEvenMonths,
-  monthsFree,
   planId,
   planPrice,
   salePlanFor,
   tierAtLeast,
   tierOf,
-  yearlySaving,
 } from "./plans";
 
 describe("catalogue d'offres", () => {

@@ -1,5 +1,5 @@
 /**
- * LES SHADERS DU CŒUR NEURONAL — toutes les formes vivent sur la carte graphique.
+ * LES SHADERS DU CŒUR NEURONAL - toutes les formes vivent sur la carte graphique.
  *
  * Le composant d'origine (nébuleuse three.js) recalculait 50 000 particules en
  * JavaScript à chaque image, en créant plusieurs objets par particule, puis
@@ -66,17 +66,17 @@ vec4 shape(float m, vec4 s, float kind, float t) {
   }
 
   if (m < 0.5) {
-    // RESPIRE — une sphère qui inspire et expire.
+    // RESPIRE - une sphère qui inspire et expire.
     float br = 1.0 + 0.04 * sin(t * 0.9);
     float n = sin(dot(dir, vec3(3.1, 2.3, 1.7)) * 2.0 + t * 0.6);
     p = dir * (br + 0.05 * n * (s.z - 0.5) + (s.w - 0.5) * 0.06);
   } else if (m < 1.5) {
-    // ÉCOUTE — des ondes courent sur la sphère, du haut vers le bas.
+    // ÉCOUTE - des ondes courent sur la sphère, du haut vers le bas.
     float ring = sin(dir.y * 14.0 - t * 5.0);
     p = dir * (1.0 + 0.07 * ring + (s.w - 0.5) * 0.04);
     b = 0.75 + 0.45 * max(ring, 0.0);
   } else if (m < 2.5) {
-    // COMPREND — un vortex qui aspire l'information vers le noyau.
+    // COMPREND - un vortex qui aspire l'information vers le noyau.
     float ph = fract(s.w + t * 0.22);
     float r = mix(1.15, 0.22, ph);
     float a = TAU * s.x + ph * 7.0;
@@ -84,7 +84,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
     p = rotX(vec3(cos(a) * r, h, sin(a) * r), 0.85);
     b = 0.45 + ph;
   } else if (m < 3.5) {
-    // ANALYSE — un réseau de neurones : des grappes et des synapses où le
+    // ANALYSE - un réseau de neurones : des grappes et des synapses où le
     // signal circule.
     float k = floor(s.x * 9.0);
     vec3 c = clusterCenter(k);
@@ -100,7 +100,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
       b = 0.55 + 0.9 * pow(sin(f * PI), 6.0);
     }
   } else if (m < 4.5) {
-    // RÉFLÉCHIT — une galaxie : trois bras, rotation plus rapide au centre.
+    // RÉFLÉCHIT - une galaxie : trois bras, rotation plus rapide au centre.
     float arm = floor(s.x * 3.0);
     float r = 0.12 + 1.05 * pow(s.y, 0.75);
     float a = arm * TAU / 3.0 + r * 3.4 - t * 0.9 / (r + 0.35) + (s.z - 0.5) * 0.55;
@@ -108,7 +108,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
     p = rotX(vec3(cos(a) * r, y, sin(a) * r), 0.95);
     b = 0.7 + 0.6 * (1.0 - s.y);
   } else if (m < 5.5) {
-    // RÉVISE — une sphère en treillis, balayée par un scan.
+    // RÉVISE - une sphère en treillis, balayée par un scan.
     float lat = floor(acos(dir.y) / PI * 22.0 + 0.5) / 22.0 * PI;
     float lon = floor(s.x * 44.0 + 0.5) / 44.0 * TAU;
     vec3 g = vec3(sin(lat) * cos(lon), cos(lat), sin(lat) * sin(lon));
@@ -117,7 +117,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
     p = g * (0.97 + 0.07 * band) + (vec3(s.z, s.w, s.y) - 0.5) * 0.015;
     b = 0.5 + 1.3 * band;
   } else if (m < 6.5) {
-    // RÉDIGE — un anneau où l'information circule.
+    // RÉDIGE - un anneau où l'information circule.
     float u = TAU * s.x + t * 0.55;
     float v = TAU * s.y;
     float rr = 0.1 + 0.05 * sin(u * 5.0 + t * 2.2) + (s.z - 0.5) * 0.05;
@@ -127,7 +127,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
     p = rotX(p, 1.2);
     b = 0.7 + 0.5 * (0.5 + 0.5 * sin(u * 2.0 - t * 3.0));
   } else {
-    // PARLE — la sphère vibre comme une membrane.
+    // PARLE - la sphère vibre comme une membrane.
     float th = TAU * s.x;
     float ph = acos(dir.y);
     float w = sin(3.0 * th + t * 6.0) * cos(2.0 * ph - t * 4.5);
@@ -139,7 +139,7 @@ vec4 shape(float m, vec4 s, float kind, float t) {
 }
 
 // Le morphing : chaque particule part avec un léger décalage (s.z), et
-// l'ensemble « inspire » pendant le passage — c'est ce qui le rend organique.
+// l'ensemble « inspire » pendant le passage - c'est ce qui le rend organique.
 vec4 morph(vec4 s, float kind) {
   vec4 a = shape(uFrom, s, kind, uTime);
   vec4 b = shape(uTo, s, kind, uTime);

@@ -11,7 +11,7 @@ import type { AdapterId, PlatformAdapter } from "./types";
  * qu'on sait de SA plateforme.
  */
 
-/** Résultats d'une stratégie testée : des simulations, jamais des fills — sur aucune plateforme. */
+/** Résultats d'une stratégie testée : des simulations, jamais des fills - sur aucune plateforme. */
 const isStrategyReport = (headers: readonly string[]) =>
   headers.some((h) => STRATEGY_REPORT.test(h.trim()));
 

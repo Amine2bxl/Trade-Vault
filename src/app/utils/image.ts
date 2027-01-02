@@ -1,8 +1,15 @@
 // Shared client-side image compression. Used by Trade and Missed Setup uploads so
 // large high-DPI screenshots (often >8 MB PNG) never fail on upload/size limits.
 
-const MAX_EDGE = 1920; // preserve chart legibility on the long edge
-const QUALITY = 0.92; // keeps candlestick text crisp while staying reasonable in size
+// 3840 px sur le grand côté : une capture 4K UHD reste en 4K dans la
+// bibliothèque des trades (un graphique doit rester lisible en plein écran).
+const MAX_EDGE = 3840;
+const QUALITY = 0.95; // très haute qualité : le texte des bougies reste net même zoomé
+// Le bucket `trade-screenshots` accepte 5 Mo par fichier tant que la migration
+// des pièces jointes n'est pas appliquée : au-delà, on réessaie plus léger
+// plutôt que de perdre la capture.
+const MAX_BYTES = 4.5 * 1024 * 1024;
+const FALLBACK_QUALITIES = [0.88, 0.8, 0.7, 0.6];
 
 function drawToCanvas(file: File, maxEdge = MAX_EDGE): Promise<HTMLCanvasElement> {
   return new Promise((resolve, reject) => {
@@ -34,6 +41,21 @@ function drawToCanvas(file: File, maxEdge = MAX_EDGE): Promise<HTMLCanvasElement
   });
 }
 
+/** JPEG du canvas, allégé par paliers si le fichier dépasse `MAX_BYTES`. */
+async function canvasToJpegBlob(canvas: HTMLCanvasElement, quality = QUALITY): Promise<Blob> {
+  const encode = (q: number) =>
+    new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", q));
+  let blob = await encode(quality);
+  if (!blob) throw new Error("Image compression failed");
+  for (const q of FALLBACK_QUALITIES) {
+    if (blob.size <= MAX_BYTES) break;
+    const lighter = await encode(q);
+    if (!lighter) break;
+    blob = lighter;
+  }
+  return blob;
+}
+
 /** Compress to a base64 JPEG data URL (stored inline, e.g. Trade screenshots). */
 export async function compressImageToDataUrl(
   file: File,
@@ -41,13 +63,18 @@ export async function compressImageToDataUrl(
   quality = QUALITY,
 ): Promise<string> {
   const canvas = await drawToCanvas(file, maxEdge);
-  return canvas.toDataURL("image/jpeg", quality);
+  const blob = await canvasToJpegBlob(canvas, quality);
+  return new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => resolve(reader.result as string);
+    reader.readAsDataURL(blob);
+  });
 }
 
-/** Compress to a JPEG File (uploaded to storage, e.g. Missed Setup screenshots). */
+/** Compress to a JPEG File (uploaded to storage, e.g. Trade screenshots). */
 export async function compressImageToFile(file: File): Promise<File> {
   const canvas = await drawToCanvas(file);
-  const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/jpeg", QUALITY));
-  if (!blob) throw new Error("Image compression failed");
+  const blob = await canvasToJpegBlob(canvas);
   return new File([blob], `shot-${Date.now()}.jpg`, { type: "image/jpeg" });
 }

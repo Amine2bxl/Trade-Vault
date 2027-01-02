@@ -8,7 +8,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 import type { TKey } from "@/app/i18n/translations";
 import { useSubscription } from "@/app/hooks/useSubscription";
 import { useAuth } from "@/app/contexts/AuthContext";
-import { tierAtLeast } from "@/app/utils/pricing";
+import { tierAtLeast } from "@/domain/plans";
 import { loadUserPref, saveUserPref } from "@/app/utils/userPrefs";
 import { useUserPrefsChange } from "@/app/hooks/useUserPrefsChange";
 import { SettingsAction, SettingsGroup, SettingsRow, Toggle } from "@/shared/ui";
@@ -23,11 +23,11 @@ import {
 } from "@/modules/notifications";
 
 /**
- * LES NOTIFICATIONS — deux questions, deux groupes.
+ * LES NOTIFICATIONS - deux questions, deux groupes.
  *
  *   1. DE QUOI veux-tu être averti ? Une rangée par catégorie. Les choix
  *      vivent dans les préférences du COMPTE (`user_preferences`) et le moteur
- *      les applique (`preferences.ts`) — avant, ils dormaient dans le
+ *      les applique (`preferences.ts`) - avant, ils dormaient dans le
  *      navigateur sans que rien ne les lise.
  *   2. SUR CET APPAREIL : le push, et un test.
  */
@@ -53,6 +53,25 @@ export function PushNotificationSettings() {
   const sendPush = useServerFn(sendPushToSelf);
   const [isSending, setIsSending] = useState(false);
   const [prefs, setPrefs] = useState<NotifPrefs>(DEFAULT_NOTIF_PREFS);
+  const [dnd, setDnd] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("tv:dnd") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const toggleDnd = () => {
+    setDnd((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem("tv:dnd", String(next));
+      } catch {
+        /* stockage indisponible */
+      }
+      window.dispatchEvent(new CustomEvent("tv:dnd-change", { detail: next }));
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!user?.id) return;
@@ -123,6 +142,12 @@ export function PushNotificationSettings() {
 
   return (
     <div className="space-y-5">
+      <SettingsGroup title={t("push.doNotDisturbTitle")}>
+        <SettingsRow label={t("push.doNotDisturb")} hint={t("push.doNotDisturbHint")}>
+          <Toggle on={dnd} onChange={toggleDnd} label={t("push.doNotDisturb")} />
+        </SettingsRow>
+      </SettingsGroup>
+
       <SettingsGroup title={t("push.categories")}>
         {NOTIF_PREF_KEYS.map((key) => {
           const row = ROWS.find((r) => r.key === key)!;

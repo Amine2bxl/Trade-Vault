@@ -4,7 +4,7 @@ import { useT } from "@/app/i18n/LanguageContext";
 /**
  * LA VALIDATION DU MOIS.
  *
- * Terminer les actions d'un mois du plan ne produisait qu'un TOAST — la même
+ * Terminer les actions d'un mois du plan ne produisait qu'un TOAST - la même
  * bande grise, au même endroit, que « trade enregistré » ou « export terminé ».
  * Un jalon qu'on met quatre semaines à atteindre mérite d'être vu autrement que
  * l'accusé de réception d'un clic.
@@ -16,7 +16,7 @@ import { useT } from "@/app/i18n/LanguageContext";
  *
  * ── ACCESSIBILITÉ ──
  * `role="status"` : un lecteur d'écran annonce le texte sans que le focus
- * bouge. Et `prefers-reduced-motion` supprime le tracé — l'anneau et la coche
+ * bouge. Et `prefers-reduced-motion` supprime le tracé - l'anneau et la coche
  * apparaissent d'un coup, la carte reste, le message aussi.
  */
 export default function MonthCelebration({

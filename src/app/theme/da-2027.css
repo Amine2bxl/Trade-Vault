@@ -1,0 +1,711 @@
+/* ══════════════════════════════════════════════════════════════════════
+ * TRADEVAULT - LA NUIT CLAIRE ET LA DA DES BOUTONS (2027-01-02)
+ *
+ * 1. LE FOND : un noir graphite (#0b0c0e), neutre, sans teinte violette ;
+ *    des plaques relevées d'un cran dans les gris, UNE seule lueur blanche
+ *    très basse (les dégradés superposés sont retirés). Le ciel d'étoiles
+ *    neutres et les étoiles filantes vivent dans `sky-2027.css`.
+ * 2. LA DA DES BOUTONS : tous les boutons cliquables reprennent la matière
+ *    de la bascule % / $, de la barre du haut et de « Add trade » :
+ *      • repos  : tuile sombre #0d0e10 → #08090a, filet de blanc à 8 % ;
+ *      • survol : tuile graphite #24262b → #15161a, filet 14 %, +1 px ;
+ *      • actif  : tuile graphite, arête haute à 13 %, ombre courte.
+ *    Dock, filtres, sélecteurs, onglets, pagination, actions rondes, etc.
+ *
+ * Chargé après les thèmes (importé par `originFill.ts`, lui-même importé
+ * par `__root.tsx`). Les sélecteurs sont préfixés (`html body …`) pour
+ * gagner même si l'ordre des feuilles change.
+ * ══════════════════════════════════════════════════════════════════════ */
+
+/* ── 1. LA NUIT CLAIRE ─────────────────────────────────────────────────── */
+html:root:root {
+  --tv-night: #0b0c0e;
+  --tv-night-rgb: 11 12 14;
+  --tv-plate-0: #101113;
+  --tv-plate-1: #151719;
+  --tv-plate-1-rgb: 21 23 25;
+  --tv-plate-2: #1c1e21;
+  --tv-plate-3: #24272b;
+  --tv-surface-hover: #2d3035;
+  --tv-glass-fill: #151719;
+  --tv-glass-fill-solid: #111315;
+  --tv-glass-fill-strong: #191b1e;
+}
+
+html body {
+  background-color: var(--tv-night, #0b0c0e);
+}
+html body .landing-root {
+  background-color: var(--tv-night, #0b0c0e);
+}
+html body .tv-ambient {
+  background-color: var(--tv-night, #0b0c0e);
+}
+/* Une seule lueur, blanc froid très bas en haut à droite : tous les dégradés
+   de scène superposés sont remplacés par celle-ci. Aucune couleur. */
+html:root body::before {
+  background: radial-gradient(72rem 46rem at 80% -14%, rgb(255 255 255 / 0.07), transparent 66%);
+}
+html body .tv-ambient__glow {
+  display: none;
+}
+html body .tv-ambient__sky {
+  opacity: var(--lu-stars, 1);
+  mask-image: linear-gradient(to bottom, #000 0%, rgb(0 0 0 / 0.78) 58%, rgb(0 0 0 / 0.22) 100%);
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    #000 0%,
+    rgb(0 0 0 / 0.78) 58%,
+    rgb(0 0 0 / 0.22) 100%
+  );
+}
+html body .lu-scene-thumb {
+  background: var(--tv-night, #0b0c0e);
+}
+
+/* ── 2A. ONGLETS SECONDAIRES (`SubNav`) : LES PILULES DE LA BARRE ─────── */
+html body .tv-subnav-item {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  color: var(--tv-text-secondary);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+html body .tv-subnav-item::after {
+  content: none;
+  display: none;
+}
+@media (hover: hover) {
+  html body .tv-subnav-item:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+html body .tv-subnav-item-active,
+html body .tv-subnav-item-active:hover {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+}
+
+/* ── 2B. LE DOCK (haut droite : recherche, apparence, compte, réglages…) ── */
+html body .tv-dock-btn:hover {
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  color: #ffffff;
+}
+html body .tv-dock-pill {
+  border: 1px solid rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  color: #f4f5f6;
+}
+/* Les tuiles du dock : repos. */
+html body
+  :is(
+    .tv-dk-mood,
+    .tv-dk-segbtn,
+    .tv-dk-plback,
+    .tv-dk-spotify-ghost,
+    .tv-dk-more,
+    .tv-dk-ghost,
+    .tv-dk-pillbtn,
+    .tv-dk-inbox-readall,
+    .tv-dk-inbox-tab,
+    .tv-dk-qtile,
+    .tv-dk-theme,
+    .tv-dk-row,
+    .tv-dk-track,
+    .tv-dk-albumplay,
+    .tv-dk-inbox-reminder,
+    .tv-dk-close,
+    .tv-dk-iconbtn,
+    .tv-dk-ctrl,
+    .tv-dk-fieldclear,
+    .tv-dk-nrow-act
+  ) {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  color: #d9dde2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+html body
+  :is(
+    .tv-dk-mood,
+    .tv-dk-segbtn,
+    .tv-dk-plback,
+    .tv-dk-spotify-ghost,
+    .tv-dk-more,
+    .tv-dk-ghost,
+    .tv-dk-pillbtn,
+    .tv-dk-inbox-readall,
+    .tv-dk-qtile,
+    .tv-dk-theme,
+    .tv-dk-row,
+    .tv-dk-track,
+    .tv-dk-albumplay,
+    .tv-dk-inbox-reminder
+  ) {
+  border-radius: 9px;
+}
+html body
+  :is(
+    .tv-dk-close,
+    .tv-dk-iconbtn,
+    .tv-dk-ctrl,
+    .tv-dk-fieldclear,
+    .tv-dk-nrow-act,
+    .tv-dk-inbox-tab
+  ) {
+  border-radius: 999px;
+}
+/* Survol : la tuile graphite, +1 px. */
+@media (hover: hover) {
+  html body
+    :is(
+      .tv-dk-mood,
+      .tv-dk-segbtn,
+      .tv-dk-plback,
+      .tv-dk-spotify-ghost,
+      .tv-dk-more,
+      .tv-dk-ghost,
+      .tv-dk-pillbtn,
+      .tv-dk-inbox-readall,
+      .tv-dk-inbox-tab,
+      .tv-dk-qtile,
+      .tv-dk-theme,
+      .tv-dk-row,
+      .tv-dk-track,
+      .tv-dk-albumplay,
+      .tv-dk-inbox-reminder,
+      .tv-dk-close,
+      .tv-dk-iconbtn,
+      .tv-dk-ctrl,
+      .tv-dk-fieldclear,
+      .tv-dk-nrow-act
+    ):hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+/* Coché / actif : le « $ » coché. */
+html body
+  :is(
+    .tv-dk-mood.is-active,
+    .tv-dk-segbtn.is-active,
+    .tv-dk-qtile.is-on,
+    .tv-dk-theme.is-active,
+    .tv-dk-row.is-active,
+    .tv-dk-track.is-active,
+    .tv-dk-inbox-tab[aria-pressed="true"],
+    .tv-dk-ctrl.is-active
+  ) {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+}
+html body :is(.tv-dk-pillbtn, .tv-dk-inbox-reminder, .tv-dk-qtile.is-on) {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+html body .tv-dk-spotify-connect {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-dk-spotify-connect:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    filter: none;
+    translate: 0 -1px;
+  }
+}
+html body .tv-dk-spotify-connect:active:not(:disabled) {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  translate: 0 1px;
+  transform: none;
+}
+html body .tv-dk-seg,
+html body .tv-dk-inbox-tabs {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html body .tv-dk-seg {
+  gap: 4px;
+}
+/* L'interrupteur : sombre au repos, graphite allumé. */
+html body .tv-dk-switch {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+html body .tv-dk-switch.is-on {
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.16),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+}
+html body .tv-dk-switch.is-on .tv-dk-knob {
+  background: #f4f4f5;
+}
+html body
+  :is(
+    .tv-dk-mood,
+    .tv-dk-segbtn,
+    .tv-dk-plback,
+    .tv-dk-more,
+    .tv-dk-pillbtn,
+    .tv-dk-qtile,
+    .tv-dk-inbox-tab,
+    .tv-dk-close,
+    .tv-dk-iconbtn,
+    .tv-dk-ctrl
+  ):active:not(:disabled) {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  translate: 0 1px;
+}
+
+/* ── 2C. FILTRES ET SÉLECTEURS ─────────────────────────────────────────── */
+html body .tv-pick-chip {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  color: #c8ccd2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-pick-chip:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+html body .tv-pick-chip-on,
+html body .tv-pick-chip-on:hover {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+}
+html body .tv-filter-section-body .tv-pick-chip-on {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+}
+html body .tv-pick-chip-on > svg,
+html body .tv-filter-section-body .tv-pick-chip-on > svg {
+  color: #f4f4f5;
+}
+html body .tv-pick-pill-on,
+html body .tv-pick-pill-on:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+}
+html body .tv-page-controls-body .tv-pick-pill {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+}
+html body .tv-page-controls-body .tv-pick-pill:hover:not(:disabled),
+html body .tv-page-controls-body .tv-pick-pill.tv-pick-pill-open {
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+}
+/* « Effacer » en tuile sombre, « Valider » en graphite. */
+html body .tv-pick-foot {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  color: #c8ccd2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-pick-foot:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+html body .tv-pick-foot-main,
+html body .tv-pick-foot-main:hover:not(:disabled) {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+}
+@media (hover: hover) {
+  html body .tv-pick-foot-main:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    translate: 0 -1px;
+  }
+}
+html body .tv-pick-foot:active:not(:disabled) {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  translate: 0 1px;
+}
+html body .tv-pop-nav {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  color: #d9dde2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-pop-nav:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+  }
+}
+html body .tv-pick-opt {
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+@media (hover: hover) {
+  html body .tv-pick-opt:hover,
+  html body .tv-pick-opt:focus-visible {
+    border-color: rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+  }
+}
+html body .tv-pick-opt-on,
+html body .tv-pick-opt-on:hover {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+html body .tv-choice {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  color: #c8ccd2;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-choice:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+  }
+}
+html body .tv-choice-on,
+html body .tv-choice[aria-checked="true"] {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+@media (hover: hover) {
+  html body .tv-choice-on:hover,
+  html body .tv-choice[aria-checked="true"]:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    translate: 0 -1px;
+  }
+}
+
+/* ── 2D. LE RESTE DES BOUTONS CLIQUABLES ───────────────────────────────── */
+html body .tv-pager-btn {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #e4e4e7;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-pager-btn:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+html body .tv-pager-btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  transform: none;
+  translate: 0 1px;
+}
+html body .tv-pager-btn:disabled {
+  opacity: 0.4;
+}
+html body .tv-action-disc {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease),
+    scale 0.24s var(--tv-ease);
+}
+html body .tv-action-primary .tv-action-disc {
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+}
+@media (hover: hover) {
+  html body .tv-action:hover .tv-action-disc,
+  html body .tv-action-primary:hover .tv-action-disc {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    translate: 0 -1px;
+    scale: 1;
+  }
+}
+html body .tv-action:active .tv-action-disc {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  transform: none;
+  scale: 0.97;
+}
+html body .tv-sheet-action {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+html body .tv-sheet-action-accent {
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+  color: #ffffff;
+}
+@media (hover: hover) {
+  html body .tv-sheet-action:hover:not(:disabled),
+  html body .tv-sheet-action-accent:hover:not(:disabled) {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+html body .tv-sheet-action:active:not(:disabled) {
+  background: linear-gradient(180deg, #1e2024 0%, #111214 100%);
+  translate: 0 1px;
+}
+html body .tv-missed-leak-cta {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .tv-missed-leak-cta:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+/* Période du tableau de bord (`Liquid Journal`). */
+html body .lj-seg {
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 999px;
+  background: linear-gradient(180deg, #0d0e10 0%, #08090a 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 2px 6px -2px rgb(0 0 0 / 0.6);
+}
+html body .lj-seg-btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  color: var(--tv-text-secondary);
+  transition:
+    color 150ms var(--tv-ease),
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .lj-seg-btn:hover {
+    border-color: rgb(255 255 255 / 0.08);
+    background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+    color: #ffffff;
+  }
+}
+html body .lj-seg-btn.is-active,
+html body .lj-seg-btn.is-active:hover {
+  border-color: rgb(255 255 255 / 0.08);
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #f4f4f5;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  translate: 0 0;
+}
+html body .lj-quick-btn {
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 9px;
+  background: linear-gradient(180deg, #24262b 0%, #15161a 100%);
+  color: #e4e4e7;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.13),
+    0 4px 10px -4px rgb(0 0 0 / 0.7);
+  transition:
+    background 150ms var(--tv-ease),
+    border-color 150ms var(--tv-ease),
+    color 150ms var(--tv-ease),
+    translate 180ms var(--tv-ease);
+}
+@media (hover: hover) {
+  html body .lj-quick-btn:hover {
+    border-color: rgb(255 255 255 / 0.14);
+    background: linear-gradient(180deg, #2a2d33 0%, #191b20 100%);
+    color: #ffffff;
+    translate: 0 -1px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html body
+    :is(
+      .tv-subnav-item,
+      .tv-dk-mood,
+      .tv-dk-segbtn,
+      .tv-dk-plback,
+      .tv-dk-spotify-ghost,
+      .tv-dk-more,
+      .tv-dk-ghost,
+      .tv-dk-pillbtn,
+      .tv-dk-inbox-readall,
+      .tv-dk-inbox-tab,
+      .tv-dk-qtile,
+      .tv-dk-theme,
+      .tv-dk-row,
+      .tv-dk-track,
+      .tv-dk-albumplay,
+      .tv-dk-inbox-reminder,
+      .tv-dk-close,
+      .tv-dk-iconbtn,
+      .tv-dk-ctrl,
+      .tv-dk-fieldclear,
+      .tv-dk-nrow-act,
+      .tv-dk-spotify-connect,
+      .tv-pick-chip,
+      .tv-pick-foot,
+      .tv-pop-nav,
+      .tv-choice,
+      .tv-pick-pill,
+      .tv-pager-btn,
+      .tv-action-disc,
+      .tv-sheet-action,
+      .tv-missed-leak-cta,
+      .lj-seg-btn,
+      .lj-quick-btn
+    ) {
+    transition: none;
+  }
+}

@@ -1,0 +1,490 @@
+/*
+ * L'INTRO TRADEVAULT - un seul écran, du premier pixel jusqu'à l'entrée dans l'app.
+ *
+ * Feuille liée dans le <head> (`__root.tsx`, comme `styles.css`) et non importée
+ * par un module : le voile pré-hydratation rend cet écran visible AVANT que le
+ * JavaScript n'arrive, il faut donc que ses règles soient là dès la première
+ * peinture.
+ *
+ * Fluidité (D-061) : le logo, le mot et la barre ne bougent plus en continu.
+ * Seuls des calques composés (transform / opacity) s'animent - aucun filtre ni
+ * ombre portée sur un élément en mouvement, aucun décalage de sous-pixel.
+ *
+ * Visibilité :
+ *   • `<style id="tradevault-intro-on">` - posé dans <head> par le script du voile :
+ *     l'écran est servi caché dans le HTML et se montre sans attendre React ;
+ *   • `[data-phase="loading" | "leaving"]` - piloté par `TradeVaultIntro` ensuite.
+ */
+
+.tradevault-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483600;
+  display: none;
+  place-items: center;
+  pointer-events: none;
+  contain: strict;
+  color: #fff;
+  background: #000;
+}
+html:has(#tradevault-intro-on) .tradevault-intro,
+.tradevault-intro[data-phase="loading"],
+.tradevault-intro[data-phase="leaving"] {
+  display: grid;
+  pointer-events: auto;
+}
+
+/* Le fond : noir plein et une lueur blanche très douce derrière le symbole.
+   Aucun filtre plein écran : les dégradés sont déjà doux, et le calque reste
+   peint une fois pour toutes (la sortie ne joue que transform / opacity). */
+.tradevault-intro__sky {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(46vmin 46vmin at 50% 44%, rgb(255 255 255 / 0.085), transparent 70%),
+    radial-gradient(22vmin 22vmin at 50% 44%, rgb(255 255 255 / 0.05), transparent 72%), #000;
+}
+
+.tradevault-intro__stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 40%;
+  will-change: transform, opacity;
+}
+
+/* L'ENTRÉE - le logo reste NET et fixe : un fondu et une légère mise à
+   l'échelle une seule fois, puis plus aucun mouvement. */
+@keyframes tradevault-logo-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Le mot naît flou, plus grand, puis se pose - une seule fois. */
+@keyframes tradevault-word-liquid {
+  0% {
+    opacity: 0;
+    filter: blur(18px);
+    transform: translateY(12px) scale(1.12);
+  }
+  40% {
+    opacity: 1;
+    filter: blur(5px);
+  }
+  70% {
+    filter: blur(0.8px);
+    transform: translateY(-1px) scale(0.99);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: none;
+  }
+}
+@keyframes tradevault-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Astra : quelques étoiles qui scintillent par l'opacité seulement (calque
+   composé, aucun flou ni changement d'échelle plein écran). */
+.tradevault-intro__astra {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.7;
+  animation: tradevault-astra-twinkle 6s ease-in-out infinite alternate;
+  will-change: opacity;
+}
+@keyframes tradevault-astra-twinkle {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+/* La marque : l'ancien logo TradeVault (chrome et particules), sans plaque.
+   La lueur est un dégradé derrière le symbole, pas un `drop-shadow` : le
+   logo n'est jamais rééchantillonné pendant l'entrée. */
+.tradevault-intro__logo {
+  position: relative;
+  width: clamp(260px, 60vmin, 540px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  animation: tradevault-logo-in 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, opacity;
+}
+.tradevault-intro__logo::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.13), transparent 72%);
+  pointer-events: none;
+}
+.tradevault-intro__poster {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 4%;
+  display: block;
+  image-rendering: auto;
+  backface-visibility: hidden;
+  user-select: none;
+  -webkit-user-drag: none;
+  /* Repli sans WebGL : flottement chrome doux, sans filtre (nettete 4K). */
+  animation: tradevault-chrome-float 5.2s ease-in-out infinite;
+}
+
+/* Le mot : chromé, en Inter. Fixe une fois posé : seul son dégradé change. */
+.tradevault-intro__word {
+  margin-top: clamp(-20px, -2vmin, -8px);
+  font-family: var(--font-display, Inter), system-ui, sans-serif;
+  font-weight: 640;
+  font-size: clamp(30px, 4.9vmin, 48px);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: #e9ecef;
+  background: linear-gradient(
+    100deg,
+    #8d949b 0%,
+    #f4f6f8 30%,
+    #ffffff 42%,
+    #aab1b8 55%,
+    #e7eaee 75%,
+    #9aa1a8 100%
+  );
+  background-size: 100% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: tradevault-word-liquid 1000ms 140ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  will-change: transform, filter, opacity;
+}
+
+/* LA BARRE DE CHARGEMENT - sous le mot, nette et lisible.
+   Piste fine (3 px) avec liseré, remplissage blanc pur qui avance vite au
+   début puis ralentit sans jamais s'arrêter (courbe asymptotique), reflet qui
+   la parcourt et pourcentage tabulaire à côté. Sa fin (valeur courante → 100 %)
+   est jouée par `TradeVaultIntro` : aucune remise à zéro, aucun saut. */
+.tradevault-intro__foot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(44px, 10vh, 104px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: tradevault-rise 700ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.tradevault-intro__track {
+  position: relative;
+  width: clamp(220px, 30vmin, 300px);
+  height: 3px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.04);
+  overflow: hidden;
+}
+.tradevault-intro__bar {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.5), #ffffff 78%, #ffffff);
+  transform-origin: 0 50%;
+  overflow: hidden; /* le reflet ne parcourt que la partie remplie */
+  transform: scaleX(0.02);
+  animation: tradevault-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards;
+  will-change: transform;
+}
+.tradevault-intro__shine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.9), transparent);
+  transform: translateX(-100%);
+  animation: tradevault-shine 1.5s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+.tradevault-intro__pct {
+  font-family: var(--font-display, Inter), system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.18em;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.5);
+  min-width: 44px;
+  text-align: center;
+}
+@keyframes tradevault-load {
+  from {
+    transform: scaleX(0.02);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@keyframes tradevault-shine {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(260%);
+  }
+}
+
+/* LA SORTIE - on « entre » dans le symbole : il grandit en accélérant et se
+   dissout pendant que le fond s'ouvre sur l'application. Transform et opacité
+   seulement : aucune image floue, aucun à-coup. */
+.tradevault-intro[data-phase="leaving"] {
+  pointer-events: none;
+}
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__stage {
+  animation: tradevault-enter 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity;
+}
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__sky {
+  animation: tradevault-sky-open 900ms cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+  will-change: transform, opacity;
+}
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__astra {
+  animation: tradevault-fade-out 500ms ease forwards;
+}
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__foot {
+  animation: tradevault-fade-out 240ms cubic-bezier(0.33, 1, 0.68, 1) forwards;
+}
+@keyframes tradevault-enter {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+/* Le fond s'ouvre en s'agrandissant doucement, puis s'efface. */
+@keyframes tradevault-sky-open {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.14);
+    opacity: 0;
+  }
+}
+@keyframes tradevault-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tradevault-intro__shine,
+  .tradevault-intro__word,
+  .tradevault-intro__foot,
+  .tradevault-intro__logo,
+  .tradevault-intro__poster,
+  .tradevault-intro__astra,
+  .tradevault-intro__bead,
+  .tradevault-intro__halo {
+    animation: none;
+  }
+  .tradevault-intro__bar {
+    animation: none;
+    transform: scaleX(0.6);
+  }
+  .tradevault-intro[data-phase="leaving"] .tradevault-intro__stage,
+  .tradevault-intro[data-phase="leaving"] .tradevault-intro__sky {
+    animation: tradevault-fade-out 240ms ease forwards;
+  }
+}
+/* ======================================================================
+ * LIQUID CHROME 4K - la matiere du logo et la barre de progression
+ * Le logo est rendu par WebGL (`TradeVaultChromeScene`) a la resolution
+ * physique de l'ecran ; la barre est un tube de mercure chrome avec sa
+ * perle lumineuse qui suit la progression.
+ * ====================================================================== */
+
+@keyframes tradevault-chrome-float {
+  0%,
+  100% {
+    transform: perspective(1200px) rotateY(-8deg) rotateX(3deg) translateY(0);
+  }
+  50% {
+    transform: perspective(1200px) rotateY(8deg) rotateX(-2deg) translateY(-12px);
+  }
+}
+
+/* La scene WebGL : superposee a l'image fixe, revelee en douceur. */
+.tradevault-intro__gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+  image-rendering: auto;
+}
+.tradevault-intro__gl.is-ready {
+  opacity: 1;
+}
+
+/* Le mot : chrome poli qui respire (degrade qui glisse, pas de flou). */
+.tradevault-intro__word {
+  background: linear-gradient(
+    105deg,
+    #7f8a99 0%,
+    #eef3f9 22%,
+    #ffffff 36%,
+    #9aa8ba 50%,
+    #f6f9fd 64%,
+    #c2cedd 80%,
+    #8e9bad 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    tradevault-word-liquid 900ms 120ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    tradevault-word-sheen 5.5s 1s linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes tradevault-word-sheen {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 220% 50%;
+  }
+}
+
+/* La barre : un rail de metal sombre, rempli de mercure chrome. */
+.tradevault-intro__foot {
+  gap: 14px;
+}
+.tradevault-intro__rail {
+  position: relative;
+  width: clamp(240px, 34vmin, 340px);
+  height: 16px;
+  display: flex;
+  align-items: center;
+}
+.tradevault-intro__track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #232a34, #0c1016 55%, #1a212b);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.85),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.10),
+    0 6px 18px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+}
+.tradevault-intro__bar {
+  background: linear-gradient(
+    90deg,
+    #57657a 0%,
+    #b9c8da 14%,
+    #ffffff 28%,
+    #93a4bb 42%,
+    #e9f1fb 56%,
+    #ffffff 68%,
+    #a5b5ca 82%,
+    #e6eef8 100%
+  );
+  background-size: 200% 100%;
+  animation:
+    tradevault-load 8s cubic-bezier(0.1, 0.72, 0.18, 1) forwards,
+    tradevault-bar-flow 2.4s linear infinite;
+  box-shadow: 0 0 12px rgb(200 222 250 / 0.55);
+}
+@keyframes tradevault-bar-flow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+.tradevault-intro__shine {
+  width: 34%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.95), transparent);
+  mix-blend-mode: screen;
+}
+/* La perle de mercure : tete de la barre, chrome et halo. */
+.tradevault-intro__bead {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tv-progress, 0.03) * 100%);
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 28%, #ffffff 0%, #dfe9f5 26%, #8fa1b8 58%, #3c4859 82%, #1a212b 100%);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.45),
+    0 0 14px rgb(190 220 255 / 0.85),
+    0 0 28px rgb(140 180 230 / 0.45);
+  pointer-events: none;
+  will-change: left;
+}
+.tradevault-intro__halo {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--tv-progress, 0.03) * 100%);
+  width: 54px;
+  height: 22px;
+  margin: -11px 0 0 -27px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(200 225 255 / 0.35), transparent 72%);
+  pointer-events: none;
+  will-change: left;
+}
+
+/* Le pourcentage : chrome grave sur le metal. */
+.tradevault-intro__pct {
+  font-size: 12px;
+  letter-spacing: 0.22em;
+  color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #c9d6e6 45%, #7d8ea4 55%, #eaf2fb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* La sortie : la matiere chrome se dissout pendant que le ciel s'ouvre. */
+.tradevault-intro[data-phase="leaving"] .tradevault-intro__poster {
+  animation: none;
+}

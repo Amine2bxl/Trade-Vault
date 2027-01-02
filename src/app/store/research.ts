@@ -2,7 +2,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { EdgeDimension, ProtocolVerdict, ResearchProtocol } from "@/modules/research";
 
 /**
- * RESEARCH NOTEBOOK — accès client (lot 2).
+ * RESEARCH NOTEBOOK - accès client (lot 2).
  *
  * Une note fige un protocole (`modules/research/notebook`) : la base refuse
  * toute réécriture de ses champs (`research_note_frozen`). Les évaluations
@@ -115,7 +115,7 @@ export async function createResearchNote(
   if (error) throw error;
 }
 
-/** Ajoute une évaluation — jamais ne la réécrit. */
+/** Ajoute une évaluation - jamais ne la réécrit. */
 export async function appendResearchResult(
   userId: string,
   noteId: string,

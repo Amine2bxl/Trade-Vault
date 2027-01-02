@@ -1,0 +1,601 @@
+/* ── Calendrier P&L ───────────────────────────────────────────────────── */
+.lj-cal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.lj-cal-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lj-cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: var(--tv-plate-1);
+}
+.lj-cal-month {
+  min-width: 108px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.lj-cal-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.lj-cal-month-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--tv-text-primary);
+}
+.lj-cal-return {
+  font-family: var(--font-figure);
+  font-size: 15px;
+  font-weight: 650;
+}
+.lj-cal-summary-sep {
+  width: 1px;
+  height: 12px;
+  align-self: center;
+  background: var(--tv-border-strong);
+}
+.lj-cal-summary-meta {
+  font-size: 10.5px;
+  color: var(--tv-text-muted);
+}
+.lj-cal-scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.lj-cal-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 720px;
+}
+.lj-cal-weekdays,
+.lj-cal-row {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) 86px;
+  gap: 6px;
+}
+.lj-cal-weekday {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+  padding-left: 3px;
+}
+.lj-cal-weekday.is-week {
+  text-align: center;
+  padding-left: 0;
+}
+.lj-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 84px;
+  padding: 8px 9px 9px;
+  border: 1px solid var(--tv-border);
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.022);
+  color: var(--tv-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    filter 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+.lj-cal-cell:disabled {
+  cursor: default;
+}
+.lj-cal-cell:not(:disabled):hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.lj-cal-cell.is-out {
+  opacity: 0.34;
+}
+.lj-cal-cell.is-win {
+  background:
+    linear-gradient(
+      160deg,
+      rgb(var(--tv-chart-green-rgb) / calc(0.06 + var(--lj-i, 0.3) * 0.22)),
+      var(--tv-plate-1) 78%
+    );
+  border-color: rgb(var(--tv-chart-green-rgb) / calc(0.1 + var(--lj-i, 0.3) * 0.2));
+}
+.lj-cal-cell.is-loss {
+  background:
+    linear-gradient(
+      160deg,
+      rgb(var(--tv-chart-red-rgb) / calc(0.06 + var(--lj-i, 0.3) * 0.2)),
+      var(--tv-plate-1) 78%
+    );
+  border-color: rgb(var(--tv-chart-red-rgb) / calc(0.1 + var(--lj-i, 0.3) * 0.18));
+}
+.lj-cal-cell.is-flat,
+.lj-cal-cell.is-masked {
+  background: rgba(255, 255, 255, 0.03);
+}
+.lj-cal-cell.is-today {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.lj-cal-cell.is-best {
+  background: linear-gradient(155deg, #f4fbf7 0%, #c9f2de 52%, #8fe3ba 100%);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #07150e;
+  box-shadow: 0 10px 24px -16px rgb(var(--tv-chart-green-rgb) / 0.7);
+}
+.lj-cal-date {
+  font-family: var(--font-figure);
+  font-size: 9.5px;
+  font-weight: 600;
+  color: var(--tv-text-muted);
+}
+.lj-cal-cell.is-best .lj-cal-date {
+  color: rgba(7, 21, 14, 0.62);
+}
+.lj-cal-value {
+  margin-top: auto;
+  font-family: var(--font-figure);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.lj-cal-cell.is-win .lj-cal-value {
+  color: var(--tv-chart-green);
+}
+.lj-cal-cell.is-loss .lj-cal-value {
+  color: var(--tv-chart-red);
+}
+.lj-cal-cell.is-best .lj-cal-value {
+  color: #07150e;
+}
+.lj-cal-meta {
+  font-size: 8.5px;
+  line-height: 1.3;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+}
+.lj-cal-cell.is-best .lj-cal-meta {
+  color: rgba(7, 21, 14, 0.66);
+}
+.lj-cal-bar {
+  width: 100%;
+  height: 2.5px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+.lj-cal-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.75);
+}
+.lj-cal-cell.is-best .lj-cal-bar {
+  background: rgba(7, 21, 14, 0.16);
+}
+.lj-cal-cell.is-best .lj-cal-bar > span {
+  background: #0f5b3b;
+}
+.lj-cal-nodata {
+  margin: auto;
+  font-family: var(--font-figure);
+  font-size: 12px;
+  color: var(--tv-text-muted);
+  opacity: 0.4;
+}
+.lj-cal-week {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 9px;
+  border: 1px solid var(--tv-border);
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+}
+.lj-cal-week-label {
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.lj-cal-week-value {
+  font-family: var(--font-figure);
+  font-size: 12px;
+  font-weight: 650;
+  color: var(--tv-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lj-cal-week.is-pos .lj-cal-week-value {
+  color: var(--tv-chart-green);
+}
+.lj-cal-week.is-neg .lj-cal-week-value {
+  color: var(--tv-chart-red);
+}
+.lj-cal-week-meta {
+  font-size: 8px;
+  line-height: 1.35;
+  color: var(--tv-text-muted);
+}
+.lj-cal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.lj-account {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lj-account-label {
+  font-size: 10px;
+  color: var(--tv-text-muted);
+}
+.lj-account-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  height: 30px;
+  padding: 0 9px;
+  border: 1px solid var(--tv-border);
+  border-radius: 9px;
+  background: var(--tv-plate-2);
+  font-family: var(--font-figure);
+  font-size: 11.5px;
+  color: var(--tv-text-muted);
+}
+.lj-account-input input {
+  width: 82px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--tv-text-primary);
+  font-family: var(--font-figure);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.lj-cal-foot-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-size: 10.5px;
+  color: var(--tv-text-muted);
+}
+.lj-cal-foot-stats b {
+  color: var(--tv-text-primary);
+  font-family: var(--font-figure);
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+/* ── Modale de détail du jour ─────────────────────────────────────────── */
+.tv-dialog.glass-strong.lj-day-modal {
+  padding: 18px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 20px;
+  background: var(--tv-plate-1);
+  box-shadow: 0 30px 80px -30px #000;
+}
+.lj-day-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.lj-day-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.lj-day-modal-title {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--tv-text-primary);
+}
+.lj-day-modal-pnl {
+  font-family: var(--font-figure);
+  font-size: 22px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+.lj-day-modal-meta {
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--tv-text-muted);
+}
+.lj-day-trades {
+  display: flex;
+  flex-direction: column;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.lj-day-trade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
+  text-align: left;
+  color: var(--tv-text-primary);
+}
+.lj-day-trade:last-child {
+  border-bottom: 0;
+}
+.lj-day-trade.is-clickable {
+  cursor: pointer;
+  border-radius: 10px;
+  transition: background-color 0.16s ease;
+}
+.lj-day-trade.is-clickable:hover {
+  background: rgba(255, 255, 255, 0.045);
+}
+.lj-day-trade-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.lj-day-trade-symbol {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.lj-day-trade-side {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 8.5px;
+  font-weight: 600;
+  color: var(--tv-text-secondary);
+}
+.lj-day-trade-side.is-short {
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--tv-text-muted);
+}
+.lj-day-trade-sub {
+  font-size: 10px;
+  color: var(--tv-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lj-day-trade-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.lj-day-trade-pnl {
+  font-family: var(--font-figure);
+  font-size: 12px;
+  font-weight: 650;
+}
+.lj-day-trade-r {
+  font-family: var(--font-figure);
+  font-size: 9px;
+  color: var(--tv-text-muted);
+}
+
+/* ── Graphiques ───────────────────────────────────────────────────────── */
+.lj-chart-frame {
+  height: 300px;
+  min-height: 0;
+}
+.lj-chart-skeleton {
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.lj-chart-tip {
+  padding: 8px 10px;
+  border: 1px solid var(--tv-border-strong);
+  border-radius: 12px;
+  background: var(--tv-plate-2);
+  box-shadow: var(--tv-elev-2);
+}
+.lj-chart-tip-date {
+  margin: 0 0 3px;
+  font-family: var(--font-figure);
+  font-size: 9.5px;
+  color: var(--tv-text-muted);
+}
+.lj-chart-tip-value {
+  margin: 0;
+  font-family: var(--font-figure);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--tv-text-primary);
+}
+.lj-dd-chart {
+  height: 190px;
+}
+
+/* ── Onboarding (Dashboard vide) ──────────────────────────────────────── */
+.lj-onboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 640px;
+  margin: 24px auto 0;
+  padding: 40px 24px;
+  border: 1px solid var(--tv-border);
+  border-radius: 24px;
+  background:
+    radial-gradient(60% 70% at 50% 0%, rgb(var(--tv-chart-green-rgb) / 0.07), transparent 70%),
+    var(--tv-plate-1);
+  text-align: center;
+}
+.lj-onboard-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--tv-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--tv-text-primary);
+}
+.lj-onboard-title {
+  margin: 4px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: var(--tv-text-primary);
+}
+.lj-onboard-body {
+  max-width: 46ch;
+  margin: 0 0 6px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--tv-text-muted);
+}
+.lj-onboard-link {
+  font-size: 11.5px;
+  color: var(--tv-text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.lj-onboard-link:hover {
+  color: var(--tv-text-primary);
+}
+.lj-onboard-preview {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--tv-border);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  text-align: left;
+  opacity: 0.78;
+}
+.lj-onboard-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--tv-text-muted);
+}
+.lj-onboard-line b {
+  font-family: var(--font-figure);
+  font-size: 15px;
+}
+.lj-onboard-bar {
+  height: 4px;
+  margin: 9px 0 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+.lj-onboard-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), var(--tv-text-primary));
+}
+.lj-onboard-preview p {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--tv-text-muted);
+}
+
+/* ── CTA Analytics (bas du Dashboard) ─────────────────────────────────── */
+.lj-analytics-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex: 1 1 280px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--tv-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgb(var(--tv-chart-green-rgb) / 0.08), transparent 60%),
+    var(--tv-plate-1);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+.lj-analytics-cta:hover {
+  border-color: var(--tv-border-strong);
+}
+.lj-analytics-cta-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.lj-analytics-cta-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tv-text-muted);
+}
+.lj-analytics-cta-title {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--tv-text-primary);
+}
+.lj-analytics-cta-sub {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--tv-text-muted);
+}
+.lj-analytics-cta-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--tv-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--tv-text-primary);
+}
+

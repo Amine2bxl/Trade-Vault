@@ -2,15 +2,17 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 import { Heading } from "./Typography";
 import { density } from "./tokens";
+import "./liquid-glass.css";
+import "./liquid-glass-pages.css";
 
 /**
- * Card — la primitive de surface. Depuis la refonte, les cinq variantes rendent
+ * Card - la primitive de surface. Depuis la refonte, les cinq variantes rendent
  * la MÊME matière (une plaque opaque + un liseré) : ce qui les distingue est la
  * VALEUR de la plaque, c'est-à-dire la profondeur.
  *
- *   glass / plain / solid → plaque 1 — une carte posée sur la page
- *   inset                 → plaque 2 — un bloc DANS une carte
- *   glass-strong          → plaque 2 + ombre — ce qui flotte (modale, menu)
+ *   glass / plain / solid → plaque 1 - une carte posée sur la page
+ *   inset                 → plaque 2 - un bloc DANS une carte
+ *   glass-strong          → plaque 2 + ombre - ce qui flotte (modale, menu)
  *
  * La matière est celle du calendrier : plate, opaque, délimitée d'un liseré.
  * `hover` est réservé à une carte cliquable ; un graphique ou un résumé

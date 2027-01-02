@@ -21,7 +21,7 @@ export interface StrategyModel {
   values: number[];
   /**
    * Les mêmes valeurs regroupées par SÉANCE (jour de New York de l'instant
-   * prouvé, sinon date du journal), dans l'ordre reçu — base du tirage par
+   * prouvé, sinon date du journal), dans l'ordre reçu - base du tirage par
    * blocs (mode C). Absent pour une hypothèse ou un fichier sans dates.
    */
   sessions?: number[][];
@@ -42,12 +42,12 @@ export interface StrategyConfig {
   drawdownType: DrawdownType;
   seed: number;
   /**
-   * Unité de tirage : `trade` (mode A, trades indépendants — défaut) ou
+   * Unité de tirage : `trade` (mode A, trades indépendants - défaut) ou
    * `session` (mode C, séances entières : la dépendance au sein d'une journée
    * est conservée, l'échantillon effectif devient le nombre de séances).
    */
   sampling?: "trade" | "session";
-  /** Stress (mode B) : part retirée à chaque gain, 0–0,5. Une hypothèse, pas une prévision. */
+  /** Stress (mode B) : part retirée à chaque gain, 0-0,5. Une hypothèse, pas une prévision. */
   winHaircut?: number;
 }
 export interface ProjectionBand {
@@ -94,7 +94,7 @@ export interface StrategyProjection {
   effectiveSample: number;
   /**
    * `closed_trade` quand le drawdown suiveur est calculé sur les soldes après
-   * chaque trade clôturé — une approximation plus clémente qu'une règle de
+   * chaque trade clôturé - une approximation plus clémente qu'une règle de
    * firme fondée sur le plus haut latent. `null` sinon.
    */
   trailingBasis: "closed_trade" | null;
@@ -437,7 +437,7 @@ export function projectStrategy(
     objectivePaths[offset] = c.balance;
     stops[run] = steps;
     // Mode C : une séance tirée est jouée en entier, dans son ordre, puis la
-    // journée est close — la fréquence journalière est celle de l'historique.
+    // journée est close - la fréquence journalière est celle de l'historique.
     let block: number[] = [];
     let blockAt = 0;
     for (let step = 1; step <= steps; step++) {

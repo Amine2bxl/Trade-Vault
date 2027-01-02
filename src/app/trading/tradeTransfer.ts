@@ -1,11 +1,11 @@
 /**
- * Transfert de trades entre comptes — module PUR.
+ * Transfert de trades entre comptes - module PUR.
  *
  * ── LE BESOIN ──────────────────────────────────────────────────────────────
  * Le trader a un COMPTE PRINCIPAL (sa référence, souvent 50 000 $) et des
  * sous-comptes : un nouveau 25k acheté après un compte sauté, une éval qui
  * repart de zéro. Il trade sur le sous-compte, puis veut un jour reverser
- * tout ou partie de ce travail dans son compte de référence — ou l'inverse —
+ * tout ou partie de ce travail dans son compte de référence - ou l'inverse -
  * sans rien perdre : setups, confluences, erreurs, notes, captures,
  * intention et réflexion.
  *
@@ -20,7 +20,7 @@
  * Un trade pris sur 25k et reversé dans un 50k doit-il valoir le double ? Le
  * trader choisit. Par défaut, le facteur est le rapport des capitaux (50k /
  * 25k = ×2) : c'est la même règle que le recalibrage
- * (`accountCalibration.ts`), et la même conversion — `convertTrade` — qui ne
+ * (`accountCalibration.ts`), et la même conversion - `convertTrade` - qui ne
  * touche QUE l'argent (P&L, risque, MAE/MFE, slippage, frais). Le R multiple,
  * les prix, la quantité et tout le comportemental restent tels quels.
  */
@@ -122,7 +122,7 @@ export function planTransfer(
       accountId: opts.targetAccountId,
       copiedFrom: t.id,
       // Provenance : une copie. Le reste (source du risque, instants, clé
-      // d'import — unique PAR compte) voyage avec elle depuis l'original.
+      // d'import - unique PAR compte) voyage avec elle depuis l'original.
       source: "copy",
       // Une copie n'est pas un import broker : elle ne doit ni rouvrir le
       // formulaire de relecture, ni entrer en conflit avec la clé de
@@ -176,7 +176,7 @@ export function summarizeTransfer(
 
 /** Le chemin Storage d'une capture copiée : même dossier utilisateur, nom
  *  neuf, même extension. Une copie ne doit JAMAIS partager le fichier de son
- *  original — supprimer l'un effacerait l'image de l'autre. */
+ *  original - supprimer l'un effacerait l'image de l'autre. */
 export function copiedScreenshotPath(userId: string, original: string, nonce: string): string {
   const ext = /\.([a-z0-9]{2,5})$/i.exec(original)?.[1] ?? "png";
   return `${userId}/${nonce}.${ext.toLowerCase()}`;

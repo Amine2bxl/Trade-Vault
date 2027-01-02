@@ -1,4 +1,4 @@
--- Expériences de progression (lot 4) — `20261030200000_progress_experiments.sql`.
+-- Expériences de progression (lot 4) - `20261030200000_progress_experiments.sql`.
 -- En rôle `authenticated` : isolation A/B, protocole figé, clôture définitive.
 
 insert into auth.users (id, email) values
@@ -69,4 +69,4 @@ begin
   end;
 end $$;
 
-\echo 'PROGRESS EXPERIMENTS OK — isolation, protocole figé, clôture définitive'
+\echo 'PROGRESS EXPERIMENTS OK - isolation, protocole figé, clôture définitive'

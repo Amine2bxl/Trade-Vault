@@ -1,7 +1,7 @@
 import type { Lang } from "./translations";
 
 /**
- * LA LOCALE D'AFFICHAGE — une seule définition.
+ * LA LOCALE D'AFFICHAGE - une seule définition.
  *
  * La même table `Lang → BCP-47` était recopiée dans sept fichiers (calendrier,
  * analytics, rapports, détail de trade, actualités…). Sept copies d'un même
@@ -9,8 +9,8 @@ import type { Lang } from "./translations";
  * langue pour que la moitié du produit date en anglais et l'autre non.
  *
  * `Intl` sait se rabattre tout seul sur une locale voisine ; ce que la table
- * apporte, c'est le PAYS — « pt-PT » et non « pt-BR », « en-US » et non
- * « en-GB » —, qui décide de l'ordre jour/mois et du premier jour de semaine.
+ * apporte, c'est le PAYS - « pt-PT » et non « pt-BR », « en-US » et non
+ * « en-GB » -, qui décide de l'ordre jour/mois et du premier jour de semaine.
  */
 const TABLE: Record<string, string> = {
   en: "en-US",

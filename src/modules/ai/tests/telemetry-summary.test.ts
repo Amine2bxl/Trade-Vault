@@ -2,11 +2,11 @@ import { describe, it, expect } from "bun:test";
 import { summarizeRuns, percentile, type AgentRunRow } from "../runtime/telemetry-summary";
 
 /**
- * Agrégation de télémétrie — non-régression.
+ * Agrégation de télémétrie - non-régression.
  *
  * Ces chiffres serviront à trancher des arbitrages (quel modèle, quel budget
  * de tokens, quel coût acceptable). Un agrégat faux oriente des décisions
- * produit pendant des mois sans que personne ne s'en aperçoive — c'est le type
+ * produit pendant des mois sans que personne ne s'en aperçoive - c'est le type
  * de bug le plus coûteux et le moins visible.
  */
 
@@ -30,13 +30,13 @@ describe("percentile", () => {
 
   it("p95 remonte la queue haute", () => {
     // Rang le plus proche : sur 100 valeurs, le p95 est la 95e triée (indice
-    // 94). Avec 10 appels lents, la queue commence à l'indice 90 — le p95 les
+    // 94). Avec 10 appels lents, la queue commence à l'indice 90 - le p95 les
     // attrape donc bien.
     const values = [...Array(90).fill(100), ...Array(10).fill(5000)];
     expect(percentile(values, 95)).toBe(5000);
   });
 
-  it("un outlier UNIQUE sur 20 appels n'est PAS le p95 — il est le maximum", () => {
+  it("un outlier UNIQUE sur 20 appels n'est PAS le p95 - il est le maximum", () => {
     // Verrouille la sémantique : le p95 décrit ce que vit le trader mal servi
     // de façon RÉCURRENTE, pas un incident isolé. Confondre les deux ferait
     // conclure à une régression à chaque timeout unique.
@@ -68,7 +68,7 @@ describe("summarizeRuns", () => {
     expect(s.degradedPct).toBe(75);
   });
 
-  it("EXCLUT les latences absentes — sinon la médiane serait maquillée", () => {
+  it("EXCLUT les latences absentes - sinon la médiane serait maquillée", () => {
     // Un repli immédiat n'a pas mis 0 ms. Le compter tirerait la médiane vers
     // le bas et ferait croire à des performances qui n'existent pas.
     const rows = [
@@ -108,7 +108,7 @@ describe("summarizeRuns", () => {
   });
 
   it("nomme explicitement les appels SANS modèle au lieu de les masquer", () => {
-    // Un appel sans modèle n'a jamais atteint de provider — c'est une
+    // Un appel sans modèle n'a jamais atteint de provider - c'est une
     // information, pas un vide à cacher.
     const s = summarizeRuns([run({ model: null, status: "fallback", latency_ms: null })]);
     expect(s.byModel[0].model).toBe("(aucun)");

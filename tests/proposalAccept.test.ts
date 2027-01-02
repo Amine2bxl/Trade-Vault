@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 /**
  * Le chemin d'acceptation est un `createServerFn` : l'exécuter ici demanderait
  * un runtime TanStack Start et une base. Ce que ce test protège, ce sont les
- * INVARIANTS du fichier — ceux dont la violation ne casserait aucun autre test
+ * INVARIANTS du fichier - ceux dont la violation ne casserait aucun autre test
  * et passerait inaperçue en revue.
  *
  * Ce n'est pas un test d'intégration et il ne prétend pas l'être : les
@@ -69,7 +69,7 @@ test("unsupported action types return null rather than pretending to create", ()
 
 test("the accept path is the only place that writes user objects", () => {
   // L'INVARIANT est : ce fichier n'écrit que dans la proposition elle-même
-  // (`agent_proposals`) et dans le profil, via `applyAction` — jamais ailleurs.
+  // (`agent_proposals`) et dans le profil, via `applyAction` - jamais ailleurs.
   //
   // Il était exprimé par un COMPTE d'appels à `.update(`, ce qui le rendait
   // faux pour la mauvaise raison : rendre l'acceptation atomique a ajouté deux
@@ -81,7 +81,7 @@ test("the accept path is the only place that writes user objects", () => {
 });
 
 test("accepting a proposal is a compare-and-swap, not a read-then-write", () => {
-  // Sans cela, deux clics — ou le même écran ouvert sur deux appareils —
+  // Sans cela, deux clics - ou le même écran ouvert sur deux appareils -
   // créaient DEUX règles de trading pour une seule proposition.
   const accept = SOURCE.slice(SOURCE.indexOf("export const acceptProposal"));
   const claim = accept.indexOf('.eq("status", "pending")');

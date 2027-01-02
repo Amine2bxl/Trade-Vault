@@ -17,7 +17,7 @@ const QTY_EPS = 1e-9;
 export interface PositionFigures {
   /** Taille encore ouverte après la dernière exécution. */
   openQuantity: number;
-  /** Plus grande taille atteinte — la « taille » du trade au journal. */
+  /** Plus grande taille atteinte - la « taille » du trade au journal. */
   maxQuantity: number;
   entryQuantity: number;
   exitQuantity: number;
@@ -34,7 +34,7 @@ export interface PositionFigures {
 }
 
 /**
- * Les grandeurs d'une position, DÉDUITES de ses exécutions — jamais lues dans
+ * Les grandeurs d'une position, DÉDUITES de ses exécutions - jamais lues dans
  * un champ que l'adaptateur aurait pu calculer à sa façon.
  */
 export function positionFigures(
@@ -122,7 +122,7 @@ const price = (v: unknown) => num(v, 1e-9, 1e7);
 const money = (v: unknown) => num(v, -1e9, 1e9);
 
 /**
- * VALIDE un relevé reçu d'un client — frontière de confiance du serveur, et
+ * VALIDE un relevé reçu d'un client - frontière de confiance du serveur, et
  * premier filtre de l'extension (un relevé invalide n'entre pas dans sa file).
  *
  * Refuse plutôt que corrige : une quantité négative, un retournement non

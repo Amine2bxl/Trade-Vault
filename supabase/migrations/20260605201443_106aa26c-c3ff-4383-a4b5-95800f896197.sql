@@ -1,6 +1,6 @@
 -- Idempotence (voir 20260607165855) : ces politiques sont recréées par une
--- migration ultérieure. Un rejeu complet — c'est-à-dire toute branche de
--- preview — échouait sur « policy already exists ».
+-- migration ultérieure. Un rejeu complet - c'est-à-dire toute branche de
+-- preview - échouait sur « policy already exists ».
 drop policy if exists "Users can view own screenshots" on storage.objects;
 create policy "Users can view own screenshots"
   on storage.objects for select to authenticated

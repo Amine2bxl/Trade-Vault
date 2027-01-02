@@ -5,11 +5,11 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { JARVIS_VOICE } from "@/modules/voice";
 
 /**
- * Text-to-speech — the OPTIONAL hosted half of Jarvis's voice.
+ * Text-to-speech - the OPTIONAL hosted half of Jarvis's voice.
  *
  * The product no longer depends on this: `modules/voice` speaks locally in the
  * browser, with no key, no vendor and no network. This function is a pure
- * upgrade path — when an ElevenLabs key is configured, every trader hears the
+ * upgrade path - when an ElevenLabs key is configured, every trader hears the
  * exact same neural voice on every OS instead of the closest local one.
  *
  * Two switches, both server-side, both fail-safe:
@@ -21,12 +21,12 @@ import { JARVIS_VOICE } from "@/modules/voice";
  * ── AUTHENTIFICATION ET QUOTA ───────────────────────────────────────────────
  * `ttsSpeak` n'avait AUCUN middleware. Une server function est un point
  * d'entrée HTTP : n'importe qui, sans compte, pouvait la boucler et brûler le
- * quota ElevenLabs — payé par nous — six cents caractères à la fois. Le
+ * quota ElevenLabs - payé par nous - six cents caractères à la fois. Le
  * limiteur d'IP de `server.ts` ne la couvrait pas non plus : il ne s'applique
  * qu'aux chemins `/api/`, et les server functions n'y sont pas.
  *
  * Deux barrières désormais : l'authentification, et un quota horaire par
- * compte compté en base (portée `tts`, distincte de celle du coach — griller
+ * compte compté en base (portée `tts`, distincte de celle du coach - griller
  * sa voix ne doit pas empêcher de poser une question).
  */
 
@@ -45,7 +45,7 @@ export const ttsCapabilities = createServerFn({ method: "GET" }).handler(async (
 }));
 
 const SpeakInput = z.object({
-  /** The line to speak. Always English — see the voice module. */
+  /** The line to speak. Always English - see the voice module. */
   text: z.string().min(1).max(600),
 });
 
@@ -82,7 +82,7 @@ export const ttsSpeak = createServerFn({ method: "POST" })
       });
       // BASE EN RETARD SUR LES MIGRATIONS. Tant que `consume_ai_quota_scoped`
       // n'existe pas en production (PGRST202), CHAQUE réplique échouait ici et
-      // Jarvis retombait sur la voix robot du navigateur — alors que la clé
+      // Jarvis retombait sur la voix robot du navigateur - alors que la clé
       // ElevenLabs était bien là. On compte sur le compteur horaire historique
       // (partagé avec le coach) plutôt que de perdre la voix : le quota reste
       // appliqué, et la portée `tts` reprend la main dès la migration passée.
@@ -121,7 +121,7 @@ export const ttsSpeak = createServerFn({ method: "POST" })
         return { available: false as const };
       }
       const buf = await res.arrayBuffer();
-      // Base64 data URL — small (64 kbps mono, one short line at a time) and
+      // Base64 data URL - small (64 kbps mono, one short line at a time) and
       // playable directly by an <audio> element with no extra storage.
       const b64 = Buffer.from(buf).toString("base64");
       return { available: true as const, audio: `data:audio/mpeg;base64,${b64}` };

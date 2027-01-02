@@ -1,4 +1,4 @@
--- HISTORIQUE DE MARCHÉ VÉRIFIÉ — la saisonnalité des actifs (page Saisonnalité).
+-- HISTORIQUE DE MARCHÉ VÉRIFIÉ - la saisonnalité des actifs (page Saisonnalité).
 --
 -- Additif. Données de MARCHÉ, pas d'utilisateur : lecture publique (comme
 -- `economic_events`), écriture réservée au rôle de service (cron

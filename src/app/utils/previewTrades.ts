@@ -6,8 +6,8 @@ import { localDateOf } from "@/shared/calendar-date";
  *
  * Une page premium floutée sur un compte vide ne montre rien : ni graphique,
  * ni chiffre, ni ce que l'outil sait faire. On ne s'abonne pas à un écran gris.
- * Ces trades donnent aux pages verrouillées de quoi se remplir — un historique
- * plausible de six mois, avec ses séries, ses erreurs et sa courbe — pour que
+ * Ces trades donnent aux pages verrouillées de quoi se remplir - un historique
+ * plausible de six mois, avec ses séries, ses erreurs et sa courbe - pour que
  * le trader voie EXACTEMENT ce qu'il achète.
  *
  * Deux garde-fous :
@@ -17,7 +17,7 @@ import { localDateOf } from "@/shared/calendar-date";
  *    le rendu d'une page verrouillée, ils ne peuvent pas polluer un compte.
  */
 
-/** PRNG déterministe (mulberry32) — pas de `Math.random`, pas de surprise. */
+/** PRNG déterministe (mulberry32) - pas de `Math.random`, pas de surprise. */
 function rng(seed: number): () => number {
   let a = seed >>> 0;
   return () => {
@@ -58,7 +58,7 @@ function drawR(r: () => number): number {
 }
 
 export interface PreviewOptions {
-  /** Nombre de trades générés (défaut 140 — six mois d'activité régulière). */
+  /** Nombre de trades générés (défaut 140 - six mois d'activité régulière). */
   count?: number;
   /** Graine du générateur. Changer la graine change l'historique montré. */
   seed?: number;
@@ -97,7 +97,7 @@ export function previewTrades({ count = 140, seed = 20260827 }: PreviewOptions =
     const end = new Date(2000, 0, 1, entryHour, entryMin + durationMin);
     const pad = (n: number) => String(n).padStart(2, "0");
 
-    // Les erreurs n'arrivent presque que sur les trades perdants — c'est ce qui
+    // Les erreurs n'arrivent presque que sur les trades perdants - c'est ce qui
     // rend la page « Erreurs » lisible plutôt que décorative.
     const mistakes =
       rMultiple < 0 && r() < 0.45 ? [MISTAKES[Math.floor(r() * MISTAKES.length)]] : [];
@@ -139,7 +139,7 @@ export function previewTrades({ count = 140, seed = 20260827 }: PreviewOptions =
  * Setups manqués de démonstration.
  *
  * La page « Setups manqués » ne lit pas les trades : sans jeu dédié, son
- * aperçu serait un état vide — l'écran le moins vendeur du produit.
+ * aperçu serait un état vide - l'écran le moins vendeur du produit.
  */
 export function previewMissed(fr: boolean): MissedOpportunity[] {
   const day = (back: number) => {

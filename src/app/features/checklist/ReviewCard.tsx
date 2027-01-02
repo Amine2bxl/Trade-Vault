@@ -26,7 +26,7 @@ import {
  * Le bilan confronte chaque trade au plan, pré-coche les écarts que les
  * données montrent déjà, et demande une phrase. Une fois clos, il se
  * transforme en entrée du journal en un clic : trade ou setup manqué, le
- * formulaire s'ouvre déjà rempli — l'encodage n'a plus d'excuse pour ne pas
+ * formulaire s'ouvre déjà rempli - l'encodage n'a plus d'excuse pour ne pas
  * se faire.
  */
 
@@ -37,7 +37,7 @@ const SESSION_VERDICT_KEYS: Record<SessionVerdict, TKey> = {
 
 /**
  * La séance jugée sur son exécution : ne pas trader, ou laisser passer un
- * setup sans revanche, est une bonne discipline — le P&L ne le montre jamais.
+ * setup sans revanche, est une bonne discipline - le P&L ne le montre jamais.
  */
 function SessionVerdictLine({ verdict }: { verdict: SessionVerdict | null }) {
   const { t } = useT();
@@ -60,7 +60,7 @@ function SessionVerdictLine({ verdict }: { verdict: SessionVerdict | null }) {
 interface ReviewProps {
   day: SessionDay;
   facts: DayFacts;
-  /** Verdict d'exécution de la séance — séparé du P&L ; `null` hors bilan. */
+  /** Verdict d'exécution de la séance - séparé du P&L ; `null` hors bilan. */
   verdict: SessionVerdict | null;
   act: (a: DayAction) => SessionDay;
   /** Écarts que les données montrent déjà, proposés au « non ». */
@@ -104,7 +104,7 @@ export function ReviewCard({ day, facts, verdict, act, observed, onClose }: Revi
             {day.planChanges.map((c, i) => (
               <li key={i} className="text-xs text-slate-300">
                 <span className="tv-figure tv-figure-secondary mr-2 text-slate-500">{c.at}</span>
-                {c.reason ? t("chk.quoted").replace("{text}", c.reason) : "—"}
+                {c.reason ? t("chk.quoted").replace("{text}", c.reason) : "-"}
               </li>
             ))}
           </ul>
@@ -233,7 +233,7 @@ export function ClosedCard({
     <Card
       variant="glass"
       pad="default"
-      className="dash-arrive space-y-4"
+      className="dash-arrive space-y-3"
       style={{ "--d": "0.08s" } as CSSProperties}
     >
       <div className="flex items-center gap-2.5">
@@ -268,9 +268,6 @@ export function ClosedCard({
       )}
       <section className="space-y-2.5">
         <SectionLabel>{t("chk.encodeTitle")}</SectionLabel>
-        <p className="tv-prose text-slate-400">
-          {hasTrades ? t("chk.encodeHintTrades") : t("chk.encodeHint")}
-        </p>
         {/* Le trade est déjà au journal (saisi, ou importé du broker) : on
             lui AJOUTE le bilan. En créer un second fausserait toutes les
             statistiques du jour. */}
@@ -309,7 +306,6 @@ export function ClosedCard({
           ses questions, on les ajuste, on les essaie à blanc. */}
       <section className="space-y-2.5 border-t border-[var(--tv-border)] pt-4">
         <SectionLabel>{t("chk.nextSession")}</SectionLabel>
-        <p className="tv-prose text-slate-500">{t("chk.tomorrow")}</p>
         <GatePreview questions={questions} onCustomize={onCustomize} hideList={trying}>
           {questions.length > 0 && (
             <EntryGate

@@ -1,4 +1,6 @@
-import { Suspense, lazy, useState, type ReactNode } from "react";
+import { fill } from "@/shared/plural";
+import { Suspense, useState, type ReactNode } from "react";
+import { lazyPage } from "@/shared/lazy-page";
 import {
   Crown,
   Lock,
@@ -24,7 +26,7 @@ import { formatMoney, useCurrency } from "@/shared/currency";
 import RecalibrateAccountModal from "./RecalibrateAccountModal";
 
 // Chargée à la demande, comme depuis la feuille des comptes.
-const TransferTradesModal = lazy(() => import("@/app/shell/TransferTradesModal"));
+const TransferTradesModal = lazyPage(() => import("@/app/shell/TransferTradesModal"));
 
 /** Liste unique : identité et capital visibles, compte actif explicite,
  * actions ponctuelles dans le menu du compte. Les modales et droits existants
@@ -59,10 +61,8 @@ export default function AccountsManager({ trades }: { trades: Trade[] }) {
 
   const count =
     Number.isFinite(accountLimit) && accounts.length <= accountLimit
-      ? t("account.limitCount")
-          .replace("{n}", String(accounts.length))
-          .replace("{max}", String(accountLimit))
-      : t("account.count").replace("{n}", String(accounts.length));
+      ? fill(t("account.limitCount"), { n: accounts.length, max: accountLimit })
+      : fill(t("account.count"), { n: accounts.length });
 
   return (
     <div className="tv-accounts space-y-3">

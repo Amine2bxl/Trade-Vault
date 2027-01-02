@@ -1,16 +1,17 @@
 /**
- * Coded notification rules — Jarvis "thinks" locally, without any AI call.
+ * Coded notification rules - Jarvis "thinks" locally, without any AI call.
  *
  * A deterministic rule engine turns the trader's real data into short,
  * contextualized notifications written in Jarvis's voice. Zero tokens, zero
  * network, fully personalized. Categories covered: Risk, Activité, Jarvis
- * (revue hebdo) — Discipline is already handled by the live discipline events
+ * (revue hebdo) - Discipline is already handled by the live discipline events
  * (DISCIPLINE_WARNING / LIMIT / SUCCESS in the engine).
  *
  * Every rule returns a STABLE key so the runner can fire it once per day
- * (dedup in localStorage) — no inbox spam.
+ * (dedup in localStorage) - no inbox spam.
  */
 
+import { enCount, frCount } from "@/shared/plural";
 import type { NotificationInput } from "./types";
 import { localDateOf, todayLocalDate } from "@/shared/calendar-date";
 import type { CalendarEvent } from "../economic-calendar/types";
@@ -55,13 +56,13 @@ export interface RuleContext {
   economicEvents?: CalendarEvent[];
   /**
    * Les devises que le trader trade vraiment (`domain/instrumentCurrency`).
-   * Absent : aucune alerte économique n'est filtrée — appel neutre.
+   * Absent : aucune alerte économique n'est filtrée - appel neutre.
    */
   economicFocus?: FocusDevises;
 }
 
 /**
- * Seuils d'émission — délibérément HAUTS.
+ * Seuils d'émission - délibérément HAUTS.
  *
  * Une observation notifiée tous les jours devient du bruit, et un canal
  * bruyant se fait désactiver : on perd alors le canal ENTIER, y compris les
@@ -83,8 +84,8 @@ export interface CodedRule {
    *
    * Le journal de déduplication est remis à zéro chaque jour, et les clés des
    * deux règles `error` portaient la DATE (`…:${today}`). Conséquence : une
-   * condition qui DURE — trois pertes d'affilée, une erreur répétée dans les
-   * quinze derniers trades — repartait à chaque nouvelle journée. Le trader
+   * condition qui DURE - trois pertes d'affilée, une erreur répétée dans les
+   * quinze derniers trades - repartait à chaque nouvelle journée. Le trader
    * recevait donc le même popup interrompant à chaque connexion, parfois
    * pendant des semaines, pour un fait qui n'avait pas bougé. Le popup a
    * cessé de vouloir dire « regarde ça » pour devenir « bonjour ».
@@ -137,14 +138,14 @@ function jarvis(partial: NotificationInput): NotificationInput {
 }
 
 /**
- * Pure evaluation — given the trader's data, which notifications SHOULD exist
+ * Pure evaluation - given the trader's data, which notifications SHOULD exist
  * today? Returns stable keys + fully-formed inputs. No side effects.
  */
 export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
   const fr = isFr();
   const rules: CodedRule[] = [];
 
-  /* ── ÉCONOMIE — la seule alerte DATÉE du produit ────────────────────────
+  /* ── ÉCONOMIE - la seule alerte DATÉE du produit ────────────────────────
      Elle passe en tête parce qu'elle est la seule à avoir une heure limite :
      une fuite dans le journal se lira aussi bien demain, une publication à
      fort impact dans une heure, non. Voir `economic.ts` pour ce qui
@@ -156,7 +157,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
   const sorted = [...ctx.trades].sort((a, b) => b.date.localeCompare(a.date));
   /* LA CADENCE D'UNE OBSERVATION DURABLE EST LA SEMAINE, PAS LE JOUR.
      Les clés portaient `today` : la même fuite, la même règle qui échappe,
-     le même progrès revenaient CHAQUE jour, mot pour mot — le bruit qui
+     le même progrès revenaient CHAQUE jour, mot pour mot - le bruit qui
      gonflait la boîte et le compteur. Une observation qui ne change pas se
      rappelle au plus une fois par semaine ; si son sujet change (une autre
      erreur devient la plus coûteuse), la clé change et elle part aussitôt. */
@@ -168,10 +169,10 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
   );
   const semaine = localDateOf(lundi);
 
-  // ── RISK — série de pertes (3 consécutives) ─────────────────────────────
+  // ── RISK - série de pertes (3 consécutives) ─────────────────────────────
   // « Consécutives » se lit dans l'ordre des CLÔTURES, pas des dates seules :
   // deux trades d'une même journée gardaient l'ordre de chargement. La série
-  // n'est retenue que si elle est certaine — toutes les journées concernées
+  // n'est retenue que si elle est certaine - toutes les journées concernées
   // ne contiennent que des pertes, ou leur ordre de clôture est prouvé.
   const withClock = (t: RuleContext["trades"][number]) => ({
     date: t.date,
@@ -205,11 +206,11 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         kind: "risk_loss_streak",
         title: fr ? "Série de pertes détectée" : "Losing streak detected",
         // Un constat, pas un diagnostic : trois pertes ne prouvent ni « tilt »
-        // ni sur-trading — elles justifient une pause pour relire.
+        // ni sur-trading - elles justifient une pause pour relire.
         body: fr
           ? `${streak} pertes consécutives. Bon moment pour faire une pause et relire ces trades avant le suivant.`
           : `${streak} consecutive losses. A good moment to pause and review them before the next trade.`,
-        /* `error`, PAS `warning` — et c'est la seule règle qui l'obtienne.
+        /* `error`, PAS `warning` - et c'est la seule règle qui l'obtienne.
            Trois pertes d'affilée est le seul moment où le produit doit
            INTERROMPRE : c'est là qu'un compte se perd, et un toast de trois
            secondes ne suffit pas. La sévérité `error` ouvre le popup de
@@ -231,7 +232,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── RISK — la fuite la plus coûteuse ────────────────────────────────────
+  // ── RISK - la fuite la plus coûteuse ────────────────────────────────────
   const worst = Object.entries(ctx.stats.mistakeStats ?? {})
     .map(([name, v]) => ({ name, ...v }))
     .filter((m) => m.totalPnl < 0)
@@ -244,10 +245,12 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         // Le P&L des trades ÉTIQUETÉS, pas un coût causal : ces trades auraient
         // pu perdre sans l'erreur, et un trade multi-tags apparaît sous chaque
         // étiquette. « t'a coûté X » transformait une association en cause.
-        title: fr ? "L'erreur aux trades les plus déficitaires" : "Mistake on your weakest trades",
+        title: fr
+          ? "L'erreur de tes trades les plus perdants"
+          : "The mistake behind your worst trades",
         body: fr
-          ? `Trades marqués « ${worst.name} » : ${formatMoney(Math.round(worst.totalPnl), { signed: true })} de P&L sur ${worst.count} trade(s). Une association observée, pas un coût démontré.`
-          : `Trades tagged "${worst.name}": ${formatMoney(Math.round(worst.totalPnl), { signed: true })} P&L across ${worst.count} trade(s). An observed association, not a proven cost.`,
+          ? `Trades marqués « ${worst.name} » : ${formatMoney(Math.round(worst.totalPnl), { signed: true })} de P&L sur ${frCount(worst.count, "trade", "trades")}. Une association observée, pas un coût démontré.`
+          : `Trades tagged "${worst.name}": ${formatMoney(Math.round(worst.totalPnl), { signed: true })} P&L across ${enCount(worst.count, "trade", "trades")}. An observed association, not a proven cost.`,
         severity: "warning",
         url: "/mistakes",
         category: "risk",
@@ -263,9 +266,9 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── RISK — un pattern d'erreur QUI SE RÉPÈTE (à ne plus refaire) ───────
+  // ── RISK - un pattern d'erreur QUI SE RÉPÈTE (à ne plus refaire) ───────
   // « Erreur ultime » : la même erreur revient au moins trois fois sur les
-  // quinze derniers trades. C'est plus précis que la fuite cumulée — ça isole
+  // quinze derniers trades. C'est plus précis que la fuite cumulée - ça isole
   // une HABITUDE en train de se répéter, ici et maintenant, et la seule bonne
   // réponse est « il faut agir ». Sévérité `error` : elle ouvre le popup.
   const motive = [...sorted.slice(0, 15).reverse()]; // 15 plus récents, en ordre
@@ -276,7 +279,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     .filter(([, n]) => n >= 3)
     .sort((a, b) => b[1] - a[1])
     .map(([name, n]) => ({ name, n }))[0];
-  // La date de la DERNIÈRE fois où cette erreur a été commise — c'est elle qui
+  // La date de la DERNIÈRE fois où cette erreur a été commise - c'est elle qui
   // identifie l'événement. Tant que le trader ne la refait pas, la clé ne
   // bouge pas et le popup reste fermé ; il la refait, la clé change, l'alerte
   // repart. C'est exactement le moment où elle sert à quelque chose.
@@ -311,7 +314,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── ACTIVITÉ — aucune session depuis 5 jours ────────────────────────────
+  // ── ACTIVITÉ - aucune session depuis 5 jours ────────────────────────────
   const last = sorted[0]?.date;
   if (last && daysAgo(last) >= 5) {
     rules.push({
@@ -321,7 +324,9 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
       key: `activity_lull:${last}`,
       input: jarvis({
         kind: "activity_lull",
-        title: fr ? "Cinq jours sans session" : "Five days without a session",
+        title: fr
+          ? `${daysAgo(last)} jours sans session`
+          : `${daysAgo(last)} days without a session`,
         body: fr
           ? "Une pause est saine, mais ta discipline se construit à la fréquence. Reprends avec un mini-objectif."
           : "Breaks are healthy, but discipline compounds with frequency. Resume with a mini-goal.",
@@ -340,7 +345,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── JARVIS — revue hebdomadaire (le lundi) ──────────────────────────────
+  // ── JARVIS - revue hebdomadaire (le lundi) ──────────────────────────────
   const week = new Date();
   const monday = new Date(week);
   monday.setDate(week.getDate() - ((week.getDay() + 6) % 7));
@@ -351,8 +356,8 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         kind: "weekly_review",
         title: fr ? "Ta revue de la semaine" : "Your weekly review",
         body: fr
-          ? `${ctx.stats.tradeCount} trades, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% gagnés, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} au total.`
-          : `${ctx.stats.tradeCount} trades, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% win rate, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} net.`,
+          ? `${frCount(ctx.stats.tradeCount, "trade", "trades")}, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% gagnés, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} au total.`
+          : `${enCount(ctx.stats.tradeCount, "trade", "trades")}, ${Math.round((ctx.stats.winRate ?? 0) * 100)}% win rate, ${formatMoney(Math.round(ctx.stats.totalPnl), { signed: true })} net.`,
         severity: "info",
         url: "/reports",
         category: "jarvis",
@@ -367,10 +372,10 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── JARVIS — bilan de la dernière journée TRADÉE (une fois / jour) ──────
+  // ── JARVIS - bilan de la dernière journée TRADÉE (une fois / jour) ──────
   // La revue de fin de journée (Step 6C). Ne se déclenche que pour une journée
   // TERMINÉE (≥1 jour) : on ne commente pas une journée encore en cours. Une
-  // seule priorité citée — jamais une liste de conseils.
+  // seule priorité citée - jamais une liste de conseils.
   if (last && daysAgo(last) >= 1) {
     const dayTrades = ctx.trades.filter((t) => t.date === last);
     const dayPnl = dayTrades.reduce((s, t) => s + t.pnl, 0);
@@ -379,14 +384,21 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     const top = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
     const money = formatMoney(Math.round(dayPnl), { signed: true });
     const body = fr
-      ? `${dayTrades.length} trade(s), ${money}.${top ? ` Point à corriger : « ${top[0]} » (${top[1]}×).` : ""}`
-      : `${dayTrades.length} trade(s), ${money}.${top ? ` Fix this: "${top[0]}" (${top[1]}×).` : ""}`;
+      ? `${frCount(dayTrades.length, "trade", "trades")}, ${money}.${top ? ` Point à corriger : « ${top[0]} » (${top[1]}×).` : ""}`
+      : `${enCount(dayTrades.length, "trade", "trades")}, ${money}.${top ? ` Fix this: "${top[0]}" (${top[1]}×).` : ""}`;
     rules.push({
       once: true,
       key: `daily_review:${last}`,
       input: jarvis({
         kind: "daily_review",
-        title: fr ? "Ton bilan de la veille" : "Yesterday's review",
+        title:
+          daysAgo(last) === 1
+            ? fr
+              ? "Ton bilan de la veille"
+              : "Yesterday's review"
+            : fr
+              ? "Bilan de ta dernière journée"
+              : "Your last trading day",
         body,
         severity: dayPnl < 0 ? "warning" : "info",
         url: "/journal",
@@ -406,7 +418,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── PROGRÈS — une erreur RECULE nettement ──────────────────────────────
+  // ── PROGRÈS - une erreur RECULE nettement ──────────────────────────────
   // Le produit dit déjà les choses dures. Il doit aussi reconnaître un progrès
   // réel : c'est ce qui donne envie de continuer, et c'est chiffré, donc
   // crédible. On ne félicite JAMAIS sans preuve.
@@ -421,8 +433,8 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         kind: "pattern_detected",
         title: fr ? "Une de tes fuites recule" : "One of your leaks is receding",
         body: fr
-          ? `« ${improving.mistake} » : ${improving.previous} fois sur la période précédente, ${improving.recent} sur la récente — ${pct} % de moins.`
-          : `"${improving.mistake}": ${improving.previous} times last period, ${improving.recent} now — ${pct}% fewer.`,
+          ? `« ${improving.mistake} » : ${improving.previous} fois sur la période précédente, ${improving.recent} sur la récente - ${pct} % de moins.`
+          : `"${improving.mistake}": ${enCount(improving.previous, "time", "times")} last period, ${improving.recent} now - ${pct}% fewer.`,
         severity: "success",
         url: "/mistakes",
         category: "discipline",
@@ -439,10 +451,10 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── DISCIPLINE — une règle MAL tenue ───────────────────────────────────
+  // ── DISCIPLINE - une règle MAL tenue ───────────────────────────────────
   // La règle la moins tenue, et seulement si elle a été réellement éprouvée.
   // Sans le seuil d'échantillon, un seul écart sur deux trades déclencherait
-  // une alerte — le trader apprendrait à les ignorer.
+  // une alerte - le trader apprendrait à les ignorer.
   const slipping = (ctx.adherence ?? [])
     .filter((a) => a.ratePct < ADHERENCE_NOTIFY_PCT && a.applicable >= MIN_SAMPLE)
     .sort((a, b) => a.ratePct - b.ratePct)[0];
@@ -454,7 +466,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
         title: fr ? "Une règle t'échappe" : "A rule is slipping",
         body: fr
           ? `« ${slipping.text} » : tenue ${slipping.kept} fois sur ${slipping.applicable}.`
-          : `"${slipping.text}": kept ${slipping.kept} of ${slipping.applicable} times.`,
+          : `"${slipping.text}": kept ${slipping.kept} of ${enCount(slipping.applicable, "time", "times")}.`,
         severity: "warning",
         url: "/checklist",
         category: "discipline",
@@ -469,10 +481,10 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
     });
   }
 
-  // ── DISCIPLINE — règle(s) armée(s) : Jarvis veille ─────────────────────
+  // ── DISCIPLINE - règle(s) armée(s) : Jarvis veille ─────────────────────
   // Elle partait CHAQUE JOUR (« ta discipline est armée ») : une confirmation
   // d'état sans rien de nouveau, la notification la plus répétée de la boîte.
-  // Elle ne part plus que quand le nombre de règles armées CHANGE — le moment
+  // Elle ne part plus que quand le nombre de règles armées CHANGE - le moment
   // où la confirmation a un sens.
   if (ctx.rulesEnabled > 0) {
     rules.push({
@@ -503,7 +515,7 @@ export function evaluateNotificationRules(ctx: RuleContext): CodedRule[] {
 
 const LOG_KEY = "tv.notif.coded";
 /**
- * Le journal des règles qui INTERROMPENT — celui qui ne se vide pas à minuit.
+ * Le journal des règles qui INTERROMPENT - celui qui ne se vide pas à minuit.
  *
  * Borné : une clé par événement, et seules les plus récentes sont conservées.
  * Sans plafond, le stockage local d'un trader actif depuis deux ans finirait
@@ -525,7 +537,7 @@ function lireJournalUnique(): string[] {
 /** Le runner déduplique et livre via l'engine (persist → inbox).
  *
  *  DEUX JOURNAUX, parce qu'il y a deux natures de notification :
- *   • les ordinaires se rappellent une fois par JOUR — c'est une cadence ;
+ *   • les ordinaires se rappellent une fois par JOUR - c'est une cadence ;
  *   • celles qui ouvrent un popup se rappellent une fois par ÉVÉNEMENT, et
  *     l'événement ne se périme pas à minuit (voir `CodedRule.once`). */
 export async function dispatchCodedNotifications(

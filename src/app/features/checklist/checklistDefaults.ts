@@ -1,5 +1,5 @@
 /* ════════════════════════════════════════════════════════════════
-   Pre-Market Checklist — data model, default content (FR + EN) and
+   Pre-Market Checklist - data model, default content (FR + EN) and
    one-click templates. The page picks the default set matching the
    user's app language; everything stays fully editable afterwards.
    ════════════════════════════════════════════════════════════════ */
@@ -104,29 +104,29 @@ const FR: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
   ],
   motivs: [
     {
-      text: "Setup A+ complet — tous mes critères sont alignés, je suis le plan.",
+      text: "Setup A+ complet - tous mes critères sont alignés, je suis le plan.",
       ok: true,
       msg: "Motivation validée. C'est la seule raison acceptable d'entrer : le plan a parlé, tu exécutes. Rien d'autre.",
     },
     {
       text: "Le prix bouge fort, je ne veux pas rater le mouvement.",
       ok: false,
-      msg: "INTERFÉRENCE DÉTECTÉE — FOMO. Le mouvement que tu as « raté » n'était pas le tien. Le prochain setup A+ le sera. Ferme le chart 5 minutes.",
+      msg: "INTERFÉRENCE DÉTECTÉE - FOMO. Le mouvement que tu as « raté » n'était pas le tien. Le prochain setup A+ le sera. Ferme le chart 5 minutes.",
     },
     {
       text: "Je veux récupérer ma perte / finir positif aujourd'hui.",
       ok: false,
-      msg: "INTERFÉRENCE DÉTECTÉE — REVENGE TRADING. Le marché ne sait pas que tu as perdu. Tu ne récupères rien, tu recreuses. Journée terminée.",
+      msg: "INTERFÉRENCE DÉTECTÉE - REVENGE TRADING. Le marché ne sait pas que tu as perdu. Tu ne récupères rien, tu recreuses. Journée terminée.",
     },
     {
       text: "Je n'ai pas encore tradé aujourd'hui, il me faut un trade.",
       ok: false,
-      msg: "INTERFÉRENCE DÉTECTÉE — IMPATIENCE. Zéro trade est une position rentable. Ton edge n'a pas besoin de toi aujourd'hui si le setup n'existe pas.",
+      msg: "INTERFÉRENCE DÉTECTÉE - IMPATIENCE. Zéro trade est une position rentable. Ton edge n'a pas besoin de toi aujourd'hui si le setup n'existe pas.",
     },
     {
-      text: "Je le sens bien — intuition, feeling.",
+      text: "Je le sens bien - intuition, feeling.",
       ok: false,
-      msg: "INTERFÉRENCE DÉTECTÉE — INTUITION ÉMOTIONNELLE. Ton « feeling » est statistiquement ton pire conseiller. Les critères, rien que les critères.",
+      msg: "INTERFÉRENCE DÉTECTÉE - INTUITION ÉMOTIONNELLE. Ton « feeling » est statistiquement ton pire conseiller. Les critères, rien que les critères.",
     },
   ],
   fomo: [
@@ -136,7 +136,7 @@ const FR: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
     },
     {
       label: "Attentif",
-      msg: "Légère activation. Tu commences à t'intéresser à ce que le marché fait. Reste observateur. Ne te précipite pas — le setup n'est peut-être pas encore là.",
+      msg: "Légère activation. Tu commences à t'intéresser à ce que le marché fait. Reste observateur. Ne te précipite pas - le setup n'est peut-être pas encore là.",
     },
     {
       label: "Impatient",
@@ -185,7 +185,7 @@ const FR: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
     "Accepter de ne prendre aucun trade aujourd'hui si aucun setup A+ ne se présente.",
     "Attendre 2 minutes complètes après avoir identifié un setup avant d'agir.",
     "Ne pas regarder le PnL pendant le trade. Structure seulement.",
-    "Fermer le chart immédiatement après le trade du jour — gagné ou perdu.",
+    "Fermer le chart immédiatement après le trade du jour - gagné ou perdu.",
     "Verbaliser à voix haute la raison d'entrée avant de cliquer.",
     "Zéro chart avant l'heure de début. Préparation mentale d'abord.",
     "Noter ton état émotionnel avant ET après le trade.",
@@ -257,29 +257,29 @@ const EN: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
   ],
   motivs: [
     {
-      text: "Complete A+ setup — all my criteria are aligned, I follow the plan.",
+      text: "Complete A+ setup - all my criteria are aligned, I follow the plan.",
       ok: true,
       msg: "Motivation validated. This is the only acceptable reason to enter: the plan spoke, you execute. Nothing else.",
     },
     {
       text: "Price is moving fast, I don't want to miss the move.",
       ok: false,
-      msg: 'INTERFERENCE DETECTED — FOMO. The move you "missed" was not yours. The next A+ setup will be. Close the chart for 5 minutes.',
+      msg: 'INTERFERENCE DETECTED - FOMO. The move you "missed" was not yours. The next A+ setup will be. Close the chart for 5 minutes.',
     },
     {
       text: "I want to recover my loss / finish green today.",
       ok: false,
-      msg: "INTERFERENCE DETECTED — REVENGE TRADING. The market doesn't know you lost. You recover nothing, you dig deeper. Day over.",
+      msg: "INTERFERENCE DETECTED - REVENGE TRADING. The market doesn't know you lost. You recover nothing, you dig deeper. Day over.",
     },
     {
       text: "I haven't traded yet today, I need a trade.",
       ok: false,
-      msg: "INTERFERENCE DETECTED — IMPATIENCE. Zero trades is a profitable position. Your edge doesn't need you today if the setup doesn't exist.",
+      msg: "INTERFERENCE DETECTED - IMPATIENCE. Zero trades is a profitable position. Your edge doesn't need you today if the setup doesn't exist.",
     },
     {
-      text: "It feels right — intuition, gut feeling.",
+      text: "It feels right - intuition, gut feeling.",
       ok: false,
-      msg: 'INTERFERENCE DETECTED — EMOTIONAL INTUITION. Your "feeling" is statistically your worst advisor. Criteria, nothing but criteria.',
+      msg: 'INTERFERENCE DETECTED - EMOTIONAL INTUITION. Your "feeling" is statistically your worst advisor. Criteria, nothing but criteria.',
     },
   ],
   fomo: [
@@ -289,7 +289,7 @@ const EN: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
     },
     {
       label: "Focused",
-      msg: "Slight activation. You're starting to care about what the market does. Stay an observer. Don't rush — the setup may not be there yet.",
+      msg: "Slight activation. You're starting to care about what the market does. Stay an observer. Don't rush - the setup may not be there yet.",
     },
     {
       label: "Impatient",
@@ -338,7 +338,7 @@ const EN: Omit<ChkConfig, "startTime" | "timeZone" | "countdown"> = {
     "Accept taking zero trades today if no A+ setup shows up.",
     "Wait 2 full minutes after identifying a setup before acting.",
     "Don't look at PnL during the trade. Structure only.",
-    "Close the chart immediately after the trade of the day — win or lose.",
+    "Close the chart immediately after the trade of the day - win or lose.",
     "Say the entry reason out loud before clicking.",
     "Zero charts before the start time. Mental preparation first.",
     "Write down your emotional state before AND after the trade.",
@@ -392,7 +392,7 @@ export function defaultConfigFor(lang: string): ChkConfig {
 }
 
 /* ════════════════════════════════════════════════════════════════
-   Questions d'entrée — posées par la porte au moment d'entrer.
+   Questions d'entrée - posées par la porte au moment d'entrer.
 
    Les quatre questions « du plan » citent les valeurs écrites le matin via
    des variables ({bias}, {target}, {entry}, {inv}, {risk}, voir
@@ -413,7 +413,7 @@ export const GATE_TEMPLATES: readonly GateTemplateId[] = [
 
 const q = (title: string): ChkItem => ({ title, desc: "" });
 
-/** Les questions qui confrontent l'entrée au plan écrit — communes à tous les modèles. */
+/** Les questions qui confrontent l'entrée au plan écrit - communes à tous les modèles. */
 export function planQuestions(lang: string): ChkItem[] {
   return lang === "fr"
     ? [
@@ -482,7 +482,7 @@ export function templateItems(id: GateTemplateId, lang: string): ChkItem[] {
 /**
  * Critères de l'ancienne checklist que l'écran VÉRIFIE désormais lui-même
  * (fenêtre, pertes du jour) ou qui sont devenus des champs du plan (DoL).
- * Retirés à la migration — sur titre exact uniquement : un critère reformulé
+ * Retirés à la migration - sur titre exact uniquement : un critère reformulé
  * par le trader lui appartient et reste.
  */
 const AUTOMATED_TITLES = new Set([
@@ -506,7 +506,7 @@ export function migrateConfig(cfg: ChkConfig, lang: string): ChkConfig {
    Smart checklist generation.
 
    Instead of picking a fixed template, assemble a SHORT, bespoke list
-   from the trader's onboarding profile — so it reads as written for
+   from the trader's onboarding profile - so it reads as written for
    *them*, never as a generic template. Deterministic (zero AI, can't
    fail), capped at 6 high-impact items, ordered prep → setup → risk →
    mindset, deduped by title.
@@ -520,7 +520,7 @@ export interface ChkProfile {
   goal?: string | null; // consistency | prop_challenge | discipline | fulltime | side
   pain?: string | null; // emotions | consistency | overtrading | risk | journaling
   usesIct?: boolean | null;
-  /* LES CHIFFRES DE L'ONBOARDING — facultatifs.
+  /* LES CHIFFRES DE L'ONBOARDING - facultatifs.
      Sans eux, la liste reste générique (« Max 1 trade »). Avec eux, chaque
      consigne reprend les limites que le trader vient de fixer : une checklist
      qui dit « max 4 trades » quand ses règles disent 4, pas 1. */
@@ -571,11 +571,11 @@ export function generateChecklist(
   add(100, {
     fr: {
       title: "Heure de session atteinte",
-      desc: "Zéro entrée avant ce signal — même si le prix bouge. C'est la règle n°1.",
+      desc: "Zéro entrée avant ce signal - même si le prix bouge. C'est la règle n°1.",
     },
     en: {
       title: "Session start time reached",
-      desc: "No entry before this signal — even if price is moving. This is rule #1.",
+      desc: "No entry before this signal - even if price is moving. This is rule #1.",
     },
   });
 
@@ -623,7 +623,7 @@ export function generateChecklist(
       },
       en: {
         title: "No major news within 24h",
-        desc: "FOMC, NFP, CPI: calendar checked. Alert set — I can close the chart.",
+        desc: "FOMC, NFP, CPI: calendar checked. Alert set - I can close the chart.",
       },
     });
   }
@@ -672,11 +672,11 @@ export function generateChecklist(
     add(88, {
       fr: {
         title: `Perte max du jour connue : ${p.dailyLoss}`,
-        desc: "Si je l'atteins, la journée est finie — avant que la firme ne décide pour moi.",
+        desc: "Si je l'atteins, la journée est finie - avant que la firme ne décide pour moi.",
       },
       en: {
         title: `Daily loss limit known: ${p.dailyLoss}`,
-        desc: "If I hit it, the day is over — before the firm decides for me.",
+        desc: "If I hit it, the day is over - before the firm decides for me.",
       },
     });
   }
@@ -689,21 +689,21 @@ export function generateChecklist(
       n
         ? {
             fr: {
-              title: `Max ${n} trade${n > 1 ? "s" : ""} aujourd'hui — je compte`,
+              title: `Max ${n} trade${n > 1 ? "s" : ""} aujourd'hui - je compte`,
               desc: `Au-delà de ${n}, le chart se ferme. Zéro trade est une position gagnante.`,
             },
             en: {
-              title: `Max ${n} trade${n > 1 ? "s" : ""} today — I count them`,
+              title: `Max ${n} trade${n > 1 ? "s" : ""} today - I count them`,
               desc: `Past ${n}, the chart closes. Zero trades is a winning position.`,
             },
           }
         : {
             fr: {
-              title: "Max 1 trade — pas de loss déjà prise",
+              title: "Max 1 trade - pas de loss déjà prise",
               desc: "Une perte le matin = chart fermé, journée terminée. Zéro trade est une position gagnante.",
             },
             en: {
-              title: "Max 1 trade — no loss taken yet",
+              title: "Max 1 trade - no loss taken yet",
               desc: "A morning loss = chart closed, day over. Zero trades is a winning position.",
             },
           },

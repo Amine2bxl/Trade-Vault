@@ -1,7 +1,7 @@
 import { cn } from "@/shared/ui/cn";
 
 /**
- * La plaque d'attente — une place RÉSERVÉE, invisible.
+ * La plaque d'attente - une place RÉSERVÉE, invisible.
  *
  * Les squelettes de page ont été retirés le 2026-11-15 (« pas de chargement
  * squelette, des pages en un temps ») : `shell/PageTransition.tsx` porte

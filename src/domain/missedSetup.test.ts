@@ -3,6 +3,8 @@ import {
   countedR,
   hypotheticalR,
   MISSED_REASONS,
+  reasonFromText,
+  type MissedReason,
   suggestedClass,
   type MissedRecord,
 } from "./missedSetup";
@@ -47,5 +49,32 @@ describe("setups manqués", () => {
     expect(suggestedClass("daily_limit")).toBe("skipped");
     expect(suggestedClass("fear")).toBe("hesitation");
     expect(suggestedClass("no_confirmation")).toBe("invalid");
+  });
+});
+
+describe("la raison des anciennes lignes, lue dans leur texte", () => {
+  const CASES: [string, MissedReason][] = [
+    ["Hesitation", "hesitation"],
+    ["Hésitation", "hesitation"],
+    ["J'ai hésité trop longtemps", "hesitation"],
+    ["I was scared after two losses", "fear"],
+    ["Peur de perdre", "fear"],
+    ["No confirmation on M1", "no_confirmation"],
+    ["Hors session", "outside_window"],
+    ["Daily limit reached", "daily_limit"],
+    ["Stop trop large", "risk_constraint"],
+    ["Je ne l'ai pas vu", "not_recognized"],
+  ];
+  test("un mot explicite donne la raison", () => {
+    for (const [text, reason] of CASES)
+      expect([text, reasonFromText(text)]).toEqual([text, reason]);
+  });
+
+  test("dans le doute, rien n'est deviné", () => {
+    for (const text of ["", "   ", null, undefined, "Je dormais", "J'étais au travail"]) {
+      expect(reasonFromText(text)).toBeNull();
+    }
+    expect(reasonFromText("Pas de peur, juste absent")).toBeNull();
+    expect(reasonFromText("No hesitation this time")).toBeNull();
   });
 });

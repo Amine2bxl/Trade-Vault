@@ -5,6 +5,7 @@ import {
   provenanceFromRow,
 } from "@/domain/tradeProvenance";
 import { Trade } from "../types";
+import { normalizeAttachments } from "@/domain/trade";
 import { getActiveAccountId } from "./accounts";
 import { storagePathsOf, removeScreenshotFiles, uploadScreenshot } from "./storage";
 import { planLimitFromDbError } from "../utils/planLimits";
@@ -24,6 +25,7 @@ interface TradeRow {
   setup_quality: number;
   notes: string;
   screenshots: string[];
+  attachments?: unknown;
   entry_time: string;
   exit_time: string;
   confluences: string[];
@@ -42,7 +44,7 @@ interface TradeRow {
   external_id?: string | null;
   broker_account?: string | null;
   // Colonnes de la migration `data_integrity_provenance` (lot 1) : absentes
-  // tant qu'elle n'a pas tourné — `rowToTrade` les lit alors comme inconnues.
+  // tant qu'elle n'a pas tourné - `rowToTrade` les lit alors comme inconnues.
   source?: string | null;
   risk_source?: string | null;
   source_timezone?: string | null;
@@ -79,6 +81,7 @@ export function rowToTrade(r: TradeRow): Trade {
     setupQuality: r.setup_quality,
     notes: r.notes ?? "",
     screenshots: r.screenshots ?? [],
+    attachments: normalizeAttachments(r.attachments),
     entryTime: r.entry_time ?? "",
     exitTime: r.exit_time ?? "",
     confluences: r.confluences ?? [],
@@ -124,11 +127,19 @@ function tradeToRow(t: Trade, userId: string): TradeRow {
  * Faux dès qu'une écriture a prouvé que la base n'a pas encore les colonnes de
  * provenance (lot 1). Même prudence que les colonnes d'exécution : une
  * écriture qui nomme une colonne inexistante est refusée en entier ;
- * `writeTradeRows` retire alors ces colonnes et réessaie — le trade est
+ * `writeTradeRows` retire alors ces colonnes et réessaie - le trade est
  * enregistré, sa provenance simplement non persistée, jamais inventée plus
  * tard (`domain/tradeProvenance`).
  */
 let provenanceSupported = true;
+
+/** Faux dès qu'une écriture a prouvé que `trades.attachments` n'existe pas encore. */
+let attachmentsSupported = true;
+
+function isMissingAttachmentsColumn(error: unknown): boolean {
+  const text = JSON.stringify(error ?? "");
+  return /attachments/i.test(text) && /column|schema|does not exist|PGRST204/i.test(text);
+}
 
 /**
  * Écrit des lignes de trades ; en cas de colonne de provenance inconnue,
@@ -140,7 +151,12 @@ async function writeTradeRows(
   opts: { ignoreDuplicateImportKeys?: boolean } = {},
 ) {
   const attempt = () => {
-    const rows = trades.map((t) => tradeToRow(t, userId)) as never;
+    const rows = trades.map((t) => {
+      const row = tradeToRow(t, userId) as unknown as Record<string, unknown>;
+      if (!attachmentsSupported || !normalizeAttachments(t.attachments).length)
+        delete row.attachments;
+      return row as never;
+    });
     // La clé d'import est l'idempotence d'un import : deux onglets qui
     // importent le même fichier ne créent pas deux fois le même trade.
     return opts.ignoreDuplicateImportKeys && provenanceSupported
@@ -156,6 +172,13 @@ async function writeTradeRows(
     provenanceSupported = false;
     res = await attempt();
   }
+  // La colonne `attachments` (D-051) peut manquer avant sa migration : on
+  // réessaie sans elle plutôt que de refuser tout le trade.
+  if (res.error && attachmentsSupported && isMissingAttachmentsColumn(res.error)) {
+    console.warn("[trades] colonne attachments absente : écriture sans elle", res.error);
+    attachmentsSupported = false;
+    res = await attempt();
+  }
   return res;
 }
 
@@ -164,10 +187,10 @@ async function writeTradeRows(
  *
  * Une saisie manuelle n'en a aucune : ne pas les nommer du tout garde
  * l'écriture valable sur une base où la migration `broker_sync` n'a pas
- * encore tourné (PostgREST refuse une colonne inconnue — et l'application est
+ * encore tourné (PostgREST refuse une colonne inconnue - et l'application est
  * déployée AVANT ses migrations). Exception : `review_pending`, nommée dès que
  * l'état de relecture est connu (import broker ou CSV, enregistrement depuis
- * le formulaire) — la migration `broker_sync` est appliquée en production
+ * le formulaire) - la migration `broker_sync` est appliquée en production
  * (colonnes relevées en lecture seule le 28/10/2026), et l'omettre faisait
  * perdre l'état « à relire » des imports CSV.
  */
@@ -175,7 +198,7 @@ function executionColumns(t: Trade): Partial<TradeRow> {
   const row: Partial<TradeRow> = {};
   if (t.broker) {
     // Trade importé : son exécution est éditable dans le formulaire, et un
-    // champ VIDÉ doit s'écrire vide — omettre la colonne laissait l'upsert
+    // champ VIDÉ doit s'écrire vide - omettre la colonne laissait l'upsert
     // conserver l'ancienne valeur du broker.
     row.quantity = t.quantity ?? null;
     row.entry_price = t.entryPrice ?? null;
@@ -194,7 +217,7 @@ function executionColumns(t: Trade): Partial<TradeRow> {
   }
   // L'état « à relire » s'écrit pour TOUT import, pas seulement broker : un CSV
   // importé (`reviewPending: true`) repartait sans la colonne, donc relu à la
-  // relecture suivante de la base — sa qualité et sa confiance par défaut, son
+  // relecture suivante de la base - sa qualité et sa confiance par défaut, son
   // risque et ses heures non vérifiés redevenaient des observations. Un trade
   // enregistré depuis le formulaire porte `false` explicite : c'est l'avoir relu.
   if (t.broker || t.reviewPending !== undefined) row.review_pending = !!t.reviewPending;
@@ -218,7 +241,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
     // Écrire `getActiveAccountId()` sans condition était un bug de données :
     // à chaque MODIFICATION, le trade était réaffecté au compte sélectionné à
     // cet instant. Modifier une note sur un trade du compte « Prop » depuis le
-    // compte « Perso » le faisait disparaître du premier — et la migration des
+    // compte « Perso » le faisait disparaître du premier - et la migration des
     // captures d'écran, qui réécrit chaque trade concerné, pouvait déplacer un
     // lot entier d'un coup.
     account_id: t.accountId ?? getActiveAccountId() ?? null,
@@ -233,6 +256,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
     setup_quality: t.setupQuality,
     notes: t.notes,
     screenshots: t.screenshots,
+    attachments: normalizeAttachments(t.attachments),
     entry_time: t.entryTime,
     exit_time: t.exitTime,
     confluences: t.confluences,
@@ -247,7 +271,7 @@ function baseRow(t: Trade, userId: string): TradeRow {
 // ── Trades ──
 
 /**
- * `*` et NON une liste de colonnes — la leçon déjà apprise sur `accounts`
+ * `*` et NON une liste de colonnes - la leçon déjà apprise sur `accounts`
  * (voir `loadAccounts`) : nommer une colonne qui n'existe pas encore fait
  * échouer la requête ENTIÈRE, et le journal se vide. Les colonnes d'exécution
  * (`quantity`, `broker`…) arrivent par une migration qui tourne APRÈS le
@@ -259,7 +283,7 @@ const TRADE_COLS = "*";
 /**
  * Taille d'une page de lecture.
  *
- * PostgREST plafonne toute réponse à `db.max_rows` — 1 000 chez Supabase. On
+ * PostgREST plafonne toute réponse à `db.max_rows` - 1 000 chez Supabase. On
  * demande donc explicitement des pages de 1 000 et on les enchaîne, au lieu de
  * demander « tout » et de recevoir silencieusement les mille premiers.
  */
@@ -281,14 +305,14 @@ const READ_HARD_CAP = 50_000;
  * La requête n'avait aucune borne, et `limit`/`offset` n'étaient passés par
  * aucun appelant. Or une requête PostgREST sans borne n'est pas « sans
  * limite » : elle est tronquée à `db.max_rows` (1 000). Un trader avec plus de
- * mille trades voyait donc, SANS AUCUN SIGNAL, un historique amputé — et tout
+ * mille trades voyait donc, SANS AUCUN SIGNAL, un historique amputé - et tout
  * ce que le produit calcule dessus (win rate, expectancy, drawdown, edge par
  * session, Monte-Carlo) était faux, silencieusement, pour ses meilleurs
  * clients. Les pages s'enchaînent maintenant jusqu'à épuisement.
  *
  * Le produit a BESOIN de l'historique complet : chaque moteur statistique
  * raisonne sur l'ensemble. Paginer vers l'interface changerait les chiffres,
- * ce n'est donc pas ce qui est fait ici — on garantit seulement que « tout »
+ * ce n'est donc pas ce qui est fait ici - on garantit seulement que « tout »
  * veut bien dire tout.
  *
  * `accountId` est passé EXPLICITEMENT et non lu depuis l'état de module : voir
@@ -362,12 +386,21 @@ export async function importTrades(
   let failed = 0;
   // Vrai dès qu'une ligne a été refusée par la limite mensuelle de l'offre.
   // À distinguer d'un échec technique : ce n'est pas une panne, c'est le
-  // produit qui dit non — et l'interface doit proposer l'offre supérieure au
+  // produit qui dit non - et l'interface doit proposer l'offre supérieure au
   // lieu d'afficher « 490 trades ont échoué ».
   let planLimitReached = false;
+  // La limite gratuite se compte PAR MOIS de trade : un mois plein n'empêche
+  // pas les autres d'entrer. On saute ses lignes suivantes, sans requête.
+  const fullMonths = new Set<string>();
 
   for (let i = 0; i < trades.length; i += IMPORT_BATCH_SIZE) {
-    const batch = trades.slice(i, i + IMPORT_BATCH_SIZE);
+    const chunk = trades.slice(i, i + IMPORT_BATCH_SIZE);
+    const batch = chunk.filter((t) => !fullMonths.has(t.date.slice(0, 7)));
+    failed += chunk.length - batch.length;
+    if (batch.length === 0) {
+      onProgress?.(Math.min(i + chunk.length, trades.length), trades.length);
+      continue;
+    }
     const keyed = batch.some((t) => !!t.importKey);
     // `as never` (dans writeTradeRows) : les types générés ne connaissent pas
     // encore les colonnes d'exécution ni de provenance.
@@ -395,17 +428,13 @@ export async function importTrades(
         }
         failed++;
         const rowError = r.status === "fulfilled" ? r.value.error : r.reason;
-        if (planLimitFromDbError(rowError)) planLimitReached = true;
+        if (planLimitFromDbError(rowError)) {
+          planLimitReached = true;
+          fullMonths.add(batch[k].date.slice(0, 7));
+        }
       });
-      // Une fois la limite atteinte, les lots suivants échoueront tous : on
-      // arrête plutôt que de lancer des centaines de requêtes vouées au refus.
-      if (planLimitReached) {
-        failed += trades.length - (i + batch.length);
-        onProgress?.(trades.length, trades.length);
-        break;
-      }
     }
-    onProgress?.(Math.min(i + batch.length, trades.length), trades.length);
+    onProgress?.(Math.min(i + chunk.length, trades.length), trades.length);
   }
   return { saved, failed, planLimitReached };
 }
@@ -413,12 +442,17 @@ export async function importTrades(
 export async function deleteTrade(userId: string, id: string): Promise<void> {
   const { data } = await supabase
     .from("trades")
-    .select("screenshots")
+    .select("screenshots, attachments")
     .eq("id", id)
     .eq("user_id", userId)
     .maybeSingle();
-  if (data?.screenshots?.length) {
-    await removeScreenshotFiles(storagePathsOf(data.screenshots));
+  const row = data as unknown as { screenshots?: string[] | null; attachments?: unknown } | null;
+  if (row?.screenshots?.length) {
+    await removeScreenshotFiles(storagePathsOf(row.screenshots));
+  }
+  const attached = normalizeAttachments(row?.attachments);
+  if (attached.length) {
+    await removeScreenshotFiles(attached.map((a) => a.path));
   }
   const { error } = await supabase.from("trades").delete().eq("id", id).eq("user_id", userId);
   if (error) throw error;
@@ -430,13 +464,16 @@ export async function deleteAllTrades(userId: string): Promise<void> {
 
   // PAGINÉ, pour la même raison que la lecture de l'historique : sans
   // `.range()`, PostgREST s'arrête à `db.max_rows` (mille) SANS erreur. Les
-  // lignes, elles, étaient toutes supprimées ensuite — les captures d'écran
+  // lignes, elles, étaient toutes supprimées ensuite - les captures d'écran
   // des trades au-delà du millième restaient donc dans le bucket, orphelines,
   // définitivement. Ce n'est pas seulement de l'espace perdu : ce sont les
   // images d'un journal que le trader vient d'effacer.
   const allPaths: string[] = [];
   for (let from = 0; from < READ_HARD_CAP; from += READ_PAGE_SIZE) {
-    let selectQ = supabase.from("trades").select("id, screenshots").eq("user_id", userId);
+    let selectQ = supabase
+      .from("trades")
+      .select("id, screenshots, attachments")
+      .eq("user_id", userId);
     if (activeId) selectQ = selectQ.eq("account_id", activeId);
     const { data, error } = await selectQ
       // Ordre stable : sans lui, deux pages peuvent rendre la même ligne et en
@@ -444,8 +481,14 @@ export async function deleteAllTrades(userId: string): Promise<void> {
       .order("id", { ascending: true })
       .range(from, from + READ_PAGE_SIZE - 1);
     if (error) throw error;
-    const rows = (data ?? []) as { screenshots: string[] | null }[];
-    for (const r of rows) allPaths.push(...storagePathsOf(r.screenshots ?? []));
+    const rows = (data ?? []) as unknown as {
+      screenshots: string[] | null;
+      attachments?: unknown;
+    }[];
+    for (const r of rows) {
+      allPaths.push(...storagePathsOf(r.screenshots ?? []));
+      allPaths.push(...normalizeAttachments(r.attachments).map((a) => a.path));
+    }
     if (rows.length < READ_PAGE_SIZE) break;
   }
   if (allPaths.length) {

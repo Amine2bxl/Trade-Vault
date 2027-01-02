@@ -5,7 +5,7 @@ import { events } from "@/modules/events";
 import type { DisciplineContext, DisciplineSummary, DisciplineViolation } from "./types";
 
 /**
- * Discipline Engine — the only place discipline decisions are made.
+ * Discipline Engine - the only place discipline decisions are made.
  *
  * Pages and components NEVER evaluate rules themselves: they hand the
  * trade to this engine (usually via the Automation Engine) and react to

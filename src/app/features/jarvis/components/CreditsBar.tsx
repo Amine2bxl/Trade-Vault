@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from "react";
-import { ArrowUpRight, Crown, Sparkles, Zap } from "@/shared/ui/icons";
+import { ArrowUpRight, Sparkles, Zap } from "@/shared/ui/icons";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { AI_USAGE_EVENT, aiUsageToday, jarvisDailyLimit } from "../aiUsage";
@@ -7,7 +7,7 @@ import { useSubscription } from "@/app/hooks/useSubscription";
 import { cn } from "@/shared/ui/cn";
 
 /**
- * Le pied de Jarvis — il dépend de l'abonnement, et il ne vend qu'à qui peut
+ * Le pied de Jarvis - il dépend de l'abonnement, et il ne vend qu'à qui peut
  * encore acheter.
  *
  * ══ CE QUI N'ALLAIT PAS ══
@@ -20,12 +20,12 @@ import { cn } from "@/shared/ui/cn";
  *
  * ══ CE QU'IL EST ══
  *
- *   • GRATUIT — le compteur en pastilles (on voit ce qu'il reste d'un coup
+ *   • GRATUIT - le compteur en pastilles (on voit ce qu'il reste d'un coup
  *     d'œil), quand il se recharge, et UN appel à l'action lumineux vers Pro.
- *   • PRO — le compteur et le badge du palier ; aucune publicité. Le seul
+ *   • PRO - le compteur et le badge du palier ; aucune publicité. Le seul
  *     moment où Elite est proposé, c'est quand la limite du jour est atteinte :
  *     c'est la seule situation où l'offre répond à un besoin réel.
- *   • ELITE — le badge et « analyses illimitées ». Rien à vendre.
+ *   • ELITE - le badge et « analyses illimitées ». Rien à vendre.
  *   • Tant que l'abonnement se charge, AUCUN appel à l'action : un abonné ne
  *     doit jamais voir clignoter une offre qu'il a déjà.
  */
@@ -47,18 +47,8 @@ export default function CreditsBar() {
   const exhausted = remaining === 0;
   const upgrade = () => window.dispatchEvent(new CustomEvent("tv:upgrade"));
 
-  /* ── ELITE : rien à vendre ── */
-  if (unlimited) {
-    return (
-      <div className="flex w-full min-w-0 items-center gap-2.5">
-        <span className="jarvis-plan-badge" data-tier={tier}>
-          <Crown className="h-3 w-3" aria-hidden />
-          {t(`credits.plan.${tier}`)}
-        </span>
-        <span className="tv-row-label truncate">{t("credits.unlimited")}</span>
-      </div>
-    );
-  }
+  /* ── ILLIMITÉ : rien à compter, rien à vendre, donc rien à afficher ── */
+  if (unlimited) return null;
 
   const counter = t("credits.left")
     .replace("{n}", String(remaining))

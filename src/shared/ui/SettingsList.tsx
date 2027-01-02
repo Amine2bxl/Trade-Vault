@@ -1,10 +1,12 @@
 import { createContext, useContext, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_PRESS, TextMorph } from "@/components/ui/beui-lock-toggle";
 import { InfoTip } from "./InfoTip";
 import { ChevronRight } from "./icons";
 import { cn } from "./cn";
 
 /**
- * LES PAGES DE PARAMÈTRES — une seule anatomie.
+ * LES PAGES DE PARAMÈTRES - une seule anatomie.
  *
  * Chaque page de réglages empilait ses propres cartes (« glass » dans une
  * carte, icône dans une pastille dans une rangée dans une carte). Ici, un
@@ -90,11 +92,18 @@ export function SettingsAction({
   disabled?: boolean;
   danger?: boolean;
 }) {
+  const reduce = useReducedMotion();
   const body = (
     <>
       {icon != null && <span className="tv-set-action-icon">{icon}</span>}
       <span className="min-w-0 flex-1">
-        <span className="tv-set-label">{label}</span>
+        <span className="tv-set-label">
+          {typeof label === "string" && label.trim().length > 0 ? (
+            <TextMorph>{label}</TextMorph>
+          ) : (
+            label
+          )}
+        </span>
         {hint != null && <span className="tv-set-hint block">{hint}</span>}
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-slate-600" aria-hidden />
@@ -102,21 +111,29 @@ export function SettingsAction({
   );
   if (href) {
     return (
-      <a href={href} className="tv-set-row tv-set-action" data-danger={danger}>
+      <motion.a
+        href={href}
+        className="tv-set-row tv-set-action"
+        data-danger={danger}
+        whileTap={reduce ? undefined : { scale: 0.985 }}
+        transition={SPRING_PRESS}
+      >
         {body}
-      </a>
+      </motion.a>
     );
   }
   return (
-    <button
+    <motion.button
       type="button"
       onClick={onClick}
       disabled={disabled}
       className="tv-set-row tv-set-action"
       data-danger={danger}
+      whileTap={reduce || disabled ? undefined : { scale: 0.985 }}
+      transition={SPRING_PRESS}
     >
       {body}
-    </button>
+    </motion.button>
   );
 }
 
@@ -150,7 +167,7 @@ export function Toggle({
 /**
  * LA CARTE HÉROS d'une page de réglages. Profil, Abonnement, Brokers et
  * Apparence ouvrent sur la même anatomie : un disque (ou un visuel) à gauche,
- * un surtitre, le titre, une phrase — et à droite les chiffres ou l'action.
+ * un surtitre, le titre, une phrase - et à droite les chiffres ou l'action.
  * Le titre est un `h2` : le `h1` de la page est le grand titre de l'en-tête.
  */
 export function SettingsHero({

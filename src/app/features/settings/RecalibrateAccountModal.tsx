@@ -1,6 +1,17 @@
+import { fill } from "@/shared/plural";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Loader2, Lock, RotateCcw, Scale, ShieldCheck, X } from "@/shared/ui/icons";
-import { Badge, Button, Chip, CHIP_ROW, FIELD_BASE, Modal, SelectPicker, cn } from "@/shared/ui";
+import {
+  Badge,
+  Button,
+  Chip,
+  CHIP_ROW,
+  FIELD_BASE,
+  InfoTip,
+  Modal,
+  SelectPicker,
+  cn,
+} from "@/shared/ui";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
@@ -21,13 +32,13 @@ import { AccountScaleBridge } from "@/app/trading/AccountScaleBridge";
 import { formatMoney } from "@/shared/currency";
 
 /**
- * Recalibrage d'échelle — l'écran de décision.
+ * Recalibrage d'échelle - l'écran de décision.
  *
  * L'opération n'est pas intuitive : le trader doit comprendre AVANT de
  * confirmer que ses trades ne seront pas réécrits, que son comportement ne
  * sera pas retouché, et que ses ratios ne bougeront pas. La preuve la plus
  * convaincante n'est pas un paragraphe, c'est son PROPRE trade montré avant /
- * après — avec le R multiple et le risque en % affichés côte à côte,
+ * après - avec le R multiple et le risque en % affichés côte à côte,
  * identiques.
  *
  * ── DEUX COLONNES ──
@@ -127,7 +138,7 @@ export default function RecalibrateAccountModal({
       const converted = await recalibrate(account.id, to);
       // Le nombre réellement converti : c'est la preuve que seuls les trades
       // déjà encodés ont bougé.
-      toast(t("recal.done").replace("{n}", String(converted)), "success");
+      toast(fill(t("recal.done"), { n: converted }), "success");
       onClose();
     } catch (e) {
       if (isPlanLimitError(e) && e.kind === "pro") {
@@ -169,9 +180,9 @@ export default function RecalibrateAccountModal({
               className="tv-title flex flex-wrap items-center gap-2 leading-tight"
             >
               {t("recal.title")}
+              <InfoTip text={t("recal.subtitle")} />
               {!isPro && <Badge variant="accent">{t("credits.plan.pro")}</Badge>}
             </h2>
-            <p className="tv-prose mt-1 text-slate-500">{t("recal.subtitle")}</p>
           </div>
         </div>
         <button
@@ -202,7 +213,7 @@ export default function RecalibrateAccountModal({
               </div>
             )}
 
-            {/* Échelle actuelle — répond à « à quelle échelle mon historique
+            {/* Échelle actuelle - répond à « à quelle échelle mon historique
                 est-il représenté ? », qui doit toujours avoir une réponse. */}
             <div className="space-y-1.5 rounded-xl border border-[var(--tv-border)] bg-[var(--tv-plate-2)] px-4 py-3">
               <Line label={t("recal.original")} value={formatMoney(original, { whole: true })} />

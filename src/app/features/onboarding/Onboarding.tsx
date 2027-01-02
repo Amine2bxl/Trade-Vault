@@ -46,7 +46,7 @@ import { useAuth } from "@/app/contexts/AuthContext";
 import { useAccounts } from "@/app/contexts/AccountContext";
 import { usePushNotifications } from "@/app/hooks/usePushNotifications";
 import { useJarvisVoice } from "../jarvis/jarvisVoice";
-import { LANG_NAMES, type Lang } from "@/app/i18n/translations";
+import { offeredLanguages } from "@/app/i18n/langs";
 import {
   saveOnboarding,
   saveCurrency,
@@ -74,7 +74,7 @@ import {
   setCurrency,
   type CurrencyCode,
 } from "@/shared/currency";
-import logoSrc from "@/assets/tradevault-logo-128.png";
+import { TradeVaultSymbol } from "@/shared/ui/TradeVaultSymbol";
 import tradovateLogo from "@/assets/brands/tradovate.png";
 import { brokerCapabilities } from "@/backend/brokers.functions";
 import { fmt, oc, type OnboardingCopy } from "./onboardingCopy";
@@ -122,11 +122,11 @@ import {
 import { prefersReducedMotion, rise } from "./onboardingMotion";
 import { jarvisLines } from "./onboardingJarvis";
 
-/** Ce que le trader a choisi pour démarrer — `App.tsx` l'exécute. */
+/** Ce que le trader a choisi pour démarrer - `App.tsx` l'exécute. */
 export type OnboardingAction = "import" | "demo" | "broker" | null;
 
 /** Où se trouvait la carte finale (marges depuis les bords de l'écran) : le
- *  shell s'ouvre depuis ce rectangle — la carte DEVIENT l'application. */
+ *  shell s'ouvre depuis ce rectangle - la carte DEVIENT l'application. */
 export interface MorphOrigin {
   top: number;
   right: number;
@@ -135,24 +135,24 @@ export interface MorphOrigin {
 }
 
 /**
- * L'ONBOARDING — la calibration de TradeVault autour d'UN trader.
+ * L'ONBOARDING - la calibration de TradeVault autour d'UN trader.
  *
  * Ce n'est plus un questionnaire posé par-dessus l'application : chaque
  * réponse reconfigure quelque chose de réel, et le trader le voit se faire
  * (le « dossier trader » se remplit en direct). Ce que chaque réponse change
  * est décidé dans `onboardingPlan.ts` ; ce fichier met en scène et applique.
  *
- *   0. ALLUMAGE    — la promesse, le son, la voix de Jarvis
- *   1. IDENTITÉ    — prénom (Jarvis l'emploie) + langue, appliquée à chaud
- *   2. TERRAIN     — challenge, financé, capital propre, démo → tout le reste
- *   3. COMPTE      — prop firm + taille, OU capital ; devise → le compte réel
- *   4. MARCHÉS     — + ICT/SMC si pertinent → checklist, Jarvis
- *   5. STYLE       — durée de détention → limite de trades, checklist
- *   6. EXPÉRIENCE  — le ton de Jarvis
- *   7. ANGLE MORT  — LA fuite n°1 → ce que Jarvis surveille d'abord
- *   8. GARDE-FOUS  — des règles proposées, ajustées, vérifiées sur chaque trade
- *   9. MISSION     — 90 jours, + objectif mensuel facultatif
- *  10. APPARENCE   — la couleur, appliquée à la séquence elle-même
+ *   0. ALLUMAGE    - la promesse, le son, la voix de Jarvis
+ *   1. IDENTITÉ    - prénom (Jarvis l'emploie) + langue, appliquée à chaud
+ *   2. TERRAIN     - challenge, financé, capital propre, démo → tout le reste
+ *   3. COMPTE      - prop firm + taille, OU capital ; devise → le compte réel
+ *   4. MARCHÉS     - + ICT/SMC si pertinent → checklist, Jarvis
+ *   5. STYLE       - durée de détention → limite de trades, checklist
+ *   6. EXPÉRIENCE  - le ton de Jarvis
+ *   7. ANGLE MORT  - LA fuite n°1 → ce que Jarvis surveille d'abord
+ *   8. GARDE-FOUS  - des règles proposées, ajustées, vérifiées sur chaque trade
+ *   9. MISSION     - 90 jours, + objectif mensuel facultatif
+ *  10. APPARENCE   - la couleur, appliquée à la séquence elle-même
  *   → CALIBRATION (enregistrement réel) → DÉPART → LANCEMENT
  *
  * Le parcours n'est pas le même pour tous : l'écran du compte, les garde-fous
@@ -514,7 +514,7 @@ export default function Onboarding({
     [c],
   );
 
-  /* ── Ce que dit Jarvis, écran par écran — selon les réponses DÉJÀ données ──
+  /* ── Ce que dit Jarvis, écran par écran - selon les réponses DÉJÀ données ──
      Les garde-fous cités avant leur écran sont ceux qui y seront proposés :
      Jarvis annonce « 4 trades par jour », l'écran suivant affiche 4. */
   const lines = useMemo(() => {
@@ -593,7 +593,7 @@ export default function Onboarding({
     setSave("saving");
     try {
       // Le chemin critique : il pose `onboarded_at`. S'il échoue, on reste
-      // ici avec un bouton « Réessayer » — on ne laisse jamais le trader
+      // ici avec un bouton « Réessayer » - on ne laisse jamais le trader
       // entrer dans une application qui le renverrait à l'onboarding.
       await saveOnboarding(userId, profileFields(answers), {
         skipped: false,
@@ -638,14 +638,13 @@ export default function Onboarding({
 
     // Les garde-fous : écrits dans le plan, et diffusés pour que le
     // vérificateur de l'application les applique dès le premier trade.
-    tasks.push(
-      (async () => {
-        const existing = await loadTradingRules(userId).catch(() => []);
-        const rules = buildRules(answers.guardrails, ruleTexts, money, existing, num);
-        await saveTradingRules(userId, rules);
-        window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: rules }));
-      })(),
-    );
+    const rulesSaved = (async () => {
+      const existing = await loadTradingRules(userId).catch(() => []);
+      const rules = buildRules(answers.guardrails, ruleTexts, money, existing, num);
+      await saveTradingRules(userId, rules);
+      window.dispatchEvent(new CustomEvent("tv-rules-updated", { detail: rules }));
+    })();
+    tasks.push(rulesSaved);
 
     /* ── LE RESTE DE L'APPLICATION ──
        Chaque écriture ci-dessous alimente un écran qui, avant, repartait de
@@ -682,12 +681,14 @@ export default function Onboarding({
     // Le plan de trading : ses chiffres de risque nourrissent l'Edge Score.
     tasks.push(
       (async () => {
+        // Après les règles : les deux écrivent les mêmes limites.
+        await rulesSaved.catch(() => {});
         const existing = await loadTradingPlan(userId);
         const city = (tz: string) => tz.split("/").pop()?.replace(/_/g, " ") ?? tz;
         const goal = answers.goal ? L.goal[answers.goal] : null;
         const plan = planFromAnswers(answers, existing, {
           mission: goal
-            ? `${goal.label} — ${goal.desc}${answers.monthlyTarget ? ` (${answers.monthlyTarget}%/${c.perMonth})` : ""}`
+            ? `${goal.label} - ${goal.desc}${answers.monthlyTarget ? ` (${answers.monthlyTarget}%/${c.perMonth})` : ""}`
             : "",
           markets: answers.assets.map((m) => L.market[m].label),
           sessions: answers.assets.length
@@ -696,12 +697,12 @@ export default function Onboarding({
           preMarket: c.planPre,
           postMarket: answers.leak === "journaling" ? c.planPost : "",
         });
-        await saveTradingPlan(userId, plan);
+        await saveTradingPlan(userId, plan, lang === "fr");
       })(),
     );
 
     // Ce que Jarvis retient (terrain, engagement daté, ton attendu). Écrit par
-    // le TRADER via l'onboarding — pas une écriture de l'IA.
+    // le TRADER via l'onboarding - pas une écriture de l'IA.
     for (const m of memoriesFromAnswers(answers, money, todayLocalDate())) {
       tasks.push(
         remember(userId, m.kind, m.content, {
@@ -763,7 +764,7 @@ export default function Onboarding({
 
   // L'état réel de la connexion Tradovate, demandé pendant la calibration :
   // il est connu quand l'écran de départ arrive. Seuls les traders de futures
-  // la voient — c'est le marché que Tradovate couvre.
+  // la voient - c'est le marché que Tradovate couvre.
   // Brokers est masquée (`HIDDEN_PAGES`) : la carte Tradovate aussi.
   const wantsBroker = !HIDDEN_PAGES.includes("brokers") && answers.assets.includes("futures");
   useEffect(() => {
@@ -788,7 +789,7 @@ export default function Onboarding({
     void persist();
   }, [scene, persist, speak]);
 
-  // Une ligne par écriture RÉELLE de `persist()` — la calibration ne raconte
+  // Une ligne par écriture RÉELLE de `persist()` - la calibration ne raconte
   // rien qui ne se passe pas.
   const calLines = useMemo(
     () => [
@@ -796,11 +797,11 @@ export default function Onboarding({
       fmt(c.calPlan, {
         markets: answers.assets.length
           ? answers.assets.map((m) => L.market[m].label).join(", ")
-          : "—",
+          : "-",
       }),
       fmt(c.calRules, { n: String(armed) }),
       c.calChecklist,
-      fmt(c.calJarvis, { leak: answers.leak ? L.leak[answers.leak].label : "—" }),
+      fmt(c.calJarvis, { leak: answers.leak ? L.leak[answers.leak].label : "-" }),
       ...(answers.capital && answers.capital > 0
         ? [fmt(c.calJournal, { capital: money(answers.capital) })]
         : []),
@@ -839,7 +840,7 @@ export default function Onboarding({
     setScene("launch");
   };
   /* LA MÉTAMORPHOSE. Le prénom, puis l'espace configuré ; ensuite tout ce qui
-     n'est pas la carte s'efface, la carte se vide — et l'application s'ouvre
+     n'est pas la carte s'efface, la carte se vide - et l'application s'ouvre
      DEPUIS son rectangle (`App.tsx`, `.tv-morph-in`). Pas de coupure : la
      plaque que le trader regarde devient la fenêtre du produit. */
   const revealRef = useRef<HTMLDivElement>(null);
@@ -906,7 +907,9 @@ export default function Onboarding({
       className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[var(--tv-border)] bg-[var(--tv-plate-1)] px-2.5 text-[11px] font-semibold text-slate-400 transition-colors hover:border-[var(--tv-border-strong)] hover:text-white"
     >
       {sound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}
-      <span className="hidden sm:inline">{sound ? c.soundOn : c.soundOff}</span>
+      <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+        {sound ? c.soundOn : c.soundOff}
+      </span>
     </button>
   );
 
@@ -950,13 +953,7 @@ export default function Onboarding({
                 className="onb-lock-sweep onb-boot-ring"
               />
             </svg>
-            <img
-              src={logoSrc}
-              alt="TradeVault"
-              width={52}
-              height={52}
-              className="h-[52px] w-[52px] rounded-xl"
-            />
+            <TradeVaultSymbol size={52} title="TradeVault" />
           </div>
           <h1
             className="onb-rise text-[clamp(2.3rem,6vw,4rem)] font-semibold leading-[1.02] tracking-[-0.04em] text-white"
@@ -1024,7 +1021,7 @@ export default function Onboarding({
             <div className="onb-launch-logo relative grid h-16 w-16 shrink-0 place-items-center">
               <span className="absolute inset-0 rounded-full border border-[var(--tv-border-strong)]" />
               <span className="absolute inset-2 rounded-full border border-[var(--tv-border-accent)]" />
-              <img src={logoSrc} alt="" width={36} height={36} className="h-9 w-9 rounded-lg" />
+              <TradeVaultSymbol size={36} />
             </div>
             <div className="min-w-0">
               <div className="onb-launch-copy flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--tv-highlight)]">
@@ -1038,7 +1035,7 @@ export default function Onboarding({
             </div>
           </div>
 
-          {/* L'espace tel qu'il vient d'être configuré — AUCUN chiffre de
+          {/* L'espace tel qu'il vient d'être configuré - AUCUN chiffre de
               performance : il n'y a pas encore un seul trade. */}
           <div
             ref={revealRef}
@@ -1046,13 +1043,7 @@ export default function Onboarding({
           >
             <div className="flex items-center justify-between border-b border-[var(--tv-border)] px-4 py-3">
               <div className="flex min-w-0 items-center gap-2 text-[13px] font-semibold text-white">
-                <img
-                  src={logoSrc}
-                  alt=""
-                  width={18}
-                  height={18}
-                  className="h-[18px] w-[18px] rounded"
-                />
+                <TradeVaultSymbol size={18} />
                 <span className="truncate">{answers.arena ? acctName : "TradeVault"}</span>
               </div>
               <span className="tv-label flex items-center gap-1.5 text-slate-500">
@@ -1061,13 +1052,13 @@ export default function Onboarding({
               </span>
             </div>
             {/* Trois cellules sur grand écran ; sur téléphone, l'angle mort
-                passe en pleine largeur au lieu de disparaître — c'est ce que
+                passe en pleine largeur au lieu de disparaître - c'est ce que
                 Jarvis surveillera dès le premier trade. */}
             <div className="grid grid-cols-2 sm:grid-cols-3">
               <div className="px-4 py-3">
                 <div className="tv-label text-slate-500">{c.capitalLabel}</div>
                 <div className="tv-figure mt-1 truncate text-xl text-white">
-                  {answers.capital ? money(answers.capital) : "—"}
+                  {answers.capital ? money(answers.capital) : "-"}
                 </div>
               </div>
               <div className="border-l border-[var(--tv-border)] px-4 py-3">
@@ -1077,7 +1068,7 @@ export default function Onboarding({
               <div className="col-span-2 border-t border-[var(--tv-border)] px-4 py-3 sm:col-span-1 sm:border-l sm:border-t-0">
                 <div className="tv-label text-slate-500">{c.fLeak}</div>
                 <div className="mt-1 truncate text-[0.9375rem] font-semibold text-[var(--tv-highlight)]">
-                  {answers.leak ? L.leak[answers.leak].label : "—"}
+                  {answers.leak ? L.leak[answers.leak].label : "-"}
                 </div>
               </div>
             </div>
@@ -1107,7 +1098,7 @@ export default function Onboarding({
   let body: ReactNode = null;
 
   if (scene === "identity") {
-    const langs = Object.entries(LANG_NAMES) as [Lang, string][];
+    const langs = offeredLanguages(lang);
     keys.current.enter = next;
     body = (
       <SceneFrame title={c.idTitle} why={lines.identity}>
@@ -1125,7 +1116,7 @@ export default function Onboarding({
         <div className="onb-rise mt-6" style={rise(4)}>
           <div className="tv-label mb-2 text-slate-500">{c.langTitle}</div>
           <div className="flex flex-wrap gap-2">
-            {langs.map(([code, name]) => (
+            {langs.map(({ value: code, label: name }) => (
               <ChoiceChip
                 key={code}
                 label={name}
@@ -1774,7 +1765,7 @@ export default function Onboarding({
             <ArrowLeft className="h-5 w-5" />
           </button>
         ) : (
-          <img src={logoSrc} alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+          <TradeVaultSymbol size={24} />
         )}
         <div
           className="onb-progress"

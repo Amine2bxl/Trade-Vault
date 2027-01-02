@@ -1,5 +1,5 @@
 /**
- * PRÉVU CONTRE RÉALISÉ — les prix d'un trade, lus sans interprétation.
+ * PRÉVU CONTRE RÉALISÉ - les prix d'un trade, lus sans interprétation.
  *
  * Le plan de séance écrit une zone d'entrée, une invalidation et une cible ;
  * le trade réel a une entrée, un stop initial, une cible et une sortie. Ce
@@ -7,7 +7,7 @@
  * et en ticks, R promis par les niveaux, R obtenu par les prix.
  *
  * RÈGLE : un prix manquant, un stop du mauvais côté ou une cible derrière
- * l'entrée donnent `null` — jamais 0, jamais une valeur devinée. Le R de
+ * l'entrée donnent `null` - jamais 0, jamais une valeur devinée. Le R de
  * référence d'un trade reste `measuredR` (P&L / risque) ; le R « par les prix »
  * n'en est qu'un contrôle, utile quand le P&L ne dit pas tout (frais, taille).
  *

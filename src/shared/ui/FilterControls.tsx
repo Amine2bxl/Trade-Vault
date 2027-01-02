@@ -1,4 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from "react";
+import { motion, useReducedMotion } from "motion/react";
+import { SPRING_PRESS, TextMorph } from "@/components/ui/beui-lock-toggle";
 import { Check, RotateCcw, SlidersHorizontal } from "./icons";
 import { numericText } from "./NumericText";
 import { SelectionPanel } from "./SelectionPanel";
@@ -27,9 +29,11 @@ export function FilterControls({
   const [open, setOpen] = useState(false);
   const anchor = useRef<HTMLDivElement>(null);
   const id = useId();
+  const reduce = useReducedMotion();
+  const triggerLabel = summary || label;
   return (
     <div ref={anchor} className="tv-filter-controls">
-      <button
+      <motion.button
         type="button"
         className="tv-filter-trigger"
         aria-label={summary ? `${label}: ${summary}` : label}
@@ -37,12 +41,20 @@ export function FilterControls({
         aria-expanded={open}
         aria-controls={open ? id : undefined}
         data-active={count > 0 || undefined}
+        whileTap={reduce ? undefined : { scale: 0.95 }}
+        transition={SPRING_PRESS}
         onClick={() => setOpen((v) => !v)}
       >
         <SlidersHorizontal className="h-4 w-4 shrink-0" />
-        <span className="tv-filter-summary">{numericText(summary || label)}</span>
+        <span className="tv-filter-summary">
+          {/\p{Nd}/u.test(triggerLabel) ? (
+            numericText(triggerLabel)
+          ) : (
+            <TextMorph>{triggerLabel}</TextMorph>
+          )}
+        </span>
         {count > 0 && <span className="tv-num tv-page-controls-count">{count}</span>}
-      </button>
+      </motion.button>
       <SelectionPanel
         open={open}
         onClose={() => setOpen(false)}
@@ -51,19 +63,28 @@ export function FilterControls({
         width="25rem"
         footer={
           <div className="tv-filter-footer">
-            <button type="button" onClick={onReset} disabled={count === 0} className="tv-pick-foot">
+            <motion.button
+              type="button"
+              onClick={onReset}
+              disabled={count === 0}
+              whileTap={reduce || count === 0 ? undefined : { scale: 0.95 }}
+              transition={SPRING_PRESS}
+              className="tv-pick-foot"
+            >
               <RotateCcw className="h-3.5 w-3.5" />
-              {resetLabel}
-            </button>
+              <TextMorph>{resetLabel}</TextMorph>
+            </motion.button>
             <span className="tv-filter-live">{liveLabel}</span>
-            <button
+            <motion.button
               type="button"
               onClick={() => setOpen(false)}
+              whileTap={reduce ? undefined : { scale: 0.95 }}
+              transition={SPRING_PRESS}
               className="tv-pick-foot tv-pick-foot-main"
             >
               <Check className="h-3.5 w-3.5" />
-              {doneLabel}
-            </button>
+              <TextMorph>{doneLabel}</TextMorph>
+            </motion.button>
           </div>
         }
       >
@@ -79,7 +100,7 @@ export function FilterControls({
  * Une famille de filtres, TOUJOURS dépliée.
  *
  * C'était un accordéon exclusif : ouvrir le panneau, déplier la section,
- * puis choisir — trois gestes, et une seule famille visible à la fois. Le
+ * puis choisir - trois gestes, et une seule famille visible à la fois. Le
  * propriétaire veut deux gestes au plus et tout réglable d'un coup : le
  * panneau s'ouvre sur toutes les familles, chacune avec ses choix directs.
  * Le libellé porte la valeur active à droite, lisible d'un regard.

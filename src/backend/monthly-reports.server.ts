@@ -1,4 +1,8 @@
-import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { serviceClient } from "./billing.server";
+import { effectAllowed } from "./cron-tasks";
+import { runCronTask, safeError, type CronResult } from "./cron-runner.server";
+import { json } from "../shared/response";
 import { chainNextInvocation, cursorFrom, runUserBatch } from "./cron-batch";
 import type { Trade } from "@/domain/trade";
 import { loadTrades } from "./ai-tools/trades";
@@ -11,19 +15,19 @@ import {
 import { sendWebPush, type PushSubRow } from "./push-crypto.server";
 import { currencySymbol, formatMoney, parseCurrency, type CurrencyCode } from "@/shared/currency";
 
-// Monthly report generation core — used by the Vercel cron (service role,
+// Monthly report generation core - used by the Vercel cron (service role,
 // all active users) and by the on-demand server function (RLS client, self).
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 type AnyClient = SupabaseClient<any, any, any>;
 
 /**
- * Les trades d'un mois, TOUS comptes confondus — par le chargeur UNIQUE du
+ * Les trades d'un mois, TOUS comptes confondus - par le chargeur UNIQUE du
  * serveur (`ai-tools/trades`), paginé et porteur de la provenance.
  *
  * L'ancienne copie locale lisait sans `.range()` : au-delà de `db.max_rows`
  * (1 000) le rapport était calculé sur une partie du mois sans le dire, et
- * elle ignorait la source du risque et les instants UTC prouvés — le R d'un
+ * elle ignorait la source du risque et les instants UTC prouvés - le R d'un
  * trade broker et son heure Eastern y restaient inconnus quand l'Analytics,
  * lui, les connaissait.
  */
@@ -53,7 +57,7 @@ const LANG_NAMES: Record<string, string> = {
 
 /**
  * Étape 5 (option A): a compact Gemini synthesis embedded in the report.
- * Strictly best-effort — any failure returns null and the report ships
+ * Strictly best-effort - any failure returns null and the report ships
  * without a summary rather than failing the whole generation.
  */
 async function generateAiSummary(
@@ -67,11 +71,11 @@ async function generateAiSummary(
   const targetLanguage = LANG_NAMES[language] || "English";
   const systemPrompt = `You are a quantitative trading performance coach. You receive one month of aggregated journal metrics (JSON). Write a SHORT monthly debrief in ${targetLanguage} using GitHub-flavored Markdown:
 - 3 to 5 bullet points max, each citing real numbers from the data (money, %, R).
-- Every amount of money is in ${currency}: write it with the ${currencySymbol(currency)} symbol, exactly like ${formatMoney(-1234.5, { currency })} — never with another currency.
+- Every amount of money is in ${currency}: write it with the ${currencySymbol(currency)} symbol, exactly like ${formatMoney(-1234.5, { currency })} - never with another currency.
 - Describe the strongest OBSERVED result (with its sample size when available) and one concrete process action for next month. Do not claim a proven edge or statistical significance.
 - The mistakes list contains net P&L of trades TAGGED by the trader, NOT losses caused by mistakes. Trades can have multiple tags; never add these rows together, claim losses were avoidable, or call a tag's P&L a causal cost.
 - Null metrics and absent evidence are unavailable, not zero. Never fill in missing Sharpe, Sortino, R, drawdown, execution quality, or trading-rule adherence.
-- No headers, no intro, no outro — bullets only. Never invent numbers.`;
+- No headers, no intro, no outro - bullets only. Never invent numbers.`;
 
   try {
     const res = await fetch(
@@ -87,7 +91,7 @@ async function generateAiSummary(
       },
     );
     if (!res.ok) {
-      console.error("[monthly-report] Gemini failed", res.status, (await res.text()).slice(0, 200));
+      console.error("[monthly-report] synthèse refusée", res.status);
       return null;
     }
     const json = await res.json();
@@ -95,7 +99,7 @@ async function generateAiSummary(
       json?.candidates?.[0]?.content?.parts?.map((p: any) => p.text ?? "").join("") ?? "";
     return content.trim() || null;
   } catch (e) {
-    console.error("[monthly-report] Gemini error", e);
+    console.error("[monthly-report] synthèse en échec", safeError(e));
     return null;
   }
 }
@@ -195,12 +199,12 @@ async function notifyUser(
   userId: string,
   month: string,
   language: string,
-): Promise<void> {
+): Promise<boolean> {
   const { data: subs, error } = await sb
     .from("push_subscriptions")
     .select("id, endpoint, p256dh, auth")
     .eq("user_id", userId);
-  if (error || !subs || subs.length === 0) return;
+  if (error || !subs || subs.length === 0) return false;
 
   const copy = PUSH_COPY[language] ?? PUSH_COPY.en;
   try {
@@ -217,8 +221,10 @@ async function notifyUser(
         await sb.from("push_subscriptions").delete().eq("id", id);
       },
     );
+    return true;
   } catch (e) {
-    console.error("[monthly-report] push failed for", userId, e);
+    console.error("[monthly-report] notification non envoyée", safeError(e));
+    return false;
   }
 }
 
@@ -229,22 +235,13 @@ async function notifyUser(
 export async function handleMonthlyReportsCron(request: Request): Promise<Response> {
   const secret = process.env.CRON_SECRET;
   const auth = request.headers.get("authorization");
-  if (!secret || auth !== `Bearer ${secret}`) {
-    return new Response(JSON.stringify({ error: "unauthorized" }), {
-      status: 401,
-      headers: { "content-type": "application/json" },
-    });
-  }
+  if (!secret || auth !== `Bearer ${secret}`) return json({ error: "unauthorized" }, 401);
+  return runCronTask("monthly-reports", ({ dry }) => monthlyPass(request, dry));
+}
 
-  const url = process.env.SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!url || !serviceKey) {
-    return new Response(JSON.stringify({ error: "supabase service credentials missing" }), {
-      status: 500,
-      headers: { "content-type": "application/json" },
-    });
-  }
-  const sb = createClient(url, serviceKey, { auth: { persistSession: false } });
+async function monthlyPass(request: Request, dry: boolean): Promise<CronResult> {
+  const sb: AnyClient | null = serviceClient();
+  if (!sb) return { error: "supabase service credentials missing" };
 
   // Previous month (UTC): running on the 1st produces the just-closed month.
   const now = new Date();
@@ -258,17 +255,25 @@ export async function handleMonthlyReportsCron(request: Request): Promise<Respon
 
   // Reprise : le curseur voyage dans l'URL, posé par le maillon précédent.
   const after = cursorFrom(request);
-  const startedAt = Date.now();
+  const withAi = effectAllowed("ai");
+  const push = effectAllowed("report-push");
+  let reports = 0;
+  let notified = 0;
 
-  const batch = await runUserBatch(sb, { since: start, after, startedAt }, async (userId) => {
-    const report = await generateReportForUser(sb, userId, month);
+  const sweep = { since: start, after, startedAt: Date.now() };
+  const batch = await runUserBatch(sb, sweep, async (userId) => {
+    if (dry) return;
+    const report = await generateReportForUser(sb, userId, month, { withAi });
     if (!report) return;
+    reports++;
+    if (!push) return;
     const { data: prof } = await sb
       .from("profiles")
       .select("language")
       .eq("id", userId)
       .maybeSingle();
-    await notifyUser(sb, userId, month, (prof?.language as string | undefined) || "en");
+    if (await notifyUser(sb, userId, month, (prof?.language as string | undefined) || "en"))
+      notified++;
   });
 
   // Budget épuisé : on relance la suite plutôt que de laisser la plateforme
@@ -279,18 +284,16 @@ export async function handleMonthlyReportsCron(request: Request): Promise<Respon
     chained = await chainNextInvocation(request, { after: batch.lastUserId });
   }
 
-  return new Response(
-    JSON.stringify({
-      month,
-      processed: batch.processed,
-      failed: batch.failed,
-      hasMore: batch.hasMore,
-      chained,
-      resumeAfter: batch.hasMore ? batch.lastUserId : null,
-    }),
-    {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    },
-  );
+  return {
+    month,
+    accounts: batch.processed,
+    reports,
+    notified,
+    // Une synthèse par rapport au plus : c'est le nombre d'appels IA.
+    aiCalls: dry || !withAi ? 0 : reports,
+    failed: batch.failed,
+    hasMore: batch.hasMore,
+    chained,
+    resumeAfter: batch.hasMore ? batch.lastUserId : null,
+  };
 }

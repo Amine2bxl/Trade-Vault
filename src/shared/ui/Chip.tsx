@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * Chip — the app's one "bubble": a small, tappable pill used for selectable
+ * Chip - the app's one "bubble": a small, tappable pill used for selectable
  * tags (mistakes, confluences), quick values and inline toggles.
  *
  * La géométrie est celle du rail, en petit : une PILULE pleine (`rounded-full`),
@@ -11,7 +11,7 @@ import { cn } from "./cn";
  * produit passent par ici, pour que taille, forme, espacement et états cessent
  * de diverger d'un écran à l'autre.
  *
- * `CHIP_ROW` is the matching container spacing — chips are always laid out in a
+ * `CHIP_ROW` is the matching container spacing - chips are always laid out in a
  * `flex-wrap` row with a 8px gutter.
  */
 
@@ -22,7 +22,7 @@ const SELECTED: Record<ChipTone, string> = {
     "bg-[rgb(var(--tv-accent-rgb)/0.16)] border-[var(--tv-border-accent)] text-[var(--tv-highlight)]",
   danger: "bg-red-500/15 border-red-500/25 text-red-400",
   warning: "bg-amber-500/15 border-amber-500/25 text-amber-400",
-  success: "bg-emerald-500/15 border-emerald-500/25 text-emerald-400",
+  success: "bg-white/10 border-white/12 text-emerald-400",
 };
 
 const IDLE =
@@ -99,7 +99,13 @@ export function RemovableChip({
           type="button"
           onClick={onRemove}
           aria-label={removeLabel}
-          className="pr-2 py-1.5 text-slate-600 hover:text-red-400 opacity-70 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
+          // Discrète au bureau, où le survol ET le focus la révèlent. Au doigt,
+          // ni l'un ni l'autre : elle reste visible, sur 44 px.
+          className={cn(
+            "grid place-items-center pr-2 py-1.5 text-slate-600 opacity-70 transition-opacity hover:text-red-400",
+            "pointer-fine:sm:opacity-0 pointer-fine:sm:group-hover:opacity-100 focus-visible:opacity-100!",
+            "pointer-coarse:min-h-[44px] pointer-coarse:min-w-[44px] pointer-coarse:p-0",
+          )}
         >
           <svg viewBox="0 0 24 24" className="w-3 h-3" fill="none" stroke="currentColor">
             <path strokeLinecap="round" strokeWidth="2.5" d="M6 6l12 12M18 6L6 18" />

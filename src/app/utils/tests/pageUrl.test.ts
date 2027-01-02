@@ -34,7 +34,7 @@ describe("pageFromPath", () => {
     expect(pageFromPath("")).toBe(DEFAULT_PAGE);
   });
 
-  it("rend null sur un chemin inconnu — la route affichera un 404", () => {
+  it("rend null sur un chemin inconnu - la route affichera un 404", () => {
     expect(pageFromPath("/nexistepas")).toBeNull();
   });
 });
@@ -53,7 +53,7 @@ describe("compatibilité ascendante", () => {
   });
 
   it("l'ancien format PRIME sur le chemin", () => {
-    // `/?p=journal` doit mener au journal, pas au tableau de bord — c'est
+    // `/?p=journal` doit mener au journal, pas au tableau de bord - c'est
     // exactement la forme des liens déjà partagés.
     expect(resolveLocation("/", "?p=journal").page).toBe("journal");
   });

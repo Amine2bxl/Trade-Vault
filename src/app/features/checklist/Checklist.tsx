@@ -9,12 +9,12 @@ import type { Page, Trade } from "@/app/types";
 import {
   closeSession,
   loadChecklistConfig,
-  loadMissedOpportunities,
   loadSessions,
   loadTodaySession,
   openSession,
   saveChecklistConfig,
 } from "@/app/store";
+import { useDailyFocus } from "@/app/features/jarvis/insights/useDailyFocus";
 import { loadTradingRules } from "@/app/trading/tradingRules";
 import { loadTradingPlan } from "@/app/trading/tradingPlan";
 import { useLiveTable } from "@/app/hooks/useLiveTable";
@@ -33,11 +33,12 @@ import {
 } from "./checklistDefaults";
 import { getTimeInZone, hydrateConfig, pad, windowState } from "./helpers";
 import ChecklistSettings from "./ChecklistSettings";
+import LotSizeCalculator from "@/app/features/calculator/LotSizeCalculator";
 import TerminalMode from "./TerminalMode";
 import PlanCard from "./PlanCard";
 import LiveCard from "./LiveCard";
 import { ClosedCard, ReviewCard } from "./ReviewCard";
-import { PhaseSteps } from "./checklistParts";
+import { PhaseSteps, SessionStateChip } from "./checklistParts";
 import { BREACH_KEYS, END_KEYS, useBiasWord } from "./checklistLabels";
 import { lastTrade, missedPrefill, tradePrefill, tradeReviewPrefill } from "./sessionHandoff";
 import { assessTrade } from "./executionReview";
@@ -57,9 +58,9 @@ import {
   entryBlockers,
   fillGate,
   gateQuestions,
-  missedReminder,
   normalizeDay,
   planHistory,
+  planSizing,
   reduceDay,
   sessionFromSnapshot,
   sessionMemory,
@@ -70,27 +71,26 @@ import {
   type DayAction,
   type DayDefaults,
   type EndReason,
-  type MissedReminder,
   type PastSession,
   type SessionDay,
 } from "./sessionPlan";
 import "./checklist.css";
 
 /* ════════════════════════════════════════════════════════════════════════
-   LA CHECKLIST — un plan écrit, une séance tenue, un bilan honnête.
+   LA CHECKLIST - un plan écrit, une séance tenue, un bilan honnête.
 
    Trois écrans, un seul à la fois :
 
-   1. PLAN (`PlanCard`) — avant l'ouverture. Le trader relit sa dernière
+   1. PLAN (`PlanCard`) - avant l'ouverture. Le trader relit sa dernière
       leçon, puis ÉCRIT : pourquoi ce biais, scénario A et ses niveaux,
       scénario B facultatif, risque, état. L'application ajoute ce qu'elle
       sait déjà : news rouges, R:R des niveaux, historique « dans le plan /
       hors plan ». Verrouiller fige le plan.
-   2. SÉANCE (`LiveCard`) — l'écran gardé ouvert à côté du graphique. Porte
+   2. SÉANCE (`LiveCard`) - l'écran gardé ouvert à côté du graphique. Porte
       d'entrée aux questions remplies par le plan, encodage d'un trade sans
       détour, passage au B en un clic. Changer de plan sans l'avoir prévu
       demande un motif écrit et quinze secondes.
-   3. BILAN (`ReviewCard`) — chaque trade comparé au plan, une question, une
+   3. BILAN (`ReviewCard`) - chaque trade comparé au plan, une question, une
       leçon. Clos, il s'encode en trade ou en setup manqué, formulaire déjà
       rempli.
 
@@ -103,12 +103,12 @@ interface ChecklistProps {
   onAddTrade: () => void;
   /** Ouvre un trade existant du journal (ajout du bilan à un trade déjà encodé). */
   onEditTrade: (trade: Trade) => void;
-  /** Trades du compte actif — les faits du jour et l'historique en dérivent. */
+  /** Trades du compte actif - les faits du jour et l'historique en dérivent. */
   trades: Trade[];
 }
 
 /**
- * L'heure EN COURS dans le fuseau de la séance — pas celle de l'appareil.
+ * L'heure EN COURS dans le fuseau de la séance - pas celle de l'appareil.
  * Un trader à Paris sur la séance de New York lit « fenêtre 09:49 » : son
  * verrou, sa fin de séance et l'heure de son trade doivent parler la même
  * heure, sinon la frise mélange 15:20 et 09:49.
@@ -137,7 +137,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const CFG_KEY = `tv-chk-config-${uid}`;
   const LAST_KEY = `tv-chk-${uid}-last`;
 
-  /* ══ Horloge — la minute suffit, rien ici ne vit à la seconde ══ */
+  /* ══ Horloge - la minute suffit, rien ici ne vit à la seconde ══ */
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 15_000);
@@ -210,7 +210,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     (saved: unknown) => {
       const cfg = saved as ChkConfig | null;
       if (!cfg || !Array.isArray(cfg.items)) return;
-      // Une config d'avant les questions d'entrée est migrée à la lecture —
+      // Une config d'avant les questions d'entrée est migrée à la lecture -
       // puis réenregistrée, puisqu'elle diffère de ce que la base contient.
       const next = migrateConfig({ ...defaultConfigFor(lang), ...cfg, gateV: cfg.gateV }, lang);
       const json = stableStringify(next);
@@ -384,25 +384,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const history = useMemo(() => planHistory(past, trades), [past, trades]);
   const memory = useMemo(() => sessionMemory(past), [past]);
 
-  // Le dernier « la prochaine fois » écrit dans les setups manqués : relu
-  // avant d'écrire le plan, c'est la boucle qui ferme l'apprentissage.
-  const [reminder, setReminder] = useState<MissedReminder | null>(null);
-  useEffect(() => {
-    if (!userId) return;
-    let active = true;
-    void loadMissedOpportunities(userId)
-      .then((list) => {
-        if (active) setReminder(missedReminder(list));
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [userId]);
-
   const facts = useMemo(() => dayFacts(trades, today), [trades, today]);
 
-  /* ══ L'exécution du jour — jugée sur le plan, jamais sur le P&L ══
+  /* ══ L'exécution du jour - jugée sur le plan, jamais sur le P&L ══
      Lue au bilan seulement : intentions (prévu figé) et réflexions des trades
      du jour, en une requête chacune. */
   const reviewing = day.phase === "review" || day.phase === "closed";
@@ -476,7 +460,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     [userId, day.locked],
   );
 
-  /* ══ Le plan en une ligne — pour la base, le formulaire de trade, le setup manqué ══ */
+  /* ══ Le plan en une ligne - pour la base, le formulaire de trade, le setup manqué ══ */
   const planLine = useCallback(
     (d: SessionDay) => {
       const p = activePlan(d);
@@ -492,7 +476,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
 
   /* ══ Séance en base (`trading_sessions`) ══
      Écriture optimiste : l'écran a déjà changé, la base suit. Un échec réseau
-     ne bloque rien — la journée locale reste la vérité de l'écran. */
+     ne bloque rien - la journée locale reste la vérité de l'écran. */
   const pushSession = useCallback(
     async (d: SessionDay, close = false) => {
       if (!userId) return;
@@ -561,7 +545,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
     if (next.phase === "closed") void pushSession(next, true);
   };
 
-  /* ══ Vers le journal — le formulaire s'ouvre déjà rempli ══ */
+  /* ══ Vers le journal - le formulaire s'ouvre déjà rempli ══ */
   const encodeTrade = (withReview: boolean) => {
     const d = stRef.current.day;
     handOff(
@@ -658,18 +642,25 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   const questions = useMemo(() => {
     const p = activePlan(day);
     const values = {
-      // Biais pas encore choisi : « — », pas « observation » (ce serait un choix).
-      bias: p.bias ? biasWord(p.bias) : "",
+      // Aucun sens choisi (pas encore, ou journée d'observation) : rien à nommer.
+      bias: p.bias && p.bias !== "none" ? biasWord(p.bias) : "",
       target: p.target,
       entry: p.entry,
       inv: p.invalidation,
       risk: p.risk,
     };
+    const blanks = {
+      bias: t("chk.blank.bias"),
+      target: t("chk.blank.target"),
+      entry: t("chk.blank.entry"),
+      inv: t("chk.blank.inv"),
+      risk: t("chk.blank.risk"),
+    };
     return gateQuestions(config.items.filter(isItemOn).map((it) => it.title)).map((q) => ({
       ...q,
-      text: fillGate(q.text, values),
+      text: fillGate(q.text, values, blanks),
     }));
-  }, [config.items, day, biasWord]);
+  }, [config.items, day, biasWord, t]);
 
   const windowLine =
     win.phase === "before"
@@ -682,6 +673,13 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               .replace("{time}", config.endTime ?? "")
           : t("chk.winOpen").replace("{time}", config.startTime);
   const [terminal, setTerminal] = useState(false);
+  // La taille de position vit À CÔTÉ de la checklist (D-053) : toujours
+  // visible sur grand écran, empilée dessous sur téléphone. Le lien
+  // « Position size » de la séance l'amène ici en douceur.
+  const openSizing = () => {
+    document.getElementById("sizing")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
+  const focus = useDailyFocus(trades);
 
   const dateStr = nowDate.toLocaleDateString(intlLocale(lang), {
     weekday: "short",
@@ -692,8 +690,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
   return (
     <PageContainer className="space-y-3 md:space-y-4">
       {/* Le contexte : lu une fois en arrivant. */}
-      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1">
+      <div className="dash-arrive flex flex-wrap items-center gap-x-2 gap-y-1.5">
         <span className="tv-figure tv-figure-secondary text-xs text-slate-400">{dateStr}</span>
+        <SessionStateChip state={state} />
         <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
         <span
           className={cn(
@@ -713,7 +712,7 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
             <span aria-hidden className="h-3 w-px bg-[var(--tv-border)]" />
             <span
               title={t("chk.streakHint")}
-              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-amber-300"
+              className="tv-num inline-flex items-center gap-1 text-xs font-bold text-slate-200"
             >
               <Flame className="h-3 w-3" /> {streak} {t("chk.streakSuffix")}
             </span>
@@ -735,7 +734,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("term.open")}
             >
               <TerminalSquare className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("term.openShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("term.openShort")}
+              </span>
             </Button>
             <Button
               variant="subtle"
@@ -745,7 +746,9 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
               title={t("chk.settings")}
             >
               <SlidersHorizontal className="h-4 w-4" />
-              <span className="hidden sm:inline">{t("chk.settingsShort")}</span>
+              <span className="sr-only sm:not-sr-only sm:whitespace-nowrap">
+                {t("chk.settingsShort")}
+              </span>
             </Button>
           </>
         }
@@ -754,74 +757,90 @@ export default function Checklist({ setPage, onAddTrade, onEditTrade, trades }: 
           phase={day.phase}
           times={{
             plan: day.lockedAt,
-            live: config.endTime ? `${config.startTime}–${config.endTime}` : config.startTime,
+            live: config.endTime ? `${config.startTime}-${config.endTime}` : config.startTime,
             review: day.endedAt,
           }}
         />
       </PageToolbar>
 
-      {day.phase === "plan" && (
-        <PlanCard
-          day={day}
-          act={act}
-          tried={tried}
-          onLock={lock}
-          news={news}
-          history={history}
-          memory={memory}
-          reminder={reminder}
-          minRR={minRR}
-          questions={questions}
-          onCustomize={() => setShowSettings(true)}
-        />
-      )}
+      <div className="chk-workspace">
+        <div className="chk-workspace-main">
+          {day.phase === "plan" && (
+            <PlanCard
+              day={day}
+              act={act}
+              tried={tried}
+              onLock={lock}
+              news={news}
+              history={history}
+              memory={memory}
+              minRR={minRR}
+              focus={focus}
+              onSizing={openSizing}
+            />
+          )}
 
-      {day.phase === "live" && (
-        <LiveCard
-          day={day}
-          facts={facts}
-          limits={limits}
-          blockerText={blockerText}
-          state={state}
-          pauseEnds={pauseEnds}
-          signals={signals}
-          onOverride={override}
-          onPause={pause}
-          questions={questions}
-          minRR={minRR}
-          onLogTrade={() => encodeTrade(false)}
-          onSwitchB={switchB}
-          onEnd={end}
-          onChangePlan={changePlan}
-        />
-      )}
+          {day.phase === "live" && (
+            <LiveCard
+              day={day}
+              facts={facts}
+              limits={limits}
+              blockerText={blockerText}
+              state={state}
+              pauseEnds={pauseEnds}
+              signals={signals}
+              onOverride={override}
+              onPause={pause}
+              questions={questions}
+              minRR={minRR}
+              onLogTrade={() => encodeTrade(false)}
+              onSizing={openSizing}
+              onSwitchB={switchB}
+              onEnd={end}
+              onChangePlan={changePlan}
+            />
+          )}
 
-      {day.phase === "review" && (
-        <ReviewCard
-          day={day}
-          facts={facts}
-          act={act}
-          observed={observedBreaches}
-          verdict={sessionVerdict}
-          onClose={closeDay}
-        />
-      )}
+          {day.phase === "review" && (
+            <ReviewCard
+              day={day}
+              facts={facts}
+              act={act}
+              observed={observedBreaches}
+              verdict={sessionVerdict}
+              onClose={closeDay}
+            />
+          )}
 
-      {day.phase === "closed" && (
-        <ClosedCard
-          day={day}
-          facts={facts}
-          history={history}
-          verdict={sessionVerdict}
-          onReopen={() => act({ type: "reopenReview" })}
-          onJournal={() => setPage("journal")}
-          onEncodeTrade={() => encodeTrade(true)}
-          onEncodeMissed={encodeMissed}
-          onReviewTrade={reviewTrade}
-          questions={questions}
-          onCustomize={() => setShowSettings(true)}
-        />
-      )}
+          {day.phase === "closed" && (
+            <ClosedCard
+              day={day}
+              facts={facts}
+              history={history}
+              verdict={sessionVerdict}
+              onReopen={() => act({ type: "reopenReview" })}
+              onJournal={() => setPage("journal")}
+              onEncodeTrade={() => encodeTrade(true)}
+              onEncodeMissed={encodeMissed}
+              onReviewTrade={reviewTrade}
+              questions={questions}
+              onCustomize={() => setShowSettings(true)}
+            />
+          )}
+        </div>
+
+        {/* ── LA TAILLE DE POSITION (D-053) - à côté de la checklist, jamais
+            repliée : on la calcule juste avant d'entrer. L'ancienne adresse
+            `/calculator` mène ici, à cette ancre. */}
+        <aside id="sizing" className="chk-workspace-calc" aria-label={t("merged.sizing")}>
+          <LotSizeCalculator
+            onAddTrade={onAddTrade}
+            setPage={setPage}
+            embedded
+            plan={planSizing(day)}
+          />
+        </aside>
+      </div>
 
       {terminal && (
         <TerminalMode

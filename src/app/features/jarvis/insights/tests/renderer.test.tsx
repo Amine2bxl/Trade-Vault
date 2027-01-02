@@ -32,7 +32,7 @@ const mission: JarvisBlock = {
   items: ["Pause de 15 minutes après -1R", "Ne pas augmenter la taille après une perte"],
 };
 
-describe("BlockRenderer — hero", () => {
+describe("BlockRenderer - hero", () => {
   it("rend les 4 lignes, l'action en callout", () => {
     const html = renderToStaticMarkup(<BlockRenderer block={hero} />);
     expect(html).toContain('class="tv-num"');
@@ -43,7 +43,7 @@ describe("BlockRenderer — hero", () => {
   });
 });
 
-describe("BlockRenderer — insight", () => {
+describe("BlockRenderer - insight", () => {
   it("rend le label, les métriques et l'impact", () => {
     const html = renderToStaticMarkup(<BlockRenderer block={insight} />);
     expect(sansSpans(html)).toContain("Risque après perte");
@@ -52,7 +52,7 @@ describe("BlockRenderer — insight", () => {
   });
 });
 
-describe("BlockRenderer — mission", () => {
+describe("BlockRenderer - mission", () => {
   it("rend le titre et les items cochables", () => {
     const html = renderToStaticMarkup(<BlockRenderer block={mission} />);
     expect(sansSpans(html)).toContain("Mission du jour");
@@ -61,7 +61,7 @@ describe("BlockRenderer — mission", () => {
   });
 });
 
-describe("BlockRenderer — markdown intact", () => {
+describe("BlockRenderer - markdown intact", () => {
   it("le rendu markdown existant fonctionne toujours", () => {
     const html = renderToStaticMarkup(
       <BlockRenderer block={{ type: "markdown", content: "**texte gras**" }} />,

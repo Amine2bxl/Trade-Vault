@@ -1,7 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { requireJarvisAccess } from "@/backend/require-pro";
+import { requireJarvisAccess, requireJarvisSideAccess } from "@/backend/require-pro";
 import { orchestrateCoach, traceOfError } from "@/modules/ai/agents/coach.orchestrator";
+import { defaultJarvisModelKey, listJarvisModels } from "@/modules/ai/free-models";
+import { resolveProviders } from "@/modules/ai-provider";
 import { ensureJarvisTools } from "@/backend/ai-tools";
 import { ensureJarvisSources } from "@/backend/ai-tools/sources";
 import { recordAgentRun } from "./telemetry.server";
@@ -16,20 +18,26 @@ import {
 import { AI_LIMITS } from "@/domain/ai-limits";
 
 /**
- * AI Coach V1 — server function. Validates the trader's real data (Zod, with
+ * AI Coach V1 - server function. Validates the trader's real data (Zod, with
  * size caps), runs the coach agent (grounded prompt → provider), returns the
  * Markdown answer. Auth + quota come from `requireJarvisAccess`; secrets stay
- * server-side. No memory, no proactivity, no other agents — the V1 surface.
+ * server-side. No memory, no proactivity, no other agents - the V1 surface.
  */
 
-// Les briques et leurs plafonds viennent de `ai-payload.ts` — voir l'en-tête
+// Les briques et leurs plafonds viennent de `ai-payload.ts` - voir l'en-tête
 // de ce module pour le raisonnement de coût derrière chaque borne.
 const CoachAskShape = z.object({
   question: z.string().min(1).max(AI_LIMITS.question),
-  /** `voice` : question posée en conversation vocale — réponse courte, dite. */
+  /** Modèle gratuit choisi dans le PromptBar (`fournisseur:modèle`) ; absent = auto. */
+  model: z
+    .string()
+    .max(100)
+    .regex(/^[A-Za-z0-9_.:/-]+$/)
+    .optional(),
+  /** `voice` : question posée en conversation vocale - réponse courte, dite. */
   channel: z.enum(["text", "voice"]).optional(),
   language: z.string().min(2).max(8).optional(),
-  /** Devise du journal (ISO 4217) — Jarvis écrit ses montants dans celle-ci. */
+  /** Devise du journal (ISO 4217) - Jarvis écrit ses montants dans celle-ci. */
   currency: z.string().length(3).optional(),
   /** La date civile LOCALE du trader (YYYY-MM-DD) : « aujourd'hui », « ce mois-ci ». */
   today: z
@@ -40,7 +48,7 @@ const CoachAskShape = z.object({
    * Le sous-compte que le trader regarde. Il ne sert PAS à filtrer le contexte
    * poussé (le client l'a déjà filtré) : il cloisonne les OUTILS, qui lisent la
    * base directement. Sans lui, une question posée depuis le compte prop
-   * recevrait des chiffres agrégés sur tous les comptes — vrais, et faux pour
+   * recevrait des chiffres agrégés sur tous les comptes - vrais, et faux pour
    * la question.
    */
   accountId: z.string().max(64).optional(),
@@ -69,7 +77,7 @@ const CoachAskShape = z.object({
     )
     .max(5)
     .optional(),
-  /** Intentions AVANT trades récents — bornées : 25, champs courts. */
+  /** Intentions AVANT trades récents - bornées : 25, champs courts. */
   intent: z
     .array(
       z.object({
@@ -85,7 +93,7 @@ const CoachAskShape = z.object({
     )
     .max(25)
     .optional(),
-  /** Réflexions APRÈS trades récents — même bornage. */
+  /** Réflexions APRÈS trades récents - même bornage. */
   reflection: z
     .array(
       z.object({
@@ -97,7 +105,7 @@ const CoachAskShape = z.object({
     )
     .max(25)
     .optional(),
-  /** Edge Score déjà calculé — le serveur re-borne les clés/sous-scores. */
+  /** Edge Score déjà calculé - le serveur re-borne les clés/sous-scores. */
   edge: z
     .object({
       score: z.number().nullable(),
@@ -111,7 +119,7 @@ const CoachAskShape = z.object({
         .optional(),
     })
     .optional(),
-  /** Session courante — compacte. */
+  /** Session courante - compacte. */
   session: z
     .object({
       date: z.string().max(10),
@@ -140,7 +148,7 @@ const CoachAskShape = z.object({
   /**
    * Échelle du compte quand l'historique a été recalibré. Le client l'envoyait
    * depuis le début, mais le schéma ne la déclarait pas : Zod la retirait en
-   * silence (bug B5) et Jarvis lisait des montants recalibrés sans le savoir —
+   * silence (bug B5) et Jarvis lisait des montants recalibrés sans le savoir -
    * « tu as doublé ton risque » à un trader qui risque toujours 1 %.
    */
   calibration: z
@@ -182,8 +190,8 @@ const CoachAsk = withGlobalByteCeiling(CoachAskShape);
  * LA QUESTION PASSE TOUJOURS.
  *
  * Le contexte poussé par le client est un BONUS : Jarvis lit le journal
- * lui-même par ses outils. Or une seule borne dépassée — une réponse précédente
- * trop longue dans l'historique, un souvenir de trop — faisait rejeter TOUTE
+ * lui-même par ses outils. Or une seule borne dépassée - une réponse précédente
+ * trop longue dans l'historique, un souvenir de trop - faisait rejeter TOUTE
  * la requête par le validateur, et le trader voyait « vérifie ta connexion »
  * sans que le serveur n'ait jamais parlé au modèle. Quand le contexte complet
  * ne passe pas, on garde la question, la langue, le compte et la fin de la
@@ -220,6 +228,10 @@ function parseCoachAsk(input: unknown) {
         ? raw.today
         : undefined,
     accountId: str(raw.accountId, 64),
+    model:
+      typeof raw.model === "string" && /^[A-Za-z0-9_.:/-]{1,100}$/.test(raw.model)
+        ? raw.model
+        : undefined,
     channel: raw.channel === "voice" ? "voice" : undefined,
     conversation,
   });
@@ -239,7 +251,7 @@ function sanitizePrompt(text: string): string {
  *
  * Il classait la question dans SIX intentions par expression régulière et
  * remplissait des phrases à trous. Servi sans être annoncé, il faisait passer
- * une panne pour une réponse — et pour le trader, Jarvis devenait « une IA
+ * une panne pour une réponse - et pour le trader, Jarvis devenait « une IA
  * qui répond toujours la même chose sans comprendre la question ». C'était
  * exact : ces réponses-là ne comprenaient rien, par construction.
  *
@@ -250,9 +262,24 @@ function sanitizePrompt(text: string): string {
 function indisponible(language?: string) {
   const fr = (language ?? "").toLowerCase().startsWith("fr");
   return fr
-    ? "Je n'arrive pas à réfléchir à cette question pour l'instant — le service d'analyse ne répond pas. Réessaie dans un moment : tes données n'ont rien à voir là-dedans, et je n'ai pas envie de te servir une réponse toute faite en attendant."
-    : "I can't think this one through right now — the analysis service isn't responding. Try again in a moment. This has nothing to do with your journal, and I'd rather say so than hand you a canned answer.";
+    ? "Je n'arrive pas à réfléchir à cette question pour l'instant - le service d'analyse ne répond pas. Réessaie dans un moment : tes données n'ont rien à voir là-dedans, et je n'ai pas envie de te servir une réponse toute faite en attendant."
+    : "I can't think this one through right now - the analysis service isn't responding. Try again in a moment. This has nothing to do with your journal, and I'd rather say so than hand you a canned answer.";
 }
+
+/**
+ * Les modèles gratuits réellement disponibles pour cette instance : le
+ * PromptBar n'affiche que ceux dont le fournisseur a une clé côté serveur.
+ * Aucun secret n'est renvoyé - seulement des noms et des clés de catalogue.
+ */
+export const getJarvisModels = createServerFn({ method: "GET" })
+  .middleware([requireJarvisSideAccess])
+  .handler(() => {
+    const configured = resolveProviders().map((p) => p.id);
+    return {
+      models: listJarvisModels(configured),
+      defaultKey: defaultJarvisModelKey(configured),
+    };
+  });
 
 export const askCoach = createServerFn({ method: "POST" })
   .middleware([requireJarvisAccess])
@@ -314,7 +341,7 @@ export const askCoach = createServerFn({ method: "POST" })
     };
 
     try {
-      /* LES OUTILS — ce qui fait que Jarvis peut répondre à une question dont la
+      /* LES OUTILS - ce qui fait que Jarvis peut répondre à une question dont la
          réponse n'était pas dans le paquet envoyé.
 
          Ils ne sont ENREGISTRÉS que si l'utilisateur est identifié : un outil
@@ -335,6 +362,7 @@ export const askCoach = createServerFn({ method: "POST" })
         accountId: data.accountId ?? null,
         modelTools,
         prefetch: registered.length > 0,
+        modelKey: data.model,
       });
       const text = answer.trim();
       if (text) {
@@ -364,7 +392,7 @@ export const askCoach = createServerFn({ method: "POST" })
       return {
         answer: indisponible(data.language),
         source: "unavailable" as const,
-        // Le client en fait une erreur HONNÊTE — « le fournisseur est saturé »
+        // Le client en fait une erreur HONNÊTE - « le fournisseur est saturé »
         // n'appelle pas la même attente que « le service est en panne ».
         reason: runtime?.type === "quota" ? ("busy" as const) : ("outage" as const),
       };

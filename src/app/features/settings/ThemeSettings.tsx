@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Palette, Check, Star, Copy, Pencil, Trash2, Plus, ChevronDown } from "@/shared/ui/icons";
+import { Check, Star, Copy, Pencil, Trash2, Plus, ChevronDown } from "@/shared/ui/icons";
 import { useTheme } from "@/app/contexts/ThemeContext";
 import { useT } from "@/app/i18n/LanguageContext";
 import { useConfirm } from "@/app/contexts/ConfirmContext";
@@ -9,7 +9,7 @@ import { cn } from "@/shared/ui/cn";
 
 // Per-theme preview: a full colour band (primary · secondary · highlight, so
 // every colour of the identity is visible at a glance) above an equity
-// sparkline drawn in the theme's OWN colours. Never cropped — the band and the
+// sparkline drawn in the theme's OWN colours. Never cropped - the band and the
 // curve both sit fully inside the card.
 function ThemePreview({ theme }: { theme: ThemeDef }) {
   const gid = `tp-${theme.id}`;
@@ -77,7 +77,7 @@ export default function ThemeSettings() {
     active,
   } = useTheme();
   const [editingId, setEditingId] = useState<string | null>(null);
-  /** Le thème tout juste créé — c'est lui, et lui seul, qu'annuler supprime. */
+  /** Le thème tout juste créé - c'est lui, et lui seul, qu'annuler supprime. */
   const [justCreated, setJustCreated] = useState<string | null>(null);
   const [openPresets, setOpenPresets] = useState(true);
   const [openCustom, setOpenCustom] = useState(false);
@@ -191,7 +191,7 @@ export default function ThemeSettings() {
         open={openPresets}
         onToggle={() => setOpenPresets((v) => !v)}
       >
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 2xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
           {presets.map((th) => (
             <Card key={th.id} th={th} />
           ))}
@@ -204,7 +204,7 @@ export default function ThemeSettings() {
         open={openCustom}
         onToggle={() => setOpenCustom((v) => !v)}
       >
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3 2xl:grid-cols-[repeat(auto-fill,minmax(15rem,1fr))]">
           {custom.map((th) => (
             <Card key={th.id} th={th} />
           ))}
@@ -221,7 +221,7 @@ export default function ThemeSettings() {
       {/* Édition : le STUDIO, unique éditeur de thème du produit.
           Un panneau d'édition en ligne vivait ici et ne proposait que les
           trois couleurs d'accent. Le conserver à côté du studio aurait fait
-          deux éditeurs pour une même chose — et deux endroits à tenir à jour
+          deux éditeurs pour une même chose - et deux endroits à tenir à jour
           chaque fois qu'un réglage s'ajoute. */}
       {editing && (
         <ThemeStudioModal
@@ -259,7 +259,7 @@ function Section({
         aria-expanded={open}
         /* 36px de hauteur : l'en-tête d'accordéon n'en faisait que 16, la
            hauteur de son texte. C'est une ligne qu'on touche pour ouvrir et
-           fermer une section — elle a besoin d'une zone, pas d'une ligne. */
+           fermer une section - elle a besoin d'une zone, pas d'une ligne. */
         className="group mb-1 flex h-9 w-full items-center gap-2 px-[18px]"
       >
         <span className="tv-set-hero-eyebrow group-hover:text-slate-300 transition-colors">

@@ -5,8 +5,8 @@ import { en } from "../src/app/i18n/translations";
 import fr from "../src/app/i18n/locales/fr";
 
 /**
- * LE RÉSULTAT, JAMAIS LE PROCESSUS — règle universelle du 2026-11-25
- * (AGENTS.md, docs/PRODUCT.md).
+ * LE RÉSULTAT, JAMAIS LE PROCESSUS - règle universelle du 2026-11-25
+ * (docs/PRODUCT.md).
  *
  * Le trader voit la valeur, son unité, son `n` et ce qu'il doit faire ; jamais
  * l'IA qui l'a lue, la formule qui l'a calculée ni l'origine d'une valeur.

@@ -1,29 +1,31 @@
-// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// @lovable.dev/vite-tanstack-config already includes the following - do NOT add them manually
 // or the app will break with duplicate plugins:
 //   - tanstackStart, viteReact, tailwindcss, tsConfigPaths, nitro (build-only using cloudflare as a default target),
 //     componentTagger (dev-only), VITE_* env injection, @ path alias, React/TanStack dedupe,
 //     error logger plugins, and sandbox detection (port/host/strictPort).
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
+import type { Plugin } from "vite";
+import { PHOSPHOR_DEFS_ID, keepPhosphorWeights } from "./src/shared/ui/phosphorWeights";
 
 /**
- * Découpage des dépendances du chunk `index` — MESURE D'ABORD, GAIN ENSUITE.
+ * Découpage des dépendances du chunk `index` - MESURE D'ABORD, GAIN ENSUITE.
  *
  * Sur la production, `index-*.js` pèse 602 kB, soit 64 % du JavaScript chargé
  * à froid. Les marqueurs présents dedans (`hydrateRoot`, `matchRoutes`,
  * `queryCache`, `GoTrueClient`) disent QUI s'y trouve, mais pas COMBIEN chacun
- * y occupe — et sans ce chiffre, toute décision de découpage est une intuition.
+ * y occupe - et sans ce chiffre, toute décision de découpage est une intuition.
  *
  * Ce découpage est donc d'abord un INSTRUMENT DE MESURE : après déploiement,
  * la taille de chaque chunk EST l'attribution, lisible dans l'onglet réseau
  * sans outil supplémentaire (`rollup-plugin-visualizer` ne peut pas être ajouté
- * ici — le registre du bac à sable refuse `bun install`, et la CI tourne en
+ * ici - le registre du bac à sable refuse `bun install`, et la CI tourne en
  * `--frozen-lockfile`).
  *
  * ── CE QUE ÇA NE FAIT PAS ──────────────────────────────────────────────────
  * Ça ne retire pas un octet. Les mêmes modules sont téléchargés, répartis
  * autrement. Ce qui change : ils descendent en parallèle plutôt qu'en un seul
- * fichier, et surtout ils se mettent en cache SÉPARÉMENT — aujourd'hui, une
+ * fichier, et surtout ils se mettent en cache SÉPARÉMENT - aujourd'hui, une
  * ligne modifiée dans le code applicatif invalide les 602 kB, React compris.
  *
  * L'objectif de 900 kB ne sera pas atteint par ce découpage, et il faut le dire
@@ -44,8 +46,29 @@ function manualChunks(id: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Les icônes ne gardent que les deux graisses dessinées (regular, fill) :
+ * Phosphor en publie six par icône, et c'était l'essentiel du chunk `index`
+ * mesuré au build (D-028). Détail et garde-fous : `phosphorWeights.ts`.
+ * Au build seulement : en dev, les dépendances sont pré-empaquetées.
+ */
+function phosphorWeights(): Plugin {
+  return {
+    name: "tv-phosphor-weights",
+    enforce: "pre",
+    transform(code, id) {
+      if (!PHOSPHOR_DEFS_ID.test(id)) return null;
+      const out = keepPhosphorWeights(code);
+      return out === null ? null : { code: out, map: null };
+    },
+  };
+}
+
 export default defineConfig({
+  plugins: [phosphorWeights()],
   vite: {
+    // Le `lastmod` du sitemap : la date du déploiement (`src/server.ts`).
+    define: { __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
     environments: {
       client: {
         build: { rollupOptions: { output: { manualChunks } } },
@@ -60,7 +83,7 @@ export default defineConfig({
   // Hard-pin the deploy target to Vercel now that the project runs outside Lovable
   // (Lovable's builder otherwise defaults to the cloudflare-module preset).
   // NITRO_PRESET escape hatch: `npm run preview` builds a locally runnable
-  // node-server bundle (.output/) — the Vercel deploy is unaffected.
+  // node-server bundle (.output/) - the Vercel deploy is unaffected.
   nitro: {
     preset: process.env.NITRO_PRESET || "vercel",
     // Durée maximale de la fonction serveur.
@@ -76,7 +99,7 @@ export default defineConfig({
     // reste de quoi écrire l'état, lancer le maillon suivant et répondre.
     // `vercel` est une option NITRO valide, mais le typage du wrapper
     // `@lovable.dev/vite-tanstack-config` ne déclare que `preset`, `output` et
-    // `cloudflare`. L'objet est bien transmis à Nitro — vérifié dans la sortie
+    // `cloudflare`. L'objet est bien transmis à Nitro - vérifié dans la sortie
     // de build : `.vercel/output/functions/__server.func/.vc-config.json`
     // contient `"maxDuration": 300`. L'élargissement est donc limité à cette
     // clé, et documenté, plutôt qu'un `as any` sur toute la configuration.

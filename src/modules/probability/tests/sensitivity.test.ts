@@ -4,7 +4,7 @@ import type { SimulationConfig } from "../engine";
 import { runSimulation } from "../engine";
 import { applyLever, defaultLevers, runSensitivity, type Lever } from "../sensitivity";
 
-/** Historique volatil : gagnant en moyenne, mais avec de vraies pertes — sans
+/** Historique volatil : gagnant en moyenne, mais avec de vraies pertes - sans
  *  quoi la ruine vaudrait zéro partout et les tests passeraient à vide. */
 const volatile = buildDataset(
   Array.from({ length: 40 }, (_, i) => ({
@@ -85,7 +85,7 @@ describe("mesure de sensibilité", () => {
     expect(a.rows.map((r) => r.deltaRuin)).toEqual(b.rows.map((r) => r.deltaRuin));
   });
 
-  it("un levier neutre ne change RIEN — preuve que la graine est commune", () => {
+  it("un levier neutre ne change RIEN - preuve que la graine est commune", () => {
     // C'est le test qui protège la méthode : avec des graines différentes, un
     // multiplicateur de 1 produirait quand même un écart de bruit.
     const report = runSensitivity(volatile, config, [{ kind: "risk", value: 1, id: "risk.same" }]);

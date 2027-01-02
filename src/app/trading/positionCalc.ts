@@ -1,5 +1,5 @@
 // ============================================================
-//  Position sizing math — shared by the Lot Size Calculator page
+//  Position sizing math - shared by the Lot Size Calculator page
 //  and the quick calculator embedded in the Add Trade modal.
 // ============================================================
 
@@ -20,7 +20,7 @@ export const POINT_VALUES = (["NQ", "MNQ", "ES", "MES", "YM", "GC"] as const).ma
 /**
  * Major pairs with the approximate USD value of 1 pip for ONE standard lot
  * (100k units), assuming a USD-denominated account. Quote-USD pairs are exactly
- * $10/pip; others move with rates — values are the conventional approximations
+ * $10/pip; others move with rates - values are the conventional approximations
  * used by risk calculators and are clearly labelled in the UI.
  */
 export const FOREX_PAIRS = [

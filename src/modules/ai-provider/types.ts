@@ -1,5 +1,5 @@
 /**
- * AI Provider abstraction — the application NEVER talks to a vendor API
+ * AI Provider abstraction - the application NEVER talks to a vendor API
  * directly and never knows which model answered. Swapping Gemini for
  * Claude/OpenAI/Mistral/Ollama = adding a provider file + changing the
  * AI_PROVIDER env var. Server-side only.
@@ -14,7 +14,7 @@ export type AIRole = "system" | "user" | "assistant";
 export interface AIMessage {
   role: AIRole;
   /**
-   * Le texte du message — TOUJOURS rempli, y compris pour un tour d'outils.
+   * Le texte du message - TOUJOURS rempli, y compris pour un tour d'outils.
    * C'est la forme que comprend tout fournisseur (et tout faux fournisseur de
    * test) : les champs natifs ci-dessous ne sont qu'une précision en plus.
    */
@@ -28,7 +28,7 @@ export interface AIMessage {
    * Un autre fournisseur l'ignore et lit `content`.
    */
   providerTurn?: ProviderTurn;
-  /** Message qui rend les résultats d'outils — un par appel, dans l'ordre. */
+  /** Message qui rend les résultats d'outils - un par appel, dans l'ordre. */
   toolResults?: ProviderToolResult[];
   /**
    * Images jointes à un tour `user` (captures de graphique). Seul un
@@ -46,7 +46,7 @@ export interface AIImage {
 /** Un tour natif opaque : seul le fournisseur `provider` sait le relire. */
 export interface ProviderTurn {
   provider: string;
-  /** Le modèle qui l'a produit — les signatures de réflexion y sont liées. */
+  /** Le modèle qui l'a produit - les signatures de réflexion y sont liées. */
   model: string;
   raw: unknown;
 }
@@ -61,7 +61,7 @@ export interface ProviderToolResult {
 }
 
 /**
- * Le niveau de réflexion demandé — une intention, traduite par chaque
+ * Le niveau de réflexion demandé - une intention, traduite par chaque
  * fournisseur dans SON vocabulaire (budget Gemini, `effort` Anthropic…). Un
  * fournisseur qui ne sait pas réfléchir l'ignore.
  */
@@ -107,10 +107,10 @@ export interface AIRequest {
   tools?: ProviderTool[];
   /** Tool-calling policy (default provider behaviour when omitted). */
   toolChoice?: ToolChoice;
-  /** Abort signal — used by the runtime to enforce per-provider timeouts. */
+  /** Abort signal - used by the runtime to enforce per-provider timeouts. */
   signal?: AbortSignal;
   /**
-   * Le modèle à utiliser — fixé par le niveau de difficulté (`runtime/tiers.ts`)
+   * Le modèle à utiliser - fixé par le niveau de difficulté (`runtime/tiers.ts`)
    * et ÉPINGLÉ pendant toute une boucle d'outils : les signatures de réflexion
    * sont liées au modèle qui les a produites. Absent = le modèle par défaut du
    * fournisseur (variable d'environnement).
@@ -122,12 +122,12 @@ export interface AIRequest {
   timeoutMs?: number;
 }
 
-/** Why the model stopped — normalized. `tool_calls` means it wants tools run. */
+/** Why the model stopped - normalized. `tool_calls` means it wants tools run. */
 export type FinishReason = "stop" | "length" | "tool_calls" | "content_filter" | "unknown";
 
 export interface AIResponse {
   text: string;
-  /** Which provider actually served the call (telemetry only — never
+  /** Which provider actually served the call (telemetry only - never
    *  branch application logic on this). */
   provider: string;
   model: string;
@@ -176,7 +176,7 @@ export interface AIProvider {
  * Avant, chaque adaptateur levait un `Error` au texte générique : le routeur
  * ne savait ni qu'il s'agissait d'un 429, ni combien de temps attendre. Il
  * abandonnait donc Gemini au premier dépassement de débit et basculait sur des
- * replis — dont les modèles étaient morts — au lieu d'attendre les quelques
+ * replis - dont les modèles étaient morts - au lieu d'attendre les quelques
  * secondes que Google demandait. Jarvis affichait « analyse hors ligne ».
  */
 export class ProviderHttpError extends Error {

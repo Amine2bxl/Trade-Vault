@@ -1,15 +1,19 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dir, "..");
 const read = (path: string) => readFileSync(join(ROOT, path), "utf8");
 
-describe("figure typeface — Lexend for numbers, Inter for text", () => {
-  test("the figure token is Lexend with Inter as immediate fallback", () => {
+describe("typeface - Lexend partout (voix MyFundedFutures)", () => {
+  test("the figure token is Lexend, and the MyFundedFutures layer sets Lexend everywhere", () => {
     const styles = read("src/styles.css");
     expect(styles).toMatch(/--font-figure:\s*\n?\s*"Lexend",\s*"Inter"/);
-    expect(styles).toMatch(/--font-lucid:\s*\n?\s*"Inter"/);
+    const mffu = read("src/app/theme/mffu-type.css");
+    expect(mffu).toMatch(/--font-sans:\s*\n?\s*"Lexend"/);
+    expect(mffu).toMatch(/--font-display:\s*\n?\s*"Lexend"/);
+    expect(mffu).toMatch(/--font-lucid:\s*\n?\s*"Lexend"/);
+    expect(read("src/routes/__root.tsx")).toContain("../app/theme/mffu-type.css");
   });
 
   test("numeric classes still resolve through the figure token", () => {
@@ -19,10 +23,18 @@ describe("figure typeface — Lexend for numbers, Inter for text", () => {
     expect(styles).toMatch(/\.tv-label\s*\{[^}]*font-family:\s*var\(--font-lucid\)/s);
   });
 
-  test("Lexend is loaded from Google Fonts alongside Inter", () => {
+  test("Lexend is self-hosted with the exact MFFU woff2 files, no Google Fonts", () => {
     const root = read("src/routes/__root.tsx");
-    expect(root).toContain("family=Lexend:wght@400;500;600;700;800");
-    expect(root).toContain("family=Inter:wght@400;500;600;700;800");
+    expect(root).not.toContain("fonts.googleapis.com");
+    expect(root).not.toContain("fonts.gstatic.com");
+    expect(root).toContain("/fonts/lexend-latin.woff2");
+    const mffu = read("src/app/theme/mffu-type.css");
+    expect(mffu).toContain('@font-face');
+    expect(mffu).toContain('url("/fonts/lexend-latin.woff2")');
+    for (const f of ["lexend-latin.woff2", "lexend-latin-ext.woff2", "lexend-vietnamese.woff2"]) {
+      expect(existsSync(join(ROOT, "public/fonts", f))).toBe(true);
+    }
+    expect(read("src/shared/error-page.ts")).not.toContain("fonts.googleapis.com");
   });
 
   test("the design docs record the split", () => {
