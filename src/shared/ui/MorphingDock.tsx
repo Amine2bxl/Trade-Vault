@@ -145,6 +145,15 @@ export function MorphingDock({
   const spring = reduced
     ? { duration: 0 }
     : { type: "spring" as const, stiffness, damping, mass: 0.9 };
+  // L'icône de l'onglet ouvert et sa pastille ont leur propre ressort, un peu
+  // moins amorti : elles ondulent doucement au lieu de suivre la coque au
+  // millimètre. Rien n'est codé en dur, la durée sort de la physique.
+  const iconSpring = reduced
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 420, damping: 21, mass: 0.7 };
+  const pillSpring = reduced
+    ? { duration: 0 }
+    : { type: "spring" as const, stiffness: 520, damping: 18, mass: 0.6 };
   const roving = items.find((it) => it.id === focused) ?? active ?? items[0];
   const compact = viewportW < avoidNavbarBelowWidth;
   const dropY = active && compact ? navOffset : 0;
@@ -233,9 +242,14 @@ export function MorphingDock({
             const isActive = index === activeIndex;
             const travels = isActive && swapIcon;
             const badge = item.badge;
+            // La barre d'icônes reste collée au bord DROIT de la coque (voir
+            // `.tv-dock-toolbar`) : les onglets fermés ne bougent jamais.
             // `gapW` est l'écart entre deux CENTRES de bouton (justify-between).
-            const slotCenterX = frameW / 2 - toolbarW / 2 + PAD_X + buttonW / 2 + index * gapW;
-            const travelX = PANEL_INSET + HEADER_ICON_X - slotCenterX;
+            const slotCenterX = frameW - toolbarW + PAD_X + buttonW / 2 + index * gapW;
+            // L'onglet ouvert se déplie vers la droite : son icône rejoint
+            // l'en-tête du panneau, à droite.
+            const headerIconX = frameW - PANEL_INSET - HEADER_ICON_X;
+            const travelX = headerIconX - slotCenterX;
             const travelY = toolbarH / 2 + HEADER_H / 2;
             return (
               <button
@@ -286,8 +300,13 @@ export function MorphingDock({
                 <motion.span
                   className="tv-dock-pill"
                   initial={false}
-                  animate={{ scale: isActive ? 1 : 0.55, opacity: isActive ? 1 : 0 }}
-                  transition={spring}
+                  animate={{
+                    scale: isActive ? 1 : 0.55,
+                    scaleX: isActive ? 1 : 0.82,
+                    opacity: isActive ? 1 : 0,
+                  }}
+                  transition={pillSpring}
+                  style={{ transformOrigin: "left center" }}
                   aria-hidden
                 >
                   {swapIcon && <ChevronUp size={14} strokeWidth={2.4} />}
@@ -303,7 +322,7 @@ export function MorphingDock({
                     y: travels ? travelY : 0,
                     scale: travels ? 0.82 : reduced || hovered !== item.id ? 1 : 1.12,
                   }}
-                  transition={spring}
+                  transition={iconSpring}
                 >
                   {item.icon}
                   {badge ? (
@@ -378,12 +397,6 @@ export function MorphingDock({
                   }}
                 >
                   <div className="tv-dock-panel-head" style={{ height: HEADER_H }}>
-                    {!swapIcon && (
-                      <span className="tv-dock-panel-icon" aria-hidden>
-                        <span className="tv-dock-icon tv-dock-icon-static">{item.icon}</span>
-                      </span>
-                    )}
-                    <span className="tv-dock-panel-title">{item.label}</span>
                     <button
                       type="button"
                       className="tv-dock-close"
@@ -392,6 +405,12 @@ export function MorphingDock({
                     >
                       <X size={13} strokeWidth={2.3} />
                     </button>
+                    <span className="tv-dock-panel-title">{item.label}</span>
+                    {!swapIcon && (
+                      <span className="tv-dock-panel-icon" aria-hidden>
+                        <span className="tv-dock-icon tv-dock-icon-static">{item.icon}</span>
+                      </span>
+                    )}
                   </div>
                   <div className="tv-dock-panel-scroll">{item.content}</div>
                 </div>

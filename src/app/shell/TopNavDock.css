@@ -54,15 +54,17 @@
     0 4px 10px -4px rgb(0 0 0 / 0.7);
 }
 
+/* La rangée d'onglets est ancrée au bord DROIT de la coque, comme la coque
+   elle-même : quand la largeur s'ouvre, seuls le bord gauche et le panneau
+   bougent, les onglets fermés gardent leur place exacte à l'écran. */
 .tv-dock-toolbar {
   position: absolute;
   top: 0;
-  left: 50%;
+  right: 0;
   z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  transform: translateX(-50%);
 }
 
 .tv-dock-btn {
@@ -200,6 +202,8 @@
   color: var(--tv-text-primary);
 }
 
+/* En-tête en miroir : l'icône de l'onglet ouvert voyage vers la DROITE, à
+   l'angle haut-droit du panneau (là où l'onglet s'est déplié). */
 .tv-dock-panel-head {
   position: relative;
   display: flex;
@@ -207,16 +211,16 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 9px 0 44px;
+  padding: 0 44px 0 12px;
 }
 
 .tv-dock-panel-icon {
   position: absolute;
   top: 50%;
-  left: 27px;
+  right: 27px;
   display: grid;
   place-items: center;
-  transform: translate(-50%, -50%) scale(0.82);
+  transform: translate(50%, -50%) scale(0.82);
 }
 
 .tv-dock-panel-title {
